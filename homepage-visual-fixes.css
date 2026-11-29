@@ -166,3 +166,38 @@
   }
   .dawly-all-tools .dawly-brand-pill img{max-width:88%!important;max-height:48px!important}
 }
+
+/* Final text contrast override: beat the older all-white inline !important rules. */
+html body main[data-page="home"] .dawly-all-tools .dawly-showcase-content .dawly-showcase-kicker{
+  color:#737b85!important;opacity:1!important;text-shadow:none!important;
+}
+html body main[data-page="home"] .dawly-all-tools .dawly-showcase-content #allToolsTitle{
+  color:#20252b!important;opacity:1!important;
+  font-size:clamp(27px,4.2vw,46px)!important;
+  line-height:1.5!important;font-weight:900!important;
+  letter-spacing:0!important;text-shadow:none!important;
+  overflow:visible!important;white-space:normal!important;
+}
+html body main[data-page="home"] .dawly-all-tools .dawly-showcase-content #allToolsTitle span{
+  color:#d71920!important;opacity:1!important;background:transparent!important;
+  display:inline!important;padding:0!important;box-shadow:none!important;
+}
+html body main[data-page="home"] .dawly-all-tools .dawly-showcase-content>p{
+  color:#555f6b!important;opacity:1!important;
+  max-width:820px!important;margin:0 auto 18px!important;
+  font-size:clamp(15px,1.65vw,18px)!important;
+  line-height:2!important;text-align:center!important;
+  text-align-last:center!important;text-shadow:none!important;
+}
+@media(max-width:700px){
+  html body main[data-page="home"] .dawly-all-tools .dawly-showcase-content #allToolsTitle{
+    font-size:clamp(25px,7.1vw,34px)!important;line-height:1.65!important;
+  }
+  html body main[data-page="home"] .dawly-all-tools .dawly-showcase-content .dawly-showcase-kicker{
+    font-size:10px!important;letter-spacing:1.1px!important;line-height:1.8!important;
+  }
+  html body main[data-page="home"] .dawly-all-tools .dawly-showcase-content>p{
+    font-size:14px!important;line-height:2!important;
+    padding-inline:3px!important;margin-bottom:15px!important;
+  }
+}
