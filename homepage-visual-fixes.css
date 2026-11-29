@@ -1,0 +1,121 @@
+/* Dawly homepage visual corrections — presentation only. */
+:root{--dawly-red:#d71920}
+.masthead .search-form{
+  display:flex!important;align-items:stretch!important;gap:0!important;
+  height:52px!important;min-width:0!important;overflow:hidden!important;
+  border:1px solid #dce1e7!important;border-radius:14px!important;
+  background:#fff!important;box-shadow:none!important;
+}
+.masthead .search-form input{
+  flex:1 1 auto!important;width:0!important;min-width:0!important;
+  height:100%!important;padding:0 15px!important;background:#fff!important;
+  color:#20252b!important;font-size:15px!important;
+}
+.masthead .search-form button[type="submit"],
+.masthead .search-form .dawly-voice-search{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  flex:0 0 48px!important;width:48px!important;min-width:48px!important;
+  max-width:48px!important;height:100%!important;min-height:0!important;
+  margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+  box-shadow:none!important;transform:none!important;
+}
+.masthead .search-form button[type="submit"]{
+  background:var(--dawly-red)!important;color:#fff!important;
+}
+.masthead .search-form .dawly-voice-search{
+  background:#fff!important;color:var(--dawly-red)!important;
+  border-inline-start:1px solid #edf0f2!important;
+}
+.masthead .search-form button svg{width:22px!important;height:22px!important}
+.dawly-all-tools{background:#fff!important}
+.dawly-all-tools .dawly-showcase{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  width:100%!important;max-width:1240px!important;min-height:0!important;height:auto!important;
+  aspect-ratio:auto!important;margin-inline:auto!important;padding:0!important;
+  overflow:hidden!important;border:1px solid #e5e8ec!important;border-radius:20px!important;
+  background:#fff!important;box-shadow:none!important;backdrop-filter:none!important;
+}
+.dawly-all-tools .dawly-showcase:before,
+.dawly-all-tools .dawly-showcase:after{display:none!important;content:none!important}
+.dawly-all-tools .dawly-showcase-content{
+  position:relative!important;z-index:1!important;width:100%!important;max-width:none!important;
+  padding:clamp(22px,4vw,42px)!important;text-align:center!important;
+  color:#20252b!important;background:#fff!important;
+}
+.dawly-showcase-kicker{
+  justify-content:center!important;color:#737b85!important;
+  font-size:clamp(10px,1.2vw,15px)!important;letter-spacing:2px!important;
+}
+.dawly-showcase-content h2{
+  margin:8px 0 12px!important;color:#20252b!important;
+  font-size:clamp(25px,3.2vw,42px)!important;line-height:1.4!important;text-shadow:none!important;
+}
+.dawly-showcase-content h2 span{
+  display:inline!important;padding:0!important;background:transparent!important;
+  color:var(--dawly-red)!important;box-shadow:none!important;transform:none!important;
+}
+.dawly-showcase-content>p{
+  max-width:760px!important;margin:0 auto 20px!important;
+  color:#626b75!important;font-size:clamp(13px,1.4vw,17px)!important;line-height:1.9!important;
+}
+.dawly-all-tools .dawly-brand-marquee{
+  width:100%!important;max-width:100%!important;margin:16px auto 20px!important;
+  padding:8px 0!important;overflow:hidden!important;mask-image:none!important;
+}
+.dawly-all-tools .dawly-showcase-brands{
+  align-items:center!important;gap:12px!important;padding:4px 12px!important;
+}
+.dawly-all-tools .dawly-brand-pill{
+  display:flex!important;flex:0 0 180px!important;align-items:center!important;justify-content:center!important;
+  width:180px!important;min-width:180px!important;height:94px!important;padding:12px!important;
+  overflow:hidden!important;border:1px solid #e4e7eb!important;border-radius:16px!important;
+  background:#fff!important;color:#20252b!important;box-shadow:none!important;
+}
+.dawly-all-tools .dawly-brand-pill img{
+  display:block!important;width:auto!important;height:auto!important;max-width:88%!important;
+  max-height:58px!important;object-fit:contain!important;object-position:center!important;
+}
+.dawly-showcase-cta{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  min-height:52px!important;margin:0 auto!important;padding:0 25px!important;
+  border:0!important;border-radius:12px!important;background:var(--dawly-red)!important;
+  color:#fff!important;box-shadow:none!important;font-size:16px!important;
+}
+.dawly-showcase-note{
+  display:block!important;margin-top:12px!important;color:#7a828b!important;
+  font-size:12px!important;text-align:center!important;
+}
+@media(max-width:700px){
+  .masthead .search-form{height:46px!important;border-radius:12px!important}
+  .masthead .search-form input{padding-inline:10px!important;font-size:13px!important}
+  .masthead .search-form button[type="submit"],
+  .masthead .search-form .dawly-voice-search{
+    flex-basis:42px!important;width:42px!important;min-width:42px!important;max-width:42px!important;
+  }
+  .dawly-all-tools{padding:12px 0 18px!important}
+  .dawly-all-tools .dawly-showcase{border-radius:16px!important}
+  .dawly-all-tools .dawly-showcase-content{padding:22px 14px!important}
+  .dawly-showcase-kicker{font-size:9px!important;letter-spacing:1.2px!important}
+  .dawly-showcase-content h2{font-size:clamp(23px,6.3vw,31px)!important;line-height:1.45!important}
+  .dawly-showcase-content>p{font-size:13px!important;line-height:1.8!important;margin-bottom:14px!important}
+  .dawly-all-tools .dawly-brand-marquee{margin:10px auto 15px!important;padding:5px 0!important}
+  .dawly-all-tools .dawly-showcase-brands{gap:9px!important;padding-inline:8px!important}
+  .dawly-all-tools .dawly-brand-pill{
+    flex-basis:142px!important;width:142px!important;min-width:142px!important;
+    height:76px!important;padding:9px!important;border-radius:13px!important;
+  }
+  .dawly-all-tools .dawly-brand-pill img{max-width:88%!important;max-height:48px!important}
+  .dawly-showcase-cta{width:auto!important;max-width:100%!important;min-height:46px!important;padding:0 17px!important;font-size:14px!important;border-radius:10px!important}
+  .dawly-showcase-note{font-size:10px!important;line-height:1.7!important}
+}
+@media(max-width:380px){
+  .masthead .search-form button[type="submit"],
+  .masthead .search-form .dawly-voice-search{
+    flex-basis:38px!important;width:38px!important;min-width:38px!important;max-width:38px!important;
+  }
+  .dawly-all-tools .dawly-showcase-content{padding:18px 11px!important}
+  .dawly-all-tools .dawly-brand-pill{flex-basis:130px!important;width:130px!important;min-width:130px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .dawly-all-tools .dawly-showcase-brands{animation:none!important;transform:none!important}
+}
