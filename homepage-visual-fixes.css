@@ -201,3 +201,37 @@ html body main[data-page="home"] .dawly-all-tools .dawly-showcase-content>p{
     padding-inline:3px!important;margin-bottom:15px!important;
   }
 }
+
+
+/* Dawly showcase: strong brand-red panel with clearly readable white copy. */
+html body main[data-page="home"] .dawly-all-tools .dawly-showcase{
+  background:#d71920!important;
+  border-color:#c5151c!important;
+}
+html body main[data-page="home"] .dawly-all-tools .dawly-showcase-content{
+  background:#d71920!important;
+  color:#fff!important;
+}
+html body main[data-page="home"] .dawly-all-tools .dawly-showcase-content .dawly-showcase-kicker,
+html body main[data-page="home"] .dawly-all-tools .dawly-showcase-content #allToolsTitle,
+html body main[data-page="home"] .dawly-all-tools .dawly-showcase-content #allToolsTitle span,
+html body main[data-page="home"] .dawly-all-tools .dawly-showcase-content>p{
+  color:#fff!important;
+  opacity:1!important;
+  text-shadow:none!important;
+}
+html body main[data-page="home"] .dawly-all-tools .dawly-showcase-content .dawly-showcase-kicker{
+  letter-spacing:2px!important;font-weight:800!important;
+}
+html body main[data-page="home"] .dawly-all-tools .dawly-showcase-content #allToolsTitle span{
+  background:transparent!important;
+}
+html body main[data-page="home"] .dawly-all-tools .dawly-showcase-content>p{
+  font-weight:500!important;
+}
+html body main[data-page="home"] .dawly-all-tools .dawly-showcase-cta{
+  background:#fff!important;color:#d71920!important;
+}
+html body main[data-page="home"] .dawly-all-tools .dawly-showcase-note{
+  color:#fff!important;opacity:.9!important;
+}
