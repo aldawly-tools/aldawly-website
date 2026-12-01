@@ -1506,16 +1506,8 @@
   // One stable order draft per checkout attempt. Reopening WhatsApp reuses the same ID.
   let pendingOrder = null;
   function createUniqueOrderNumber() {
-    const bytes = new Uint8Array(8);
-    if (window.crypto && typeof window.crypto.getRandomValues === "function") {
-      window.crypto.getRandomValues(bytes);
-    } else {
-      for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
-    }
-    const token = Array.from(bytes.slice(0, 4)).map(function(value) {
-      return value.toString(16).padStart(2, "0");
-    }).join("").toUpperCase();
-    return "DW-" + Date.now().toString(36).toUpperCase() + "-" + token;
+    const suffix = String(Math.floor(Math.random() * 100)).padStart(2, "0");
+    return "DW-" + String(Date.now()).slice(-6) + suffix;
   }
 
   function buildOrderDraft() {
@@ -1653,6 +1645,19 @@
     pendingOrder = buildOrderDraft();
     if (!pendingOrder) return;
     const order = pendingOrder;
+    // Save a durable order snapshot for the independent customer account and admin dashboard.
+    // The existing WhatsApp hand-off remains unchanged.
+    try {
+      window.dispatchEvent(new CustomEvent("dawly:order-ready", {detail:{
+        orderNumber:order.number, customerName:order.customerName,
+        customerPhone:order.customerPhone, customerAddress:order.customerAddress,
+        items:order.orderItems, totalText:cartPricing().pricedCount === cartPricing().itemCount
+          ? "إجمالي المنتجات: " + money(cartPricing().total)
+          : "الإجمالي النهائي بعد تأكيد الأسعار",
+        productSubtotal:cartPricing().total,
+        totalIsComplete:cartPricing().pricedCount === cartPricing().itemCount
+      }}));
+    } catch (orderEventError) { console.warn("تعذر تجهيز سجل الطلب:", orderEventError); }
     if (typeof window.DAWLY_TRACK_CONVERSION === "function") {
       window.DAWLY_TRACK_CONVERSION("whatsapp_order", {itemCount:order.orderItems.length,productNames:order.orderItems.map(function(item){return item.name;})});
     }
