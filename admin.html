@@ -1964,7 +1964,6 @@ async function openAdminImageCropper(file, current, total) {
   }
   const modal = $("adminCropModal"), image = $("adminCropImage");
   const url = URL.createObjectURL(file);
-  image.src = url;
   $("adminCropProgress").textContent = "الصورة " + current + " من " + total;
   modal.classList.remove("hidden");
   modal.setAttribute("aria-hidden", "false");
@@ -1992,6 +1991,7 @@ async function openAdminImageCropper(file, current, total) {
         toggleDragModeOnDblclick: false
       });
     };
+    image.src = url;
     $("adminCropRatio").onchange = function() {
       if (cropper) cropper.setAspectRatio(this.value === "free" ? NaN : Number(this.value));
     };
@@ -2000,7 +2000,7 @@ async function openAdminImageCropper(file, current, total) {
     $("adminCropZoomOut").onclick = function(){if(cropper)cropper.zoom(-.1);};
     $("adminCropConfirm").onclick = function() {
       if (!cropper) return;
-      const canvas = cropper.getCroppedCanvas({maxWidth:1800,maxHeight:1800,imageSmoothingEnabled:true,imageSmoothingQuality:"high"});
+      const canvas = cropper.getCroppedCanvas({maxWidth:1800,maxHeight:1800,fillColor:"#ffffff",imageSmoothingEnabled:true,imageSmoothingQuality:"high"});
       if (!canvas) return;
       canvas.toBlob(function(blob) {
         if (!blob) { finish(null); return; }
