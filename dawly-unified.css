@@ -12019,3 +12019,43 @@ html body main#mainContent #categories #categoryTiles>.category-row-card.all{
 html body main#mainContent #categories #categoryTiles>.category-row-card.all .category-copy strong,
 html body main#mainContent #categories #categoryTiles>.category-row-card.all .category-copy b,
 html body main#mainContent #categories #categoryTiles>.category-row-card.all .category-browse{color:#fff!important}
+
+
+/* Keep category card labels readable in every interaction state (tap/pressed/focus/visited). */
+html body main#mainContent #categories #categoryTiles>.category-row-card,
+html body main#mainContent #categories #categoryTiles>.category-row-card:hover,
+html body main#mainContent #categories #categoryTiles>.category-row-card:active,
+html body main#mainContent #categories #categoryTiles>.category-row-card:focus,
+html body main#mainContent #categories #categoryTiles>.category-row-card:focus-visible,
+html body main#mainContent #categories #categoryTiles>.category-row-card:visited{
+ color:#171717!important;background:#fff!important;
+ -webkit-text-fill-color:currentColor!important;
+}
+html body main#mainContent #categories #categoryTiles>.category-row-card:hover .category-copy strong,
+html body main#mainContent #categories #categoryTiles>.category-row-card:active .category-copy strong,
+html body main#mainContent #categories #categoryTiles>.category-row-card:focus .category-copy strong,
+html body main#mainContent #categories #categoryTiles>.category-row-card:focus-visible .category-copy strong,
+html body main#mainContent #categories #categoryTiles>.category-row-card:visited .category-copy strong{
+ color:#171717!important;-webkit-text-fill-color:#171717!important;opacity:1!important;visibility:visible!important;
+}
+html body main#mainContent #categories #categoryTiles>.category-row-card:hover .category-copy small,
+html body main#mainContent #categories #categoryTiles>.category-row-card:active .category-copy small,
+html body main#mainContent #categories #categoryTiles>.category-row-card:focus .category-copy small,
+html body main#mainContent #categories #categoryTiles>.category-row-card:focus-visible .category-copy small,
+html body main#mainContent #categories #categoryTiles>.category-row-card:visited .category-copy small{
+ color:#555!important;-webkit-text-fill-color:#555!important;opacity:1!important;visibility:visible!important;
+}
+html body main#mainContent #categories #categoryTiles>.category-row-card.all,
+html body main#mainContent #categories #categoryTiles>.category-row-card.all:hover,
+html body main#mainContent #categories #categoryTiles>.category-row-card.all:active,
+html body main#mainContent #categories #categoryTiles>.category-row-card.all:focus,
+html body main#mainContent #categories #categoryTiles>.category-row-card.all:focus-visible{
+ background:#171717!important;color:#fff!important;
+}
+html body main#mainContent #categories #categoryTiles>.category-row-card.all .category-copy strong,
+html body main#mainContent #categories #categoryTiles>.category-row-card.all:hover .category-copy strong,
+html body main#mainContent #categories #categoryTiles>.category-row-card.all:active .category-copy strong,
+html body main#mainContent #categories #categoryTiles>.category-row-card.all:focus .category-copy strong,
+html body main#mainContent #categories #categoryTiles>.category-row-card.all:focus-visible .category-copy strong{
+ color:#fff!important;-webkit-text-fill-color:#fff!important;opacity:1!important;visibility:visible!important;
+}
