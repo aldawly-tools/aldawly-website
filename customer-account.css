@@ -1,0 +1,7 @@
+/* Customer account entry point and product detail refinement */
+.head-actions .dawly-account-link{display:inline-flex;align-items:center;gap:7px;padding:9px 12px;border:1px solid #f2c400;border-radius:10px;color:#fff!important;font-weight:900;font-size:13px;white-space:nowrap}
+.head-actions .dawly-account-link:hover{background:#f2c400;color:#171717!important}
+.product-detail-shell .product-detail-layout{border-radius:18px!important;border:1px solid #e5e5e5!important;box-shadow:0 10px 30px #1717170b!important}
+.product-detail-shell .product-detail-actions [data-detail-add]{background:#f2c400!important;color:#171717!important;border:1px solid #d6aa00!important;border-radius:10px!important;font-weight:1000!important}
+.product-detail-shell .product-detail-actions [data-detail-add]:hover{background:#171717!important;color:#f2c400!important}
+.product-detail-shell .product-detail-layout h1,.product-detail-shell .product-detail-layout h2{color:#171717}
