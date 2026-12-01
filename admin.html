@@ -1269,6 +1269,27 @@ function printSalesSummary(){
     </div>
   </div>
 </div>
+<script>
+(function () {
+  var status = document.getElementById("status");
+  function report(message) {
+    if (!status) return;
+    status.textContent = "خطأ تشغيل لوحة الإدارة: " + String(message || "خطأ غير معروف").slice(0, 220);
+  }
+  window.addEventListener("error", function (event) {
+    var target = event.target;
+    if (target && target !== window && (target.src || target.href)) {
+      report("تعذر تحميل الملف: " + (target.src || target.href));
+    } else if (event.message) {
+      report(event.message + (event.filename ? " — " + event.filename.split("/").pop() + ":" + event.lineno : ""));
+    }
+  }, true);
+  window.addEventListener("unhandledrejection", function (event) {
+    var reason = event.reason;
+    report(reason && (reason.stack || reason.message) ? (reason.stack || reason.message) : reason);
+  });
+})();
+</script>
 </body></html>';
  popup.document.open();popup.document.write(report);popup.document.close();
 }
