@@ -396,3 +396,71 @@ html body:has(main[data-page="home"]) .masthead .masthead-grid > .search-form{
   min-width:100px!important;min-height:35px!important;padding:5px 11px!important;font-size:12px!important;
  }
 }
+
+
+/* DAWLY category shopping cards — enforce the approved black / yellow / white identity */
+html body:has(main[data-page="home"]) main#mainContent #categories{
+  background:#fff!important;
+  border-block:1px solid #ececec!important;
+}
+html body:has(main[data-page="home"]) main#mainContent #categories .section-title,
+html body:has(main[data-page="home"]) main#mainContent #categories .section-subtitle{
+  color:#171717!important;
+}
+html body:has(main[data-page="home"]) main#mainContent #categories .section-title:before{
+  background:#f2c400!important;
+}
+html body:has(main[data-page="home"]) main#mainContent #categories .category-tile{
+  background:#fff!important;
+  color:#171717!important;
+  border:1px solid #e3e3e3!important;
+  box-shadow:0 6px 18px rgba(23,23,23,.08)!important;
+}
+html body:has(main[data-page="home"]) main#mainContent #categories .category-tile:before{
+  background:linear-gradient(90deg,#171717,#f2c400,#171717)!important;
+  opacity:1!important;
+}
+html body:has(main[data-page="home"]) main#mainContent #categories .category-tile .category-copy strong{
+  color:#171717!important;
+}
+html body:has(main[data-page="home"]) main#mainContent #categories .category-tile .category-copy small{
+  color:#666!important;
+}
+html body:has(main[data-page="home"]) main#mainContent #categories .category-tile .category-copy b{
+  color:#806000!important;
+}
+html body:has(main[data-page="home"]) main#mainContent #categories .category-tile .category-browse{
+  background:#f2c400!important;
+  color:#171717!important;
+  border-color:#d6aa00!important;
+}
+html body:has(main[data-page="home"]) main#mainContent #categories .category-tile .category-icon{
+  background:#fff4bd!important;
+  color:#171717!important;
+  box-shadow:inset 0 0 0 1px rgba(214,170,0,.24)!important;
+}
+html body:has(main[data-page="home"]) main#mainContent #categories .category-tile.all{
+  background:#171717!important;
+  color:#fff!important;
+  border-color:#171717!important;
+  box-shadow:0 9px 22px rgba(23,23,23,.18)!important;
+}
+html body:has(main[data-page="home"]) main#mainContent #categories .category-tile.all:before{
+  background:#f2c400!important;
+  opacity:1!important;
+}
+html body:has(main[data-page="home"]) main#mainContent #categories .category-tile.all .category-copy strong,
+html body:has(main[data-page="home"]) main#mainContent #categories .category-tile.all .category-copy small{
+  color:#fff!important;
+}
+html body:has(main[data-page="home"]) main#mainContent #categories .category-tile.all .category-copy b{
+  color:#f2c400!important;
+}
+html body:has(main[data-page="home"]) main#mainContent #categories .category-tile.all .category-icon{
+  background:#f2c400!important;
+  color:#171717!important;
+}
+html body:has(main[data-page="home"]) main#mainContent #categories .category-tile:hover{
+  border-color:#d6aa00!important;
+  box-shadow:0 10px 24px rgba(23,23,23,.13)!important;
+}
