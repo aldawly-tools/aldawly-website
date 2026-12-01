@@ -210,3 +210,53 @@ html body:has(main[data-page="home"]) main#mainContent > #about{order:5!importan
  html body:has(main[data-page="home"]) .masthead .search-form button[type="submit"] svg,
  html body:has(main[data-page="home"]) .masthead .search-form .dawly-voice-search svg{width:20px!important;height:20px!important}
 }
+
+
+/* Ensure account and cart controls remain visible on compact homepage screens. */
+html body:has(main[data-page="home"]) .masthead .head-actions{
+ display:flex!important;visibility:visible!important;opacity:1!important;
+ position:static!important;grid-column:1/-1!important;grid-row:2!important;
+ justify-content:center!important;align-items:center!important;gap:10px!important;
+ width:100%!important;min-width:0!important;flex-wrap:nowrap!important;
+}
+html body:has(main[data-page="home"]) .masthead .head-actions .dawly-account-link,
+html body:has(main[data-page="home"]) .masthead .head-actions .cart-button{
+ display:inline-flex!important;visibility:visible!important;opacity:1!important;
+ align-items:center!important;justify-content:center!important;
+ flex:0 1 auto!important;min-width:0!important;min-height:38px!important;
+ padding:6px 12px!important;border:1px solid #f2c400!important;
+ border-radius:10px!important;background:#f2c400!important;color:#171717!important;
+ font-family:inherit!important;font-size:13px!important;font-weight:900!important;
+ line-height:1.2!important;white-space:nowrap!important;
+}
+html body:has(main[data-page="home"]) .masthead .head-actions .cart-button .cart-icon{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ position:relative!important;width:24px!important;height:24px!important;flex:0 0 24px!important;
+}
+html body:has(main[data-page="home"]) .masthead .head-actions .cart-button .cart-icon svg{
+ display:block!important;width:22px!important;height:22px!important;
+}
+html body:has(main[data-page="home"]) .masthead .head-actions .cart-button .cart-count{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ min-width:17px!important;height:17px!important;padding:0 3px!important;
+ border-radius:20px!important;font-size:10px!important;line-height:1!important;
+}
+html body:has(main[data-page="home"]) .masthead .head-actions .head-action{display:none!important}
+html body:has(main[data-page="home"]) .masthead .search-form{grid-row:3!important}
+html body:has(main[data-page="home"]) .masthead .brand{grid-row:1!important;grid-column:1/-1!important;justify-self:center!important}
+@media(max-width:700px){
+ html body:has(main[data-page="home"]) .masthead-grid{
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:auto auto auto!important;
+  gap:8px!important;padding:9px 0!important;
+ }
+ html body:has(main[data-page="home"]) .masthead .brand{justify-self:center!important}
+ html body:has(main[data-page="home"]) .masthead .head-actions{
+  grid-row:2!important;grid-column:1!important;gap:8px!important;
+ }
+ html body:has(main[data-page="home"]) .masthead .head-actions .dawly-account-link,
+ html body:has(main[data-page="home"]) .masthead .head-actions .cart-button{
+  min-height:36px!important;padding:5px 11px!important;font-size:12px!important;
+ }
+ html body:has(main[data-page="home"]) .masthead .search-form{grid-row:3!important;grid-column:1!important}
+}
