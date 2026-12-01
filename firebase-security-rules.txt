@@ -111,13 +111,17 @@ service cloud.firestore {
           "orderNumber", "customerName", "customerPhone", "customerAddress",
           "notes", "items", "totalText", "status", "source", "createdAt",
           "productSubtotal", "totalAmount",
-          "totalIsComplete", "whatsappStatus"
+          "totalIsComplete", "whatsappStatus", "customerUid"
         ])
         && request.resource.data.orderNumber is string
         && request.resource.data.orderNumber.matches("^DW-[0-9]{8}$")
         && request.resource.data.status == "new"
         && request.resource.data.source == "website"
         && request.resource.data.createdAt == request.time
+        && (
+          !request.resource.data.keys().hasAny(["customerUid"])
+          || (request.auth != null && request.resource.data.customerUid == request.auth.uid)
+        )
         && request.resource.data.customerName is string
         && request.resource.data.customerName.size() > 0
         && request.resource.data.customerName.size() <= 80
@@ -150,7 +154,9 @@ service cloud.firestore {
               || (request.resource.data.totalAmount is number && request.resource.data.totalAmount >= 0))
           )
         );
-      allow read, update, delete: if isStoreAdmin();
+      allow read: if isStoreAdmin()
+        || (request.auth != null && resource.data.customerUid == request.auth.uid);
+      allow update, delete: if isStoreAdmin();
     }
   }
 }
