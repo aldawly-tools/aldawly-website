@@ -117,3 +117,96 @@ html body main[data-page="home"] .dawly-about-card{border-radius:16px!important;
  html body main[data-page="home"] #products .product-grid{gap:9px!important}
 }
 @media(prefers-reduced-motion:reduce){html body main[data-page="home"] *{scroll-behavior:auto!important;transition:none!important}}
+
+
+/* Final homepage header refinement: compact, balanced and mobile-safe. */
+html body:has(main[data-page="home"]) .masthead-grid{
+  min-height:0!important;
+  padding:12px 0 10px!important;
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto!important;
+  grid-template-rows:auto auto!important;
+  align-items:center!important;
+  gap:10px 12px!important;
+}
+html body:has(main[data-page="home"]) .masthead .brand{
+  grid-column:1!important;grid-row:1!important;
+  display:flex!important;align-items:center!important;gap:10px!important;
+  min-width:0!important;max-width:100%!important;
+}
+html body:has(main[data-page="home"]) .masthead .brand-mark,
+html body:has(main[data-page="home"]) .masthead .brand-mark svg{
+  width:54px!important;height:54px!important;flex:0 0 54px!important;
+}
+html body:has(main[data-page="home"]) .masthead .brand-copy{min-width:0!important;gap:0!important}
+html body:has(main[data-page="home"]) .masthead .brand-name{font-size:25px!important;line-height:1.12!important}
+html body:has(main[data-page="home"]) .masthead .brand-tag{
+  display:block!important;margin-top:3px!important;
+  font-size:15px!important;line-height:1.25!important;white-space:normal!important;
+}
+html body:has(main[data-page="home"]) .masthead .head-actions{
+  grid-column:2!important;grid-row:1!important;
+  display:flex!important;align-items:center!important;gap:7px!important;
+  min-width:0!important;flex-wrap:nowrap!important;
+}
+html body:has(main[data-page="home"]) .masthead .dawly-account-link{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  min-height:38px!important;padding:6px 11px!important;font-size:13px!important;
+  line-height:1.2!important;white-space:nowrap!important;border-width:1px!important;
+}
+html body:has(main[data-page="home"]) .masthead .head-action{display:none!important}
+html body:has(main[data-page="home"]) .masthead .cart-button{
+  display:inline-flex!important;align-items:center!important;gap:4px!important;
+  min-height:38px!important;padding:4px 7px!important;font-size:11px!important;
+}
+html body:has(main[data-page="home"]) .masthead .cart-icon svg{width:23px!important;height:23px!important}
+html body:has(main[data-page="home"]) .masthead .search-form{
+  grid-column:1/-1!important;grid-row:2!important;
+  display:flex!important;align-items:center!important;
+  width:100%!important;min-width:0!important;height:50px!important;
+  max-height:50px!important;margin:0!important;overflow:hidden!important;
+}
+html body:has(main[data-page="home"]) .masthead .search-form input{
+  min-width:0!important;height:46px!important;padding-inline:12px!important;
+  font-size:14px!important;line-height:1.3!important;
+}
+html body:has(main[data-page="home"]) .masthead .search-form button[type="submit"]{
+  display:grid!important;flex:0 0 46px!important;width:46px!important;
+  min-width:46px!important;height:46px!important;padding:0!important;
+}
+html body:has(main[data-page="home"]) .masthead .search-form button[type="submit"] svg{
+  width:23px!important;height:23px!important;
+}
+html body:has(main[data-page="home"]) .masthead .search-form .dawly-voice-search{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  flex:0 0 46px!important;width:46px!important;min-width:46px!important;
+  height:46px!important;max-height:46px!important;margin:0!important;padding:0!important;
+  border-radius:8px!important;background:#f2c400!important;color:#171717!important;
+}
+html body:has(main[data-page="home"]) .masthead .search-form .dawly-voice-search svg{
+  display:block!important;width:22px!important;height:22px!important;
+}
+html body:has(main[data-page="home"]) main#mainContent{display:flex!important;flex-direction:column!important}
+html body:has(main[data-page="home"]) main#mainContent > .hero-shell{order:0!important}
+html body:has(main[data-page="home"]) main#mainContent > #products{order:1!important}
+html body:has(main[data-page="home"]) main#mainContent > #categories{order:2!important}
+html body:has(main[data-page="home"]) main#mainContent > .dawly-all-tools{order:3!important}
+html body:has(main[data-page="home"]) main#mainContent > #brands{order:4!important}
+html body:has(main[data-page="home"]) main#mainContent > #about{order:5!important}
+@media(max-width:700px){
+ html body:has(main[data-page="home"]) .masthead-grid{padding:9px 0!important;gap:8px 7px!important}
+ html body:has(main[data-page="home"]) .masthead .brand-mark,
+ html body:has(main[data-page="home"]) .masthead .brand-mark svg{width:46px!important;height:46px!important;flex-basis:46px!important}
+ html body:has(main[data-page="home"]) .masthead .brand-name{font-size:21px!important}
+ html body:has(main[data-page="home"]) .masthead .brand-tag{font-size:12px!important}
+ html body:has(main[data-page="home"]) .masthead .dawly-account-link{min-height:35px!important;padding:5px 8px!important;font-size:12px!important}
+ html body:has(main[data-page="home"]) .masthead .cart-button{min-height:35px!important;padding:3px 5px!important}
+ html body:has(main[data-page="home"]) .masthead .search-form{height:46px!important;max-height:46px!important}
+ html body:has(main[data-page="home"]) .masthead .search-form input{height:42px!important;font-size:12px!important}
+ html body:has(main[data-page="home"]) .masthead .search-form button[type="submit"],
+ html body:has(main[data-page="home"]) .masthead .search-form .dawly-voice-search{
+  flex-basis:40px!important;width:40px!important;min-width:40px!important;height:42px!important;max-height:42px!important
+ }
+ html body:has(main[data-page="home"]) .masthead .search-form button[type="submit"] svg,
+ html body:has(main[data-page="home"]) .masthead .search-form .dawly-voice-search svg{width:20px!important;height:20px!important}
+}
