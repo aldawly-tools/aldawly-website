@@ -11975,3 +11975,47 @@ body{font-family:"Cairo",Tahoma,Arial,sans-serif}
  .hero-shell .hero-copy h2{font-size:18px!important}
  .hero-shell .hero-copy p{font-size:11px!important;line-height:1.7!important}
 }
+
+
+/* Dawly categories: restore readable copy and apply approved black/yellow/white identity */
+html body main#mainContent #categories,
+html body main#mainContent #categories .container{color:#171717!important}
+html body main#mainContent #categories .section-title,
+html body main#mainContent #categories .section-subtitle{color:#171717!important;opacity:1!important;visibility:visible!important}
+html body main#mainContent #categories .section-title:before{background:#f2c400!important}
+html body main#mainContent #categories #categoryTiles>.category-row-card{
+  height:auto!important;min-height:108px!important;max-height:none!important;
+  background:#fff!important;border:1px solid #e2e2e2!important;
+  border-bottom:4px solid #f2c400!important;overflow:visible!important;
+}
+html body main#mainContent #categories #categoryTiles>.category-row-card .category-copy{
+  display:flex!important;flex:1 1 auto!important;min-width:0!important;
+  min-height:0!important;height:auto!important;opacity:1!important;visibility:visible!important;
+  overflow:visible!important;color:#171717!important;
+}
+html body main#mainContent #categories #categoryTiles>.category-row-card .category-copy strong{
+  display:block!important;color:#171717!important;font-size:14px!important;
+  line-height:1.5!important;white-space:normal!important;opacity:1!important;visibility:visible!important;
+}
+html body main#mainContent #categories #categoryTiles>.category-row-card .category-copy small,
+html body main#mainContent #categories #categoryTiles>.category-row-card .category-availability{
+  display:block!important;color:#555!important;font-size:11px!important;
+  line-height:1.45!important;opacity:1!important;visibility:visible!important;
+}
+html body main#mainContent #categories #categoryTiles>.category-row-card .category-copy b{
+  display:block!important;color:#806000!important;font-size:12px!important;
+  opacity:1!important;visibility:visible!important;
+}
+html body main#mainContent #categories #categoryTiles>.category-row-card .category-browse{
+  display:inline-block!important;color:#171717!important;font-size:10px!important;
+  opacity:1!important;visibility:visible!important;
+}
+html body main#mainContent #categories #categoryTiles>.category-row-card .category-icon{
+  background:#fff7cf!important;color:#171717!important;border:1px solid #f2c400!important;
+}
+html body main#mainContent #categories #categoryTiles>.category-row-card.all{
+  background:#171717!important;border-color:#171717!important;border-bottom-color:#f2c400!important;
+}
+html body main#mainContent #categories #categoryTiles>.category-row-card.all .category-copy strong,
+html body main#mainContent #categories #categoryTiles>.category-row-card.all .category-copy b,
+html body main#mainContent #categories #categoryTiles>.category-row-card.all .category-browse{color:#fff!important}
