@@ -23,7 +23,7 @@
     "beta":"https://static.cdnlogo.com/logos/b/13/beta-tools.svg",
     "elora":"https://www.elora.de/wp-content/uploads/2021/02/elora-logo.png"
   };
-  var canonical={"wurth":"WÜRTH","wera":"Wera","knipex":"KNIPEX","bosch":"BOSCH","dewalt":"DEWALT","milwaukee":"Milwaukee","makita":"Makita","beta":"Beta","gesipa":"GESIPA","luxtools":"LUX-TOOLS","bahco":"BAHCO","koken":"KOKEN","modeco":"MODECO","normex":"Normex","riss":"RISS","elora":"ELORA"};
+  var canonical={"wurth":"WÜRTH","wera":"Wera","knipex":"KNIPEX","bosch":"BOSCH","dewalt":"DEWALT","milwaukee":"Milwaukee","makita":"Makita","beta":"Beta","gesipa":"GESIPA","luxtools":"LUX-TOOLS","bahco":"BAHCO","koken":"KOKEN","modeco":"MODECO","normex":"Normex","riss":"RISS","elora":"ELORA","hazet":"HAZET","gedore":"GEDORE"};
   function render(products){
     if(!Array.isArray(products))return;
     var brands=new Map();
