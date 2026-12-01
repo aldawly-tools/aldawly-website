@@ -31,6 +31,10 @@
       var raw=String(product&&product.brand||"").trim(),key=normalize(raw);
       if(raw&&key&&!brands.has(key))brands.set(key,{name:canonical[key]||raw,imageId:String(product.brandLogoImageId||"").trim()});
     });
+    /* Keep the five requested flagship brands visible even before their first catalog item is added. */
+    [{key:"wurth",name:"WÜRTH"},{key:"bosch",name:"BOSCH"},{key:"knipex",name:"KNIPEX"},{key:"hazet",name:"HAZET"},{key:"gedore",name:"GEDORE"}].forEach(function(brand){
+      if(!brands.has(brand.key))brands.set(brand.key,{name:brand.name,imageId:""});
+    });
     var list=Array.from(brands.entries()).sort(function(a,b){return a[1].name.localeCompare(b[1].name,"ar");});
     if(!list.length)return;
     host.replaceChildren();
