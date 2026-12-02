@@ -2335,7 +2335,7 @@ if (!readyConfig()) {
     if (target && target !== window && (target.src || target.href)) {
       var failedResource = String(target.src || target.href);
       // OneSignal is an optional notifications service; its CDN being blocked must not mark the admin panel as broken.
-      if (/cdn\\.onesignal\\.com|onesignal-init\\.js/i.test(failedResource)) return;
+      if (failedResource.toLowerCase().includes("cdn.onesignal.com") || failedResource.toLowerCase().includes("onesignal-init.js")) return;
       report("تعذر تحميل الملف: " + failedResource);
     } else if (event.message) {
       report(event.message + (event.filename ? " — " + event.filename.split("/").pop() + ":" + event.lineno : ""));
