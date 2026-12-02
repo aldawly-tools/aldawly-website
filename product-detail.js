@@ -145,7 +145,6 @@
       document.head.appendChild(canonicalTag);
     }
     canonicalTag.href = canonicalUrl.href;
-    updateProductStructuredData(item, name, seoDescription, canonicalUrl, finalPrice);
     const imageIds = Array.isArray(item.imageIds) && item.imageIds.length ? item.imageIds : (item.imageId ? [item.imageId] : []);
     const extraImages = Array.isArray(item.images) ? item.images : [];
     const gallerySources = [];
@@ -179,6 +178,7 @@
     const offerExpired=timerEnabled&&(!Number.isFinite(offerEndsAt)||offerEndsAt<=Date.now());
     const discountPercent = offerExpired?0:Math.max(0,Math.min(90,Number(item.discountPercent)||0));
     const finalPrice = basePrice===null?null:(discountPercent?Math.round(basePrice*(1-discountPercent/100)*100)/100:basePrice);
+    updateProductStructuredData(item, name, seoDescription, canonicalUrl, finalPrice);
     const price = finalPrice===null?escapeHtml(formatPrice(item.price)):(discountPercent?'<strong>'+escapeHtml(money(finalPrice))+'</strong><del>'+escapeHtml(money(basePrice))+'</del><em class="product-discount">خصم '+discountPercent+'%</em>':escapeHtml(money(finalPrice)));
     const offerTimerHtml=Number.isFinite(offerEndsAt)&&!offerExpired?'<div id="detailOfferCountdown" class="product-offer-countdown detail-offer-countdown" data-offer-end="'+offerEndsAt+'"><div class="offer-countdown-heading"><span>⏳ ينتهي العرض خلال</span><b>عرض محدود</b></div><div class="offer-countdown-units"><span><strong data-time-unit="days">00</strong><small>يوم</small></span><span><strong data-time-unit="hours">00</strong><small>ساعة</small></span><span><strong data-time-unit="minutes">00</strong><small>دقيقة</small></span><span><strong data-time-unit="seconds">00</strong><small>ثانية</small></span></div></div>':"";
     const stockKnown = Number.isInteger(item.stock) && item.stock >= 0;
