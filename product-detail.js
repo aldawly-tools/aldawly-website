@@ -28,6 +28,40 @@
     }
     tag.content = value;
   }
+  function updateProductStructuredData(item, name, description, canonicalUrl, finalPrice) {
+    let script = document.getElementById("dawlyProductStructuredData");
+    if (!script) {
+      script = document.createElement("script");
+      script.id = "dawlyProductStructuredData";
+      script.type = "application/ld+json";
+      document.head.appendChild(script);
+    }
+    const image = String(item.image || "").trim();
+    const brand = cleanProductCopy(item.brand || item.brandName || item.manufacturer || "");
+    const data = {
+      "@context": "https://schema.org",
+      "@type": "Product",
+      "name": name,
+      "description": description,
+      "url": canonicalUrl.href,
+      "category": cleanProductCopy(item.cat || "عدد وأدوات"),
+      "brand": brand ? {"@type":"Brand","name":brand} : undefined,
+      "image": /^https?:\\/\\//i.test(image) ? [image] : undefined,
+      "sku": cleanProductCopy(item.sku || item.code || item.model || "") || undefined
+    };
+    if (finalPrice !== null) {
+      data.offers = {
+        "@type": "Offer",
+        "priceCurrency": "EGP",
+        "price": String(finalPrice),
+        "availability": Number.isInteger(item.stock) && item.stock === 0
+          ? "https://schema.org/OutOfStock"
+          : "https://schema.org/InStock",
+        "url": canonicalUrl.href
+      };
+    }
+    script.textContent = JSON.stringify(data).replace(/</g, "\\u003c");
+  }
   function cleanProductName(value) {
     let text = cleanProductCopy(value).replace(/[\uFE0E\uFE0F\u200D]/g, "").replace(/[\u{1F1E6}-\u{1F1FF}]/gu, " ").replace(/\p{Extended_Pictographic}/gu, " ");
     text = text.replace(/\s+(?:لو بتدور(?:ي)?|لو عايز|لو محتاج|لو محتاجة|سرعة في الأداء|دقة في التحكم|جودة للمحترفين|شغل أنضف|اطلب الآن).*/iu, "").replace(/\s+/g, " ").trim();
@@ -109,6 +143,7 @@
       document.head.appendChild(canonicalTag);
     }
     canonicalTag.href = canonicalUrl.href;
+    updateProductStructuredData(item, name, seoDescription, canonicalUrl, finalPrice);
     const imageIds = Array.isArray(item.imageIds) && item.imageIds.length ? item.imageIds : (item.imageId ? [item.imageId] : []);
     const extraImages = Array.isArray(item.images) ? item.images : [];
     const gallerySources = [];
