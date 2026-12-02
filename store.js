@@ -1555,63 +1555,45 @@
 
     const orderNumber = createUniqueOrderNumber();
     const pricing = cartPricing();
-    let itemNumber = 0;
-    const lines = cart.map(function(line) {
+    const productBlocks = cart.map(function(line, index) {
       const item = products.find(function(entry) {
-        return String(entry.id) === String(line.id) ||
-          (entry._docId !== undefined && String(entry._docId) === String(line.id));
+        return String(entry.id) === String(line.id) || (entry._docId !== undefined && String(entry._docId) === String(line.id));
       });
       if (!item) return "";
-      itemNumber += 1;
       const productUrl = new URL("product.html?id=" + encodeURIComponent(item.id), window.location.href).toString();
-      const rawImageUrl = item.image || item.imageUrl || item.photo || item.imageURL || "";
-      const productImageUrl = rawImageUrl && /^https?:\/\//i.test(String(rawImageUrl))
-        ? String(rawImageUrl)
-        : rawImageUrl
-          ? new URL(String(rawImageUrl), window.location.href).toString()
-          : productUrl;
       const price = productCurrentPrice(item);
-      const priceLines = price === null
-        ? "السعر: عند الاستفسار"
-        : "سعر الوحدة: " + money(price) + " | إجمالي المنتج: " + money(price * line.qty);
       const brand = productBrand(item);
       const code = item.sku || item.code || item.model || item.partNumber || "";
-      const details = cleanProductCopy(item.desc || item.description || item.details || item.specs || "");
-      return itemNumber + ") " + cleanOrderProductName(item.name) +
-        (brand ? "\nالماركة: " + brand : "") +
-        (code ? "\nالكود / الموديل: " + code : "") +
-        "\nالكمية: " + line.qty + "\n" + priceLines +
-        (details ? "\nالتفاصيل: " + details.slice(0, 240) : "") +
-        "\n🖼️ صورة المنتج: " + productImageUrl +
+      return (index + 1) + ") " + cleanOrderProductName(item.name).slice(0, 160) +
+        (brand ? "\nالماركة: " + brand : "") + (code ? "\nالكود: " + String(code).slice(0, 70) : "") +
+        "\nالكمية: " + line.qty + "\nالسعر: " + (price === null ? "عند الاستفسار" : money(price)) +
+        "\nالإجمالي: " + (price === null ? "عند الاستفسار" : money(price * line.qty)) +
         "\nرابط المنتج: " + productUrl;
     }).filter(Boolean);
-    if (!lines.length || lines.length !== cart.length) {
+    if (!productBlocks.length || productBlocks.length !== cart.length) {
       alert("تعذر تحميل بيانات أحد المنتجات. حدّث الصفحة ثم راجع طلبك.");
       return null;
     }
-
     const totalText = pricing.pricedCount === pricing.itemCount
       ? "إجمالي المنتجات: " + money(pricing.total)
-      : pricing.pricedCount
-        ? "مجموع المنتجات المسعّرة: " + money(pricing.total) + "\nبعض المنتجات سعرها عند الاستفسار"
-        : "الإجمالي النهائي بعد تأكيد الأسعار";
-    const message = [
-      "🛒 *طلب جديد من متجر الدولي*",
-      "رقم الطلب: *" + orderNumber + "*",
-      "",
-      "👤 *بيانات العميل*",
-      "الاسم: " + customerName,
-      "الهاتف: " + customerPhone,
-      "العنوان: " + customerAddress,
-      "",
-      "📦 *المنتجات (" + pricing.itemCount + ")*",
-      lines.join("\n\n"),
-      "",
-      "💰 *ملخص الطلب*",
-      totalText,
-      "",
-      "برجاء تأكيد توفر المنتج."
-    ].join("\n");
+      : pricing.pricedCount ? "مجموع المنتجات المسعّرة: " + money(pricing.total) + "\nبعض المنتجات سعرها عند الاستفسار"
+      : "الإجمالي النهائي بعد تأكيد الأسعار";
+    const customerHeader = ["🛒 طلب جديد من متجر الدولي", "رقم الطلب: " + orderNumber,
+      "العميل: " + customerName, "الهاتف: " + customerPhone, "العنوان: " + customerAddress,
+      "عدد المنتجات: " + pricing.itemCount, ""].join("\n");
+    const rawParts = [];
+    let currentPart = "";
+    productBlocks.forEach(function(block) {
+      const candidate = currentPart ? currentPart + "\n\n" + block : block;
+      if (currentPart && customerHeader.length + candidate.length + 250 > 1800) {
+        rawParts.push(currentPart); currentPart = block;
+      } else currentPart = candidate;
+    });
+    if (currentPart) rawParts.push(currentPart);
+    const messages = rawParts.map(function(part, index) {
+      return customerHeader + "المنتجات — الجزء " + (index + 1) + " من " + rawParts.length + "\n" + part +
+        (index === rawParts.length - 1 ? "\n\n" + totalText + "\nبرجاء تأكيد توفر المنتجات." : "\n\nيتبع الطلب في الجزء التالي.");
+    });
 
     const orderItems = cart.map(function(line) {
       const item = products.find(function(entry) {
@@ -1634,8 +1616,9 @@
 
     return {
       number:orderNumber,
-      message:message,
-      url:"https://wa.me/" + selectedAdmin + "?text=" + encodeURIComponent(message),
+      message:messages.join("\\n\\n"),
+      messages:messages,
+      url:"https://wa.me/" + selectedAdmin + "?text=" + encodeURIComponent(messages[0]),
       customerName:customerName,
       customerPhone:customerPhone,
       customerAddress:customerAddress,
@@ -1684,7 +1667,32 @@
       link.href = order.url;
       link.textContent = "فتح واتساب وإرسال الطلب رقم " + order.number;
     }
-    if (summary) summary.textContent = "تم تجهيز الطلب رقم " + order.number + " ويشمل " + order.orderItems.length + " منتجات. ستجد رسالة مفصلة تحتوي على بياناتك والكميات والأسعار وروابط المنتجات.";
+    let nextPartIndex = 1;
+    let partControl = document.getElementById("orderWhatsappNextPart");
+    if (!partControl && link) {
+      partControl = document.createElement("button");
+      partControl.id = "orderWhatsappNextPart";
+      partControl.type = "button";
+      partControl.className = "checkout-back-button";
+      partControl.style.cssText = "display:block;width:100%;margin-top:12px";
+      link.insertAdjacentElement("afterend", partControl);
+    }
+    if (partControl) {
+      partControl.disabled = false;
+      partControl.hidden = order.messages.length < 2;
+      partControl.textContent = order.messages.length > 1 ? "فتح الجزء التالي (2 من " + order.messages.length + ")" : "";
+      partControl.onclick = function() {
+        if (nextPartIndex >= order.messages.length) return;
+        const partUrl = "https://wa.me/" + order.selectedAdmin + "?text=" + encodeURIComponent(order.messages[nextPartIndex]);
+        window.open(partUrl, "_blank");
+        nextPartIndex++;
+        if (nextPartIndex < order.messages.length) partControl.textContent = "فتح الجزء التالي (" + (nextPartIndex + 1) + " من " + order.messages.length + ")";
+        else { partControl.textContent = "تم فتح جميع أجزاء الطلب"; partControl.disabled = true; }
+      };
+    }
+    if (summary) summary.textContent = order.messages.length > 1
+      ? "الطلب رقم " + order.number + " يحتوي على " + order.orderItems.length + " منتجًا. تم تقسيمه إلى " + order.messages.length + " رسائل لضمان وصول كل المنتجات. أرسل الجزء الأول ثم ارجع واضغط زر الجزء التالي حتى تكتمل الرسائل."
+      : "تم تجهيز الطلب رقم " + order.number + " ويشمل " + order.orderItems.length + " منتجات. أرسل الرسالة من واتساب لتأكيد الطلب.";
     setCheckoutStep("whatsapp");
     // Open WhatsApp immediately so the existing customer-send flow is not blocked.
     const whatsappWindow = window.open(order.url, "_blank");
