@@ -11,12 +11,18 @@ export async function onRequest() {
     const products = await listProducts();
     const urls = [
       { loc: ORIGIN + "/", changefreq: "daily", priority: "1.0" },
-      { loc: ORIGIN + "/products.html", changefreq: "daily", priority: "0.9" },
-      { loc: ORIGIN + "/advisor.html", changefreq: "monthly", priority: "0.6" }
+      { loc: ORIGIN + "/products", changefreq: "daily", priority: "0.9" },
+      { loc: ORIGIN + "/assistant.html", changefreq: "monthly", priority: "0.6" }
     ];
 
     products.forEach(product => {
-      if (!product || product.id == null || product.isActive === false || product.hidden === true || product.deleted === true) return;
+      // Include only products that are intended to be visible in the public store.
+      if (!product || product.id == null ||
+          product.isActive === false ||
+          product.hidden === true ||
+          product.hiddenFromStore === true ||
+          product.deleted === true) return;
+
       urls.push({
         loc: ORIGIN + "/product?id=" + encodeURIComponent(String(product.id)),
         changefreq: "weekly",
@@ -24,16 +30,16 @@ export async function onRequest() {
       });
     });
 
-    const body = '<?xml version="1.0" encoding="UTF-8"?>\n' +
-      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+    const body = '<?xml version="1.0" encoding="UTF-8"?>\\n' +
+      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\\n' +
       urls.map(item => [
         "  <url>",
         "    <loc>" + xml(item.loc) + "</loc>",
         "    <changefreq>" + item.changefreq + "</changefreq>",
         "    <priority>" + item.priority + "</priority>",
         "  </url>"
-      ].join("\n")).join("\n") +
-      "\n</urlset>";
+      ].join("\\n")).join("\\n") +
+      "\\n</urlset>";
 
     return new Response(body, {
       status: 200,
