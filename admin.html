@@ -287,6 +287,7 @@ body{background:#f4f5f7;color:#252a31}
       <button type="button" class="dashboard-tab" data-tab="ordersPanel" data-filter="cancelled" role="tab" aria-selected="false"><span>⊘</span> الطلبات الملغية</button>
       <button type="button" class="dashboard-tab" data-tab="postPanel" role="tab" aria-selected="false"><span>✎</span> منشئ البوستات</button>
       <button type="button" class="dashboard-tab" data-tab="analyticsPanel" role="tab" aria-selected="false"><span>▥</span> الإحصائيات</button>
+      <button type="button" class="dashboard-tab" data-tab="inventoryPanel" role="tab" aria-selected="false"><span>▤</span> إدارة المخزون</button>
       <a class="admin-store-link" href="index.html">↗ عرض المتجر</a>
     </nav>
     <div class="dashboard-stats" aria-label="ملخص المتجر">
@@ -366,6 +367,7 @@ body{background:#f4f5f7;color:#252a31}
           <div class="field"><label for="brand">الماركة</label><input id="brand" placeholder="Würth / Bosch / Wera"><small class="muted">اكتب اسم الشركة، ثم ارفع لوجوها الرسمي مرة واحدة ليُستخدم مع كل منتجاتها.</small></div>
           <div class="field"><label for="cat">القسم</label><select id="cat"><option>عدد يدوية</option><option>عدد كهربائية</option><option>مستلزمات الورش</option><option>قياس</option></select></div>
           <div class="field"><label for="price">السعر</label><input id="price" placeholder="السعر عند الاستفسار"></div>
+          <div class="field"><label for="stock">الكمية المتاحة بالمخزون</label><input id="stock" type="number" min="0" step="1" inputmode="numeric" placeholder="اتركه فارغًا إذا لم يتم جرد الكمية"><small class="muted">تُخصم الكمية تلقائيًا عند تأكيد الطلب إذا كانت مسجلة.</small></div>
         <div class="field" style="grid-column:1/-1;padding:14px;border:1px solid #f0c9cd;border-radius:12px;background:#fff8f8">
           <label for="discountPercent" style="display:block;margin-bottom:8px">نسبة الخصم لهذا المنتج (%)</label>
           <input id="discountPercent" type="number" min="0" max="90" step="1" value="0" inputmode="numeric" placeholder="مثال: 15" style="width:100%;margin-bottom:14px">
@@ -406,6 +408,7 @@ body{background:#f4f5f7;color:#252a31}
  <small class="muted" style="display:block;margin-top:9px">القيمة تقديرية من أسعار الأصناف المحفوظة داخل الطلبات، وقد لا تشمل الأصناف التي لم يُسجل لها سعر.</small>
 </section>
 <div class="field"><label for="orderSearch">بحث في الطلبات</label><input id="orderSearch" type="search" placeholder="رقم الطلب أو اسم العميل أو الهاتف"></div><div class="field"><label for="orderFilter">تصفية الطلبات حسب الحالة</label><select id="orderFilter"><option value="all">كل الطلبات</option><option value="new">جديد</option><option value="confirmed">تم التأكيد</option><option value="shipped">تم الشحن</option><option value="delivered">تم التسليم</option><option value="cancelled">ملغي</option></select></div><div class="actions" style="gap:10px;align-items:end;flex-wrap:wrap"><div class="field" style="flex:1;min-width:130px"><label for="orderDateFrom">من تاريخ</label><input id="orderDateFrom" type="date"></div><div class="field" style="flex:1;min-width:130px"><label for="orderDateTo">إلى تاريخ</label><input id="orderDateTo" type="date"></div><button class="light" id="clearOrderDates" type="button">مسح التاريخ</button></div><div id="ordersList" class="products"><p class="muted">جارٍ تحميل الطلبات…</p></div></section>\n    <div class="card admin-panel hidden" id="catalogPanel" role="tabpanel"><div class="actions" style="justify-content:space-between;align-items:center"><h2 style="margin:0">المنتجات الحالية (<span id="count">0</span>)</h2><div class="actions"><button class="light" id="importBtn" type="button">استيراد products.js</button><button class="light" id="exportBtn" type="button">تنزيل نسخة</button></div></div><input id="importFile" type="file" accept=".js,.txt,text/javascript,text/plain" hidden><p class="muted">الصور المرفوعة محفوظة في قاعدة المتجر؛ نسخة products.js تحفظ بيانات المنتجات فقط.</p><div class="field"><label for="productSearch">ابحث في المنتجات</label><input id="productSearch" type="search" placeholder="اسم المنتج أو الماركة أو القسم أو رقم المنتج"></div><p class="muted" id="listSummary" aria-live="polite"></p><div class="products" id="productList"></div></div>
+    <section class="card admin-panel hidden" id="inventoryPanel" role="tabpanel"><div class="actions" style="justify-content:space-between;align-items:center"><div><h2 style="margin:0">إدارة المخزون</h2><p class="muted">تحديث الكميات ومراجعة المنتجات النافدة أو القريبة من النفاد.</p></div><button class="light" type="button" id="refreshInventoryBtn">تحديث القائمة</button></div><div class="analytics-grid"><div class="analytics-card"><span>منتجات لها كمية مسجلة</span><strong id="inventoryTrackedCount">0</strong></div><div class="analytics-card"><span>نفد المخزون</span><strong id="inventoryOutCount">0</strong></div><div class="analytics-card"><span>كمية منخفضة (5 أو أقل)</span><strong id="inventoryLowCount">0</strong></div></div><p class="status" id="inventoryStatus" aria-live="polite"></p><div class="field"><label for="inventorySearch">بحث في المخزون</label><input id="inventorySearch" type="search" placeholder="اسم المنتج أو الماركة أو رقم المنتج"></div><div id="inventoryList" class="products"></div></section>
     <section class="card admin-panel hidden" id="pricingPanel" role="tabpanel">
       <div class="product-control-heading"><span>٪</span><div><strong>إدارة الأسعار بالجملة</strong><small>تعديل أسعار المنتجات دفعة واحدة مع معاينة وسجل تراجع</small></div></div>
       <p class="muted">اختر زيادة أو تخفيض، واكتب النسبة. سيتم تطبيقها على كل المنتجات ذات السعر الرقمي فقط. المنتجات التي سعرها عند الاستفسار أو لا يحتوي على رقم ستظل كما هي.</p>
@@ -462,7 +465,7 @@ import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signO
 import { collection, deleteDoc, doc, getDoc, getDocs, getFirestore, setDoc, serverTimestamp, writeBatch, query, orderBy, updateDoc, runTransaction, where, getCountFromServer, increment } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
 
 const $ = function (id) { return document.getElementById(id); };
-const ids = ["dashboardPanel", "productPanel", "catalogPanel", "pricingPanel", "ordersPanel", "postPanel", "analyticsPanel"];
+const ids = ["dashboardPanel", "productPanel", "catalogPanel", "pricingPanel", "ordersPanel", "postPanel", "analyticsPanel", "inventoryPanel"];
 const config = window.DAWLY_FIREBASE_CONFIG || {};
 const ADMIN_EMAILS = new Set(["elgoharemahmoud@gmail.com", "ahmedelgohare90@gmail.com"]);
 function isAuthorizedAdmin(user) {
@@ -567,6 +570,7 @@ document.querySelectorAll(".dashboard-tab").forEach(function(button) {
     window.scrollTo({top:0,behavior:"smooth"});
     if(button.dataset.tab==="ordersPanel"&&typeof loadOrders==="function")loadOrders();
     if(button.dataset.tab==="analyticsPanel"&&typeof loadAnalytics==="function")loadAnalytics();
+    if(button.dataset.tab==="inventoryPanel"){if(typeof loadProducts==="function")loadProducts();renderInventory();}
   });
 });
 function message(target, text) { target.textContent = text || ""; }
@@ -928,6 +932,25 @@ async function loadProducts(force) {
   refreshPostProducts();
 }
 
+function renderInventory(){
+ const term=String($("inventorySearch").value||"").trim().toLocaleLowerCase("ar");
+ const tracked=products.filter(p=>Number.isInteger(p.stock)&&p.stock>=0);
+ $("inventoryTrackedCount").textContent=String(tracked.length);
+ $("inventoryOutCount").textContent=String(tracked.filter(p=>p.stock===0).length);
+ $("inventoryLowCount").textContent=String(tracked.filter(p=>p.stock>0&&p.stock<=5).length);
+ const rows=products.filter(p=>!term||[p.name,p.brand,p.cat,p.id].join(" ").toLocaleLowerCase("ar").includes(term)).sort((a,b)=>(Number.isInteger(a.stock)?a.stock:999999)-(Number.isInteger(b.stock)?b.stock:999999));
+ $("inventoryList").innerHTML=rows.map(p=>'<div class="product"><div style="min-width:0;flex:1"><strong>'+escapeHtml(p.name)+'</strong><small>'+escapeHtml(p.brand||"بدون ماركة")+' · كود '+escapeHtml(p.id)+' · '+(Number.isInteger(p.stock)?(p.stock===0?'<b style="color:#b20f19">نفد المخزون</b>':p.stock<=5?'<b style="color:#946500">كمية منخفضة</b>':'متوفر'):'لم يتم تسجيل الكمية')+'</small></div><div style="display:flex;gap:7px;align-items:center;min-width:190px"><input aria-label="الكمية المتاحة" data-inventory-qty="'+escapeHtml(p.id)+'" type="number" min="0" step="1" placeholder="الكمية" value="'+(Number.isInteger(p.stock)&&p.stock>=0?p.stock:"")+'"><button class="red" type="button" data-save-stock="'+escapeHtml(p.id)+'">حفظ</button></div></div>').join("")||'<p class="muted">لا توجد منتجات مطابقة.</p>';
+}
+$("inventoryList").addEventListener("click",async function(e){
+ const btn=e.target.closest("[data-save-stock]");if(!btn)return;
+ const id=String(btn.dataset.saveStock),input=$("inventoryList").querySelector('[data-inventory-qty="'+CSS.escape(id)+'"]');
+ if(!input||input.value.trim()===""||!Number.isInteger(Number(input.value))||Number(input.value)<0){$("inventoryStatus").textContent="أدخل كمية صحيحة تساوي صفرًا أو أكثر.";return;}
+ btn.disabled=true;$("inventoryStatus").textContent="جارٍ تحديث المخزون…";
+ try{await updateDoc(doc(db,"products",id),{stock:Number(input.value),updatedAt:serverTimestamp()});const p=products.find(x=>String(x.id)===id);if(p)p.stock=Number(input.value);saveCatalogCache();renderInventory();renderProducts();$("inventoryStatus").textContent="تم تحديث كمية المنتج. سيتم خصمها تلقائيًا عند تأكيد الطلب.";}
+ catch(err){$("inventoryStatus").textContent="تعذر تحديث المخزون: "+(err.message||"تحقق من صلاحيات Firebase.");btn.disabled=false;}
+});
+$("inventorySearch").addEventListener("input",renderInventory);
+$("refreshInventoryBtn").addEventListener("click",async function(){ $("inventoryStatus").textContent="جارٍ تحديث البيانات…";try{await loadProducts(true);renderInventory();$("inventoryStatus").textContent="تم تحديث المخزون.";}catch(err){$("inventoryStatus").textContent="تعذر تحديث المخزون: "+(err.message||"");}});
 // إدارة الأسعار بالجملة: معاينة مستقلة، سجل آخر عملية، وتراجع آمن.
 let bulkPricePreviewData = null;
 let bulkPriceBusy = false;
@@ -1730,6 +1753,7 @@ async function editProduct(id) {
   if(product.brandLogoImageId){getDoc(doc(db,"productImages",String(product.brandLogoImageId))).then(function(snapshot){if(snapshot.exists()&&snapshot.data().data){const logoData=snapshot.data();selectedBrandLogoScale=Math.max(16,Math.min(100,Number(logoData.scale)||34));$("brandLogoScale").value=String(selectedBrandLogoScale);$("brandLogoScaleValue").textContent=String(selectedBrandLogoScale);$("brandLogoPreview").style.maxHeight=selectedBrandLogoScale+"px";$("brandLogoPreview").src=logoData.data;$("brandLogoPreview").classList.remove("hidden");$("brandLogoEmpty").classList.add("hidden");$("brandLogoStatus").textContent="اللوجو الحالي محفوظ لهذا البرند. يمكنك تغيير حجمه أو استبداله.";}}).catch(function(){ });}
   $("cat").value = product.cat || "عدد يدوية";
   $("price").value = product.price || "";
+  $("stock").value = Number.isInteger(product.stock) && product.stock >= 0 ? String(product.stock) : "";
   $("discountPercent").value = String(Math.max(0,Math.min(90,Number(product.discountPercent)||0)));
   $("offerTimerEnabled").checked = product.offerTimerEnabled === true;
   $("offerEndsAt").value = product.offerEndsAt && Number.isFinite(Date.parse(product.offerEndsAt)) ? new Date(new Date(product.offerEndsAt).getTime()-new Date(product.offerEndsAt).getTimezoneOffset()*60000).toISOString().slice(0,16) : "";
@@ -2168,6 +2192,7 @@ $("productForm").addEventListener("submit", async function (event) {
       desc:$("desc").value.trim(),
       specs:collectSpecsText(),
       price:$("price").value.trim() || "السعر عند الاستفسار",
+      stock:$("stock").value.trim()===""?null:Math.max(0,Math.floor(Number($("stock").value)||0)),
       discountPercent:Math.max(0,Math.min(90,Number($("discountPercent").value)||0)),
       offerTimerEnabled:$("offerTimerEnabled").checked && !!$("offerEndsAt").value,
       offerEndsAt:$("offerTimerEnabled").checked && $("offerEndsAt").value ? new Date($("offerEndsAt").value).toISOString() : "",
