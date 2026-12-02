@@ -2333,7 +2333,10 @@ if (!readyConfig()) {
   window.addEventListener("error", function (event) {
     var target = event.target;
     if (target && target !== window && (target.src || target.href)) {
-      report("تعذر تحميل الملف: " + (target.src || target.href));
+      var failedResource = String(target.src || target.href);
+      // OneSignal is an optional notifications service; its CDN being blocked must not mark the admin panel as broken.
+      if (/cdn\\.onesignal\\.com|onesignal-init\\.js/i.test(failedResource)) return;
+      report("تعذر تحميل الملف: " + failedResource);
     } else if (event.message) {
       report(event.message + (event.filename ? " — " + event.filename.split("/").pop() + ":" + event.lineno : ""));
     }
