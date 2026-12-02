@@ -16,7 +16,7 @@ export async function onRequest() {
     ];
 
     products.forEach(product => {
-      // Include only products that are intended to be visible in the public store.
+      // Include only products intended to be visible in the public store.
       if (!product || product.id == null ||
           product.isActive === false ||
           product.hidden === true ||
@@ -30,16 +30,16 @@ export async function onRequest() {
       });
     });
 
-    const body = '<?xml version="1.0" encoding="UTF-8"?>\\n' +
-      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\\n' +
+    const body = '<?xml version="1.0" encoding="UTF-8"?>\n' +
+      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
       urls.map(item => [
         "  <url>",
         "    <loc>" + xml(item.loc) + "</loc>",
         "    <changefreq>" + item.changefreq + "</changefreq>",
         "    <priority>" + item.priority + "</priority>",
         "  </url>"
-      ].join("\\n")).join("\\n") +
-      "\\n</urlset>";
+      ].join("\n")).join("\n") +
+      "\n</urlset>";
 
     return new Response(body, {
       status: 200,
