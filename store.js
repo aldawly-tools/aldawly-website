@@ -801,6 +801,11 @@
         '<div class="quantity"><button type="button" data-qty="' + escapeHtml(item.id) + '" data-delta="-1" aria-label="تقليل الكمية">−</button><span>' + line.qty + '</span><button type="button" data-qty="' + escapeHtml(item.id) + '" data-delta="1" aria-label="زيادة الكمية">+</button></div></div></div>' +
         '<button class="remove-item" type="button" data-remove="' + escapeHtml(item.id) + '">حذف</button></div>';
     }).join("") : '<div class="empty-cart">السلة فارغة حاليًا</div>';
+    if (cart.length > 1) {
+      cartItems.insertAdjacentHTML("afterbegin",
+        '<div class="cart-clear-actions"><button type="button" data-clear-cart style="display:block;width:100%;margin:0 0 12px;padding:11px 14px;border:1px solid #d71920;border-radius:10px;background:#fff;color:#c8101e;font-family:inherit;font-size:14px;font-weight:900;cursor:pointer">مسح السلة بالكامل</button></div>'
+      );
+    }
     cartItems.querySelectorAll("img[data-cart-image]").forEach(function (image) {
       if (typeof window.DAWLY_LOAD_PRODUCT_IMAGE !== "function") return;
       window.DAWLY_LOAD_PRODUCT_IMAGE(image.dataset.cartImage).then(function (url) {
@@ -944,6 +949,18 @@
   // Handle cart removal in capture phase so other page widgets cannot swallow the click.
   if (cartItems) {
     cartItems.addEventListener("click", function(event) {
+      const clearButton = event.target.closest("button[data-clear-cart]");
+      if (clearButton && cartItems.contains(clearButton)) {
+        event.preventDefault();
+        event.stopPropagation();
+        event.stopImmediatePropagation();
+        if (cart.length > 1 && window.confirm("هل تريد مسح جميع المنتجات من السلة؟")) {
+          cart = [];
+          pendingOrder = null;
+          renderCartAndProductCards();
+        }
+        return;
+      }
       const button = event.target.closest("button[data-remove]");
       if (!button || !cartItems.contains(button)) return;
       event.preventDefault();
