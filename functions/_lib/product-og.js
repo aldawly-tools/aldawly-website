@@ -18,15 +18,31 @@ function decodeFields(fields) {
   return out;
 }
 export async function listProducts() {
-  const endpoint = "https://firestore.googleapis.com/v1/projects/" + PROJECT +
-    "/databases/(default)/documents/products?pageSize=1000&key=" + API_KEY;
-  const response = await fetch(endpoint, { headers: { accept: "application/json" } });
-  if (!response.ok) throw new Error("Firestore products read failed: " + response.status);
-  const body = await response.json();
-  return (body.documents || []).map(doc => {
-    const id = doc.name.split("/").pop();
-    return Object.assign({ id }, decodeFields(doc.fields || {}));
-  });
+  const base = "https://firestore.googleapis.com/v1/projects/" + PROJECT +
+    "/databases/(default)/documents/products";
+  const products = [];
+  let pageToken = "";
+
+  do {
+    const endpoint = new URL(base);
+    endpoint.searchParams.set("pageSize", "1000");
+    endpoint.searchParams.set("key", API_KEY);
+    if (pageToken) endpoint.searchParams.set("pageToken", pageToken);
+
+    const response = await fetch(endpoint.toString(), {
+      headers: { accept: "application/json" }
+    });
+    if (!response.ok) throw new Error("Firestore products read failed: " + response.status);
+
+    const body = await response.json();
+    (body.documents || []).forEach(doc => {
+      const id = doc.name.split("/").pop();
+      products.push(Object.assign({ id }, decodeFields(doc.fields || {})));
+    });
+    pageToken = body.nextPageToken || "";
+  } while (pageToken);
+
+  return products;
 }
 export async function getProductById(id) {
   const products = await listProducts();
