@@ -1252,7 +1252,67 @@ function printSalesSummary(){
  const period=(from||"البداية")+(to?" إلى "+to:" إلى الآن");
  const popup=window.open("","_blank","width=1000,height=750");
  if(!popup){$("ordersStatus").textContent="اسمح بالنوافذ المنبثقة لطباعة التقرير.";return;}
- const report='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>'+title+'</title><style>@page{size:A4 portrait;margin:12mm}body{font-family:Tahoma,Arial,sans-serif;color:#20242a;font-size:10px;line-height:1.6}.head{border-bottom:3px solid #c8101e;padding-bottom:10px;display:flex;justify-content:space-between}.brand{font-size:21px;font-weight:bold;color:#c8101e}.meta{text-align:left;color:#555}.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:14px 0}.stat{border:1px solid #ddd;padding:8px 4px;text-align:center;border-radius:6px}.stat b{display:block;font-size:17px;color:#b20f19}table{width:100%;border-collapse:collapse;margin-top:12px;table-layout:fixed}th,td{border:1px solid #d8dce1;padding:6px 5px;text-align:right;vertical-align:top;overflow-wrap:anywhere}th{background:#f0f2f4}td small{display:block;color:#68707a;font-size:8px}.total{margin:12px 0;padding:10px;background:#fff4f4;border:1px solid #efc9cc;font-weight:bold}.total strong{font-size:18px;color:#b20f19}.notes{margin-top:12px;padding:9px;border:1px dashed #aaa}.print{margin:12px 0;padding:9px 18px;background:#c8101e;color:white;border:0}@media print{.print{display:none}tr{break-inside:avoid}thead{display:table-header-group}}</style></head><body><header class="head"><div><div class="brand">الدولي للعدد الأصلية</div><b>'+title+'</b></div><div class="meta">الفترة: '+escapeHtml(period)+'<br>تاريخ الطباعة: '+escapeHtml(new Date().toLocaleDateString("ar-EG"))+'</div></header><div class="stats">'+statusCards+'</div><div class="total">إجمالي المبيعات المؤكدة: <strong>'+fmt(total)+' ج.م</strong><br>قيمة الطلبات الجديدة: <strong>'+fmt(newValue)+' ج.م</strong><br>قيمة الطلبات الملغية: <strong>'+fmt(cancelledValue)+' ج.م</strong><br>قيمة المبيعات المؤكدة تشمل الطلبات المؤكدة والمشحونة والمسلّمة فقط.</div><h3>تفاصيل الطلبات ('+fmt(chosen.length)+')</h3><table><thead><tr><th>م</th><th>الطلب والتاريخ</th><th>العميل والهاتف</th><th>المنتجات والكميات</th><th>الحالة</th><th>القيمة</th></tr></thead><tbody>'+rows+'</tbody></table>'+(notes?'<div class="notes"><b>ملاحظات:</b><br>'+notes+'</div>':"")+'<button class="print" onclick="window.print()">طباعة التقرير A4</button></body></html>';
+ const report='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>'+title+'</title><style>@page{size:A4 portrait;margin:12mm}body{font-family:Tahoma,Arial,sans-serif;color:#20242a;font-size:10px;line-height:1.6}.head{border-bottom:3px solid #c8101e;padding-bottom:10px;display:flex;justify-content:space-between}.brand{font-size:21px;font-weight:bold;color:#c8101e}.meta{text-align:left;color:#555}.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:14px 0}.stat{border:1px solid #ddd;padding:8px 4px;text-align:center;border-radius:6px}.stat b{display:block;font-size:17px;color:#b20f19}table{width:100%;border-collapse:collapse;margin-top:12px;table-layout:fixed}th,td{border:1px solid #d8dce1;padding:6px 5px;text-align:right;vertical-align:top;overflow-wrap:anywhere}th{background:#f0f2f4}td small{display:block;color:#68707a;font-size:8px}.total{margin:12px 0;padding:10px;background:#fff4f4;border:1px solid #efc9cc;font-weight:bold}.total strong{font-size:18px;color:#b20f19}.notes{margin-top:12px;padding:9px;border:1px dashed #aaa}.print{margin:12px 0;padding:9px 18px;background:#c8101e;color:white;border:0}@media print{.print{display:none}tr{break-inside:avoid}thead{display:table-header-group}}</style></head><body><header class="head"><div><div class="brand">الدولي للعدد الأصلية</div><b>'+title+'</b></div><div class="meta">الفترة: '+escapeHtml(period)+'<br>تاريخ الطباعة: '+escapeHtml(new Date().toLocaleDateString("ar-EG"))+'</div></header><div class="stats">'+statusCards+'</div><div class="total">إجمالي المبيعات المؤكدة: <strong>'+fmt(total)+' ج.م</strong><br>قيمة الطلبات الجديدة: <strong>'+fmt(newValue)+' ج.م</strong><br>قيمة الطلبات الملغية: <strong>'+fmt(cancelledValue)+' ج.م</strong><br>قيمة المبيعات المؤكدة تشمل الطلبات المؤكدة والمشحونة والمسلّمة فقط.</div><h3>تفاصيل الطلبات ('+fmt(chosen.length)+')</h3><table><thead><tr><th>م</th><th>الطلب والتاريخ</th><th>العميل والهاتف</th><th>المنتجات والكميات</th><th>الحالة</th><th>القيمة</th></tr></thead><tbody>'+rows+'</tbody></table>'+(notes?'<div class="notes"><b>ملاحظات:</b><br>'+notes+'</div>':"")+'<button class="print" onclick="window.print()">طباعة التقرير A4</button>
+<style id="dawly-product-admin-redesign">
+#productPanel{background:#f7f8fa;border:0;box-shadow:none;padding:18px}
+#productPanel>.actions:first-child{background:linear-gradient(120deg,#a90f18,#df2028);color:#fff;padding:18px;border-radius:16px;box-shadow:0 7px 20px #a90f1825}
+#productPanel>.actions:first-child .muted{color:#ffe2e3}
+#productPanel>.actions:first-child button{background:#fff;color:#a90f18}
+#productForm{border:0;margin:16px 0 0;padding:0;display:grid;gap:14px}
+.product-form-section{background:#fff;border:1px solid #e6e8ec;border-radius:17px;padding:18px;box-shadow:0 4px 16px #18202b08;min-width:0}
+.product-form-section>h3{margin:0 0 15px;padding:0 0 12px;border-bottom:1px solid #edf0f2;font-size:17px;color:#a90f18;display:flex;align-items:center;gap:9px}
+.product-form-section>h3:before{content:"";width:5px;height:22px;border-radius:5px;background:#d71920}
+.product-form-section .field{margin:13px 0}
+#productForm>.product-form-section:first-of-type .grid{gap:12px}
+#productForm input:not([type=checkbox]):not([type=range]):not([type=file]),#productForm select,#productForm textarea{border:1px solid #dfe3e8;background:#fcfcfd;border-radius:11px;min-height:47px}
+#productForm input:focus,#productForm select:focus,#productForm textarea:focus{background:#fff;border-color:#d71920;box-shadow:0 0 0 3px #d7192012;outline:0}
+#productForm input[type=file]{display:block;width:100%;padding:12px;border:1px dashed #d2d7de;border-radius:12px;background:#fafbfc}
+#productForm .brand-logo-admin-field{padding:14px;border:1px solid #edf0f2;border-radius:13px;background:#fbfcfd}
+#productForm .image-preview{max-width:220px;max-height:190px;padding:8px;border:1px solid #e7e9ed;background:#fff}
+#productForm .image-gallery-preview{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:9px;margin-top:10px}
+#productForm .specs-editor{margin:0;background:#fbfcfd}
+#productForm .form-actions{position:sticky;bottom:8px;z-index:4;padding:12px;background:#ffffffed;border:1px solid #e6e8eb;border-radius:14px;box-shadow:0 5px 20px #1112;backdrop-filter:blur(8px)}
+#saveBtn{min-height:50px;min-width:190px;font-size:16px}
+#resetBtn{min-height:50px}
+@media(max-width:700px){
+ #productPanel{padding:10px}
+ #productPanel>.actions:first-child{padding:14px;gap:9px}
+ .product-form-section{padding:14px 12px;border-radius:14px}
+ .product-form-section>h3{font-size:16px}
+ #productForm>.product-form-section .grid{grid-template-columns:1fr}
+ #productForm .form-actions{bottom:5px;display:grid;grid-template-columns:1fr 1fr}
+ #saveBtn{min-width:0;width:100%}
+}
+</style>
+<script id="dawly-product-form-layout">
+(function(){
+ const form=document.getElementById("productForm");
+ if(!form||form.dataset.redesigned==="1")return;
+ form.dataset.redesigned="1";
+ const direct=Array.from(form.children);
+ const find=(selector)=>direct.find(el=>el.matches(selector));
+ const contains=(el,id)=>!!el&&!!el.querySelector("#"+id);
+ const groups=[
+  {title:"البيانات الأساسية للمنتج",icon:"",nodes:[find(".field:has(#name)"),find(".grid")]},
+  {title:"صور المنتج وهوية الماركة",nodes:[find(".brand-logo-admin-field"),find(".field:has(#imageUrl)"),find(".field:has(#imageFile)"),find(".field:has(#analyzeImageBtn)")]},
+  {title:"السعر والعروض والظهور",nodes:[find(".field:has(#featured)"),find(".field:has(#availability)"),find(".field:has(#storeVisible)"),find(".field:has(#featuredOrder)")]},
+  {title:"الوصف والمواصفات الفنية",nodes:[find(".field:has(#desc)"),find(".specs-editor"),find(".field:has(#tasks) ")]}
+ ];
+ groups.forEach(group=>{
+  const nodes=group.nodes.filter(Boolean);
+  if(!nodes.length)return;
+  const section=document.createElement("section");
+  section.className="product-form-section";
+  const heading=document.createElement("h3");
+  heading.textContent=group.title;
+  section.appendChild(heading);
+  const first=nodes[0];
+  form.insertBefore(section,first);
+  nodes.forEach(node=>section.appendChild(node));
+ });
+})();
+</script>
+</body></html>';
  popup.document.open();popup.document.write(report);popup.document.close();
 }
 $("printSalesSummaryBtn").addEventListener("click",printSalesSummary);
