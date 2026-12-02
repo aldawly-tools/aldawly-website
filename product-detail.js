@@ -46,7 +46,7 @@
       "url": canonicalUrl.href,
       "category": cleanProductCopy(item.cat || "عدد وأدوات"),
       "brand": brand ? {"@type":"Brand","name":brand} : undefined,
-      "image": /^https?:\\/\\//i.test(image) ? [image] : undefined,
+      "image": /^https?:\/\//i.test(image) ? [image] : undefined,
       "sku": cleanProductCopy(item.sku || item.code || item.model || "") || undefined
     };
     if (finalPrice !== null) {
