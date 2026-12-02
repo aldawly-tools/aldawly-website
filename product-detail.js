@@ -54,11 +54,13 @@
         "@type": "Offer",
         "priceCurrency": "EGP",
         "price": String(finalPrice),
-        "availability": Number.isInteger(item.stock) && item.stock === 0
-          ? "https://schema.org/OutOfStock"
-          : "https://schema.org/InStock",
         "url": canonicalUrl.href
       };
+      if (Number.isInteger(item.stock) && item.stock >= 0) {
+        data.offers.availability = item.stock === 0
+          ? "https://schema.org/OutOfStock"
+          : "https://schema.org/InStock";
+      }
     }
     script.textContent = JSON.stringify(data).replace(/</g, "\\u003c");
   }
