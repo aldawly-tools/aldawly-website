@@ -14,7 +14,7 @@ button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
   .search-form{min-width:0;max-width:100%}
   .search-form input,.search-form button,#searchInput{min-width:0;max-width:100%;font-size:16px!important}
   .head-actions{gap:7px!important}
-  .head-action,.head-actions a,.head-actions button,.cart-button{min-width:40px;min-height:40px}
+  .head-action,.head-actions a,.head-actions button,.cart-button{min-width:44px;min-height:44px}
   .main-nav{max-width:100%;overscroll-behavior-x:contain;scrollbar-width:none}
   .main-nav::-webkit-scrollbar{display:none}
   .main-nav .nav-row{width:max-content;min-width:100%}
@@ -29,7 +29,7 @@ button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
   .product-card .product-visual,.home-shelf-card .product-visual,.home-offer-card .product-visual{min-width:0;overflow:hidden}
   .product-card img,.home-shelf-card img,.home-offer-card img{max-width:100%;height:auto;object-fit:contain}
   .product-name,.product-card h3,.product-info,.product-meta{min-width:0;overflow-wrap:anywhere}
-  .product-card button,.product-card a.button-primary,.home-shelf-card button,.home-offer-card a{min-height:40px}
+  .product-card button,.product-card a.button-primary,.home-shelf-card button,.home-offer-card a{min-height:44px}
   input,select,textarea{max-width:100%;font-size:16px}
   button,.button-primary,.hero-cta,.home-shelf-add{touch-action:manipulation}
   .dawly-app-dock{padding-bottom:max(7px,env(safe-area-inset-bottom))!important}
@@ -51,3 +51,11 @@ button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
   html{scroll-behavior:auto!important}
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+@media(max-width:700px) and (pointer:coarse){
+  .main-nav .nav-link{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+  .head-actions .dawly-account-link,.head-actions .cart-button{min-height:44px!important}
+  .product-toolbar button,.product-toolbar select,.product-toolbar a{min-height:44px}
+  .catalog-filters button,.catalog-filters a,.catalog-filters select{min-height:44px}
+}
+:focus-visible{outline:3px solid #e0ad24!important;outline-offset:3px!important}
