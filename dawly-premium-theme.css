@@ -1,5 +1,5 @@
 /* Load the clean white-and-red admin workspace only on the admin page */
-@import url('/admin-redesign.css?v=20261203-1');
+@import url('/admin-redesign.css?v=20261203-2');
 /* DAWLY premium black / industrial yellow identity */
 :root{
   --red:#f2c400;--red-dark:#d6aa00;--ink:#171717;--muted:#5f6268;
