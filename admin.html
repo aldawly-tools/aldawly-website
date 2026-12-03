@@ -2439,7 +2439,7 @@ html.dawly-add-mode .dawly-compose-layout #productForm{min-width:0}
 .dawly-live-card{position:sticky;top:18px;background:#fff;border:1px solid #e2e5e9;border-radius:17px;overflow:hidden;box-shadow:0 3px 14px #0000000a;color:#20242a}
 .dawly-live-card h3{margin:0;padding:16px 18px;border-bottom:1px solid #edf0f2;font-size:16px}
 .dawly-live-inner{padding:16px}
-.dawly-live-image-stage{width:100%;min-height:190px;max-height:300px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#f7f8fa;border:1px solid #edf0f2;border-radius:12px;padding:8px}.dawly-live-image{display:block;width:auto;height:auto;max-width:100%;max-height:280px;object-fit:contain;object-position:center;background:transparent;border-radius:8px}.dawly-image-dimensions{margin-top:7px;text-align:center;font-size:11px;color:#68717c;direction:rtl}
+.dawly-live-image-stage{position:relative;width:100%;min-height:190px;max-height:300px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#f7f8fa;border:1px solid #edf0f2;border-radius:12px;padding:8px}.dawly-empty-image{width:100%;min-height:174px;border:2px dashed #d71920;border-radius:10px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;color:#d71920;cursor:pointer}.dawly-empty-image span{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:#d71920;color:#fff;font-size:36px;font-weight:400;line-height:1}.dawly-empty-image small{font-size:13px;font-weight:700}.dawly-empty-image[hidden]{display:none}.dawly-live-image{display:block;width:auto;height:auto;max-width:100%;max-height:280px;object-fit:contain;object-position:center;background:transparent;border-radius:8px}.dawly-image-dimensions{margin-top:7px;text-align:center;font-size:11px;color:#68717c;direction:rtl}
 .dawly-live-name{font-size:18px;font-weight:800;margin:13px 0 5px}
 .dawly-live-meta{font-size:12px;color:#737b85}
 .dawly-live-price{font-size:20px;font-weight:800;color:#d71920;margin-top:12px}
@@ -2463,7 +2463,7 @@ html.dawly-add-mode .dawly-compose-layout #productForm{min-width:0}
   const layout=document.createElement("div");layout.className="dawly-compose-layout";
   form.parentNode.insertBefore(layout,form);layout.appendChild(form);
   const card=document.createElement("aside");card.className="dawly-live-card";
-  card.innerHTML='<h3>معاينة المنتج قبل النشر</h3><div class="dawly-live-inner"><div class="dawly-live-image-stage"><img class="dawly-live-image" alt="معاينة المنتج"></div><div class="dawly-image-dimensions">سيتم التعرف على أبعاد الصورة تلقائيًا</div><div class="dawly-live-gallery"></div><div class="dawly-live-name">اسم المنتج سيظهر هنا</div><div class="dawly-live-meta">الماركة والقسم</div><div class="dawly-live-price">السعر عند الاستفسار</div><p style="font-size:12px;color:#858c95;margin:12px 0 0">هذه معاينة تقريبية لشكل المنتج في المتجر.</p></div>';
+  card.innerHTML='<h3>معاينة المنتج قبل النشر</h3><div class="dawly-live-inner"><div class="dawly-live-image-stage"><img class="dawly-live-image" alt="معاينة المنتج"><button type="button" class="dawly-empty-image" aria-label="اختيار صورة المنتج"><span>+</span><small>إضافة صورة المنتج</small></button></div><div class="dawly-image-dimensions">سيتم التعرف على أبعاد الصورة تلقائيًا</div><div class="dawly-live-gallery"></div><div class="dawly-live-name">اسم المنتج سيظهر هنا</div><div class="dawly-live-meta">الماركة والقسم</div><div class="dawly-live-price">السعر عند الاستفسار</div><p style="font-size:12px;color:#858c95;margin:12px 0 0">هذه معاينة تقريبية لشكل المنتج في المتجر.</p></div>';
   layout.appendChild(card);
   const actions=form.querySelector(".form-actions");
   if(actions){
@@ -2484,20 +2484,22 @@ html.dawly-add-mode .dawly-compose-layout #productForm{min-width:0}
    const previewUrls=window.DawlyPreviewObjectUrls||(window.DawlyPreviewObjectUrls=new WeakMap());
    const fileUrl=file=>{if(!previewUrls.has(file))previewUrls.set(file,URL.createObjectURL(file));return previewUrls.get(file)};
    const main=files[0]?fileUrl(files[0]):(val("imageUrl")||($("imagePreview")&&!$("imagePreview").classList.contains("hidden")?$("imagePreview").src:""));
-   const img=card.querySelector(".dawly-live-image"),dimensions=card.querySelector(".dawly-image-dimensions");
-   if(main){
+   const img=card.querySelector(".dawly-live-image"),dimensions=card.querySelector(".dawly-image-dimensions"),emptyImage=card.querySelector(".dawly-empty-image");
+   if(main){emptyImage.hidden=true;img.style.display="block";
     if(img.dataset.src!==main){
      img.dataset.src=main;dimensions.textContent="جارٍ التعرف على أبعاد الصورة…";
      img.onload=function(){const w=img.naturalWidth,h=img.naturalHeight;if(!w||!h)return;const shape=Math.abs(w-h)<Math.max(w,h)*.04?"مربعة":(w>h?"أفقية":"رأسية");dimensions.textContent="تم التعرف تلقائيًا: صورة "+shape+" — "+w+" × "+h+" بكسل";};
      img.onerror=function(){dimensions.textContent="تعذر قراءة أبعاد الصورة";};
      img.src=main;
     }
-   }else{img.removeAttribute("src");img.removeAttribute("data-src");img.alt="لا توجد صورة مختارة";dimensions.textContent="سيتم التعرف على أبعاد الصورة تلقائيًا";}
+   }else{img.removeAttribute("src");img.removeAttribute("data-src");img.style.display="none";emptyImage.hidden=false;img.alt="لا توجد صورة مختارة";dimensions.textContent="سيتم التعرف على أبعاد الصورة تلقائيًا";}
    const gallery=card.querySelector(".dawly-live-gallery");gallery.innerHTML="";
    files.slice(0,8).forEach(f=>{const im=document.createElement("img");im.src=fileUrl(f);im.alt="صورة إضافية";gallery.appendChild(im)});
   }
   form.addEventListener("input",update);form.addEventListener("change",update);
   const fileInput=$("imageFile"), drop=fileInput&&fileInput.closest(".field");
+  const emptyImage=card.querySelector(".dawly-empty-image");
+  if(emptyImage&&fileInput)emptyImage.addEventListener("click",()=>fileInput.click());
   if(drop){
    drop.addEventListener("dragover",e=>{e.preventDefault();drop.classList.add("dawly-drop-active")});
    ["dragleave","dragend"].forEach(ev=>drop.addEventListener(ev,()=>drop.classList.remove("dawly-drop-active")));
