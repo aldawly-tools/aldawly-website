@@ -1369,7 +1369,10 @@ function renderOrders(){
  $("ordersList").innerHTML=filtered.map(o=>{
   const itemRows=(Array.isArray(o.items)?o.items:[]).map(i=>{
    const product=products.find(p=>String(p.id)===String(i.id||i.productId||""));
-   const imageUrl=i.image||i.imageUrl||(product&&product.image)||"";
+   const rawImageUrl=i.image||i.imageUrl||(product&&product.image)||"";
+   // Ignore malformed template fragments accidentally saved as image URLs.
+   const candidateImageUrl=String(rawImageUrl).trim();
+   const imageUrl=/^(https?:\/\/|data:image\/|blob:)/i.test(candidateImageUrl) && !candidateImageUrl.includes("escapeHtml") && !candidateImageUrl.includes("'+") && !candidateImageUrl.includes("+'") ? candidateImageUrl : "";
    const imageId=i.imageId||(product&&((Array.isArray(product.imageIds)&&product.imageIds[0])||product.imageId))||"";
    const thumb=imageUrl
     ?'<img src="'+escapeHtml(imageUrl)+'" alt="" loading="lazy">'
