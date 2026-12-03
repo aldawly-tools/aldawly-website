@@ -503,7 +503,7 @@ html.dawly-add-mode #manager.hidden{display:none!important}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
 import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
-import { collection, deleteDoc, doc, getDoc, getDocs, getFirestore, setDoc, serverTimestamp, writeBatch, query, orderBy, updateDoc, runTransaction, where, getCountFromServer, increment } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
+import { collection, deleteDoc, doc, getDoc, getDocs, getFirestore, setDoc, serverTimestamp, writeBatch, query, orderBy, updateDoc, runTransaction, where, increment } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
 
 const $ = function (id) { return document.getElementById(id); };
 const ids = ["dashboardPanel", "productPanel", "catalogPanel", "pricingPanel", "ordersPanel", "postPanel", "analyticsPanel", "inventoryPanel"];
@@ -828,8 +828,12 @@ function renderProducts() {
 }
 function analyticsFormat(value){return Number(value||0).toLocaleString("ar-EG");}
 let analyticsLoadedAt = 0;
+let analyticsLoading = false;
 async function loadAnalytics(force){
+ // Prevent overlapping refreshes from multiplying Firestore reads.
+ if(analyticsLoading) return;
  if(!force && analyticsLoadedAt && Date.now()-analyticsLoadedAt < 5*60*1000) return;
+ analyticsLoading = true;
  const statusNode=$("analyticsStatus");
  if(statusNode)statusNode.textContent="جارٍ تحميل بيانات الزيارات والمشاهدات…";
  try{
@@ -839,9 +843,8 @@ async function loadAnalytics(force){
   const liveVisitResponse=await fetch("/api/visit-counts?day="+encodeURIComponent(today),{cache:"no-store",headers:{"accept":"application/json"}});
   if(!liveVisitResponse.ok)throw new Error("تعذر قراءة عداد الزيارات الفعلي: "+liveVisitResponse.status);
   const liveVisitCounts=await liveVisitResponse.json();
-  // Aggregate all-time visits server-side; fetch only the latest 30 days for detailed reports.
-  const [totalVisitsSnap,visitSnap,sourceSnap,viewSnap]=await Promise.all([
-   getCountFromServer(collection(db,"siteVisits")),
+  // Cloudflare already supplies all-time and today totals; avoid a duplicate Firestore count request.
+  const [visitSnap,sourceSnap,viewSnap]=await Promise.all([
    getDocs(query(collection(db,"siteVisits"),where("day",">=",monthStart),where("day","<=",today))),
    getDocs(query(collection(db,"trafficSources"),where("day",">=",monthStart),where("day","<=",today))),
    getDocs(query(collection(db,"productViews"),where("day",">=",monthStart),where("day","<=",today)))
@@ -926,6 +929,8 @@ async function loadAnalytics(force){
  }catch(error){
   console.error("Analytics load failed:",error);
   if(statusNode)statusNode.textContent="تعذر تحميل الإحصائيات: "+(error.code||error.message||"خطأ غير معروف")+". تحقق من اتصال Firebase وصلاحيات قراءة الإحصائيات.";
+ }finally{
+  analyticsLoading = false;
  }
 }
 $("refreshAnalyticsBtn").addEventListener("click",function(){loadAnalytics(true);});
