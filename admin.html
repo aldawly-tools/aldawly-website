@@ -1639,12 +1639,12 @@ function downloadCsv(rows,name){
  const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1200);
 }
 function exportProducts(){
- const rows=[PRODUCT_CSV_LABELS,PRODUCT_CSV_COLUMNS].concat(products.map(p=>PRODUCT_CSV_COLUMNS.map(k=>p[k]===true?"نعم":p[k]===false?"لا":p[k]==null?"":p[k])));
+ const rows=[PRODUCT_CSV_LABELS].concat(products.map(p=>PRODUCT_CSV_COLUMNS.map(k=>p[k]===true?"نعم":p[k]===false?"لا":p[k]==null?"":p[k])));
  downloadCsv(rows,"Dawly-Tools-Products.csv");
  $("excelStatus").textContent="تم تصدير "+products.length+" منتجًا. افتح الملف باستخدام Excel.";
 }
 function downloadProductTemplate(){
- downloadCsv([PRODUCT_CSV_LABELS,PRODUCT_CSV_COLUMNS,["","مثال: مفتاح ربط","WÜRTH","عدد يدوية","250","10","وصف المنتج","المقاس: 10 مم","لا","متوفر","0","0","لا"]],"Dawly-Tools-Import-Template.csv");
+ downloadCsv([PRODUCT_CSV_LABELS,["","مثال: مفتاح ربط","WÜRTH","عدد يدوية","250","10","وصف المنتج","المقاس: 10 مم","لا","متوفر","0","0","لا"]],"Dawly-Tools-Import-Template.csv");
  $("excelStatus").textContent="تم تنزيل قالب Excel. احذف صف المثال قبل إدخال منتجاتك.";
 }
 function parseCsv(text){
