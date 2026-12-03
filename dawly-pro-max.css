@@ -1,0 +1,64 @@
+/* DAWLY PRO MAX — premium industrial storefront, visual layer only */
+:root{--max-ink:#101820;--max-panel:#18232d;--max-red:#d71920;--max-gold:#f2b544;--max-muted:#aeb8c2}
+html{scroll-behavior:smooth}
+body{background:#f3f5f7}
+.masthead{background:#101820!important;border-bottom:1px solid #ffffff18!important;box-shadow:0 10px 35px #08101830!important}
+.masthead .brand-name{color:#fff!important;font-weight:1000!important;letter-spacing:-1px}
+.masthead .brand-tag{color:#c5cdd5!important}
+.masthead .search-form{border:1px solid #ffffff26!important;background:#fff!important;border-radius:13px!important;box-shadow:0 5px 18px #0002!important}
+.masthead .search-form input{font-weight:700!important}
+.masthead .head-action,.masthead .cart-button{color:#fff!important}
+.main-nav{background:#18232d!important;border-top:1px solid #ffffff12!important;border-bottom:1px solid #ffffff20!important}
+.main-nav .nav-link{color:#d9e0e6!important;font-weight:800!important;transition:background .2s,color .2s!important}
+.main-nav .nav-link:hover,.main-nav .nav-link.active{background:#ffffff12!important;color:#ffc45c!important}
+.hero-shell{padding:clamp(26px,4vw,54px) 0!important;background:radial-gradient(ellipse at 82% 15%,#344655 0,transparent 34%),linear-gradient(125deg,#0c141b 0%,#182630 58%,#101820 100%)!important}
+.hero-grid{grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr)!important;gap:clamp(14px,2vw,25px)!important}
+.hero-services{grid-column:1/-1!important;grid-row:1!important;margin:0 0 2px!important}
+.hero-services-track{display:flex!important;gap:9px!important;flex-wrap:wrap!important;justify-content:center!important}
+.hero-services .service-card{background:#ffffff0c!important;border:1px solid #ffffff20!important;border-radius:999px!important;padding:8px 14px!important;color:#eaf0f4!important;box-shadow:none!important}
+.hero-services .service-icon{color:#ffc45c!important}
+.hero-copy{grid-column:1!important;grid-row:2!important;min-height:clamp(360px,35vw,510px)!important;padding:clamp(25px,4vw,54px)!important;border:1px solid #ffffff25!important;border-right:6px solid var(--max-gold)!important;border-radius:25px!important;background:linear-gradient(145deg,#263642f2,#121c25f7)!important;box-shadow:0 25px 65px #0005!important}
+.hero-copy .eyebrow{color:#ffd38a!important;background:#f2b54416!important;border:1px solid #f2b54466!important;letter-spacing:.4px!important}
+.hero-copy h1{font-size:clamp(58px,7vw,100px)!important;line-height:1!important;color:#fff!important;text-shadow:0 12px 35px #0005!important}
+.hero-copy h2{color:#f5f7f9!important;font-size:clamp(23px,2.5vw,34px)!important}
+.hero-copy p{color:#c8d1d9!important;font-size:clamp(14px,1.2vw,17px)!important;line-height:2.2!important}
+.hero-cta{border-radius:12px!important;font-weight:950!important;min-height:54px!important}
+.hero-cta:not(.whatsapp-catalog-cta){background:linear-gradient(110deg,#f4bd55,#e69a26)!important;color:#111820!important;box-shadow:0 9px 25px #f2b54430!important}
+.hero-cta.whatsapp-catalog-cta{background:#ffffff0d!important;border:1px solid #ffffff40!important;color:#fff!important}
+.hero-photo{grid-column:2!important;grid-row:2!important;min-height:clamp(360px,35vw,510px)!important;border-radius:25px!important;border:1px solid #ffffff30!important;box-shadow:0 25px 65px #0006!important;background:#202d38!important}
+.hero-photo img{object-position:center!important;filter:saturate(.88) contrast(1.05)!important}
+.dawly-pro-launch{padding:0 0 clamp(30px,4vw,55px)!important;background:#101820!important}
+.dawly-pro-launch .container{grid-template-columns:minmax(230px,.75fr) minmax(0,2fr)!important;gap:14px!important}
+.dawly-pro-intro{border-radius:17px!important;border:1px solid #ffffff20!important;background:linear-gradient(145deg,#263642,#18232d)!important}
+.dawly-pro-kicker{color:#f4bd55!important;letter-spacing:2px!important}
+.dawly-pro-intro h2{color:#fff!important}
+.dawly-pro-actions{gap:10px!important}
+.dawly-pro-action{border-radius:17px!important;min-height:155px!important;background:linear-gradient(145deg,#202e39,#17232c)!important;border:1px solid #ffffff22!important}
+.dawly-pro-action:hover{border-color:#f2b544!important;box-shadow:0 15px 30px #0003!important}
+.dawly-pro-action .pro-icon{background:#f2b54420!important;color:#ffc45c!important}
+.dawly-pro-action .pro-arrow{color:#ffc45c!important}
+.dawly-showcase{border-radius:24px!important;overflow:hidden!important;box-shadow:0 18px 50px #10182020!important}
+.section-heading .section-title{font-weight:1000!important;letter-spacing:-.5px!important}
+.section-heading .section-title:before{border-radius:4px!important}
+#categories .categories-grid{gap:14px!important}
+#categories .category-card{border-radius:17px!important;border:1px solid #e0e5e9!important;box-shadow:0 8px 22px #17212b0c!important;transition:transform .2s,box-shadow .2s!important}
+#categories .category-card:hover{transform:translateY(-4px)!important;box-shadow:0 15px 30px #17212b18!important}
+#products .filter-bar{border-radius:15px!important}
+#products .product-grid{gap:16px!important}
+.home-products-shelf .home-shelf-heading{margin-bottom:14px!important}
+.footer{background:#101820!important}
+@media(max-width:760px){
+ .hero-grid{display:grid!important;grid-template-columns:1fr!important;grid-template-areas:"services" "copy" "photo"!important}
+ .hero-services{grid-column:1!important;grid-row:1!important}
+ .hero-services-track{flex-wrap:nowrap!important;justify-content:flex-start!important;overflow-x:auto!important;padding:3px 2px 9px!important;scrollbar-width:none!important}
+ .hero-services-track::-webkit-scrollbar{display:none}
+ .hero-services .service-card{flex:0 0 auto!important;font-size:11px!important;padding:7px 11px!important}
+ .hero-copy{grid-column:1!important;grid-row:2!important;min-height:0!important;padding:27px 21px!important}
+ .hero-copy h1{font-size:58px!important}
+ .hero-photo{grid-column:1!important;grid-row:3!important;height:245px!important;min-height:245px!important}
+ .dawly-pro-launch .container{grid-template-columns:1fr!important}
+ .dawly-pro-actions{grid-template-columns:1fr!important}
+ .dawly-pro-action{min-height:105px!important}
+ .masthead .search-form{max-width:100%!important}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hero-cta,.dawly-pro-action,#categories .category-card{transition:none!important}}
