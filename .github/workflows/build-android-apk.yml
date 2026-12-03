@@ -1,0 +1,55 @@
+name: Build Dawly Android APK
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - "app/**"
+      - "*.gradle.kts"
+      - "settings.gradle.kts"
+      - ".github/workflows/build-android-apk.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Build installable APK
+        run: gradle --no-daemon assembleDebug
+
+      - name: Rename APK
+        run: cp app/build/outputs/apk/debug/app-debug.apk Dawly.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Dawly-Android-APK
+          path: Dawly.apk
+          retention-days: 30
+
+      - name: Publish APK download
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: mobile-apk-v1
+          name: "تطبيق الدولي للموبايل"
+          body: "نسخة Android APK قابلة للتثبيت من تطبيق الدولي."
+          files: Dawly.apk
+          make_latest: true
+          fail_on_unmatched_files: true
