@@ -264,6 +264,28 @@ body{background:#f4f5f7;color:#252a31}
 .admin-crop-actions button{min-width:0;padding:11px 8px;font-size:13px}
 @media(max-width:480px){.admin-crop-dialog{padding:12px}.admin-crop-actions{grid-template-columns:1fr 1fr}.admin-crop-actions #adminCropConfirm{grid-column:1/-1}}
 </style>
+<style id="dawly-add-mode-style">
+html.dawly-add-mode{background:#f0f2f5}
+html.dawly-add-mode body>header{display:none!important}
+html.dawly-add-mode #manager{display:block!important;width:min(100% - 24px,900px);max-width:900px;margin:22px auto 50px}
+html.dawly-add-mode #manager>.dashboard-nav,html.dawly-add-mode #manager>.dashboard-stats,html.dawly-add-mode #manager>.admin-panel:not(#productPanel){display:none!important}
+html.dawly-add-mode #manager>#productPanel{display:block!important;width:100%;margin:0;background:transparent;padding:0;border:0;box-shadow:none}
+html.dawly-add-mode #productPanel>.actions:first-child{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:22px 24px;margin-bottom:16px;border-radius:18px;background:#fff;color:#20242a;border:1px solid #e4e6eb;box-shadow:0 2px 8px #0000000c}
+html.dawly-add-mode #productPanel>.actions:first-child>div:before{content:"إضافة منتج جديد إلى المتجر";display:block;color:#656b75;font-size:13px;font-weight:600;margin-bottom:5px}
+html.dawly-add-mode #productPanel>.actions:first-child h2{font-size:23px!important;color:#20242a;margin:0 0 4px!important}
+html.dawly-add-mode #productPanel>.actions:first-child .muted{color:#777f89}
+html.dawly-add-mode #productPanel #enablePushBtn{display:none}
+html.dawly-add-mode #productPanel #logoutBtn{background:#f0f2f5;color:#343a40}
+html.dawly-add-mode #productPanel>.status{background:#fff;border:1px solid #e4e6eb}
+html.dawly-add-mode #productForm{gap:12px;margin-top:12px}
+html.dawly-add-mode .product-form-section{border-radius:16px;padding:22px;background:#fff;border:1px solid #e4e6eb;box-shadow:0 2px 8px #00000008}
+html.dawly-add-mode .product-form-section>h3{font-size:18px;color:#252a31}
+html.dawly-add-mode #productForm .form-actions{position:sticky;bottom:10px;background:#fffffff2;border:1px solid #e1e4e8;box-shadow:0 5px 22px #0002}
+html.dawly-add-mode #saveBtn{min-height:54px;font-size:17px}
+html.dawly-add-mode #productForm input:not([type=checkbox]):not([type=range]):not([type=file]),html.dawly-add-mode #productForm select,html.dawly-add-mode #productForm textarea{background:#f7f8fa;border-color:#dfe3e8}
+@media(max-width:700px){html.dawly-add-mode #manager{width:calc(100% - 14px);margin:10px auto 30px}html.dawly-add-mode #productPanel>.actions:first-child{padding:15px;align-items:flex-start}html.dawly-add-mode #productPanel>.actions:first-child h2{font-size:19px!important}html.dawly-add-mode .product-form-section{padding:16px 13px}}
+</style>
+<script>if(new URLSearchParams(location.search).get("add")==="1")document.documentElement.classList.add("dawly-add-mode");</script>
 </head>
 <body>
 
@@ -2280,6 +2302,13 @@ if (!readyConfig()) {
       $("loginCard").classList.add("hidden");
       $("manager").classList.remove("hidden");
       $("signedInAs").textContent = "تم تسجيل الدخول: " + user.email;
+      if (new URLSearchParams(location.search).get("add") === "1") {
+        showAdminTab("productPanel");
+        $("productForm").reset();
+        $("pid").value = "";
+        $("saveBtn").textContent = "نشر المنتج في المتجر";
+        document.title = "إضافة منتج جديد | الدولي للعدد";
+      }
       try { await loadProducts(); await loadOrders(); }
       catch (error) { console.error("Admin data load failed:", error); message(saveStatus, "تعذر تحميل المنتجات: " + (error && (error.code || error.message) ? (error.code || error.message) : "خطأ غير معروف") + "."); }
     });
