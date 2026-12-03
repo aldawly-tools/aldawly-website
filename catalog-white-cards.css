@@ -61,3 +61,58 @@
 #productGrid > article.product-card .product-card-tools button{
   background:#fff!important;color:#a80e19!important;border:1px solid #e8d5d7!important;
 }
+
+/* Smart Dawly product cards */
+:where(#productGrid,.product-grid,#featuredProductsGrid,#newArrivalsGrid,.home-products-shelf,.home-offers-grid) .product-card{
+ position:relative!important;display:flex!important;flex-direction:column!important;height:100%!important;min-width:0!important;overflow:hidden!important;
+ border:1px solid #e2e6eb!important;border-radius:16px!important;background:#fff!important;color:#202832!important;
+ box-shadow:0 5px 18px rgba(24,34,45,.075)!important;transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease!important
+}
+:where(#productGrid,.product-grid,#featuredProductsGrid,#newArrivalsGrid,.home-products-shelf,.home-offers-grid) .product-card:hover{
+ transform:translateY(-4px)!important;border-color:#d5a4a8!important;box-shadow:0 13px 28px rgba(24,34,45,.13)!important
+}
+:where(#productGrid,.product-grid,#featuredProductsGrid,#newArrivalsGrid,.home-products-shelf,.home-offers-grid) .product-card .product-visual{
+ display:grid!important;place-items:center!important;height:190px!important;min-height:190px!important;padding:13px!important;overflow:hidden!important;
+ background:linear-gradient(180deg,#fff,#fafbfc)!important;border:0!important;border-bottom:1px solid #edf0f2!important
+}
+:where(#productGrid,.product-grid,#featuredProductsGrid,#newArrivalsGrid,.home-products-shelf,.home-offers-grid) .product-card .product-visual img{
+ width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;padding:3px!important;transition:transform .28s ease!important
+}
+:where(#productGrid,.product-grid,#featuredProductsGrid,#newArrivalsGrid,.home-products-shelf,.home-offers-grid) .product-card:hover .product-visual img{transform:scale(1.045)!important}
+:where(#productGrid,.product-grid,#featuredProductsGrid,#newArrivalsGrid,.home-products-shelf,.home-offers-grid) .product-card .product-info{
+ display:flex!important;flex:1 1 auto!important;flex-direction:column!important;gap:8px!important;min-width:0!important;padding:13px!important;background:#fff!important;color:#202832!important
+}
+:where(#productGrid,.product-grid,#featuredProductsGrid,#newArrivalsGrid,.home-products-shelf,.home-offers-grid) .product-card .product-category{
+ display:inline-flex!important;align-self:flex-start!important;max-width:100%!important;margin:0!important;padding:4px 9px!important;
+ border:1px solid #f0dadd!important;border-radius:7px!important;background:#fff7f7!important;color:#b31320!important;font-size:11px!important;font-weight:900!important
+}
+:where(#productGrid,.product-grid,#featuredProductsGrid,#newArrivalsGrid,.home-products-shelf,.home-offers-grid) .product-card .product-name{
+ display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;line-clamp:2!important;min-height:2.9em!important;margin:0!important;overflow:hidden!important;
+ color:#202832!important;font-size:14px!important;font-weight:950!important;line-height:1.48!important
+}
+:where(#productGrid,.product-grid,#featuredProductsGrid,#newArrivalsGrid,.home-products-shelf,.home-offers-grid) .product-card .product-name a{color:inherit!important;text-decoration:none!important}
+:where(#productGrid,.product-grid,#featuredProductsGrid,#newArrivalsGrid,.home-products-shelf,.home-offers-grid) .product-card .product-sku{color:#7a838d!important;font-size:10px!important;font-weight:750!important}
+:where(#productGrid,.product-grid,#featuredProductsGrid,#newArrivalsGrid,.home-products-shelf,.home-offers-grid) .product-card .product-card-status{display:flex!important;align-items:center!important;min-height:25px!important;margin:0!important;background:transparent!important;font-size:11px!important;font-weight:850!important}
+:where(#productGrid,.product-grid,#featuredProductsGrid,#newArrivalsGrid,.home-products-shelf,.home-offers-grid) .product-card .stock-status{padding:5px 8px!important;border-radius:7px!important;background:#eaf7ef!important;color:#187344!important;font-size:10px!important;font-weight:900!important}
+:where(#productGrid,.product-grid,#featuredProductsGrid,#newArrivalsGrid,.home-products-shelf,.home-offers-grid) .product-card .stock-status.out{background:#fff0f0!important;color:#b4232c!important}
+:where(#productGrid,.product-grid,#featuredProductsGrid,#newArrivalsGrid,.home-products-shelf,.home-offers-grid) .product-card .product-price{
+ display:flex!important;align-items:baseline!important;flex-wrap:wrap!important;gap:7px!important;min-height:31px!important;margin:3px 0 0!important;color:#c81020!important;font-size:19px!important;font-weight:1000!important
+}
+:where(#productGrid,.product-grid,#featuredProductsGrid,#newArrivalsGrid,.home-products-shelf,.home-offers-grid) .product-card .product-price del{color:#9299a1!important;font-size:11px!important}
+:where(#productGrid,.product-grid,#featuredProductsGrid,#newArrivalsGrid,.home-products-shelf,.home-offers-grid) .product-card .product-discount{padding:3px 6px!important;border-radius:5px!important;background:#fff0f0!important;color:#b4232c!important;font-size:10px!important;font-weight:900!important}
+:where(#productGrid,.product-grid,#featuredProductsGrid,#newArrivalsGrid,.home-products-shelf,.home-offers-grid) .product-card .card-cart-actions{margin-top:auto!important;padding-top:4px!important;background:#fff!important}
+:where(#productGrid,.product-grid,#featuredProductsGrid,#newArrivalsGrid,.home-products-shelf,.home-offers-grid) .product-card .product-add-cart-prominent{
+ display:flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;width:100%!important;min-height:42px!important;padding:10px 12px!important;
+ border:1px solid #b80f1b!important;border-radius:10px!important;background:linear-gradient(135deg,#e21b2a,#b90d19)!important;color:#fff!important;font-size:12px!important;font-weight:950!important;box-shadow:0 5px 12px rgba(200,16,30,.16)!important
+}
+:where(#productGrid,.product-grid,#featuredProductsGrid,#newArrivalsGrid,.home-products-shelf,.home-offers-grid) .product-card .product-add-cart-prominent:disabled{opacity:.58!important;box-shadow:none!important}
+:where(#productGrid,.product-grid,#featuredProductsGrid,#newArrivalsGrid,.home-products-shelf,.home-offers-grid) .product-card .product-card-tools{display:flex!important;justify-content:flex-end!important;gap:6px!important;padding-top:2px!important;background:#fff!important}
+:where(#productGrid,.product-grid,#featuredProductsGrid,#newArrivalsGrid,.home-products-shelf,.home-offers-grid) .product-card .product-card-tools button{width:34px!important;height:32px!important;border:1px solid #e7eaee!important;border-radius:8px!important;background:#fff!important;color:#626d78!important}
+@media(max-width:700px){
+ :where(#productGrid,.product-grid,#featuredProductsGrid,#newArrivalsGrid,.home-products-shelf,.home-offers-grid) .product-card .product-visual{height:145px!important;min-height:145px!important;padding:8px!important}
+ :where(#productGrid,.product-grid,#featuredProductsGrid,#newArrivalsGrid,.home-products-shelf,.home-offers-grid) .product-card .product-info{gap:6px!important;padding:9px!important}
+ :where(#productGrid,.product-grid,#featuredProductsGrid,#newArrivalsGrid,.home-products-shelf,.home-offers-grid) .product-card .product-name{font-size:11.5px!important;min-height:2.85em!important}
+ :where(#productGrid,.product-grid,#featuredProductsGrid,#newArrivalsGrid,.home-products-shelf,.home-offers-grid) .product-card .product-price{font-size:15px!important;min-height:25px!important}
+ :where(#productGrid,.product-grid,#featuredProductsGrid,#newArrivalsGrid,.home-products-shelf,.home-offers-grid) .product-card .product-add-cart-prominent{min-height:36px!important;padding:8px 6px!important;font-size:11px!important}
+}
+@media(prefers-reduced-motion:reduce){:where(#productGrid,.product-grid,#featuredProductsGrid,#newArrivalsGrid,.home-products-shelf,.home-offers-grid) .product-card,:where(#productGrid,.product-grid,#featuredProductsGrid,#newArrivalsGrid,.home-products-shelf,.home-offers-grid) .product-card img{transition:none!important}}
