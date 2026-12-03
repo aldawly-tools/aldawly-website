@@ -1,0 +1,45 @@
+/* DAWLY PRO experience — cinematic storefront layer */
+:root{--pro-amber:#ff9d24;--pro-ink:#111820;--pro-steel:#26323d}
+.hero-shell{position:relative!important;isolation:isolate!important;overflow:hidden!important;background:radial-gradient(ellipse at 15% 10%,#46525d 0,transparent 36%),linear-gradient(118deg,#10161c 0%,#202b35 58%,#111820 100%)!important;padding:clamp(34px,5vw,72px) 0!important}
+.hero-shell:before{content:"DAWLY PRO";position:absolute;z-index:-1;left:-.04em;bottom:-.34em;font:900 clamp(110px,23vw,330px)/1 Arial,sans-serif;letter-spacing:-.09em;color:#ffffff08;white-space:nowrap;pointer-events:none}
+.hero-grid{position:relative!important;align-items:stretch!important;gap:clamp(14px,2vw,28px)!important}
+.hero-copy{position:relative!important;justify-content:center!important;min-height:clamp(360px,34vw,490px)!important;background:linear-gradient(145deg,#293641ed,#151d25f5)!important;border:1px solid #ffffff25!important;border-right:7px solid var(--pro-amber)!important;border-radius:26px!important;box-shadow:0 24px 70px #0006!important}
+.hero-copy:after{content:"";position:absolute;inset:16px auto 16px 16px;width:1px;background:linear-gradient(transparent,#ffffff30,transparent)}
+.hero-copy .eyebrow{display:inline-flex!important;align-self:flex-start!important;padding:8px 13px!important;border:1px solid #ffb85b66!important;border-radius:99px!important;background:#ff9d2418!important;color:#ffc47b!important;font-size:12px!important;font-weight:900!important;letter-spacing:.3px}
+.hero-copy h1{font-size:clamp(48px,6vw,82px)!important;font-weight:1000!important;letter-spacing:-2px!important;text-shadow:0 8px 30px #0005!important}
+.hero-copy h2{font-size:clamp(22px,2.4vw,32px)!important;font-weight:900!important}
+.hero-copy p{font-size:clamp(14px,1.2vw,17px)!important;line-height:2.15!important;max-width:590px!important}
+.hero-cta{min-height:52px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:9px!important;border:1px solid transparent!important;transition:transform .2s,box-shadow .2s,background .2s!important}
+.hero-cta:hover{transform:translateY(-3px)!important;box-shadow:0 14px 30px #ff9d2444!important}
+.hero-cta.whatsapp-catalog-cta{background:#ffffff0c!important;border-color:#ffffff38!important;color:#fff!important}
+.hero-photo{position:relative!important;min-height:clamp(360px,34vw,490px)!important;border:1px solid #ffffff2c!important;border-radius:26px!important;overflow:hidden!important;box-shadow:0 24px 70px #0006!important}
+.hero-photo:after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,#101820b8);pointer-events:none}
+.hero-photo img{width:100%!important;height:100%!important;object-fit:cover!important;transform:scale(1.015)!important}
+.dawly-pro-launch{position:relative;margin:0 auto;padding:0 0 clamp(26px,4vw,48px);background:#101820}
+.dawly-pro-launch .container{display:grid;grid-template-columns:minmax(220px,.85fr) minmax(0,2fr);gap:18px;align-items:stretch}
+.dawly-pro-intro{padding:25px 26px;border-radius:20px;background:linear-gradient(145deg,#2a3742,#18222b);border:1px solid #ffffff1c;color:#fff}
+.dawly-pro-kicker{display:block;color:#ffb85b;font-size:11px;font-weight:1000;letter-spacing:1.8px}
+.dawly-pro-intro h2{margin:9px 0 7px;font-size:clamp(20px,2.2vw,28px);line-height:1.5;font-weight:1000;color:#fff}
+.dawly-pro-intro p{margin:0;color:#c5cdd4;font-size:13px;line-height:1.9}
+.dawly-pro-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.dawly-pro-action{position:relative;display:flex;min-height:150px;flex-direction:column;justify-content:space-between;padding:19px;border-radius:20px;border:1px solid #ffffff20;background:linear-gradient(145deg,#27333e,#1b252e);color:#fff;text-decoration:none;overflow:hidden;transition:transform .2s,border-color .2s,background .2s}
+.dawly-pro-action:before{content:"";position:absolute;width:120px;height:120px;left:-34px;top:-45px;border:1px solid #ffad4540;border-radius:50%;box-shadow:0 0 0 15px #ffad4509,0 0 0 30px #ffad4506}
+.dawly-pro-action:hover{transform:translateY(-5px);border-color:#ffad45;background:linear-gradient(145deg,#34424e,#202c36)}
+.dawly-pro-action .pro-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:#ff9d241c;color:#ffb85b;font-size:21px;font-weight:900}
+.dawly-pro-action strong{position:relative;font-size:15px;font-weight:1000}
+.dawly-pro-action small{position:relative;color:#c1cbd3;font-size:11px;line-height:1.7}
+.dawly-pro-action .pro-arrow{position:absolute;left:18px;bottom:17px;color:#ffb85b;font-size:20px}
+@media(max-width:760px){
+ .hero-shell{padding:17px 0 24px!important}
+ .hero-grid{grid-template-columns:1fr!important;grid-template-areas:"copy" "photo" "services"!important}
+ .hero-copy{min-height:0!important;padding:25px 20px!important}
+ .hero-copy h1{font-size:48px!important}
+ .hero-photo{height:235px!important;min-height:235px!important}
+ .dawly-pro-launch{padding:0 0 25px}
+ .dawly-pro-launch .container{grid-template-columns:1fr;gap:11px}
+ .dawly-pro-intro{padding:18px 19px}
+ .dawly-pro-actions{grid-template-columns:1fr;gap:9px}
+ .dawly-pro-action{min-height:112px;padding:14px 16px}
+ .dawly-pro-action .pro-icon{width:36px;height:36px}
+}
+@media(prefers-reduced-motion:reduce){.dawly-pro-action,.hero-cta{transition:none!important}}
