@@ -1,0 +1,66 @@
+/* DAWLY INDUSTRIAL PRO — complete visual identity */
+:root{
+ --dawly-bg:#f1f3f4;--dawly-surface:#fff;--dawly-ink:#171b1f;--dawly-muted:#68727b;
+ --dawly-line:#dce1e4;--dawly-charcoal:#171b1f;--dawly-charcoal-2:#242a30;
+ --dawly-orange:#f28b20;--dawly-orange-dark:#d96d08;--dawly-orange-soft:#fff1df;
+ --dawly-shadow:0 14px 36px rgba(22,29,35,.09);--dawly-radius:18px;
+}
+html{scroll-behavior:smooth}
+body{background:var(--dawly-bg)!important;color:var(--dawly-ink)!important;font-family:Cairo,Tahoma,Arial,sans-serif!important}
+::selection{background:#f28b2040;color:#171b1f}
+a{transition:color .18s ease}
+.masthead{background:linear-gradient(115deg,#15191d 0%,#252c32 72%,#303940 100%)!important;color:#fff!important;border-bottom:4px solid var(--dawly-orange)!important;box-shadow:0 8px 26px #11182024!important}
+.masthead a,.masthead button{color:#fff}
+.main-nav{background:#20262c!important;border-top:1px solid #ffffff12!important;border-bottom:1px solid #ffffff12!important}
+.main-nav a{color:#f1f3f5!important;font-weight:800!important}
+.main-nav a:hover,.main-nav a.active{color:var(--dawly-orange)!important}
+button,.button-primary,.btn-primary,.red{transition:transform .18s ease,box-shadow .18s ease,background .18s ease}
+.button-primary,.btn-primary,.card-cart-actions .button-primary{background:linear-gradient(135deg,#ff9b32,#e8790c)!important;color:#171b1f!important;border:1px solid #f28b20!important;font-weight:1000!important;box-shadow:0 7px 18px #e8790c30!important}
+.button-primary:hover,.btn-primary:hover{transform:translateY(-2px);box-shadow:0 11px 24px #e8790c40!important}
+button.red,#saveBtn{background:linear-gradient(135deg,#ff9b32,#e8790c)!important;color:#171b1f!important;border-color:#e8790c!important}
+.hero-shell{background:linear-gradient(115deg,#171b1f 0%,#252d34 68%,#343d44 100%)!important;color:#fff!important;border-bottom:5px solid var(--dawly-orange)!important}
+.hero-shell h1,.hero-shell h2,.hero-shell p{color:#fff!important}
+.hero-shell .button-primary{background:var(--dawly-orange)!important;color:#171b1f!important}
+.section{background:transparent}
+.section-title,.section-heading h2{color:#20262c!important;font-weight:1000!important}
+.section-title:before{background:var(--dawly-orange)!important}
+.product-card,.catalog-card,.home-shelf-card,.product-detail-shell .card,.checkout-step,.checkout-panel{
+ border:1px solid var(--dawly-line)!important;border-radius:var(--dawly-radius)!important;
+ box-shadow:0 7px 22px rgba(22,29,35,.07)!important;background:#fff!important;
+}
+.product-card:hover,.catalog-card:hover,.home-shelf-card:hover{border-color:#f3b66e!important;box-shadow:var(--dawly-shadow)!important}
+.product-card .product-visual,.catalog-card .product-visual{background:linear-gradient(145deg,#fff,#f2f4f5)!important}
+.product-price,.price,.current-price{color:#c96508!important;font-weight:1000!important}
+.product-card-status,.stock-status{border-radius:999px!important}
+input:focus,select:focus,textarea:focus{outline:2px solid #f28b2030!important;border-color:var(--dawly-orange)!important}
+footer.footer{background:linear-gradient(135deg,#171b1f,#252d34)!important;border-top:4px solid var(--dawly-orange)!important}
+footer.footer h3,footer.footer strong{color:#fff!important}
+footer.footer a:hover{color:var(--dawly-orange)!important}
+.product-detail-shell{background:transparent!important}
+.product-detail-crumb a{color:#b85e09!important}
+#productDetail{color:var(--dawly-ink)}
+.active-brand-banner{border-radius:16px!important;border:1px solid #f1c58e!important;background:linear-gradient(110deg,#fff7eb,#fff)!important}
+.dawly-app-dock{border-top:1px solid #dce1e4!important}
+@media(max-width:760px){
+ .masthead{border-bottom-width:3px!important}
+ .hero-shell{border-radius:0 0 20px 20px!important}
+ .product-card,.catalog-card,.home-shelf-card{border-radius:14px!important}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+/* Admin command center */
+body:has(#manager),html:has(#manager),body:has(#loginCard),html:has(#loginCard){background:#eef1f3!important;color:#171b1f!important}
+body:has(#manager) #manager>.dashboard-nav{background:linear-gradient(165deg,#171b1f,#293139)!important;border:1px solid #343d44!important;box-shadow:0 18px 42px #15191d25!important}
+body:has(#manager) .admin-brand-mark{background:linear-gradient(145deg,#ff9b32,#d96d08)!important;color:#171b1f!important;box-shadow:0 8px 20px #f28b2040!important}
+body:has(#manager) #manager>.dashboard-nav .dashboard-tab.active{background:linear-gradient(100deg,#e8790c,#ff9b32)!important;color:#171b1f!important;box-shadow:0 8px 20px #e8790c40!important}
+body:has(#manager) #manager>.dashboard-nav .dashboard-tab.active>span{background:#ffffff50!important;color:#171b1f!important}
+body:has(#manager) .admin-context-kicker,body:has(#manager) .admin-eyebrow{color:#d96d08!important}
+body:has(#manager) #manager>.dashboard-stats .dashboard-stat:after{background:var(--dawly-orange)!important}
+body:has(#manager) #manager>.dashboard-stats .dashboard-stat strong,body:has(#manager) .quick-action b,body:has(#manager) #manager .analytics-card strong,body:has(#manager) #manager .order-stat b{color:#c96508!important}
+body:has(#manager) .quick-icon{background:#fff1df!important;color:#c96508!important}
+body:has(#manager) .admin-welcome{border-color:#f2c58e!important;border-inline-start-color:var(--dawly-orange)!important;background:radial-gradient(circle at 12% 18%,#fff0dc 0,transparent 36%),linear-gradient(115deg,#fff 0%,#fffaf3 58%,#ffefd9 100%)!important}
+body:has(#manager) #manager button.red,body:has(#manager) #manager #saveBtn{background:linear-gradient(135deg,#ff9b32,#e8790c)!important;color:#171b1f!important;border-color:#e8790c!important}
+body:has(#manager) #manager input:focus,body:has(#manager) #manager select:focus,body:has(#manager) #manager textarea:focus{outline:2px solid #f28b2030!important;border-color:#f28b20!important}
+body:has(#manager) #manager .card,body:has(#manager) #manager .admin-panel:not(.admin-home){border-color:#dce1e4!important;border-radius:16px!important}
+body:has(#loginCard) #loginCard{border:1px solid #dce1e4!important;border-top:5px solid #f28b20!important;border-radius:20px!important;box-shadow:0 18px 55px #15191d12!important}
+body:has(#loginCard) #loginCard .red{background:linear-gradient(135deg,#ff9b32,#e8790c)!important;color:#171b1f!important}
+@media(max-width:760px){body:has(#manager) #manager>.dashboard-nav{background:linear-gradient(165deg,#171b1f,#293139)!important}}
