@@ -320,6 +320,21 @@ html.dawly-add-mode #productForm input:not([type=checkbox]):not([type=range]):no
     <section class="admin-context-bar" aria-live="polite"><div><span class="admin-context-kicker">مساحة العمل</span><h2 id="adminContextTitle">الرئيسية</h2><p id="adminContextHint">نظرة عامة على نشاط المتجر وأدوات الإدارة</p></div><span class="admin-context-date" id="adminContextDate"></span></section>
     <section class="admin-home admin-panel" id="dashboardPanel" role="tabpanel">
       <div class="admin-welcome"><div><span class="admin-eyebrow">لوحة التحكم</span><h2>أهلاً بك في إدارة المتجر 👋</h2><p>تابع منتجاتك وطلبات العملاء وكل نشاط المتجر من مكان واحد.</p></div><a class="link light" href="index.html">فتح المتجر ↗</a></div>
+      <section class="overview-section" aria-label="ملخص أداء المتجر">
+        <div class="overview-heading"><div><span class="admin-eyebrow">نظرة سريعة</span><h3>أداء المتجر</h3></div><button type="button" class="light" id="overviewRefresh">تحديث البيانات</button></div>
+        <div class="overview-metrics">
+          <article class="overview-metric"><span>مبيعات الشهر</span><strong id="homeMonthSales">—</strong><small>الطلبات المؤكدة والمشحونة والمسلّمة</small></article>
+          <article class="overview-metric"><span>مبيعات اليوم</span><strong id="homeTodaySales">—</strong><small>إجمالي قيمة الطلبات المعتمدة اليوم</small></article>
+          <article class="overview-metric"><span>طلبات جديدة</span><strong id="homeNewOrders">—</strong><small>تحتاج إلى مراجعة</small></article>
+          <article class="overview-metric"><span>منتجات المتجر</span><strong id="homeProductCount">—</strong><small>إجمالي المنتجات المسجلة</small></article>
+        </div>
+        <div class="overview-columns">
+          <article class="overview-panel"><div class="overview-panel-head"><div><h4>حركة المبيعات</h4><small>آخر 7 أيام — جنيه مصري</small></div><span class="overview-chip">أسبوعي</span></div><div class="overview-sales-chart" id="homeSalesChart"><p class="muted">جارٍ تحميل البيانات…</p></div></article>
+          <article class="overview-panel"><div class="overview-panel-head"><div><h4>أحدث الطلبات</h4><small>آخر 5 طلبات مسجلة</small></div><button type="button" class="overview-text-btn" data-go="ordersPanel">عرض الكل ←</button></div><div class="overview-recent-list" id="homeRecentOrders"><p class="muted">جارٍ تحميل الطلبات…</p></div></article>
+        </div>
+        <article class="overview-panel overview-top-products"><div class="overview-panel-head"><div><h4>المنتجات الأكثر طلبًا</h4><small>حسب الكميات في الطلبات غير الملغية</small></div><span class="overview-chip">الأكثر مبيعًا</span></div><div id="homeTopProducts"><p class="muted">جارٍ تحميل المنتجات…</p></div></article>
+        <p class="overview-footnote">تعتمد المبيعات على الطلبات المؤكدة أو المشحونة أو التي تم تسليمها. الطلبات الجديدة والملغية لا تدخل في إجمالي المبيعات.</p>
+      </section>
       <div class="home-section-title"><h3>الوصول السريع</h3><span>اختر المهمة التي تريد تنفيذها</span></div>
       <div class="quick-actions">
         <button type="button" class="quick-action" data-go="productPanel"><span class="quick-icon">＋</span><strong>إضافة منتج جديد</strong><small>أضف منتجًا وصوره ومواصفاته</small><b>ابدأ الآن ←</b></button>
@@ -957,6 +972,7 @@ async function loadProducts(force) {
   saveCatalogCache();
   renderProducts();
   refreshPostProducts();
+ renderDashboardOverview();
 }
 
 function renderInventory(){
@@ -1254,6 +1270,35 @@ function renderProductSalesAnalysis(){
  const productRows=$("topProductSalesRows");
  if(productRows)productRows.innerHTML=top.length?top.map(p=>'<tr><td>'+escapeHtml(p.name)+'</td><td>'+escapeHtml(p.brand)+'</td><td>'+fmt(p.qty)+'</td><td>'+fmt(p.value)+' ج.م</td></tr>').join(""):'<tr><td colspan="4">لا توجد بيانات منتجات كافية.</td></tr>';
 }
+
+function renderDashboardOverview(){
+ const saleStatuses=["confirmed","shipped","delivered"];
+ const eligible=orders.filter(o=>saleStatuses.includes(o.status));
+ const today=egyptDayKey(new Date());
+ const month=today.slice(0,7);
+ const dayOf=o=>{const d=o.createdAt&&o.createdAt.toDate?o.createdAt.toDate():new Date(o.createdAt||0);return Number.isNaN(d.getTime())?"":egyptDayKey(d);};
+ const money=list=>list.reduce((sum,o)=>sum+orderAmount(o),0);
+ const fmt=n=>Number(n||0).toLocaleString("ar-EG");
+ const monthOrders=eligible.filter(o=>dayOf(o).slice(0,7)===month);
+ const todayOrders=eligible.filter(o=>dayOf(o)===today);
+ $("homeMonthSales").textContent=fmt(money(monthOrders))+" ج.م";
+ $("homeTodaySales").textContent=fmt(money(todayOrders))+" ج.م";
+ $("homeNewOrders").textContent=fmt(orders.filter(o=>o.status==="new").length);
+ $("homeProductCount").textContent=fmt(products.length);
+ const days=Array.from({length:7},(_,i)=>{const d=new Date(today+"T12:00:00");d.setDate(d.getDate()-6+i);return egyptDayKey(d);});
+ const sums=days.map(day=>money(eligible.filter(o=>dayOf(o)===day)));
+ const max=Math.max(1,...sums);
+ $("homeSalesChart").innerHTML=days.map((day,i)=>'<div class="overview-sales-day"><b class="overview-sales-value">'+fmt(sums[i])+'</b><div class="overview-sales-track"><i class="overview-sales-bar" style="height:'+Math.max(3,Math.round(sums[i]/max*100))+'%"></i></div><small>'+day.slice(5)+'</small></div>').join("");
+ const recent=orders.slice().sort((a,b)=>{const da=a.createdAt&&a.createdAt.toDate?a.createdAt.toDate():new Date(a.createdAt||0);const db=b.createdAt&&b.createdAt.toDate?b.createdAt.toDate():new Date(b.createdAt||0);return db-da;}).slice(0,5);
+ $("homeRecentOrders").innerHTML=recent.length?recent.map(o=>'<div class="overview-recent-item"><div class="overview-recent-main"><b>طلب '+escapeHtml(o.orderNumber||o.id)+'</b><small>'+escapeHtml(o.customerName||"عميل")+' · '+escapeHtml(orderDate(o.createdAt))+'</small></div><span class="overview-status">'+escapeHtml(orderStatusLabels[o.status]||"جديد")+'</span><span class="overview-recent-amount">'+(orderAmount(o)?fmt(orderAmount(o))+" ج.م":"—")+'</span></div>').join(""):'<p class="muted">لا توجد طلبات مسجلة حتى الآن.</p>';
+ const sold=new Map();
+ eligible.forEach(o=>(Array.isArray(o.items)?o.items:[]).forEach(item=>{const name=String(item.name||"منتج");const key=String(item.id||item.productId||name);const entry=sold.get(key)||{name,qty:0};entry.qty+=Math.max(0,Number(item.qty)||0);sold.set(key,entry);}));
+ const top=Array.from(sold.values()).sort((a,b)=>b.qty-a.qty).slice(0,5);
+ $("homeTopProducts").innerHTML=top.length?'<div style="overflow-x:auto"><table class="overview-products-table"><thead><tr><th>المنتج</th><th>الكمية المباعة</th></tr></thead><tbody>'+top.map((p,i)=>'<tr><td>'+(i+1)+'. '+escapeHtml(p.name)+'</td><td><b>'+fmt(p.qty)+' قطعة</b></td></tr>').join("")+'</tbody></table></div>':'<p class="muted">لا توجد مبيعات معتمدة تحتوي على تفاصيل منتجات حتى الآن.</p>';
+}
+const overviewRefresh=$("overviewRefresh");if(overviewRefresh)overviewRefresh.addEventListener("click",async()=>{overviewRefresh.disabled=true;try{await loadProducts(true);await loadOrders();renderDashboardOverview();}finally{overviewRefresh.disabled=false;}});
+document.querySelectorAll("#dashboardPanel [data-go]").forEach(el=>{if(el.classList.contains("overview-text-btn"))el.addEventListener("click",()=>{showAdminTab("ordersPanel");loadOrders();});});
+
 function updateSalesSummary(){
  const today=egyptDayKey(new Date());
  const month=today.slice(0,7);
@@ -1271,6 +1316,7 @@ function updateSalesSummary(){
  $("salesNewValue").textContent=newOrders.reduce((sum,o)=>sum+orderAmount(o),0).toLocaleString("ar-EG")+" ج.م";
  $("salesCancelledValue").textContent=cancelledOrders.reduce((sum,o)=>sum+orderAmount(o),0).toLocaleString("ar-EG")+" ج.م";
  renderProductSalesAnalysis();
+ renderDashboardOverview();
 }
 function printSalesSummary(){
  const from=$("orderDateFrom").value,to=$("orderDateTo").value;
