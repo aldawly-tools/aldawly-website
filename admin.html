@@ -284,6 +284,8 @@ html.dawly-add-mode #productForm .form-actions{position:sticky;bottom:10px;backg
 html.dawly-add-mode #saveBtn{min-height:54px;font-size:17px}
 html.dawly-add-mode #productForm input:not([type=checkbox]):not([type=range]):not([type=file]),html.dawly-add-mode #productForm select,html.dawly-add-mode #productForm textarea{background:#f7f8fa;border-color:#dfe3e8}
 @media(max-width:700px){html.dawly-add-mode #manager{width:calc(100% - 14px);margin:10px auto 30px}html.dawly-add-mode #productPanel>.actions:first-child{padding:15px;align-items:flex-start}html.dawly-add-mode #productPanel>.actions:first-child h2{font-size:19px!important}html.dawly-add-mode .product-form-section{padding:16px 13px}}
+/* لا تعرض نموذج إضافة المنتج قبل التحقق من حساب الإدارة */
+html.dawly-add-mode #manager.hidden{display:none!important}
 </style>
 <link rel="stylesheet" href="admin-luxury.css?v=20261203-3">
 <script>if(new URLSearchParams(location.search).get("add")==="1")document.documentElement.classList.add("dawly-add-mode");</script>
