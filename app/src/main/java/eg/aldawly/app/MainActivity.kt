@@ -3,6 +3,7 @@ package eg.aldawly.app
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
@@ -12,6 +13,8 @@ import android.provider.MediaStore
 import android.webkit.CookieManager
 import android.webkit.PermissionRequest
 import android.webkit.WebChromeClient
+import android.webkit.JsResult
+import android.webkit.JsPromptResult
 import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
@@ -99,6 +102,37 @@ class MainActivity : Activity() {
         }
 
         webView.webChromeClient = object : WebChromeClient() {
+            override fun onJsAlert(view: WebView, url: String, message: String, result: JsResult): Boolean {
+                AlertDialog.Builder(this@MainActivity)
+                    .setMessage(message)
+                    .setCancelable(false)
+                    .setPositiveButton("موافق") { _, _ -> result.confirm() }
+                    .setOnCancelListener { result.cancel() }
+                    .show()
+                return true
+            }
+
+            override fun onJsConfirm(view: WebView, url: String, message: String, result: JsResult): Boolean {
+                AlertDialog.Builder(this@MainActivity)
+                    .setMessage(message)
+                    .setPositiveButton("تأكيد") { _, _ -> result.confirm() }
+                    .setNegativeButton("إلغاء") { _, _ -> result.cancel() }
+                    .setOnCancelListener { result.cancel() }
+                    .show()
+                return true
+            }
+
+            override fun onJsPrompt(view: WebView, url: String, message: String, defaultValue: String, result: JsPromptResult): Boolean {
+                val field = android.widget.EditText(this@MainActivity).apply { setText(defaultValue) }
+                AlertDialog.Builder(this@MainActivity)
+                    .setMessage(message)
+                    .setView(field)
+                    .setPositiveButton("موافق") { _, _ -> result.confirm(field.text.toString()) }
+                    .setNegativeButton("إلغاء") { _, _ -> result.cancel() }
+                    .setOnCancelListener { result.cancel() }
+                    .show()
+                return true
+            }
             override fun onProgressChanged(view: WebView, newProgress: Int) {
                 progressBar.progress = newProgress
                 progressBar.visibility = if (newProgress >= 100) android.view.View.GONE else android.view.View.VISIBLE
@@ -172,8 +206,37 @@ class MainActivity : Activity() {
                     userAgentString = webView.settings.userAgentString
                 }
                 CookieManager.getInstance().setAcceptThirdPartyCookies(popup, true)
-                popup.webViewClient = WebViewClient()
+                popup.webViewClient = object : WebViewClient() {
+                    override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                        val uri = request.url
+                        val scheme = uri.scheme?.lowercase()
+                        if (scheme != "http" && scheme != "https") {
+                            return try { startActivity(Intent(Intent.ACTION_VIEW, uri)); true } catch (_: Exception) { true }
+                        }
+                        val host = uri.host?.lowercase() ?: return true
+                        // Keep Google/Firebase OAuth and report pages inside the popup.
+                        if (host == "accounts.google.com" || host.endsWith(".google.com") ||
+                            host == "aldawly-website.pages.dev" || host.endsWith(".aldawly-website.pages.dev") ||
+                            host.endsWith(".firebaseapp.com") || host.endsWith(".web.app")) return false
+                        return try { startActivity(Intent(Intent.ACTION_VIEW, uri)); true } catch (_: Exception) { true }
+                    }
+                }
                 popup.webChromeClient = object : WebChromeClient() {
+                    override fun onJsAlert(view: WebView, url: String, message: String, result: JsResult): Boolean {
+                        AlertDialog.Builder(this@MainActivity).setMessage(message)
+                            .setPositiveButton("موافق") { _, _ -> result.confirm() }
+                            .setOnCancelListener { result.cancel() }.show()
+                        return true
+                    }
+
+                    override fun onJsConfirm(view: WebView, url: String, message: String, result: JsResult): Boolean {
+                        AlertDialog.Builder(this@MainActivity).setMessage(message)
+                            .setPositiveButton("تأكيد") { _, _ -> result.confirm() }
+                            .setNegativeButton("إلغاء") { _, _ -> result.cancel() }
+                            .setOnCancelListener { result.cancel() }.show()
+                        return true
+                    }
+
                     override fun onCloseWindow(window: WebView) {
                         popupWindows.remove(window)
                         rootContainer.removeView(window)
