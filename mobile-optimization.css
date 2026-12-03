@@ -1,0 +1,53 @@
+/* DAWLY mobile experience refinements — shared by home and catalog pages. */
+html{max-width:100%;overflow-x:clip;scrollbar-gutter:stable}
+body{width:100%;max-width:100%;overflow-x:clip;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+img,svg,video,canvas{max-width:100%}
+button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
+@media(max-width:700px){
+  html,body{width:100%;overflow-x:clip}
+  body{padding-bottom:env(safe-area-inset-bottom,0px)}
+  main,.container,section,article,header,footer{min-width:0}
+  .container{width:calc(100% - 24px)!important;max-width:100%!important}
+  .masthead-grid{width:calc(100% - 20px)!important;min-width:0!important;gap:8px!important}
+  .masthead,.masthead-grid,.head-actions,.head-action,.brand,.brand-mark{min-width:0}
+  .brand-name,.brand-en,.brand-tag{overflow-wrap:anywhere}
+  .search-form{min-width:0;max-width:100%}
+  .search-form input,.search-form button,#searchInput{min-width:0;max-width:100%;font-size:16px!important}
+  .head-actions{gap:7px!important}
+  .head-action,.head-actions a,.head-actions button,.cart-button{min-width:40px;min-height:40px}
+  .main-nav{max-width:100%;overscroll-behavior-x:contain;scrollbar-width:none}
+  .main-nav::-webkit-scrollbar{display:none}
+  .main-nav .nav-row{width:max-content;min-width:100%}
+  .hero-shell,.hero-grid,.hero-copy{min-width:0;max-width:100%}
+  .hero-copy h1,.hero-copy h2,.hero-copy p{overflow-wrap:anywhere}
+  .section-heading{min-width:0;gap:8px}
+  .section-title{line-height:1.45!important;overflow-wrap:anywhere}
+  #categoryTiles,.home-offers-grid,.product-grid,#productGrid,.recently-viewed-grid{min-width:0;max-width:100%}
+  #categoryTiles{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .product-grid,#productGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+  .product-card,.home-shelf-card,.home-offer-card{min-width:0!important;max-width:100%;overflow:hidden}
+  .product-card .product-visual,.home-shelf-card .product-visual,.home-offer-card .product-visual{min-width:0;overflow:hidden}
+  .product-card img,.home-shelf-card img,.home-offer-card img{max-width:100%;height:auto;object-fit:contain}
+  .product-name,.product-card h3,.product-info,.product-meta{min-width:0;overflow-wrap:anywhere}
+  .product-card button,.product-card a.button-primary,.home-shelf-card button,.home-offer-card a{min-height:40px}
+  input,select,textarea{max-width:100%;font-size:16px}
+  button,.button-primary,.hero-cta,.home-shelf-add{touch-action:manipulation}
+  .dawly-app-dock{padding-bottom:max(7px,env(safe-area-inset-bottom))!important}
+  .dawly-app-dock a,.dawly-app-dock button{min-width:0;min-height:48px}
+  .mobile-menu-drawer{max-width:90vw;overscroll-behavior:contain}
+  .mobile-menu-main-links a{min-height:48px}
+  .home-products-viewport,.brands-marquee,.recently-viewed-grid{overscroll-behavior-x:contain;scrollbar-width:none}
+  .home-products-viewport::-webkit-scrollbar,.brands-marquee::-webkit-scrollbar,.recently-viewed-grid::-webkit-scrollbar{display:none}
+}
+@media(max-width:380px){
+  .container{width:calc(100% - 20px)!important}
+  .product-grid,#productGrid{gap:8px!important}
+  .head-actions{gap:4px!important}
+  .section-title{font-size:18px!important}
+  .dawly-app-dock{gap:2px!important}
+  .dawly-app-dock a,.dawly-app-dock button{font-size:10px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto!important}
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
