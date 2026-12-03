@@ -51,5 +51,6 @@ jobs:
           name: "تطبيق الدولي للموبايل"
           body: "نسخة Android APK قابلة للتثبيت من تطبيق الدولي."
           files: Dawly.apk
+          overwrite_files: true
           make_latest: true
           fail_on_unmatched_files: true
