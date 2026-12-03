@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "254681922187",
+    "project_id": "wurth-29a1b",
+    "storage_bucket": "wurth-29a1b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:254681922187:android:989fd6f769b1bdc35eb28e",
+        "android_client_info": {
+          "package_name": "eg.aldawly.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "254681922187-fstdnpmqgvnoldp1oc63vkq9h20kdbcd.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCyTyQEyENFEnQ30cyOSDS9QSHYo-ic2yc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "254681922187-fstdnpmqgvnoldp1oc63vkq9h20kdbcd.apps.googleusercontent.com",
+            "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
