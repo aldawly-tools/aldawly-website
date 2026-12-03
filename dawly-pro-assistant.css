@@ -1,0 +1,31 @@
+/* DAWLY PRO — full-page technical assistant */
+body.dawly-assistant-page{background:radial-gradient(ellipse at 8% 0%,#34424e 0,transparent 28%),linear-gradient(180deg,#111a22 0,#202b35 260px,#f2f4f6 260px,#f7f8fa 100%)!important}
+.dawly-assistant-topbar{background:#111a22!important;border-bottom:1px solid #ffffff20!important;box-shadow:0 8px 25px #0002!important}
+.dawly-assistant-brand{color:#fff!important}
+.dawly-assistant-brand-mark{background:#ff9d24!important;color:#17212b!important;border-radius:12px!important;box-shadow:0 5px 16px #ff9d2433!important}
+.dawly-assistant-brand small{color:#ffbf72!important}
+.dawly-assistant-products{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:10px;background:#ff9d24;color:#17212b!important;text-decoration:none;font-weight:1000}
+.dawly-assistant-back{border-color:#ffffff40!important;background:#ffffff0c!important;color:#fff!important}
+.dawly-assistant-main{width:min(1080px,calc(100% - 30px))!important;margin:28px auto 34px!important}
+.dawly-assistant-intro{position:relative;overflow:hidden;text-align:right!important;margin:0 0 18px!important;padding:24px 26px!important;border:1px solid #ffffff20;border-right:6px solid #ff9d24;border-radius:18px;background:linear-gradient(115deg,#293743f5,#17212bf5)!important;box-shadow:0 15px 38px #0002!important}
+.dawly-assistant-intro:after{content:"PRO";position:absolute;left:18px;bottom:-34px;font:1000 100px/1 Arial,sans-serif;letter-spacing:-8px;color:#ffffff0a;pointer-events:none}
+.dawly-assistant-intro h1{color:#fff!important;font-size:clamp(25px,4vw,36px)!important;font-weight:1000!important}
+.dawly-assistant-intro p{color:#d2d9df!important;font-size:14px!important}
+.dawly-assistant-status{background:#143d2b!important;color:#a9f0c9!important}
+#dawlyBotPanel.dawly-bot-fullpage{border:1px solid #dce1e6!important;border-radius:19px!important;box-shadow:0 18px 45px #111a2220!important;overflow:hidden!important}
+#dawlyBotPanel.dawly-bot-fullpage .dawly-bot-head{background:linear-gradient(110deg,#151e27,#34424e)!important;border-bottom:3px solid #ff9d24!important}
+#dawlyBotPanel.dawly-bot-fullpage .dawly-bot-msg.user{background:#263746!important;border:1px solid #425566!important}
+#dawlyBotPanel.dawly-bot-fullpage .dawly-bot-chips button{border-color:#edc58f!important;color:#8c4d05!important;background:#fffaf3!important}
+#dawlyBotPanel.dawly-bot-fullpage .dawly-bot-form button{background:#e98a12!important;color:#171f27!important}
+#dawlyBotPanel.dawly-bot-fullpage .dawly-bot-product-info a{color:#b66b0a!important}
+.dawly-assistant-footer{color:#aeb8c1!important}
+@media(max-width:600px){
+ .dawly-assistant-topbar{gap:8px!important}
+ .dawly-assistant-actions{display:flex;gap:6px;align-items:center}
+ .dawly-assistant-products{font-size:11px;padding:8px 9px}
+ .dawly-assistant-back{font-size:11px;padding:8px 9px}
+ .dawly-assistant-main{width:calc(100% - 20px)!important;margin:14px auto 22px!important}
+ .dawly-assistant-intro{padding:18px 16px!important;margin-bottom:12px!important}
+ .dawly-assistant-intro:after{font-size:72px;bottom:-22px}
+ #dawlyBotPanel.dawly-bot-fullpage{min-height:390px!important;height:calc(100dvh - 230px)!important;border-radius:15px!important}
+}
