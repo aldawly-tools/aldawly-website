@@ -817,6 +817,9 @@ async function loadAnalytics(force){
   const today=egyptDayKey(new Date());
   const shiftDay=(base,offset)=>{const d=new Date(base+"T12:00:00");d.setDate(d.getDate()+offset);return egyptDayKey(d);};
   const monthStart=shiftDay(today,-29);
+  const liveVisitResponse=await fetch("/api/visit-counts?day="+encodeURIComponent(today),{cache:"no-store",headers:{"accept":"application/json"}});
+  if(!liveVisitResponse.ok)throw new Error("تعذر قراءة عداد الزيارات الفعلي: "+liveVisitResponse.status);
+  const liveVisitCounts=await liveVisitResponse.json();
   // Aggregate all-time visits server-side; fetch only the latest 30 days for detailed reports.
   const [totalVisitsSnap,visitSnap,sourceSnap,viewSnap]=await Promise.all([
    getCountFromServer(collection(db,"siteVisits")),
@@ -839,9 +842,9 @@ async function loadAnalytics(force){
   const weekDays=Array.from({length:7},(_,i)=>shiftDay(today,i-6));
   const week=weekDays.reduce((sum,day)=>sum+countDay(day),0);
   const month=records.filter(v=>v.day>=monthStart&&v.day<=today).length;
-  $("analyticsTotalVisits").textContent=analyticsFormat(totalVisitsSnap.data().count);
+  $("analyticsTotalVisits").textContent=analyticsFormat(liveVisitCounts.total);
   $("analyticsUniqueVisitors").textContent=analyticsFormat(unique.size);
-  $("analyticsToday").textContent=analyticsFormat(countDay(today));
+  $("analyticsToday").textContent=analyticsFormat(liveVisitCounts.today);
   $("analyticsTodayDate").textContent="اليوم: "+today+" — القاهرة";
   $("analyticsWeek").textContent=analyticsFormat(week);
   $("analyticsMonth").textContent=analyticsFormat(month);
