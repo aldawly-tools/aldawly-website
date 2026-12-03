@@ -2508,7 +2508,6 @@ html.dawly-add-mode .dawly-compose-layout #productForm{min-width:0}
      controls.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const arr=(window.DawlyAdminState&&window.DawlyAdminState.files)||[];if(b.dataset.remove){arr.splice(index,1)}else{const to=index+Number(b.dataset.move);if(to<0||to>=arr.length)return;[arr[index],arr[to]]=[arr[to],arr[index]]}if(window.DawlyAdminState)window.DawlyAdminState.files=arr;window.DawlyComposeRefresh()});
     });
    };
-  }
   update();
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
