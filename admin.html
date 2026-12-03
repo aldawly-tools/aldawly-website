@@ -512,7 +512,7 @@ let previewObjectUrl = "";
 let imageRemoved = false;
 let existingImageIds = [];
 let selectedImageFiles = [];
-window.DawlyAdminState = { get files(){return selectedImageFiles;}, set files(value){selectedImageFiles=value;}, get existing(){return existingImageIds;}, get removed(){return imageRemoved;} };
+window.DawlyAdminState = { get files(){return selectedImageFiles;}, set files(value){selectedImageFiles=value;}, get existing(){return existingImageIds;}, get removed(){return imageRemoved;}, render(){renderSelectedImagePreviews();} };
 let selectedBrandLogoFile = null;
 let selectedBrandLogoScale = 34;
 
@@ -2505,7 +2505,7 @@ html.dawly-add-mode .dawly-compose-layout #productForm{min-width:0}
   if(restore)restore.addEventListener("click",()=>{try{const d=JSON.parse(localStorage.getItem(key)||"null");if(!d||!Array.isArray(d.fields)){alert("لا توجد مسودة محفوظة.");return}d.fields.forEach(x=>{const el=$(x.id);if(el){if(el.type==="checkbox")el.checked=!!x.value;else el.value=x.value}});form.dispatchEvent(new Event("input",{bubbles:true}));update();const st=$("saveStatus");if(st)st.textContent="تم استعادة بيانات المسودة. أعد اختيار الصور لأنها لا تُحفظ ضمن المسودة."}catch(e){alert("تعذر استعادة المسودة.")}});
   window.DawlyComposeRefresh=function(){update();const gallery=$("imageGalleryPreview");if(!gallery)return;
     gallery.querySelectorAll(".admin-image-thumb").forEach((thumb,index)=>{const controls=document.createElement("div");controls.className="dawly-photo-order";controls.innerHTML='<button type="button" data-move="-1">تحريك قبل</button><button type="button" data-move="1">تحريك بعد</button><button type="button" data-remove="1">إزالة</button>';thumb.appendChild(controls);
-     controls.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const arr=(window.DawlyAdminState&&window.DawlyAdminState.files)||[];if(b.dataset.remove){arr.splice(index,1)}else{const to=index+Number(b.dataset.move);if(to<0||to>=arr.length)return;[arr[index],arr[to]]=[arr[to],arr[index]]}if(window.DawlyAdminState)window.DawlyAdminState.files=arr;window.DawlyComposeRefresh()});
+     controls.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const arr=(window.DawlyAdminState&&window.DawlyAdminState.files)||[];if(b.dataset.remove){arr.splice(index,1)}else{const to=index+Number(b.dataset.move);if(to<0||to>=arr.length)return;[arr[index],arr[to]]=[arr[to],arr[index]]}if(window.DawlyAdminState){window.DawlyAdminState.files=arr;window.DawlyAdminState.render()}window.DawlyComposeRefresh()});
     });
    };
   update();
