@@ -508,7 +508,7 @@ import { collection, deleteDoc, doc, getDoc, getDocs, getFirestore, setDoc, serv
 const $ = function (id) { return document.getElementById(id); };
 const ids = ["dashboardPanel", "productPanel", "catalogPanel", "pricingPanel", "ordersPanel", "postPanel", "analyticsPanel", "inventoryPanel"];
 const config = window.DAWLY_FIREBASE_CONFIG || {};
-const ADMIN_EMAILS = new Set(["elgoharemahmoud@gmail.com"]);
+const ADMIN_EMAILS = new Set(["elgoharemahmoud@gmail.com", "ahmedelgohare90@gmail.com"]);
 function isAuthorizedAdmin(user) {
   return !!(user && user.email && user.emailVerified === true && ADMIN_EMAILS.has(user.email.toLowerCase()));
 }
@@ -2355,7 +2355,7 @@ if (!readyConfig()) {
       if (!isAuthorizedAdmin(user)) {
         $("manager").classList.add("hidden");
         $("loginCard").classList.remove("hidden");
-        message(status, "هذا الحساب غير مصرح له بدخول لوحة الإدارة. استخدم حساب المدير المعتمد فقط.");
+        message(status, "هذا الحساب غير مصرح له بدخول لوحة الإدارة. استخدم أحد حسابَي الإدارة المعتمدين.");
         await signOut(auth);
         $("loginBtn").disabled = false;
         return;
