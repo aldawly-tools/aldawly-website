@@ -25,6 +25,8 @@ import java.io.File
 class MainActivity : Activity() {
     private lateinit var webView: WebView
     private lateinit var progressBar: ProgressBar
+    private lateinit var rootContainer: FrameLayout
+    private val popupWindows = mutableListOf<WebView>()
     private var fileChooserCallback: android.webkit.ValueCallback<Array<Uri>>? = null
     private var cameraPhotoFile: File? = null
     private var pendingWebPermission: PermissionRequest? = null
@@ -38,16 +40,16 @@ class MainActivity : Activity() {
         window.statusBarColor = Color.rgb(23, 23, 23)
         window.navigationBarColor = Color.rgb(23, 23, 23)
 
-        val root = FrameLayout(this)
+        rootContainer = FrameLayout(this)
         webView = WebView(this)
         progressBar = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal)
         progressBar.max = 100
         progressBar.progress = 0
         progressBar.setBackgroundColor(Color.TRANSPARENT)
         progressBar.progressTintList = android.content.res.ColorStateList.valueOf(Color.rgb(215, 25, 32))
-        root.addView(webView, FrameLayout.LayoutParams(-1, -1))
-        root.addView(progressBar, FrameLayout.LayoutParams(-1, dp(3)))
-        setContentView(root)
+        rootContainer.addView(webView, FrameLayout.LayoutParams(-1, -1))
+        rootContainer.addView(progressBar, FrameLayout.LayoutParams(-1, dp(3)))
+        setContentView(rootContainer)
 
         CookieManager.getInstance().apply {
             setAcceptCookie(true)
@@ -61,7 +63,8 @@ class MainActivity : Activity() {
             loadsImagesAutomatically = true
             mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
             javaScriptCanOpenWindowsAutomatically = true
-            setSupportMultipleWindows(false)
+            // Firebase Google sign-in opens an OAuth popup; host it in a child WebView.
+            setSupportMultipleWindows(true)
             builtInZoomControls = false
             displayZoomControls = false
             useWideViewPort = true
@@ -155,6 +158,38 @@ class MainActivity : Activity() {
                 }
             }
 
+            override fun onCreateWindow(view: WebView, isDialog: Boolean, isUserGesture: Boolean, resultMsg: android.os.Message): Boolean {
+                // Keep the OAuth popup in the same app WebView context so Firebase can
+                // communicate with its opener and retain the shared cookie jar.
+                val popup = WebView(this@MainActivity)
+                popup.settings.apply {
+                    javaScriptEnabled = true
+                    domStorageEnabled = true
+                    databaseEnabled = true
+                    javaScriptCanOpenWindowsAutomatically = true
+                    setSupportMultipleWindows(true)
+                    mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+                    userAgentString = webView.settings.userAgentString
+                }
+                CookieManager.getInstance().setAcceptThirdPartyCookies(popup, true)
+                popup.webViewClient = WebViewClient()
+                popup.webChromeClient = object : WebChromeClient() {
+                    override fun onCloseWindow(window: WebView) {
+                        popupWindows.remove(window)
+                        rootContainer.removeView(window)
+                        window.stopLoading()
+                        window.destroy()
+                    }
+                }
+                popupWindows.add(popup)
+                rootContainer.addView(popup, FrameLayout.LayoutParams(-1, -1))
+                popup.bringToFront()
+                val transport = resultMsg.obj as WebView.WebViewTransport
+                transport.webView = popup
+                resultMsg.sendToTarget()
+                return true
+            }
+
             override fun onPermissionRequestCanceled(request: PermissionRequest) {
                 if (pendingWebPermission == request) pendingWebPermission = null
             }
@@ -200,7 +235,13 @@ class MainActivity : Activity() {
 
     @Deprecated("Deprecated by Android; retained for broad device compatibility")
     override fun onBackPressed() {
-        if (::webView.isInitialized && webView.canGoBack()) webView.goBack() else super.onBackPressed()
+        val popup = popupWindows.lastOrNull()
+        if (popup != null) {
+            popupWindows.remove(popup)
+            rootContainer.removeView(popup)
+            popup.stopLoading()
+            popup.destroy()
+        } else if (::webView.isInitialized && webView.canGoBack()) webView.goBack() else super.onBackPressed()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -211,6 +252,12 @@ class MainActivity : Activity() {
     override fun onDestroy() {
         fileChooserCallback?.onReceiveValue(null)
         pendingWebPermission?.deny()
+        popupWindows.toList().forEach { popup ->
+            rootContainer.removeView(popup)
+            popup.stopLoading()
+            popup.destroy()
+        }
+        popupWindows.clear()
         if (::webView.isInitialized) webView.destroy()
         super.onDestroy()
     }
