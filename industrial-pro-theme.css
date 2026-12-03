@@ -64,3 +64,60 @@ body:has(#manager) #manager .card,body:has(#manager) #manager .admin-panel:not(.
 body:has(#loginCard) #loginCard{border:1px solid #dce1e4!important;border-top:5px solid #f28b20!important;border-radius:20px!important;box-shadow:0 18px 55px #15191d12!important}
 body:has(#loginCard) #loginCard .red{background:linear-gradient(135deg,#ff9b32,#e8790c)!important;color:#171b1f!important}
 @media(max-width:760px){body:has(#manager) #manager>.dashboard-nav{background:linear-gradient(165deg,#171b1f,#293139)!important}}
+
+
+/* Corrected v2: target the real storefront selectors and beat legacy theme overrides */
+:root{--red:#f28b20!important;--red-dark:#d96d08!important;--ink:#171b1f!important;--muted:#68727b!important;--line:#dce1e4!important;--soft:#f1f3f4!important}
+body{background:#f1f3f4!important;color:#171b1f!important}
+.benefit-bar{background:#f28b20!important;color:#171b1f!important;border:0!important}
+.benefit-bar *{color:#171b1f!important}
+.masthead{background:linear-gradient(115deg,#15191d,#252d34)!important;border-bottom:4px solid #f28b20!important;color:#fff!important}
+.masthead .brand-name,.masthead .brand-en,.masthead .head-action,.masthead .cart-button{color:#fff!important}
+.masthead .brand-tag,.masthead .brand-mark{color:#f28b20!important}
+.masthead .brand-mark svg path:first-child{fill:#f28b20!important}
+.masthead .brand-mark svg path:not(:first-child){fill:#171b1f!important}
+.search-form{border:1px solid #4a535b!important;background:#fff!important}
+.search-form button{background:#f28b20!important;color:#171b1f!important}
+.main-nav{background:#20262c!important;border-bottom:1px solid #394149!important}
+.main-nav .nav-link{color:#f4f5f6!important}
+.main-nav .nav-link:hover{color:#f28b20!important}
+.main-nav .nav-link.active{background:#f28b20!important;color:#171b1f!important}
+.main-nav .nav-link .red-mark{color:#f28b20!important}
+.hero-shell{padding:18px 0 12px!important;background:linear-gradient(125deg,#171b1f,#252d34 65%,#343e46)!important;border-bottom:5px solid #f28b20!important}
+.hero-grid{gap:16px!important}
+.hero-copy{background:linear-gradient(145deg,#252d34,#171b1f)!important;border:1px solid #46515a!important;border-right:6px solid #f28b20!important;border-radius:16px!important;color:#fff!important;box-shadow:0 15px 34px #11182035!important}
+.hero-copy h1,.hero-copy h2,.hero-copy p{color:#fff!important}
+.hero-copy h1 em,.eyebrow{color:#ffad4f!important}
+.hero-cta{background:linear-gradient(135deg,#ff9b32,#e8790c)!important;color:#171b1f!important;border:0!important;border-radius:10px!important;box-shadow:0 8px 22px #e8790c40!important}
+.hero-photo{border-radius:16px!important;border:1px solid #46515a!important;box-shadow:0 15px 34px #11182035!important}
+.service-card{background:linear-gradient(135deg,#303941,#20262c)!important;border:1px solid #48535c!important;border-radius:13px!important;color:#fff!important}
+.service-card *{color:#fff!important}
+.service-icon{color:#ff9b32!important}
+.section-title{color:#20262c!important}
+.section-title:before{background:#f28b20!important}
+.text-link,.eyebrow,.product-category,.product-details-link{color:#c96508!important}
+.category-tile,.profession-card{border-radius:15px!important;border-color:#dce1e4!important;box-shadow:0 7px 20px #151b220d!important}
+.category-icon,.profession-icon{background:#fff1df!important;color:#c96508!important}
+.category-tile.all{background:linear-gradient(135deg,#ff9b32,#e8790c)!important;border-color:#e8790c!important;color:#171b1f!important}
+.category-tile.all small{color:#39230e!important}
+.filter-chip.active{background:#f28b20!important;border-color:#f28b20!important;color:#171b1f!important}
+.button-primary,.button-primary:visited,.home-shelf-add,.card-cart-actions .button-primary,.hero-cta{background:linear-gradient(135deg,#ff9b32,#e8790c)!important;color:#171b1f!important;border:1px solid #e8790c!important}
+.button-primary:hover,.home-shelf-add:hover,.hero-cta:hover{background:#171b1f!important;color:#ff9b32!important}
+:where(#productGrid,.product-grid,#featuredProductsGrid,#newArrivalsGrid,.home-products-shelf,.home-offers-grid) .product-card{border:1px solid #dce1e4!important;border-radius:17px!important;box-shadow:0 7px 22px #151b2212!important}
+:where(#productGrid,.product-grid,#featuredProductsGrid,#newArrivalsGrid,.home-products-shelf,.home-offers-grid) .product-card .product-category{background:#fff1df!important;border-color:#f5d3aa!important;color:#b85e09!important}
+:where(#productGrid,.product-grid,#featuredProductsGrid,#newArrivalsGrid,.home-products-shelf,.home-offers-grid) .product-card .product-price{color:#c96508!important}
+:where(#productGrid,.product-grid,#featuredProductsGrid,#newArrivalsGrid,.home-products-shelf,.home-offers-grid) .product-card .home-shelf-add{background:linear-gradient(135deg,#ff9b32,#e8790c)!important;color:#171b1f!important}
+.product-detail-shell{background:transparent!important}
+.product-detail-shell .product-detail-main,.product-detail-shell .product-info-panel,.product-detail-shell .product-detail-card{border-radius:18px!important}
+.product-detail-shell .product-detail-price,.product-detail-shell .product-price{color:#c96508!important}
+footer.footer{background:linear-gradient(135deg,#171b1f,#252d34)!important;border-top:5px solid #f28b20!important}
+footer.footer,footer.footer *{color:#f4f5f6!important}
+footer.footer a:hover{color:#ffad4f!important}
+@media(max-width:760px){
+ .benefits{min-height:34px!important}
+ .masthead{border-bottom-width:3px!important}
+ .hero-shell{padding-top:10px!important}
+ .hero-copy{border-right-width:4px!important;border-radius:13px!important}
+ .service-card{border-radius:11px!important}
+ .main-nav .nav-link.active{margin:5px 0!important}
+}
