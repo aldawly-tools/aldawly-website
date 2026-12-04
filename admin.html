@@ -679,6 +679,12 @@ body .wrap{max-width:1480px!important;width:calc(100% - 28px)!important}
       <p class="status" id="saveStatus" aria-live="polite"></p><p class="status" id="pushStatus" aria-live="polite"></p>
       <form id="productForm">
         <input type="hidden" id="pid">
+        <section class="product-form-section" id="facebookImportSection" style="border:1px solid #f0c5c7;background:#fffafa">
+          <div class="product-form-section-head"><span class="step">↧</span><div><h3>استيراد منتج من فيسبوك</h3><p>الصق رابط منشور عام لجلب الصورة والنص تلقائيًا إلى النموذج.</p></div></div>
+          <div class="field"><label for="facebookPostUrl">رابط منشور Facebook</label><input id="facebookPostUrl" type="url" inputmode="url" placeholder="https://www.facebook.com/..."></div>
+          <div class="actions"><button class="red" id="importFacebookBtn" type="button">جلب بيانات المنتج</button><span class="muted" id="facebookImportStatus" aria-live="polite"></span></div>
+          <small class="muted">لن يتم حفظ المنتج تلقائيًا. راجع البيانات والصورة ثم اضغط «حفظ المنتج». قد يمنع Facebook القراءة لبعض المنشورات حتى لو كانت عامة.</small>
+        </section>
         <section id="liveProductCard" class="live-product-card" aria-live="polite">
           <div class="live-product-heading"><span>معاينة مباشرة</span><b>تظهر تغييراتك فور الكتابة</b></div>
           <div class="live-product-body">
@@ -2655,6 +2661,41 @@ $("analyzeImageBtn").addEventListener("click", async function () {
   } catch (error) {
     console.error("Product image analysis failed:", error);
     message(saveStatus, error && error.message ? error.message : "حدث خطأ أثناء تحليل الصورة.");
+  } finally { button.disabled = false; }
+});
+$("importFacebookBtn").addEventListener("click", async function () {
+  const button = $("importFacebookBtn");
+  const url = $("facebookPostUrl").value.trim();
+  const output = $("facebookImportStatus");
+  if (!url) { output.textContent = "الصق رابط منشور Facebook أولًا."; return; }
+  if (!auth || !auth.currentUser) { output.textContent = "سجّل الدخول بحساب إدارة المتجر أولًا."; return; }
+  button.disabled = true;
+  output.textContent = "جارٍ محاولة قراءة المنشور…";
+  try {
+    const token = await auth.currentUser.getIdToken();
+    const response = await fetch("/api/import-facebook-post", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+      body: JSON.stringify({ url: url })
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.error || "تعذر قراءة المنشور.");
+    const p = result.product || {};
+    const cleanTitle = String(p.title || "").trim();
+    if (cleanTitle && !/^facebook(\\s|$)/i.test(cleanTitle) && !$("name").value.trim()) $("name").value = cleanTitle;
+    if (p.description) $("desc").value = String(p.description).trim();
+    if (p.image) {
+      $("imageUrl").value = p.image;
+      $("imageUrl").dispatchEvent(new Event("input", { bubbles: true }));
+      $("imageUrl").dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    ["name", "desc", "imageUrl"].forEach(id => $(id).dispatchEvent(new Event("input", { bubbles: true })));
+    if (typeof window.DawlyComposeRefresh === "function") window.DawlyComposeRefresh();
+    const got = [cleanTitle ? "العنوان" : "", p.description ? "الوصف" : "", p.image ? "رابط الصورة" : ""].filter(Boolean);
+    output.textContent = got.length ? "تم جلب " + got.join(" و") + ". راجع البيانات وأكمل الماركة والقسم ثم احفظ المنتج." : "تم الاتصال، لكن لم تظهر بيانات قابلة للاستيراد.";
+    message(saveStatus, "تم استيراد بيانات مبدئية من Facebook. لم يتم حفظ المنتج؛ راجع النموذج أولًا.");
+  } catch (error) {
+    output.textContent = error && error.message ? error.message : "تعذر استيراد المنشور.";
   } finally { button.disabled = false; }
 });
 $("removeImageBtn").addEventListener("click", function () {
