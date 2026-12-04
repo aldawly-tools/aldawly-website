@@ -2707,10 +2707,10 @@ $("importFacebookBtn").addEventListener("click", async function () {
 function applyFacebookPastedText() {
   const raw = String($("facebookPasteText").value || "").trim();
   if (!raw) return false;
-  const lines = raw.split(/\\r?\\n/).map(line => line.trim()).filter(Boolean);
-  const firstUseful = lines.find(line => !/^https?:\\/\\//i.test(line) && line.length > 2) || "";
-  const priceMatch = raw.match(/(?:السعر|price)?\\s*[:：-]?\\s*([\\d٠-٩۰-۹][\\d٠-٩۰-۹,.،]*)\\s*(?:جنيه|ج\\.?م|EGP|LE)\\b/i);
-  const modelMatch = raw.match(/(?:موديل|model|رقم الموديل|part\\s*no\\.?|item\\s*no\\.?|sku)\\s*[:：#-]?\\s*([A-Z0-9._/-]+)/i);
+  const lines = raw.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+  const firstUseful = lines.find(line => !/^https?:\/\//i.test(line) && line.length > 2) || "";
+  const priceMatch = raw.match(/(?:السعر|price)?\s*[:：-]?\s*([\d٠-٩۰-۹][\d٠-٩۰-۹,.،]*)\s*(?:جنيه|ج\.?م|EGP|LE)\b/i);
+  const modelMatch = raw.match(/(?:موديل|model|رقم الموديل|part\s*no\.?|item\s*no\.?|sku)\s*[:：#-]?\s*([A-Z0-9._/-]+)/i);
   const lower = raw.toLocaleLowerCase("ar");
   const brand = ["WÜRTH","WURTH","Wera","KNIPEX","BOSCH","HILTI","GESIPA","BAHCO","BETA","ELORA","HAZET","KOKEN","USAG","MAKITA","DEWALT","M-Top","MTop"].find(name => lower.includes(name.toLocaleLowerCase("ar")));
   if (firstUseful && !$("name").value.trim()) $("name").value = firstUseful.slice(0,120);
@@ -2719,7 +2719,7 @@ function applyFacebookPastedText() {
   if (raw && !$("desc").value.trim()) $("desc").value = raw.slice(0,4000);
   if (modelMatch) {
     const specs = $("specs").value || "";
-    parseSpecsText((specs ? specs + "\\n" : "") + "الموديل: " + modelMatch[1]);
+    parseSpecsText((specs ? specs + "\n" : "") + "الموديل: " + modelMatch[1]);
   }
   ["name","brand","price","desc"].forEach(id => $(id).dispatchEvent(new Event("input",{bubbles:true})));
   if (typeof window.DawlyComposeRefresh === "function") window.DawlyComposeRefresh();
@@ -2735,7 +2735,7 @@ $("facebookPasteText").addEventListener("paste", function(event) {
     this.value = this.value.slice(0,start) + textData + this.value.slice(end);
     this.selectionStart = this.selectionEnd = start + textData.length;
   }
-  const images = Array.from(clipboard.items || []).filter(item => item.kind === "file" && /^image\\//i.test(item.type)).map(item => item.getAsFile()).filter(Boolean);
+  const images = Array.from(clipboard.items || []).filter(item => item.kind === "file" && /^image\//i.test(item.type)).map(item => item.getAsFile()).filter(Boolean);
   if (images.length) {
     event.preventDefault();
     const transfer = new DataTransfer();
