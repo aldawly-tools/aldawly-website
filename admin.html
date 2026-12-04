@@ -682,8 +682,14 @@ body .wrap{max-width:1480px!important;width:calc(100% - 28px)!important}
         <section class="product-form-section" id="facebookImportSection" style="border:1px solid #f0c5c7;background:#fffafa">
           <div class="product-form-section-head"><span class="step">↧</span><div><h3>استيراد منتج من فيسبوك</h3><p>الصق رابط منشور عام لجلب الصورة والنص تلقائيًا إلى النموذج.</p></div></div>
           <div class="field"><label for="facebookPostUrl">رابط منشور Facebook</label><input id="facebookPostUrl" type="url" inputmode="url" placeholder="https://www.facebook.com/..."></div>
-          <div class="actions"><button class="red" id="importFacebookBtn" type="button">جلب بيانات المنتج</button><span class="muted" id="facebookImportStatus" aria-live="polite"></span></div>
-          <small class="muted">لن يتم حفظ المنتج تلقائيًا. راجع البيانات والصورة ثم اضغط «حفظ المنتج». قد يمنع Facebook القراءة لبعض المنشورات حتى لو كانت عامة.</small>
+          <div class="actions"><button class="red" id="importFacebookBtn" type="button">جلب بيانات المنتج من الرابط</button><span class="muted" id="facebookImportStatus" aria-live="polite"></span></div>
+          <div class="field" style="margin-top:14px">
+            <label for="facebookPasteText">أو الصق نص المنشور والصورة معًا</label>
+            <textarea id="facebookPasteText" rows="4" placeholder="انسخ نص المنشور من Facebook، ثم اضغط هنا Ctrl + V. يمكنك لصق الصورة في نفس المربع أيضًا." style="min-height:110px"></textarea>
+            <div class="actions" style="margin-top:8px"><button class="light" id="applyFacebookPasteBtn" type="button">استخراج البيانات من النص</button><button class="light" id="clearFacebookPasteBtn" type="button">مسح اللصق</button></div>
+            <small class="muted">انسخ النص والصورة من المنشور، ثم الصقهما هنا. الصورة ستُضاف إلى صور المنتج وتظهر معاينتها قبل الحفظ.</small>
+          </div>
+          <small class="muted">لن يتم حفظ المنتج تلقائيًا. راجع البيانات والصورة ثم اضغط «حفظ المنتج».</small>
         </section>
         <section id="liveProductCard" class="live-product-card" aria-live="polite">
           <div class="live-product-heading"><span>معاينة مباشرة</span><b>تظهر تغييراتك فور الكتابة</b></div>
@@ -2697,6 +2703,61 @@ $("importFacebookBtn").addEventListener("click", async function () {
   } catch (error) {
     output.textContent = error && error.message ? error.message : "تعذر استيراد المنشور.";
   } finally { button.disabled = false; }
+});
+function applyFacebookPastedText() {
+  const raw = String($("facebookPasteText").value || "").trim();
+  if (!raw) return false;
+  const lines = raw.split(/\\r?\\n/).map(line => line.trim()).filter(Boolean);
+  const firstUseful = lines.find(line => !/^https?:\\/\\//i.test(line) && line.length > 2) || "";
+  const priceMatch = raw.match(/(?:السعر|price)?\\s*[:：-]?\\s*([\\d٠-٩۰-۹][\\d٠-٩۰-۹,.،]*)\\s*(?:جنيه|ج\\.?م|EGP|LE)\\b/i);
+  const modelMatch = raw.match(/(?:موديل|model|رقم الموديل|part\\s*no\\.?|item\\s*no\\.?|sku)\\s*[:：#-]?\\s*([A-Z0-9._/-]+)/i);
+  const lower = raw.toLocaleLowerCase("ar");
+  const brand = ["WÜRTH","WURTH","Wera","KNIPEX","BOSCH","HILTI","GESIPA","BAHCO","BETA","ELORA","HAZET","KOKEN","USAG","MAKITA","DEWALT","M-Top","MTop"].find(name => lower.includes(name.toLocaleLowerCase("ar")));
+  if (firstUseful && !$("name").value.trim()) $("name").value = firstUseful.slice(0,120);
+  if (brand && !$("brand").value.trim()) $("brand").value = brand;
+  if (priceMatch && !$("price").value.trim()) $("price").value = priceMatch[1] + " جنيه";
+  if (raw && !$("desc").value.trim()) $("desc").value = raw.slice(0,4000);
+  if (modelMatch) {
+    const specs = $("specs").value || "";
+    parseSpecsText((specs ? specs + "\\n" : "") + "الموديل: " + modelMatch[1]);
+  }
+  ["name","brand","price","desc"].forEach(id => $(id).dispatchEvent(new Event("input",{bubbles:true})));
+  if (typeof window.DawlyComposeRefresh === "function") window.DawlyComposeRefresh();
+  return true;
+}
+$("facebookPasteText").addEventListener("paste", function(event) {
+  const clipboard = event.clipboardData;
+  if (!clipboard) return;
+  const textData = clipboard.getData("text/plain");
+  if (textData) {
+    event.preventDefault();
+    const start = this.selectionStart, end = this.selectionEnd;
+    this.value = this.value.slice(0,start) + textData + this.value.slice(end);
+    this.selectionStart = this.selectionEnd = start + textData.length;
+  }
+  const images = Array.from(clipboard.items || []).filter(item => item.kind === "file" && /^image\\//i.test(item.type)).map(item => item.getAsFile()).filter(Boolean);
+  if (images.length) {
+    event.preventDefault();
+    const transfer = new DataTransfer();
+    images.slice(0,8).forEach(file => transfer.items.add(file));
+    $("imageFile").files = transfer.files;
+    $("imageFile").dispatchEvent(new Event("change",{bubbles:true}));
+    $("facebookImportStatus").textContent = "تم التقاط الصورة من الحافظة. أكمل استخراج النص ثم راجع المعاينة.";
+  }
+  setTimeout(() => {
+    if (this.value.trim()) {
+      applyFacebookPastedText();
+      $("facebookImportStatus").textContent = "تم لصق النص. راجع الاسم والوصف والسعر، ثم احفظ بعد مراجعة الصورة.";
+    }
+  },0);
+});
+$("applyFacebookPasteBtn").addEventListener("click",function(){
+  if (applyFacebookPastedText()) $("facebookImportStatus").textContent = "تم استخراج البيانات المبدئية من النص. راجعها وأكمل الناقص ثم احفظ المنتج.";
+  else $("facebookImportStatus").textContent = "الصق نص المنشور أولًا.";
+});
+$("clearFacebookPasteBtn").addEventListener("click",function(){
+  $("facebookPasteText").value = "";
+  $("facebookImportStatus").textContent = "تم مسح النص من مربع الاستيراد فقط.";
 });
 $("removeImageBtn").addEventListener("click", function () {
   $("imageFile").value = "";
