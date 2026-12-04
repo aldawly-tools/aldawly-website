@@ -327,6 +327,7 @@ html.dawly-add-mode #manager.hidden{display:none!important}
     <section class="admin-context-bar" aria-live="polite"><div><span class="admin-context-kicker">مساحة العمل</span><h2 id="adminContextTitle">الرئيسية</h2><p id="adminContextHint">نظرة عامة على نشاط المتجر وأدوات الإدارة</p></div><span class="admin-context-date" id="adminContextDate"></span></section>
     <section class="admin-home admin-panel" id="dashboardPanel" role="tabpanel">
       <div class="admin-welcome"><div><span class="admin-eyebrow">لوحة التحكم</span><h2>أهلاً بك في إدارة المتجر 👋</h2><p>تابع منتجاتك وطلبات العملاء وكل نشاط المتجر من مكان واحد.</p></div><a class="link light" href="index.html">فتح المتجر ↗</a></div>
+      <article class="overview-panel" id="stockNotificationCard" style="margin:0 0 18px;border:1px solid #f0dfe0"><div class="overview-panel-head"><div><h4>🔔 تنبيهات المخزون على الموبايل</h4><small>إشعار عند نفاد منتج أو وصوله للحد الأدنى أثناء فتح لوحة الإدارة</small></div><span class="overview-chip" id="stockNotificationState">غير مفعّلة</span></div><p class="muted" style="margin:8px 0 12px">التنبيهات مجانية. اسمح للمتصفح بإرسال الإشعارات، واترك لوحة الإدارة مفتوحة لاستقبال التنبيه عند تغيّر المخزون.</p><div class="actions"><button type="button" class="red" id="enableStockNotifications">تفعيل إشعارات الموبايل</button><button type="button" class="light" id="testStockNotification">إرسال إشعار تجريبي</button></div><p class="status" id="stockNotificationStatus" aria-live="polite" style="margin-top:10px"></p></article>
       <section class="overview-section" aria-label="ملخص أداء المتجر">
         <div class="overview-heading"><div><span class="admin-eyebrow">نظرة سريعة</span><h3>أداء المتجر</h3></div><button type="button" class="light" id="overviewRefresh">تحديث البيانات</button></div>
         <div class="overview-metrics">
@@ -1034,6 +1035,7 @@ async function loadProducts(force) {
     return Object.assign({}, data, {id:Number(data.id || item.id)});
   }).sort(function (a, b) { return a.id - b.id; });
   productsLoaded = true;
+  notifyInventoryChanges();
   saveCatalogCache();
   renderProducts();
   refreshPostProducts();
@@ -1041,6 +1043,57 @@ async function loadProducts(force) {
 }
 
 const INVENTORY_THRESHOLD_KEY="dawly_inventory_low_threshold_v1";
+const STOCK_NOTICE_SNAPSHOT_KEY="dawly_stock_notice_snapshot_v1";
+let stockNoticeRegistration=null;
+async function getStockNoticeRegistration(){
+ if(!("serviceWorker" in navigator))throw new Error("المتصفح لا يدعم إشعارات التطبيق.");
+ if(!window.isSecureContext)throw new Error("الإشعارات تحتاج فتح الموقع عبر HTTPS.");
+ if(!stockNoticeRegistration)stockNoticeRegistration=await navigator.serviceWorker.register("/service-worker.js",{scope:"/"});
+ return await navigator.serviceWorker.ready;
+}
+function stockNoticeState(product){
+ if(!Number.isInteger(product.stock)||product.stock<0)return "unknown";
+ if(product.stock===0)return "out";
+ return product.stock<=getInventoryThreshold()?"low":"ok";
+}
+async function showStockNotice(title,body,tag){
+ const registration=await getStockNoticeRegistration();
+ await registration.showNotification(title,{body,icon:"/assets/app-icon-192.png",badge:"/assets/app-icon-192.png",tag,data:{url:"/admin.html#inventoryPanel"},dir:"rtl",lang:"ar"});
+}
+function notifyInventoryChanges(){
+ let previous={};
+ try{previous=JSON.parse(localStorage.getItem(STOCK_NOTICE_SNAPSHOT_KEY)||"{}")||{};}catch(_){}
+ const current={};
+ const notices=[];
+ products.forEach(function(product){
+  const id=String(product.id),state=stockNoticeState(product),old=previous[id];
+  current[id]=state;
+  if(state==="out"&&old!=="out")notices.push({title:"نفد المخزون",body:(product.name||("المنتج "+id))+" — الكمية أصبحت صفرًا." ,tag:"out-"+id});
+  else if(state==="low"&&old!=="low"&&old!=="out")notices.push({title:"مخزون منخفض",body:(product.name||("المنتج "+id))+" — المتبقي "+product.stock+" قطعة.",tag:"low-"+id});
+ });
+ try{localStorage.setItem(STOCK_NOTICE_SNAPSHOT_KEY,JSON.stringify(current));}catch(_){}
+ if(Notification.permission==="granted")notices.forEach(function(n){showStockNotice(n.title,n.body,"dawly-stock-"+n.tag).catch(function(err){console.warn("Stock notification failed",err);});});
+}
+const stockNoticeButton=$("enableStockNotifications");
+if(stockNoticeButton)stockNoticeButton.addEventListener("click",async function(){
+ const statusEl=$("stockNotificationStatus");stockNoticeButton.disabled=true;
+ try{
+  if(!("Notification" in window))throw new Error("المتصفح لا يدعم إشعارات المواقع.");
+  const permission=await Notification.requestPermission();
+  if(permission!=="granted")throw new Error(permission==="denied"?"تم رفض الإشعارات من إعدادات المتصفح.":"لم يتم السماح بالإشعارات.");
+  await getStockNoticeRegistration();
+  $("stockNotificationState").textContent="مفعّلة";
+  statusEl.textContent="تم تفعيل الإشعارات على هذا الجهاز. اترك لوحة الإدارة مفتوحة لمراقبة تغيّرات المخزون.";
+  await showStockNotice("تم تفعيل تنبيهات الدولي","سننبهك عند نفاد منتج أو وصوله لحد المخزون.","dawly-stock-test");
+ }catch(error){statusEl.textContent=error.message||"تعذر تفعيل الإشعارات.";}
+ finally{stockNoticeButton.disabled=false;}
+});
+const stockTestButton=$("testStockNotification");
+if(stockTestButton)stockTestButton.addEventListener("click",async function(){
+ const statusEl=$("stockNotificationStatus");
+ try{if(!("Notification" in window)||Notification.permission!=="granted")throw new Error("فعّل الإشعارات أولًا.");await showStockNotice("اختبار إشعارات الدولي","الإشعارات تعمل على هذا الجهاز.","dawly-stock-test");statusEl.textContent="تم إرسال إشعار تجريبي.";}
+ catch(error){statusEl.textContent=error.message||"تعذر إرسال الإشعار التجريبي.";}
+});
 function getInventoryThreshold(){
  const input=$("inventoryLowThreshold");
  const saved=Number(localStorage.getItem(INVENTORY_THRESHOLD_KEY));
@@ -1071,7 +1124,7 @@ $("inventoryList").addEventListener("click",async function(e){
  const id=String(btn.dataset.saveStock),input=$("inventoryList").querySelector('[data-inventory-qty="'+CSS.escape(id)+'"]');
  if(!input||input.value.trim()===""||!Number.isInteger(Number(input.value))||Number(input.value)<0){$("inventoryStatus").textContent="أدخل كمية صحيحة تساوي صفرًا أو أكثر.";return;}
  btn.disabled=true;$("inventoryStatus").textContent="جارٍ تحديث المخزون…";
- try{await updateDoc(doc(db,"products",id),{stock:Number(input.value),updatedAt:serverTimestamp()});const p=products.find(x=>String(x.id)===id);if(p)p.stock=Number(input.value);saveCatalogCache();renderInventory();renderProducts();$("inventoryStatus").textContent="تم تحديث كمية المنتج. سيتم خصمها تلقائيًا عند تأكيد الطلب.";}
+ try{await updateDoc(doc(db,"products",id),{stock:Number(input.value),updatedAt:serverTimestamp()});const p=products.find(x=>String(x.id)===id);if(p)p.stock=Number(input.value);notifyInventoryChanges();saveCatalogCache();renderInventory();renderProducts();$("inventoryStatus").textContent="تم تحديث كمية المنتج. سيتم خصمها تلقائيًا عند تأكيد الطلب.";}
  catch(err){$("inventoryStatus").textContent="تعذر تحديث المخزون: "+(err.message||"تحقق من صلاحيات Firebase.");btn.disabled=false;}
 });
 $("inventorySearch").addEventListener("input",renderInventory);
