@@ -1072,7 +1072,7 @@ function notifyInventoryChanges(){
   else if(state==="low"&&old!=="low"&&old!=="out")notices.push({title:"مخزون منخفض",body:(product.name||("المنتج "+id))+" — المتبقي "+product.stock+" قطعة.",tag:"low-"+id});
  });
  try{localStorage.setItem(STOCK_NOTICE_SNAPSHOT_KEY,JSON.stringify(current));}catch(_){}
- if(Notification.permission==="granted")notices.forEach(function(n){showStockNotice(n.title,n.body,"dawly-stock-"+n.tag).catch(function(err){console.warn("Stock notification failed",err);});});
+ if("Notification" in window&&Notification.permission==="granted")notices.forEach(function(n){showStockNotice(n.title,n.body,"dawly-stock-"+n.tag).catch(function(err){console.warn("Stock notification failed",err);});});
 }
 const stockNoticeButton=$("enableStockNotifications");
 if(stockNoticeButton)stockNoticeButton.addEventListener("click",async function(){
