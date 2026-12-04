@@ -1348,7 +1348,8 @@ async function ensureCatalog() {
 }
 async function loadProducts(force) {
   if (productsLoaded && !force) { renderProducts(); return; }
-  await ensureCatalog();
+  // Load the public products collection directly. Do not make product visibility depend
+  // on reading/writing the admin-only storeMeta document.
   const result = await getDocs(collection(db, "products"));
   products = result.docs.map(function (item) {
     const data = item.data();
