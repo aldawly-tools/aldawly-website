@@ -46,12 +46,16 @@ function decodeEntities(value) {
     .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)));
 }
 function meta(html, key) {
-  const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const patterns = [
-    new RegExp('<meta[^>]+(?:property|name)=["\\']' + escaped + '["\\'][^>]+content=["\\']([^"\\']*)["\\'][^>]*>', "i"),
-    new RegExp('<meta[^>]+content=["\\']([^"\\']*)["\\'][^>]+(?:property|name)=["\\']' + escaped + '["\\'][^>]*>', "i")
-  ];
-  for (const re of patterns) { const m = html.match(re); if (m) return decodeEntities(m[1]); }
+  const tags = html.match(/<meta\\b[^>]*>/gi) || [];
+  for (const tag of tags) {
+    const attrs = {};
+    const re = /([a-zA-Z_:][-a-zA-Z0-9_:.]*)\\s*=\\s*(?:"([^"]*)"|'([^']*)')/g;
+    let match;
+    while ((match = re.exec(tag))) attrs[match[1].toLowerCase()] = match[2] !== undefined ? match[2] : match[3];
+    if (String(attrs.property || attrs.name || "").toLowerCase() === key.toLowerCase() && attrs.content) {
+      return decodeEntities(attrs.content);
+    }
+  }
   return "";
 }
 function validFacebookUrl(raw) {
