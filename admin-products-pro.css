@@ -60,3 +60,35 @@
  .product-pro-bottom{font-size:11px;gap:10px}
 }
 @media(prefers-reduced-motion:reduce){.product-pro-card{transform:none!important}}
+
+/* DAWLY PRO — redesigned add-product form */
+#productPanel{overflow:hidden}
+#productPanel>.actions:first-child{padding-bottom:17px;border-bottom:1px solid #edf0f2;margin-bottom:12px}
+#productPanel>.actions:first-child h2{font-size:23px!important;font-weight:900!important;letter-spacing:-.4px}
+#productForm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px;border:0!important;padding:8px 0 0!important;margin-top:8px!important}
+#productForm>.grid{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;padding:19px;background:#f8f9fb;border:1px solid #e9ecf0;border-radius:17px}
+#productForm>.grid>.field{margin:0!important;min-width:0}
+#productForm>.grid>.field:has(#discountPercent){grid-column:1/-1;background:#fff!important;border:1px solid #f1d4d6!important;border-radius:13px!important;padding:16px!important}
+#productForm>.field{min-width:0;margin:0!important;padding:15px;background:#fff;border:1px solid #e9ecf0;border-radius:15px;align-self:stretch}
+#productForm>.field>label{font-size:13px;font-weight:900;color:#343a42;margin-bottom:9px}
+#productForm input:not([type=checkbox]):not([type=range]):not([type=file]),#productForm select,#productForm textarea{width:100%;min-height:46px;border:1px solid #dfe3e8;border-radius:10px;background:#fbfcfd;padding:11px 13px;font-size:14px;transition:border-color .15s,background .15s,box-shadow .15s}
+#productForm input:focus,#productForm select:focus,#productForm textarea:focus{background:#fff;box-shadow:0 0 0 3px #d7192010}
+#productForm>.field:has(#brandLogoFile),#productForm>.field:has(#imageFile){grid-column:1/-1;background:linear-gradient(135deg,#fff,#fafbfc)}
+#productForm .brand-logo-admin-preview{min-height:105px;display:flex;align-items:center;justify-content:center;gap:12px;margin:12px 0;padding:18px;border:1px dashed #d9dee5;border-radius:13px;background:#f8f9fb}
+#productForm .brand-logo-admin-preview img{max-width:150px;max-height:90px;object-fit:contain}
+#productForm>.field:has(#imageUrl){grid-column:1/-1}
+#productForm>.field:has(#analyzeImageBtn){grid-column:1/-1;display:flex;align-items:center;gap:13px;flex-wrap:wrap;background:#fff9ed;border-color:#f1e5c8}
+#productForm>.field:has(#analyzeImageBtn) small{flex:1;min-width:180px}
+#productForm>.field:has(#featured),#productForm>.field:has(#availability),#productForm>.field:has(#storeVisible),#productForm>.field:has(#featuredOrder){grid-column:span 1}
+#productForm>.field:has(#desc),#productForm>.field:has(.specs-editor),#productForm>.field:has(#tasks){grid-column:1/-1}
+#productForm>.field:has(#featured),#productForm>.field:has(#storeVisible){display:flex;align-items:center;gap:12px;background:#f8faf9}
+#productForm>.field:has(#featured) label,#productForm>.field:has(#storeVisible) label{margin:0;display:flex!important;align-items:center;gap:10px}
+#productForm input[type=checkbox]{width:19px!important;height:19px;accent-color:#d71920}
+#productForm>.field:has(.specs-editor){padding:18px;background:#f8f9fb}
+#productForm .specs-editor{border:0!important;padding:0!important;background:transparent!important}
+#productForm>.field:has(#tasks) select{min-height:132px}
+#productForm .form-actions{grid-column:1/-1;display:flex;justify-content:flex-start;gap:10px;padding:15px 0 4px;border-top:1px solid #edf0f2}
+#productForm .form-actions button{min-width:170px;min-height:49px;border-radius:12px;font-weight:900}
+#productForm #saveBtn{box-shadow:0 6px 16px #d7192022!important}
+#productForm .muted{font-size:11px;line-height:1.8}
+@media(max-width:700px){#productForm{grid-template-columns:1fr;gap:11px}#productForm>.grid{grid-template-columns:1fr;padding:13px;gap:10px}#productForm>.grid>.field:has(#discountPercent){padding:13px!important}#productForm>.field{grid-column:1/-1!important;padding:13px}#productForm>.field:has(#featured),#productForm>.field:has(#storeVisible){min-height:58px}#productForm .form-actions{display:grid;grid-template-columns:1fr 1fr}#productForm .form-actions button{min-width:0;width:100%}}
