@@ -532,6 +532,38 @@ body .wrap{max-width:1480px!important;width:calc(100% - 28px)!important}
 .live-product-specs{color:#b9bbc3;font-size:12px;overflow-wrap:anywhere}
 @media(max-width:560px){.live-product-body{grid-template-columns:1fr}.live-product-photo{min-height:180px;max-height:240px}.live-product-heading{align-items:flex-start;flex-direction:column}.live-product-info h3{font-size:18px}}
 </style>
+
+<style id="dawly-organized-product-form">
+#productForm{display:flex;flex-direction:column;gap:16px}
+#productForm .product-form-section{margin:0;padding:20px;border:1px solid var(--dc-line,#e3e6eb);border-radius:16px;background:var(--dc-panel,#fff);box-shadow:0 4px 16px #0000000b}
+#productForm .product-form-section-head{display:flex;align-items:center;gap:12px;margin-bottom:16px;padding-bottom:13px;border-bottom:1px solid var(--dc-line,#e8eaee)}
+#productForm .product-form-section-head .step{display:grid;place-items:center;flex:0 0 38px;height:38px;border-radius:12px;background:#a90f18;color:#fff;font-size:12px;font-weight:900}
+#productForm .product-form-section-head h3{margin:0;color:var(--dc-white,#242932);font-size:17px;font-weight:850}
+#productForm .product-form-section-head p{margin:4px 0 0;color:var(--dc-muted,#7a828e);font-size:12px}
+#productForm .product-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px}
+#productForm .product-form-grid>.field{min-width:0}
+#productForm .product-form-section .field{margin:10px 0}
+#productForm .offer-form-field{padding:15px;border:1px solid #7e3038;border-radius:13px;background:#24171b}
+#productForm .offer-timer-grid{margin-top:12px;align-items:center}
+#productForm .check-field{display:flex;align-items:center;gap:10px;min-height:48px;padding:11px 13px;border:1px solid var(--dc-line,#e1e4e8);border-radius:11px;background:var(--dc-panel2,#f7f8fa);font-size:13px;font-weight:700}
+#productForm .check-field input{width:18px!important;height:18px!important;min-height:18px!important;margin:0;flex:0 0 auto;accent-color:#d71920}
+#productForm .field-hint{float:left;color:var(--dc-muted,#89919c);font-size:11px}
+#productForm .required-mark{color:#ed202b}
+#productForm .image-upload-field{padding:15px;border:1px dashed #8b4148;border-radius:13px;background:var(--dc-panel2,#fafafa)}
+#productForm .form-actions{z-index:5;display:flex;gap:10px;justify-content:flex-start}
+#productForm .form-actions button{min-width:150px}
+@media(max-width:700px){
+ #productForm{gap:11px}
+ #productForm .product-form-section{padding:15px 12px;border-radius:13px}
+ #productForm .product-form-section-head{gap:9px;margin-bottom:12px}
+ #productForm .product-form-section-head .step{flex-basis:32px;height:32px;border-radius:10px}
+ #productForm .product-form-section-head h3{font-size:15px}
+ #productForm .product-form-grid{grid-template-columns:minmax(0,1fr);gap:0}
+ #productForm .offer-form-field{padding:12px}
+ #productForm .form-actions{position:sticky;bottom:8px;padding:10px;border-radius:13px;background:#101116f2;border:1px solid #353943;box-shadow:0 6px 24px #0006}
+ #productForm .form-actions button{min-width:0;flex:1;min-height:48px}
+}
+</style>
 </head>
 <body>
 
@@ -653,40 +685,65 @@ body .wrap{max-width:1480px!important;width:calc(100% - 28px)!important}
             <div class="live-product-info"><small id="liveProductBrand">الماركة</small><h3 id="liveProductName">اسم المنتج سيظهر هنا</h3><p id="liveProductDesc">اكتب وصف المنتج وسيظهر هنا مباشرة.</p><div class="live-product-tags"><span id="liveProductCategory">القسم</span><span id="liveProductAvailability">متوفر</span></div><div class="live-product-price" id="liveProductPrice">السعر عند الاستفسار</div><div class="live-product-specs" id="liveProductSpecs">المواصفات التي تكتبها ستظهر هنا</div></div>
           </div>
         </section>
-        <div class="field"><label for="name">اسم المنتج</label><input id="name" required placeholder="مثال: شنطة عدة Würth"></div>
-        <div class="grid">
-          <div class="field"><label for="brand">الماركة</label><input id="brand" placeholder="Würth / Bosch / Wera"><small class="muted">اكتب اسم الشركة، ثم ارفع لوجوها الرسمي مرة واحدة ليُستخدم مع كل منتجاتها.</small></div>
-          <div class="field"><label for="cat">القسم</label><select id="cat"><option>عدد يدوية</option><option>عدد كهربائية</option><option>مستلزمات الورش</option><option>قياس</option></select></div>
-          <div class="field"><label for="price">السعر</label><input id="price" placeholder="السعر عند الاستفسار"></div>
-          <div class="field"><label for="stock">الكمية المتاحة بالمخزون</label><input id="stock" type="number" min="0" step="1" inputmode="numeric" placeholder="اتركه فارغًا إذا لم يتم جرد الكمية"><small class="muted">تُخصم الكمية تلقائيًا عند تأكيد الطلب إذا كانت مسجلة.</small></div>
-        <div class="field" style="grid-column:1/-1;padding:14px;border:1px solid #f0c9cd;border-radius:12px;background:#fff8f8">
-          <label for="discountPercent" style="display:block;margin-bottom:8px">نسبة الخصم لهذا المنتج (%)</label>
-          <input id="discountPercent" type="number" min="0" max="90" step="1" value="0" inputmode="numeric" placeholder="مثال: 15" style="width:100%;margin-bottom:14px">
-          <small class="muted" style="display:block;margin:-5px 0 12px">اكتب نسبة من 0 إلى 90. السعر بعد الخصم يُحسب تلقائيًا في المتجر.</small>
-          <label style="display:flex;align-items:center;gap:9px"><input id="offerTimerEnabled" type="checkbox" style="width:auto"> تفعيل عدّاد عرض لهذا المنتج</label>
-          <label for="offerEndsAt" style="margin-top:10px">موعد انتهاء العرض</label>
-          <input id="offerEndsAt" type="datetime-local">
-          <small class="muted">اختر المنتج ثم فعّل العدّاد وحدد تاريخ ووقت الانتهاء. اتركه غير مفعّل إذا لا تريد عرض مؤقت.</small>
-        </div>
-          <div class="field"><label for="icon">رمز بديل</label><input id="icon" value="🔧"></div>
-        </div>
-        <div class="field brand-logo-admin-field"><label for="brandLogoFile">لوجو الشركة / البرند</label><input id="brandLogoFile" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"><div class="brand-logo-admin-preview"><img id="brandLogoPreview" class="hidden" alt="معاينة لوجو الشركة"><span id="brandLogoEmpty">ارفع لوجو واضح بخلفية شفافة إن أمكن</span></div><div class="brand-logo-size-control"><label for="brandLogoScale">حجم اللوجو في الشريط (حتى 100 px): <strong id="brandLogoScaleValue">34</strong> px</label><input id="brandLogoScale" type="range" min="16" max="100" step="1" value="34"><small class="muted">حرّك المؤشر لتصغير أو تكبير اللوجو، وسيُحفظ الحجم مع البرند.</small></div><small class="muted" id="brandLogoStatus">يتم حفظ اللوجو باسم البرند وإعادة استخدامه تلقائيًا مع باقي منتجات نفس الشركة.</small><button class="light" id="clearBrandLogoBtn" type="button">إلغاء اللوجو المختار</button></div>
-        <div class="field"><label for="imageUrl">رابط الصورة (اختياري)</label><input id="imageUrl" type="text" placeholder="اتركه فارغًا إذا سترفع صورة من جهازك"></div>
-        <div class="field"><label for="imageFile">أو اختر صورًا متعددة من الجهاز (حتى 8 صور)</label><input id="imageFile" type="file" multiple accept=".jpg,.jpeg,.png,.webp,.gif,.bmp,.avif,image/jpeg,image/png,image/webp,image/gif,image/bmp,image/avif"><img id="imagePreview" class="image-preview hidden" alt="معاينة صورة المنتج"><div id="imageGalleryPreview" class="image-gallery-preview" aria-live="polite"></div><button class="light" id="removeImageBtn" type="button">مسح الصورة المختارة</button><small class="muted">الصيغ المدعومة: JPG وJPEG وPNG وWEBP وGIF وBMP وAVIF. سيتم تحويل الصورة تلقائيًا إلى WebP مضغوط لتوفير مساحة التخزين قبل الحفظ.</small></div>
-        <div class="field"><button class="light" id="analyzeImageBtn" type="button">✨ تحليل صورة المنتج بالذكاء الاصطناعي</button><small class="muted">حلّل أول صورة مختارة لإنشاء اقتراحات للاسم والماركة والقسم والوصف والمواصفات. راجع النتائج قبل الحفظ.</small></div>
-        <div class="field"><label style="display:flex;align-items:center;gap:9px"><input id="featured" type="checkbox" style="width:auto"> إظهار المنتج ضمن اختيارات الدولي</label><small class="muted">اختياري: يظهر المنتج في قسم المنتجات المميزة بالصفحة الرئيسية.</small></div>
-        <div class="field"><label for="availability">حالة التوفر للعميل</label><select id="availability"><option value="available">متوفر</option><option value="unavailable">غير متوفر حاليًا</option><option value="ask">استفسر عن التوفر</option></select></div>
-        <div class="field"><label style="display:flex;align-items:center;gap:9px"><input id="storeVisible" type="checkbox" checked style="width:auto"> إظهار المنتج في المتجر</label><small class="muted">إلغاء الاختيار يخفي المنتج عن العملاء دون حذفه من قاعدة البيانات.</small></div>
-        <div class="field"><label for="featuredOrder">ترتيب المنتج المميز</label><input id="featuredOrder" type="number" min="0" step="1" value="0"><small class="muted">الأرقام الأصغر تظهر أولًا داخل اختيارات الدولي. اتركه 0 للترتيب الافتراضي.</small></div>
-        <div class="field"><label for="desc">وصف المنتج</label><textarea id="desc" rows="3" placeholder="اكتب وصفًا واضحًا للمنتج واستخدامه..."></textarea></div>
-        <section class="field specs-editor" aria-labelledby="specsHeading">
-<div class="specs-editor-head"><div><label id="specsHeading">المواصفات الفنية الذكية</label><small class="muted">تتغير الحقول تلقائيًا حسب قسم المنتج. املأ المتاح فقط.</small></div><span class="specs-count" id="specsCategoryHint">عدد يدوية</span></div>
-<div id="categorySpecsList" class="category-specs-list" aria-live="polite"></div>
-<div class="specs-extra-head"><div><b>مواصفات إضافية</b><small class="muted">أضف أي تفاصيل خاصة بالمنتج واسحب الصف لترتيب العرض.</small></div><button class="light" id="addExtraSpecBtn" type="button">＋ إضافة مواصفة</button></div>
-<div id="extraSpecsList" class="extra-specs-list"></div>
-<textarea id="specs" class="hidden" aria-hidden="true" tabindex="-1"></textarea>
-</section>
-        <div class="field"><label for="tasks">الاستخدامات المناسبة للمساعد الفني</label><select id="tasks" multiple size="5"><option value="drill">تخريم</option><option value="screw">فك وربط</option><option value="cut">قطع وتجليخ</option><option value="wood">نجارة</option><option value="clean">تنظيف وصنفرة</option><option value="other">استخدامات أخرى</option></select></div>
+
+        <section class="product-form-section">
+          <div class="product-form-section-head"><span class="step">01</span><div><h3>البيانات الأساسية</h3><p>ابدأ باسم المنتج وحدد الماركة والقسم المناسب</p></div></div>
+          <div class="product-form-grid">
+            <div class="field"><label for="name">اسم المنتج <b class="required-mark">*</b></label><input id="name" required placeholder="مثال: شنطة عدة Würth"></div>
+            <div class="field"><label for="brand">الماركة</label><input id="brand" placeholder="Würth / Bosch / Wera"><small class="muted">يمكنك رفع لوجو الشركة مرة واحدة وإعادة استخدامه.</small></div>
+            <div class="field"><label for="cat">القسم</label><select id="cat"><option>عدد يدوية</option><option>عدد كهربائية</option><option>مستلزمات الورش</option><option>قياس</option></select></div>
+            <div class="field"><label for="icon">رمز بديل</label><input id="icon" value="🔧"></div>
+          </div>
+        </section>
+
+        <section class="product-form-section">
+          <div class="product-form-section-head"><span class="step">02</span><div><h3>السعر والمخزون</h3><p>حدد السعر والكمية وأي عرض خاص بالمنتج</p></div></div>
+          <div class="product-form-grid">
+            <div class="field"><label for="price">السعر</label><input id="price" placeholder="السعر عند الاستفسار"></div>
+            <div class="field"><label for="stock">الكمية المتاحة بالمخزون</label><input id="stock" type="number" min="0" step="1" inputmode="numeric" placeholder="مثال: 25"><small class="muted">تُخصم الكمية تلقائيًا عند تأكيد الطلب.</small></div>
+          </div>
+          <div class="field offer-form-field">
+            <label for="discountPercent">نسبة الخصم لهذا المنتج (%)</label>
+            <input id="discountPercent" type="number" min="0" max="90" step="1" value="0" inputmode="numeric" placeholder="مثال: 15">
+            <small class="muted">اكتب نسبة من 0 إلى 90، وسيُحسب السعر بعد الخصم تلقائيًا.</small>
+            <div class="product-form-grid offer-timer-grid">
+              <label class="check-field"><input id="offerTimerEnabled" type="checkbox"> تفعيل عدّاد عرض لهذا المنتج</label>
+              <div class="field"><label for="offerEndsAt">موعد انتهاء العرض</label><input id="offerEndsAt" type="datetime-local"></div>
+            </div>
+            <small class="muted">اترك العدّاد غير مفعّل إذا كان الخصم بدون مدة محددة.</small>
+          </div>
+        </section>
+
+        <section class="product-form-section">
+          <div class="product-form-section-head"><span class="step">03</span><div><h3>صور المنتج والهوية البصرية</h3><p>ارفع صور المنتج أو أضف رابط صورة، ويمكن إضافة لوجو الماركة</p></div></div>
+          <div class="field brand-logo-admin-field"><label for="brandLogoFile">لوجو الشركة / البرند</label><input id="brandLogoFile" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"><div class="brand-logo-admin-preview"><img id="brandLogoPreview" class="hidden" alt="معاينة لوجو الشركة"><span id="brandLogoEmpty">ارفع لوجو واضح بخلفية شفافة إن أمكن</span></div><div class="brand-logo-size-control"><label for="brandLogoScale">حجم اللوجو في الشريط (حتى 100 px): <strong id="brandLogoScaleValue">34</strong> px</label><input id="brandLogoScale" type="range" min="16" max="100" step="1" value="34"><small class="muted">حرّك المؤشر لتصغير أو تكبير اللوجو.</small></div><small class="muted" id="brandLogoStatus">يتم حفظ اللوجو باسم البرند وإعادة استخدامه تلقائيًا.</small><button class="light" id="clearBrandLogoBtn" type="button">إلغاء اللوجو المختار</button></div>
+          <div class="field"><label for="imageUrl">رابط الصورة (اختياري)</label><input id="imageUrl" type="text" placeholder="الصق رابط صورة المنتج هنا"></div>
+          <div class="field image-upload-field"><label for="imageFile">صور المنتج من الجهاز <span class="field-hint">حتى 8 صور</span></label><input id="imageFile" type="file" multiple accept=".jpg,.jpeg,.png,.webp,.gif,.bmp,.avif,image/jpeg,image/png,image/webp,image/gif,image/bmp,image/avif"><img id="imagePreview" class="image-preview hidden" alt="معاينة صورة المنتج"><div id="imageGalleryPreview" class="image-gallery-preview" aria-live="polite"></div><button class="light" id="removeImageBtn" type="button">مسح الصور المختارة</button><small class="muted">JPG وPNG وWEBP وGIF وBMP وAVIF. يتم ضغط الصور تلقائيًا قبل الحفظ.</small></div>
+          <div class="field"><button class="light" id="analyzeImageBtn" type="button">✨ تحليل صورة المنتج بالذكاء الاصطناعي</button><small class="muted">اقتراح اسم وماركة وقسم ووصف ومواصفات من أول صورة.</small></div>
+        </section>
+
+        <section class="product-form-section">
+          <div class="product-form-section-head"><span class="step">04</span><div><h3>وصف المنتج ومواصفاته</h3><p>اكتب تفاصيل تساعد العميل على فهم المنتج واستخدامه</p></div></div>
+          <div class="field"><label for="desc">وصف المنتج</label><textarea id="desc" rows="3" placeholder="اكتب وصفًا واضحًا للمنتج واستخدامه..."></textarea></div>
+          <section class="field specs-editor" aria-labelledby="specsHeading">
+            <div class="specs-editor-head"><div><label id="specsHeading">المواصفات الفنية الذكية</label><small class="muted">تتغير الحقول تلقائيًا حسب قسم المنتج. املأ المتاح فقط.</small></div><span class="specs-count" id="specsCategoryHint">عدد يدوية</span></div>
+            <div id="categorySpecsList" class="category-specs-list" aria-live="polite"></div>
+            <div class="specs-extra-head"><div><b>مواصفات إضافية</b><small class="muted">أضف أي تفاصيل خاصة بالمنتج.</small></div><button class="light" id="addExtraSpecBtn" type="button">＋ إضافة مواصفة</button></div>
+            <div id="extraSpecsList" class="extra-specs-list"></div>
+            <textarea id="specs" class="hidden" aria-hidden="true" tabindex="-1"></textarea>
+          </section>
+        </section>
+
+        <section class="product-form-section">
+          <div class="product-form-section-head"><span class="step">05</span><div><h3>إعدادات الظهور والتوفر</h3><p>تحكم في ظهور المنتج للعملاء وترتيبه في المتجر</p></div></div>
+          <div class="product-form-grid">
+            <label class="check-field"><input id="featured" type="checkbox"> إظهار المنتج ضمن اختيارات الدولي</label>
+            <div class="field"><label for="availability">حالة التوفر للعميل</label><select id="availability"><option value="available">متوفر</option><option value="unavailable">غير متوفر حاليًا</option><option value="ask">استفسر عن التوفر</option></select></div>
+            <label class="check-field"><input id="storeVisible" type="checkbox" checked> إظهار المنتج في المتجر</label>
+            <div class="field"><label for="featuredOrder">ترتيب المنتج المميز</label><input id="featuredOrder" type="number" min="0" step="1" value="0"><small class="muted">الأرقام الأصغر تظهر أولًا. اتركه 0 للترتيب الافتراضي.</small></div>
+          </div>
+          <div class="field"><label for="tasks">الاستخدامات المناسبة للمساعد الفني</label><select id="tasks" multiple size="5"><option value="drill">تخريم</option><option value="screw">فك وربط</option><option value="cut">قطع وتجليخ</option><option value="wood">نجارة</option><option value="clean">تنظيف وصنفرة</option><option value="other">استخدامات أخرى</option></select><small class="muted">يمكن اختيار أكثر من استخدام بالضغط المطوّل على الهاتف.</small></div>
+        </section>
         <div class="actions form-actions"><button class="red" id="saveBtn" type="submit">حفظ المنتج</button><button class="light" id="resetBtn" type="button">منتج جديد</button></div>
       </form>
     </div>
