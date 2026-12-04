@@ -1134,6 +1134,7 @@ function showPreview(url) {
   image.src = url;
   image.classList.remove("hidden");
 }
+const productAdminImageCache = new Map();
 function renderProducts() {
   $("count").textContent = String(products.length);
   const list = $("productList");
@@ -1180,11 +1181,26 @@ function renderProducts() {
     const stateClass = p.hiddenFromStore === true || p.availability === "unavailable" || p.stock === 0 ? "is-off" : p.availability === "ask" ? "is-ask" : "is-on";
     const stockLabel = Number.isInteger(p.stock) ? (p.stock===0?"نفد المخزون":"المخزون: "+p.stock) : "الكمية غير محددة";
     const imageUrl = String(p.image||p.imageUrl||(Array.isArray(p.images)?p.images.find(Boolean):"")||"").trim();
-    const thumb = imageUrl ? '<img src="'+escapeHtml(imageUrl)+'" alt="" loading="lazy">' : '<span>📦</span>';
+    const imageId = String((Array.isArray(p.imageIds)&&p.imageIds.find(Boolean))||p.imageId||"").trim();
+    const thumb = imageUrl ? '<img src="'+escapeHtml(imageUrl)+'" alt="" loading="lazy">' : imageId ? '<img data-product-admin-image="'+escapeHtml(imageId)+'" alt="صورة '+escapeHtml(p.name||"المنتج")+'" loading="lazy">' : '<span>📦</span>';
     const missingFields = [!String(p.name||"").trim()?"اسم المنتج": "",!String(p.brand||"").trim()?"الماركة":"",!String(p.cat||"").trim()?"القسم":"",!String(p.price||"").trim()?"السعر":"",!String(p.desc||"").trim()?"الوصف":""].filter(Boolean);
     const dataWarnings = (!imageUrl?'<em class="product-pro-warning">بدون صورة</em>':"")+(missingFields.length?'<em class="product-pro-warning">بيانات ناقصة: '+escapeHtml(missingFields.join("، "))+'</em>':"");
     return '<article class="product-pro-card" data-like-product-id="'+escapeHtml(p.id)+'"><div class="product-pro-thumb">'+thumb+'</div><div class="product-pro-main"><div class="product-pro-title-row"><strong>'+escapeHtml(p.name||"منتج بدون اسم")+'</strong><span class="product-pro-status '+stateClass+'">'+stateLabel+'</span></div><div class="product-pro-meta"><span>'+escapeHtml(p.brand||"بدون ماركة")+'</span><i>•</i><span>'+escapeHtml(p.cat||"بدون قسم")+'</span><i>•</i><span>كود '+escapeHtml(p.id)+'</span></div><div class="product-pro-bottom"><b>'+escapeHtml(p.price||"السعر عند الاستفسار")+'</b><span>'+escapeHtml(stockLabel)+'</span>'+(p.featured?'<em>★ مميز</em>':"")+dataWarnings+'</div></div><div class="product-pro-actions"><button class="light" type="button" data-edit="'+escapeHtml(p.id)+'">تعديل</button><button class="danger" type="button" data-delete="'+escapeHtml(p.id)+'">حذف</button></div></article>';
   }).join("") || '<div class="product-pro-empty"><strong>لا توجد منتجات مطابقة</strong><span>جرّب تغيير البحث أو الفلاتر.</span></div>';
+  // صور المنتجات المرفوعة محفوظة في مجموعة productImages منفصلة؛ حمّل الصورة الأولى لكل بطاقة.
+  list.querySelectorAll("img[data-product-admin-image]").forEach(function(img){
+    const imageId=img.dataset.productAdminImage;
+    if(!productAdminImageCache.has(imageId)){
+      productAdminImageCache.set(imageId,getDoc(doc(db,"productImages",imageId)).then(function(snapshot){
+        return snapshot.exists()?String(snapshot.data().data||""):"";
+      }).catch(function(error){console.warn("تعذر تحميل صورة المنتج في لوحة الإدارة:",imageId,error);return ""; }));
+    }
+    productAdminImageCache.get(imageId).then(function(src){
+      if(!img.isConnected)return;
+      if(src){img.src=src;img.closest(".product-pro-thumb")?.classList.add("has-image");}
+      else {img.remove();const box=img.closest(".product-pro-thumb");if(box)box.textContent="📦";}
+    });
+  });
 }
 function analyticsFormat(value){return Number(value||0).toLocaleString("ar-EG");}
 let analyticsLoadedAt = 0;
