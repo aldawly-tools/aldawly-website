@@ -2813,6 +2813,11 @@ $("productForm").addEventListener("submit", async function (event) {
     renderProducts();
     resetForm();
     message(saveStatus, previous ? "تم تحديث المنتج بنجاح." : "تم إضافة المنتج بنجاح.");
+    // بعد تعديل منتج موجود، ارجع تلقائيًا إلى قائمة المنتجات؛ الإضافة الجديدة تبقى في نموذج الإضافة.
+    if (previous) {
+      showAdminTab("catalogPanel");
+      window.scrollTo({top:0,behavior:"smooth"});
+    }
   } catch (error) {
     if (!productSaved && uploadedImageIds.length) {
       try {
