@@ -1166,7 +1166,7 @@ function renderProducts() {
     if (state === "hidden" && p.hiddenFromStore !== true) return false;
     if (state === "low" && !(Number.isInteger(p.stock) && p.stock > 0 && p.stock <= 5)) return false;
     if (state === "out" && p.stock !== 0 && p.availability !== "unavailable") return false;
-    const hasImage = !!(String(p.image||p.imageUrl||"").trim() || (Array.isArray(p.images)&&p.images.some(Boolean)));
+    const hasImage = !!(String(p.image||p.imageUrl||"").trim() || (Array.isArray(p.images)&&p.images.some(Boolean)) || p.imageId || (Array.isArray(p.imageIds)&&p.imageIds.some(Boolean)));
     const missingData = !String(p.name||"").trim() || !String(p.brand||"").trim() || !String(p.cat||"").trim() || !String(p.price||"").trim() || !String(p.desc||"").trim();
     if (state === "missingImage" && hasImage) return false;
     if (state === "incomplete" && !missingData) return false;
@@ -1184,7 +1184,7 @@ function renderProducts() {
     const imageId = String((Array.isArray(p.imageIds)&&p.imageIds.find(Boolean))||p.imageId||"").trim();
     const thumb = imageUrl ? '<img src="'+escapeHtml(imageUrl)+'" alt="" loading="lazy">' : imageId ? '<img data-product-admin-image="'+escapeHtml(imageId)+'" alt="صورة '+escapeHtml(p.name||"المنتج")+'" loading="lazy">' : '<span>📦</span>';
     const missingFields = [!String(p.name||"").trim()?"اسم المنتج": "",!String(p.brand||"").trim()?"الماركة":"",!String(p.cat||"").trim()?"القسم":"",!String(p.price||"").trim()?"السعر":"",!String(p.desc||"").trim()?"الوصف":""].filter(Boolean);
-    const dataWarnings = (!imageUrl?'<em class="product-pro-warning">بدون صورة</em>':"")+(missingFields.length?'<em class="product-pro-warning">بيانات ناقصة: '+escapeHtml(missingFields.join("، "))+'</em>':"");
+    const dataWarnings = (!(imageUrl||imageId)?'<em class="product-pro-warning">بدون صورة</em>':"")+(missingFields.length?'<em class="product-pro-warning">بيانات ناقصة: '+escapeHtml(missingFields.join("، "))+'</em>':"");
     return '<article class="product-pro-card" data-like-product-id="'+escapeHtml(p.id)+'"><div class="product-pro-thumb">'+thumb+'</div><div class="product-pro-main"><div class="product-pro-title-row"><strong>'+escapeHtml(p.name||"منتج بدون اسم")+'</strong><span class="product-pro-status '+stateClass+'">'+stateLabel+'</span></div><div class="product-pro-meta"><span>'+escapeHtml(p.brand||"بدون ماركة")+'</span><i>•</i><span>'+escapeHtml(p.cat||"بدون قسم")+'</span><i>•</i><span>كود '+escapeHtml(p.id)+'</span></div><div class="product-pro-bottom"><b>'+escapeHtml(p.price||"السعر عند الاستفسار")+'</b><span>'+escapeHtml(stockLabel)+'</span>'+(p.featured?'<em>★ مميز</em>':"")+dataWarnings+'</div></div><div class="product-pro-actions"><button class="light" type="button" data-edit="'+escapeHtml(p.id)+'">تعديل</button><button class="danger" type="button" data-delete="'+escapeHtml(p.id)+'">حذف</button></div></article>';
   }).join("") || '<div class="product-pro-empty"><strong>لا توجد منتجات مطابقة</strong><span>جرّب تغيير البحث أو الفلاتر.</span></div>';
   // صور المنتجات المرفوعة محفوظة في مجموعة productImages منفصلة؛ حمّل الصورة الأولى لكل بطاقة.
