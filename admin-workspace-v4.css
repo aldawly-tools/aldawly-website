@@ -227,3 +227,41 @@ html.dawly-add-mode #productPanel>.actions:first-child{background:#fff!important
 html.dawly-add-mode #productPanel>.actions:first-child h2{color:var(--da-ink)!important}html.dawly-add-mode #productPanel>.actions:first-child .muted{color:var(--da-muted)!important}
 html.dawly-add-mode #productPanel #logoutBtn{background:#f3f4f6!important;color:#34404d!important}
 html.dawly-add-mode #productForm .form-actions{position:sticky!important;bottom:8px!important;background:#ffffffed!important;border:1px solid var(--da-line)!important;box-shadow:0 5px 22px #20242b20!important}
+
+/* Final layout corrections: real two-stat layout, resilient product thumbnails and small screens */
+#manager>.dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#manager>.dashboard-stats .dashboard-stat{width:100%!important;min-width:0!important;text-align:right!important;cursor:pointer!important}
+#manager>.dashboard-stats .dashboard-stat:hover{border-color:#e7b4b8!important;transform:translateY(-1px)!important}
+#manager>.dashboard-stats .dashboard-stat:focus-visible{outline:3px solid #c9162233!important;outline-offset:2px!important}
+#catalogPanel .product-pro-toolbar{background:#fafbfc!important;border:1px solid var(--da-line)!important;border-radius:15px!important}
+#catalogPanel .product-pro-filter select{width:100%!important;background:#fff!important;color:var(--da-ink)!important;border:1px solid #dfe3e8!important;border-radius:10px!important}
+#catalogPanel .product-pro-card{grid-template-columns:88px minmax(0,1fr) auto!important;background:#fff!important;border:1px solid var(--da-line)!important;border-radius:16px!important;box-shadow:0 3px 12px #20242b08!important}
+#catalogPanel .product-pro-card:hover{border-color:#e8b9bd!important;box-shadow:0 8px 22px #20242b0d!important}
+#catalogPanel .product-pro-thumb{width:88px!important;height:88px!important;display:grid!important;place-items:center!important;overflow:hidden!important;background:#fafbfc!important;border:1px solid var(--da-line)!important;border-radius:13px!important}
+#catalogPanel .product-pro-thumb img{width:100%!important;height:100%!important;object-fit:contain!important;padding:5px!important}
+#catalogPanel .product-pro-thumb.has-image{background:#fff!important}
+#catalogPanel .product-pro-title-row strong{color:var(--da-ink)!important}
+#catalogPanel .product-pro-meta,#catalogPanel .product-pro-bottom{color:var(--da-muted)!important}
+#catalogPanel .product-pro-bottom b{color:var(--da-red)!important}
+#catalogPanel .product-pro-actions button{border-radius:10px!important}
+#catalogPanel .product-pro-empty{background:#fafbfc!important;border-color:#dfe3e8!important}
+#manager .order-stats{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px!important}
+#manager .order-stat{min-width:0!important;padding:13px!important;border-radius:13px!important}
+#manager .order-stat b{color:var(--da-red)!important}
+#manager .order-card{padding:15px!important}
+#manager .overview-sales-chart,#manager .overview-recent-list,#manager #homeTopProducts{min-width:0!important}
+@media(max-width:700px){
+ #manager>.dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #manager>.dashboard-stats .dashboard-stat{min-height:88px!important;padding:12px!important}
+ #catalogPanel .product-pro-card{grid-template-columns:66px minmax(0,1fr)!important;gap:10px!important;padding:11px!important}
+ #catalogPanel .product-pro-thumb{width:66px!important;height:66px!important}
+ #catalogPanel .product-pro-actions{grid-column:1/-1!important;display:grid!important;grid-template-columns:1fr 1fr!important}
+ #catalogPanel .product-pro-actions button{min-height:42px!important}
+ #manager .order-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #manager .admin-context-bar{align-items:flex-start!important}
+ #manager .admin-context-date{max-width:115px!important;text-align:left!important}
+}
+@media(max-width:360px){
+ #manager>.dashboard-nav .dashboard-tab{padding:7px 8px!important;font-size:11px!important}
+ #manager>.dashboard-stats .dashboard-stat strong{font-size:21px!important}
+}
