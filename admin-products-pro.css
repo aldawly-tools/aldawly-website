@@ -23,3 +23,40 @@
 .product-pro-empty strong{color:#30363d}
 @media(max-width:640px){.product-pro-toolbar{grid-template-columns:1fr;gap:8px;padding:11px}.product-pro-card{grid-template-columns:58px minmax(0,1fr);gap:10px;padding:10px}.product-pro-thumb{width:58px;height:58px}.product-pro-title-row strong{font-size:13px}.product-pro-meta{font-size:10px;gap:5px}.product-pro-bottom{gap:8px;font-size:10px}.product-pro-actions{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr}.product-pro-actions button{min-height:40px}.product-pro-bottom b{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.product-pro-card{transition:none}}
+
+
+/* DAWLY PRO — refreshed product workspace */
+#catalogPanel{background:#fff!important;border:1px solid #e6e8ec!important;border-radius:20px!important;padding:22px!important;box-shadow:0 12px 34px rgba(22,29,37,.055)!important}
+#catalogPanel>h2{display:flex;align-items:center;gap:10px;font-size:21px!important;font-weight:900!important;letter-spacing:-.35px}
+#catalogPanel>h2:before{content:"";display:inline-block;width:5px;height:25px;border-radius:8px;background:#d71920}
+#catalogPanel>.actions:first-child{align-items:center!important;justify-content:space-between!important;padding-bottom:16px;border-bottom:1px solid #edf0f2}
+#catalogPanel>.actions:first-child>.muted{max-width:520px}
+.product-pro-toolbar{grid-template-columns:minmax(220px,1.7fr) repeat(2,minmax(150px,1fr));gap:12px;padding:15px;margin:17px 0 14px;background:#f8f9fb;border:1px solid #e9ecf0;border-radius:15px}
+.product-pro-filter label{font-size:12px!important;font-weight:800!important;color:#555e68!important}
+.product-pro-filter select{background:#fff!important;border-color:#e0e4e9!important;border-radius:10px!important;min-height:46px!important}
+#productList{gap:11px}
+.product-pro-card{grid-template-columns:86px minmax(0,1fr) auto;gap:16px;padding:15px;border:1px solid #e9ebef;border-radius:16px;background:linear-gradient(110deg,#fff 70%,#fdfdfe);box-shadow:0 2px 7px rgba(20,25,30,.025)}
+.product-pro-card:hover{transform:translateY(-1px);border-color:#e6b7b9;box-shadow:0 9px 24px rgba(28,32,38,.07)}
+.product-pro-thumb{width:86px;height:86px;border-radius:13px;background:#f7f8fa;border-color:#eceef2}
+.product-pro-title-row strong{font-size:15px;letter-spacing:-.15px}
+.product-pro-status{font-size:11px;padding:5px 10px}
+.product-pro-meta{font-size:12px;gap:9px;margin-top:7px}
+.product-pro-bottom{gap:16px;margin-top:10px;font-size:12px}
+.product-pro-bottom b{font-size:15px;font-weight:900}
+.product-pro-actions{gap:8px}
+.product-pro-actions button{min-height:42px;padding:10px 15px;border-radius:10px;font-size:12px}
+.product-pro-actions button.red{box-shadow:0 3px 9px rgba(215,25,32,.14)}
+.product-pro-empty{min-height:180px;background:#fafbfc;border-color:#dfe3e8;border-radius:16px}
+@media(max-width:760px){
+ #catalogPanel{padding:16px!important;border-radius:16px!important}
+ #catalogPanel>.actions:first-child{align-items:stretch!important}
+ .product-pro-toolbar{grid-template-columns:1fr;gap:10px;padding:12px}
+ .product-pro-card{grid-template-columns:68px minmax(0,1fr);gap:11px;padding:12px}
+ .product-pro-thumb{width:68px;height:68px}
+ .product-pro-actions{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr}
+ .product-pro-actions button{min-height:44px}
+ .product-pro-title-row strong{font-size:14px}
+ .product-pro-meta{font-size:11px}
+ .product-pro-bottom{font-size:11px;gap:10px}
+}
+@media(prefers-reduced-motion:reduce){.product-pro-card{transform:none!important}}
