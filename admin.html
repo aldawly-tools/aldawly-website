@@ -578,6 +578,13 @@ document.querySelectorAll(".quick-action").forEach(function(button) {
     showAdminTab(button.dataset.go);
     if (button.dataset.filter) $("orderFilter").value = button.dataset.filter;
     if (button.dataset.go === "ordersPanel") { renderOrders(); if (typeof loadOrders === "function") loadOrders(); }
+    if (button.dataset.go === "catalogPanel" && typeof loadProducts === "function") {
+      $("listSummary").textContent = "جارٍ تحميل المنتجات…";
+      loadProducts(true).catch(function(error) {
+        console.error("Catalog load failed:", error);
+        $("listSummary").textContent = "تعذر تحميل المنتجات: " + (error.code || error.message || "خطأ غير معروف");
+      });
+    }
     if (button.dataset.go === "analyticsPanel" && typeof loadAnalytics === "function") loadAnalytics();
     window.scrollTo({top:0,behavior:"smooth"});
   });
@@ -612,9 +619,16 @@ document.querySelectorAll(".dashboard-tab").forEach(function(button) {
       renderOrders();
     }
     window.scrollTo({top:0,behavior:"smooth"});
+    if(button.dataset.tab==="catalogPanel"&&typeof loadProducts==="function"){
+      $("listSummary").textContent="جارٍ تحميل المنتجات…";
+      loadProducts(true).catch(function(error){
+        console.error("Catalog load failed:",error);
+        $("listSummary").textContent="تعذر تحميل المنتجات: "+(error.code||error.message||"خطأ غير معروف");
+      });
+    }
     if(button.dataset.tab==="ordersPanel"&&typeof loadOrders==="function")loadOrders();
     if(button.dataset.tab==="analyticsPanel"&&typeof loadAnalytics==="function")loadAnalytics();
-    if(button.dataset.tab==="inventoryPanel"){if(typeof loadProducts==="function")loadProducts();renderInventory();}
+    if(button.dataset.tab==="inventoryPanel"){if(typeof loadProducts==="function")loadProducts().catch(function(error){$("inventoryStatus").textContent="تعذر تحميل المنتجات: "+(error.code||error.message||"");});renderInventory();}
   });
 });
 function message(target, text) { target.textContent = text || ""; }
