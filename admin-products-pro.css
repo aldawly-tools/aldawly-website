@@ -92,3 +92,44 @@
 #productForm #saveBtn{box-shadow:0 6px 16px #d7192022!important}
 #productForm .muted{font-size:11px;line-height:1.8}
 @media(max-width:700px){#productForm{grid-template-columns:1fr;gap:11px}#productForm>.grid{grid-template-columns:1fr;padding:13px;gap:10px}#productForm>.grid>.field:has(#discountPercent){padding:13px!important}#productForm>.field{grid-column:1/-1!important;padding:13px}#productForm>.field:has(#featured),#productForm>.field:has(#storeVisible){min-height:58px}#productForm .form-actions{display:grid;grid-template-columns:1fr 1fr}#productForm .form-actions button{min-width:0;width:100%}}
+
+
+/* DAWLY PRO — premium studio form v2 */
+#productPanel{background:#f4f6f9!important;border:1px solid #e5e9ef!important;border-radius:22px!important;padding:clamp(14px,2.5vw,28px)!important}
+#productPanel>.actions:first-child{background:#111c2e;color:#fff;border-radius:17px;padding:20px 22px;margin:-2px -2px 18px;border:0!important;gap:12px}
+#productPanel>.actions:first-child h2{color:#fff!important;font-size:24px!important;letter-spacing:-.5px}
+#productPanel>.actions:first-child .muted,#signedInAs{color:#c5cfdd!important}
+#productPanel>.actions:first-child button{background:#26364d!important;color:#fff!important;border:1px solid #40516a!important;border-radius:10px!important}
+#productForm{gap:12px!important;padding-top:4px!important}
+#productForm>.field,#productForm>.grid{background:#fff!important;border:1px solid #e3e8ef!important;border-radius:14px!important;box-shadow:0 3px 12px rgba(20,32,50,.035)!important;padding:16px!important}
+#productForm>.grid{gap:12px!important}
+#productForm>.grid>.field{padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+#productForm>.grid>.field:has(#discountPercent){background:#fff7f7!important;border:1px solid #f2d5d7!important;padding:14px!important;border-radius:12px!important}
+#productForm>.field>label,#productForm>.grid .field>label{display:block;font-size:12px!important;font-weight:850!important;letter-spacing:.1px;color:#344155!important;margin-bottom:8px!important}
+#productForm input:not([type=checkbox]):not([type=range]):not([type=file]),#productForm select,#productForm textarea{background:#f8fafc!important;border:1px solid #dce3ec!important;border-radius:9px!important;min-height:44px!important;padding:10px 12px!important;color:#1d2939!important;box-shadow:none!important}
+#productForm input:focus,#productForm select:focus,#productForm textarea:focus{background:#fff!important;border-color:#d71920!important;box-shadow:0 0 0 3px rgba(215,25,32,.09)!important;outline:0}
+#productForm .muted{color:#778397!important;font-size:11px!important;line-height:1.7!important}
+#productForm>.field:has(#brandLogoFile),#productForm>.field:has(#imageUrl),#productForm>.field:has(#imageFile){border-style:dashed!important;border-color:#cbd5e1!important;background:#fbfcfe!important}
+#productForm .brand-logo-admin-preview{background:#f5f7fa!important;border:1px dashed #c5cfdb!important;border-radius:12px!important;min-height:112px}
+#productForm .brand-logo-size-control{padding:12px 14px;background:#f7f9fc;border:1px solid #e9edf2;border-radius:11px}
+#productForm input[type=file]{max-width:100%;font-size:12px}
+#productForm>.field:has(#analyzeImageBtn){background:#fff9ed!important;border:1px solid #f0dfb9!important;border-radius:13px!important}
+#productForm #analyzeImageBtn{background:#17263c!important;color:#fff!important;border:0!important;border-radius:9px!important;min-height:43px;padding:10px 16px}
+#productForm>.field:has(#featured),#productForm>.field:has(#storeVisible){background:#f8fafc!important;border-color:#dce4ee!important}
+#productForm>.field:has(#featured) label,#productForm>.field:has(#storeVisible) label{font-size:13px!important;color:#263449!important}
+#productForm input[type=checkbox]{accent-color:#d71920;width:18px!important;height:18px}
+#productForm>.field:has(.specs-editor){background:#fff!important;padding:18px!important}
+#productForm .specs-editor-head,#productForm .specs-extra-head{padding-bottom:12px;border-bottom:1px solid #edf0f4;margin-bottom:12px}
+#productForm .specs-count{background:#eef2f7;color:#344155;border-radius:20px;padding:5px 10px}
+#productForm .form-actions{padding:18px 0 3px!important;border-top:1px solid #dce3eb!important;justify-content:flex-start!important}
+#productForm .form-actions button{min-height:50px!important;border-radius:10px!important;font-weight:850!important}
+#productForm #saveBtn{background:#c81720!important;box-shadow:0 7px 16px rgba(200,23,32,.17)!important}
+#productForm #resetBtn{background:#fff!important;border:1px solid #d7dee8!important;color:#344155!important}
+@media(max-width:700px){
+ #productPanel{padding:12px!important;border-radius:16px!important}
+ #productPanel>.actions:first-child{padding:16px!important;margin:0 0 13px!important;border-radius:13px!important}
+ #productPanel>.actions:first-child h2{font-size:20px!important}
+ #productForm>.field,#productForm>.grid{padding:13px!important}
+ #productForm>.grid{gap:12px!important}
+ #productForm .form-actions{grid-template-columns:1fr 1fr!important}
+}
