@@ -2927,6 +2927,49 @@ html.dawly-add-mode .dawly-compose-layout #productForm{min-width:0}
 .dawly-photo-order{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
 .dawly-photo-order button{font-size:11px;padding:5px 8px;min-height:30px}
 @media(max-width:850px){html.dawly-add-mode .dawly-compose-layout{grid-template-columns:1fr}.dawly-live-card{position:static;grid-row:2}.dawly-live-image{max-height:230px}.dawly-live-image-stage{min-height:160px}}
+
+
+/* Mobile-first admin layout fixes */
+@media (max-width: 700px) {
+  html, body { width:100%; max-width:100%; overflow-x:hidden; }
+  body { -webkit-tap-highlight-color:transparent; }
+  #manager { width:calc(100% - 16px)!important; max-width:100%!important; margin:8px auto 24px!important; gap:12px!important; }
+  #manager > * { min-width:0!important; max-width:100%; }
+  #manager > .dashboard-nav { position:relative!important; top:auto!important; display:grid!important; grid-template-columns:repeat(2,minmax(0,1fr))!important; gap:7px!important; padding:10px!important; }
+  #manager > .dashboard-nav .admin-brand, #manager > .dashboard-nav .admin-store-link { grid-column:1/-1!important; }
+  #manager > .dashboard-nav .dashboard-tab { min-width:0!important; width:100%!important; min-height:46px!important; justify-content:center!important; white-space:normal!important; overflow-wrap:anywhere; font-size:13px!important; line-height:1.4!important; padding:9px 6px!important; }
+  #manager > .dashboard-stats { width:100%!important; grid-template-columns:repeat(2,minmax(0,1fr))!important; gap:8px!important; }
+  .dashboard-stat { min-width:0!important; padding:12px 9px!important; }
+  .dashboard-stat strong { font-size:clamp(18px,5vw,23px)!important; overflow-wrap:anywhere; }
+  .admin-panel, .card, #productPanel, #catalogCard, #ordersCard { width:100%!important; min-width:0!important; }
+  .card { padding:13px 11px!important; }
+  .grid, #productForm .grid { grid-template-columns:minmax(0,1fr)!important; }
+  input, select, textarea, button { max-width:100%; }
+  input, select, textarea { min-width:0!important; font-size:16px!important; }
+  .actions, .form-actions, .dawly-draft-actions { display:grid!important; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px!important; }
+  .actions > *, .form-actions > *, .dawly-draft-actions > * { min-width:0!important; width:100%; }
+  .product { min-width:0; overflow-wrap:anywhere; }
+  .smart-spec-row { grid-template-columns:26px minmax(0,1fr)!important; gap:7px!important; }
+  .smart-spec-row .spec-fixed-name, .smart-spec-row input { grid-column:2; width:100%; }
+  .smart-spec-row .spec-drag-handle { grid-row:1/ span 2; }
+  .smart-spec-row .spec-row-actions { grid-column:1/-1; justify-content:flex-end; }
+  html.dawly-add-mode .dawly-compose-layout { display:flex!important; flex-direction:column!important; gap:12px!important; width:100%!important; }
+  html.dawly-add-mode .dawly-live-card { order:0!important; position:relative!important; top:auto!important; width:100%!important; }
+  html.dawly-add-mode .dawly-compose-layout #productForm { order:1!important; width:100%!important; }
+  .dawly-live-inner { padding:12px!important; }
+  .dawly-live-image-stage { min-height:145px!important; max-height:220px!important; }
+  .dawly-live-image { max-height:200px!important; max-width:100%!important; }
+  .dawly-live-gallery img { width:42px!important; height:42px!important; }
+  #productForm .form-actions { position:static!important; }
+  #postPanel, #postPanel * { min-width:0; }
+  #postPanel #postText { width:100%!important; }
+}
+@media (max-width: 380px) {
+  #manager { width:calc(100% - 12px)!important; }
+  #manager > .dashboard-nav .dashboard-tab { font-size:12px!important; }
+  .card { padding:11px 9px!important; }
+  .form-actions { grid-template-columns:1fr!important; }
+}
 </style>
 <script id="dawly-compose-enhancements-script">
 (function(){
