@@ -7,7 +7,9 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#171717">
 <title>لوحة تحكم الدولي | إدارة المتجر</title>
-<style id="admin-auth-visibility-guard">[hidden]{display:none!important}</style>
+<style id="admin-auth-visibility-guard">[hidden]{display:none!important}
+.product-pro-warning{display:inline-flex;align-items:center;margin:5px 5px 0 0;padding:4px 8px;border-radius:7px;background:#fff3df;color:#875300;font-size:11px;font-style:normal;font-weight:800;line-height:1.6}
+</style>
 <link rel="stylesheet" href="dawly-premium-theme.css?v=20261203-2">
 <link rel="stylesheet" href="admin-products-pro.css?v=20261204-1">
 <style>
@@ -838,7 +840,7 @@ function renderProducts() {
     tools = document.createElement("div");
     tools.id = "productProToolbar";
     tools.className = "product-pro-toolbar";
-    tools.innerHTML = '<div class="product-pro-filter"><label for="productCategoryFilter">القسم</label><select id="productCategoryFilter"><option value="">كل الأقسام</option></select></div><div class="product-pro-filter"><label for="productStateFilter">حالة المنتج</label><select id="productStateFilter"><option value="">كل الحالات</option><option value="available">متاح</option><option value="unavailable">غير متاح</option><option value="ask">استفسار</option><option value="hidden">مخفي من المتجر</option><option value="low">مخزون منخفض</option><option value="out">نفد المخزون</option></select></div><div class="product-pro-filter"><label for="productSortFilter">ترتيب حسب</label><select id="productSortFilter"><option value="newest">الأحدث إضافة</option><option value="oldest">الأقدم إضافة</option><option value="name">الاسم أبجديًا</option><option value="priceAsc">السعر من الأقل</option><option value="priceDesc">السعر من الأعلى</option><option value="stock">الأقل مخزونًا</option></select></div>';
+    tools.innerHTML = '<div class="product-pro-filter"><label for="productCategoryFilter">القسم</label><select id="productCategoryFilter"><option value="">كل الأقسام</option></select></div><div class="product-pro-filter"><label for="productStateFilter">حالة المنتج</label><select id="productStateFilter"><option value="">كل الحالات</option><option value="available">متاح</option><option value="unavailable">غير متاح</option><option value="ask">استفسار</option><option value="hidden">مخفي من المتجر</option><option value="low">مخزون منخفض</option><option value="out">نفد المخزون</option><option value="missingImage">بدون صورة</option><option value="incomplete">بيانات ناقصة</option></select></div><div class="product-pro-filter"><label for="productSortFilter">ترتيب حسب</label><select id="productSortFilter"><option value="newest">الأحدث إضافة</option><option value="oldest">الأقدم إضافة</option><option value="name">الاسم أبجديًا</option><option value="priceAsc">السعر من الأقل</option><option value="priceDesc">السعر من الأعلى</option><option value="stock">الأقل مخزونًا</option></select></div>';
     host.insertBefore(tools, list);
     ["productCategoryFilter","productStateFilter","productSortFilter"].forEach(function(id){$(id).addEventListener("change",renderProducts);});
   }
@@ -860,6 +862,10 @@ function renderProducts() {
     if (state === "hidden" && p.hiddenFromStore !== true) return false;
     if (state === "low" && !(Number.isInteger(p.stock) && p.stock > 0 && p.stock <= 5)) return false;
     if (state === "out" && p.stock !== 0 && p.availability !== "unavailable") return false;
+    const hasImage = !!(String(p.image||p.imageUrl||"").trim() || (Array.isArray(p.images)&&p.images.some(Boolean)));
+    const missingData = !String(p.name||"").trim() || !String(p.brand||"").trim() || !String(p.cat||"").trim() || !String(p.price||"").trim() || !String(p.desc||"").trim();
+    if (state === "missingImage" && hasImage) return false;
+    if (state === "incomplete" && !missingData) return false;
     return true;
   });
   const numericPrice = p => {const n=Number(String(p.price||"").replace(/[^0-9.]/g,""));return Number.isFinite(n)&&n>0?n:Infinity;};
@@ -870,8 +876,11 @@ function renderProducts() {
     const stateLabel = p.hiddenFromStore === true ? "مخفي" : p.availability === "unavailable" || p.stock === 0 ? "غير متاح" : p.availability === "ask" ? "استفسار" : "متاح";
     const stateClass = p.hiddenFromStore === true || p.availability === "unavailable" || p.stock === 0 ? "is-off" : p.availability === "ask" ? "is-ask" : "is-on";
     const stockLabel = Number.isInteger(p.stock) ? (p.stock===0?"نفد المخزون":"المخزون: "+p.stock) : "الكمية غير محددة";
-    const thumb = p.image ? '<img src="'+escapeHtml(p.image)+'" alt="" loading="lazy">' : '<span>📦</span>';
-    return '<article class="product-pro-card" data-like-product-id="'+escapeHtml(p.id)+'"><div class="product-pro-thumb">'+thumb+'</div><div class="product-pro-main"><div class="product-pro-title-row"><strong>'+escapeHtml(p.name||"منتج بدون اسم")+'</strong><span class="product-pro-status '+stateClass+'">'+stateLabel+'</span></div><div class="product-pro-meta"><span>'+escapeHtml(p.brand||"بدون ماركة")+'</span><i>•</i><span>'+escapeHtml(p.cat||"بدون قسم")+'</span><i>•</i><span>كود '+escapeHtml(p.id)+'</span></div><div class="product-pro-bottom"><b>'+escapeHtml(p.price||"السعر عند الاستفسار")+'</b><span>'+escapeHtml(stockLabel)+'</span>'+(p.featured?'<em>★ مميز</em>':"")+'</div></div><div class="product-pro-actions"><button class="light" type="button" data-edit="'+escapeHtml(p.id)+'">تعديل</button><button class="danger" type="button" data-delete="'+escapeHtml(p.id)+'">حذف</button></div></article>';
+    const imageUrl = String(p.image||p.imageUrl||(Array.isArray(p.images)?p.images.find(Boolean):"")||"").trim();
+    const thumb = imageUrl ? '<img src="'+escapeHtml(imageUrl)+'" alt="" loading="lazy">' : '<span>📦</span>';
+    const missingFields = [!String(p.name||"").trim()?"اسم المنتج": "",!String(p.brand||"").trim()?"الماركة":"",!String(p.cat||"").trim()?"القسم":"",!String(p.price||"").trim()?"السعر":"",!String(p.desc||"").trim()?"الوصف":""].filter(Boolean);
+    const dataWarnings = (!imageUrl?'<em class="product-pro-warning">بدون صورة</em>':"")+(missingFields.length?'<em class="product-pro-warning">بيانات ناقصة: '+escapeHtml(missingFields.join("، "))+'</em>':"");
+    return '<article class="product-pro-card" data-like-product-id="'+escapeHtml(p.id)+'"><div class="product-pro-thumb">'+thumb+'</div><div class="product-pro-main"><div class="product-pro-title-row"><strong>'+escapeHtml(p.name||"منتج بدون اسم")+'</strong><span class="product-pro-status '+stateClass+'">'+stateLabel+'</span></div><div class="product-pro-meta"><span>'+escapeHtml(p.brand||"بدون ماركة")+'</span><i>•</i><span>'+escapeHtml(p.cat||"بدون قسم")+'</span><i>•</i><span>كود '+escapeHtml(p.id)+'</span></div><div class="product-pro-bottom"><b>'+escapeHtml(p.price||"السعر عند الاستفسار")+'</b><span>'+escapeHtml(stockLabel)+'</span>'+(p.featured?'<em>★ مميز</em>':"")+dataWarnings+'</div></div><div class="product-pro-actions"><button class="light" type="button" data-edit="'+escapeHtml(p.id)+'">تعديل</button><button class="danger" type="button" data-delete="'+escapeHtml(p.id)+'">حذف</button></div></article>';
   }).join("") || '<div class="product-pro-empty"><strong>لا توجد منتجات مطابقة</strong><span>جرّب تغيير البحث أو الفلاتر.</span></div>';
 }
 function analyticsFormat(value){return Number(value||0).toLocaleString("ar-EG");}
