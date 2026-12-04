@@ -9,6 +9,7 @@
 <title>لوحة تحكم الدولي | إدارة المتجر</title>
 <style id="admin-auth-visibility-guard">[hidden]{display:none!important}</style>
 <link rel="stylesheet" href="dawly-premium-theme.css?v=20261203-2">
+<link rel="stylesheet" href="admin-products-pro.css?v=20261204-1">
 <style>
 :root{font-family:Tahoma,Arial,sans-serif;color:#202124;background:#f4f6f8;font-synthesis:none}*{box-sizing:border-box}body{margin:0}header{background:#d71920;color:#fff;padding:20px 16px}.wrap{width:min(100% - 28px,900px);margin:auto}h1{font-size:23px;margin:0 0 5px}header p{margin:0;color:#ffe7e7;font-size:14px}.card{background:#fff;border:1px solid #e2e5e8;border-radius:16px;padding:18px;margin:16px 0;box-shadow:0 5px 18px #1111}.muted{color:#68707a;font-size:13px;line-height:1.8}.field{margin:12px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}label{display:block;font-size:14px;font-weight:700;margin:0 0 6px}input,select,textarea{width:100%;font:inherit;padding:11px 12px;border:1px solid #cfd4da;border-radius:10px;background:#fff}input:focus,select:focus,textarea:focus{outline:2px solid #f2a2a4;border-color:#d71920}button,.link{font:inherit;font-weight:700;border:0;border-radius:10px;padding:12px 16px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:7px}.red{background:#d71920;color:#fff}.light{background:#f0f1f3;color:#202124}.danger{background:#fff0f0;color:#b00012}.actions{display:flex;gap:8px;flex-wrap:wrap}.hidden{display:none!important}.status{padding:10px 12px;border-radius:9px;background:#fff7df;color:#5e4b11;line-height:1.8;font-size:14px}.status:empty{display:none}.products{display:grid;gap:10px}.product{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid #e6e8eb;border-radius:12px;padding:12px}.product strong{display:block;margin-bottom:5px}.product small{display:block;color:#68707a;line-height:1.7}.image-preview{display:block;max-width:150px;max-height:130px;object-fit:contain;margin-top:8px;border-radius:8px;background:#f3f4f5}.form-actions{margin-top:14px}.footer-link{color:#555}.pill{display:inline-block;background:#fff1f1;color:#ae1018;border-radius:999px;padding:5px 9px;font-size:12px;margin-top:5px}@media(max-width:620px){.grid{grid-template-columns:1fr}.product{align-items:flex-start;flex-direction:column}.actions button{flex:1}}
  .inventory-alert-head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}.inventory-alert-group{margin-top:10px;padding:10px 12px;border-radius:10px;font-size:13px}.inventory-alert-group ul{margin:6px 0 0;padding-right:20px;line-height:1.9}.inventory-alert-group.out{background:#fff0f0;color:#a40012}.inventory-alert-group.low{background:#fff8df;color:#735500}.order-card{border:1px solid #e3e6ea;border-radius:12px;padding:13px;background:#fff}
@@ -816,16 +817,48 @@ function showPreview(url) {
 }
 function renderProducts() {
   $("count").textContent = String(products.length);
+  const list = $("productList");
+  const host = list.parentElement;
+  let tools = $("productProToolbar");
+  if (!tools) {
+    tools = document.createElement("div");
+    tools.id = "productProToolbar";
+    tools.className = "product-pro-toolbar";
+    tools.innerHTML = '<div class="product-pro-filter"><label for="productCategoryFilter">القسم</label><select id="productCategoryFilter"><option value="">كل الأقسام</option></select></div><div class="product-pro-filter"><label for="productStateFilter">حالة المنتج</label><select id="productStateFilter"><option value="">كل الحالات</option><option value="available">متاح</option><option value="unavailable">غير متاح</option><option value="ask">استفسار</option><option value="hidden">مخفي من المتجر</option><option value="low">مخزون منخفض</option><option value="out">نفد المخزون</option></select></div><div class="product-pro-filter"><label for="productSortFilter">ترتيب حسب</label><select id="productSortFilter"><option value="newest">الأحدث إضافة</option><option value="oldest">الأقدم إضافة</option><option value="name">الاسم أبجديًا</option><option value="priceAsc">السعر من الأقل</option><option value="priceDesc">السعر من الأعلى</option><option value="stock">الأقل مخزونًا</option></select></div>';
+    host.insertBefore(tools, list);
+    ["productCategoryFilter","productStateFilter","productSortFilter"].forEach(function(id){$(id).addEventListener("change",renderProducts);});
+  }
+  const categories = Array.from(new Set(products.map(p=>String(p.cat||"").trim()).filter(Boolean))).sort((a,b)=>a.localeCompare(b,"ar"));
+  const categorySelect = $("productCategoryFilter");
+  const selectedCategory = categorySelect.value;
+  categorySelect.innerHTML = '<option value="">كل الأقسام</option>' + categories.map(c=>'<option value="'+escapeHtml(c)+'">'+escapeHtml(c)+'</option>').join("");
+  categorySelect.value = categories.includes(selectedCategory) ? selectedCategory : "";
   const term = String($("productSearch").value || "").trim().toLocaleLowerCase("ar");
-  const filtered = products.filter(function (product) {
-    const haystack = [product.name, product.brand, product.cat, product.price, product.id, product.specs, product.desc].join(" ").toLocaleLowerCase("ar");
-    return !term || haystack.includes(term);
-  }).sort(function (a, b) { return (Number(b.id) || 0) - (Number(a.id) || 0); });
+  const state = $("productStateFilter").value;
+  const sort = $("productSortFilter").value;
+  let filtered = products.filter(function (p) {
+    const haystack = [p.name,p.brand,p.cat,p.price,p.id,p.specs,p.desc].join(" ").toLocaleLowerCase("ar");
+    if (term && !haystack.includes(term)) return false;
+    if (categorySelect.value && String(p.cat||"") !== categorySelect.value) return false;
+    if (state === "available" && (p.availability||"available") !== "available") return false;
+    if (state === "unavailable" && p.availability !== "unavailable") return false;
+    if (state === "ask" && p.availability !== "ask") return false;
+    if (state === "hidden" && p.hiddenFromStore !== true) return false;
+    if (state === "low" && !(Number.isInteger(p.stock) && p.stock > 0 && p.stock <= 5)) return false;
+    if (state === "out" && p.stock !== 0 && p.availability !== "unavailable") return false;
+    return true;
+  });
+  const numericPrice = p => {const n=Number(String(p.price||"").replace(/[^0-9.]/g,""));return Number.isFinite(n)&&n>0?n:Infinity;};
+  filtered.sort((a,b)=>sort==="oldest"?(Number(a.id)||0)-(Number(b.id)||0):sort==="name"?String(a.name||"").localeCompare(String(b.name||""),"ar"):sort==="priceAsc"?numericPrice(a)-numericPrice(b):sort==="priceDesc"?numericPrice(b)-numericPrice(a):sort==="stock"?(Number.isInteger(a.stock)?a.stock:Infinity)-(Number.isInteger(b.stock)?b.stock:Infinity):(Number(b.id)||0)-(Number(a.id)||0));
   if ($("dashProducts")) $("dashProducts").textContent = String(products.length);
-  $("listSummary").textContent = term ? "نتائج البحث: " + filtered.length + " من " + products.length : "إجمالي المنتجات: " + products.length;
-  $("productList").innerHTML = filtered.map(function (product) {
-    return '<div class="product admin-product-card" data-like-product-id="' + escapeHtml(product.id) + '"><div><strong>' + escapeHtml(product.name) + '</strong><small>' + escapeHtml(product.brand || "بدون ماركة") + ' · ' + escapeHtml(product.cat || "") + ' · ' + escapeHtml(product.price || "السعر عند الاستفسار") + ' · رقم: ' + escapeHtml(product.id) + '</small>' + (product.imageId ? '<span class="pill">صورة محفوظة</span>' : "") + '</div><div class="actions"><button class="light" type="button" data-edit="' + escapeHtml(product.id) + '">تعديل</button><button class="danger" type="button" data-delete="' + escapeHtml(product.id) + '">حذف</button></div></div>';
-  }).join("") || '<p class="muted">' + (term ? "لا توجد نتائج مطابقة للبحث." : "لا توجد منتجات حاليًا.") + '</p>';
+  $("listSummary").textContent = "عرض " + filtered.length + " من " + products.length + " منتج";
+  list.innerHTML = filtered.map(function (p) {
+    const stateLabel = p.hiddenFromStore === true ? "مخفي" : p.availability === "unavailable" || p.stock === 0 ? "غير متاح" : p.availability === "ask" ? "استفسار" : "متاح";
+    const stateClass = p.hiddenFromStore === true || p.availability === "unavailable" || p.stock === 0 ? "is-off" : p.availability === "ask" ? "is-ask" : "is-on";
+    const stockLabel = Number.isInteger(p.stock) ? (p.stock===0?"نفد المخزون":"المخزون: "+p.stock) : "الكمية غير محددة";
+    const thumb = p.image ? '<img src="'+escapeHtml(p.image)+'" alt="" loading="lazy">' : '<span>📦</span>';
+    return '<article class="product-pro-card" data-like-product-id="'+escapeHtml(p.id)+'"><div class="product-pro-thumb">'+thumb+'</div><div class="product-pro-main"><div class="product-pro-title-row"><strong>'+escapeHtml(p.name||"منتج بدون اسم")+'</strong><span class="product-pro-status '+stateClass+'">'+stateLabel+'</span></div><div class="product-pro-meta"><span>'+escapeHtml(p.brand||"بدون ماركة")+'</span><i>•</i><span>'+escapeHtml(p.cat||"بدون قسم")+'</span><i>•</i><span>كود '+escapeHtml(p.id)+'</span></div><div class="product-pro-bottom"><b>'+escapeHtml(p.price||"السعر عند الاستفسار")+'</b><span>'+escapeHtml(stockLabel)+'</span>'+(p.featured?'<em>★ مميز</em>':"")+'</div></div><div class="product-pro-actions"><button class="light" type="button" data-edit="'+escapeHtml(p.id)+'">تعديل</button><button class="danger" type="button" data-delete="'+escapeHtml(p.id)+'">حذف</button></div></article>';
+  }).join("") || '<div class="product-pro-empty"><strong>لا توجد منتجات مطابقة</strong><span>جرّب تغيير البحث أو الفلاتر.</span></div>';
 }
 function analyticsFormat(value){return Number(value||0).toLocaleString("ar-EG");}
 let analyticsLoadedAt = 0;
