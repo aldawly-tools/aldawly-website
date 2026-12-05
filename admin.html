@@ -3106,6 +3106,17 @@ if (!readyConfig()) {
 }
 
 let dawlyCategoryAuditRows=[];
+function dawlyAuditDataQuality(p){
+ const val=v=>Array.isArray(v)?v.map(x=>typeof x==="object"?Object.values(x).join(" "):x).join(" "):typeof v==="object"&&v!==null?Object.values(v).join(" "):String(v||"");
+ const name=normalizeCategoryText(val(p.name||p.title||p.productName)),desc=normalizeCategoryText(val(p.desc||p.description)),specs=normalizeCategoryText(val(p.specs||p.specifications||p.features)),brand=normalizeCategoryText(val(p.brand));
+ const words=name.split(" ").filter(Boolean);
+ if(!name&&!desc&&!specs)return "بيانات الاسم والوصف والمواصفات فارغة";
+ if(!name)return "اسم المنتج غير مسجل";
+ if(words.length<2&&name.length<8)return "اسم قصير جدًا ولا يوضح نوع الأداة";
+ if(!desc&&!specs)return brand?"الاسم وحده لا يكفي؛ لا يوجد وصف أو مواصفات (الماركة: "+val(p.brand)+")":"لا يوجد وصف أو مواصفات فنية";
+ if(name.length<12&&desc.length<12&&specs.length<12)return "بيانات نصية قليلة جدًا";
+ return "البيانات موجودة لكن لا توجد كلمة تطابق قاموس الأقسام الحالي؛ يلزم إضافة مصطلح مناسب";
+}
 function renderDawlyCategoryAudit(){
  const box=$("categoryAuditResults"),q=normalizeCategoryText($("categoryAuditSearch").value),filter=$("categoryAuditFilter").value;
  const rows=dawlyCategoryAuditRows.filter(x=>{
@@ -3122,7 +3133,7 @@ function renderDawlyCategoryAudit(){
   const title=document.createElement("strong");title.textContent=p.name||("منتج رقم "+p.id);
   const info=document.createElement("p");info.className="muted";info.style.margin="8px 0";info.textContent="الماركة: "+(p.brand||"غير محددة")+" | الحالي: "+(p.catGroup||categoryGroupFor(p.cat)||"بدون قسم")+" ← "+(p.cat||"غير محدد")+" | المقترح: "+(r.group||"غير محدد")+" ← "+(r.cat||"غير محدد")+" | الثقة: "+r.confidence+" | قوة التطابق: "+(r.score||0)+" | السبب: "+r.reason;
   const status=document.createElement("span");status.className="muted";status.textContent=uncertain?"يحتاج مراجعة يدوية":changed?"يوجد اختلاف":"القسم متوافق مع القواعد";
-  card.append(title,info,status);
+  card.append(title,info,status);\n   if(uncertain){const diagnostic=document.createElement("p");diagnostic.style.cssText="margin:7px 0 0;padding:8px 10px;border-radius:8px;background:#fff8e8;color:#75520b;font-size:13px";diagnostic.textContent="سبب عدم التصنيف: "+dawlyAuditDataQuality(p);card.appendChild(diagnostic);}
   if(changed){
    const action=document.createElement("button");action.type="button";action.className="light";action.style.marginInlineStart="10px";action.textContent="اعتماد التصنيف";
    action.addEventListener("click",async()=>{
@@ -3144,8 +3155,8 @@ function renderDawlyCategoryAudit(){
 $("categoryAuditSearch").addEventListener("input",renderDawlyCategoryAudit);
 $("categoryAuditFilter").addEventListener("change",renderDawlyCategoryAudit);
 $("exportCategoryAudit").addEventListener("click",()=>{
- const data=[["رقم المنتج","اسم المنتج","الماركة","الوصف","المواصفات","القسم الرئيسي الحالي","القسم الفرعي الحالي","القسم الرئيسي المقترح","القسم الفرعي المقترح","الثقة","قوة التطابق","سبب الاقتراح"]];
- dawlyCategoryAuditRows.forEach(({p,r})=>data.push([p.id,p.name,p.brand,p.desc,p.specs,p.catGroup||categoryGroupFor(p.cat),p.cat,r.group,r.cat,r.confidence,r.score,r.reason]));
+ const data=[["رقم المنتج","اسم المنتج","الماركة","الوصف","المواصفات","القسم الرئيسي الحالي","القسم الفرعي الحالي","القسم الرئيسي المقترح","القسم الفرعي المقترح","الثقة","قوة التطابق","سبب الاقتراح","تشخيص جودة البيانات"]];
+ dawlyCategoryAuditRows.forEach(({p,r})=>data.push([p.id,p.name,p.brand,p.desc,p.specs,p.catGroup||categoryGroupFor(p.cat),p.cat,r.group,r.cat,r.confidence,r.score,r.reason,(!r.cat||r.confidence==="ضعيفة")?dawlyAuditDataQuality(p):""]));
  const csv="\uFEFF"+data.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
  const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="dawly-category-audit.csv";a.click();URL.revokeObjectURL(url);
 });
