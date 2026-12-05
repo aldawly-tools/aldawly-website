@@ -769,7 +769,13 @@ body .wrap{max-width:1480px!important;width:calc(100% - 28px)!important}
  <small class="muted" style="display:block;margin-top:9px">القيمة تقديرية من أسعار الأصناف المحفوظة داخل الطلبات، وقد لا تشمل الأصناف التي لم يُسجل لها سعر.</small>
 </section>
 <div class="field"><label for="orderSearch">بحث في الطلبات</label><input id="orderSearch" type="search" placeholder="رقم الطلب أو اسم العميل أو الهاتف"></div><div class="field"><label for="orderFilter">تصفية الطلبات حسب الحالة</label><select id="orderFilter"><option value="all">كل الطلبات</option><option value="new">جديد</option><option value="confirmed">تم التأكيد</option><option value="shipped">تم الشحن</option><option value="delivered">تم التسليم</option><option value="cancelled">ملغي</option></select></div><div class="actions" style="gap:10px;align-items:end;flex-wrap:wrap"><div class="field" style="flex:1;min-width:130px"><label for="orderDateFrom">من تاريخ</label><input id="orderDateFrom" type="date"></div><div class="field" style="flex:1;min-width:130px"><label for="orderDateTo">إلى تاريخ</label><input id="orderDateTo" type="date"></div><button class="light" id="clearOrderDates" type="button">مسح التاريخ</button></div><div id="ordersList" class="products"><p class="muted">جارٍ تحميل الطلبات…</p></div></section>
-    <div class="card admin-panel hidden" id="catalogPanel" role="tabpanel"><div class="actions" style="justify-content:space-between;align-items:center"><div><h2 style="margin:0">المنتجات الحالية (<span id="count">0</span>)</h2><p class="muted">استيراد وتصدير ملف CSV متوافق مع Excel. الصور لا تدخل في الملف وتظل محفوظة داخل المتجر.</p></div><div class="actions"><button class="light" id="importBtn" type="button">استيراد Excel / CSV</button><button class="light" id="exportBtn" type="button">تصدير Excel / CSV</button><button class="light" id="templateBtn" type="button">تنزيل قالب Excel</button></div></div><input id="importFile" type="file" accept=".csv,.txt,text/csv,text/plain" hidden><p class="muted">افتح الملف باستخدام Excel. عند الاستيراد: الرقم الموجود يحدّث المنتج نفسه، والرقم الفارغ ينشئ منتجًا جديدًا. راجع الملف قبل التأكيد.</p><p class="status" id="excelStatus" aria-live="polite"></p><div class="field"><label for="productSearch">ابحث في المنتجات</label><input id="productSearch" type="search" placeholder="اسم المنتج أو الماركة أو القسم أو رقم المنتج"></div><p class="muted" id="listSummary" aria-live="polite"></p><div class="products" id="productList"></div></div>
+    <div class="card admin-panel hidden" id="catalogPanel" role="tabpanel"><div class="actions" style="justify-content:space-between;align-items:center"><div><h2 style="margin:0">المنتجات الحالية (<span id="count">0</span>)</h2><p class="muted">استيراد وتصدير ملف CSV متوافق مع Excel. الصور لا تدخل في الملف وتظل محفوظة داخل المتجر.</p></div><div class="actions"><button class="light" id="importBtn" type="button">استيراد Excel / CSV</button><button class="light" id="exportBtn" type="button">تصدير Excel / CSV</button><button class="light" id="templateBtn" type="button">تنزيل قالب Excel</button></div></div><input id="importFile" type="file" accept=".csv,.txt,text/csv,text/plain" hidden><p class="muted">افتح الملف باستخدام Excel. عند الاستيراد: الرقم الموجود يحدّث المنتج نفسه، والرقم الفارغ ينشئ منتجًا جديدًا. راجع الملف قبل التأكيد.</p><p class="status" id="excelStatus" aria-live="polite"></p>
+<div class="card" id="categoryAuditCard" style="border:1px solid #f0c5c7;background:#fffafa">
+<h3 style="margin:0 0 8px">مراجعة تصنيفات كل المنتجات</h3>
+<p class="muted">افحص الكتالوج المحفوظ في قاعدة البيانات، واعرض القسم الحالي والاقتراح وسبب الاقتراح. لن يتغير أي منتج إلا عند الضغط على «اعتماد التصنيف» أمامه.</p>
+<div class="actions"><button class="red" type="button" id="runCategoryAudit">فحص جميع المنتجات الآن</button><span class="muted" id="categoryAuditSummary" aria-live="polite"></span></div>
+<div id="categoryAuditResults" class="products" style="margin-top:12px"></div>
+</div><div class="field"><label for="productSearch">ابحث في المنتجات</label><input id="productSearch" type="search" placeholder="اسم المنتج أو الماركة أو القسم أو رقم المنتج"></div><p class="muted" id="listSummary" aria-live="polite"></p><div class="products" id="productList"></div></div>
     <section class="card admin-panel hidden" id="inventoryPanel" role="tabpanel"><div class="actions" style="justify-content:space-between;align-items:center"><div><h2 style="margin:0">إدارة المخزون</h2><p class="muted">تحديث الكميات ومراجعة المنتجات النافدة أو القريبة من النفاد.</p></div><button class="light" type="button" id="refreshInventoryBtn">تحديث القائمة</button></div><div class="analytics-grid"><div class="analytics-card"><span>منتجات لها كمية مسجلة</span><strong id="inventoryTrackedCount">0</strong></div><div class="analytics-card"><span>نفد المخزون</span><strong id="inventoryOutCount">0</strong></div><div class="analytics-card"><span>تحتاج إعادة توفير</span><strong id="inventoryLowCount">0</strong></div></div><div class="inventory-alert-head"><div><strong>تنبيهات المخزون الذكية</strong><p class="muted">تنبيه تلقائي عند نفاد الكمية أو وصولها للحد الذي تحدده.</p></div><div style="display:flex;align-items:center;gap:8px;min-width:190px"><label for="inventoryLowThreshold" style="margin:0;white-space:nowrap">حد التنبيه</label><input id="inventoryLowThreshold" type="number" min="1" max="9999" step="1" value="5" style="max-width:100px"></div></div><div id="inventoryAlerts" aria-live="polite"></div><p class="status" id="inventoryStatus" aria-live="polite"></p><div class="field"><label for="inventorySearch">بحث في المخزون</label><input id="inventorySearch" type="search" placeholder="اسم المنتج أو الماركة أو رقم المنتج"></div><div id="inventoryList" class="products"></div></section>
     <section class="card admin-panel hidden" id="pricingPanel" role="tabpanel">
       <div class="product-control-heading"><span>٪</span><div><strong>إدارة الأسعار بالجملة</strong><small>تعديل أسعار المنتجات دفعة واحدة مع معاينة وسجل تراجع</small></div></div>
@@ -3005,6 +3011,33 @@ if (!readyConfig()) {
     });
   } catch (error) { console.error("Firebase initialization error:", error); message(status, "تعذر تهيئة Firebase (" + (error.code || error.message || "خطأ غير معروف") + "). راجع إعدادات Firebase."); }
 }
+
+$("runCategoryAudit").addEventListener("click",async()=>{
+ const btn=$("runCategoryAudit"),box=$("categoryAuditResults"),summary=$("categoryAuditSummary");
+ btn.disabled=true;box.innerHTML="";summary.textContent="جارٍ تحميل وفحص جميع المنتجات من قاعدة البيانات…";
+ try{
+  const snap=await getDocs(collection(db,"products"));
+  const rows=snap.docs.map(d=>{const p=d.data();return {...p,id:p.id??d.id};}).sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"ar"));
+  const findings=rows.map(p=>({p,r:inferDawlyCategory({name:p.name,brand:p.brand,desc:p.desc,specs:p.specs})}))
+   .filter(x=>x.r.cat&&x.r.cat!==String(x.p.cat||""));
+  summary.textContent="تم فحص "+rows.length+" منتجًا. يوجد "+findings.length+" منتجًا له اقتراح مختلف عن قسمه الحالي.";
+  if(!findings.length){box.textContent="لم تظهر اختلافات واضحة حسب قواعد التصنيف الحالية.";return;}
+  findings.forEach(({p,r})=>{
+   const card=document.createElement("div");card.className="product";card.style.display="block";
+   const title=document.createElement("strong");title.textContent=p.name||("منتج رقم "+p.id);
+   const info=document.createElement("small");info.textContent="الماركة: "+(p.brand||"غير محددة")+" | الحالي: "+(p.cat||"بدون قسم")+" | المقترح: "+r.cat+" | الثقة: "+r.confidence+" | الكلمات: "+r.reason;
+   const action=document.createElement("button");action.type="button";action.className="light";action.textContent="اعتماد التصنيف";
+   action.addEventListener("click",async()=>{
+    if(!confirm("تأكيد تغيير قسم المنتج «"+(p.name||p.id)+"» من «"+(p.cat||"بدون قسم")+"» إلى «"+r.cat+"»؟"))return;
+    action.disabled=true;
+    try{await updateDoc(doc(db,"products",String(p.id)),{cat:r.cat,updatedAt:serverTimestamp()});p.cat=r.cat;card.remove();summary.textContent="تم اعتماد تصنيف المنتج. المتبقي في قائمة المراجعة: "+box.children.length;await markCatalogChanged();}
+    catch(e){console.error(e);action.disabled=false;alert("تعذر تحديث المنتج. لم يتم تغيير تصنيفه.");}
+   });
+   card.append(title,info,document.createElement("br"),action);box.appendChild(card);
+  });
+ }catch(e){console.error(e);summary.textContent="تعذر فحص المنتجات. تأكد من تسجيل الدخول والاتصال بقاعدة البيانات.";}
+ finally{btn.disabled=false;}
+});
 </script>
 <style id="dawly-product-admin-redesign">
 #productPanel{background:#f7f8fa;border:0;box-shadow:none;padding:18px}
