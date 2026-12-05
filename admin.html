@@ -3100,10 +3100,10 @@ function renderDawlyCategoryAudit(){
  });
  box.innerHTML="";
  rows.forEach(({p,r,docId})=>{
-  const changed=!!r.cat&&r.cat!==String(p.cat||""),uncertain=!r.cat||r.confidence==="ضعيفة";
+  const changed=!!r.cat&&(r.cat!==String(p.cat||"")||!!p.catGroup&&p.catGroup!==r.group),uncertain=!r.cat||r.confidence==="ضعيفة";
   const card=document.createElement("article");card.className="product";card.style.cssText="display:block;padding:14px;border:1px solid "+(uncertain?"#f2d59a":changed?"#f0c5c7":"#dce8df")+";border-radius:12px;background:#fff";
   const title=document.createElement("strong");title.textContent=p.name||("منتج رقم "+p.id);
-  const info=document.createElement("p");info.className="muted";info.style.margin="8px 0";info.textContent="الماركة: "+(p.brand||"غير محددة")+" | القسم الحالي: "+(p.cat||"بدون قسم")+" | المقترح: "+(r.cat||"غير محدد")+" | الثقة: "+r.confidence+" | قوة التطابق: "+(r.score||0)+" | السبب: "+r.reason;
+  const info=document.createElement("p");info.className="muted";info.style.margin="8px 0";info.textContent="الماركة: "+(p.brand||"غير محددة")+" | الحالي: "+(p.catGroup||categoryGroupFor(p.cat)||"بدون قسم")+" ← "+(p.cat||"غير محدد")+" | المقترح: "+(r.group||"غير محدد")+" ← "+(r.cat||"غير محدد")+" | الثقة: "+r.confidence+" | قوة التطابق: "+(r.score||0)+" | السبب: "+r.reason;
   const status=document.createElement("span");status.className="muted";status.textContent=uncertain?"يحتاج مراجعة يدوية":changed?"يوجد اختلاف":"القسم متوافق مع القواعد";
   card.append(title,info,status);
   if(changed){
@@ -3127,8 +3127,8 @@ function renderDawlyCategoryAudit(){
 $("categoryAuditSearch").addEventListener("input",renderDawlyCategoryAudit);
 $("categoryAuditFilter").addEventListener("change",renderDawlyCategoryAudit);
 $("exportCategoryAudit").addEventListener("click",()=>{
- const data=[["رقم المنتج","اسم المنتج","الماركة","القسم الحالي","القسم المقترح","الثقة","قوة التطابق","سبب الاقتراح"]];
- dawlyCategoryAuditRows.forEach(({p,r})=>data.push([p.id,p.name,p.brand,p.cat,r.cat,r.confidence,r.score,r.reason]));
+ const data=[["رقم المنتج","اسم المنتج","الماركة","القسم الرئيسي الحالي","القسم الفرعي الحالي","القسم الرئيسي المقترح","القسم الفرعي المقترح","الثقة","قوة التطابق","سبب الاقتراح"]];
+ dawlyCategoryAuditRows.forEach(({p,r})=>data.push([p.id,p.name,p.brand,p.catGroup||categoryGroupFor(p.cat),p.cat,r.group,r.cat,r.confidence,r.score,r.reason]));
  const csv="\uFEFF"+data.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
  const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="dawly-category-audit.csv";a.click();URL.revokeObjectURL(url);
 });
