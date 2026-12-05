@@ -624,8 +624,9 @@
     visibleProductCount += pageSize;
     renderProducts();
   });
+  let catalogScrollObserver = null;
   if (scrollSentinel && "IntersectionObserver" in window) {
-    const catalogScrollObserver = new IntersectionObserver(function(entries) {
+    catalogScrollObserver = new IntersectionObserver(function(entries) {
       if (!entries.some(function(entry) { return entry.isIntersecting; })) return;
       if (!hasMoreProducts || isLoadingMore) return;
       isLoadingMore = true;
@@ -786,6 +787,12 @@
     }
     resultsCount.textContent = filtered.length ? "عرض " + shown.length + " من " + filtered.length + " منتج" : "";
     isLoadingMore = false;
+    // Re-check the sentinel after products load or the visible count changes.
+    // This handles the initial observer callback firing before products arrive.
+    if (catalogScrollObserver && hasMoreProducts) {
+      catalogScrollObserver.unobserve(scrollSentinel);
+      catalogScrollObserver.observe(scrollSentinel);
+    }
     filterBar.querySelectorAll("[data-category]").forEach(function (button) {
       button.classList.toggle("active", button.dataset.category === activeCategory);
     });
