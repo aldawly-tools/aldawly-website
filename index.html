@@ -635,6 +635,29 @@ html body>header.masthead .cart-button{padding:1px 3px!important}
  html body>header.masthead .cart-icon svg{width:17px!important;height:17px!important}
 }
 </style>
+<style id="dawly-home-header-compact-only">
+/* Homepage-only balanced header sizing; products page remains untouched. */
+html body>header.masthead{padding-block:2px!important}
+html body .masthead-grid{min-height:62px!important;gap:clamp(9px,1.3vw,17px)!important;padding-block:4px!important}
+html body .brand-mark,html body .brand-mark svg{width:36px!important;height:36px!important;flex-basis:36px!important}
+html body .brand-name{font-size:19px!important;line-height:1.05!important}
+html body .brand-tag{font-size:14px!important;line-height:1.1!important;margin-top:0!important}
+html body .search-form{height:38px!important;border-radius:8px!important}
+html body .search-form input{padding-inline:11px!important;font-size:12px!important}
+html body .search-form button{width:43px!important;flex-basis:43px!important}
+html body .cart-button{gap:5px!important;padding-block:3px!important}
+html body .cart-icon svg{width:24px!important;height:24px!important}
+@media(max-width:850px){
+ html body .masthead-grid{min-height:0!important;gap:6px!important;padding-block:4px!important}
+ html body .brand-mark,html body .brand-mark svg{width:31px!important;height:31px!important;flex-basis:31px!important}
+ html body .brand-name{font-size:16px!important}
+ html body .brand-tag{font-size:11px!important}
+ html body .search-form{height:34px!important}
+ html body .search-form input{font-size:11px!important;padding-inline:9px!important}
+ html body .search-form button{width:38px!important;flex-basis:38px!important}
+ html body .cart-icon svg{width:21px!important;height:21px!important}
+}
+</style>
 </head>
 
 <body>
