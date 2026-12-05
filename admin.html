@@ -997,16 +997,16 @@ function readyConfig() {
 }
 
 const DAWLY_CATEGORY_RULES=[
-{group:"أدوات القياس",cat:"أجهزة قياس متنوعة",terms:["جهاز قياس","جهاز القياس","اجهزة قياس","أجهزة قياس","أجهزة القياس","measuring instrument","measurement device","measurement tool","بوكلز"]},
+{group:"أدوات القياس",cat:"أجهزة قياس متنوعة",terms:["جهاز قياس","جهاز القياس","اجهزة قياس","أجهزة قياس","أجهزة القياس","measuring instrument","measurement device","measurement tool"]},
 {group:"أدوات القياس",cat:"أجهزة القياس الكهربائية",terms:["ملتيميتر","multimeter","افوميتر","clamp meter","كلامب ميتر","جهاز اختبار كهرباء","voltage tester","current tester","phase tester","insulation tester","earth tester","جهاز قياس كهربائي"]},
-{group:"أدوات القياس",cat:"أجهزة قياس الأبعاد الدقيقة",terms:["بوكليز","قدمة ورنية","caliper","vernier","micrometer","ميكرومتر","سماكة","thickness gauge","dial gauge","feeler gauge","قياس قطر","قياس عمق","قياس ابعاد"]},
+{group:"أدوات القياس",cat:"أجهزة قياس الأبعاد الدقيقة",terms:["بوكليز","بوكلز","بوكلس","بوكليس","قدمة ورنية","قدمة ذات ورنية","caliper","vernier caliper","digital caliper","micrometer","ميكرومتر","سماكة","thickness gauge","dial gauge","feeler gauge","قياس قطر","قياس عمق","قياس ابعاد"]},
 {group:"أدوات القياس",cat:"أجهزة القياس بالليزر",terms:["ميزان ليزر","laser level","laser distance","متر ليزر","rangefinder","laser measure","جهاز تحديد مسافة","جهاز ميزان ليزر"]},
 {group:"أدوات القياس",cat:"أجهزة قياس الحرارة والضغط",terms:["thermometer","ترمومتر","infrared thermometer","كاميرا حرارية","thermal camera","pressure gauge","مانومتر","جهاز قياس ضغط","جهاز قياس حرارة","temperature meter"]},
-{group:"العدد اليدوية",cat:"مفاتيح وأدوات ربط",terms:["مفتاح ربط","مفتاح انجليزي","مفتاح بلدي","مفتاح نجمة","مفتاح لقمة","wrench","spanner","socket wrench","ratchet","سوكت","لقمة","طقم مفاتيح"]},
+{group:"العدد اليدوية",cat:"مفاتيح وأدوات ربط",terms:["مفتاح ربط","مفتاح انجليزي","مفتاح بلدي","مفتاح نجمة","مفتاح لقمة","wrench","spanner","socket wrench","ratchet","سوكت","لقمة ربط"]},
 {group:"العدد اليدوية",cat:"مفكات وأدوات شد",terms:["مفك","screwdriver","torx screwdriver","مفك صليبة","مفك عادة","مفك عزم","torque screwdriver","bit holder"]},
 {group:"العدد اليدوية",cat:"بنس وقواطع وكماشات",terms:["زرادية","بنسة","كماشة","pliers","قصافة","قطاعة","cutter","wire stripper","crimping tool","كبس كابلات","كماشة كبس"]},
 {group:"العدد اليدوية",cat:"مطارق ومناشير يدوية",terms:["شاكوش","مطرقة يدوية","hammer","hand saw","منشار يدوي","منشار حديد","منشار خشب يدوي","ازميل","عتلة"]},
-{group:"العدد اليدوية",cat:"أطقم عدد يدوية",terms:["طقم عدة","طقم مفاتيح","tool set","socket set","محتويات شنطة عدة","عدة يدوية كاملة"]},
+{group:"العدد اليدوية",cat:"أطقم عدد يدوية",terms:["طقم عدة","طقم مفاتيح","طقم سوكت","طقم لقم","tool set","socket set","socket tool set","محتويات شنطة عدة","عدة يدوية كاملة","عدة متكاملة"]},
 {group:"العدد الكهربائية",cat:"مثاقب ومفكات كهربائية",terms:["شنيور","دريل","drill","impact driver","مفك كهربائي","electric screwdriver","impact wrench","مفتاح صدمات كهربائي"]},
 {group:"العدد الكهربائية",cat:"معدات التكسير والتخريم",terms:["هيلتي","rotary hammer","demolition hammer","مطرقة تكسير","تكسير خرسانة","تخريم خرسانة","breaker hammer","combi hammer"]},
 {group:"العدد الكهربائية",cat:"صواريخ وجلخ وقطع",terms:["صاروخ","جلخ","angle grinder","grinder","جلاخة كهربائية","جلخ كهربائي","cut off machine","ماكينة قطع","منشار صاروخي"]},
@@ -1027,27 +1027,34 @@ const DAWLY_CATEGORY_RULES=[
 {group:"السلامة المهنية",cat:"معدات الوقاية الشخصية",terms:["نظارة حماية","safety glasses","helmet","خوذة","ear protection","سدادة اذن","gloves","قفازات","respirator","كمامة حماية","face shield"]},
 {group:"السلامة المهنية",cat:"ملابس وأحذية السلامة",terms:["حذاء سيفتي","safety shoes","safety boots","ملابس حماية","coverall","سترة عاكسة","reflective vest","safety clothing"]}
 ];
-function normalizeCategoryText(v){return String(v||"").toLocaleLowerCase("ar").normalize("NFKD").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/[ـ\u064B-\u065F\u0670]/g," ").replace(/[^\p{L}\p{N}]+/gu," ").replace(/\s+/g," ").trim();}
+function normalizeCategoryText(v){
+ return String(v||"").toLocaleLowerCase("ar").normalize("NFKD")
+  .replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه")
+  .replace(/[ؤئ]/g,"ء").replace(/[ـ\\u064B-\\u065F\\u0670]/g," ")
+  .replace(/[^\\p{L}\\p{N}]+/gu," ").replace(/\\s+/g," ").trim();
+}
 function inferDawlyCategory(p){
  const name=normalizeCategoryText(p.name),desc=normalizeCategoryText(p.desc),specs=normalizeCategoryText(p.specs);
  if(![name,desc,specs].some(Boolean))return {cat:"",group:"",confidence:"غير محددة",score:0,reason:"لا توجد بيانات كافية"};
- const ranked=DAWLY_CATEGORY_RULES.map(r=>{
-  let score=0;const matched=[];
+ const contains=(source,term)=>(" "+source+" ").includes(" "+term+" ");
+ const ranked=DAWLY_CATEGORY_RULES.map((r,index)=>{
+  let score=0;const matched=[],matchedFields=[];
   r.terms.forEach(term=>{
    const k=normalizeCategoryText(term);if(!k)return;
-   const has=v=>(" "+v+" ").includes(" "+k+" ");
-   const weight=k.includes(" ")?5:3;
-   const accessoryPriority=r.group==="مستلزمات العدد والورش"&&["بنطة","بنط","ريشة تخريم","drill bit","دبابيس","دبوس","staple","staples","قرص قطع","قرص تجليخ","قرص صاروخ","cutting disc","grinding disc","rivet","برشام","لقمة ربط","screw bit"].includes(k);
-   if(has(name)){score+=weight*(accessoryPriority?6:2.5);matched.push(term);}
-   else if(has(specs)){score+=weight*1.6;matched.push(term);}
-   else if(has(desc)){score+=weight;matched.push(term);}
+   const specificity=Math.min(1.8,0.75+(k.length/24));
+   if(contains(name,k)){score+=12*specificity;matched.push(term);matchedFields.push("الاسم");}
+   else if(contains(specs,k)){score+=5*specificity;matched.push(term);matchedFields.push("المواصفات");}
+   else if(contains(desc,k)){score+=2.5*specificity;matched.push(term);matchedFields.push("الوصف");}
   });
-  return {...r,score,matched:[...new Set(matched)]};
- }).sort((a,b)=>b.score-a.score);
+  // Prefer the more specific rule when two categories receive an equal score.
+  const distinctMatches=new Set(matched.map(normalizeCategoryText)).size;
+  return {...r,score:score+(distinctMatches?Math.min(1.5,distinctMatches*0.25):0),matched:[...new Set(matched)],matchedFields:[...new Set(matchedFields)],index};
+ }).sort((a,b)=>b.score-a.score||b.matched.join("").length-a.matched.join("").length||a.index-b.index);
  const a=ranked[0],b=ranked[1],gap=a.score-(b?.score||0);
- if(!a||a.score<3)return {cat:"",group:"",confidence:"غير محددة",score:a?.score||0,reason:"لم أتعرف على نوع الأداة من البيانات المتاحة"};
- const confidence=(a.score>=15&&gap>=7)||(a.score>=12&&a.matched.length>=2&&gap>=6)?"مرتفعة":a.score>=7&&gap>=3?"متوسطة":"ضعيفة";
- return {cat:a.cat,group:a.group,confidence,score:Math.round(a.score),reason:a.matched.slice(0,5).join("، ")||"تطابق عام"};
+ if(!a||a.score<5)return {cat:"",group:"",confidence:"غير محددة",score:Math.round(a?.score||0),reason:"لم أتعرف على نوع الأداة من الاسم أو المواصفات؛ يلزم وصف أوضح"};
+ const strongName=a.matchedFields.includes("الاسم");
+ const confidence=(strongName&&a.score>=12&&gap>=5)||(a.score>=17&&gap>=8)?"مرتفعة":a.score>=8&&gap>=3?"متوسطة":"ضعيفة";
+ return {cat:a.cat,group:a.group,confidence,score:Math.round(a.score),reason:a.matched.slice(0,5).join("، ")+" ("+a.matchedFields.join("، ")+")"};
 }
 function categoryGroupFor(cat){const rule=DAWLY_CATEGORY_RULES.find(r=>r.cat===cat);return rule?rule.group:({"قياس":"أدوات القياس","عدد يدوية":"العدد اليدوية","عدد كهربائية":"العدد الكهربائية","مستلزمات الورش":"مستلزمات العدد والورش"}[cat]||"");}
 let dawlyCategoryManual=false;
