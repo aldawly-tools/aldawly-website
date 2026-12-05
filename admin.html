@@ -966,7 +966,7 @@ const DAWLY_CATEGORY_RULES=[
 {cat:"عدد يدوية",terms:["مفتاح","زرادية","بنسة","كماشة","pliers","wrench","spanner","screwdriver","مفك","hammer","شاكوش","مطرقة يدوية","منشار يدوي","hand saw","قصافة","قطاعة","crimping tool","لقمة","socket","ratchet","سوكت","طقم عدة"]},
 {cat:"مستلزمات الورش",terms:["دباسة هواء","مسدس هواء","مسدس مسامير","دبوس","دبابيس","staple","nail gun","air tool","pneumatic","بنط","ريشة","drill bit","bit set","لقم ربط","مسمار","صامولة","abrasive","قرص قطع","قرص تجليخ","cutting disc","grinding disc","اكسسوار","ملحقات","rivet","برشام","مستلزمات","consumable","شحوم","زيت","spray"]}
 ];
-function normalizeCategoryText(v){return String(v||"").toLocaleLowerCase("ar").normalize("NFKD").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/[ـ\u064B-\u065F\u0670]/g," ").replace(/[^\\p{L}\\p{N}]+/gu," ").replace(/\\s+/g," ").trim();}
+function normalizeCategoryText(v){return String(v||"").toLocaleLowerCase("ar").normalize("NFKD").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/[ـ\u064B-\u065F\u0670]/g," ").replace(/[^\p{L}\p{N}]+/gu," ").replace(/\s+/g," ").trim();}
 function inferDawlyCategory(p){
  const t=normalizeCategoryText([p.name,p.brand,p.desc,p.specs].join(" "));
  if(!t)return {cat:"",confidence:"غير محددة",reason:"اكتب اسم المنتج أو وصفه"};
@@ -1065,6 +1065,7 @@ $("addExtraSpecBtn").addEventListener("click",()=>{
 });
 renderCategorySpecs({},[]);
 ["name","brand","desc","specs"].forEach(id=>$(id).addEventListener("input",suggestDawlyCategory));
+["categorySpecsList","extraSpecsList"].forEach(id=>$(id).addEventListener("input",suggestDawlyCategory));
 
 function brandLogoDocumentId(brandName){
   const raw=String(brandName||"").trim().toLocaleLowerCase("en");
@@ -2068,7 +2069,7 @@ async function createOrderConfirmationImage(order){
  y+=18;
  const summaryText="إجمالي الطلب: "+(order.totalText||"يحدد عند التأكيد");
  ctx.font="bold 25px Tahoma, Arial, sans-serif";
- const words=summaryText.split(/\\s+/),summaryLines=[];
+ const words=summaryText.split(/\s+/),summaryLines=[];
  let currentLine="";
  words.forEach(function(word){
   const candidate=currentLine?currentLine+" "+word:word;
@@ -2714,7 +2715,7 @@ $("importFacebookBtn").addEventListener("click", async function () {
     if (!response.ok) throw new Error(result.error || "تعذر قراءة المنشور.");
     const p = result.product || {};
     const cleanTitle = String(p.title || "").trim();
-    if (cleanTitle && !/^facebook(\\s|$)/i.test(cleanTitle) && !$("name").value.trim()) $("name").value = cleanTitle;
+    if (cleanTitle && !/^facebook(\s|$)/i.test(cleanTitle) && !$("name").value.trim()) $("name").value = cleanTitle;
     if (p.description) $("desc").value = String(p.description).trim();
     if (p.image) {
       $("imageUrl").value = p.image;
