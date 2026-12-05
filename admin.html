@@ -1267,6 +1267,7 @@ async function findAndSaveOfficialBrandLogo(brandName) {
 
 function resetForm() {
   $("productForm").reset();
+  filterSubcategories("");
   dawlyCategoryManual=false; if($("categoryAutoHint"))$("categoryAutoHint").textContent="اقتراح القسم تلقائيًا من اسم المنتج والوصف والمواصفات؛ ويمكنك تغييره يدويًا.";
   renderCategorySpecs({},[]);
   imageRemoved = false;
@@ -2557,6 +2558,7 @@ async function editProduct(id) {
   $("brandLogoEmpty").classList.remove("hidden");
   if(product.brandLogoImageId){getDoc(doc(db,"productImages",String(product.brandLogoImageId))).then(function(snapshot){if(snapshot.exists()&&snapshot.data().data){const logoData=snapshot.data();selectedBrandLogoScale=Math.max(16,Math.min(100,Number(logoData.scale)||34));$("brandLogoScale").value=String(selectedBrandLogoScale);$("brandLogoScaleValue").textContent=String(selectedBrandLogoScale);$("brandLogoPreview").style.maxHeight=selectedBrandLogoScale+"px";$("brandLogoPreview").src=logoData.data;$("brandLogoPreview").classList.remove("hidden");$("brandLogoEmpty").classList.add("hidden");$("brandLogoStatus").textContent="اللوجو الحالي محفوظ لهذا البرند. يمكنك تغيير حجمه أو استبداله.";}}).catch(function(){ });}
   $("cat").value = product.cat || "عدد يدوية";
+  syncCategoryGroupFromSubcategory();
   dawlyCategoryManual=true; if($("categoryAutoHint"))$("categoryAutoHint").textContent="تم الحفاظ على قسم المنتج الحالي: "+$("cat").value+". غيّره يدويًا إذا لزم.";
   $("price").value = product.price || "";
   $("stock").value = Number.isInteger(product.stock) && product.stock >= 0 ? String(product.stock) : "";
