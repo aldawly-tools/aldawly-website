@@ -120,7 +120,7 @@ export async function onRequest(context) {
         console.error("OpenAI product classification error", classifyResponse.status, classifyData.error && classifyData.error.code);
         return json({ error: "تعذر تشغيل التصنيف الذكي. راجع مفتاح OpenAI وحدود الاستخدام." }, 502, origin);
       }
-      const raw = Array.isArray(classifyData.output) ? classifyData.output.flatMap(item => Array.isArray(item.content) ? item.content : []).filter(item => item.type === "output_text").map(item => item.text || "").join("\\n").trim() : "";
+      const raw = Array.isArray(classifyData.output) ? classifyData.output.flatMap(item => Array.isArray(item.content) ? item.content : []).filter(item => item.type === "output_text").map(item => item.text || "").join("\n").trim() : "";
       try {
         const parsed = JSON.parse(raw.replace(/^\x60{3}(?:json)?\\s*/i, "").replace(/\\s*\x60{3}$/, ""));
         const allowed = new Set(categories.flatMap(([group, cats]) => cats.map(category => group + "||" + category)));
