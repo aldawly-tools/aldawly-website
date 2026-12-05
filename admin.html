@@ -1078,7 +1078,7 @@ function filterSubcategories(group){
  const sub=$("cat");if(!sub)return;
  Array.from(sub.querySelectorAll("optgroup")).forEach(g=>{
   const show=!!group&&g.label===group;g.hidden=!show;
-  Array.from(g.options).forEach(o=>{o.hidden=!show;});
+  g.querySelectorAll("option").forEach(o=>{o.hidden=!show;});
  });
  const allowed=Array.from(sub.options).filter(o=>o.parentElement&&o.parentElement.label===group);
  if(group&&allowed.length&&!allowed.some(o=>o.value===sub.value))sub.value=allowed[0].value;
