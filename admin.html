@@ -876,6 +876,7 @@ let db = null;
 let auth = null;
 let products = [];
 let productsLoaded = false;
+let productsLoadPromise = null;
 const CATALOG_CACHE_KEY = "aldawly_catalog_cache_v1";
 async function markCatalogChanged() {
   await setDoc(doc(db, "storeMeta", "catalog"), {initialized:true, updatedAt:serverTimestamp(), version:increment(1)}, {merge:true});
@@ -1484,19 +1485,75 @@ async function ensureCatalog() {
 }
 async function loadProducts(force) {
   if (productsLoaded && !force) { renderProducts(); return; }
-  // Load the public products collection directly. Do not make product visibility depend
-  // on reading/writing the admin-only storeMeta document.
-  const result = await getDocs(collection(db, "products"));
-  products = result.docs.map(function (item) {
-    const data = item.data();
-    return Object.assign({}, data, {id:Number(data.id || item.id)});
-  }).sort(function (a, b) { return a.id - b.id; });
-  productsLoaded = true;
-  notifyInventoryChanges();
-  saveCatalogCache();
-  renderProducts();
-  refreshPostProducts();
- renderDashboardOverview();
+  // Reuse an in-flight request so opening the catalog repeatedly cannot queue
+  // multiple full Firestore reads or leave the panel waiting behind duplicate work.
+  if (productsLoadPromise) return productsLoadPromise;
+
+  productsLoadPromise = (async function () {
+    const listSummary = $("listSummary");
+    // Show the last known catalog immediately while Firestore refreshes.
+    if (!products.length) {
+      try {
+        const cached = JSON.parse(localStorage.getItem(CATALOG_CACHE_KEY) || "null");
+        if (cached && Array.isArray(cached.products) && cached.products.length) {
+          products = cached.products;
+          renderProducts();
+          if (listSummary) listSummary.textContent = "يتم عرض نسخة محفوظة مؤقتًا — جارٍ تحديث المنتجات من قاعدة البيانات…";
+        }
+      } catch (cacheError) {
+        console.warn("تعذر قراءة نسخة المنتجات المحفوظة:", cacheError);
+      }
+    }
+    if (listSummary) listSummary.textContent = products.length
+      ? "يتم تحديث المنتجات… (" + products.length + " منتج محفوظ)"
+      : "جارٍ تحميل المنتجات من قاعدة البيانات…";
+
+    try {
+      // A bounded wait prevents a stalled network request from leaving إدارة المنتجات
+      // in an endless loading state. The underlying Firestore request is not cancelled.
+      let timeoutId;
+      const timeout = new Promise(function (_, reject) {
+        timeoutId = setTimeout(function () {
+          const error = new Error("استغرق الاتصال بقاعدة البيانات وقتًا أطول من المعتاد. تحقق من الإنترنت ثم اضغط تحديث المنتجات.");
+          error.code = "load-timeout";
+          reject(error);
+        }, 15000);
+      });
+      let result;
+      try {
+        result = await Promise.race([getDocs(collection(db, "products")), timeout]);
+      } finally {
+        clearTimeout(timeoutId);
+      }
+      products = result.docs.map(function (item) {
+        const data = item.data();
+        return Object.assign({}, data, {id:Number(data.id || item.id)});
+      }).sort(function (a, b) { return a.id - b.id; });
+      productsLoaded = true;
+      notifyInventoryChanges();
+      saveCatalogCache();
+      renderProducts();
+      refreshPostProducts();
+      renderDashboardOverview();
+      if (listSummary) listSummary.textContent = "تم تحميل " + products.length + " منتج بنجاح.";
+    } catch (error) {
+      console.error("Catalog load failed:", error);
+      if (listSummary) {
+        listSummary.textContent = products.length
+          ? "تعذر تحديث البيانات الآن؛ المعروض نسخة محفوظة (" + products.length + " منتج). الخطأ: " + (error.code || error.message || "غير معروف")
+          : "تعذر تحميل المنتجات: " + (error.code || error.message || "خطأ غير معروف") + ". اضغط تحديث المنتجات بعد التأكد من الاتصال.";
+      }
+      // Keep the cached catalog visible and allow a later retry.
+      if (products.length) renderProducts();
+      throw error;
+    }
+  })();
+
+  try {
+    return await productsLoadPromise;
+  } finally {
+    productsLoadPromise = null;
+  }
 }
 
 const INVENTORY_THRESHOLD_KEY="dawly_inventory_low_threshold_v1";
