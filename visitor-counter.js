@@ -59,6 +59,7 @@
         });
         if (!record.ok) throw new Error("Visit record endpoint returned " + record.status);
         try { localStorage.setItem(visitFlag, "1"); } catch (error) {}
+      }
         // OneSignal push is sent server-side; the endpoint deduplicates by visitor and Cairo day.
         fetch("https://me-central1-wurth-29a1b.cloudfunctions.net/notifySiteVisit", {
           method: "POST",
@@ -66,7 +67,6 @@
           body: JSON.stringify({ visitorId, day, page: location.pathname }),
           keepalive: true
         }).catch(error => console.warn("Visit notification unavailable:", error));
-      }
     }
 
     const response = await fetch("/api/visit-counts?day=" + encodeURIComponent(day), {
