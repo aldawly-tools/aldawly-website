@@ -3157,6 +3157,8 @@ if (!readyConfig()) {
     message(status, "خدمة الدخول جاهزة. اضغط دخول بحساب Google.");
     onAuthStateChanged(auth, async function (user) {
       if (!user) {
+        document.getElementById("dawlyAiLauncher")?.remove();
+        document.getElementById("dawlyAiPanel")?.remove();
         $("manager").hidden = true;
         $("manager").classList.add("hidden");
         $("loginCard").hidden = false;
