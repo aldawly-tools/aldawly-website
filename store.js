@@ -625,15 +625,31 @@
     renderProducts();
   });
   let catalogScrollObserver = null;
-  if (scrollSentinel && "IntersectionObserver" in window) {
-    catalogScrollObserver = new IntersectionObserver(function(entries) {
-      if (!entries.some(function(entry) { return entry.isIntersecting; })) return;
-      if (!hasMoreProducts || isLoadingMore) return;
+  let catalogLoadScheduled = false;
+  function scheduleCatalogLoad() {
+    if (isHomePage || !hasMoreProducts || isLoadingMore || catalogLoadScheduled) return;
+    catalogLoadScheduled = true;
+    window.requestAnimationFrame(function() {
+      catalogLoadScheduled = false;
+      if (!hasMoreProducts || isLoadingMore || !scrollSentinel) return;
+      // Use the actual document viewport as a reliable fallback to IntersectionObserver,
+      // including mobile browsers where a zero-height sentinel may not intersect correctly.
+      if (scrollSentinel.getBoundingClientRect().top > window.innerHeight + 700) return;
       isLoadingMore = true;
       visibleProductCount += pageSize;
       renderProducts();
-    }, { root: null, rootMargin: "650px 0px", threshold: 0 });
+    });
+  }
+  if (scrollSentinel && "IntersectionObserver" in window) {
+    catalogScrollObserver = new IntersectionObserver(function(entries) {
+      if (!entries.some(function(entry) { return entry.isIntersecting; })) return;
+      scheduleCatalogLoad();
+    }, { root: null, rootMargin: "700px 0px", threshold: 0 });
     catalogScrollObserver.observe(scrollSentinel);
+  }
+  if (!isHomePage) {
+    window.addEventListener("scroll", scheduleCatalogLoad, {passive:true});
+    window.addEventListener("resize", scheduleCatalogLoad, {passive:true});
   }
 
   let productSearchCache = new WeakMap();
@@ -793,6 +809,7 @@
       catalogScrollObserver.unobserve(scrollSentinel);
       catalogScrollObserver.observe(scrollSentinel);
     }
+    scheduleCatalogLoad();
     filterBar.querySelectorAll("[data-category]").forEach(function (button) {
       button.classList.toggle("active", button.dataset.category === activeCategory);
     });
