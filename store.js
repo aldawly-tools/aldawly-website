@@ -901,6 +901,20 @@
     renderBrandAvailability();
     renderCartAndProductCards();
   });
+  function scrollToFilteredProductStart() {
+    // Wait for category-menu closing and product-grid layout to finish before scrolling.
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        window.setTimeout(function () {
+          const productGrid = document.getElementById("productGrid");
+          if (!productGrid) return;
+          const targetTop = productGrid.getBoundingClientRect().top + window.pageYOffset - 18;
+          window.scrollTo({ top: Math.max(0, targetTop), behavior: "smooth" });
+        }, 180);
+      });
+    });
+  }
+
   // Direct mobile category-menu handler: keep taps reliable on touch browsers.
   if (mobileMenuCategories) {
     mobileMenuCategories.addEventListener("click", function (event) {
@@ -913,14 +927,7 @@
       syncCategorySelection();
       renderProducts();
       setMobileMenu(false);
-      requestAnimationFrame(function () {
-        // Go directly to the filtered product cards, not just the catalog section heading.
-        const productGrid = document.getElementById("productGrid");
-        if (productGrid) {
-          const targetTop = productGrid.getBoundingClientRect().top + window.pageYOffset - 12;
-          window.scrollTo({top: Math.max(0, targetTop), behavior: "smooth"});
-        }
-      });
+      scrollToFilteredProductStart();
     });
   }
 
@@ -1166,12 +1173,7 @@
       drawBrandFilters();
       renderProducts();
       // Keep the selected brand visible beside the brand heading and in the active banner.\n      // After choosing any brand, move directly to the filtered product cards.
-      requestAnimationFrame(function () {
-        const productGrid = document.getElementById("productGrid");
-        if (!productGrid) return;
-        const targetTop = productGrid.getBoundingClientRect().top + window.pageYOffset - 14;
-        window.scrollTo({top: Math.max(0, targetTop), behavior:"smooth"});
-      });
+      scrollToFilteredProductStart();
       return;
     }
     const category = event.target.closest("[data-category]");
