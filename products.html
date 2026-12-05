@@ -171,7 +171,20 @@ html body .brand-copy{display:flex!important;flex-direction:row!important;align-
 html body .brand-tag{margin:0!important}
 @media(max-width:600px){html body .brand-copy{gap:4px!important}html body .brand-name{font-size:15px!important}html body .brand-tag{font-size:10px!important}}
 
-/* Dawly metallic 3D brand finish — visual treatment only; preserve all existing header/logo dimensions. */
+
+/* All-red metallic 3D brand finish; original header dimensions remain unchanged. */
+html body .brand-name,
+html body .brand-tag{
+ color:#c90018!important;
+ -webkit-text-fill-color:#c90018!important;
+ -webkit-text-stroke:.25px #8f0010!important;
+ text-shadow:0 1px 0 #ffb7bd,0 2px 0 #a90013,0 3px 0 #78000c,0 4px 7px rgba(25,0,0,.28)!important;
+}
+html body .brand-mark,
+html body .brand-mark svg{
+ filter:grayscale(1) sepia(1) saturate(8) hue-rotate(320deg) drop-shadow(0 2px 2px rgba(0,0,0,.28))!important;
+}
+
 html body .brand-name{
  color:#c90018!important;
  -webkit-text-fill-color:#c90018!important;
