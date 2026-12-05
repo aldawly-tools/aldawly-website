@@ -773,7 +773,15 @@ body .wrap{max-width:1480px!important;width:calc(100% - 28px)!important}
 <div class="card" id="categoryAuditCard" style="border:1px solid #f0c5c7;background:#fffafa">
 <h3 style="margin:0 0 8px">مراجعة تصنيفات كل المنتجات</h3>
 <p class="muted">افحص الكتالوج المحفوظ في قاعدة البيانات، واعرض القسم الحالي والاقتراح وسبب الاقتراح. لن يتغير أي منتج إلا عند الضغط على «اعتماد التصنيف» أمامه.</p>
-<div class="actions"><button class="red" type="button" id="runCategoryAudit">فحص جميع المنتجات الآن</button><span class="muted" id="categoryAuditSummary" aria-live="polite"></span></div>
+<div class="actions"><button class="red" type="button" id="runCategoryAudit">فحص جميع المنتجات الآن</button><button class="light" type="button" id="exportCategoryAudit" disabled>تصدير تقرير CSV</button><span class="muted" id="categoryAuditSummary" aria-live="polite"></span></div>
+<div class="analytics-grid" id="categoryAuditStats" hidden>
+ <div class="analytics-card"><span>إجمالي المنتجات</span><strong id="auditTotal">0</strong></div>
+ <div class="analytics-card"><span>مطابقة القسم الحالي</span><strong id="auditMatched">0</strong></div>
+ <div class="analytics-card"><span>اقتراحات تحتاج مراجعة</span><strong id="auditChanges">0</strong></div>
+ <div class="analytics-card"><span>غير معروف / ثقة ضعيفة</span><strong id="auditUncertain">0</strong></div>
+</div>
+<div class="field" style="margin-top:12px"><label for="categoryAuditSearch">بحث داخل نتائج المراجعة</label><input id="categoryAuditSearch" type="search" placeholder="اسم المنتج أو الماركة أو القسم أو سبب الاقتراح"></div>
+<div class="actions"><select id="categoryAuditFilter" aria-label="تصفية نتائج التصنيف"><option value="all">كل النتائج</option><option value="changes">اختلافات التصنيف</option><option value="uncertain">غير معروف أو ثقة ضعيفة</option><option value="matched">مطابقة القسم الحالي</option></select><span class="muted" id="categoryAuditShown"></span></div>
 <div id="categoryAuditResults" class="products" style="margin-top:12px"></div>
 </div><div class="field"><label for="productSearch">ابحث في المنتجات</label><input id="productSearch" type="search" placeholder="اسم المنتج أو الماركة أو القسم أو رقم المنتج"></div><p class="muted" id="listSummary" aria-live="polite"></p><div class="products" id="productList"></div></div>
     <section class="card admin-panel hidden" id="inventoryPanel" role="tabpanel"><div class="actions" style="justify-content:space-between;align-items:center"><div><h2 style="margin:0">إدارة المخزون</h2><p class="muted">تحديث الكميات ومراجعة المنتجات النافدة أو القريبة من النفاد.</p></div><button class="light" type="button" id="refreshInventoryBtn">تحديث القائمة</button></div><div class="analytics-grid"><div class="analytics-card"><span>منتجات لها كمية مسجلة</span><strong id="inventoryTrackedCount">0</strong></div><div class="analytics-card"><span>نفد المخزون</span><strong id="inventoryOutCount">0</strong></div><div class="analytics-card"><span>تحتاج إعادة توفير</span><strong id="inventoryLowCount">0</strong></div></div><div class="inventory-alert-head"><div><strong>تنبيهات المخزون الذكية</strong><p class="muted">تنبيه تلقائي عند نفاد الكمية أو وصولها للحد الذي تحدده.</p></div><div style="display:flex;align-items:center;gap:8px;min-width:190px"><label for="inventoryLowThreshold" style="margin:0;white-space:nowrap">حد التنبيه</label><input id="inventoryLowThreshold" type="number" min="1" max="9999" step="1" value="5" style="max-width:100px"></div></div><div id="inventoryAlerts" aria-live="polite"></div><p class="status" id="inventoryStatus" aria-live="polite"></p><div class="field"><label for="inventorySearch">بحث في المخزون</label><input id="inventorySearch" type="search" placeholder="اسم المنتج أو الماركة أو رقم المنتج"></div><div id="inventoryList" class="products"></div></section>
@@ -974,11 +982,25 @@ const DAWLY_CATEGORY_RULES=[
 ];
 function normalizeCategoryText(v){return String(v||"").toLocaleLowerCase("ar").normalize("NFKD").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/[ـ\u064B-\u065F\u0670]/g," ").replace(/[^\p{L}\p{N}]+/gu," ").replace(/\s+/g," ").trim();}
 function inferDawlyCategory(p){
- const t=normalizeCategoryText([p.name,p.brand,p.desc,p.specs].join(" "));
- if(!t)return {cat:"",confidence:"غير محددة",reason:"اكتب اسم المنتج أو وصفه"};
- const ranked=DAWLY_CATEGORY_RULES.map(r=>{let score=0,matched=[];r.terms.forEach(term=>{const k=normalizeCategoryText(term);if(k&&(" "+t+" ").includes(" "+k+" ")){score+=k.includes(" ")?3:2;matched.push(term);}});return {cat:r.cat,score,matched};}).sort((a,b)=>b.score-a.score);
- const a=ranked[0],b=ranked[1];if(!a||!a.score)return {cat:"",confidence:"غير محددة",reason:"لم أتعرف على النوع بثقة"};
- return {cat:a.cat,confidence:a.score>=5&&a.score>(b?.score||0)*1.5?"مرتفعة":a.score>(b?.score||0)?"متوسطة":"ضعيفة",reason:a.matched.slice(0,3).join("، ")};
+ const name=normalizeCategoryText(p.name),desc=normalizeCategoryText(p.desc),specs=normalizeCategoryText(p.specs),brand=normalizeCategoryText(p.brand);
+ const all=[name,desc,specs].filter(Boolean).join(" ");
+ if(!all)return {cat:"",confidence:"غير محددة",score:0,reason:"لا توجد بيانات كافية"};
+ const ranked=DAWLY_CATEGORY_RULES.map(r=>{
+  let score=0;const matched=[];
+  r.terms.forEach(term=>{
+   const k=normalizeCategoryText(term);if(!k)return;
+   const has=(v)=>(" "+v+" ").includes(" "+k+" ");
+   let weight=k.includes(" ")?5:2;
+   if(has(name)){score+=weight*2;matched.push(term);}
+   else if(has(specs)){score+=weight*1.4;matched.push(term);}
+   else if(has(desc)){score+=weight;matched.push(term);}
+  });
+  return {cat:r.cat,score,matched:[...new Set(matched)]};
+ }).sort((a,b)=>b.score-a.score);
+ const a=ranked[0],b=ranked[1],gap=a.score-(b?.score||0);
+ if(!a||a.score<2)return {cat:"",confidence:"غير محددة",score:a?.score||0,reason:"لم تظهر كلمات كافية لتحديد النوع"};
+ const confidence=a.score>=10&&gap>=5?"مرتفعة":a.score>=5&&gap>=2?"متوسطة":"ضعيفة";
+ return {cat:a.cat,confidence,score:a.score,reason:a.matched.slice(0,5).join("، ")||"تطابق عام"};
 }
 let dawlyCategoryManual=false;
 function suggestDawlyCategory(){
@@ -3012,29 +3034,65 @@ if (!readyConfig()) {
   } catch (error) { console.error("Firebase initialization error:", error); message(status, "تعذر تهيئة Firebase (" + (error.code || error.message || "خطأ غير معروف") + "). راجع إعدادات Firebase."); }
 }
 
-$("runCategoryAudit").addEventListener("click",async()=>{
- const btn=$("runCategoryAudit"),box=$("categoryAuditResults"),summary=$("categoryAuditSummary");
- btn.disabled=true;box.innerHTML="";summary.textContent="جارٍ تحميل وفحص جميع المنتجات من قاعدة البيانات…";
- try{
-  const snap=await getDocs(collection(db,"products"));
-  const rows=snap.docs.map(d=>{const p=d.data();return {...p,id:p.id??d.id};}).sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"ar"));
-  const findings=rows.map(p=>({p,r:inferDawlyCategory({name:p.name,brand:p.brand,desc:p.desc,specs:p.specs})}))
-   .filter(x=>x.r.cat&&x.r.cat!==String(x.p.cat||""));
-  summary.textContent="تم فحص "+rows.length+" منتجًا. يوجد "+findings.length+" منتجًا له اقتراح مختلف عن قسمه الحالي.";
-  if(!findings.length){box.textContent="لم تظهر اختلافات واضحة حسب قواعد التصنيف الحالية.";return;}
-  findings.forEach(({p,r})=>{
-   const card=document.createElement("div");card.className="product";card.style.display="block";
-   const title=document.createElement("strong");title.textContent=p.name||("منتج رقم "+p.id);
-   const info=document.createElement("small");info.textContent="الماركة: "+(p.brand||"غير محددة")+" | الحالي: "+(p.cat||"بدون قسم")+" | المقترح: "+r.cat+" | الثقة: "+r.confidence+" | الكلمات: "+r.reason;
-   const action=document.createElement("button");action.type="button";action.className="light";action.textContent="اعتماد التصنيف";
+let dawlyCategoryAuditRows=[];
+function renderDawlyCategoryAudit(){
+ const box=$("categoryAuditResults"),q=normalizeCategoryText($("categoryAuditSearch").value),filter=$("categoryAuditFilter").value;
+ const rows=dawlyCategoryAuditRows.filter(x=>{
+  const p=x.p,r=x.r,changed=!!r.cat&&r.cat!==String(p.cat||""),uncertain=!r.cat||r.confidence==="ضعيفة";
+  if(filter==="changes"&&!changed)return false;
+  if(filter==="uncertain"&&!uncertain)return false;
+  if(filter==="matched"&&(changed||uncertain))return false;
+  return !q||normalizeCategoryText([p.name,p.brand,p.cat,r.cat,r.reason,p.id].join(" ")).includes(q);
+ });
+ box.innerHTML="";
+ rows.forEach(({p,r,docId})=>{
+  const changed=!!r.cat&&r.cat!==String(p.cat||""),uncertain=!r.cat||r.confidence==="ضعيفة";
+  const card=document.createElement("article");card.className="product";card.style.cssText="display:block;padding:14px;border:1px solid "+(uncertain?"#f2d59a":changed?"#f0c5c7":"#dce8df")+";border-radius:12px;background:#fff";
+  const title=document.createElement("strong");title.textContent=p.name||("منتج رقم "+p.id);
+  const info=document.createElement("p");info.className="muted";info.style.margin="8px 0";info.textContent="الماركة: "+(p.brand||"غير محددة")+" | القسم الحالي: "+(p.cat||"بدون قسم")+" | المقترح: "+(r.cat||"غير محدد")+" | الثقة: "+r.confidence+" | قوة التطابق: "+(r.score||0)+" | السبب: "+r.reason;
+  const status=document.createElement("span");status.className="muted";status.textContent=uncertain?"يحتاج مراجعة يدوية":changed?"يوجد اختلاف":"القسم متوافق مع القواعد";
+  card.append(title,info,status);
+  if(changed){
+   const action=document.createElement("button");action.type="button";action.className="light";action.style.marginInlineStart="10px";action.textContent="اعتماد التصنيف";
    action.addEventListener("click",async()=>{
     if(!confirm("تأكيد تغيير قسم المنتج «"+(p.name||p.id)+"» من «"+(p.cat||"بدون قسم")+"» إلى «"+r.cat+"»؟"))return;
     action.disabled=true;
-    try{await updateDoc(doc(db,"products",String(p.id)),{cat:r.cat,updatedAt:serverTimestamp()});p.cat=r.cat;card.remove();summary.textContent="تم اعتماد تصنيف المنتج. المتبقي في قائمة المراجعة: "+box.children.length;await markCatalogChanged();}
-    catch(e){console.error(e);action.disabled=false;alert("تعذر تحديث المنتج. لم يتم تغيير تصنيفه.");}
+    try{
+     await updateDoc(doc(db,"products",docId),{cat:r.cat,updatedAt:serverTimestamp()});
+     p.cat=r.cat;renderDawlyCategoryAudit();
+     $("categoryAuditSummary").textContent="تم حفظ التصنيف. راجع باقي النتائج قبل اعتماد أي تغيير آخر.";
+     await markCatalogChanged();
+    }catch(e){console.error(e);action.disabled=false;alert("تعذر تحديث المنتج. لم يتم تغيير تصنيفه.");}
    });
-   card.append(title,info,document.createElement("br"),action);box.appendChild(card);
-  });
+   card.append(action);
+  }
+  box.appendChild(card);
+ });
+ $("categoryAuditShown").textContent="المعروض "+rows.length+" من "+dawlyCategoryAuditRows.length+" منتج";
+}
+$("categoryAuditSearch").addEventListener("input",renderDawlyCategoryAudit);
+$("categoryAuditFilter").addEventListener("change",renderDawlyCategoryAudit);
+$("exportCategoryAudit").addEventListener("click",()=>{
+ const data=[["رقم المنتج","اسم المنتج","الماركة","القسم الحالي","القسم المقترح","الثقة","قوة التطابق","سبب الاقتراح"]];
+ dawlyCategoryAuditRows.forEach(({p,r})=>data.push([p.id,p.name,p.brand,p.cat,r.cat,r.confidence,r.score,r.reason]));
+ const csv="\\uFEFF"+data.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
+ const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="dawly-category-audit.csv";a.click();URL.revokeObjectURL(url);
+});
+$("runCategoryAudit").addEventListener("click",async()=>{
+ const btn=$("runCategoryAudit"),summary=$("categoryAuditSummary");
+ btn.disabled=true;summary.textContent="جارٍ تحميل وفحص جميع المنتجات من قاعدة البيانات…";
+ try{
+  const snap=await getDocs(collection(db,"products"));
+  dawlyCategoryAuditRows=snap.docs.map(d=>{const p=d.data();return {p:{...p,id:p.id??d.id},docId:d.id,r:inferDawlyCategory({name:p.name,brand:p.brand,desc:p.desc,specs:p.specs})};})
+   .sort((a,b)=>String(a.p.name||"").localeCompare(String(b.p.name||""),"ar"));
+  const total=dawlyCategoryAuditRows.length,changed=dawlyCategoryAuditRows.filter(x=>x.r.cat&&x.r.cat!==String(x.p.cat||"")).length;
+  const uncertain=dawlyCategoryAuditRows.filter(x=>!x.r.cat||x.r.confidence==="ضعيفة").length,matched=total-changed-uncertain;
+  $("auditTotal").textContent=total;$("auditMatched").textContent=matched;$("auditChanges").textContent=changed;$("auditUncertain").textContent=uncertain;
+  $("categoryAuditStats").hidden=false;$("exportCategoryAudit").disabled=!total;
+  $("categoryAuditSearch").value="";$("categoryAuditFilter").value="all";
+  summary.textContent="اكتمل الفحص. لم يتم تعديل أي منتج تلقائيًا.";
+  renderDawlyCategoryAudit();
+  if(!total)summary.textContent="قاعدة البيانات لا تحتوي على منتجات.";
  }catch(e){console.error(e);summary.textContent="تعذر فحص المنتجات. تأكد من تسجيل الدخول والاتصال بقاعدة البيانات.";}
  finally{btn.disabled=false;}
 });
