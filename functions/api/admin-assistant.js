@@ -85,6 +85,55 @@ export async function onRequest(context) {
     const length = Number(request.headers.get("content-length") || 0);
     if (length > 24000) return json({ error: "الرسالة أكبر من الحد المسموح." }, 413, origin);
     const body = await request.json();
+    if (body && body.action === "classify-products") {
+      const items = Array.isArray(body.items) ? body.items.slice(0, 20).map((p, i) => ({
+        index: Number.isInteger(p && p.index) ? p.index : i,
+        name: clean(p && p.name, 180),
+        brand: clean(p && p.brand, 80),
+        description: clean(p && p.description, 900),
+        specifications: clean(p && p.specifications, 900)
+      })) : [];
+      if (!items.length) return json({ error: "لا توجد منتجات للفحص." }, 400, origin);
+      const categories = [
+        ["أدوات القياس", ["أجهزة قياس متنوعة","أجهزة القياس الكهربائية","أجهزة قياس الأبعاد الدقيقة","أجهزة القياس بالليزر","أجهزة قياس الحرارة والضغط"]],
+        ["العدد اليدوية", ["مفاتيح وأدوات ربط","مفكات وأدوات شد","بنس وقواطع وكماشات","مطارق ومناشير يدوية","أطقم عدد يدوية"]],
+        ["العدد الكهربائية", ["مثاقب ومفكات كهربائية","معدات التكسير والتخريم","صواريخ وجلخ وقطع","مناشير كهربائية","صنفرة وتلميع كهربائي","معدات لحام","معدات كهربائية أخرى"]],
+        ["العدد الهوائية", ["دباسات ومسدسات هواء","عدد هوائية أخرى"]],
+        ["مستلزمات العدد والورش", ["بنط وريش تخريم","لقم ومستلزمات ربط","أقراص قطع وتجليخ وصنفرة","مسامير ودبابيس ومواد تثبيت","برشام ومستلزمات تثبيت","ملحقات العدد","زيوت وشحوم ومواد كيميائية","تجهيزات ومستلزمات الورش"]],
+        ["السلامة المهنية", ["معدات الوقاية الشخصية","ملابس وأحذية السلامة"]]
+      ];
+      const prompt = [
+        "صنّف منتجات متجر أدوات وعدد. أعد JSON صالحًا فقط بالشكل {\\"results\\":[{\\"index\\":0,\\"group\\":\\"...\\",\\"category\\":\\"...\\",\\"confidence\\":\\"مرتفعة|متوسطة|ضعيفة\\",\\"reason\\":\\"...\\"}]}.",
+        "اختر القسم الرئيسي والفرعي حصريًا من هذه القائمة: " + JSON.stringify(categories),
+        "اعتمد على الاسم والوصف والمواصفات. الماركة وحدها لا تكفي. لا تخترع تصنيفًا. إذا لم تكف البيانات أو احتمل المنتج أكثر من قسم، اجعل group وcategory فارغين والثقة ضعيفة واشرح السبب.",
+        "لا تغيّر أي بيانات ولا تكتب أي شيء خارج JSON.",
+        "المنتجات: " + JSON.stringify(items)
+      ].join("\\n");
+      const classifyResponse = await fetch("https://api.openai.com/v1/responses", {
+        method: "POST",
+        headers: { "content-type": "application/json", "authorization": "Bearer " + context.env.OPENAI_API_KEY },
+        body: JSON.stringify({ model: MODEL, input: prompt, max_output_tokens: 2200, store: false }),
+        signal: AbortSignal.timeout(45000)
+      });
+      const classifyData = await classifyResponse.json().catch(() => ({}));
+      if (!classifyResponse.ok) {
+        console.error("OpenAI product classification error", classifyResponse.status, classifyData.error && classifyData.error.code);
+        return json({ error: "تعذر تشغيل التصنيف الذكي. راجع مفتاح OpenAI وحدود الاستخدام." }, 502, origin);
+      }
+      const raw = Array.isArray(classifyData.output) ? classifyData.output.flatMap(item => Array.isArray(item.content) ? item.content : []).filter(item => item.type === "output_text").map(item => item.text || "").join("\\n").trim() : "";
+      try {
+        const parsed = JSON.parse(raw.replace(/^\x60{3}(?:json)?\\s*/i, "").replace(/\\s*\x60{3}$/, ""));
+        const allowed = new Set(categories.flatMap(([group, cats]) => cats.map(category => group + "||" + category)));
+        const results = Array.isArray(parsed.results) ? parsed.results.slice(0, items.length).map(r => {
+          const group = clean(r && r.group, 80), category = clean(r && r.category, 100);
+          const valid = allowed.has(group + "||" + category);
+          return { index: Number.isInteger(r && r.index) ? r.index : -1, group: valid ? group : "", category: valid ? category : "", confidence: ["مرتفعة","متوسطة","ضعيفة"].includes(r && r.confidence) ? r.confidence : "ضعيفة", reason: clean(r && r.reason, 220) };
+        }) : [];
+        return json({ results }, 200, origin);
+      } catch (_) {
+        return json({ error: "وصلت نتيجة تصنيف غير مفهومة. أعد المحاولة." }, 502, origin);
+      }
+    }
     const message = clean(body && body.message, 4000).trim();
     if (!message) return json({ error: "اكتب رسالتك أولًا." }, 400, origin);
     const history = Array.isArray(body.history) ? body.history.slice(-6).map(item => ({
