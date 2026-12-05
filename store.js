@@ -605,7 +605,7 @@
   listingControls.className = "product-listing-controls";
   listingControls.innerHTML = '<p class="product-results-count" aria-live="polite"></p>' +
     (isHomePage
-      ? '<button class="button-primary" type="button" data-load-more hidden>عرض منتجات إضافية</button>'
+      ? '<button class="button-primary" type="button" data-load-more hidden>عرض 12 منتج إضافي</button>'
       : '<div class="catalog-scroll-sentinel" data-catalog-scroll-sentinel aria-hidden="true"></div>');
   grid.insertAdjacentElement("afterend", listingControls);
   const resultsCount = listingControls.querySelector(".product-results-count");
