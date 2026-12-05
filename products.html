@@ -163,6 +163,43 @@
 <link rel="stylesheet" href="dawly-pro-experience.css?v=20261203-pro1">
 <link rel="stylesheet" href="dawly-product-cards-v2.css?v=20261203-v2">
 <link rel="stylesheet" href="dawly-nexus.css?v=20261203-nexus1">
+
+<style id="dawly-compact-top-header-20261205">
+/* Slightly reduce the storefront header and search banner without hiding controls. */
+html body .masthead-grid{
+  min-height:76px!important;
+  gap:clamp(10px,1.5vw,20px)!important;
+  padding-block:6px!important;
+}
+html body .brand-mark,html body .brand-mark svg{
+  width:42px!important;height:42px!important;flex-basis:42px!important;
+}
+html body .brand-name{font-size:20px!important;line-height:1.08!important}
+html body .brand-tag{font-size:16px!important;line-height:1.1!important;margin-top:0!important}
+html body .search-form{height:42px!important;border-radius:9px!important}
+html body .search-form input{padding-inline:12px!important;font-size:13px!important}
+html body .search-form button{width:48px!important;flex-basis:48px!important}
+html body .search-form button svg{width:21px!important;height:21px!important}
+html body .cart-button{gap:6px!important;padding-block:4px!important}
+html body .cart-icon svg{width:27px!important;height:27px!important}
+@media(max-width:850px){
+  html body .masthead-grid{min-height:0!important;gap:7px!important;padding-block:6px!important}
+  html body .brand-mark,html body .brand-mark svg{width:36px!important;height:36px!important;flex-basis:36px!important}
+  html body .brand-name{font-size:17px!important}
+  html body .brand-tag{font-size:12px!important}
+  html body .search-form{height:37px!important}
+  html body .search-form input{font-size:12px!important;padding-inline:10px!important}
+  html body .search-form button{width:42px!important;flex-basis:42px!important}
+  html body .cart-icon svg{width:23px!important;height:23px!important}
+  html body .cart-button{padding:3px 6px!important}
+}
+@media(max-width:380px){
+  html body .brand-mark,html body .brand-mark svg{width:33px!important;height:33px!important;flex-basis:33px!important}
+  html body .brand-name{font-size:16px!important}
+  html body .brand-tag{font-size:11px!important}
+  html body .search-form{height:35px!important}
+}
+</style>
 </head>
 <body>
 <header class="masthead">
