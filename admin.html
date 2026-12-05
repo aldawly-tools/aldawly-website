@@ -1052,7 +1052,7 @@ let dawlyCategoryManual=false;
 function suggestDawlyCategory(){
  const hint=$("categoryAutoHint");if(!hint||dawlyCategoryManual)return;
  const r=inferDawlyCategory({name:$("name").value,brand:$("brand").value,desc:$("desc").value,specs:$("specs").value});
- if(r.cat){$("cat").value=r.cat;hint.textContent="اقتراح تلقائي: "+r.group+" ← "+r.cat+" — ثقة "+r.confidence+" (من: "+r.reason+"). يمكنك تغييره يدويًا.");window.dawlyApplyingCategorySuggestion=true;$("cat").dispatchEvent(new Event("change",{bubbles:true}));window.dawlyApplyingCategorySuggestion=false;}
+ if(r.cat){$("cat").value=r.cat;hint.textContent="اقتراح تلقائي: "+r.group+" ← "+r.cat+" — ثقة "+r.confidence+" (من: "+r.reason+"). يمكنك تغييره يدويًا.";window.dawlyApplyingCategorySuggestion=true;$("cat").dispatchEvent(new Event("change",{bubbles:true}));window.dawlyApplyingCategorySuggestion=false;}
  else hint.textContent=r.reason+". اختر القسم يدويًا عند الحاجة.";
 }
 
@@ -2377,7 +2377,7 @@ async function importProducts(file){
   if(stock!==null&&(!Number.isInteger(stock)||stock<0))throw new Error("كمية المخزون غير صحيحة للمنتج "+name+".");
   const discount=row.discountPercent===""?(Number(old.discountPercent)||0):Number(row.discountPercent);
   if(!Number.isFinite(discount)||discount<0||discount>90)throw new Error("نسبة الخصم يجب أن تكون من 0 إلى 90 للمنتج "+name+".");
-  return Object.assign({},old,{id,name,brand:row.brand||old.brand||"",cat:row.cat||old.cat||"عدد يدوية",price:row.price||old.price||"السعر عند الاستفسار",stock,desc:row.desc??old.desc??"",specs:row.specs??old.specs??"",featured:row.featured===""?(!!old.featured):truthyCsv(row.featured),availability:row.availability||old.availability||"متوفر",discountPercent:discount,featuredOrder:row.featuredOrder===""?(Number(old.featuredOrder)||0):Math.max(0,Number(row.featuredOrder)||0),hiddenFromStore:row.hiddenFromStore===""?(!!old.hiddenFromStore):truthyCsv(row.hiddenFromStore),updatedAt:serverTimestamp()});
+  return Object.assign({},old,{id,name,brand:row.brand||old.brand||"",cat:row.cat||old.cat||"عدد يدوية",catGroup:categoryGroupFor(row.cat||old.cat||"عدد يدوية"),price:row.price||old.price||"السعر عند الاستفسار",stock,desc:row.desc??old.desc??"",specs:row.specs??old.specs??"",featured:row.featured===""?(!!old.featured):truthyCsv(row.featured),availability:row.availability||old.availability||"متوفر",discountPercent:discount,featuredOrder:row.featuredOrder===""?(Number(old.featuredOrder)||0):Math.max(0,Number(row.featuredOrder)||0),hiddenFromStore:row.hiddenFromStore===""?(!!old.hiddenFromStore):truthyCsv(row.hiddenFromStore),updatedAt:serverTimestamp()});
  });
  if(!records.length)throw new Error("لا توجد منتجات صالحة للاستيراد.");
  const updates=records.filter(p=>current.has(p.id)).length,adds=records.length-updates;
@@ -2766,7 +2766,7 @@ $("analyzeImageBtn").addEventListener("click", async function () {
     if (p.brand) $("brand").value = p.brand;
     if (p.category) {
       const categoryMap = {"عدد يدوية":"مفاتيح وأدوات ربط","عدد كهربائية":"مثاقب ومفكات كهربائية","مستلزمات الورش":"تجهيزات ومستلزمات الورش","قياس":"أجهزة القياس الكهربائية"};
-      $("cat").value = categoryMap[p.category] || "مستلزمات الورش";
+      $("cat").value = categoryMap[p.category] || (DAWLY_CATEGORY_RULES.some(r=>r.cat===p.category)?p.category:"تجهيزات ومستلزمات الورش");
     }
     if (p.description) $("desc").value = p.description;
     if (Array.isArray(p.specifications) && p.specifications.length) parseSpecsText(p.specifications.map(x => String(x.name || "مواصفة") + ": " + String(x.value || "غير واضح")).join("\n"));
