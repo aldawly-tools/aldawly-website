@@ -704,7 +704,7 @@ body .wrap{max-width:1480px!important;width:calc(100% - 28px)!important}
           <div class="product-form-grid">
             <div class="field"><label for="name">اسم المنتج <b class="required-mark">*</b></label><input id="name" required placeholder="مثال: شنطة عدة Würth"></div>
             <div class="field"><label for="brand">الماركة</label><input id="brand" placeholder="Würth / Bosch / Wera"><small class="muted">يمكنك رفع لوجو الشركة مرة واحدة وإعادة استخدامه.</small></div>
-            <div class="field"><label for="cat">القسم الرئيسي والفرعي</label><select id="cat">
+            <div class="field"><label for="catGroup">القسم الرئيسي</label><select id="catGroup"><option value="">اختر القسم الرئيسي أولاً</option><option>أدوات القياس</option><option>العدد اليدوية</option><option>العدد الكهربائية</option><option>العدد الهوائية</option><option>مستلزمات العدد والورش</option><option>السلامة المهنية</option></select><small class="muted">اختر القسم الرئيسي لتظهر التصنيفات الفرعية المناسبة فقط.</small></div><div class="field"><label for="cat">القسم الفرعي</label><select id="cat">
 <optgroup label="أدوات القياس">
 <option>أجهزة قياس متنوعة</option><option>أجهزة القياس الكهربائية</option><option>أجهزة قياس الأبعاد الدقيقة</option><option>أجهزة القياس بالليزر</option><option>أجهزة قياس الحرارة والضغط</option>
 </optgroup>
@@ -1067,6 +1067,32 @@ function inferDawlyCategory(p){
  return {cat:a.cat,group:a.group,confidence,score:Math.round(a.score),reason:a.matched.slice(0,5).join("، ")+" ("+a.matchedFields.join("، ")+")"+(gap<3?" — توجد احتمالات متقاربة":"")};
 }
 function categoryGroupFor(cat){const rule=DAWLY_CATEGORY_RULES.find(r=>r.cat===cat);return rule?rule.group:({"قياس":"أدوات القياس","عدد يدوية":"العدد اليدوية","عدد كهربائية":"العدد الكهربائية","مستلزمات الورش":"مستلزمات العدد والورش"}[cat]||"");}
+function syncCategoryGroupFromSubcategory(){
+ const group=$("catGroup"),sub=$("cat");if(!group||!sub)return;
+ const opt=sub.options[sub.selectedIndex],legacy=opt&&opt.parentElement&&opt.parentElement.label==="تصنيفات قديمة (تحتاج مراجعة)";
+ const value=categoryGroupFor(sub.value);
+ if(value){group.value=value;filterSubcategories(value);}
+ else if(legacy){group.value="";filterSubcategories("");}
+}
+function filterSubcategories(group){
+ const sub=$("cat");if(!sub)return;
+ Array.from(sub.querySelectorAll("optgroup")).forEach(g=>{
+  const show=!!group&&g.label===group;g.hidden=!show;
+  Array.from(g.options).forEach(o=>{o.hidden=!show;});
+ });
+ const allowed=Array.from(sub.options).filter(o=>o.parentElement&&o.parentElement.label===group);
+ if(group&&allowed.length&&!allowed.some(o=>o.value===sub.value))sub.value=allowed[0].value;
+ if(!group){sub.value="";sub.disabled=true;}else{sub.disabled=false;}
+}
+$("catGroup").addEventListener("change",function(){
+ filterSubcategories(this.value);
+ if(this.value){dawlyCategoryManual=true;$("categoryAutoHint").textContent="تم اختيار القسم الرئيسي "+this.value+". اختر القسم الفرعي المناسب.";}
+ const values=readCurrentSpecValues(),extras=[];
+ $("extraSpecsList").querySelectorAll(".smart-spec-row").forEach(row=>extras.push({name:row.querySelector("[data-spec-name]").value,value:row.querySelector("[data-spec-value]").value}));
+ renderCategorySpecs(values,extras);
+});
+filterSubcategories("");
+
 let dawlyCategoryManual=false;
 function suggestDawlyCategory(){
  const hint=$("categoryAutoHint");if(!hint||dawlyCategoryManual)return;
@@ -1142,7 +1168,7 @@ function parseSpecsText(value){
 function addExtraSpecRow(name="",value=""){
  $("extraSpecsList").appendChild(makeSpecRow(name,value,false));syncSpecsField();
 }
-$("cat").addEventListener("change",()=>{ if(!window.dawlyApplyingCategorySuggestion)dawlyCategoryManual=true;
+$("cat").addEventListener("change",()=>{ syncCategoryGroupFromSubcategory(); if(!window.dawlyApplyingCategorySuggestion)dawlyCategoryManual=true;
  const values=readCurrentSpecValues(),extras=[];
  $("extraSpecsList").querySelectorAll(".smart-spec-row").forEach(row=>extras.push({name:row.querySelector("[data-spec-name]").value,value:row.querySelector("[data-spec-value]").value}));
  renderCategorySpecs(values,extras);
