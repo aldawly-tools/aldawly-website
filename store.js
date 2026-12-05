@@ -473,12 +473,25 @@
     });
   }
 
+  function categoryGroupOf(item) {
+    const groups = {
+      "أجهزة القياس الكهربائية":"أدوات القياس","أجهزة قياس الأبعاد الدقيقة":"أدوات القياس","أجهزة القياس بالليزر":"أدوات القياس","أجهزة قياس الحرارة والضغط":"أدوات القياس","قياس":"أدوات القياس",
+      "مفاتيح وأدوات ربط":"العدد اليدوية","مفكات وأدوات شد":"العدد اليدوية","بنس وقواطع وكماشات":"العدد اليدوية","مطارق ومناشير يدوية":"العدد اليدوية","أطقم عدد يدوية":"العدد اليدوية","عدد يدوية":"العدد اليدوية",
+      "مثاقب ومفكات كهربائية":"العدد الكهربائية","معدات التكسير والتخريم":"العدد الكهربائية","صواريخ وجلخ وقطع":"العدد الكهربائية","مناشير كهربائية":"العدد الكهربائية","صنفرة وتلميع كهربائي":"العدد الكهربائية","معدات لحام":"العدد الكهربائية","معدات كهربائية أخرى":"العدد الكهربائية","عدد كهربائية":"العدد الكهربائية",
+      "دباسات ومسدسات هواء":"العدد الهوائية","عدد هوائية أخرى":"العدد الهوائية",
+      "بنط وريش تخريم":"مستلزمات العدد والورش","لقم ومستلزمات ربط":"مستلزمات العدد والورش","أقراص قطع وتجليخ وصنفرة":"مستلزمات العدد والورش","مسامير ودبابيس ومواد تثبيت":"مستلزمات العدد والورش","برشام ومستلزمات تثبيت":"مستلزمات العدد والورش","ملحقات العدد":"مستلزمات العدد والورش","زيوت وشحوم ومواد كيميائية":"مستلزمات العدد والورش","تجهيزات ومستلزمات الورش":"مستلزمات العدد والورش","مستلزمات الورش":"مستلزمات العدد والورش",
+      "معدات الوقاية الشخصية":"السلامة المهنية","ملابس وأحذية السلامة":"السلامة المهنية"
+    };
+    return item && (item.catGroup || groups[String(item.cat || "").trim()]) || "";
+  }
+
   function drawCategories() {
     const categoryCounts = new Map();
     products.forEach(function (item) {
-      if (item.cat) categoryCounts.set(item.cat, (categoryCounts.get(item.cat) || 0) + 1);
+      const group = categoryGroupOf(item);
+      if (group) categoryCounts.set(group, (categoryCounts.get(group) || 0) + 1);
     });
-    const categories = Array.from(categoryCounts.keys());
+    const categories = Array.from(categoryCounts.keys()).sort(function(a,b){return a.localeCompare(b,"ar");});
     const categoryCards = isHomePage
       ? categories.slice().sort(function(a,b){ return (categoryCounts.get(b)||0) - (categoryCounts.get(a)||0); }).slice(0,4)
       : categories;
@@ -611,7 +624,7 @@
     const terms = normalizeSearchText(query).split(" ").filter(Boolean);
     const filtered = products.filter(function (item) {
       if (item.hiddenFromStore === true) return false;
-      const categoryMatch = activeCategory === "الكل" || item.cat === activeCategory;
+      const categoryMatch = activeCategory === "الكل" || item.cat === activeCategory || categoryGroupOf(item) === activeCategory;
       const brand = productBrand(item) || "بدون ماركة";
       const brandMatch = !activeBrand || normalizeBrand(brand) === normalizeBrand(activeBrand);
       let searchable = productSearchCache.get(item);
