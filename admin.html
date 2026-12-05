@@ -1018,7 +1018,7 @@ const DAWLY_CATEGORY_RULES=[
 {group:"العدد الهوائية",cat:"عدد هوائية أخرى",terms:["مفتاح هواء","air impact wrench","air ratchet","صاروخ هواء","air grinder","air sander","عدة هوائية","pneumatic tool"]},
 {group:"مستلزمات العدد والورش",cat:"بنط وريش تخريم",terms:["بنطة","بنط","ريشة تخريم","drill bit","masonry bit","metal drill bit","wood drill bit","sds plus","sds max","hole saw","كتر هول"]},
 {group:"مستلزمات العدد والورش",cat:"لقم ومستلزمات ربط",terms:["لقمة ربط","مقمط","مفك بت","screw bit","bit set","torx bit","socket bit","مهايئ لقم","وصلة لقمة"]},
-{group:"مستلزمات العدد والورش",cat:"أقراص قطع وتجليخ وصنفرة",terms:["قرص قطع","قرص تجليخ","cutting disc","grinding disc","flap disc","صنفرة قرص","صنفرة رول","abrasive disc","شفرة صاروخ"]},
+{group:"مستلزمات العدد والورش",cat:"أقراص قطع وتجليخ وصنفرة",terms:["قرص قطع","قرص تجليخ","قرص صاروخ","قرص جلخ","قرص صنفرة","cutting disc","grinding disc","flap disc","صنفرة قرص","صنفرة رول","abrasive disc","شفرة صاروخ"]},
 {group:"مستلزمات العدد والورش",cat:"مسامير ودبابيس ومواد تثبيت",terms:["دبوس","دبابيس","staple","staples","مسمار دباسة","مسامير تثبيت","screw","bolt","nut","صامولة","مسمار","anchor","فيشر"]},
 {group:"مستلزمات العدد والورش",cat:"برشام ومستلزمات تثبيت",terms:["برشام","rivet","rivet nut","gesipa rivet","مسدس برشام يدوي","مسمار برشام"]},
 {group:"مستلزمات العدد والورش",cat:"ملحقات العدد",terms:["اكسسوار","ملحقات","accessory","accessories","spare part","قطعة غيار","حامل","وصلة","adapter","battery pack","charger","شاحن بطارية"]},
@@ -1036,8 +1036,9 @@ function inferDawlyCategory(p){
   r.terms.forEach(term=>{
    const k=normalizeCategoryText(term);if(!k)return;
    const has=v=>(" "+v+" ").includes(" "+k+" ");
-   const weight=k.includes(" ")?5:2;
-   if(has(name)){score+=weight*2.5;matched.push(term);}
+   const weight=k.includes(" ")?5:3;
+   const accessoryPriority=r.group==="مستلزمات العدد والورش"&&["بنطة","بنط","ريشة تخريم","drill bit","دبابيس","دبوس","staple","staples","قرص قطع","قرص تجليخ","قرص صاروخ","cutting disc","grinding disc","rivet","برشام","لقمة ربط","screw bit"].includes(k);
+   if(has(name)){score+=weight*(accessoryPriority?6:2.5);matched.push(term);}
    else if(has(specs)){score+=weight*1.6;matched.push(term);}
    else if(has(desc)){score+=weight;matched.push(term);}
   });
@@ -1045,7 +1046,7 @@ function inferDawlyCategory(p){
  }).sort((a,b)=>b.score-a.score);
  const a=ranked[0],b=ranked[1],gap=a.score-(b?.score||0);
  if(!a||a.score<3)return {cat:"",group:"",confidence:"غير محددة",score:a?.score||0,reason:"لم أتعرف على نوع الأداة من البيانات المتاحة"};
- const confidence=a.score>=12&&gap>=6?"مرتفعة":a.score>=6&&gap>=3?"متوسطة":"ضعيفة";
+ const confidence=(a.score>=15&&gap>=7)||(a.score>=12&&a.matched.length>=2&&gap>=6)?"مرتفعة":a.score>=7&&gap>=3?"متوسطة":"ضعيفة";
  return {cat:a.cat,group:a.group,confidence,score:Math.round(a.score),reason:a.matched.slice(0,5).join("، ")||"تطابق عام"};
 }
 function categoryGroupFor(cat){const rule=DAWLY_CATEGORY_RULES.find(r=>r.cat===cat);return rule?rule.group:({"قياس":"أدوات القياس","عدد يدوية":"العدد اليدوية","عدد كهربائية":"العدد الكهربائية","مستلزمات الورش":"مستلزمات العدد والورش"}[cat]||"");}
