@@ -3075,7 +3075,7 @@ $("categoryAuditFilter").addEventListener("change",renderDawlyCategoryAudit);
 $("exportCategoryAudit").addEventListener("click",()=>{
  const data=[["رقم المنتج","اسم المنتج","الماركة","القسم الحالي","القسم المقترح","الثقة","قوة التطابق","سبب الاقتراح"]];
  dawlyCategoryAuditRows.forEach(({p,r})=>data.push([p.id,p.name,p.brand,p.cat,r.cat,r.confidence,r.score,r.reason]));
- const csv="\\uFEFF"+data.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
+ const csv="\uFEFF"+data.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
  const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="dawly-category-audit.csv";a.click();URL.revokeObjectURL(url);
 });
 $("runCategoryAudit").addEventListener("click",async()=>{
@@ -3086,7 +3086,7 @@ $("runCategoryAudit").addEventListener("click",async()=>{
   dawlyCategoryAuditRows=snap.docs.map(d=>{const p=d.data();return {p:{...p,id:p.id??d.id},docId:d.id,r:inferDawlyCategory({name:p.name,brand:p.brand,desc:p.desc,specs:p.specs})};})
    .sort((a,b)=>String(a.p.name||"").localeCompare(String(b.p.name||""),"ar"));
   const total=dawlyCategoryAuditRows.length,changed=dawlyCategoryAuditRows.filter(x=>x.r.cat&&x.r.cat!==String(x.p.cat||"")).length;
-  const uncertain=dawlyCategoryAuditRows.filter(x=>!x.r.cat||x.r.confidence==="ضعيفة").length,matched=total-changed-uncertain;
+  const uncertain=dawlyCategoryAuditRows.filter(x=>!x.r.cat||x.r.confidence==="ضعيفة").length,matched=dawlyCategoryAuditRows.filter(x=>x.r.cat&&x.r.cat===String(x.p.cat||"")&&x.r.confidence!=="ضعيفة").length;
   $("auditTotal").textContent=total;$("auditMatched").textContent=matched;$("auditChanges").textContent=changed;$("auditUncertain").textContent=uncertain;
   $("categoryAuditStats").hidden=false;$("exportCategoryAudit").disabled=!total;
   $("categoryAuditSearch").value="";$("categoryAuditFilter").value="all";
