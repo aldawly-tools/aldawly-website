@@ -83,7 +83,7 @@ export async function onRequest(context) {
 
   try {
     const length = Number(request.headers.get("content-length") || 0);
-    if (length > 24000) return json({ error: "الرسالة أكبر من الحد المسموح." }, 413, origin);
+    if (length > 65000) return json({ error: "الرسالة أكبر من الحد المسموح." }, 413, origin);
     const body = await request.json();
     if (body && body.action === "classify-products") {
       const items = Array.isArray(body.items) ? body.items.slice(0, 20).map((p, i) => ({
