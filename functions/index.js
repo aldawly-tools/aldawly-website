@@ -307,3 +307,80 @@ exports.getPublicVisitCounts = onRequest(
     }
   }
 );
+
+
+// Notify store administrators about the first visit from each visitor per Cairo day.
+exports.notifySiteVisit = onRequest(
+  {
+    region: "me-central1",
+    cors: ["https://aldawly-website.pages.dev", "https://aldawlytools.com.eg", "https://www.aldawlytools.com.eg"],
+    secrets: [oneSignalRestApiKey],
+    timeoutSeconds: 20
+  },
+  async (req, res) => {
+    res.set("Cache-Control", "no-store");
+    if (req.method !== "POST") {
+      res.set("Allow", "POST").status(405).json({ error: "Method not allowed." });
+      return;
+    }
+    const origin = req.get("origin") || "";
+    const allowedOrigins = ["https://aldawly-website.pages.dev", "https://aldawlytools.com.eg", "https://www.aldawlytools.com.eg"];
+    if (!allowedOrigins.includes(origin)) {
+      res.status(403).json({ error: "Origin not allowed." });
+      return;
+    }
+    const visitorId = String(req.body && req.body.visitorId || "");
+    const day = String(req.body && req.body.day || "");
+    const page = safeText(req.body && req.body.page, 180);
+    if (!/^[A-Za-z0-9-]{16,80}$/.test(visitorId) || !/^\\d{4}-\\d{2}-\\d{2}$/.test(day)) {
+      res.status(400).json({ error: "Invalid visit data." });
+      return;
+    }
+    const cairoParts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Africa/Cairo", year: "numeric", month: "2-digit", day: "2-digit"
+    }).formatToParts(new Date());
+    const getPart = (type) => cairoParts.find((part) => part.type === type).value;
+    const today = getPart("year") + "-" + getPart("month") + "-" + getPart("day");
+    if (day !== today) {
+      res.status(400).json({ error: "Visit day does not match Cairo date." });
+      return;
+    }
+
+    const db = getFirestore();
+    const visitRef = db.collection("siteVisitPushEvents").doc(day + "_" + visitorId);
+    let isNewVisit = false;
+    try {
+      await db.runTransaction(async (transaction) => {
+        const existing = await transaction.get(visitRef);
+        if (existing.exists) return;
+        transaction.create(visitRef, {
+          day,
+          page,
+          createdAt: FieldValue.serverTimestamp(),
+          status: "sending"
+        });
+        isNewVisit = true;
+      });
+      if (!isNewVisit) {
+        res.status(200).json({ ok: true, duplicate: true });
+        return;
+      }
+
+      await sendStorePush(
+        "👀 زيارة جديدة لمتجر الدولي",
+        "زائر جديد فتح الموقع اليوم. الصفحة: " + (page || "الرئيسية") + " — " + day,
+        "https://aldawly-website.pages.dev/admin.html"
+      );
+      await visitRef.update({ status: "sent", sentAt: FieldValue.serverTimestamp() });
+      res.status(200).json({ ok: true, notified: true });
+    } catch (error) {
+      if (isNewVisit) {
+        try { await visitRef.delete(); } catch (deleteError) {
+          logger.error("Could not release failed site-visit notification marker.");
+        }
+      }
+      logger.error("Site visit push notification failed.", { message: safeText(error && error.message, 180) });
+      res.status(503).json({ error: "Could not send visit notification." });
+    }
+  }
+);
