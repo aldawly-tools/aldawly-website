@@ -122,7 +122,7 @@ export async function onRequest(context) {
       }
       const raw = Array.isArray(classifyData.output) ? classifyData.output.flatMap(item => Array.isArray(item.content) ? item.content : []).filter(item => item.type === "output_text").map(item => item.text || "").join("\n").trim() : "";
       try {
-        const parsed = JSON.parse(raw.replace(/^\x60{3}(?:json)?\\s*/i, "").replace(/\\s*\x60{3}$/, ""));
+        const parsed = JSON.parse(raw.replace(/^\x60{3}(?:json)?\s*/i, "").replace(/\s*\x60{3}$/, ""));
         const allowed = new Set(categories.flatMap(([group, cats]) => cats.map(category => group + "||" + category)));
         const results = Array.isArray(parsed.results) ? parsed.results.slice(0, items.length).map(r => {
           const group = clean(r && r.group, 80), category = clean(r && r.category, 100);
