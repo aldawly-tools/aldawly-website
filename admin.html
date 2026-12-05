@@ -1030,8 +1030,8 @@ const DAWLY_CATEGORY_RULES=[
 function normalizeCategoryText(v){
  return String(v||"").toLocaleLowerCase("ar").normalize("NFKD")
   .replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه")
-  .replace(/[ؤئ]/g,"ء").replace(/[ـ\\u064B-\\u065F\\u0670]/g," ")
-  .replace(/[^\\p{L}\\p{N}]+/gu," ").replace(/\\s+/g," ").trim();
+  .replace(/[ؤئ]/g,"ء").replace(/[ـ\u064B-\u065F\u0670]/g," ")
+  .replace(/[^\p{L}\p{N}]+/gu," ").replace(/\\s+/g," ").trim();
 }
 function inferDawlyCategory(p){
  const name=normalizeCategoryText(p.name),desc=normalizeCategoryText(p.desc),specs=normalizeCategoryText(p.specs);
@@ -1814,7 +1814,7 @@ function exportSalesReport(){
  orders.filter(o=>saleStatuses.includes(o.status)).forEach(o=>{
   rows.push([o.orderNumber||o.id,orderDate(o.createdAt),o.customerName||"",o.customerPhone||"",orderStatusLabels[o.status]||o.status,orderAmount(o)]);
  });
- const csv="\\uFEFF"+rows.map(row=>row.map(v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"').join(",")).join("\\r\\n");
+ const csv="\uFEFF"+rows.map(row=>row.map(v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"').join(",")).join("\\r\\n");
  const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
  const a=document.createElement("a");a.href=url;a.download="dawly-sales-report-"+new Date().toISOString().slice(0,10)+".csv";a.click();
  setTimeout(()=>URL.revokeObjectURL(url),1200);
@@ -1985,7 +1985,7 @@ function exportOrdersCsv(){
   const items=(Array.isArray(o.items)?o.items:[]).map(function(i){return String(i.name||"")+" × "+Number(i.qty||0);}).join(" | ");
   rows.push([o.orderNumber||o.id,orderDate(o.createdAt),o.customerName||"",o.customerPhone||"",o.customerAddress||"",items,o.totalText||"",orderStatusLabels[o.status]||o.status||"",o.notes||""]);
  });
- const csv="\\uFEFF"+rows.map(function(row){return row.map(function(value){return '"'+String(value==null?"":value).replace(/"/g,'""')+'"';}).join(",");}).join("\\r\\n");
+ const csv="\uFEFF"+rows.map(function(row){return row.map(function(value){return '"'+String(value==null?"":value).replace(/"/g,'""')+'"';}).join(",");}).join("\\r\\n");
  const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
  const link=document.createElement("a");link.href=url;link.download="dawly-orders-"+new Date().toISOString().slice(0,10)+".csv";link.click();
  setTimeout(function(){URL.revokeObjectURL(url);},1000);
