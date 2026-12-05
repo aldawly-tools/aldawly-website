@@ -1185,12 +1185,7 @@
       if (category.closest("#mobileMenuCategories")) setMobileMenu(false);
       // Every category control (including the horizontal filter chips) jumps
       // straight to the filtered product cards, skipping the recently-viewed panel.
-      requestAnimationFrame(function () {
-        const productGrid = document.getElementById("productGrid");
-        if (!productGrid) return;
-        const targetTop = productGrid.getBoundingClientRect().top + window.pageYOffset - 14;
-        window.scrollTo({top: Math.max(0, targetTop), behavior:"smooth"});
-      });
+      scrollToFilteredProductStart();
       return;
     }
     const cardQty = event.target.closest("[data-card-qty]");
