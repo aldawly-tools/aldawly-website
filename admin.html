@@ -3093,7 +3093,7 @@ let dawlyCategoryAuditRows=[];
 function renderDawlyCategoryAudit(){
  const box=$("categoryAuditResults"),q=normalizeCategoryText($("categoryAuditSearch").value),filter=$("categoryAuditFilter").value;
  const rows=dawlyCategoryAuditRows.filter(x=>{
-  const p=x.p,r=x.r,changed=!!r.cat&&r.cat!==String(p.cat||""),uncertain=!r.cat||r.confidence==="ضعيفة";
+  const p=x.p,r=x.r,changed=!!r.cat&&(r.cat!==String(p.cat||"")||!!p.catGroup&&p.catGroup!==r.group),uncertain=!r.cat||r.confidence==="ضعيفة";
   if(filter==="changes"&&!changed)return false;
   if(filter==="uncertain"&&!uncertain)return false;
   if(filter==="matched"&&(changed||uncertain))return false;
@@ -3114,7 +3114,7 @@ function renderDawlyCategoryAudit(){
     action.disabled=true;
     try{
      await updateDoc(doc(db,"products",docId),{cat:r.cat,catGroup:r.group,updatedAt:serverTimestamp()});
-     p.cat=r.cat;renderDawlyCategoryAudit();
+     p.cat=r.cat;p.catGroup=r.group;renderDawlyCategoryAudit();
      $("categoryAuditSummary").textContent="تم حفظ التصنيف. راجع باقي النتائج قبل اعتماد أي تغيير آخر.";
      await markCatalogChanged();
     }catch(e){console.error(e);action.disabled=false;alert("تعذر تحديث المنتج. لم يتم تغيير تصنيفه.");}
@@ -3140,8 +3140,8 @@ $("runCategoryAudit").addEventListener("click",async()=>{
   const snap=await getDocs(collection(db,"products"));
   dawlyCategoryAuditRows=snap.docs.map(d=>{const p=d.data();return {p:{...p,id:p.id??d.id},docId:d.id,r:inferDawlyCategory({name:p.name,brand:p.brand,desc:p.desc,specs:p.specs})};})
    .sort((a,b)=>String(a.p.name||"").localeCompare(String(b.p.name||""),"ar"));
-  const total=dawlyCategoryAuditRows.length,changed=dawlyCategoryAuditRows.filter(x=>x.r.cat&&x.r.cat!==String(x.p.cat||"")).length;
-  const uncertain=dawlyCategoryAuditRows.filter(x=>!x.r.cat||x.r.confidence==="ضعيفة").length,matched=dawlyCategoryAuditRows.filter(x=>x.r.cat&&x.r.cat===String(x.p.cat||"")&&x.r.confidence!=="ضعيفة").length;
+  const total=dawlyCategoryAuditRows.length,changed=dawlyCategoryAuditRows.filter(x=>x.r.cat&&(x.r.cat!==String(x.p.cat||"")||!!x.p.catGroup&&x.p.catGroup!==x.r.group)).length;
+  const uncertain=dawlyCategoryAuditRows.filter(x=>!x.r.cat||x.r.confidence==="ضعيفة").length,matched=dawlyCategoryAuditRows.filter(x=>x.r.cat&&x.r.cat===String(x.p.cat||"")&&(!x.p.catGroup||x.p.catGroup===x.r.group)&&x.r.confidence!=="ضعيفة").length;
   $("auditTotal").textContent=total;$("auditMatched").textContent=matched;$("auditChanges").textContent=changed;$("auditUncertain").textContent=uncertain;
   $("categoryAuditStats").hidden=false;$("exportCategoryAudit").disabled=!total;
   $("categoryAuditSearch").value="";$("categoryAuditFilter").value="all";
