@@ -3133,7 +3133,8 @@ function renderDawlyCategoryAudit(){
   const title=document.createElement("strong");title.textContent=p.name||("منتج رقم "+p.id);
   const info=document.createElement("p");info.className="muted";info.style.margin="8px 0";info.textContent="الماركة: "+(p.brand||"غير محددة")+" | الحالي: "+(p.catGroup||categoryGroupFor(p.cat)||"بدون قسم")+" ← "+(p.cat||"غير محدد")+" | المقترح: "+(r.group||"غير محدد")+" ← "+(r.cat||"غير محدد")+" | الثقة: "+r.confidence+" | قوة التطابق: "+(r.score||0)+" | السبب: "+r.reason;
   const status=document.createElement("span");status.className="muted";status.textContent=uncertain?"يحتاج مراجعة يدوية":changed?"يوجد اختلاف":"القسم متوافق مع القواعد";
-  card.append(title,info,status);\n   if(uncertain){const diagnostic=document.createElement("p");diagnostic.style.cssText="margin:7px 0 0;padding:8px 10px;border-radius:8px;background:#fff8e8;color:#75520b;font-size:13px";diagnostic.textContent="سبب عدم التصنيف: "+dawlyAuditDataQuality(p);card.appendChild(diagnostic);}
+  card.append(title,info,status);
+   if(uncertain){const diagnostic=document.createElement("p");diagnostic.style.cssText="margin:7px 0 0;padding:8px 10px;border-radius:8px;background:#fff8e8;color:#75520b;font-size:13px";diagnostic.textContent="سبب عدم التصنيف: "+dawlyAuditDataQuality(p);card.appendChild(diagnostic);}
   if(changed){
    const action=document.createElement("button");action.type="button";action.className="light";action.style.marginInlineStart="10px";action.textContent="اعتماد التصنيف";
    action.addEventListener("click",async()=>{
