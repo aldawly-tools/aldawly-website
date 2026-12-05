@@ -902,15 +902,24 @@
     renderCartAndProductCards();
   });
   function scrollToFilteredProductStart() {
-    // Wait for category-menu closing and product-grid layout to finish before scrolling.
+    // Wait for the category menu to close and the filtered cards to finish laying out.
     requestAnimationFrame(function () {
       requestAnimationFrame(function () {
         window.setTimeout(function () {
           const productGrid = document.getElementById("productGrid");
           if (!productGrid) return;
-          const targetTop = productGrid.getBoundingClientRect().top + window.pageYOffset - 18;
+          // Keep the first product row below any header/navigation that remains fixed.
+          let stickyBottom = 0;
+          document.querySelectorAll("header, nav, .masthead, .main-nav, .mobile-header").forEach(function (element) {
+            const style = window.getComputedStyle(element);
+            const rect = element.getBoundingClientRect();
+            if ((style.position === "fixed" || style.position === "sticky") && rect.top <= 2 && rect.bottom > 0) {
+              stickyBottom = Math.max(stickyBottom, rect.bottom);
+            }
+          });
+          const targetTop = productGrid.getBoundingClientRect().top + window.pageYOffset - stickyBottom - 14;
           window.scrollTo({ top: Math.max(0, targetTop), behavior: "smooth" });
-        }, 180);
+        }, 220);
       });
     });
   }
