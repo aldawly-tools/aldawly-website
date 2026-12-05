@@ -603,21 +603,37 @@
 
   const listingControls = document.createElement("div");
   listingControls.className = "product-listing-controls";
-  listingControls.innerHTML = '<p class="product-results-count" aria-live="polite"></p><button class="button-primary" type="button" data-load-more hidden>عرض 12 منتج إضافي</button>';
+  listingControls.innerHTML = '<p class="product-results-count" aria-live="polite"></p>' +
+    (isHomePage
+      ? '<button class="button-primary" type="button" data-load-more hidden>عرض منتجات إضافية</button>'
+      : '<div class="catalog-scroll-sentinel" data-catalog-scroll-sentinel aria-hidden="true"></div>');
   grid.insertAdjacentElement("afterend", listingControls);
   const resultsCount = listingControls.querySelector(".product-results-count");
   const loadMoreButton = listingControls.querySelector("[data-load-more]");
+  const scrollSentinel = listingControls.querySelector("[data-catalog-scroll-sentinel]");
+  let hasMoreProducts = false;
+  let isLoadingMore = false;
   const productSort = document.getElementById("productSort");
   let productSortMode = "newest";
   if (productSort) productSort.addEventListener("change", function () {
-    productSortMode = productSort.value;
     visibleProductCount = pageSize;
+    productSortMode = productSort.value;
     renderProducts();
   });
   if (loadMoreButton) loadMoreButton.addEventListener("click", function () {
     visibleProductCount += pageSize;
     renderProducts();
   });
+  if (scrollSentinel && "IntersectionObserver" in window) {
+    const catalogScrollObserver = new IntersectionObserver(function(entries) {
+      if (!entries.some(function(entry) { return entry.isIntersecting; })) return;
+      if (!hasMoreProducts || isLoadingMore) return;
+      isLoadingMore = true;
+      visibleProductCount += pageSize;
+      renderProducts();
+    }, { root: null, rootMargin: "650px 0px", threshold: 0 });
+    catalogScrollObserver.observe(scrollSentinel);
+  }
 
   let productSearchCache = new WeakMap();
   function renderProducts() {
@@ -763,9 +779,13 @@
       }).join("");
       observeCloudImages();
     }
+    hasMoreProducts = shown.length < filtered.length;
+    if (loadMoreButton) {
+      loadMoreButton.hidden = !hasMoreProducts;
+      loadMoreButton.textContent = "عرض " + Math.min(pageSize, filtered.length - shown.length) + " منتج إضافي";
+    }
     resultsCount.textContent = filtered.length ? "عرض " + shown.length + " من " + filtered.length + " منتج" : "";
-    loadMoreButton.hidden = shown.length >= filtered.length;
-    loadMoreButton.textContent = "عرض " + Math.min(pageSize, filtered.length - shown.length) + " منتج إضافي";
+    isLoadingMore = false;
     filterBar.querySelectorAll("[data-category]").forEach(function (button) {
       button.classList.toggle("active", button.dataset.category === activeCategory);
     });
