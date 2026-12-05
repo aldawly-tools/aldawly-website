@@ -3128,8 +3128,8 @@ function renderDawlyCategoryAudit(){
 $("categoryAuditSearch").addEventListener("input",renderDawlyCategoryAudit);
 $("categoryAuditFilter").addEventListener("change",renderDawlyCategoryAudit);
 $("exportCategoryAudit").addEventListener("click",()=>{
- const data=[["رقم المنتج","اسم المنتج","الماركة","القسم الرئيسي الحالي","القسم الفرعي الحالي","القسم الرئيسي المقترح","القسم الفرعي المقترح","الثقة","قوة التطابق","سبب الاقتراح"]];
- dawlyCategoryAuditRows.forEach(({p,r})=>data.push([p.id,p.name,p.brand,p.catGroup||categoryGroupFor(p.cat),p.cat,r.group,r.cat,r.confidence,r.score,r.reason]));
+ const data=[["رقم المنتج","اسم المنتج","الماركة","الوصف","المواصفات","القسم الرئيسي الحالي","القسم الفرعي الحالي","القسم الرئيسي المقترح","القسم الفرعي المقترح","الثقة","قوة التطابق","سبب الاقتراح"]];
+ dawlyCategoryAuditRows.forEach(({p,r})=>data.push([p.id,p.name,p.brand,p.desc,p.specs,p.catGroup||categoryGroupFor(p.cat),p.cat,r.group,r.cat,r.confidence,r.score,r.reason]));
  const csv="\uFEFF"+data.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
  const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="dawly-category-audit.csv";a.click();URL.revokeObjectURL(url);
 });
