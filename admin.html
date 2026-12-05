@@ -1036,7 +1036,7 @@ function normalizeCategoryText(v){
 function inferDawlyCategory(p){
  p=p||{};
  const asText=v=>Array.isArray(v)?v.map(x=>typeof x==="object"?Object.values(x).join(" "):x).join(" "):typeof v==="object"&&v!==null?Object.entries(v).map(([k,val])=>k+" "+val).join(" "):String(v||"");
- const name=normalizeCategoryText(p.name||p.title||p.productName),desc=normalizeCategoryText(p.desc||p.description),specs=normalizeCategoryText(p.specs||p.specifications||p.features);
+ const name=normalizeCategoryText(asText(p.name||p.title||p.productName)),desc=normalizeCategoryText(asText(p.desc||p.description)),specs=normalizeCategoryText(asText(p.specs||p.specifications||p.features));
  if(![name,desc,specs].some(Boolean))return {cat:"",group:"",confidence:"غير محددة",score:0,reason:"لا توجد بيانات كافية"};
  const contains=(source,term)=>(" "+source+" ").includes(" "+term+" ");
  const genericTerms=["جهاز قياس","مسمار","وصلة","ملحقات","اكسسوار","accessory","accessories","spray","oil","زيت","عدة","بنط","بنطه","charger"];
