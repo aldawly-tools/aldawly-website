@@ -795,7 +795,7 @@ body .wrap{max-width:1480px!important;width:calc(100% - 28px)!important}
 <div class="card" id="categoryAuditCard" style="border:1px solid #f0c5c7;background:#fffafa">
 <h3 style="margin:0 0 8px">مراجعة تصنيفات كل المنتجات</h3>
 <p class="muted">افحص الكتالوج المحفوظ في قاعدة البيانات، واعرض القسم الحالي والاقتراح وسبب الاقتراح. لن يتغير أي منتج إلا عند الضغط على «اعتماد التصنيف» أمامه.</p>
-<div class="actions"><button class="red" type="button" id="runCategoryAudit">فحص جميع المنتجات الآن</button><button class="light" type="button" id="exportCategoryAudit" disabled>تصدير تقرير CSV</button><span class="muted" id="categoryAuditSummary" aria-live="polite"></span></div>
+<div class="actions"><button class="red" type="button" id="runCategoryAudit">فحص وتصنيف المنتجات بالذكاء الاصطناعي</button><button class="light" type="button" id="exportCategoryAudit" disabled>تصدير تقرير CSV</button><span class="muted" id="categoryAuditSummary" aria-live="polite"></span></div>
 <div class="analytics-grid" id="categoryAuditStats" hidden>
  <div class="analytics-card"><span>إجمالي المنتجات</span><strong id="auditTotal">0</strong></div>
  <div class="analytics-card"><span>مطابقة القسم الحالي</span><strong id="auditMatched">0</strong></div>
@@ -3251,20 +3251,39 @@ $("exportCategoryAudit").addEventListener("click",()=>{
 });
 $("runCategoryAudit").addEventListener("click",async()=>{
  const btn=$("runCategoryAudit"),summary=$("categoryAuditSummary");
- btn.disabled=true;summary.textContent="جارٍ تحميل وفحص جميع المنتجات من قاعدة البيانات…";
+ btn.disabled=true;summary.textContent="جارٍ تحميل المنتجات وفحصها مبدئيًا…";
  try{
   const snap=await getDocs(collection(db,"products"));
-  dawlyCategoryAuditRows=snap.docs.map(d=>{const p=d.data();return {p:{...p,id:p.id??d.id},docId:d.id,r:inferDawlyCategory({name:p.name,brand:p.brand,desc:p.desc,specs:p.specs})};})
+  const rows=snap.docs.map(d=>{const p=d.data();return {p:{...p,id:p.id??d.id},docId:d.id,r:inferDawlyCategory({name:p.name,brand:p.brand,desc:p.desc,specs:p.specs})};})
    .sort((a,b)=>String(a.p.name||"").localeCompare(String(b.p.name||""),"ar"));
-  const total=dawlyCategoryAuditRows.length,changed=dawlyCategoryAuditRows.filter(x=>x.r.cat&&(x.r.cat!==String(x.p.cat||"")||!!x.p.catGroup&&x.p.catGroup!==x.r.group)).length;
-  const uncertain=dawlyCategoryAuditRows.filter(x=>!x.r.cat||x.r.confidence==="ضعيفة").length,matched=dawlyCategoryAuditRows.filter(x=>x.r.cat&&x.r.cat===String(x.p.cat||"")&&(!x.p.catGroup||x.p.catGroup===x.r.group)&&x.r.confidence!=="ضعيفة").length;
+  dawlyCategoryAuditRows=rows;
+  if(!rows.length){summary.textContent="قاعدة البيانات لا تحتوي على منتجات.";return;}
+  if(!auth||!auth.currentUser||!isAuthorizedAdmin(auth.currentUser))throw new Error("سجّل الدخول بحساب الإدارة أولًا.");
+  const token=await auth.currentUser.getIdToken();
+  const targets=rows.map((x,index)=>({x,index})).filter(({x})=>!x.r.cat||x.r.confidence==="ضعيفة");
+  let completed=0;
+  for(let offset=0;offset<targets.length;offset+=20){
+   const batch=targets.slice(offset,offset+20);
+   summary.textContent="جارٍ التصنيف الذكي للمنتجات غير الواضحة… "+Math.min(offset+batch.length,targets.length)+" من "+targets.length;
+   const response=await fetch("/api/admin-assistant",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({action:"classify-products",items:batch.map(({x,index})=>({index,name:x.p.name,brand:x.p.brand,description:x.p.desc,specifications:x.p.specs}))})});
+   const data=await response.json().catch(()=>({}));
+   if(!response.ok)throw new Error(data.error||"تعذر التصنيف الذكي.");
+   (data.results||[]).forEach(result=>{
+    const target=batch.find(item=>item.index===result.index);
+    if(!target||!result.category)return;
+    target.x.r={cat:result.category,group:result.group,confidence:result.confidence,score:0,reason:"تصنيف ذكي: "+(result.reason||"تحليل الاسم والوصف والمواصفات")};
+   });
+   completed+=batch.length;
+   if(offset+20<targets.length)await new Promise(resolve=>setTimeout(resolve,2600));
+  }
+  const total=rows.length,changed=rows.filter(x=>x.r.cat&&(x.r.cat!==String(x.p.cat||"")||!!x.p.catGroup&&x.p.catGroup!==x.r.group)).length;
+  const uncertain=rows.filter(x=>!x.r.cat||x.r.confidence==="ضعيفة").length,matched=rows.filter(x=>x.r.cat&&x.r.cat===String(x.p.cat||"")&&(!x.p.catGroup||x.p.catGroup===x.r.group)&&x.r.confidence!=="ضعيفة").length;
   $("auditTotal").textContent=total;$("auditMatched").textContent=matched;$("auditChanges").textContent=changed;$("auditUncertain").textContent=uncertain;
   $("categoryAuditStats").hidden=false;$("exportCategoryAudit").disabled=!total;
   $("categoryAuditSearch").value="";$("categoryAuditFilter").value="all";
-  summary.textContent="اكتمل الفحص. لم يتم تعديل أي منتج تلقائيًا.";
+  summary.textContent="اكتمل الفحص الذكي. تم تحليل "+completed+" منتج غير واضح. لم يتم تعديل أي منتج في قاعدة البيانات.";
   renderDawlyCategoryAudit();
-  if(!total)summary.textContent="قاعدة البيانات لا تحتوي على منتجات.";
- }catch(e){console.error(e);summary.textContent="تعذر فحص المنتجات. تأكد من تسجيل الدخول والاتصال بقاعدة البيانات.";}
+ }catch(e){console.error(e);summary.textContent=e.message||"تعذر فحص المنتجات. تأكد من تسجيل الدخول والاتصال بالخدمة.";}
  finally{btn.disabled=false;}
 });
 
