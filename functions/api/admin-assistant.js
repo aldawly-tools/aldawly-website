@@ -108,7 +108,7 @@ export async function onRequest(context) {
         "اعتمد على الاسم والوصف والمواصفات. الماركة وحدها لا تكفي. لا تخترع تصنيفًا. إذا لم تكف البيانات أو احتمل المنتج أكثر من قسم، اجعل group وcategory فارغين والثقة ضعيفة واشرح السبب.",
         "لا تغيّر أي بيانات ولا تكتب أي شيء خارج JSON.",
         "المنتجات: " + JSON.stringify(items)
-      ].join("\\n");
+      ].join("\n");
       const classifyResponse = await fetch("https://api.openai.com/v1/responses", {
         method: "POST",
         headers: { "content-type": "application/json", "authorization": "Bearer " + context.env.OPENAI_API_KEY },
