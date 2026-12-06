@@ -565,6 +565,7 @@ body .wrap{max-width:1480px!important;width:calc(100% - 28px)!important}
 }
 </style>
 <link rel="stylesheet" href="admin-workspace-v4.css?v=20261204-ultimate-final-2">
+<style id="dawly-admin-session-style">.dawly-admin-session{display:grid;gap:9px;padding:12px;margin:2px 0 10px;border:1px solid #e7e9ed;border-radius:13px;background:#fafbfc}.dawly-admin-session-user{display:flex;align-items:center;gap:9px;min-width:0}.dawly-admin-session-user>div{min-width:0}.dawly-admin-session-user strong,.dawly-admin-session-user small{display:block}.dawly-admin-session-user strong{font-size:12px;color:#262b32}.dawly-admin-session-user small{font-size:11px;color:#737b85;overflow-wrap:anywhere;margin-top:3px}.dawly-session-dot{width:9px;height:9px;flex:0 0 9px;border-radius:50%;background:#1a9b57;box-shadow:0 0 0 4px #1a9b571c}.dawly-session-logout{width:100%;padding:10px!important;min-height:40px!important;border:1px solid #f0c8ca!important;background:#fff1f1!important;color:#b20f19!important;font-size:12px!important}@media(max-width:760px){.dawly-admin-session{grid-column:1/-1;grid-row:auto}.dawly-session-logout{min-height:44px!important}}</style>
 </head>
 <body>
 
@@ -579,6 +580,10 @@ body .wrap{max-width:1480px!important;width:calc(100% - 28px)!important}
   <section class="hidden" id="manager">
     <nav class="dashboard-nav" aria-label="أقسام لوحة الإدارة" role="tablist">
       <div class="admin-brand"><span class="admin-brand-mark">د</span><div><strong>الدولي للعدد</strong><small>إدارة المتجر</small></div></div>
+      <section id="dawlyAdminSession" class="dawly-admin-session" aria-label="حساب الإدارة">
+        <div class="dawly-admin-session-user"><span class="dawly-session-dot"></span><div><strong>حساب الإدارة</strong><small id="dawlySessionEmail">جارٍ التحقق من الحساب…</small></div></div>
+        <button type="button" id="dawlyPersistentLogout" class="dawly-session-logout">تسجيل الخروج</button>
+      </section>
       <label class="admin-nav-search" for="adminNavSearch"><span aria-hidden="true">⌕</span><input id="adminNavSearch" type="search" placeholder="ابحث عن قسم…" autocomplete="off"></label>
       <button type="button" class="dashboard-tab active" data-tab="dashboardPanel" role="tab" aria-selected="true"><span>⌂</span> الرئيسية</button>
       <a class="dashboard-tab" href="admin.html?add=1" role="tab" aria-label="إضافة منتج جديد"><span>＋</span> إضافة منتج</a>
@@ -859,7 +864,7 @@ body .wrap{max-width:1480px!important;width:calc(100% - 28px)!important}
 <script src="onesignal-init.js?v=6"></script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
-import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
+import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
 import { collection, deleteDoc, doc, getDoc, getDocs, getFirestore, setDoc, serverTimestamp, writeBatch, query, orderBy, updateDoc, runTransaction, where, increment } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
 
 const $ = function (id) { return document.getElementById(id); };
@@ -2694,7 +2699,14 @@ $("enablePushBtn").addEventListener("click", async function () {
     button.disabled = false;
   }
 });
-$("logoutBtn").addEventListener("click", function () { signOut(auth); });
+async function dawlyAdminLogout(){
+  const buttons=[$("logoutBtn"),$("dawlyPersistentLogout")].filter(Boolean);
+  buttons.forEach(button=>button.disabled=true);
+  try{await signOut(auth);message(status,"تم تسجيل الخروج بنجاح.");}
+  catch(error){console.error("Admin logout failed:",error);message(status,"تعذر تسجيل الخروج. تحقق من الاتصال وحاول مرة أخرى.");buttons.forEach(button=>button.disabled=false);}
+}
+$("logoutBtn").addEventListener("click", dawlyAdminLogout);
+$("dawlyPersistentLogout")?.addEventListener("click", dawlyAdminLogout);
 $("resetBtn").addEventListener("click", resetForm);
 function refreshPostProducts(){const s=$("postProduct"),old=s.value;s.innerHTML='<option value="">اختر المنتج</option>'+products.map(p=>'<option value="'+escapeHtml(p.id)+'">'+escapeHtml(p.name)+(p.brand?" — "+escapeHtml(p.brand):"")+'</option>').join("");if(products.some(p=>String(p.id)===old))s.value=old;}
 async function showPostProductImage(p){const img=$("postImagePreview"),note=$("postImageNote");img.classList.add("hidden");img.removeAttribute("src");if(!p){note.textContent="اختر منتجًا لعرض صورته إن كانت محفوظة.";return;}if(p.image){img.src=p.image;img.classList.remove("hidden");note.textContent="صورة المنتج";return;}const id=(Array.isArray(p.imageIds)&&p.imageIds[0])||p.imageId;if(!id){note.textContent="لا توجد صورة محفوظة لهذا المنتج.";return;}note.textContent="جارٍ تحميل الصورة…";try{const snap=await getDoc(doc(db,"productImages",String(id)));if(snap.exists()&&snap.data().data){img.src=snap.data().data;img.classList.remove("hidden");note.textContent="صورة المنتج";}else note.textContent="لم يتم العثور على الصورة.";}catch(e){note.textContent="تعذر تحميل الصورة.";}}
@@ -3154,7 +3166,8 @@ if (!readyConfig()) {
     const app = initializeApp(config);
     db = getFirestore(app);
     auth = getAuth(app);
-    message(status, "خدمة الدخول جاهزة. اضغط دخول بحساب Google.");
+    message(status, "خدمة الدخول جاهزة. استخدم حساب Google، ويمكن اختيار مفتاح المرور بالبصمة إذا كان مفعّلًا في حسابك.");
+    await setPersistence(auth, browserLocalPersistence);
     onAuthStateChanged(auth, async function (user) {
       if (!user) {
         document.getElementById("dawlyAiLauncher")?.remove();
@@ -3164,6 +3177,7 @@ if (!readyConfig()) {
         $("loginCard").hidden = false;
         $("loginCard").classList.remove("hidden");
         $("loginBtn").disabled = false;
+        const sessionEmail=$("dawlySessionEmail"); if(sessionEmail)sessionEmail.textContent="غير مسجل الدخول";
         return;
       }
       if (!isAuthorizedAdmin(user)) {
@@ -3180,6 +3194,7 @@ if (!readyConfig()) {
       $("manager").classList.remove("hidden");
       if (typeof window.DawlyInitAdminAssistant === "function") window.DawlyInitAdminAssistant();
       $("signedInAs").textContent = "تم تسجيل الدخول: " + user.email;
+      const sessionEmail=$("dawlySessionEmail"); if(sessionEmail)sessionEmail.textContent=user.email;
       if (new URLSearchParams(location.search).get("add") === "1") {
         showAdminTab("productPanel");
         $("productForm").reset();
