@@ -565,7 +565,9 @@ body .wrap{max-width:1480px!important;width:calc(100% - 28px)!important}
 }
 </style>
 <link rel="stylesheet" href="admin-workspace-v4.css?v=20261204-ultimate-final-2">
-<style id="dawly-admin-session-style">.dawly-admin-session{display:grid;gap:9px;padding:12px;margin:2px 0 10px;border:1px solid #e7e9ed;border-radius:13px;background:#fafbfc}.dawly-admin-session-user{display:flex;align-items:center;gap:9px;min-width:0}.dawly-admin-session-user>div{min-width:0}.dawly-admin-session-user strong,.dawly-admin-session-user small{display:block}.dawly-admin-session-user strong{font-size:12px;color:#262b32}.dawly-admin-session-user small{font-size:11px;color:#737b85;overflow-wrap:anywhere;margin-top:3px}.dawly-session-dot{width:9px;height:9px;flex:0 0 9px;border-radius:50%;background:#1a9b57;box-shadow:0 0 0 4px #1a9b571c}.dawly-session-logout{width:100%;padding:10px!important;min-height:40px!important;border:1px solid #f0c8ca!important;background:#fff1f1!important;color:#b20f19!important;font-size:12px!important}@media(max-width:760px){.dawly-admin-session{grid-column:1/-1;grid-row:auto}.dawly-session-logout{min-height:44px!important}}</style>
+<style id="dawly-admin-session-style">.dawly-admin-session{display:grid;gap:9px;padding:12px;margin:2px 0 10px;border:1px solid #e7e9ed;border-radius:13px;background:#fafbfc}.dawly-admin-session-user{display:flex;align-items:center;gap:9px;min-width:0}.dawly-admin-session-user>div{min-width:0}.dawly-admin-session-user strong,.dawly-admin-session-user small{display:block}.dawly-admin-session-user strong{font-size:12px;color:#262b32}.dawly-admin-session-user small{font-size:11px;color:#737b85;overflow-wrap:anywhere;margin-top:3px}.dawly-session-dot{width:9px;height:9px;flex:0 0 9px;border-radius:50%;background:#1a9b57;box-shadow:0 0 0 4px #1a9b571c}.dawly-session-logout{width:100%;padding:10px!important;min-height:40px!important;border:1px solid #f0c8ca!important;background:#fff1f1!important;color:#b20f19!important;font-size:12px!important}@media(max-width:760px){.dawly-admin-session{grid-column:1/-1;grid-row:auto}.dawly-session-logout{min-height:44px!important}}
+.dawly-passkey-panel{margin-top:16px;padding:15px;border:1px solid #f0c8ca;border-radius:13px;background:#fff8f8}.dawly-passkey-panel strong{display:block;font-size:15px}.dawly-passkey-panel p{font-size:13px;line-height:1.8;color:#626a73}.dawly-passkey-panel button{width:100%;margin-top:6px}
+</style>
 </head>
 <body>
 
@@ -575,6 +577,12 @@ body .wrap{max-width:1480px!important;width:calc(100% - 28px)!important}
     <p class="muted">سجّل الدخول بحساب Google المصرّح له بإدارة المتجر.</p>
     <div class="actions"><button class="red" id="loginBtn" type="button">دخول بحساب Google</button><a class="link light" href="index.html">العودة إلى المتجر</a></div>
     <p class="status" id="status" aria-live="polite">جارٍ تجهيز لوحة الإدارة…</p>
+    <div id="dawlyPasskeyPanel" class="dawly-passkey-panel" hidden>
+      <strong id="dawlyPasskeyTitle">حماية لوحة الإدارة بالبصمة</strong>
+      <p id="dawlyPasskeyHint">فعّل مفتاح مرور على هذا الجهاز لتأكيد هويتك قبل فتح لوحة الإدارة.</p>
+      <button type="button" class="red" id="dawlyPasskeyButton">تفعيل البصمة</button>
+      <p class="status" id="dawlyPasskeyStatus" aria-live="polite"></p>
+    </div>
   </section>
 
   <section class="hidden" id="manager">
@@ -879,6 +887,8 @@ const saveStatus = $("saveStatus");
 const baseProducts = Array.isArray(window.DAWLY_PRODUCTS) ? window.DAWLY_PRODUCTS.map(function (item) { return Object.assign({}, item); }) : [];
 let db = null;
 let auth = null;
+const PASSKEY_API = "https://me-central1-wurth-29a1b.cloudfunctions.net/adminPasskey";
+let passkeyMode = "register";
 let products = [];
 let productsLoaded = false;
 let productsLoadPromise = null;
@@ -2700,9 +2710,8 @@ $("enablePushBtn").addEventListener("click", async function () {
   }
 });
 async function dawlyAdminLogout(){
-  const buttons=[$("logoutBtn"),$("dawlyPersistentLogout")].filter(Boolean);
-  buttons.forEach(button=>button.disabled=true);
-  try{await signOut(auth);message(status,"تم تسجيل الخروج بنجاح.");}
+  const buttons=[$("logoutBtn"),$("dawlyPersistentLogout")].filter(Boolean);buttons.forEach(button=>button.disabled=true);
+  try{if(auth.currentUser){try{await callPasskeyApi("logout",{});}catch(e){console.warn("Passkey session cleanup failed:",e);}}await signOut(auth);message(status,"تم تسجيل الخروج وإغلاق جلسة البصمة.");}
   catch(error){console.error("Admin logout failed:",error);message(status,"تعذر تسجيل الخروج. تحقق من الاتصال وحاول مرة أخرى.");buttons.forEach(button=>button.disabled=false);}
 }
 $("logoutBtn").addEventListener("click", dawlyAdminLogout);
@@ -3158,54 +3167,44 @@ $("productForm").addEventListener("submit", async function (event) {
   } finally { $("saveBtn").disabled = false; }
 });
 
+async function callPasskeyApi(action, payload) {
+  const user=auth&&auth.currentUser;if(!user)throw new Error("سجّل الدخول بحساب Google أولًا.");
+  const token=await user.getIdToken();
+  const response=await fetch(PASSKEY_API,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({action,...(payload||{})})});
+  const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"تعذر تنفيذ عملية البصمة.");return data;
+}
+function b64urlToBytes(value){const s=String(value).replace(/-/g,"+").replace(/_/g,"/");const raw=atob(s+"=".repeat((4-s.length%4)%4));return Uint8Array.from(raw,c=>c.charCodeAt(0));}
+function bytesToB64url(value){let s="";new Uint8Array(value).forEach(b=>s+=String.fromCharCode(b));return btoa(s).replace(/\\+/g,"-").replace(/\\//g,"_").replace(/=+$/g,"");}
+function showAdminWorkspace(user){$("loginCard").hidden=true;$("loginCard").classList.add("hidden");$("manager").hidden=false;$("manager").classList.remove("hidden");$("dawlyPasskeyPanel").hidden=true;if(typeof window.DawlyInitAdminAssistant==="function")window.DawlyInitAdminAssistant();$("signedInAs").textContent="تم تسجيل الدخول: "+user.email;const sessionEmail=$("dawlySessionEmail");if(sessionEmail)sessionEmail.textContent=user.email;if(new URLSearchParams(location.search).get("add")==="1"){showAdminTab("productPanel");$("productForm").reset();$("pid").value="";$("saveBtn").textContent="نشر المنتج في المتجر";document.title="إضافة منتج جديد | الدولي للعدد";}loadProducts().then(loadOrders).catch(error=>{console.error("Admin data load failed:",error);message(saveStatus,"تعذر تحميل البيانات: "+(error.code||error.message||"خطأ غير معروف"));});}
+async function runPasskeyFlow(){const button=$("dawlyPasskeyButton"),box=$("dawlyPasskeyStatus");button.disabled=true;message(box,"جارٍ تجهيز التحقق الآمن…");try{
+  if(passkeyMode==="register"){
+    const start=await callPasskeyApi("registerBegin",{});const options=start.options;options.challenge=b64urlToBytes(options.challenge);options.user.id=b64urlToBytes(options.user.id);if(options.excludeCredentials)options.excludeCredentials=options.excludeCredentials.map(x=>({...x,id:b64urlToBytes(x.id)}));
+    const credential=await navigator.credentials.create({publicKey:options});if(!credential)throw new Error("لم يتم إنشاء مفتاح المرور.");const response={id:credential.id,rawId:bytesToB64url(credential.rawId),type:credential.type,response:{attestationObject:bytesToB64url(credential.response.attestationObject),clientDataJSON:bytesToB64url(credential.response.clientDataJSON),transports:credential.response.getTransports?credential.response.getTransports():[]}};
+    await callPasskeyApi("registerFinish",{response});
+  }else{
+    const start=await callPasskeyApi("authBegin",{});const options=start.options;options.challenge=b64urlToBytes(options.challenge);if(options.allowCredentials)options.allowCredentials=options.allowCredentials.map(x=>({...x,id:b64urlToBytes(x.id)}));
+    const credential=await navigator.credentials.get({publicKey:options});if(!credential)throw new Error("لم يتم تأكيد البصمة.");const response={id:credential.id,rawId:bytesToB64url(credential.rawId),type:credential.type,response:{authenticatorData:bytesToB64url(credential.response.authenticatorData),clientDataJSON:bytesToB64url(credential.response.clientDataJSON),signature:bytesToB64url(credential.response.signature),userHandle:credential.response.userHandle?bytesToB64url(credential.response.userHandle):null}};
+    await callPasskeyApi("authFinish",{response});
+  }
+  await auth.currentUser.getIdToken(true);message(box,"تم التحقق بالبصمة بنجاح. جارٍ فتح لوحة الإدارة…");showAdminWorkspace(auth.currentUser);
+}catch(error){console.error("Passkey flow failed:",error);message(box,error&&error.message?error.message:"تعذر إكمال التحقق بالبصمة. جرّب من Chrome أو Windows Hello.");}finally{button.disabled=false;}}
+$("dawlyPasskeyButton").addEventListener("click",runPasskeyFlow);
 if (!readyConfig()) {
-  $("loginBtn").disabled = true;
-  message(status, "يلزم ربط قاعدة Firebase مرة واحدة. راجع ملف firebase-setup-ar.txt.");
+  $("loginBtn").disabled=true;message(status,"يلزم ربط قاعدة Firebase مرة واحدة. راجع ملف firebase-setup-ar.txt.");
 } else {
   try {
-    const app = initializeApp(config);
-    db = getFirestore(app);
-    auth = getAuth(app);
-    message(status, "خدمة الدخول جاهزة. استخدم حساب Google، ويمكن اختيار مفتاح المرور بالبصمة إذا كان مفعّلًا في حسابك.");
-    await setPersistence(auth, browserLocalPersistence);
-    onAuthStateChanged(auth, async function (user) {
-      if (!user) {
-        document.getElementById("dawlyAiLauncher")?.remove();
-        document.getElementById("dawlyAiPanel")?.remove();
-        $("manager").hidden = true;
-        $("manager").classList.add("hidden");
-        $("loginCard").hidden = false;
-        $("loginCard").classList.remove("hidden");
-        $("loginBtn").disabled = false;
-        const sessionEmail=$("dawlySessionEmail"); if(sessionEmail)sessionEmail.textContent="غير مسجل الدخول";
-        return;
-      }
-      if (!isAuthorizedAdmin(user)) {
-        $("manager").classList.add("hidden");
-        $("loginCard").classList.remove("hidden");
-        message(status, "هذا الحساب غير مصرح له بدخول لوحة الإدارة. استخدم أحد حسابَي الإدارة المعتمدين.");
-        await signOut(auth);
-        $("loginBtn").disabled = false;
-        return;
-      }
-      $("loginCard").hidden = true;
-      $("loginCard").classList.add("hidden");
-      $("manager").hidden = false;
-      $("manager").classList.remove("hidden");
-      if (typeof window.DawlyInitAdminAssistant === "function") window.DawlyInitAdminAssistant();
-      $("signedInAs").textContent = "تم تسجيل الدخول: " + user.email;
-      const sessionEmail=$("dawlySessionEmail"); if(sessionEmail)sessionEmail.textContent=user.email;
-      if (new URLSearchParams(location.search).get("add") === "1") {
-        showAdminTab("productPanel");
-        $("productForm").reset();
-        $("pid").value = "";
-        $("saveBtn").textContent = "نشر المنتج في المتجر";
-        document.title = "إضافة منتج جديد | الدولي للعدد";
-      }
-      try { await loadProducts(); await loadOrders(); }
-      catch (error) { console.error("Admin data load failed:", error); message(saveStatus, "تعذر تحميل المنتجات: " + (error && (error.code || error.message) ? (error.code || error.message) : "خطأ غير معروف") + "."); }
+    const app=initializeApp(config);db=getFirestore(app);auth=getAuth(app);
+    message(status,"سجّل الدخول بحساب Google، ثم أكّد هويتك بالبصمة أو PIN الجهاز.");
+    await setPersistence(auth,browserLocalPersistence);
+    onAuthStateChanged(auth,async function(user){
+      $("manager").hidden=true;$("manager").classList.add("hidden");$("loginCard").hidden=false;$("loginCard").classList.remove("hidden");$("dawlyPasskeyPanel").hidden=true;
+      if(!user){document.getElementById("dawlyAiLauncher")?.remove();document.getElementById("dawlyAiPanel")?.remove();$("loginBtn").disabled=false;const sessionEmail=$("dawlySessionEmail");if(sessionEmail)sessionEmail.textContent="غير مسجل الدخول";return;}
+      if(!isAuthorizedAdmin(user)){message(status,"هذا الحساب غير مصرح له بدخول لوحة الإدارة.");await signOut(auth);$("loginBtn").disabled=false;return;}
+      $("loginBtn").disabled=true;const sessionEmail=$("dawlySessionEmail");if(sessionEmail)sessionEmail.textContent=user.email;
+      try{const result=await callPasskeyApi("status",{});passkeyMode=result.registered?"authenticate":"register";$("dawlyPasskeyTitle").textContent=result.registered?"تأكيد الدخول بالبصمة":"فعّل البصمة لحماية لوحة الإدارة";$("dawlyPasskeyHint").textContent=result.registered?"أكد هويتك ببصمة الإصبع أو PIN الجهاز لفتح لوحة الإدارة.":"أنشئ مفتاح مرور آمن على هذا الجهاز. بعد التفعيل سيُطلب منك تأكيد البصمة عند كل دخول جديد."; $("dawlyPasskeyButton").textContent=result.registered?"تأكيد بالبصمة":"تفعيل البصمة";$("dawlyPasskeyPanel").hidden=false;message(status,"تم التحقق من حساب Google. يلزم تأكيد البصمة قبل فتح لوحة الإدارة.");}
+      catch(error){console.error("Passkey status failed:",error);message(status,"تعذر الاتصال بخدمة البصمة: "+error.message);}
     });
-  } catch (error) { console.error("Firebase initialization error:", error); message(status, "تعذر تهيئة Firebase (" + (error.code || error.message || "خطأ غير معروف") + "). راجع إعدادات Firebase."); }
+  }catch(error){console.error("Firebase initialization error:",error);message(status,"تعذر تهيئة Firebase ("+(error.code||error.message||"خطأ غير معروف")+").");}
 }
 
 let dawlyCategoryAuditRows=[];
