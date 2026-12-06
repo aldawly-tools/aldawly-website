@@ -11,6 +11,9 @@ import { getFirestore, doc, updateDoc, serverTimestamp } from "https://www.gstat
   const db = getFirestore(app);
   let adminReady = false;
   const busy = new Set();
+  const pieceStyle = document.createElement("style");
+  pieceStyle.textContent = ".product-price-note{display:inline-flex!important;align-items:center;margin:5px 0 0 6px;padding:5px 9px;border:1px solid #f1c2c6;border-radius:8px;background:#fff2f3;color:#b20f1b!important;font-size:11px!important;font-weight:900!important;line-height:1.5;white-space:normal}";
+  document.head.appendChild(pieceStyle);
 
   function productIdFor(priceNode) {
     const article = priceNode.closest("article");
