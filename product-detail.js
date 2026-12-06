@@ -214,10 +214,15 @@
     const galleryControls = uniqueGallery.length > 1 ? '<button class="detail-gallery-nav prev" type="button" data-gallery-step="-1" hidden aria-label="الصورة السابقة">‹</button><button class="detail-gallery-nav next" type="button" data-gallery-step="1" hidden aria-label="الصورة التالية">›</button>' : '';
     const brand = item.brand ? escapeHtml(displayBrand(item.brand)) + ' · ' : "";
     const basePrice = parsePrice(item.price);
+    const now=Date.now();
+    const bulkStart=item.bulkDiscountStartsAt?Date.parse(item.bulkDiscountStartsAt):NaN;
+    const bulkEnd=item.bulkDiscountEndsAt?Date.parse(item.bulkDiscountEndsAt):NaN;
+    const hasBulkSchedule=!!(item.bulkDiscountStartsAt&&item.bulkDiscountEndsAt);
+    const bulkInactive=hasBulkSchedule&&(!Number.isFinite(bulkStart)||!Number.isFinite(bulkEnd)||now<bulkStart||now>=bulkEnd);
     const timerEnabled=item.offerTimerEnabled===true;
     const offerEndsAt=timerEnabled?Date.parse(item.offerEndsAt||""):NaN;
-    const offerExpired=timerEnabled&&(!Number.isFinite(offerEndsAt)||offerEndsAt<=Date.now());
-    const discountPercent = offerExpired?0:Math.max(0,Math.min(90,Number(item.discountPercent)||0));
+    const offerExpired=timerEnabled&&(!Number.isFinite(offerEndsAt)||offerEndsAt<=now);
+    const discountPercent = bulkInactive||offerExpired?0:Math.max(0,Math.min(90,Number(item.discountPercent)||0));
     const finalPrice = basePrice===null?null:(discountPercent?Math.round(basePrice*(1-discountPercent/100)*100)/100:basePrice);
     updateProductStructuredData(item, name, seoDescription, canonicalUrl, finalPrice);
     const price = finalPrice===null?escapeHtml(formatPrice(item.price)):(discountPercent?'<strong>'+escapeHtml(money(finalPrice))+'</strong><del>'+escapeHtml(money(basePrice))+'</del><em class="product-discount">خصم '+discountPercent+'%</em>':escapeHtml(money(finalPrice)));
