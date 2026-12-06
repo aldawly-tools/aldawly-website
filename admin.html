@@ -1172,7 +1172,12 @@ const ids = ["dashboardPanel", "productPanel", "catalogPanel", "brandsPanel", "p
 const config = window.DAWLY_FIREBASE_CONFIG || {};
 const ADMIN_EMAILS = new Set(["elgoharemahmoud@gmail.com", "ahmedelgohare90@gmail.com"]);
 function isAuthorizedAdmin(user) {
-  return !!(user && user.email && user.emailVerified === true && ADMIN_EMAILS.has(user.email.toLowerCase()));
+  if (!user || !user.email || !ADMIN_EMAILS.has(user.email.toLowerCase())) return false;
+  // Google sign-in proves control of the Google account even if Firebase's
+  // aggregate emailVerified flag is false after linking an email/password provider.
+  const hasGoogleProvider = Array.isArray(user.providerData) &&
+    user.providerData.some(function (provider) { return provider.providerId === "google.com"; });
+  return user.emailVerified === true || hasGoogleProvider;
 }
 const status = $("status");
 const saveStatus = $("saveStatus");
