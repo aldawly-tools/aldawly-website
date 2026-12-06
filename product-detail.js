@@ -502,7 +502,7 @@
     const productUrl = new URL("product?id=" + encodeURIComponent(item.id), window.location.href).toString();
     const pricing = productPricing(item);
     const offerLines = pricing.percent > 0
-      ? "🔥 عرض ساري - خصم " + pricing.percent + "%\\nالسعر قبل الخصم: " + formatPrice(pricing.base) + "\\nالسعر بعد الخصم: " + formatPrice(pricing.current) + (pricing.endsAt ? "\\nينتهي العرض: " + new Date(pricing.endsAt).toLocaleString("ar-EG") : "")
+      ? "🔥 عرض ساري - خصم " + pricing.percent + "%\nالسعر قبل الخصم: " + formatPrice(pricing.base) + "\nالسعر بعد الخصم: " + formatPrice(pricing.current) + (pricing.endsAt ? "\nينتهي العرض: " + new Date(pricing.endsAt).toLocaleString("ar-EG") : "")
       : "💰 السعر: " + formatPrice(item.price);
     const caption = [
       "السلام عليكم، أريد الاستفسار عن المنتج:",
@@ -512,7 +512,7 @@
       item.cat ? "📂 القسم: " + item.cat : "",
       "🔗 رابط المنتج: " + productUrl,
       "الدولي للعدد الأصلية والمستوردة"
-    ].filter(Boolean).join("\\n");
+    ].filter(Boolean).join("\n");
     const originalLabel = whatsappButton.innerHTML;
     whatsappButton.disabled = true;
     whatsappButton.innerHTML = '<span class="detail-action-icon" aria-hidden="true">⏳</span><span>جارٍ تجهيز الصورة...</span>';
