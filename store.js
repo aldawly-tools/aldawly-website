@@ -75,8 +75,14 @@
       if (!Number.isInteger(qty) || qty < 1) return;
       const id = String(line.id);
       const existing = clean.find(function(entry) { return String(entry.id) === id; });
+      const snapshot = {
+        unitBasePrice: Number.isFinite(Number(line.unitBasePrice)) && Number(line.unitBasePrice) > 0 ? Number(line.unitBasePrice) : null,
+        unitPrice: Number.isFinite(Number(line.unitPrice)) && Number(line.unitPrice) > 0 ? Number(line.unitPrice) : null,
+        discountPercent: Math.max(0, Math.min(90, Number(line.discountPercent) || 0)),
+        priceCapturedAt: Number(line.priceCapturedAt) || 0
+      };
       if (existing) existing.qty = Math.min(99, existing.qty + qty);
-      else clean.push({id:line.id, qty:Math.min(99,qty)});
+      else clean.push(Object.assign({id:line.id, qty:Math.min(99,qty)}, snapshot));
     });
     return clean;
   }
@@ -249,22 +255,26 @@
       return String(line.id) === String(item.id) || (item._docId !== undefined && item._docId !== null && String(line.id) === String(item._docId));
     });
   }
+  function cartLinePricing(item, line) {
+    const live = productPricing(item);
+    if (line && Number.isFinite(Number(line.unitPrice)) && Number(line.unitPrice) > 0) {
+      return {base:Number.isFinite(Number(line.unitBasePrice)) && Number(line.unitBasePrice) > 0 ? Number(line.unitBasePrice) : live.base,current:Number(line.unitPrice),percent:Math.max(0,Math.min(90,Number(line.discountPercent)||0)),endsAt:0,locked:true};
+    }
+    return live;
+  }
   function cartPricing() {
-    let total = 0;
-    let pricedCount = 0;
+    let total = 0, originalTotal = 0, savings = 0, pricedCount = 0;
     cart.forEach(function (line) {
       const item = products.find(function (entry) { return String(entry.id) === String(line.id) || (entry._docId !== undefined && String(entry._docId) === String(line.id)); });
       if (!item) return;
-      const price = productCurrentPrice(item);
-      if (price === null) return;
-      total += price * line.qty;
+      const pricing = cartLinePricing(item, line);
+      if (pricing.current === null) return;
+      total += pricing.current * line.qty;
+      if (pricing.base !== null) { originalTotal += pricing.base * line.qty; savings += Math.max(0, pricing.base - pricing.current) * line.qty; }
       pricedCount += 1;
     });
-    return {total:total, pricedCount:pricedCount, itemCount:cart.filter(function (line) {
-      return products.some(function (item) {
-        return String(item.id) === String(line.id) ||
-          (item._docId !== undefined && String(item._docId) === String(line.id));
-      });
+    return {total:total,originalTotal:originalTotal,savings:savings,pricedCount:pricedCount,itemCount:cart.filter(function (line) {
+      return products.some(function (item) { return String(item.id) === String(line.id) || (item._docId !== undefined && String(item._docId) === String(line.id)); });
     }).length};
   }
   function categoryIcon(name) {
@@ -842,12 +852,13 @@
       if (!item) {
         return '<div class="cart-row"><div><strong>منتج محفوظ في السلة</strong><small>تعذر تحميل بيانات المنتج. حدّث صفحة المنتجات ثم أعد فتح السلة.</small><div class="quantity"><span>الكمية: ' + line.qty + '</span></div></div><button class="remove-item" type="button" data-remove="' + escapeHtml(line.id) + '">حذف</button></div>';
       }
-      const itemPricing = productPricing(item);
+      const itemPricing = cartLinePricing(item, line);
       const price = itemPricing.current;
       const cartPriceHtml = itemPricing.percent > 0
         ? '<small class="cart-original-price" style="display:block;color:#747b84;text-decoration:line-through;font-weight:700">قبل الخصم: ' + escapeHtml(money(itemPricing.base)) + '</small><strong class="cart-current-price" style="display:block;color:#b70e1b;font-size:15px;font-weight:1000">بعد الخصم: ' + escapeHtml(money(price)) + '</strong><span class="cart-discount-badge" style="display:inline-block;margin:3px 0 5px;padding:3px 8px;border-radius:7px;background:#fff0f1;color:#b70e1b;font-size:12px;font-weight:1000">خصم ' + itemPricing.percent + '%</span>'
         : '<small class="cart-regular-price">' + escapeHtml(formatPrice(item.price)) + '</small>';
-      const lineTotal = price === null ? "" : '<small class="cart-line-total">مجموع هذا المنتج: ' + escapeHtml(money(price * line.qty)) + '</small>';
+      const lineTotal = price === null ? "" : '<small class="cart-line-total">مجموع هذا المنتج: ' + escapeHtml(money(price * line.qty)) + '</small>' +
+        (itemPricing.percent > 0 ? '<small class="cart-line-saving" style="display:block;color:#16834a;font-weight:900">وفرت ' + escapeHtml(money((itemPricing.base - price) * line.qty)) + '</small>' : '');
       const cartDescription = cleanProductCopy(item.desc || item.description || item.details || item.specs || item.title || "");
       const cartDetails = cartDescription ? '<button class="cart-details-toggle" type="button" data-cart-details aria-expanded="false">عرض التفاصيل الفنية <span aria-hidden="true">＋</span></button><small class="cart-product-description" hidden><b>التفاصيل: </b>' + escapeHtml(cartDescription.length > 260 ? cartDescription.slice(0,257) + "…" : cartDescription) + '</small>' : '';
       const cartImage = item.image
@@ -880,7 +891,10 @@
     if (!count) {
       totalBox.innerHTML = "";
     } else if (pricing.pricedCount === pricing.itemCount) {
-      totalBox.innerHTML = summary + '<div class="cart-total-row"><span>إجمالي المنتجات</span><strong>' + escapeHtml(money(pricing.total)) + '</strong></div>' + deliveryNote;
+      totalBox.innerHTML = summary +
+        (pricing.savings > 0 ? '<div class="cart-total-row cart-before-discount"><span>الإجمالي قبل الخصم</span><strong>' + escapeHtml(money(pricing.originalTotal)) + '</strong></div>' : '') +
+        '<div class="cart-total-row"><span>الإجمالي بعد الخصم</span><strong>' + escapeHtml(money(pricing.total)) + '</strong></div>' +
+        (pricing.savings > 0 ? '<div class="cart-savings-total" style="margin-top:8px;padding:10px 12px;border-radius:10px;background:#eaf8ef;color:#147a3e;font-weight:900">إجمالي التوفير: ' + escapeHtml(money(pricing.savings)) + '</div>' : '') + deliveryNote;
     } else if (pricing.pricedCount) {
       totalBox.innerHTML = summary + '<div class="cart-total-row"><span>مجموع المنتجات المسعّرة</span><strong>' + escapeHtml(money(pricing.total)) + '</strong></div><small>يوجد منتج سعره عند الاستفسار؛ يتحدد الإجمالي بعد تأكيد سعره.</small>' + deliveryNote;
     } else {
@@ -969,7 +983,10 @@
         return;
       }
       line.qty += 1;
-    } else cart.push({id:id, qty:1});
+    } else {
+      const captured = productPricing(item);
+      cart.push({id:id,qty:1,unitBasePrice:captured.base,unitPrice:captured.current,discountPercent:captured.percent,priceCapturedAt:Date.now()});
+    }
     renderCartAndProductCards();
     if (typeof window.DAWLY_TRACK_CONVERSION === "function") {
       window.DAWLY_TRACK_CONVERSION("add_to_cart", {productId:String(item.id),productName:item.name,brand:productBrand(item),itemCount:1});
@@ -1625,7 +1642,7 @@
       });
       if (!item) return "";
       const productUrl = new URL("product.html?id=" + encodeURIComponent(item.id), window.location.href).toString();
-      const itemPricing = productPricing(item);
+      const itemPricing = cartLinePricing(item, line);
       const price = itemPricing.current;
       const brand = productBrand(item);
       const code = item.sku || item.code || item.model || item.partNumber || "";
@@ -1667,7 +1684,7 @@
           (entry._docId !== undefined && String(entry._docId) === String(line.id));
       });
       if (!item) return null;
-      const parsedPrice = productCurrentPrice(item);
+      const parsedPrice = cartLinePricing(item, line).current;
       return {
         name: cleanOrderProductName(item.name),
         qty: Number(line.qty || 0),
