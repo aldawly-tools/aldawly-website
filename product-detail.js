@@ -502,7 +502,7 @@
     const productUrl = new URL("product?id=" + encodeURIComponent(item.id), window.location.href).toString();
     const pricing = productPricing(item);
     const offerLines = pricing.percent > 0
-      ? "🔥 عرض ساري - خصم " + pricing.percent + "%\nالسعر قبل الخصم: " + formatPrice(pricing.base) + "\nالسعر بعد الخصم: " + formatPrice(pricing.current) + (pricing.endsAt ? "\nينتهي العرض: " + new Date(pricing.endsAt).toLocaleString("ar-EG") : "")
+      ? "🔥 عرض ساري - خصم " + pricing.percent + "%\\nالسعر قبل الخصم: " + formatPrice(pricing.base) + "\\nالسعر بعد الخصم: " + formatPrice(pricing.current) + (pricing.endsAt ? "\\nينتهي العرض: " + new Date(pricing.endsAt).toLocaleString("ar-EG") : "")
       : "💰 السعر: " + formatPrice(item.price);
     const caption = [
       "السلام عليكم، أريد الاستفسار عن المنتج:",
@@ -512,28 +512,45 @@
       item.cat ? "📂 القسم: " + item.cat : "",
       "🔗 رابط المنتج: " + productUrl,
       "الدولي للعدد الأصلية والمستوردة"
-    ].filter(Boolean).join("\n");
+    ].filter(Boolean).join("\\n");
+    const originalLabel = whatsappButton.innerHTML;
     whatsappButton.disabled = true;
-    const originalLabel = whatsappButton.textContent;
+    whatsappButton.innerHTML = '<span class="detail-action-icon" aria-hidden="true">⏳</span><span>جارٍ تجهيز الصورة...</span>';
+    // Open the fallback window immediately during the tap; mobile browsers may block
+    // a WhatsApp window opened only after the asynchronous image generation finishes.
+    let fallbackWindow = null;
+    try { fallbackWindow = window.open("about:blank", "_blank"); } catch (_) {}
     try {
-      if (!window.DAWLY_CREATE_PRODUCT_SHARE_FILE) throw new Error("مشاركة الصورة غير متاحة");
+      if (typeof window.DAWLY_CREATE_PRODUCT_SHARE_FILE !== "function") {
+        throw new Error("أداة تجهيز صورة المنتج غير محملة");
+      }
       const file = await window.DAWLY_CREATE_PRODUCT_SHARE_FILE(item, productUrl, whatsappButton);
-      if (navigator.share && navigator.canShare && navigator.canShare({files:[file]})) {
+      const canShareFile = !!(file && navigator.share && navigator.canShare &&
+        navigator.canShare({files:[file]}));
+      if (canShareFile) {
+        if (fallbackWindow && !fallbackWindow.closed) fallbackWindow.close();
         await navigator.share({files:[file], title:name, text:caption});
       } else {
         await copyShareCaption(caption);
-        window.open("https://wa.me/201024787222?text=" + encodeURIComponent(caption), "_blank", "noopener");
-        alert("المتصفح لا يدعم إرفاق الصور مباشرة. تم فتح واتساب بالتفاصيل والرابط؛ يمكنك إرفاق الصورة يدويًا.");
+        const whatsappUrl = "https://wa.me/201024787222?text=" + encodeURIComponent(caption);
+        if (fallbackWindow && !fallbackWindow.closed) fallbackWindow.location.href = whatsappUrl;
+        else window.location.href = whatsappUrl;
+        alert("تم تجهيز تفاصيل المنتج وفتح واتساب. هذا المتصفح لا يرسل الصورة تلقائيًا؛ أرفق صورة المنتج من صفحة الإعلان داخل المحادثة.");
       }
     } catch (error) {
-      if (error && error.name === "AbortError") return;
+      if (error && error.name === "AbortError") {
+        if (fallbackWindow && !fallbackWindow.closed) fallbackWindow.close();
+        return;
+      }
       console.error("WhatsApp product image share failed:", error);
       await copyShareCaption(caption);
-      window.open("https://wa.me/201024787222?text=" + encodeURIComponent(caption), "_blank", "noopener");
-      alert("تعذر تجهيز الصورة تلقائيًا. تم فتح واتساب بالتفاصيل والرابط.");
+      const whatsappUrl = "https://wa.me/201024787222?text=" + encodeURIComponent(caption);
+      if (fallbackWindow && !fallbackWindow.closed) fallbackWindow.location.href = whatsappUrl;
+      else window.location.href = whatsappUrl;
+      alert("تعذر تجهيز الصورة تلقائيًا، لكن تم فتح واتساب بتفاصيل المنتج والرابط. يمكنك إرفاق الصورة يدويًا.");
     } finally {
       whatsappButton.disabled = false;
-      whatsappButton.textContent = originalLabel;
+      whatsappButton.innerHTML = originalLabel;
     }
   });
 
