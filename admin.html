@@ -9,6 +9,7 @@
 <title>لوحة تحكم الدولي | إدارة المتجر</title>
 <style id="admin-auth-visibility-guard">[hidden]{display:none!important}
 .product-pro-warning{display:inline-flex;align-items:center;margin:5px 5px 0 0;padding:4px 8px;border-radius:7px;background:#fff3df;color:#875300;font-size:11px;font-style:normal;font-weight:800;line-height:1.6}
+#manager[hidden],#manager.hidden,#loginCard[hidden],#loginCard.hidden{display:none!important;visibility:hidden!important;pointer-events:none!important}
 </style>
 <link rel="stylesheet" href="dawly-premium-theme.css?v=20261203-2">
 <link rel="stylesheet" href="admin-products-pro.css?v=20261204-5">
@@ -3648,7 +3649,9 @@ if (!readyConfig()) {
         return;
       }
       if (!isAuthorizedAdmin(user)) {
+        $("manager").hidden = true;
         $("manager").classList.add("hidden");
+        $("loginCard").hidden = false;
         $("loginCard").classList.remove("hidden");
         message(status, "هذا الحساب غير مصرح له بدخول لوحة الإدارة. استخدم أحد حسابَي الإدارة المعتمدين.");
         await signOut(auth);
@@ -3669,7 +3672,11 @@ if (!readyConfig()) {
         $("saveBtn").textContent = "نشر المنتج في المتجر";
         document.title = "إضافة منتج جديد | الدولي للعدد";
       }
-      try { await loadProducts(); await loadOrders(); }
+      try {
+        await loadProducts();
+        if ($("dashProducts")) $("dashProducts").textContent = String(products.length);
+        await loadOrders();
+      }
       catch (error) { console.error("Admin data load failed:", error); message(saveStatus, "تعذر تحميل المنتجات: " + (error && (error.code || error.message) ? (error.code || error.message) : "خطأ غير معروف") + "."); }
     });
   } catch (error) { console.error("Firebase initialization error:", error); message(status, "تعذر تهيئة Firebase (" + (error.code || error.message || "خطأ غير معروف") + "). راجع إعدادات Firebase."); }
