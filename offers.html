@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#b90f1c">
+<meta name="description" content="شاهد عروض الدولي الحالية على العدد الأصلية والمستوردة. خصومات سارية على منتجات مختارة، والمنتجات تتحدث تلقائيًا حسب مواعيد العروض.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ar_EG">
+<meta property="og:site_name" content="الدولي — العدد الأصلية والمستوردة">
+<meta property="og:title" content="عروض الدولي الحالية | خصومات على العدد الأصلية">
+<meta property="og:description" content="كل العروض السارية من الدولي في رابط واحد. افتح الصفحة لمشاهدة المنتجات وأسعارها ووقت انتهاء كل عرض.">
+<meta property="og:url" content="https://aldawly-website.pages.dev/offers.html">
+<meta property="og:image" content="https://aldawly-website.pages.dev/assets/store-hero.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>عروض الدولي الحالية | خصومات العدد الأصلية</title>
+<link rel="icon" href="assets/app-icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900;1000&display=swap" rel="stylesheet">
+<style>
+:root{font-family:Cairo,Tahoma,sans-serif;color:#20252b;background:#f3f5f7}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#fff 0,#f3f5f7 62%);min-height:100vh}
+a{color:inherit;text-decoration:none}.top{background:linear-gradient(120deg,#171b20,#303943);color:#fff;padding:17px 18px;border-bottom:4px solid #c81020}
+.top-inner,.wrap{width:min(1120px,calc(100% - 28px));margin:auto}.brand{font-size:20px;font-weight:1000}.brand small{display:block;font-size:11px;color:#e2e6eb;font-weight:700}
+.hero{margin:24px auto 18px;padding:25px 22px;border-radius:20px;background:linear-gradient(125deg,#9e0c19,#df1c2d 55%,#790b14);color:#fff;box-shadow:0 14px 35px #8f111d30}
+.hero h1{margin:0 0 7px;font-size:clamp(24px,4vw,36px);font-weight:1000}.hero p{margin:0;color:#ffe7e9;font-weight:700}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:17px}.btn{border:0;border-radius:11px;padding:11px 17px;font:900 13px Cairo;cursor:pointer}.btn-white{background:#fff;color:#b10d1a}.btn-glass{background:#ffffff20;color:#fff;border:1px solid #ffffff60}
+.status{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:18px 2px;color:#59616a;font-size:13px;font-weight:800}.count{color:#b30d1b}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding-bottom:36px}
+.card{overflow:hidden;border:1px solid #e1e5e9;border-radius:17px;background:#fff;box-shadow:0 7px 23px #17202a0d;position:relative}
+.visual{height:210px;display:grid;place-items:center;background:linear-gradient(145deg,#fff,#edf1f5);padding:14px;position:relative}
+.visual img{width:100%;height:100%;object-fit:contain}.placeholder{font-size:54px}
+.discount{position:absolute;top:12px;right:12px;background:#c81020;color:#fff;border-radius:9px;padding:6px 10px;font-size:13px;font-weight:1000;box-shadow:0 4px 12px #a00a1a35}
+.info{padding:14px}.brandline{font-size:11px;color:#7b838c;font-weight:900}.name{font-size:15px;line-height:1.6;margin:5px 0 9px;min-height:48px;font-weight:1000}
+.price{display:flex;align-items:center;gap:9px;flex-wrap:wrap;color:#bd101f;font-size:21px;font-weight:1000}.price del{font-size:13px;color:#939aa2;font-weight:700}
+.timer{margin:11px 0;padding:9px;border:1px solid #f0cdd0;border-radius:11px;background:#fff5f5;color:#a70c18}
+.timer-title{font-size:11px;font-weight:900;margin-bottom:7px}.units{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.unit{background:#fff;border:1px solid #f2dadd;border-radius:7px;text-align:center;padding:5px 2px}.unit b{display:block;font-size:17px;line-height:1.2;font-weight:1000}.unit small{font-size:9px;color:#81585c;font-weight:800}
+.open{display:block;text-align:center;margin-top:12px;background:#c81020;color:#fff;border-radius:10px;padding:11px;font-weight:900;font-size:13px}
+.empty,.loading,.error{grid-column:1/-1;text-align:center;padding:36px 15px;border:1px dashed #d7dce1;border-radius:15px;background:#fff;color:#68717a;font-weight:800}
+footer{text-align:center;color:#818991;font-size:11px;padding:0 12px 24px}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.visual{height:170px}.info{padding:11px}.name{font-size:13px;min-height:43px}.price{font-size:18px}}
+@media(max-width:430px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.visual{height:135px;padding:9px}.discount{top:8px;right:8px;font-size:11px;padding:4px 7px}.info{padding:9px}.name{font-size:12px;min-height:40px}.price{font-size:16px;gap:5px}.price del{font-size:11px}.timer{padding:6px;margin:8px 0}.unit b{font-size:14px}.unit small{font-size:8px}.hero{padding:20px 16px}.btn{padding:10px 12px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-inner"><a class="brand" href="index.html">الدولي <small>العدد الأصلية والمستوردة</small></a></div></header>
+<main class="wrap">
+<section class="hero">
+<h1>🔥 عروض الدولي الحالية</h1>
+<p>كل المنتجات اللي عليها خصومات سارية في مكان واحد — العروض والأسعار بتتحدث حسب مواعيدها.</p>
+<div class="actions">
+<button class="btn btn-white" id="shareBtn" type="button">مشاركة العروض على فيسبوك</button>
+<button class="btn btn-glass" id="copyBtn" type="button">نسخ لينك العروض</button>
+</div>
+</section>
+<div class="status"><span id="statusText">جاري تحميل العروض…</span><span class="count" id="offerCount"></span></div>
+<section class="grid" id="offersGrid" aria-live="polite"><div class="loading">جاري تحميل المنتجات والعروض…</div></section>
+</main>
+<footer>الدولي — العدد الأصلية والمستوردة · تتحدث قائمة العروض تلقائيًا عند فتح الصفحة</footer>
+<script src="firebase-config.js?v=20261206-offers"></script>
+<script type="module">
+import {initializeApp,getApps} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
+import {collection,getDocs,getDoc,doc,getFirestore} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
+const $=id=>document.getElementById(id), grid=$("offersGrid"), pageUrl=location.origin+location.pathname;
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=v=>new Intl.NumberFormat("ar-EG",{maximumFractionDigits:2}).format(v)+" ج.م";
+function price(v){if(typeof v==="number"&&Number.isFinite(v))return v;const n=Number(String(v??"").replace(/[^0-9.]/g,""));return Number.isFinite(n)&&n>0?n:null}
+function offerInfo(p){
+ const now=Date.now(),start=p.bulkDiscountStartsAt?Date.parse(p.bulkDiscountStartsAt):NaN,end=p.bulkDiscountEndsAt?Date.parse(p.bulkDiscountEndsAt):NaN;
+ const scheduled=!!(p.bulkDiscountStartsAt&&p.bulkDiscountEndsAt);
+ if(scheduled&&(!Number.isFinite(start)||!Number.isFinite(end)||now<start||now>=end))return null;
+ let deadline=scheduled?end:0;
+ if(p.offerTimerEnabled===true){const oe=Date.parse(p.offerEndsAt||"");if(!Number.isFinite(oe)||oe<=now)return null;if(!deadline||oe<deadline)deadline=oe}
+ const percent=Math.max(0,Math.min(90,Number(p.discountPercent)||0));
+ if(!percent)return null;
+ const base=price(p.price);if(base===null)return null;
+ return {percent,base,current:Math.round(base*(1-percent/100)*100)/100,deadline};
+}
+function timerMarkup(end){return end?'<div class="timer" data-end="'+end+'"><div class="timer-title">⏳ ينتهي العرض خلال</div><div class="units">'+[['days','يوم'],['hours','ساعة'],['minutes','دقيقة'],['seconds','ثانية']].map(([k,l])=>'<span class="unit"><b data-unit="'+k+'">00</b><small>'+l+'</small></span>').join("")+'</div></div>':""}
+function updateTimers(){document.querySelectorAll("[data-end]").forEach(node=>{const ms=Number(node.dataset.end)-Date.now();if(ms<=0){node.closest(".card")?.remove();return}const t=Math.floor(ms/1000),v={days:Math.floor(t/86400),hours:Math.floor(t%86400/3600),minutes:Math.floor(t%3600/60),seconds:t%60};Object.entries(v).forEach(([k,n])=>{const e=node.querySelector('[data-unit="'+k+'"]');if(e)e.textContent=String(n).padStart(2,"0")})})}
+async function load(){
+ try{
+  const cfg=window.DAWLY_FIREBASE_CONFIG||{};if(!cfg.apiKey)throw Error("تعذر الاتصال بقاعدة بيانات المنتجات");
+  const app=getApps().length?getApps()[0]:initializeApp(cfg),db=getFirestore(app);
+  const snap=await getDocs(collection(db,"products"));
+  const products=snap.docs.map(d=>Object.assign({},d.data(),{id:d.data().id??d.id})).filter(p=>p.hiddenFromStore!==true&&p.availability!=="unavailable").map(p=>({p,o:offerInfo(p)})).filter(x=>x.o).sort((a,b)=>b.o.percent-a.o.percent);
+  $("offerCount").textContent=products.length?products.length+" عرض ساري":"";
+  $("statusText").textContent=products.length?"المنتجات صاحبة الخصم الساري حاليًا":"لا توجد عروض سارية حاليًا";
+  if(!products.length){grid.innerHTML='<div class="empty">مفيش عروض سارية حاليًا. تابعنا علشان توصلك العروض الجديدة.</div>';return}
+  const imageDb=new Map();
+  grid.innerHTML=products.map(({p,o})=>{
+   const name=String(p.name||"منتج من الدولي"),brand=String(p.brand||p.brandName||p.cat||"الدولي"),href="product.html?id="+encodeURIComponent(String(p.id));
+   let image=p.image?'<img src="'+esc(p.image)+'" alt="'+esc(name)+'" loading="lazy">':p.imageId?'<img data-image-id="'+esc(p.imageId)+'" alt="'+esc(name)+'" loading="lazy">':'<span class="placeholder">🔧</span>';
+   return '<article class="card"><a class="visual" href="'+href+'">'+image+'<span class="discount">خصم '+o.percent+'%</span></a><div class="info"><div class="brandline">'+esc(brand)+'</div><h2 class="name">'+esc(name)+'</h2><div class="price"><span>'+money(o.current)+'</span><del>'+money(o.base)+'</del></div>'+timerMarkup(o.deadline)+'<a class="open" href="'+href+'">شاهد تفاصيل المنتج ←</a></div></article>';
+  }).join("");
+  grid.querySelectorAll("img[data-image-id]").forEach(async img=>{try{let url=imageDb.get(img.dataset.imageId);if(!url){const d=await getDoc(doc(db,"productImages",String(img.dataset.imageId)));url=d.exists()?String(d.data().data||""):"";imageDb.set(img.dataset.imageId,url)}if(url)img.src=url;else img.replaceWith(Object.assign(document.createElement("span"),{className:"placeholder",textContent:"🔧"}))}catch(_){img.replaceWith(Object.assign(document.createElement("span"),{className:"placeholder",textContent:"🔧"}))}});
+  updateTimers();setInterval(updateTimers,1000);
+ }catch(e){console.error(e);$("statusText").textContent="تعذر تحميل العروض";grid.innerHTML='<div class="error">حصلت مشكلة في تحميل العروض. حدّث الصفحة بعد قليل.</div>'}
+}
+$("shareBtn").addEventListener("click",()=>{const url="https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(pageUrl);window.open(url,"_blank","noopener,noreferrer")});
+$("copyBtn").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(pageUrl);$("copyBtn").textContent="تم نسخ الرابط ✓"}catch(_){window.prompt("انسخ رابط العروض:",pageUrl)}});
+load();
+</script>
+</body></html>
