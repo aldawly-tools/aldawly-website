@@ -1164,7 +1164,7 @@ body:has(#manager)>header .wrap{max-width:1500px!important;width:calc(100% - 36p
 <script src="onesignal-init.js?v=6"></script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
-import { getAuth, GoogleAuthProvider, EmailAuthProvider, onAuthStateChanged, signInWithPopup, signInWithEmailAndPassword, linkWithCredential, signOut, setPersistence, browserSessionPersistence } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
+import { getAuth, GoogleAuthProvider, EmailAuthProvider, onAuthStateChanged, signInWithRedirect, signInWithEmailAndPassword, linkWithCredential, signOut, setPersistence, browserSessionPersistence } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
 import { collection, deleteDoc, doc, getDoc, getDocs, getFirestore, setDoc, serverTimestamp, writeBatch, query, orderBy, updateDoc, runTransaction, where, increment } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
 
 const $ = function (id) { return document.getElementById(id); };
@@ -3108,16 +3108,24 @@ $("setupPasswordBtn").addEventListener("click", async function () {
   button.disabled = true;
   message(status, "تحقق من حساب Google الإداري لربط كلمة المرور…");
   try {
-    const provider = new GoogleAuthProvider();
-    provider.setCustomParameters({prompt:"select_account"});
-    const result = await signInWithPopup(auth, provider);
-    if (!isAuthorizedAdmin(result.user) || result.user.email.toLowerCase() !== ADMIN_LOGIN_EMAIL) {
+    let currentUser = auth.currentUser;
+    if (!currentUser || !isAuthorizedAdmin(currentUser) || currentUser.email.toLowerCase() !== ADMIN_LOGIN_EMAIL) {
+      if (currentUser) await signOut(auth);
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({prompt:"select_account"});
+      message(status, "سيتم تحويلك إلى Google للتحقق من حساب الإدارة. بعد الرجوع، اكتب كلمة المرور واضغط تفعيل كلمة المرور مرة أخرى.");
+      await signInWithRedirect(auth, provider);
+      return;
+    }
+    const hasPasswordProvider = currentUser.providerData.some(function (item) { return item.providerId === "password"; });
+    if (hasPasswordProvider) {
+      message(status, "كلمة المرور مفعّلة بالفعل. استخدم شاشة تسجيل الدخول باسم المستخدم admin.");
       await signOut(auth);
-      throw new Error("استخدم حساب Google الإداري الأساسي المصرّح به فقط لإعداد كلمة المرور.");
+      return;
     }
     const credential = EmailAuthProvider.credential(ADMIN_LOGIN_EMAIL, password);
-    await linkWithCredential(result.user, credential);
-    message(status, "تم تفعيل كلمة المرور. سجّل الخروج ثم ادخل باسم المستخدم admin وكلمة المرور الجديدة.");
+    await linkWithCredential(currentUser, credential);
+    message(status, "تم تفعيل كلمة المرور بنجاح. سجّل الدخول الآن باسم المستخدم admin وكلمة المرور الجديدة.");
     $("adminPassword").value = "";
     await signOut(auth);
   } catch (error) {
@@ -3656,6 +3664,16 @@ if (!readyConfig()) {
         message(status, "هذا الحساب غير مصرح له بدخول لوحة الإدارة. استخدم أحد حسابَي الإدارة المعتمدين.");
         await signOut(auth);
         $("loginBtn").disabled = false;
+        return;
+      }
+      const hasPasswordProvider = user.providerData.some(function (item) { return item.providerId === "password"; });
+      if (!hasPasswordProvider) {
+        $("manager").hidden = true;
+        $("manager").classList.add("hidden");
+        $("loginCard").hidden = false;
+        $("loginCard").classList.remove("hidden");
+        $("loginBtn").disabled = false;
+        message(status, "تم التحقق من حساب Google الإداري. اكتب كلمة مرور جديدة من 8 أحرف أو أكثر، ثم اضغط «تفعيل كلمة المرور» لإكمال الربط.");
         return;
       }
       $("loginCard").hidden = true;
