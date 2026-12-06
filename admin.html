@@ -735,7 +735,6 @@ body .wrap{max-width:1480px!important;width:calc(100% - 28px)!important}
           <div class="product-form-section-head"><span class="step">02</span><div><h3>السعر والمخزون</h3><p>حدد السعر والكمية وأي عرض خاص بالمنتج</p></div></div>
           <div class="product-form-grid">
             <div class="field"><label for="price">السعر</label><input id="price" placeholder="السعر عند الاستفسار"></div>
-            <div class="field"><label for="internalPrice">سعر داخلي للاستفسارات (للإدارة فقط)</label><input id="internalPrice" inputmode="decimal" placeholder="مثال: 1250"><small class="muted">هذا السعر محفوظ في سجل خاص بالإدارة ولا يظهر للزوار أو العملاء في المتجر.</small></div>
             <div class="field"><label for="stock">الكمية المتاحة بالمخزون</label><input id="stock" type="number" min="0" step="1" inputmode="numeric" placeholder="مثال: 25"><small class="muted">تُخصم الكمية تلقائيًا عند تأكيد الطلب.</small></div>
           </div>
           <div class="field offer-form-field">
@@ -1285,7 +1284,6 @@ function resetForm() {
   $("brandLogoEmpty").classList.remove("hidden");
   $("brandLogoStatus").textContent = "يتم حفظ اللوجو باسم البرند وإعادة استخدامه تلقائيًا مع باقي منتجات نفس الشركة.";
   $("pid").value = "";
-  $("internalPrice").value = "";
   $("discountPercent").value = "0";
   $("offerTimerEnabled").checked = false;
   $("offerEndsAt").value = "";
@@ -2563,8 +2561,6 @@ async function editProduct(id) {
   syncCategoryGroupFromSubcategory();
   dawlyCategoryManual=true; if($("categoryAutoHint"))$("categoryAutoHint").textContent="تم الحفاظ على قسم المنتج الحالي: "+$("cat").value+". غيّره يدويًا إذا لزم.";
   $("price").value = product.price || "";
-  $("internalPrice").value = "";
-  try { const privatePrice = await getDoc(doc(db, "adminProductPrices", String(product.id))); if (privatePrice.exists()) $("internalPrice").value = String(privatePrice.data().price || ""); } catch (privatePriceError) { console.warn("تعذر تحميل السعر الداخلي:", privatePriceError); message(saveStatus, "تعذر تحميل السعر الداخلي. تحقق من صلاحيات قاعدة البيانات قبل الحفظ."); }
   $("stock").value = Number.isInteger(product.stock) && product.stock >= 0 ? String(product.stock) : "";
   $("discountPercent").value = String(Math.max(0,Math.min(90,Number(product.discountPercent)||0)));
   $("offerTimerEnabled").checked = product.offerTimerEnabled === true;
@@ -3115,13 +3111,6 @@ $("productForm").addEventListener("submit", async function (event) {
       updatedAt:serverTimestamp()
     };
     await setDoc(doc(db, "products", String(id)), product);
-    const internalPrice = $("internalPrice").value.trim();
-    const privatePriceRef = doc(db, "adminProductPrices", String(id));
-    if (internalPrice) {
-      await setDoc(privatePriceRef, { productId:String(id), price:internalPrice, updatedAt:serverTimestamp(), updatedBy:auth.currentUser.email });
-    } else {
-      await deleteDoc(privatePriceRef);
-    }
     productSaved = true;
     await markCatalogChanged();
     if (imageChanged && previousImageIds.length) {
