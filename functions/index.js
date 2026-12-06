@@ -417,7 +417,7 @@ exports.adminPasskey=onRequest({region:"me-central1",cors:false,timeoutSeconds:3
     if(action==="authFinish"){
       const saved=await challengeRef.get();if(!saved.exists||saved.get("kind")!=="authentication"||saved.get("expiresAt")<Date.now())return res.status(400).json({error:"انتهت صلاحية طلب البصمة. أعد المحاولة."});
       const credentialId=String(req.body.response&&req.body.response.id||"");const credentialSnap=await credentialCol.doc(credentialId).get();if(!credentialSnap.exists||credentialSnap.get("uid")!==user.uid)return res.status(403).json({error:"مفتاح المرور غير مرتبط بهذا الحساب."});const stored=credentialSnap.data();
-      const verification=await verifyAuthenticationResponse({response:req.body.response,expectedChallenge:saved.get("challenge"),expectedOrigin:origin,expectedRPID:rpID,credential:{id:stored.credentialID,publicKey:passkeyBuffer(stored.publicKey),counter:Number(stored.counter)||0,transports:stored.transports||[]},requireUserVerification:true});
+      const verification=await verifyAuthenticationResponse({response:req.body.response,expectedChallenge:saved.get("challenge"),expectedOrigin:origin,expectedRPID:rpID,authenticator:{credentialID:passkeyBuffer(stored.credentialID),credentialPublicKey:passkeyBuffer(stored.publicKey),counter:Number(stored.counter)||0,transports:stored.transports||[]},requireUserVerification:true});
       if(!verification.verified)return res.status(401).json({error:"فشل تأكيد البصمة."});await credentialSnap.ref.update({counter:verification.authenticationInfo.newCounter,lastUsedAt:FieldValue.serverTimestamp()});await challengeRef.delete();await passkeySession(user.uid);return res.json({ok:true});
     }
     if(action==="logout"){
