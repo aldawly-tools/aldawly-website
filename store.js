@@ -982,6 +982,13 @@
         alert("لا يمكن طلب كمية أكبر من المتاح بالمخزون.");
         return;
       }
+      if (!(Number(line.unitPrice) > 0)) {
+        const captured = productPricing(item);
+        line.unitBasePrice = captured.base;
+        line.unitPrice = captured.current;
+        line.discountPercent = captured.percent;
+        line.priceCapturedAt = Date.now();
+      }
       line.qty += 1;
     } else {
       const captured = productPricing(item);
