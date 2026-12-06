@@ -123,6 +123,28 @@
     const n=Number(text);return Number.isFinite(n)&&n>0?n:null;
   }
   function money(value){return "EGP "+new Intl.NumberFormat("en-US",{maximumFractionDigits:2}).format(value);}
+  function productPricing(item) {
+    const base = parsePrice(item && item.price);
+    const now = Date.now();
+    const bulkStart = item && item.bulkDiscountStartsAt ? Date.parse(item.bulkDiscountStartsAt) : NaN;
+    const bulkEnd = item && item.bulkDiscountEndsAt ? Date.parse(item.bulkDiscountEndsAt) : NaN;
+    const hasBulkSchedule = !!(item && item.bulkDiscountStartsAt && item.bulkDiscountEndsAt);
+    const bulkNotStarted = hasBulkSchedule && (!Number.isFinite(bulkStart) || now < bulkStart);
+    const bulkExpired = hasBulkSchedule && (!Number.isFinite(bulkEnd) || now >= bulkEnd);
+    const timerEnabled = item && item.offerTimerEnabled === true;
+    const offerEnd = timerEnabled ? Date.parse(item.offerEndsAt || "") : NaN;
+    const offerExpired = timerEnabled && (!Number.isFinite(offerEnd) || offerEnd <= now);
+    const percent = (bulkNotStarted || bulkExpired || offerExpired)
+      ? 0 : Math.max(0, Math.min(90, Number(item && item.discountPercent) || 0));
+    const activeBulk = hasBulkSchedule && !bulkNotStarted && !bulkExpired;
+    const endsAt = activeBulk ? bulkEnd : (Number.isFinite(offerEnd) && !offerExpired ? offerEnd : NaN);
+    return {
+      base: base,
+      current: base === null ? null : (percent ? Math.round(base * (1 - percent / 100) * 100) / 100 : base),
+      percent: percent,
+      endsAt: Number.isFinite(endsAt) ? endsAt : 0
+    };
+  }
   function formatPrice(value) {
     let text = String(value == null ? "" : value).trim();
     if (!text || /استفسار|حسب الطلب/i.test(text)) return cleanProductCopy(text || "السعر عند الاستفسار");
