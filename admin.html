@@ -855,9 +855,12 @@ body:has(#manager)>header .wrap{max-width:1500px!important;width:calc(100% - 36p
 
 <main class="wrap">
   <section class="card" id="loginCard">
-    <h2>دخول صاحب المتجر</h2>
-    <p class="muted">سجّل الدخول بحساب Google المصرّح له بإدارة المتجر.</p>
-    <div class="actions"><button class="red" id="loginBtn" type="button">دخول بحساب Google</button><a class="link light" href="index.html">العودة إلى المتجر</a></div>
+    <h2>تسجيل دخول الإدارة</h2>
+    <p class="muted">أدخل اسم المستخدم وكلمة المرور للوصول الآمن إلى لوحة الدولي.</p>
+    <div class="field"><label for="adminUsername">اسم المستخدم</label><input id="adminUsername" type="text" autocomplete="username" placeholder="admin" dir="ltr"></div>
+    <div class="field"><label for="adminPassword">كلمة المرور</label><input id="adminPassword" type="password" autocomplete="current-password" placeholder="كلمة المرور" dir="ltr"></div>
+    <div class="actions"><button class="red" id="loginBtn" type="button">تسجيل الدخول</button><a class="link light" href="index.html">العودة إلى المتجر</a></div>
+    <details style="margin-top:14px"><summary style="cursor:pointer;color:#b7bec9;font-size:13px">إعداد كلمة المرور لأول مرة</summary><p class="muted">تحتاج هذه الخطوة مرة واحدة فقط: سجّل بحساب Google الإداري الحالي، ثم اربط كلمة مرور جديدة بحسابك. بعد ذلك استخدم admin وكلمة المرور.</p><button class="red" id="setupPasswordBtn" type="button">تفعيل كلمة المرور</button></details>
     <p class="status" id="status" aria-live="polite">جارٍ تجهيز لوحة الإدارة…</p>
   </section>
 
@@ -1160,7 +1163,7 @@ body:has(#manager)>header .wrap{max-width:1500px!important;width:calc(100% - 36p
 <script src="onesignal-init.js?v=6"></script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
-import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
+import { getAuth, GoogleAuthProvider, EmailAuthProvider, onAuthStateChanged, signInWithPopup, signInWithEmailAndPassword, linkWithCredential, signOut, setPersistence, browserSessionPersistence } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
 import { collection, deleteDoc, doc, getDoc, getDocs, getFirestore, setDoc, serverTimestamp, writeBatch, query, orderBy, updateDoc, runTransaction, where, increment } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
 
 const $ = function (id) { return document.getElementById(id); };
@@ -3062,29 +3065,64 @@ async function deleteProduct(id) {
   }
 }
 
+const ADMIN_LOGIN_EMAIL = "elgoharemahmoud@gmail.com";
+function adminLoginError(error) {
+  const messages = {
+    "auth/invalid-credential":"اسم المستخدم أو كلمة المرور غير صحيحة.",
+    "auth/wrong-password":"كلمة المرور غير صحيحة.",
+    "auth/user-not-found":"بيانات الدخول غير صحيحة. استخدم إعداد كلمة المرور لأول مرة.",
+    "auth/too-many-requests":"تم إيقاف المحاولات مؤقتًا لكثرة المحاولات. انتظر قليلًا ثم حاول.",
+    "auth/operation-not-allowed":"يلزم تفعيل Email/Password في إعدادات Firebase Authentication.",
+    "auth/email-already-in-use":"هذا البريد مرتبط بطريقة دخول أخرى بالفعل. تواصل مع الدعم لإتمام الربط بأمان.",
+    "auth/weak-password":"اختر كلمة مرور لا تقل عن 8 أحرف.",
+    "auth/provider-already-linked":"كلمة المرور مفعّلة بالفعل. استخدم شاشة تسجيل الدخول.",
+    "auth/popup-blocked":"اسمح بالنوافذ المنبثقة في Chrome ثم حاول مرة أخرى.",
+    "auth/popup-closed-by-user":"تم إغلاق نافذة التحقق قبل اكتمال العملية."
+  };
+  return messages[error.code] || ("تعذر إتمام العملية: " + (error.code || error.message || "خطأ غير معروف"));
+}
 $("loginBtn").addEventListener("click", async function () {
   if (!auth) { message(status, "خدمة تسجيل الدخول لم تجهز. حدّث الصفحة وحاول مرة أخرى."); return; }
+  const username = $("adminUsername").value.trim().toLowerCase();
+  const password = $("adminPassword").value;
+  if (username !== "admin") { message(status, "اسم المستخدم غير صحيح."); return; }
+  if (!password) { message(status, "اكتب كلمة المرور أولًا."); return; }
   $("loginBtn").disabled = true;
-  message(status, "جارٍ فتح تسجيل الدخول بحساب Google…");
+  message(status, "جارٍ التحقق من بيانات الدخول…");
+  try {
+    await signInWithEmailAndPassword(auth, ADMIN_LOGIN_EMAIL, password);
+  } catch (error) {
+    console.error("Admin password sign-in error:", error);
+    message(status, adminLoginError(error));
+    $("loginBtn").disabled = false;
+  }
+});
+$("setupPasswordBtn").addEventListener("click", async function () {
+  if (!auth) { message(status, "خدمة تسجيل الدخول لم تجهز."); return; }
+  const username = $("adminUsername").value.trim().toLowerCase();
+  const password = $("adminPassword").value;
+  if (username !== "admin") { message(status, "اكتب اسم المستخدم admin أولًا."); return; }
+  if (password.length < 8) { message(status, "اكتب كلمة مرور جديدة لا تقل عن 8 أحرف."); return; }
+  const button = $("setupPasswordBtn");
+  button.disabled = true;
+  message(status, "تحقق من حساب Google الإداري لربط كلمة المرور…");
   try {
     const provider = new GoogleAuthProvider();
     provider.setCustomParameters({prompt:"select_account"});
-    // Use popup authentication only. Redirect authentication can lose its
-    // temporary session state on mobile Chrome and partitioned browsers.
-    await signInWithPopup(auth, provider);
+    const result = await signInWithPopup(auth, provider);
+    if (!isAuthorizedAdmin(result.user) || result.user.email.toLowerCase() !== ADMIN_LOGIN_EMAIL) {
+      await signOut(auth);
+      throw new Error("استخدم حساب Google الإداري الأساسي المصرّح به فقط لإعداد كلمة المرور.");
+    }
+    const credential = EmailAuthProvider.credential(ADMIN_LOGIN_EMAIL, password);
+    await linkWithCredential(result.user, credential);
+    message(status, "تم تفعيل كلمة المرور. سجّل الخروج ثم ادخل باسم المستخدم admin وكلمة المرور الجديدة.");
+    $("adminPassword").value = "";
+    await signOut(auth);
   } catch (error) {
-    console.error("Firebase sign-in error:", error);
-    const messages = {
-      "auth/unauthorized-domain":"عنوان الموقع غير مضاف إلى النطاقات المصرح بها في Firebase Authentication.",
-      "auth/operation-not-allowed":"تسجيل الدخول بحساب Google غير مفعّل في Firebase Authentication.",
-      "auth/popup-blocked":"Chrome منع نافذة تسجيل الدخول. اسمح بالنوافذ المنبثقة لهذا الموقع ثم حاول مرة أخرى.",
-      "auth/popup-closed-by-user":"تم إغلاق نافذة Google قبل اكتمال تسجيل الدخول. حاول مرة أخرى.",
-      "auth/cancelled-popup-request":"يوجد طلب تسجيل دخول مفتوح بالفعل. انتظر لحظة ثم حاول مرة أخرى.",
-      "auth/network-request-failed":"تعذر الاتصال. تحقق من الإنترنت وحاول مرة أخرى."
-    };
-    message(status, messages[error.code] || ("تعذر تسجيل الدخول (" + (error.code || "خطأ غير معروف") + "). افتح الموقع في Chrome وحاول مرة أخرى."));
-    $("loginBtn").disabled = false;
-  }
+    console.error("Admin password setup error:", error);
+    message(status, adminLoginError(error));
+  } finally { button.disabled = false; }
 });
 $("enablePushBtn").addEventListener("click", async function () {
   const pushStatus = $("pushStatus");
@@ -3595,8 +3633,8 @@ if (!readyConfig()) {
     const app = initializeApp(config);
     db = getFirestore(app);
     auth = getAuth(app);
-    message(status, "خدمة الدخول جاهزة. استخدم حساب Google، ويمكن اختيار مفتاح المرور بالبصمة إذا كان مفعّلًا في حسابك.");
-    await setPersistence(auth, browserLocalPersistence);
+    message(status, "خدمة الدخول جاهزة. استخدم اسم المستخدم admin وكلمة المرور.");
+    await setPersistence(auth, browserSessionPersistence);
     onAuthStateChanged(auth, async function (user) {
       if (!user) {
         document.getElementById("dawlyAiLauncher")?.remove();
