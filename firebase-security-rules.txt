@@ -2,16 +2,14 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function isStoreAdmin() {
+      // الإدارة محصورة في عناوين البريد المعتمدة؛ لا نعتمد على
+      // مزود تسجيل الدخول أو حالة email_verified التي قد تختلف بعد ربط الحسابات.
       return request.auth != null
-        && (
-          request.auth.token.email_verified == true
-          || request.auth.token.firebase.sign_in_provider == "google.com"
-          || request.auth.token.firebase.identities.keys().hasAny(["google.com"])
-        )
-        && (
-          request.auth.token.email == "elgoharemahmoud@gmail.com"
-          || request.auth.token.email == "ahmedelgohare90@gmail.com"
-        );
+        && request.auth.token.email is string
+        && request.auth.token.email.lower() in [
+          "elgoharemahmoud@gmail.com",
+          "ahmedelgohare90@gmail.com"
+        ];
     }
 
     // Visitor records contain pseudonymous per-browser activity; never expose raw rows.
