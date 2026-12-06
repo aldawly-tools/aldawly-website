@@ -594,7 +594,7 @@
     document.body.appendChild(overlay);
   }
 
-  root.addEventListener("click", function (event) {
+  document.addEventListener("click", function (event) {
     const whatsappButton = event.target.closest("[data-whatsapp-share]");
     if (whatsappButton) {
       const productKey = whatsappButton.dataset.whatsappShare;
@@ -692,7 +692,7 @@
     copyShareCaption(caption).then(function (copied) {
       alert(copied ? "تم نسخ تفاصيل المنتج والرابط. يمكنك لصقها في واتساب أو فيسبوك." : "تعذر النسخ تلقائيًا. انسخ رابط المنتج من شريط العنوان.");
     });
-  });
+   }, true);
 
   function updateDetailOfferCountdown(){
     const node=document.getElementById("detailOfferCountdown");if(!node)return;
