@@ -835,6 +835,20 @@
       cart = cart.filter(function (line) { return validIds.has(String(line.id)); });
       if (cart.length !== before) skipPersist = false;
     }
+    // Capture the active price for restored cart lines once product data is available.
+    cart.forEach(function(line) {
+      if (Number(line.unitPrice) > 0) return;
+      const item = products.find(function(entry) {
+        return String(entry.id) === String(line.id) || (entry._docId !== undefined && String(entry._docId) === String(line.id));
+      });
+      if (!item) return;
+      const captured = productPricing(item);
+      line.unitBasePrice = captured.base;
+      line.unitPrice = captured.current;
+      line.discountPercent = captured.percent;
+      line.priceCapturedAt = Date.now();
+      skipPersist = false;
+    });
     if (!skipPersist) persistCart();
     const count = cart.reduce(function (sum, line) { return sum + line.qty; }, 0);
     if (cartCount) cartCount.textContent = String(count);
