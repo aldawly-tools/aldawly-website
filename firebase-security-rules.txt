@@ -3,7 +3,10 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function isStoreAdmin() {
       return request.auth != null
-        && request.auth.token.email_verified == true
+        && (
+          request.auth.token.email_verified == true
+          || request.auth.token.firebase.sign_in_provider == "google.com"
+        )
         && (
           request.auth.token.email == "elgoharemahmoud@gmail.com"
           || request.auth.token.email == "ahmedelgohare90@gmail.com"
