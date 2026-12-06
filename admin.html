@@ -3661,7 +3661,15 @@ if (!readyConfig()) {
         $("manager").classList.add("hidden");
         $("loginCard").hidden = false;
         $("loginCard").classList.remove("hidden");
-        message(status, "هذا الحساب غير مصرح له بدخول لوحة الإدارة. استخدم أحد حسابَي الإدارة المعتمدين.");
+        const rejectedEmail = String(user.email || "البريد غير متاح").trim().toLowerCase();
+        const rejectedVerified = user.emailVerified === true ? "البريد موثّق" : "البريد غير موثّق";
+        const rejectedProviders = (user.providerData || []).map(function (provider) { return provider.providerId; }).join(", ") || "غير معروف";
+        const rejectionReason = !user.email
+          ? "Firebase لم يُرجع بريدًا للحساب."
+          : !ADMIN_EMAILS.has(rejectedEmail)
+            ? "البريد غير موجود في قائمة الإدارة المعتمدة."
+            : "البريد موجود بالقائمة لكن حالة التوثيق غير مكتملة.";
+        message(status, "تعذر السماح بالدخول. البريد الذي استلمه Firebase: " + rejectedEmail + " — " + rejectedVerified + " — طريقة الدخول: " + rejectedProviders + ". السبب: " + rejectionReason);
         await signOut(auth);
         $("loginBtn").disabled = false;
         return;
