@@ -49,3 +49,40 @@
  :where(#productGrid,.product-grid,#featuredProductsGrid,#newArrivalsGrid,.home-products-shelf,.home-offers-grid,.recently-viewed-grid) article.product-card .product-price{font-size:16px!important;padding-top:6px!important}
 }
 @media(prefers-reduced-motion:reduce){:where(#productGrid,.product-grid,#featuredProductsGrid,#newArrivalsGrid,.home-products-shelf,.home-offers-grid,.recently-viewed-grid) article.product-card{transition:none!important}}
+
+/* Live countdown shown on every product card with an active scheduled discount */
+.product-card-countdown{
+ display:flex!important;flex-direction:column!important;gap:7px!important;
+ margin:8px 0 2px!important;padding:10px 11px!important;
+ border:1px solid rgba(215,25,32,.22)!important;border-radius:12px!important;
+ background:linear-gradient(135deg,#fff4f4 0%,#fff 100%)!important;
+ color:#9f1019!important;box-shadow:0 4px 13px rgba(185,18,30,.08)!important;
+}
+.product-card-countdown .offer-countdown-heading{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ gap:6px!important;font-size:11px!important;font-weight:900!important;color:#a40f19!important;
+}
+.product-card-countdown .offer-countdown-heading b{
+ padding:3px 7px!important;border-radius:999px!important;background:#d71920!important;
+ color:#fff!important;font-size:9px!important;white-space:nowrap!important;
+}
+.product-card-countdown .offer-countdown-units{
+ display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:5px!important;
+}
+.product-card-countdown .offer-countdown-units>span{
+ display:flex!important;flex-direction:column!important;align-items:center!important;
+ gap:2px!important;padding:5px 2px!important;border-radius:8px!important;
+ background:#fff!important;border:1px solid #f3d4d6!important;min-width:0!important;
+}
+.product-card-countdown .offer-countdown-units strong{
+ color:#b20f1b!important;font-size:17px!important;font-weight:1000!important;
+ line-height:1.1!important;font-variant-numeric:tabular-nums!important;
+}
+.product-card-countdown .offer-countdown-units small{
+ color:#7b5558!important;font-size:9px!important;font-weight:800!important;
+}
+@media(max-width:700px){
+ .product-card-countdown{padding:8px!important;margin:6px 0 1px!important;gap:5px!important}
+ .product-card-countdown .offer-countdown-units strong{font-size:14px!important}
+ .product-card-countdown .offer-countdown-heading{font-size:10px!important}
+}
