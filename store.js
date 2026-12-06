@@ -235,10 +235,12 @@
     const bulkNotStarted=hasBulkSchedule&&(!Number.isFinite(bulkStart)||now<bulkStart);
     const bulkExpired=hasBulkSchedule&&(!Number.isFinite(bulkEnd)||now>=bulkEnd);
     const timerEnabled=item && item.offerTimerEnabled===true;
-    const endsAt=timerEnabled?Date.parse(item.offerEndsAt||""):NaN;
-    const expired=timerEnabled && (!Number.isFinite(endsAt) || endsAt<=now);
-    const percent=(bulkNotStarted||bulkExpired||expired)?0:Math.max(0,Math.min(90,Number(item && item.discountPercent)||0));
-    return {base:base,current:base===null?null:(percent?Math.round(base*(1-percent/100)*100)/100:base),percent:percent,endsAt:Number.isFinite(endsAt)&&!expired?endsAt:0};
+    const offerEnd=timerEnabled?Date.parse(item.offerEndsAt||""):NaN;
+    const offerExpired=timerEnabled && (!Number.isFinite(offerEnd) || offerEnd<=now);
+    const percent=(bulkNotStarted||bulkExpired||offerExpired)?0:Math.max(0,Math.min(90,Number(item && item.discountPercent)||0));
+    const activeBulk=hasBulkSchedule&&!bulkNotStarted&&!bulkExpired;
+    const endsAt=activeBulk?bulkEnd:(Number.isFinite(offerEnd)&&!offerExpired?offerEnd:NaN);
+    return {base:base,current:base===null?null:(percent?Math.round(base*(1-percent/100)*100)/100:base),percent:percent,endsAt:Number.isFinite(endsAt)?endsAt:0};
   }
   function productCurrentPrice(item){return productPricing(item).current;}
   function isItemInCart(item) {
@@ -753,6 +755,7 @@
       const currentPrice = pricing.current;
       const compareAtPrice = pricing.percent ? pricing.base : legacyCompare;
       const discountPercent = pricing.percent || (currentPrice !== null && compareAtPrice !== null && compareAtPrice > currentPrice ? Math.round((compareAtPrice-currentPrice)/compareAtPrice*100) : 0);
+      const cardOfferTimer = pricing.percent && pricing.endsAt ? '<div class="product-offer-countdown product-card-countdown" data-offer-end="' + pricing.endsAt + '"><div class="offer-countdown-heading"><span>⏳ ينتهي العرض خلال</span><b>عرض محدود</b></div><div class="offer-countdown-units"><span><strong data-time-unit="days">00</strong><small>يوم</small></span><span><strong data-time-unit="hours">00</strong><small>ساعة</small></span><span><strong data-time-unit="minutes">00</strong><small>دقيقة</small></span><span><strong data-time-unit="seconds">00</strong><small>ثانية</small></span></div></div>' : '';
       const stockKnown = Number.isInteger(item.stock) && item.stock >= 0;
       const stockOut = item.availability === "unavailable" || (item.availability !== "available" && stockKnown && item.stock === 0);
       const alreadyInCart = isItemInCart(item);
@@ -766,6 +769,7 @@
         '<div class="product-card-status">' + stockLabel + '</div>' +
         descriptionMarkup +
         '<span class="product-price' + (currentPrice === null ? ' price-on-request' : '') + '">' + (pricing.percent ? '<strong>'+escapeHtml(money(currentPrice))+'</strong><del>'+escapeHtml(money(compareAtPrice))+'</del><em class="product-discount">خصم '+discountPercent+'%</em>' : (discountPercent ? escapeHtml(money(currentPrice))+'<del>'+escapeHtml(money(compareAtPrice))+'</del><em class="product-discount">خصم '+discountPercent+'%</em>' : escapeHtml(formatPrice(item.price)))) + (item.saleByPiece === true ? '<small class="product-price-note"> · متاح البيع بالقطعة</small>' : '') + '</span>' +
+        cardOfferTimer +
         '<div class="card-cart-actions"><button class="button-primary home-shelf-add product-add-cart-prominent' + (alreadyInCart ? ' is-in-cart' : '') + '" type="button" data-add="' + escapeHtml(item.id) + '"' + (stockOut || alreadyInCart ? ' disabled aria-disabled="true"' : '') + '>' + (alreadyInCart ? '<span>مضافة بالفعل</span>' : '<span class="add-cart-icon" aria-hidden="true">🛒</span><span>أضف إلى السلة</span>') + '</button></div>' +
         '<div class="product-card-tools" aria-label="إجراءات المنتج"><button class="quick-view-trigger" type="button" data-quick-view="' + escapeHtml(item.id) + '" aria-label="معاينة سريعة" title="معاينة سريعة">◉</button><button class="share-product-button" type="button" data-share-product="' + escapeHtml(item.id) + '" aria-label="مشاركة المنتج" title="مشاركة المنتج">↗</button></div>' +
         '</div></article>';
