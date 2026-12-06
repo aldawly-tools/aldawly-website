@@ -1,5 +1,5 @@
 User-agent: *
-Allow: /
+Allow: /\nAllow: /ai-catalog.html
 Disallow: /admin.html
 Disallow: /admin
 
