@@ -524,23 +524,48 @@
     window.location.href = intent;
   }
 
-  function showWhatsAppChoice(caption) {
+  function showWhatsAppChoice(caption, item, productUrl, button) {
     const existing = document.getElementById("dawlyWhatsAppChoice");
     if (existing) existing.remove();
     const overlay = document.createElement("div");
     overlay.id = "dawlyWhatsAppChoice";
     overlay.style.cssText = "position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;padding:20px";
     overlay.innerHTML =
-      '<div role="dialog" aria-modal="true" aria-labelledby="dawlyWhatsAppTitle" style="width:min(100%,360px);background:#fff;border-radius:18px;padding:22px;box-shadow:0 18px 60px rgba(0,0,0,.28);text-align:center;color:#18212b">' +
-      '<h3 id="dawlyWhatsAppTitle" style="margin:0 0 8px;font-size:19px">اختار تطبيق واتساب</h3>' +
-      '<p style="margin:0 0 18px;color:#667085;font-size:13px">هتفتح محادثة المنتج بالرسالة وتفاصيل العرض</p>' +
-      '<button type="button" data-wa-app="com.whatsapp" style="display:block;width:100%;padding:14px;margin:9px 0;border:0;border-radius:12px;background:#20b95a;color:#fff;font-size:16px;font-weight:800">WhatsApp العادي</button>' +
-      '<button type="button" data-wa-app="com.whatsapp.w4b" style="display:block;width:100%;padding:14px;margin:9px 0;border:0;border-radius:12px;background:#087f5b;color:#fff;font-size:16px;font-weight:800">WhatsApp Business</button>' +
+      '<div role="dialog" aria-modal="true" aria-labelledby="dawlyWhatsAppTitle" style="width:min(100%,370px);background:#fff;border-radius:18px;padding:22px;box-shadow:0 18px 60px rgba(0,0,0,.28);text-align:center;color:#18212b">' +
+      '<h3 id="dawlyWhatsAppTitle" style="margin:0 0 8px;font-size:19px">إرسال استفسار المنتج</h3>' +
+      '<p style="margin:0 0 16px;color:#667085;font-size:13px">اختار طريقة الإرسال</p>' +
+      '<button type="button" data-wa-image-share style="display:block;width:100%;padding:14px;margin:9px 0;border:0;border-radius:12px;background:#c8101e;color:#fff;font-size:15px;font-weight:800">📷 إرسال الصورة والرسالة</button>' +
+      '<p style="margin:0 0 12px;color:#667085;font-size:11px">بعد الضغط هتختار واتساب العادي أو Business من قائمة المشاركة</p>' +
+      '<button type="button" data-wa-app="com.whatsapp" style="display:block;width:100%;padding:12px;margin:8px 0;border:0;border-radius:12px;background:#20b95a;color:#fff;font-size:15px;font-weight:800">WhatsApp العادي — رسالة ورابط</button>' +
+      '<button type="button" data-wa-app="com.whatsapp.w4b" style="display:block;width:100%;padding:12px;margin:8px 0;border:0;border-radius:12px;background:#087f5b;color:#fff;font-size:15px;font-weight:800">WhatsApp Business — رسالة ورابط</button>' +
       '<button type="button" data-wa-cancel style="display:block;width:100%;padding:10px;margin-top:8px;border:1px solid #e5e7eb;border-radius:12px;background:#fff;color:#475467;font-size:14px">إلغاء</button>' +
       '</div>';
-    overlay.addEventListener("click", function(event) {
+    overlay.addEventListener("click", async function(event) {
       if (event.target === overlay || event.target.closest("[data-wa-cancel]")) {
         overlay.remove();
+        return;
+      }
+      const imageChoice = event.target.closest("[data-wa-image-share]");
+      if (imageChoice) {
+        if (!navigator.share || !navigator.canShare || typeof window.DAWLY_CREATE_PRODUCT_SHARE_FILE !== "function") {
+          alert("مشاركة الصور غير مدعومة في هذا المتصفح. اختار واتساب لإرسال الرسالة والرابط، ثم أرفق الصورة يدويًا.");
+          return;
+        }
+        imageChoice.disabled = true;
+        imageChoice.textContent = "جارٍ تجهيز صورة المنتج...";
+        try {
+          const file = await window.DAWLY_CREATE_PRODUCT_SHARE_FILE(item, productUrl, button);
+          if (!file || !navigator.canShare({files:[file]})) throw new Error("مشاركة الملفات غير مدعومة");
+          overlay.remove();
+          await navigator.share({files:[file], title:cleanProductName(item.name || "منتج من الدولي"), text:caption});
+        } catch (error) {
+          if (!error || error.name !== "AbortError") {
+            console.error("Product image share failed:", error);
+            alert("تعذر تجهيز أو مشاركة الصورة. جرّب اختيار واتساب وإرفاق الصورة يدويًا.");
+          }
+          imageChoice.disabled = false;
+          imageChoice.textContent = "📷 إرسال الصورة والرسالة";
+        }
         return;
       }
       const choice = event.target.closest("[data-wa-app]");
@@ -551,29 +576,6 @@
     });
     document.body.appendChild(overlay);
   }
-
-  root.addEventListener("click", function (event) {
-    const whatsappButton = event.target.closest("[data-whatsapp-share]");
-    if (!whatsappButton) return;
-    const item = (cloudProducts || fallbackProducts).find(function (p) { return String(p.id) === String(whatsappButton.dataset.whatsappShare); });
-    if (!item) { alert("تعذر تحميل بيانات المنتج."); return; }
-    const name = cleanProductName(item.name || "منتج من متجر الدولي");
-    const productUrl = new URL("product?id=" + encodeURIComponent(item.id), window.location.href).toString();
-    const pricing = productPricing(item);
-    const offerLines = pricing.percent > 0
-      ? "🔥 عرض ساري - خصم " + pricing.percent + "%\\nالسعر قبل الخصم: " + formatPrice(pricing.base) + "\\nالسعر بعد الخصم: " + formatPrice(pricing.current) + (pricing.endsAt ? "\\nينتهي العرض: " + new Date(pricing.endsAt).toLocaleString("ar-EG") : "")
-      : "💰 السعر: " + formatPrice(item.price);
-    const caption = [
-      "السلام عليكم، أريد الاستفسار عن المنتج:",
-      "🧰 " + name,
-      item.brand ? "🏷️ الماركة: " + displayBrand(item.brand) : "",
-      offerLines,
-      item.cat ? "📂 القسم: " + item.cat : "",
-      "🔗 رابط المنتج والصورة: " + productUrl,
-      "الدولي للعدد الأصلية والمستوردة"
-    ].filter(Boolean).join("\\n");
-    showWhatsAppChoice(caption);
-  });
 
   root.addEventListener("click", function (event) {
     const shareButton = event.target.closest("[data-share-product]");
