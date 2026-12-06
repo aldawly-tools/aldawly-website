@@ -607,7 +607,17 @@
       }
       const name = cleanProductName(item.name || "منتج من متجر الدولي");
       const productUrl = new URL("product?id=" + encodeURIComponent(item.id), window.location.href).toString();
-      const description = cleanProductCopy(item.desc || item.specs || "للاستفسار عن المواصفات والتوفر تواصل مع متجر الدولي.");
+      const rawDescription = cleanProductCopy(item.desc || item.specs || "للاستفسار عن المواصفات والتوفر تواصل مع متجر الدولي.");
+      const description = rawDescription
+        .replace(/\\\\n/g, "\\n")
+        .replace(/\\r/g, "")
+        .split(/\\n+/)
+        .map(function (line) {
+          return line.trim().replace(/^\\*+\\s*/, "").replace(/^[-•]+\\s*/, "");
+        })
+        .filter(Boolean)
+        .map(function (line) { return "• " + line; })
+        .join("\\n");
       const pricing = productPricing(item);
       const offerLines = pricing.percent > 0
         ? "🔥 عرض ساري - خصم " + pricing.percent + "%\\nالسعر قبل الخصم: " + formatPrice(pricing.base) + "\\nالسعر بعد الخصم: " + formatPrice(pricing.current) + (pricing.endsAt ? "\\nينتهي العرض: " + new Date(pricing.endsAt).toLocaleString("ar-EG") : "")
