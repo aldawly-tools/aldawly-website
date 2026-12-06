@@ -228,10 +228,16 @@
   }
   function productPricing(item) {
     const base=parsePrice(item && item.price);
+    const now=Date.now();
+    const bulkStart=item&&item.bulkDiscountStartsAt?Date.parse(item.bulkDiscountStartsAt):NaN;
+    const bulkEnd=item&&item.bulkDiscountEndsAt?Date.parse(item.bulkDiscountEndsAt):NaN;
+    const hasBulkSchedule=!!(item&&item.bulkDiscountStartsAt&&item.bulkDiscountEndsAt);
+    const bulkNotStarted=hasBulkSchedule&&(!Number.isFinite(bulkStart)||now<bulkStart);
+    const bulkExpired=hasBulkSchedule&&(!Number.isFinite(bulkEnd)||now>=bulkEnd);
     const timerEnabled=item && item.offerTimerEnabled===true;
     const endsAt=timerEnabled?Date.parse(item.offerEndsAt||""):NaN;
-    const expired=timerEnabled && (!Number.isFinite(endsAt) || endsAt<=Date.now());
-    const percent=expired?0:Math.max(0,Math.min(90,Number(item && item.discountPercent)||0));
+    const expired=timerEnabled && (!Number.isFinite(endsAt) || endsAt<=now);
+    const percent=(bulkNotStarted||bulkExpired||expired)?0:Math.max(0,Math.min(90,Number(item && item.discountPercent)||0));
     return {base:base,current:base===null?null:(percent?Math.round(base*(1-percent/100)*100)/100:base),percent:percent,endsAt:Number.isFinite(endsAt)&&!expired?endsAt:0};
   }
   function productCurrentPrice(item){return productPricing(item).current;}
