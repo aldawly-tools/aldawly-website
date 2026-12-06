@@ -842,7 +842,11 @@
       if (!item) {
         return '<div class="cart-row"><div><strong>منتج محفوظ في السلة</strong><small>تعذر تحميل بيانات المنتج. حدّث صفحة المنتجات ثم أعد فتح السلة.</small><div class="quantity"><span>الكمية: ' + line.qty + '</span></div></div><button class="remove-item" type="button" data-remove="' + escapeHtml(line.id) + '">حذف</button></div>';
       }
-      const price = productCurrentPrice(item);
+      const itemPricing = productPricing(item);
+      const price = itemPricing.current;
+      const cartPriceHtml = itemPricing.percent > 0
+        ? '<small class="cart-original-price" style="display:block;color:#747b84;text-decoration:line-through;font-weight:700">قبل الخصم: ' + escapeHtml(money(itemPricing.base)) + '</small><strong class="cart-current-price" style="display:block;color:#b70e1b;font-size:15px;font-weight:1000">بعد الخصم: ' + escapeHtml(money(price)) + '</strong><span class="cart-discount-badge" style="display:inline-block;margin:3px 0 5px;padding:3px 8px;border-radius:7px;background:#fff0f1;color:#b70e1b;font-size:12px;font-weight:1000">خصم ' + itemPricing.percent + '%</span>'
+        : '<small class="cart-regular-price">' + escapeHtml(formatPrice(item.price)) + '</small>';
       const lineTotal = price === null ? "" : '<small class="cart-line-total">مجموع هذا المنتج: ' + escapeHtml(money(price * line.qty)) + '</small>';
       const cartDescription = cleanProductCopy(item.desc || item.description || item.details || item.specs || item.title || "");
       const cartDetails = cartDescription ? '<button class="cart-details-toggle" type="button" data-cart-details aria-expanded="false">عرض التفاصيل الفنية <span aria-hidden="true">＋</span></button><small class="cart-product-description" hidden><b>التفاصيل: </b>' + escapeHtml(cartDescription.length > 260 ? cartDescription.slice(0,257) + "…" : cartDescription) + '</small>' : '';
@@ -851,7 +855,7 @@
         : item.imageId
           ? '<img data-cart-image="' + escapeHtml(item.imageId) + '" alt="" width="80" height="80" loading="lazy" decoding="async">'
           : '<span aria-hidden="true">🔧</span>';
-      return '<div class="cart-row"><div class="cart-product-main"><div class="cart-product-thumb">' + cartImage + '</div><div class="cart-product-copy"><strong>' + escapeHtml(cleanProductName(item.name)) + '</strong>' + cartDetails + '<small>' + escapeHtml(formatPrice(item.price)) + '</small>' + lineTotal +
+      return '<div class="cart-row"><div class="cart-product-main"><div class="cart-product-thumb">' + cartImage + '</div><div class="cart-product-copy"><strong>' + escapeHtml(cleanProductName(item.name)) + '</strong>' + cartDetails + cartPriceHtml + lineTotal +
         '<div class="quantity"><button type="button" data-qty="' + escapeHtml(item.id) + '" data-delta="-1" aria-label="تقليل الكمية">−</button><span>' + line.qty + '</span><button type="button" data-qty="' + escapeHtml(item.id) + '" data-delta="1" aria-label="زيادة الكمية">+</button></div></div></div>' +
         '<button class="remove-item" type="button" data-remove="' + escapeHtml(item.id) + '">حذف</button></div>';
     }).join("") : '<div class="empty-cart">السلة فارغة حاليًا</div>';
@@ -1621,12 +1625,14 @@
       });
       if (!item) return "";
       const productUrl = new URL("product.html?id=" + encodeURIComponent(item.id), window.location.href).toString();
-      const price = productCurrentPrice(item);
+      const itemPricing = productPricing(item);
+      const price = itemPricing.current;
       const brand = productBrand(item);
       const code = item.sku || item.code || item.model || item.partNumber || "";
       return (index + 1) + ") " + cleanOrderProductName(item.name).slice(0, 160) +
         (brand ? "\nالماركة: " + brand : "") + (code ? "\nالكود: " + String(code).slice(0, 70) : "") +
-        "\nالكمية: " + line.qty + "\nالسعر: " + (price === null ? "عند الاستفسار" : money(price)) +
+        (itemPricing.percent > 0 ? "\n🔥 عرض ساري - خصم " + itemPricing.percent + "%\nالسعر قبل الخصم: " + money(itemPricing.base) + "\nالسعر بعد الخصم: " + money(price) + (itemPricing.endsAt ? "\nينتهي العرض: " + new Date(itemPricing.endsAt).toLocaleString("ar-EG") : "") : "\nالسعر: " + (price === null ? "عند الاستفسار" : money(price))) +
+        "\nالكمية: " + line.qty +
         "\nالإجمالي: " + (price === null ? "عند الاستفسار" : money(price * line.qty)) +
         "\nرابط المنتج: " + productUrl;
     }).filter(Boolean);
