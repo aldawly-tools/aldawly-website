@@ -1083,7 +1083,7 @@
         '<h2 id="quickViewTitle">' + escapeHtml(name) + '</h2>' +
         '<p class="quick-view-description">' + escapeHtml(description) + '</p>' +
         (specs ? '<div class="quick-view-specs">' + escapeHtml(specs) + '</div>' : '') +
-        '<div class="quick-view-price">' + (productPricing(item).percent ? '<strong>'+escapeHtml(money(productPricing(item).current))+'</strong><del>'+escapeHtml(money(productPricing(item).base))+'</del><em class="product-discount">خصم '+productPricing(item).percent+'%</em>' : escapeHtml(formatPrice(item.price))) + '</div>' +
+        '<div class="quick-view-price">' + (productPricing(item).percent ? '<strong>'+escapeHtml(money(productPricing(item).current))+'</strong><del>'+escapeHtml(money(productPricing(item).base))+'</del><em class="product-discount">خصم '+productPricing(item).percent+'%</em>' : escapeHtml(formatPrice(item.price))) + (item.saleByPiece === true ? '<small class="product-price-note" style="display:inline-block;margin-inline-start:8px;padding:5px 9px;border:1px solid #f2c4c8;border-radius:8px;background:#fff3f4;color:#b20f1b;font-size:12px;font-weight:900">متاح البيع بالقطعة</small>' : '') + '</div>' +
         '<div class="quick-view-actions"><a class="quick-view-details" href="product.html?id=' + encodeURIComponent(String(item.id)) + '">عرض التفاصيل الكاملة</a>' +
         '<button class="button-primary" type="button" data-add="' + escapeHtml(item.id) + '"' + (soldOut ? ' disabled' : '') + '>' + (soldOut ? 'غير متاح حاليًا' : 'أضف إلى السلة') + '</button></div></div>';
       modal.classList.add("is-open");
