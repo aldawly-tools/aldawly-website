@@ -384,39 +384,3 @@ exports.notifySiteVisit = onRequest(
     }
   }
 );
-
-
-// Secure administrator PIN second factor. PIN hashes stay server-side.
-const adminPinEmails = ["elgoharemahmoud@gmail.com", "ahmedelgohare90@gmail.com"];
-const pinOrigins = new Set(["https://aldawly-website.pages.dev", "https://aldawlytools.com.eg", "https://www.aldawlytools.com.eg"]);
-const pinCrypto = require("crypto");
-function pinCors(req,res){const origin=req.get("origin")||"";if(!pinOrigins.has(origin))return false;res.set("Access-Control-Allow-Origin",origin).set("Vary","Origin").set("Access-Control-Allow-Headers","Authorization, Content-Type").set("Access-Control-Allow-Methods","POST, OPTIONS");return true;}
-async function pinAdmin(req){const header=String(req.get("authorization")||"");const match=header.match(/^Bearer (.+)$/);if(!match)throw Object.assign(new Error("سجّل الدخول بحساب Google أولًا."),{status:401});const decoded=await getAuth().verifyIdToken(match[1]);if(!decoded.email_verified||!adminPinEmails.includes(String(decoded.email||"").toLowerCase()))throw Object.assign(new Error("الحساب غير مصرح له."),{status:403});return decoded;}
-async function grantPinSession(uid){const sessionId=pinCrypto.randomBytes(32).toString("base64url");const user=await getAuth().getUser(uid);const claims={...(user.customClaims||{})};delete claims.passkey_session;claims.admin_pin_session=sessionId;await getAuth().setCustomUserClaims(uid,claims);await getFirestore().collection("adminPinSessions").doc(uid).set({sessionId,updatedAt:FieldValue.serverTimestamp()});}
-exports.adminPin=onRequest({region:"me-central1",cors:false,timeoutSeconds:30,memory:"256MiB"},async(req,res)=>{
-  res.set("Cache-Control","no-store");if(!pinCors(req,res))return res.status(403).json({error:"مصدر الطلب غير مسموح."});if(req.method==="OPTIONS")return res.status(204).send("");if(req.method!=="POST")return res.status(405).json({error:"الطلب غير مدعوم."});
-  try{
-    const user=await pinAdmin(req),db=getFirestore(),action=String(req.body&&req.body.action||""),credentialRef=db.collection("adminPinCredentials").doc(user.uid),attemptRef=db.collection("adminPinAttempts").doc(user.uid);
-    if(action==="status"){const saved=await credentialRef.get();return res.json({registered:saved.exists});}
-    if(action==="setup"||action==="verify"){
-      const pin=String(req.body&&req.body.pin||"");if(!/^\d{6}$/.test(pin))return res.status(400).json({error:"رقم PIN يجب أن يتكون من 6 أرقام."});
-      const saved=await credentialRef.get();
-      if(action==="setup"){
-        if(saved.exists)return res.status(409).json({error:"يوجد PIN مسجل بالفعل. أدخل الرقم الحالي."});
-        const salt=pinCrypto.randomBytes(16).toString("hex"),hash=pinCrypto.scryptSync(pin,salt,64).toString("hex");
-        await credentialRef.create({salt,hash,createdAt:FieldValue.serverTimestamp()});await grantPinSession(user.uid);return res.json({ok:true});
-      }
-      if(!saved.exists)return res.status(404).json({error:"لم يتم إنشاء PIN لهذا الحساب. أعد تسجيل الدخول وحاول الإعداد."});
-      const attempt=await attemptRef.get(),lockedUntil=Number(attempt.exists&&attempt.get("lockedUntil")||0);
-      if(lockedUntil>Date.now())return res.status(429).json({error:"تم إيقاف المحاولات مؤقتًا. انتظر 10 دقائق ثم حاول."});
-      const data=saved.data(),candidate=pinCrypto.scryptSync(pin,String(data.salt),64),expected=Buffer.from(String(data.hash),"hex");
-      const ok=expected.length===candidate.length&&pinCrypto.timingSafeEqual(expected,candidate);
-      if(!ok){const count=Number(attempt.exists&&attempt.get("count")||0)+1;await attemptRef.set({count,lockedUntil:count>=5?Date.now()+10*60*1000:0,updatedAt:FieldValue.serverTimestamp()},{merge:true});return res.status(401).json({error:count>=5?"محاولات كثيرة غير صحيحة. تم إيقاف المحاولة 10 دقائق.":"رقم PIN غير صحيح."});}
-      await attemptRef.delete();await grantPinSession(user.uid);return res.json({ok:true});
-    }
-    if(action==="logout"){
-      await db.collection("adminPinSessions").doc(user.uid).delete();const u=await getAuth().getUser(user.uid);const claims={...(u.customClaims||{})};delete claims.admin_pin_session;delete claims.passkey_session;await getAuth().setCustomUserClaims(user.uid,claims);await getAuth().revokeRefreshTokens(user.uid);return res.json({ok:true});
-    }
-    return res.status(400).json({error:"إجراء غير معروف."});
-  }catch(error){logger.error("Admin PIN request failed.",{message:safeText(error&&error.message,160)});return res.status(error.status||500).json({error:error.status?error.message:"تعذر تنفيذ التحقق برقم PIN. حاول مرة أخرى."});}
-});
