@@ -551,20 +551,37 @@
           alert("مشاركة الصور غير مدعومة في هذا المتصفح. اختار واتساب لإرسال الرسالة والرابط، ثم أرفق الصورة يدويًا.");
           return;
         }
-        imageChoice.disabled = true;
-        imageChoice.textContent = "جارٍ تجهيز صورة المنتج...";
+        const readyFile = typeof window.DAWLY_GET_PREPARED_PRODUCT_SHARE === "function"
+          ? window.DAWLY_GET_PREPARED_PRODUCT_SHARE(item.id) : null;
+        if (!readyFile) {
+          imageChoice.disabled = true;
+          imageChoice.textContent = "جارٍ تجهيز صورة المنتج...";
+          if (typeof window.DAWLY_PREPARE_PRODUCT_SHARE === "function") {
+            window.DAWLY_PREPARE_PRODUCT_SHARE(item, productUrl, button).then(function(file) {
+              imageChoice.disabled = false;
+              imageChoice.textContent = "📷 الصورة جاهزة — اضغط للإرسال";
+              if (!file) alert("تعذر تجهيز صورة المنتج. جرّب واتساب وأرفق الصورة يدويًا.");
+            });
+          } else {
+            imageChoice.disabled = false;
+            imageChoice.textContent = "📷 إرسال الصورة والرسالة";
+            alert("أداة تجهيز الصورة غير متاحة في هذه الصفحة.");
+          }
+          return;
+        }
+        if (!navigator.canShare({files:[readyFile]})) {
+          alert("المتصفح لا يدعم إرسال الصور مباشرة. اختار واتساب وأرفق الصورة يدويًا.");
+          return;
+        }
         try {
-          const file = await window.DAWLY_CREATE_PRODUCT_SHARE_FILE(item, productUrl, button);
-          if (!file || !navigator.canShare({files:[file]})) throw new Error("مشاركة الملفات غير مدعومة");
+          const sharing = navigator.share({files:[readyFile], title:cleanProductName(item.name || "منتج من الدولي"), text:caption});
           overlay.remove();
-          await navigator.share({files:[file], title:cleanProductName(item.name || "منتج من الدولي"), text:caption});
+          await sharing;
         } catch (error) {
           if (!error || error.name !== "AbortError") {
             console.error("Product image share failed:", error);
-            alert("تعذر تجهيز أو مشاركة الصورة. جرّب اختيار واتساب وإرفاق الصورة يدويًا.");
+            alert("تعذرت مشاركة الصورة. جرّب مرة أخرى أو أرفقها يدويًا.");
           }
-          imageChoice.disabled = false;
-          imageChoice.textContent = "📷 إرسال الصورة والرسالة";
         }
         return;
       }
