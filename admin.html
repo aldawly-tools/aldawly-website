@@ -605,6 +605,12 @@ body .wrap{max-width:1480px!important;width:calc(100% - 28px)!important}
     <section class="admin-home admin-panel" id="dashboardPanel" role="tabpanel">
       <div class="admin-welcome"><div><span class="admin-eyebrow">لوحة التحكم</span><h2>أهلاً بك في إدارة المتجر 👋</h2><p>تابع منتجاتك وطلبات العملاء وكل نشاط المتجر من مكان واحد.</p></div><a class="link light" href="index.html">فتح المتجر ↗</a></div>
       <article class="overview-panel" id="stockNotificationCard" style="margin:0 0 18px;border:1px solid #f0dfe0"><div class="overview-panel-head"><div><h4>🔔 تنبيهات المخزون على الموبايل</h4><small>إشعار عند نفاد منتج أو وصوله للحد الأدنى أثناء فتح لوحة الإدارة</small></div><span class="overview-chip" id="stockNotificationState">غير مفعّلة</span></div><p class="muted" style="margin:8px 0 12px">التنبيهات مجانية. اسمح للمتصفح بإرسال الإشعارات، واترك لوحة الإدارة مفتوحة لاستقبال التنبيه عند تغيّر المخزون.</p><div class="actions"><button type="button" class="red" id="enableStockNotifications">تفعيل إشعارات الموبايل</button><button type="button" class="light" id="testStockNotification">إرسال إشعار تجريبي</button></div><p class="status" id="stockNotificationStatus" aria-live="polite" style="margin-top:10px"></p></article>
+      <article class="overview-panel" id="visitorNotificationCard" style="margin:0 0 18px;border:1px solid #dce7f5">
+        <div class="overview-panel-head"><div><h4>🔔 إشعارات الزوار والطلبات</h4><small>إشعار على هذا الهاتف عند دخول زائر جديد أو وصول طلب جديد</small></div><span class="overview-chip" id="visitorNotificationState">لم يتم التفعيل</span></div>
+        <p class="muted" style="margin:8px 0 12px">فعّل الإشعارات مرة واحدة واسمح بها من Chrome لاستقبال تنبيهات المتجر على هذا الهاتف.</p>
+        <div class="actions"><button type="button" class="red" id="enablePushBtn">تفعيل إشعارات الزوار والطلبات</button></div>
+        <p class="status" id="pushStatus" aria-live="polite" style="margin-top:10px"></p>
+      </article>
       <section class="overview-section" aria-label="ملخص أداء المتجر">
         <div class="overview-heading"><div><span class="admin-eyebrow">نظرة سريعة</span><h3>أداء المتجر</h3></div><button type="button" class="light" id="overviewRefresh">تحديث البيانات</button></div>
         <div class="overview-metrics">
@@ -681,8 +687,8 @@ body .wrap{max-width:1480px!important;width:calc(100% - 28px)!important}
       <p class="analytics-note">ملاحظة: الزيارة تُسجل مرة واحدة لكل متصفح يوميًا. أرقام الزوار الفريدين ومصادر الدخول ومشاهدات المنتجات المعروضة هنا تخص آخر 30 يومًا، بينما إجمالي الزيارات يشمل كل السجلات. لا يتم جمع أسماء أو أرقام هواتف أو عناوين IP. إضافات السلة وتجهيز واتساب يبدأ قياسهما بعد تفعيل صلاحيات مجموعة storeEvents، ولا تُحسب البيانات بأثر رجعي.</p>
     </section>
     <div class="card admin-panel hidden" id="productPanel" role="tabpanel">
-      <div class="actions" style="justify-content:space-between;align-items:center"><div><h2 style="margin:0 0 5px">إضافة منتج</h2><span class="muted" id="signedInAs"></span></div><button class="light" id="enablePushBtn" type="button">تفعيل إشعارات الطلبات على هذا الهاتف</button><button class="light" id="logoutBtn" type="button">تسجيل الخروج</button></div>
-      <p class="status" id="saveStatus" aria-live="polite"></p><p class="status" id="pushStatus" aria-live="polite"></p>
+      <div class="actions" style="justify-content:space-between;align-items:center"><div><h2 style="margin:0 0 5px">إضافة منتج</h2><span class="muted" id="signedInAs"></span></div><button class="light" id="logoutBtn" type="button">تسجيل الخروج</button></div>
+      <p class="status" id="saveStatus" aria-live="polite"></p>
       <form id="productForm">
         <input type="hidden" id="pid">
         <section class="product-form-section" id="facebookImportSection" style="border:1px solid #f0c5c7;background:#fffafa">
@@ -2807,7 +2813,7 @@ $("enablePushBtn").addEventListener("click", async function () {
     return;
   }
   button.disabled = true;
-  message(pushStatus, "جارٍ طلب إذن الإشعارات من Chrome…");
+  message(pushStatus, "جارٍ تفعيل إشعارات الزوار والطلبات على هذا الهاتف…");
   try {
     // Call the browser permission API directly inside the button tap.
     const permissionPromise = Notification.permission === "granted"
@@ -2825,7 +2831,8 @@ $("enablePushBtn").addEventListener("click", async function () {
     }
     await OneSignal.User.PushSubscription.optIn();
     await OneSignal.User.addTag("store_admin", "true");
-    message(pushStatus, "تم تفعيل إشعارات المتجر على هذا الهاتف.");
+    message(pushStatus, "تم تفعيل إشعارات الزوار والطلبات على هذا الهاتف.");
+    const state = $("visitorNotificationState"); if (state) state.textContent = "مفعّلة";
   } catch (error) {
     console.error("Notification activation error:", error);
     message(pushStatus, error && error.message ? error.message : "تعذر تفعيل الإشعارات. تحقق من إعدادات Chrome والاتصال.");
