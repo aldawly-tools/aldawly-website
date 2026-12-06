@@ -6,6 +6,7 @@ service cloud.firestore {
         && (
           request.auth.token.email_verified == true
           || request.auth.token.firebase.sign_in_provider == "google.com"
+          || request.auth.token.firebase.identities.keys().hasAny(["google.com"])
         )
         && (
           request.auth.token.email == "elgoharemahmoud@gmail.com"
