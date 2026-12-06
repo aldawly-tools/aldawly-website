@@ -66,9 +66,16 @@ import { getFirestore, doc, updateDoc, serverTimestamp } from "https://www.gstat
     priceNode.appendChild(button);
   }
   function scan() {
-    if (!adminReady) return;
-    document.querySelectorAll(".product-price, .product-detail-price").forEach(addEditor);
+    document.querySelectorAll(".product-price, .product-detail-price").forEach(function(priceNode) {
+      const id = productIdFor(priceNode);
+      const item = (window.DAWLY_PRODUCTS || []).find(function(product) {
+        return String(product._docId || product.id) === String(id);
+      });
+      if (item) applyLabel(priceNode, item.saleByPiece === true);
+      if (adminReady) addEditor(priceNode);
+    });
   }
+  window.addEventListener("dawly-products-updated", scan);
   onAuthStateChanged(auth, user => {
     adminReady = !!(user && user.emailVerified === true && user.email && allowed.has(user.email.toLowerCase()));
     if (adminReady) scan();
