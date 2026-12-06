@@ -4,6 +4,9 @@ service cloud.firestore {
     function isStoreAdmin() {
       return request.auth != null
         && request.auth.token.email_verified == true
+        && request.auth.token.passkey_session is string
+        && exists(/databases/$(database)/documents/adminPasskeySessions/$(request.auth.uid))
+        && get(/databases/$(database)/documents/adminPasskeySessions/$(request.auth.uid)).data.sessionId == request.auth.token.passkey_session
         && (
           request.auth.token.email == "elgoharemahmoud@gmail.com"
           || request.auth.token.email == "ahmedelgohare90@gmail.com"
