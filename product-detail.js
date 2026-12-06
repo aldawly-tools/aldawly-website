@@ -595,6 +595,36 @@
   }
 
   root.addEventListener("click", function (event) {
+    const whatsappButton = event.target.closest("[data-whatsapp-share]");
+    if (whatsappButton) {
+      const productKey = whatsappButton.dataset.whatsappShare;
+      const item = (cloudProducts || []).concat(fallbackProducts || []).find(function (p) {
+        return String(p.id) === String(productKey);
+      });
+      if (!item) {
+        alert("تعذر تحميل بيانات المنتج. حدّث الصفحة وحاول مرة أخرى.");
+        return;
+      }
+      const name = cleanProductName(item.name || "منتج من متجر الدولي");
+      const productUrl = new URL("product?id=" + encodeURIComponent(item.id), window.location.href).toString();
+      const description = cleanProductCopy(item.desc || item.specs || "للاستفسار عن المواصفات والتوفر تواصل مع متجر الدولي.");
+      const pricing = productPricing(item);
+      const offerLines = pricing.percent > 0
+        ? "🔥 عرض ساري - خصم " + pricing.percent + "%\\nالسعر قبل الخصم: " + formatPrice(pricing.base) + "\\nالسعر بعد الخصم: " + formatPrice(pricing.current) + (pricing.endsAt ? "\\nينتهي العرض: " + new Date(pricing.endsAt).toLocaleString("ar-EG") : "")
+        : "💰 السعر: " + formatPrice(item.price);
+      const caption = [
+        "🧰 " + name,
+        item.brand ? "🏷️ الماركة: " + displayBrand(item.brand) : "",
+        offerLines,
+        item.cat ? "📂 القسم: " + item.cat : "",
+        "📝 التفاصيل: " + description.slice(0, 700),
+        "🔗 رابط المنتج: " + productUrl,
+        "الدولي للعدد الأصلية والمستوردة"
+      ].filter(Boolean).join("\\n");
+      showWhatsAppChoice(caption, item, productUrl, whatsappButton);
+      return;
+    }
+
     const shareButton = event.target.closest("[data-share-product]");
     if (!shareButton) return;
     const item = (cloudProducts || fallbackProducts).find(function (p) { return String(p.id) === String(shareButton.dataset.shareProduct); });
