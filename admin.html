@@ -1399,6 +1399,10 @@ body:has(#loginCard:not(.hidden))>.wrap{width:min(100% - 28px,1080px)!important;
         <div class="field"><label for="bulkDiscountPercent">نسبة الخصم (%)</label><input id="bulkDiscountPercent" type="number" min="1" max="90" step="1" value="10" inputmode="numeric"></div>
         <div class="field"><label for="bulkDiscountScope">نطاق العملية</label><select id="bulkDiscountScope"><option value="all">تطبيق الخصم على كل المنتجات المسعّرة</option><option value="clear">إزالة الخصم من كل المنتجات</option></select></div>
       </div>
+      <div class="product-control-grid" id="bulkDiscountScheduleFields">
+        <div class="field"><label for="bulkDiscountStartsAt">بداية الخصم (اختياري)</label><input id="bulkDiscountStartsAt" type="datetime-local"><small>اتركه فارغًا ليبدأ الخصم فور التطبيق.</small></div>
+        <div class="field"><label for="bulkDiscountEndsAt">انتهاء الخصم</label><input id="bulkDiscountEndsAt" type="datetime-local"><small>سيُلغى الخصم تلقائيًا في الموعد المحدد حتى لو لم تفتح لوحة الإدارة.</small></div>
+      </div>
       <div class="actions" style="margin-top:12px"><button class="light" id="previewBulkDiscountBtn" type="button">معاينة الخصومات</button><button class="red" id="applyBulkDiscountBtn" type="button" disabled>تطبيق الخصم على الموقع</button></div>
       <p class="status" id="bulkDiscountStatus" aria-live="polite"></p>
       <div id="bulkDiscountPreview" class="hidden" style="margin-top:12px"><div class="order-top"><strong>معاينة الخصومات</strong><span class="pill" id="bulkDiscountCount"></span></div><div class="muted" id="bulkDiscountSummary" style="margin:8px 0"></div><div style="overflow:auto;max-height:320px;border:1px solid #e6e8eb;border-radius:12px"><table style="width:100%;border-collapse:collapse;min-width:420px;font-size:13px;text-align:right"><thead style="position:sticky;top:0;background:#f5f6f8"><tr><th style="padding:9px">المنتج</th><th style="padding:9px">السعر الأصلي</th><th style="padding:9px">بعد الخصم</th><th style="padding:9px">النسبة</th></tr></thead><tbody id="bulkDiscountPreviewRows"></tbody></table></div></div>
@@ -2514,49 +2518,71 @@ $("undoBulkPricesBtn").addEventListener("click", async function() {
 let bulkDiscountPreviewData=null;
 const BULK_DISCOUNT_HISTORY_ID="bulkDiscountHistory";
 function discountMessage(v){$("bulkDiscountStatus").textContent=v||"";}
+function localDateTimeValue(value){
+ if(!value)return "";
+ const d=new Date(value);if(!Number.isFinite(d.getTime()))return "";
+ const pad=n=>String(n).padStart(2,"0");
+ return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+"T"+pad(d.getHours())+":"+pad(d.getMinutes());
+}
 function renderBulkDiscountPreview(){
  const d=bulkDiscountPreviewData;
  if(!d){$("bulkDiscountPreview").classList.add("hidden");$("applyBulkDiscountBtn").disabled=true;return;}
  $("bulkDiscountPreview").classList.remove("hidden");
  $("bulkDiscountCount").textContent=d.changes.length+" منتج";
- $("bulkDiscountSummary").textContent=(d.scope==="clear"?"إزالة الخصم من ":"خصم "+d.percent+"% على ")+d.changes.length+" منتج؛ تم تجاوز "+d.skipped+" منتج بلا سعر رقمي.";
+ const timing=d.scope==="clear"?"":(" · البداية: "+new Date(d.startsAt).toLocaleString("ar-EG")+" · النهاية: "+new Date(d.endsAt).toLocaleString("ar-EG"));
+ $("bulkDiscountSummary").textContent=(d.scope==="clear"?"إزالة الخصم من ":"خصم "+d.percent+"% على ")+d.changes.length+" منتج؛ تم تجاوز "+d.skipped+" منتج بلا سعر رقمي."+timing;
  $("bulkDiscountPreviewRows").innerHTML=d.changes.slice(0,150).map(c=>'<tr style="border-top:1px solid #edf0f2"><td style="padding:8px">'+escapeHtml(c.name)+'</td><td style="padding:8px;white-space:nowrap">'+escapeHtml(c.price)+'</td><td style="padding:8px;white-space:nowrap;color:#b20f19;font-weight:800">'+escapeHtml(c.after)+'</td><td style="padding:8px">'+(c.newPercent?c.newPercent+"%":"—")+'</td></tr>').join("")+(d.changes.length>150?'<tr><td colspan="4" style="padding:9px">تظهر أول 150 نتيجة فقط.</td></tr>':"");
  $("applyBulkDiscountBtn").disabled=!d.changes.length||bulkPriceBusy;
 }
+$("bulkDiscountScope").addEventListener("change",function(){
+ const disabled=this.value==="clear";
+ $("bulkDiscountScheduleFields").style.opacity=disabled?".45":"1";
+ $("bulkDiscountStartsAt").disabled=disabled;$("bulkDiscountEndsAt").disabled=disabled;
+});
 $("previewBulkDiscountBtn").addEventListener("click",async function(){
  this.disabled=true;
  try{
   if(!auth||!auth.currentUser||!isAuthorizedAdmin(auth.currentUser))throw Error("سجّل الدخول بحساب الإدارة أولًا.");
   await loadProducts(true);
   const scope=$("bulkDiscountScope").value,percent=Number($("bulkDiscountPercent").value);
-  if(scope!=="clear"&&(!Number.isInteger(percent)||percent<1||percent>90))throw Error("اكتب نسبة خصم من 1% إلى 90%.");
+  let startsAt=Date.now(),endsAt=0;
+  if(scope!=="clear"){
+   if(!Number.isInteger(percent)||percent<1||percent>90)throw Error("اكتب نسبة خصم من 1% إلى 90%.");
+   const startInput=$("bulkDiscountStartsAt").value,endInput=$("bulkDiscountEndsAt").value;
+   if(startInput){startsAt=Date.parse(startInput);if(!Number.isFinite(startsAt))throw Error("موعد بداية الخصم غير صحيح.");}
+   if(!endInput)throw Error("حدد موعد انتهاء الخصم.");
+   endsAt=Date.parse(endInput);
+   if(!Number.isFinite(endsAt)||endsAt<=startsAt)throw Error("يجب أن يكون موعد الانتهاء بعد موعد البداية.");
+  }
   const changes=[];let skipped=0;
   products.forEach(p=>{
    const parsed=parseBulkPrice(p.price);if(!parsed){skipped++;return;}
    const oldPercent=Math.max(0,Math.min(90,Number(p.discountPercent)||0)),newPercent=scope==="clear"?0:percent;
-   if(oldPercent===newPercent){skipped++;return;}
+   const oldStartsAt=p.bulkDiscountStartsAt||null,oldEndsAt=p.bulkDiscountEndsAt||null;
+   if(oldPercent===newPercent&&(!newPercent||oldStartsAt===new Date(startsAt).toISOString()&&oldEndsAt===new Date(endsAt).toISOString())){skipped++;return;}
    const amount=newPercent?Math.round(parsed.number*(1-newPercent/100)*100)/100:parsed.number;
-   changes.push({id:String(p.id),name:String(p.name||"منتج"),price:String(p.price),oldPercent,newPercent,after:"EGP "+new Intl.NumberFormat("en-US",{maximumFractionDigits:2}).format(amount)});
+   changes.push({id:String(p.id),name:String(p.name||"منتج"),price:String(p.price),oldPercent,newPercent,oldStartsAt,oldEndsAt,after:"EGP "+new Intl.NumberFormat("en-US",{maximumFractionDigits:2}).format(amount)});
   });
-  bulkDiscountPreviewData={scope,percent,changes,skipped};renderBulkDiscountPreview();
-  discountMessage(changes.length?"المعاينة جاهزة. راجعها ثم اضغط تطبيق الخصم.":"لا توجد منتجات تحتاج إلى تعديل.");
+  bulkDiscountPreviewData={scope,percent,startsAt:new Date(startsAt).toISOString(),endsAt:endsAt?new Date(endsAt).toISOString():null,changes,skipped};renderBulkDiscountPreview();
+  discountMessage(changes.length?"المعاينة جاهزة. راجع النسبة والمدة ثم اضغط تطبيق الخصم.":"لا توجد منتجات تحتاج إلى تعديل.");
  }catch(e){bulkDiscountPreviewData=null;renderBulkDiscountPreview();discountMessage(e.message||"تعذرت المعاينة.");}
  finally{this.disabled=false;}
 });
 $("applyBulkDiscountBtn").addEventListener("click",async function(){
  const d=bulkDiscountPreviewData;if(!d||!d.changes.length||bulkPriceBusy)return;
- if(!confirm((d.scope==="clear"?"إزالة الخصومات من ":"تطبيق خصم "+d.percent+"% على ")+d.changes.length+" منتج؟ السعر الأساسي لن يتغير."))return;
+ const startText=d.scope==="clear"?"":(" بداية "+new Date(d.startsAt).toLocaleString("ar-EG")+" ونهاية "+new Date(d.endsAt).toLocaleString("ar-EG"));
+ if(!confirm((d.scope==="clear"?"إزالة الخصومات من ":"تطبيق خصم "+d.percent+"% على ")+d.changes.length+" منتج؟"+startText+" السعر الأساسي لن يتغير."))return;
  bulkPriceBusy=true;this.disabled=true;$("previewBulkDiscountBtn").disabled=true;
  const ref=doc(db,"storeMeta",BULK_DISCOUNT_HISTORY_ID);
  try{
   const prev=await getDoc(ref);if(prev.exists()&&prev.data().status==="applying")throw Error("هناك عملية خصم سابقة غير مكتملة؛ راجع سجلها أولًا.");
-  await setDoc(ref,{status:"applying",scope:d.scope,percent:d.percent,createdAt:serverTimestamp(),createdBy:auth.currentUser.email,changes:d.changes.map(c=>({id:c.id,oldPercent:c.oldPercent,newPercent:c.newPercent}))});
-  for(let i=0;i<d.changes.length;i+=400){const batch=writeBatch(db);d.changes.slice(i,i+400).forEach(c=>batch.update(doc(db,"products",c.id),{discountPercent:c.newPercent,updatedAt:serverTimestamp()}));await batch.commit();}
+  await setDoc(ref,{status:"applying",scope:d.scope,percent:d.percent,startsAt:d.scope==="clear"?null:d.startsAt,endsAt:d.scope==="clear"?null:d.endsAt,createdAt:serverTimestamp(),createdBy:auth.currentUser.email,changes:d.changes.map(c=>({id:c.id,oldPercent:c.oldPercent,newPercent:c.newPercent,oldStartsAt:c.oldStartsAt,oldEndsAt:c.oldEndsAt}))});
+  for(let i=0;i<d.changes.length;i+=400){const batch=writeBatch(db);d.changes.slice(i,i+400).forEach(c=>batch.update(doc(db,"products",c.id),{discountPercent:c.newPercent,bulkDiscountStartsAt:d.scope==="clear"?null:d.startsAt,bulkDiscountEndsAt:d.scope==="clear"?null:d.endsAt,updatedAt:serverTimestamp()}));await batch.commit();}
   await markCatalogChanged();
   await updateDoc(ref,{status:"completed",completedAt:serverTimestamp()});
-  products=products.map(p=>{const c=d.changes.find(x=>x.id===String(p.id));return c?Object.assign({},p,{discountPercent:c.newPercent}):p;});
+  products=products.map(p=>{const c=d.changes.find(x=>x.id===String(p.id));return c?Object.assign({},p,{discountPercent:c.newPercent,bulkDiscountStartsAt:d.scope==="clear"?null:d.startsAt,bulkDiscountEndsAt:d.scope==="clear"?null:d.endsAt}):p;});
   saveCatalogCache();renderProducts();refreshPostProducts();bulkDiscountPreviewData=null;renderBulkDiscountPreview();
-  discountMessage("تم تطبيق الخصم على "+d.changes.length+" منتج. السعر الأساسي محفوظ.");
+  discountMessage(d.scope==="clear"?"تمت إزالة الخصومات وإرجاع عرض الأسعار الأصلية.":"تم حفظ الخصم والمدة على "+d.changes.length+" منتج. سيبدأ تلقائيًا وينتهي في الموعد المحدد.");
  }catch(e){console.error("Bulk discount failed",e);discountMessage("تعذر إكمال العملية: "+(e.message||"خطأ غير معروف")+". راجع سجل العملية قبل إعادة المحاولة.");}
  finally{bulkPriceBusy=false;$("previewBulkDiscountBtn").disabled=false;$("applyBulkDiscountBtn").disabled=!bulkDiscountPreviewData||!bulkDiscountPreviewData.changes.length;}
 });
@@ -2568,8 +2594,8 @@ $("undoBulkDiscountBtn").addEventListener("click",async function(){
  try{
   const snap=await getDoc(ref);if(!snap.exists()||snap.data().status!=="completed"||snap.data().undoneAt)throw Error("لا توجد عملية خصم مكتملة قابلة للتراجع.");
   const restore=[];let skipped=0;
-  for(const c of snap.data().changes||[]){const pr=doc(db,"products",String(c.id)),cur=await getDoc(pr);if(!cur.exists()||Number(cur.data().discountPercent||0)!==Number(c.newPercent)){skipped++;continue;}restore.push({ref:pr,value:c.oldPercent});}
-  for(let i=0;i<restore.length;i+=400){const batch=writeBatch(db);restore.slice(i,i+400).forEach(x=>batch.update(x.ref,{discountPercent:x.value,updatedAt:serverTimestamp()}));await batch.commit();}
+  for(const c of snap.data().changes||[]){const pr=doc(db,"products",String(c.id)),cur=await getDoc(pr);if(!cur.exists()||Number(cur.data().discountPercent||0)!==Number(c.newPercent)||String(cur.data().bulkDiscountStartsAt||"")!==String(snap.data().startsAt||"")||String(cur.data().bulkDiscountEndsAt||"")!==String(snap.data().endsAt||"")){skipped++;continue;}restore.push({ref:pr,value:c.oldPercent,startsAt:c.oldStartsAt||null,endsAt:c.oldEndsAt||null});}
+  for(let i=0;i<restore.length;i+=400){const batch=writeBatch(db);restore.slice(i,i+400).forEach(x=>batch.update(x.ref,{discountPercent:x.value,bulkDiscountStartsAt:x.startsAt,bulkDiscountEndsAt:x.endsAt,updatedAt:serverTimestamp()}));await batch.commit();}
   if(restore.length)await markCatalogChanged();
   await updateDoc(ref,{undoneAt:serverTimestamp(),undoRestored:restore.length,undoSkipped:skipped});await loadProducts(true);
   discountMessage("تم التراجع عن الخصم في "+restore.length+" منتج، وتخطي "+skipped+" منتج تغيّر خصمه يدويًا.");
