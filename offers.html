@@ -37,6 +37,7 @@ a{color:inherit;text-decoration:none}.top{background:linear-gradient(120deg,#171
 .timer{margin:11px 0;padding:9px;border:1px solid #f0cdd0;border-radius:11px;background:#fff5f5;color:#a70c18}
 .timer-title{font-size:11px;font-weight:900;margin-bottom:7px}.units{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.unit{background:#fff;border:1px solid #f2dadd;border-radius:7px;text-align:center;padding:5px 2px}.unit b{display:block;font-size:17px;line-height:1.2;font-weight:1000}.unit small{font-size:9px;color:#81585c;font-weight:800}
 .open{display:block;text-align:center;margin-top:12px;background:#c81020;color:#fff;border-radius:10px;padding:11px;font-weight:900;font-size:13px}
+.share-offer{display:block;width:100%;margin-top:8px;border:1px solid #bfe8d0;border-radius:10px;padding:10px;background:#effbf4;color:#13743b;font:900 12px Cairo;cursor:pointer}
 .empty,.loading,.error{grid-column:1/-1;text-align:center;padding:36px 15px;border:1px dashed #d7dce1;border-radius:15px;background:#fff;color:#68717a;font-weight:800}
 footer{text-align:center;color:#818991;font-size:11px;padding:0 12px 24px}
 @media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.visual{height:170px}.info{padding:11px}.name{font-size:13px;min-height:43px}.price{font-size:18px}}
@@ -51,6 +52,7 @@ footer{text-align:center;color:#818991;font-size:11px;padding:0 12px 24px}
 <p>كل المنتجات اللي عليها خصومات سارية في مكان واحد — العروض والأسعار بتتحدث حسب مواعيدها.</p>
 <div class="actions">
 <button class="btn btn-white" id="shareBtn" type="button">مشاركة العروض على فيسبوك</button>
+<button class="btn btn-glass" id="whatsappOffersBtn" type="button">مشاركة العروض على واتساب</button>
 <button class="btn btn-glass" id="copyBtn" type="button">نسخ لينك العروض</button>
 </div>
 </section>
@@ -92,13 +94,15 @@ async function load(){
   grid.innerHTML=products.map(({p,o})=>{
    const name=String(p.name||"منتج من الدولي"),brand=String(p.brand||p.brandName||p.cat||"الدولي"),href="product.html?id="+encodeURIComponent(String(p.id));
    let image=p.image?'<img src="'+esc(p.image)+'" alt="'+esc(name)+'" loading="lazy">':p.imageId?'<img data-image-id="'+esc(p.imageId)+'" alt="'+esc(name)+'" loading="lazy">':'<span class="placeholder">🔧</span>';
-   return '<article class="card"><a class="visual" href="'+href+'">'+image+'<span class="discount">خصم '+o.percent+'%</span></a><div class="info"><div class="brandline">'+esc(brand)+'</div><h2 class="name">'+esc(name)+'</h2><div class="price"><span>'+money(o.current)+'</span><del>'+money(o.base)+'</del></div>'+timerMarkup(o.deadline)+'<a class="open" href="'+href+'">شاهد تفاصيل المنتج ←</a></div></article>';
+   return '<article class="card"><a class="visual" href="'+href+'">'+image+'<span class="discount">خصم '+o.percent+'%</span></a><div class="info"><div class="brandline">'+esc(brand)+'</div><h2 class="name">'+esc(name)+'</h2><div class="price"><span>'+money(o.current)+'</span><del>'+money(o.base)+'</del></div>'+timerMarkup(o.deadline)+'<a class="open" href="'+href+'">شاهد تفاصيل المنتج ←</a><button class="share-offer" type="button" data-share-offer="'+esc(String(p.id))+'">إرسال العرض على واتساب</button></div></article>';
   }).join("");
   grid.querySelectorAll("img[data-image-id]").forEach(async img=>{try{let url=imageDb.get(img.dataset.imageId);if(!url){const d=await getDoc(doc(db,"productImages",String(img.dataset.imageId)));url=d.exists()?String(d.data().data||""):"";imageDb.set(img.dataset.imageId,url)}if(url)img.src=url;else img.replaceWith(Object.assign(document.createElement("span"),{className:"placeholder",textContent:"🔧"}))}catch(_){img.replaceWith(Object.assign(document.createElement("span"),{className:"placeholder",textContent:"🔧"}))}});
   updateTimers();setInterval(updateTimers,1000);
  }catch(e){console.error(e);$("statusText").textContent="تعذر تحميل العروض";grid.innerHTML='<div class="error">حصلت مشكلة في تحميل العروض. حدّث الصفحة بعد قليل.</div>'}
 }
 $("shareBtn").addEventListener("click",()=>{const url="https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(pageUrl);window.open(url,"_blank","noopener,noreferrer")});
+$("whatsappOffersBtn").addEventListener("click",()=>{const message="🔥 عروض الدولي الحالية\nشاهد كل المنتجات المخفضة والأسعار ومدة العروض من هنا:\n"+pageUrl;window.open("https://wa.me/?text="+encodeURIComponent(message),"_blank","noopener,noreferrer")});
+grid.addEventListener("click",event=>{const button=event.target.closest("[data-share-offer]");if(!button)return;const id=button.getAttribute("data-share-offer");const card=button.closest(".card");const productName=card?.querySelector(".name")?.textContent?.trim()||"منتج من الدولي";const brand=card?.querySelector(".brandline")?.textContent?.trim()||"الدولي";const prices=card?.querySelector(".price");const current=prices?.querySelector("span")?.textContent?.trim()||"";const original=prices?.querySelector("del")?.textContent?.trim()||"";const percent=card?.querySelector(".discount")?.textContent?.trim()||"";const link=new URL("product.html?id="+encodeURIComponent(id),location.href).href;const timer=card?.querySelector(".timer")?.dataset.end;const expiry=timer?new Date(Number(timer)).toLocaleString("ar-EG"):"حسب مدة العرض المحددة";const message="🔥 عرض من الدولي\n"+productName+"\nالماركة: "+brand+"\n"+percent+"\nالسعر بعد الخصم: "+current+"\nالسعر قبل الخصم: "+original+"\nينتهي العرض: "+expiry+"\nاطلب أو شاهد التفاصيل: "+link;window.open("https://wa.me/?text="+encodeURIComponent(message),"_blank","noopener,noreferrer")});
 $("copyBtn").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(pageUrl);$("copyBtn").textContent="تم نسخ الرابط ✓"}catch(_){window.prompt("انسخ رابط العروض:",pageUrl)}});
 load();
 </script>
