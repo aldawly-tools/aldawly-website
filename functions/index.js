@@ -384,3 +384,45 @@ exports.notifySiteVisit = onRequest(
     }
   }
 );
+
+
+// WebAuthn passkeys: second factor required before store-admin Firestore access.
+const { generateRegistrationOptions, verifyRegistrationResponse, generateAuthenticationOptions, verifyAuthenticationResponse } = require("@simplewebauthn/server");
+const adminPasskeyEmails = ["elgoharemahmoud@gmail.com", "ahmedelgohare90@gmail.com"];
+const passkeyOrigins = new Set(["https://aldawly-website.pages.dev", "https://aldawlytools.com.eg", "https://www.aldawlytools.com.eg"]);
+function passkeyB64url(buffer) { return Buffer.from(buffer).toString("base64url"); }
+function passkeyBuffer(value) { return Buffer.from(String(value || ""), "base64url"); }
+function passkeyCors(req,res){const origin=req.get("origin")||"";if(!passkeyOrigins.has(origin))return false;res.set("Access-Control-Allow-Origin",origin).set("Vary","Origin").set("Access-Control-Allow-Headers","Authorization, Content-Type").set("Access-Control-Allow-Methods","POST, OPTIONS");return true;}
+async function passkeyAdmin(req){const header=String(req.get("authorization")||"");const match=header.match(/^Bearer (.+)$/);if(!match)throw Object.assign(new Error("سجّل الدخول بحساب Google أولًا."),{status:401});const decoded=await getAuth().verifyIdToken(match[1]);if(!decoded.email_verified||!adminPasskeyEmails.includes(String(decoded.email||"").toLowerCase()))throw Object.assign(new Error("الحساب غير مصرح له."),{status:403});return decoded;}
+async function passkeySession(uid){const sessionId=require("crypto").randomBytes(32).toString("base64url");const user=await getAuth().getUser(uid);await getAuth().setCustomUserClaims(uid,{...(user.customClaims||{}),passkey_session:sessionId});await getFirestore().collection("adminPasskeySessions").doc(uid).set({sessionId,updatedAt:FieldValue.serverTimestamp()});}
+exports.adminPasskey=onRequest({region:"me-central1",cors:false,timeoutSeconds:30,memory:"256MiB"},async(req,res)=>{
+  res.set("Cache-Control","no-store");if(!passkeyCors(req,res))return res.status(403).json({error:"مصدر الطلب غير مسموح."});if(req.method==="OPTIONS")return res.status(204).send("");if(req.method!=="POST")return res.status(405).json({error:"الطلب غير مدعوم."});
+  try{const user=await passkeyAdmin(req);const db=getFirestore();const action=String(req.body&&req.body.action||"");const credentialCol=db.collection("adminPasskeyCredentials");const challengeRef=db.collection("adminPasskeyChallenges").doc(user.uid);const origin=req.get("origin");const rpID=new URL(origin).hostname;
+    if(action==="status"){const found=await credentialCol.where("uid","==",user.uid).limit(1).get();return res.json({registered:!found.empty});}
+    if(action==="registerBegin"){
+      const existing=await credentialCol.where("uid","==",user.uid).limit(1).get();if(!existing.empty)return res.status(409).json({error:"تم تسجيل مفتاح مرور لهذا الحساب بالفعل."});
+      const options=await generateRegistrationOptions({rpName:"الدولي للعدد",rpID,userID:Buffer.from(user.uid),userName:user.email,userDisplayName:user.email,attestationType:"none",timeout:60000,authenticatorSelection:{residentKey:"preferred",userVerification:"required"}});
+      await challengeRef.set({challenge:options.challenge,kind:"registration",expiresAt:Date.now()+5*60*1000});return res.json({options});
+    }
+    if(action==="registerFinish"){
+      const saved=await challengeRef.get();if(!saved.exists||saved.get("kind")!=="registration"||saved.get("expiresAt")<Date.now())return res.status(400).json({error:"انتهت صلاحية طلب التسجيل. أعد المحاولة."});
+      const verification=await verifyRegistrationResponse({response:req.body.response,expectedChallenge:saved.get("challenge"),expectedOrigin:origin,expectedRPID:rpID,requireUserVerification:true});
+      if(!verification.verified||!verification.registrationInfo)return res.status(400).json({error:"تعذر التحقق من مفتاح المرور."});
+      const info=verification.registrationInfo;const credentialId=passkeyB64url(info.credentialID);await credentialCol.doc(credentialId).set({uid:user.uid,email:user.email,credentialID:credentialId,publicKey:passkeyB64url(info.credentialPublicKey),counter:info.counter,transports:(req.body.response.response.transports||[]).slice(0,8),createdAt:FieldValue.serverTimestamp()});await challengeRef.delete();await passkeySession(user.uid);return res.json({ok:true});
+    }
+    if(action==="authBegin"){
+      const found=await credentialCol.where("uid","==",user.uid).get();if(found.empty)return res.status(404).json({error:"لا يوجد مفتاح مرور مسجل. فعّل البصمة أولًا."});
+      const credentials=found.docs.map(d=>d.data());const options=await generateAuthenticationOptions({rpID,allowCredentials:credentials.map(c=>({id:c.credentialID,transports:c.transports||[]})),userVerification:"required",timeout:60000});await challengeRef.set({challenge:options.challenge,kind:"authentication",expiresAt:Date.now()+5*60*1000});return res.json({options});
+    }
+    if(action==="authFinish"){
+      const saved=await challengeRef.get();if(!saved.exists||saved.get("kind")!=="authentication"||saved.get("expiresAt")<Date.now())return res.status(400).json({error:"انتهت صلاحية طلب البصمة. أعد المحاولة."});
+      const credentialId=String(req.body.response&&req.body.response.id||"");const credentialSnap=await credentialCol.doc(credentialId).get();if(!credentialSnap.exists||credentialSnap.get("uid")!==user.uid)return res.status(403).json({error:"مفتاح المرور غير مرتبط بهذا الحساب."});const stored=credentialSnap.data();
+      const verification=await verifyAuthenticationResponse({response:req.body.response,expectedChallenge:saved.get("challenge"),expectedOrigin:origin,expectedRPID:rpID,credential:{id:stored.credentialID,publicKey:passkeyBuffer(stored.publicKey),counter:Number(stored.counter)||0,transports:stored.transports||[]},requireUserVerification:true});
+      if(!verification.verified)return res.status(401).json({error:"فشل تأكيد البصمة."});await credentialSnap.ref.update({counter:verification.authenticationInfo.newCounter,lastUsedAt:FieldValue.serverTimestamp()});await challengeRef.delete();await passkeySession(user.uid);return res.json({ok:true});
+    }
+    if(action==="logout"){
+      await db.collection("adminPasskeySessions").doc(user.uid).delete();const u=await getAuth().getUser(user.uid);const claims={...(u.customClaims||{})};delete claims.passkey_session;await getAuth().setCustomUserClaims(user.uid,claims);await getAuth().revokeRefreshTokens(user.uid);return res.json({ok:true});
+    }
+    return res.status(400).json({error:"إجراء غير معروف."});
+  }catch(error){logger.error("Admin passkey request failed.",{message:safeText(error&&error.message,160)});return res.status(error.status||500).json({error:error.status?error.message:"تعذر تنفيذ التحقق بالبصمة. حاول مرة أخرى."});}
+});
