@@ -1097,6 +1097,16 @@ body:has(#loginCard:not(.hidden))>.wrap{width:min(100% - 28px,1080px)!important;
 }
 </style>
 
+<style id="dawly-mobile-dashboard-top-fix">
+/* Keep the admin dashboard at the top on mobile */
+@media(max-width:700px){
+  body>.wrap{display:block!important;min-height:0!important;align-items:initial!important;justify-content:initial!important}
+  #manager{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:10px!important;width:calc(100% - 16px)!important;max-width:none!important;margin:8px auto 24px!important;padding:0 0 20px!important}
+  #manager>.dashboard-nav{position:relative!important;top:auto!important;grid-column:auto!important;grid-row:auto!important;width:100%!important;min-height:0!important;margin:0 0 2px!important}
+  #manager>.dashboard-stats,#manager>.admin-context-bar,#manager>.admin-panel{width:100%!important;margin:0 0 10px!important}
+}
+@media(min-width:701px){#manager{margin-top:10px!important}}
+</style>
 </head>
 <body>
 
