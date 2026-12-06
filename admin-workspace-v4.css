@@ -539,3 +539,29 @@ body:before{background:radial-gradient(ellipse at 88% 0%,rgba(215,25,32,.09),tra
  #manager>.dashboard-nav .dashboard-tab.active{background:linear-gradient(105deg,#ed252e,#b20d18)!important}
  #manager .admin-welcome{padding:20px 16px!important}
 }
+
+/* DAWLY ADMIN CONCEPT 01 — visible navigation and mobile color correction */
+#manager .dashboard-nav{background:linear-gradient(155deg,#17181c 0%,#25272e 62%,#17191e 100%)!important;border:1px solid #353840!important;border-radius:23px!important;box-shadow:0 18px 42px rgba(10,12,16,.18)!important}
+#manager .admin-brand{border-bottom:1px solid rgba(255,255,255,.14)!important}
+#manager .admin-brand-mark{background:linear-gradient(145deg,#f0444c,#ad101a)!important;color:#fff!important;box-shadow:0 8px 22px rgba(215,25,32,.35)!important}
+#manager .dawly-admin-session{background:#fff!important;border:1px solid #ececef!important;border-radius:17px!important}
+#manager .dawly-session-logout{background:#fff0f1!important;color:#a90f18!important;border:1px solid #edc6c9!important}
+#manager .dashboard-nav .dashboard-tab,#manager .dashboard-nav a.dashboard-tab{background:transparent!important;color:#e4e5e8!important;border:1px solid transparent!important;border-radius:13px!important}
+#manager .dashboard-nav .dashboard-tab>span{color:#c2c5cc!important}
+#manager .dashboard-nav .dashboard-tab.active,#manager .dashboard-nav button.dashboard-tab.active{background:linear-gradient(110deg,#ed252e,#ad101a)!important;color:#fff!important;border:1px solid #ff6269!important;box-shadow:0 9px 23px rgba(215,25,32,.36)!important}
+#manager .dashboard-nav .dashboard-tab.active>span{color:#fff!important}
+#manager .dashboard-nav .dashboard-tab:hover:not(.active){background:#35373f!important;color:#fff!important}
+#manager .admin-store-link{background:#303239!important;color:#fff!important;border:1px solid #494c55!important;border-radius:14px!important}
+#manager .dashboard-stats .dashboard-stat{background:#fff!important;border:1px solid #e7e7ea!important;border-radius:20px!important;box-shadow:0 9px 25px rgba(22,24,29,.06)!important}
+#manager .dashboard-stats .dashboard-stat strong,#manager .overview-metric strong,#manager .analytics-card strong{color:#c91622!important}
+#manager .dashboard-stats .dashboard-stat-action small{color:#ad101a!important}
+#manager .admin-welcome{background:linear-gradient(112deg,#17181c 0%,#292a30 56%,#b5101b 100%)!important;border-radius:21px!important}
+#manager .quick-action{border-top:3px solid #d71920!important}
+#manager .quick-icon{background:#fff0f1!important;color:#c91622!important}
+#manager button.red,#manager button.danger:not(.light),#manager .red{background:linear-gradient(110deg,#ed252e,#ad101a)!important;color:#fff!important}
+@media(max-width:700px){
+ #manager .dashboard-nav{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;padding:14px!important}
+ #manager .admin-brand,#manager .dawly-admin-session,#manager .admin-nav-search,#manager .admin-store-link{grid-column:1/-1!important}
+ #manager .dashboard-nav .dashboard-tab{min-height:53px!important;padding:10px!important;justify-content:space-between!important}
+ #manager .dashboard-nav .dashboard-tab.active{background:linear-gradient(110deg,#ed252e,#ad101a)!important}
+}
