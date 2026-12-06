@@ -1106,6 +1106,9 @@ body:has(#loginCard:not(.hidden))>.wrap{width:min(100% - 28px,1080px)!important;
   #manager>.dashboard-stats,#manager>.admin-context-bar,#manager>.admin-panel{width:100%!important;margin:0 0 10px!important}
 }
 @media(min-width:701px){#manager{margin-top:10px!important}}
+
+/* Slightly reduce the overall admin page scale on phones */
+@media(max-width:700px){body{zoom:.90}}
 </style>
 </head>
 <body>
