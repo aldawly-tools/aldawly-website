@@ -609,28 +609,29 @@
       const productUrl = new URL("product?id=" + encodeURIComponent(item.id), window.location.href).toString();
       const rawDescription = cleanProductCopy(item.desc || item.specs || "للاستفسار عن المواصفات والتوفر تواصل مع متجر الدولي.");
       const description = rawDescription
-        .replace(/\\\\n/g, "\\n")
-        .replace(/\\r/g, "")
-        .split(/\\n+/)
+        .replace(/\\n/g, "\n")
+        .replace(/\r/g, "")
+        .split(/\n+/)
         .map(function (line) {
-          return line.trim().replace(/^\\*+\\s*/, "").replace(/^[-•]+\\s*/, "");
+          return line.trim().replace(/^\*+\s*/, "").replace(/^[-•]+\s*/, "");
         })
         .filter(Boolean)
         .map(function (line) { return "• " + line; })
-        .join("\\n");
+        .join("\n");
       const pricing = productPricing(item);
       const offerLines = pricing.percent > 0
-        ? "🔥 عرض ساري - خصم " + pricing.percent + "%\\nالسعر قبل الخصم: " + formatPrice(pricing.base) + "\\nالسعر بعد الخصم: " + formatPrice(pricing.current) + (pricing.endsAt ? "\\nينتهي العرض: " + new Date(pricing.endsAt).toLocaleString("ar-EG") : "")
+        ? "🔥 عرض ساري - خصم " + pricing.percent + "%\nالسعر قبل الخصم: " + formatPrice(pricing.base) + "\nالسعر بعد الخصم: " + formatPrice(pricing.current) + (pricing.endsAt ? "\nينتهي العرض: " + new Date(pricing.endsAt).toLocaleString("ar-EG") : "")
         : "💰 السعر: " + formatPrice(item.price);
       const caption = [
         "🧰 " + name,
         item.brand ? "🏷️ الماركة: " + displayBrand(item.brand) : "",
         offerLines,
         item.cat ? "📂 القسم: " + item.cat : "",
-        "📝 التفاصيل: " + description.slice(0, 700),
-        "🔗 رابط المنتج: " + productUrl,
+        "📝 المواصفات:\n" + description.slice(0, 700),
+        "📞 للتواصل: 01002878301",
+        "🔗 رابط المنتج:\n" + productUrl,
         "الدولي للعدد الأصلية والمستوردة"
-      ].filter(Boolean).join("\\n");
+      ].filter(Boolean).join("\n");
       showWhatsAppChoice(caption, item, productUrl, whatsappButton);
       return;
     }
