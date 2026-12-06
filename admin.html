@@ -708,7 +708,7 @@ body .wrap{max-width:1480px!important;width:calc(100% - 28px)!important}
           <div class="product-form-section-head"><span class="step">01</span><div><h3>البيانات الأساسية</h3><p>ابدأ باسم المنتج وحدد الماركة والقسم المناسب</p></div></div>
           <div class="product-form-grid">
             <div class="field"><label for="name">اسم المنتج <b class="required-mark">*</b></label><input id="name" required placeholder="مثال: شنطة عدة Würth"></div>
-            <div class="field"><label for="brand">الماركة</label><input id="brand" list="brandOptions" autocomplete="off" placeholder="اختر براند أو اكتب براند جديد"><datalist id="brandOptions"></datalist><small class="muted">اختر من البرندات المسجلة، أو اكتب براند جديد وسيُضاف تلقائيًا للقائمة بعد حفظ المنتج.</small></div>
+            <div class="field"><label for="brandPicker">اختار ماركة موجودة</label><select id="brandPicker"><option value="">تحميل الماركات…</option></select><label for="brand">أو اكتب ماركة جديدة</label><input id="brand" autocomplete="off" placeholder="اكتب اسم البراند هنا"><small class="muted">اختار من القائمة مباشرة، أو اكتب ماركة جديدة وسيتم إضافتها تلقائيًا بعد حفظ المنتج.</small></div>
             <div class="field"><label for="catGroup">القسم الرئيسي</label><select id="catGroup"><option value="">اختر القسم الرئيسي أولاً</option><option>أدوات القياس</option><option>العدد اليدوية</option><option>العدد الكهربائية</option><option>العدد الهوائية</option><option>مستلزمات العدد والورش</option><option>السلامة المهنية</option></select><small class="muted">اختر القسم الرئيسي لتظهر التصنيفات الفرعية المناسبة فقط.</small></div><div class="field"><label for="cat">القسم الفرعي</label><select id="cat">
 <optgroup label="أدوات القياس">
 <option>أجهزة قياس متنوعة</option><option>أجهزة القياس الكهربائية</option><option>أجهزة قياس الأبعاد الدقيقة</option><option>أجهزة القياس بالليزر</option><option>أجهزة قياس الحرارة والضغط</option>
@@ -881,23 +881,27 @@ let db = null;
 let auth = null;
 let products = [];
 function refreshBrandOptions(source) {
-  const list = $("brandOptions");
-  if (!list) return;
+  const picker = $("brandPicker");
+  if (!picker) return;
   const rows = Array.isArray(source) ? source : products;
   const unique = new Map();
   rows.forEach(function (product) {
-    const brand = String(product && product.brand || "").trim().replace(/\s+/g, " ");
+    const brand = String(product && (product.brand || product.brandName || product.manufacturer) || "").trim().replace(/\s+/g, " ");
     if (!brand) return;
     const key = brand.normalize("NFKC").toLocaleLowerCase("ar").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي");
     if (!unique.has(key)) unique.set(key, brand);
   });
   const current = String($("brand") && $("brand").value || "").trim();
-  if (current) {
-    const key = current.normalize("NFKC").toLocaleLowerCase("ar").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي");
-    if (!unique.has(key)) unique.set(key, current);
+  const selected = String(picker.value || "");
+  picker.innerHTML = '<option value="">اختار ماركة من المنتجات المسجلة (' + unique.size + ')</option>' +
+    Array.from(unique.values()).sort(function(a,b){return a.localeCompare(b,"ar");})
+      .map(function(brand){return '<option value="' + escapeHtml(brand) + '">' + escapeHtml(brand) + '</option>';}).join("");
+  if (selected && unique.has(selected.normalize("NFKC").toLocaleLowerCase("ar").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي"))) picker.value = selected;
+  else if (current) {
+    const currentKey = current.normalize("NFKC").toLocaleLowerCase("ar").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي");
+    const match = Array.from(unique.entries()).find(function(entry){return entry[0]===currentKey;});
+    if (match) picker.value = match[1];
   }
-  list.innerHTML = Array.from(unique.values()).sort(function(a,b){return a.localeCompare(b,"ar");})
-    .map(function(brand){return '<option value="' + escapeHtml(brand) + '"></option>';}).join("");
 }
 let productsLoaded = false;
 let productsLoadPromise = null;
@@ -1548,6 +1552,7 @@ async function loadProducts(force) {
         const cached = JSON.parse(localStorage.getItem(CATALOG_CACHE_KEY) || "null");
         if (cached && Array.isArray(cached.products) && cached.products.length) {
           products = cached.products;
+          refreshBrandOptions();
           renderProducts();
           if (listSummary) listSummary.textContent = "يتم عرض نسخة محفوظة مؤقتًا — جارٍ تحديث المنتجات من قاعدة البيانات…";
         }
@@ -2576,6 +2581,8 @@ async function editProduct(id) {
   $("pid").value = product.id;
   $("name").value = product.name || "";
   $("brand").value = product.brand || "";
+  refreshBrandOptions();
+  $("brandPicker").value = product.brand || "";
   selectedBrandLogoFile = null;
   $("brandLogoFile").value = "";
   $("brandLogoPreview").classList.add("hidden");
@@ -2752,6 +2759,7 @@ $("brandLogoFile").addEventListener("change",function(){
   const url=URL.createObjectURL(file);$("brandLogoPreview").src=url;$("brandLogoPreview").classList.remove("hidden");$("brandLogoEmpty").classList.add("hidden");
   $("brandLogoStatus").textContent="تم اختيار اللوجو. اضغط حفظ المنتج لحفظه مع البرند.";
 });
+$("brandPicker").addEventListener("change",function(){ if(this.value){ $("brand").value=this.value; $("brand").dispatchEvent(new Event("change",{bubbles:true})); } });
 $("brand").addEventListener("change",async function(){
   const brand=this.value.trim();if(!brand||selectedBrandLogoFile)return;
   $("brandLogoPreview").classList.add("hidden");$("brandLogoPreview").removeAttribute("src");$("brandLogoEmpty").classList.remove("hidden");
