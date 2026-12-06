@@ -1,0 +1,134 @@
+const PROJECT_ID = "wurth-29a1b";
+const API_KEY = "AIzaSyBRkIA7yD9kYm9BKCdMDExvKtVDjsCMVY8";
+const SITE = "https://aldawly-website.pages.dev";
+
+function value(field) {
+  if (!field || typeof field !== "object") return field;
+  if ("stringValue" in field) return field.stringValue;
+  if ("integerValue" in field) return Number(field.integerValue);
+  if ("doubleValue" in field) return Number(field.doubleValue);
+  if ("booleanValue" in field) return field.booleanValue;
+  if ("timestampValue" in field) return field.timestampValue;
+  if ("nullValue" in field) return null;
+  if ("arrayValue" in field) return (field.arrayValue.values || []).map(value);
+  if ("mapValue" in field) return objectValue(field.mapValue.fields || {});
+  return null;
+}
+function objectValue(fields) {
+  const result = {};
+  for (const [key, item] of Object.entries(fields || {})) result[key] = value(item);
+  return result;
+}
+function esc(input) {
+  return String(input == null ? "" : input).replace(/[&<>"']/g, c => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+  }[c]));
+}
+function parsePrice(input) {
+  if (typeof input === "number") return Number.isFinite(input) && input > 0 ? input : null;
+  let s = String(input ?? "").trim();
+  if (!s || /استفسار|حسب الطلب/i.test(s)) return null;
+  s = s.replace(/[٠-٩]/g, d => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
+    .replace(/[۰-۹]/g, d => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)))
+    .replace(/(?:جنيه(?:\s*مصري)?|ج\.?م\.?|ج\.?|EGP|LE)/gi, "")
+    .replace(/[\s,،٬]/g, "");
+  if (!/^\d+(?:\.\d+)?$/.test(s)) return null;
+  const n = Number(s);
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+function money(n) {
+  return "EGP " + new Intl.NumberFormat("en-US", {maximumFractionDigits:2}).format(n);
+}
+function pricing(p, now) {
+  const base = parsePrice(p.price);
+  const start = p.bulkDiscountStartsAt ? Date.parse(p.bulkDiscountStartsAt) : NaN;
+  const end = p.bulkDiscountEndsAt ? Date.parse(p.bulkDiscountEndsAt) : NaN;
+  const hasBulk = !!(p.bulkDiscountStartsAt && p.bulkDiscountEndsAt);
+  const bulkInactive = hasBulk && (!Number.isFinite(start) || now < start || !Number.isFinite(end) || now >= end);
+  const timer = p.offerTimerEnabled === true;
+  const offerEnd = timer ? Date.parse(p.offerEndsAt || "") : NaN;
+  const offerInactive = timer && (!Number.isFinite(offerEnd) || offerEnd <= now);
+  const percent = (bulkInactive || offerInactive) ? 0 : Math.max(0, Math.min(90, Number(p.discountPercent) || 0));
+  const activeBulk = hasBulk && !bulkInactive;
+  const endsAt = activeBulk ? end : (Number.isFinite(offerEnd) && !offerInactive ? offerEnd : NaN);
+  return {base, percent, current:base === null ? null : (percent ? Math.round(base * (1-percent/100) * 100)/100 : base), endsAt:Number.isFinite(endsAt) ? endsAt : 0};
+}
+function dateLabel(ms) {
+  return new Intl.DateTimeFormat("ar-EG", {dateStyle:"medium", timeStyle:"short", timeZone:"Africa/Cairo"}).format(new Date(ms));
+}
+async function loadProducts() {
+  let url = new URL("https://firestore.googleapis.com/v1/projects/" + PROJECT_ID + "/databases/(default)/documents/products");
+  url.searchParams.set("pageSize", "1000");
+  url.searchParams.set("key", API_KEY);
+  const products = [];
+  for (let page = 0; page < 10 && url; page++) {
+    const response = await fetch(url.toString(), {headers:{"Accept":"application/json"}, cf:{cacheTtl:30, cacheEverything:true}});
+    if (!response.ok) throw new Error("Firestore returned " + response.status);
+    const payload = await response.json();
+    for (const doc of payload.documents || []) {
+      const p = objectValue(doc.fields || {});
+      const docId = String(doc.name || "").split("/").pop();
+      p.id = p.id == null || p.id === "" ? docId : p.id;
+      if (p.name) products.push(p);
+    }
+    url = payload.nextPageToken ? new URL("https://firestore.googleapis.com/v1/projects/" + PROJECT_ID + "/databases/(default)/documents/products") : null;
+    if (url) {
+      url.searchParams.set("pageSize", "1000");
+      url.searchParams.set("key", API_KEY);
+      url.searchParams.set("pageToken", payload.nextPageToken);
+    }
+  }
+  return products.sort((a,b) => String(a.name).localeCompare(String(b.name), "ar"));
+}
+function render(products) {
+  const now = Date.now();
+  const rows = products.map(p => {
+    const pr = pricing(p, now);
+    const brand = p.brand || p.brandName || p.manufacturer || "غير محددة";
+    const category = p.cat || p.category || "عدد وأدوات";
+    const productUrl = SITE + "/product?id=" + encodeURIComponent(p.id);
+    const price = pr.current === null ? esc(p.price || "السعر عند الاستفسار") : money(pr.current);
+    const priceMarkup = pr.percent
+      ? '<p>السعر قبل الخصم: <del>' + money(pr.base) + '</del></p><p>نسبة الخصم: ' + pr.percent + '%</p><p class="price">السعر بعد الخصم: ' + price + '</p>'
+      : '<p class="price">السعر: ' + price + '</p>';
+    const offer = pr.current === null ? undefined : {"@type":"Offer","priceCurrency":"EGP","price":String(pr.current),"url":productUrl};
+    return {
+      html:'<article class="product"><h2>' + esc(p.name) + '</h2><p>الماركة: ' + esc(brand) + '</p><p>القسم: ' + esc(category) + '</p>' + priceMarkup +
+        (pr.endsAt ? '<p>ينتهي العرض: ' + esc(dateLabel(pr.endsAt)) + '</p>' : '') +
+        (p.desc ? '<p>الوصف: ' + esc(p.desc) + '</p>' : '') +
+        '<p>رابط المنتج: <a href="' + esc(productUrl) + '">' + esc(productUrl) + '</a></p></article>',
+      schema:{"@type":"ListItem","position":0,"item":{"@type":"Product","name":p.name,"brand":brand,"description":p.desc || undefined,"url":productUrl,"offers":offer}}
+    };
+  });
+  const schema = {"@context":"https://schema.org","@type":"ItemList","name":"كتالوج منتجات الدولي","numberOfItems":rows.length,"itemListElement":rows.map((r,i)=>({...r.schema,position:i+1}))};
+  const body = rows.map(r=>r.html).join("") || "<p>لا توجد منتجات منشورة حاليًا في الكتالوج.</p>";
+  const safeSchema = JSON.stringify(schema).replace(/</g,"\\u003c");
+  return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+    '<meta name="robots" content="index,follow,max-snippet:-1"><link rel="canonical" href="' + SITE + '/ai-catalog.html">' +
+    '<title>كتالوج منتجات وأسعار الدولي | المصدر الرسمي للمعلومات</title>' +
+    '<meta name="description" content="كتالوج محدث لمنتجات الدولي للعدد الأصلية والمستوردة، مع الأسعار والخصومات السارية وروابط المنتجات.">' +
+    '<meta property="og:title" content="كتالوج منتجات وأسعار الدولي"><meta property="og:description" content="المصدر الرسمي المحدث لبيانات المنتجات والأسعار والعروض الحالية لدى الدولي.">' +
+    '<style>body{margin:0;background:#f5f6f8;color:#20252b;font-family:Tahoma,Arial,sans-serif}.wrap{max-width:1000px;margin:auto;padding:20px}.head{background:#202832;color:#fff;padding:22px;border-bottom:4px solid #c81020}.head h1{margin:0 0 8px;font-size:25px}.head p{margin:0;line-height:1.8}.status,.product{background:#fff;border:1px solid #e1e5e9;border-radius:12px;padding:15px;margin:12px 0;line-height:1.9}.product h2{font-size:18px;margin:0}.price{font-weight:bold;color:#b30d1b}del{color:#777}a{color:#a90d18}</style>' +
+    '<script type="application/ld+json">' + safeSchema + '</script></head><body><header class="head"><div class="wrap"><h1>كتالوج الدولي للعدد الأصلية والمستوردة</h1><p>بيانات المنتجات والأسعار والخصومات الحالية من قاعدة بيانات المتجر.</p></div></header>' +
+    '<main class="wrap"><p class="status">عدد المنتجات: ' + rows.length + ' — آخر تحديث: ' + esc(dateLabel(now)) + ' بتوقيت القاهرة.</p>' +
+    body + '<p><a href="' + SITE + '/offers.html">العروض الحالية</a> · <a href="' + SITE + '/products.html">كل المنتجات</a></p></main></body></html>';
+}
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (url.pathname === "/ai-catalog.html") {
+      try {
+        const products = await loadProducts();
+        return new Response(render(products), {status:200, headers:{
+          "content-type":"text/html; charset=utf-8",
+          "cache-control":"public, max-age=60, s-maxage=60, stale-while-revalidate=120",
+          "x-content-type-options":"nosniff"
+        }});
+      } catch (error) {
+        console.error("AI catalog server render failed", error);
+        return new Response('<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>كتالوج الدولي</title><h1>كتالوج الدولي</h1><p>تعذر تحميل بيانات المنتجات مؤقتًا. حاول لاحقًا.</p></html>', {status:503, headers:{"content-type":"text/html; charset=utf-8","cache-control":"no-store"}});
+      }
+    }
+    return env.ASSETS.fetch(request);
+  }
+};
