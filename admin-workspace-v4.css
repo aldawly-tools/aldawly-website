@@ -459,3 +459,83 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
  #manager .quick-icon{width:36px!important;height:36px!important}
 }
 @media(prefers-reduced-motion:reduce){#manager *{transition:none!important;animation:none!important}}
+
+
+/* DAWLY ADMIN — CONCEPT 01 / LUXURY RED EDITION */
+:root{
+ --da-red:#d71920;--da-red-dark:#a90f18;--da-soft:#fff0f1;
+ --da-ink:#17191e;--da-muted:#747b86;--da-line:#e7e8eb;
+ --da-bg:#f5f5f6;--da-shadow:0 12px 34px rgba(20,20,24,.07)
+}
+html,body{background:var(--da-bg)!important}
+body:before{background:radial-gradient(ellipse at 88% 0%,rgba(215,25,32,.09),transparent 33%),linear-gradient(180deg,#fafafa 0%,#f1f1f3 100%)!important}
+#manager{max-width:1640px!important;grid-template-columns:278px minmax(0,1fr)!important;gap:21px 27px!important}
+#manager>.dashboard-nav{
+ background:linear-gradient(165deg,#17181c 0%,#24252b 58%,#111216 100%)!important;
+ border:1px solid #34353b!important;border-radius:23px!important;
+ box-shadow:0 20px 48px rgba(12,12,15,.2)!important
+}
+.admin-brand{border-bottom:1px solid rgba(255,255,255,.14)!important}
+.admin-brand-mark{background:linear-gradient(145deg,#ff3b43,#b10d17)!important;box-shadow:0 9px 24px rgba(215,25,32,.4)!important}
+#manager>.dashboard-nav .dashboard-tab{border-radius:13px!important;min-height:49px!important}
+#manager>.dashboard-nav .dashboard-tab.active{
+ background:linear-gradient(105deg,#ed252e,#b20d18)!important;
+ border:1px solid #ff5960!important;box-shadow:0 9px 22px rgba(215,25,32,.34)!important
+}
+#manager>.dashboard-nav .dashboard-tab:hover{background:#34353c!important}
+.admin-store-link{background:linear-gradient(110deg,#303137,#202126)!important;border-color:#494a51!important}
+#manager>.dashboard-stats .dashboard-stat{
+ border-radius:19px!important;border:1px solid #e5e5e8!important;
+ box-shadow:0 8px 24px rgba(20,20,24,.055)!important;position:relative!important
+}
+#manager>.dashboard-stats .dashboard-stat:after{
+ width:6px!important;background:linear-gradient(180deg,#f0444c,#b70f19)!important
+}
+#manager>.dashboard-stats .dashboard-stat strong{color:#17191e!important}
+#manager>.admin-context-bar{
+ border-radius:18px!important;border-inline-start:5px solid #d71920!important;
+ box-shadow:0 7px 22px rgba(20,20,24,.045)!important
+}
+.admin-context-kicker{color:#c9141e!important}
+#manager>.admin-panel{
+ border-radius:22px!important;border-color:#e5e5e8!important;
+ box-shadow:0 12px 34px rgba(20,20,24,.055)!important
+}
+#manager .admin-welcome{
+ background:linear-gradient(112deg,#17181c 0%,#292a30 57%,#bd111c 100%)!important;
+ border:1px solid rgba(255,255,255,.08)!important;
+ box-shadow:0 18px 38px rgba(22,18,20,.17)!important
+}
+#manager .admin-welcome:before{border:1px solid rgba(255,255,255,.17)!important}
+#manager .admin-welcome:after{border:1px solid rgba(255,255,255,.12)!important}
+#manager .admin-welcome .link{background:#fff!important;color:#bd111c!important;border-radius:12px!important}
+#manager .overview-metric{
+ background:linear-gradient(145deg,#fff 0%,#fbfbfc 100%)!important;
+ border-radius:17px!important;box-shadow:0 5px 16px rgba(20,20,24,.035)!important
+}
+#manager .overview-metric:after{width:4px!important;background:linear-gradient(180deg,#f0444c,#b70f19)!important}
+#manager .overview-metric strong{color:#cf1721!important}
+#manager .overview-panel,#manager .quick-action,#manager .product-pro-card,#manager .order-card{
+ border-radius:17px!important;box-shadow:0 7px 21px rgba(20,20,24,.045)!important
+}
+#manager .quick-action{border-top:3px solid #d71920!important}
+#manager .quick-icon{background:linear-gradient(145deg,#ffe7e9,#fff2f3)!important;color:#c9141e!important}
+#manager .quick-action b{color:#c9141e!important}
+#manager button.red,#manager .red{
+ background:linear-gradient(105deg,#ed252e,#b20d18)!important;
+ border:1px solid #f24b53!important;box-shadow:0 8px 18px rgba(215,25,32,.25)!important
+}
+#manager button.danger{background:#fff0f1!important;color:#b20d18!important;border-color:#f0c3c6!important}
+#manager input:focus,#manager select:focus,#manager textarea:focus{
+ border-color:#d71920!important;box-shadow:0 0 0 3px rgba(215,25,32,.13)!important
+}
+#manager .product-form-section{border-top:3px solid #d71920!important}
+#manager .product-form-section-head .step{background:linear-gradient(145deg,#ed252e,#b20d18)!important}
+#manager .pill,#manager .overview-chip{background:#fff0f1!important;color:#c9141e!important}
+#manager .analytics-bar{background:linear-gradient(180deg,#ff555d,#b20d18)!important}
+#manager .product-pro-card:hover,#manager .quick-action:hover{border-color:#e4a1a5!important}
+@media(max-width:700px){
+ #manager>.dashboard-nav{background:linear-gradient(110deg,#17181c,#292a30)!important}
+ #manager>.dashboard-nav .dashboard-tab.active{background:linear-gradient(105deg,#ed252e,#b20d18)!important}
+ #manager .admin-welcome{padding:20px 16px!important}
+}
