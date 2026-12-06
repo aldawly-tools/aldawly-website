@@ -1295,6 +1295,7 @@ async function findAndSaveOfficialBrandLogo(brandName) {
 
 function resetForm() {
   $("productForm").reset();
+  refreshBrandOptions();
   filterSubcategories("");
   dawlyCategoryManual=false; if($("categoryAutoHint"))$("categoryAutoHint").textContent="اقتراح القسم تلقائيًا من اسم المنتج والوصف والمواصفات؛ ويمكنك تغييره يدويًا.";
   renderCategorySpecs({},[]);
@@ -2655,6 +2656,7 @@ async function deleteProduct(id) {
     await markCatalogChanged();
     products = products.filter(function (item) { return String(item.id) !== String(id); });
     productsLoaded = true;
+    refreshBrandOptions();
     saveCatalogCache();
     renderProducts();
     message(saveStatus, "تم حذف المنتج وصوره المحفوظة بنجاح.");
