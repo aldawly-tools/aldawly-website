@@ -739,8 +739,7 @@ body .wrap{max-width:1480px!important;width:calc(100% - 28px)!important}
         <section class="product-form-section">
           <div class="product-form-section-head"><span class="step">02</span><div><h3>السعر والمخزون</h3><p>حدد السعر والكمية وأي عرض خاص بالمنتج</p></div></div>
           <div class="product-form-grid">
-            <div class="field"><label for="price">السعر</label><input id="price" placeholder="السعر عند الاستفسار"></div>
-            <div class="field"><label for="priceNote">ملاحظة بجانب السعر</label><input id="priceNote" maxlength="100" placeholder="مثال: متاح البيع بالقطعة"><small class="muted">تظهر للعميل بجانب السعر كملاحظة اختيارية.</small></div>
+            <div class="field"><label for="price">السعر</label><input id="price" placeholder="السعر عند الاستفسار"><label for="saleByPiece" style="display:flex;align-items:center;gap:8px;margin-top:10px;font-weight:700;cursor:pointer"><input id="saleByPiece" type="checkbox" style="width:18px;height:18px;margin:0"> متاح البيع بالقطعة</label></div>
             <div class="field"><label for="stock">الكمية المتاحة بالمخزون</label><input id="stock" type="number" min="0" step="1" inputmode="numeric" placeholder="مثال: 25"><small class="muted">تُخصم الكمية تلقائيًا عند تأكيد الطلب.</small></div>
           </div>
           <div class="field offer-form-field">
@@ -2161,7 +2160,7 @@ function printCustomerOrder(order){
  const $=id=>document.getElementById(id);
  const form=$('productForm'); if(!form||$('liveProductPreviewBound')) return;
  const marker=document.createElement('i');marker.id='liveProductPreviewBound';marker.hidden=true;form.appendChild(marker);
- const ids=['name','brand','cat','price','priceNote','stock','discountPercent','desc','specs','availability','imageUrl','featuredOrder'];
+ const ids=['name','brand','cat','price','saleByPiece','stock','discountPercent','desc','specs','availability','imageUrl','featuredOrder'];
  let chosenUrls=[];
  const val=(id, fallback='')=>($(id)?.value||'').trim()||fallback;
  const set=(id,value)=>{const el=$(id);if(el)el.textContent=value};
@@ -2173,7 +2172,7 @@ function printCustomerOrder(order){
   set('liveProductAvailability',({available:'متوفر',unavailable:'غير متوفر',ask:'استفسر عن التوفر'})[val('availability','available')]||'متوفر');
   let price=val('price','السعر عند الاستفسار'),discount=Number(val('discountPercent','0'));
   if(discount>0&&discount<=90&&/^\s*\d/.test(price)){let n=Number(price.replace(/[^\d.]/g,''));if(n>0)price=Math.round(n*(1-discount/100)*100)/100+' ج.م بعد خصم '+discount+'%';}
-  set('liveProductPrice',price+(priceNote?' · '+priceNote:''));
+  set('liveProductPrice',price+($('saleByPiece')&&$('saleByPiece').checked?' · متاح البيع بالقطعة':''));
   const stock=val('stock');set('liveProductSpecs',[stock?'المخزون: '+stock+' قطعة':'',val('specs')].filter(Boolean).join(' • ')||'المواصفات التي تكتبها ستظهر هنا');
  };
  ids.forEach(id=>{const el=$(id);if(el){el.addEventListener('input',update);el.addEventListener('change',update)}});
@@ -2567,7 +2566,7 @@ async function editProduct(id) {
   syncCategoryGroupFromSubcategory();
   dawlyCategoryManual=true; if($("categoryAutoHint"))$("categoryAutoHint").textContent="تم الحفاظ على قسم المنتج الحالي: "+$("cat").value+". غيّره يدويًا إذا لزم.";
   $("price").value = product.price || "";
-   $("priceNote").value = product.priceNote || "";
+   $("saleByPiece").checked = product.saleByPiece === true;
   $("stock").value = Number.isInteger(product.stock) && product.stock >= 0 ? String(product.stock) : "";
   $("discountPercent").value = String(Math.max(0,Math.min(90,Number(product.discountPercent)||0)));
   $("offerTimerEnabled").checked = product.offerTimerEnabled === true;
@@ -3109,7 +3108,7 @@ $("productForm").addEventListener("submit", async function (event) {
       desc:$("desc").value.trim(),
       specs:collectSpecsText(),
       price:$("price").value.trim() || "السعر عند الاستفسار",
-       priceNote:$("priceNote").value.trim(),
+       saleByPiece:$("saleByPiece").checked,
       stock:$("stock").value.trim()===""?null:Math.max(0,Math.floor(Number($("stock").value)||0)),
       discountPercent:Math.max(0,Math.min(90,Number($("discountPercent").value)||0)),
       offerTimerEnabled:$("offerTimerEnabled").checked && !!$("offerEndsAt").value,
@@ -3553,12 +3552,12 @@ html.dawly-add-mode .dawly-compose-layout #productForm{min-width:0}
   const $=id=>document.getElementById(id);
   const val=id=>($(id)&&$(""+id).value||"").trim();
   function update(){
-   const name=val("name"),brand=val("brand"),cat=val("cat"),price=val("price"),priceNote=val("priceNote");
+   const name=val("name"),brand=val("brand"),cat=val("cat"),price=val("price"),saleByPiece=$("saleByPiece")&&$("saleByPiece").checked;
    card.querySelector(".dawly-live-name").textContent=name||"اسم المنتج سيظهر هنا";
    card.querySelector(".dawly-live-meta").textContent=[brand,cat].filter(Boolean).join(" • ")||"الماركة والقسم";
    const amount=Number(String(price).replace(/[,،]/g,""));
    const discount=Math.max(0,Math.min(90,Number(val("discountPercent"))||0));
-   card.querySelector(".dawly-live-price").innerHTML=(price&&Number.isFinite(amount)&&amount>0?(discount?'<span>'+Math.round(amount*(1-discount/100)*100)/100+' ج.م</span><span class="dawly-live-old">'+amount+' ج.م</span>':'<span>'+price+' ج.م</span>'):'السعر عند الاستفسار')+(priceNote?' <small style="font-size:12px;font-weight:700;color:#68717b">· '+priceNote.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))+'</small>':'');
+   card.querySelector(".dawly-live-price").innerHTML=(price&&Number.isFinite(amount)&&amount>0?(discount?'<span>'+Math.round(amount*(1-discount/100)*100)/100+' ج.م</span><span class="dawly-live-old">'+amount+' ج.م</span>':'<span>'+price+' ج.م</span>'):'السعر عند الاستفسار')+(saleByPiece?' <small style="font-size:12px;font-weight:700;color:#68717b">· متاح البيع بالقطعة</small>':'');
    const files=(window.DawlyAdminState&&window.DawlyAdminState.files)||[];
    const previewUrls=window.DawlyPreviewObjectUrls||(window.DawlyPreviewObjectUrls=new WeakMap());
    const fileUrl=file=>{if(!previewUrls.has(file))previewUrls.set(file,URL.createObjectURL(file));return previewUrls.get(file)};
