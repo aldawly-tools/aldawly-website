@@ -768,6 +768,88 @@ body:has(#manager)>header .wrap,body:has(#manager) header.head .wrap{max-width:1
  #dashboardPanel .quick-action{padding:12px!important;min-height:120px!important}
 }
 </style>
+<style id="dawly-admin-fresh-ui">
+/* DAWLY ADMIN — fresh visual system; preserve all existing panels, IDs and scripts */
+body:has(#manager){background:#f2f3f5!important;color:#171717!important}
+body:has(#manager)>header{background:linear-gradient(110deg,#a9000b,#df1722)!important;color:#fff!important;padding:22px 18px!important;box-shadow:0 5px 22px #6d000b35!important}
+body:has(#manager)>header .wrap{max-width:1500px!important;width:calc(100% - 36px)!important}
+#manager{display:grid!important;grid-template-columns:258px minmax(0,1fr)!important;gap:18px!important;width:calc(100% - 36px)!important;max-width:1500px!important;margin:20px auto 40px!important;align-items:start!important}
+#manager>.dashboard-nav{grid-column:1!important;grid-row:1 / span 30!important;position:sticky!important;top:14px!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:7px!important;padding:17px 12px!important;margin:0!important;background:#111!important;border:0!important;border-radius:17px!important;box-shadow:0 10px 28px #0002!important;min-width:0!important}
+#manager>.dashboard-nav .admin-brand{display:flex!important;align-items:center!important;gap:10px!important;padding:7px 7px 18px!important;margin-bottom:8px!important;border-bottom:1px solid #ffffff25!important}
+#manager>.dashboard-nav .admin-brand-mark{display:grid!important;place-items:center!important;width:44px!important;height:44px!important;border-radius:12px!important;background:#d71920!important;color:#fff!important;font-size:24px!important;font-weight:900!important}
+#manager>.dashboard-nav .admin-brand strong{color:#fff!important;font-size:18px!important}
+#manager>.dashboard-nav .admin-brand small{color:#bbb!important}
+#manager>.dashboard-nav .dawly-admin-session{background:#202020!important;border:1px solid #383838!important;border-radius:11px!important;padding:10px!important}
+#manager>.dashboard-nav .dawly-admin-session strong{color:#fff!important}
+#manager>.dashboard-nav .dawly-admin-session small{color:#bbb!important}
+#manager>.dashboard-nav .admin-nav-search{margin:5px 0 9px!important}
+#manager>.dashboard-nav .dashboard-tab{display:flex!important;align-items:center!important;gap:10px!important;width:100%!important;min-height:45px!important;padding:10px 12px!important;text-align:right!important;border:1px solid transparent!important;border-radius:10px!important;background:transparent!important;color:#eee!important;font-size:14px!important;font-weight:700!important}
+#manager>.dashboard-nav .dashboard-tab span{width:22px!important;color:#ff777d!important;font-size:18px!important}
+#manager>.dashboard-nav .dashboard-tab:hover{background:#ffffff13!important}
+#manager>.dashboard-nav .dashboard-tab.active{background:linear-gradient(100deg,#e31c28,#b4000a)!important;color:#fff!important;box-shadow:0 5px 15px #d7192038!important}
+#manager>.dashboard-nav .dashboard-tab.active span{color:#fff!important}
+#manager>.dashboard-nav .admin-store-link{display:block!important;text-align:center!important;margin-top:9px!important;padding:12px!important;border-radius:10px!important;background:#d71920!important;color:#fff!important;font-weight:800!important}
+#manager>.dashboard-stats,#manager>.admin-context-bar,#manager>.admin-panel,#manager>.admin-home{grid-column:2!important;min-width:0!important}
+#manager>.dashboard-stats{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;margin:0 0 14px!important}
+#manager .dashboard-stat{background:#fff!important;border:1px solid #e6e6e6!important;border-radius:14px!important;padding:17px!important;box-shadow:0 5px 17px #0000000c!important}
+#manager .dashboard-stat strong{color:#c8101e!important;font-size:28px!important}
+#manager>.admin-context-bar{background:#fff!important;border:1px solid #e7e7e7!important;border-right:5px solid #d71920!important;border-radius:13px!important;padding:16px 19px!important;margin:0 0 14px!important;box-shadow:0 4px 14px #00000009!important}
+#manager .admin-context-kicker,#manager .admin-eyebrow{color:#c8101e!important;font-weight:800!important}
+#manager .admin-context-bar h2{color:#171717!important}
+#dashboardPanel .admin-welcome{position:relative!important;overflow:hidden!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:16px!important;min-height:205px!important;padding:28px!important;margin:0 0 16px!important;border:0!important;border-radius:16px!important;background:linear-gradient(105deg,#101010 0%,#202020 65%,#39070b 100%)!important;color:#fff!important;box-shadow:0 9px 24px #0002!important}
+#dashboardPanel .admin-welcome:after{content:"🔧  🛠️  ⚙️";position:absolute;left:18px;bottom:7px;font-size:clamp(35px,5vw,65px);opacity:.32;pointer-events:none}
+#dashboardPanel .admin-welcome>div,#dashboardPanel .admin-welcome>a{position:relative;z-index:1}
+#dashboardPanel .admin-welcome h2{color:#fff!important;font-size:clamp(22px,3vw,32px)!important}
+#dashboardPanel .admin-welcome p{color:#e1e1e1!important}
+#dashboardPanel .admin-welcome .link{background:#d71920!important;color:#fff!important;border:0!important}
+#dashboardPanel .overview-section{display:flex!important;flex-direction:column!important;gap:13px!important}
+#dashboardPanel .overview-heading{display:flex!important;justify-content:space-between!important;align-items:center!important;gap:10px!important}
+#dashboardPanel .overview-heading h3{margin:4px 0!important}
+#dashboardPanel .overview-metrics{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:11px!important}
+#dashboardPanel .overview-metric{background:#fff!important;border:1px solid #e7e7e7!important;border-top:4px solid #d71920!important;border-radius:14px!important;padding:16px!important;min-height:116px!important;box-shadow:0 5px 16px #0000000b!important}
+#dashboardPanel .overview-metric span{color:#333!important;font-weight:800!important}
+#dashboardPanel .overview-metric strong{color:#c8101e!important;font-size:clamp(22px,2.5vw,31px)!important}
+#dashboardPanel .overview-columns{display:grid!important;grid-template-columns:1fr 1fr!important;gap:13px!important}
+#dashboardPanel .overview-panel{background:#fff!important;border:1px solid #e7e7e7!important;border-radius:14px!important;padding:16px!important;box-shadow:0 5px 16px #0000000b!important;min-width:0!important}
+#dashboardPanel .overview-panel-head{border-bottom:2px solid #f0d5d7!important;padding-bottom:10px!important}
+#dashboardPanel .overview-panel-head h4{color:#222!important}
+#dashboardPanel .overview-chip{background:#fff0f1!important;color:#b4000a!important}
+#dashboardPanel .home-section-title{display:flex!important;align-items:baseline!important;gap:12px!important;margin:22px 0 10px!important}
+#dashboardPanel .quick-actions{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:11px!important}
+#dashboardPanel .quick-action{background:#fff!important;color:#222!important;border:1px solid #e6e6e6!important;border-bottom:3px solid #d71920!important;border-radius:13px!important;padding:16px!important;box-shadow:0 5px 15px #0000000b!important;text-decoration:none!important}
+#dashboardPanel .quick-action strong{color:#171717!important}
+#dashboardPanel .quick-action small{color:#666!important}
+#dashboardPanel .quick-action b{color:#c8101e!important}
+#dashboardPanel .quick-icon{background:#fff0f1!important;color:#c8101e!important;border-radius:10px!important}
+#dashboardPanel .home-tip{background:#fff0f1!important;border:1px solid #f2c9cc!important;border-radius:12px!important;color:#8d0008!important}
+#manager .admin-panel.card,#manager>.admin-panel.card,#manager>.card.admin-panel{background:#fff!important;border:1px solid #e6e6e6!important;border-radius:15px!important;padding:20px!important;box-shadow:0 6px 20px #0000000b!important}
+#manager button.red,#manager button.danger{background:#d71920!important;color:#fff!important;border-color:#d71920!important}
+#manager button.light{border:1px solid #ddd!important;background:#fff!important;color:#333!important}
+#manager input:focus,#manager select:focus,#manager textarea:focus{border-color:#d71920!important;box-shadow:0 0 0 3px #d7192018!important;outline:none!important}
+#manager table{background:#fff!important}
+#manager th{background:#fff0f1!important;color:#8d0008!important}
+@media(max-width:900px){
+ #manager{grid-template-columns:1fr!important;width:calc(100% - 20px)!important;gap:12px!important}
+ #manager>.dashboard-nav{grid-column:1!important;grid-row:auto!important;position:relative!important;top:auto!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important}
+ #manager>.dashboard-nav .admin-brand,#manager>.dashboard-nav .dawly-admin-session,#manager>.dashboard-nav .admin-nav-search,#manager>.dashboard-nav .admin-store-link{grid-column:1/-1!important}
+ #manager>.dashboard-stats,#manager>.admin-context-bar,#manager>.admin-panel,#manager>.admin-home{grid-column:1!important}
+ #dashboardPanel .overview-metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #dashboardPanel .quick-actions{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:560px){
+ body:has(#manager)>header{padding:16px 10px!important}
+ #manager{width:calc(100% - 14px)!important;margin:10px auto 25px!important}
+ #manager>.dashboard-nav{padding:12px 9px!important;border-radius:13px!important}
+ #manager>.dashboard-nav .dashboard-tab{font-size:12px!important;min-height:42px!important;padding:8px!important}
+ #dashboardPanel .admin-welcome{min-height:175px!important;padding:19px!important;align-items:flex-start!important;flex-direction:column!important}
+ #dashboardPanel .overview-columns{grid-template-columns:1fr!important}
+ #dashboardPanel .overview-metrics{gap:8px!important}
+ #dashboardPanel .overview-metric{padding:12px!important;min-height:100px!important}
+ #dashboardPanel .quick-actions{gap:8px!important}
+ #dashboardPanel .quick-action{padding:12px!important;min-height:116px!important}
+ #manager>.admin-panel.card,#manager>.card.admin-panel{padding:13px!important}
+}
+</style>
 </head>
 <body>
 
