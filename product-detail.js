@@ -515,6 +515,43 @@
     return copied;
   }
 
+  function openWhatsAppApp(packageName, caption) {
+    const encoded = encodeURIComponent(caption);
+    const fallback = "https://wa.me/201024787222?text=" + encoded;
+    const intent = "intent://send?phone=201024787222&text=" + encoded +
+      "#Intent;scheme=whatsapp;package=" + packageName +
+      ";S.browser_fallback_url=" + encodeURIComponent(fallback) + ";end";
+    window.location.href = intent;
+  }
+
+  function showWhatsAppChoice(caption) {
+    const existing = document.getElementById("dawlyWhatsAppChoice");
+    if (existing) existing.remove();
+    const overlay = document.createElement("div");
+    overlay.id = "dawlyWhatsAppChoice";
+    overlay.style.cssText = "position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;padding:20px";
+    overlay.innerHTML =
+      '<div role="dialog" aria-modal="true" aria-labelledby="dawlyWhatsAppTitle" style="width:min(100%,360px);background:#fff;border-radius:18px;padding:22px;box-shadow:0 18px 60px rgba(0,0,0,.28);text-align:center;color:#18212b">' +
+      '<h3 id="dawlyWhatsAppTitle" style="margin:0 0 8px;font-size:19px">اختار تطبيق واتساب</h3>' +
+      '<p style="margin:0 0 18px;color:#667085;font-size:13px">هتفتح محادثة المنتج بالرسالة وتفاصيل العرض</p>' +
+      '<button type="button" data-wa-app="com.whatsapp" style="display:block;width:100%;padding:14px;margin:9px 0;border:0;border-radius:12px;background:#20b95a;color:#fff;font-size:16px;font-weight:800">WhatsApp العادي</button>' +
+      '<button type="button" data-wa-app="com.whatsapp.w4b" style="display:block;width:100%;padding:14px;margin:9px 0;border:0;border-radius:12px;background:#087f5b;color:#fff;font-size:16px;font-weight:800">WhatsApp Business</button>' +
+      '<button type="button" data-wa-cancel style="display:block;width:100%;padding:10px;margin-top:8px;border:1px solid #e5e7eb;border-radius:12px;background:#fff;color:#475467;font-size:14px">إلغاء</button>' +
+      '</div>';
+    overlay.addEventListener("click", function(event) {
+      if (event.target === overlay || event.target.closest("[data-wa-cancel]")) {
+        overlay.remove();
+        return;
+      }
+      const choice = event.target.closest("[data-wa-app]");
+      if (!choice) return;
+      const packageName = choice.dataset.waApp;
+      overlay.remove();
+      openWhatsAppApp(packageName, caption);
+    });
+    document.body.appendChild(overlay);
+  }
+
   root.addEventListener("click", function (event) {
     const whatsappButton = event.target.closest("[data-whatsapp-share]");
     if (!whatsappButton) return;
@@ -535,9 +572,7 @@
       "🔗 رابط المنتج والصورة: " + productUrl,
       "الدولي للعدد الأصلية والمستوردة"
     ].filter(Boolean).join("\\n");
-    const whatsappUrl = "https://wa.me/201024787222?text=" + encodeURIComponent(caption);
-    // Open WhatsApp immediately from the tap; do not show Android's share chooser.
-    window.location.href = whatsappUrl;
+    showWhatsAppChoice(caption);
   });
 
   root.addEventListener("click", function (event) {
