@@ -5,6 +5,7 @@
   if (!totalNode && !todayNode) return;
 
   const format = value => new Intl.NumberFormat("ar-EG").format(value);
+  const VISIT_API = "https://aldawly-website.pages.dev/api/visit-counts";
   const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Africa/Cairo", year: "numeric", month: "2-digit", day: "2-digit"
   }).formatToParts(new Date());
@@ -30,8 +31,8 @@
           resolve(currentUser);
         }, () => resolve(null));
       });
-      isAdmin = !!(user && user.emailVerified === true &&
-        adminEmails.has(String(user.email || "").toLowerCase()));
+      isAdmin = !!(user && adminEmails.has(String(user.email || "").toLowerCase()) &&
+        (user.emailVerified === true || (Array.isArray(user.providerData) && user.providerData.some(provider => provider.providerId === "google.com"))));
     }
   } catch (error) {
     console.warn("Could not verify admin session for visitor counter:", error);
@@ -51,7 +52,7 @@
       let alreadyLogged = false;
       try { alreadyLogged = localStorage.getItem(visitFlag) === "1"; } catch (error) {}
       if (!alreadyLogged) {
-        const record = await fetch("/api/visit-counts", {
+        const record = await fetch(VISIT_API, {
           method: "POST",
           headers: { "content-type": "application/json", "accept": "application/json" },
           body: JSON.stringify({ visitorId, day }),
@@ -71,7 +72,7 @@
         }
     }
 
-    const response = await fetch("/api/visit-counts?day=" + encodeURIComponent(day), {
+    const response = await fetch(VISIT_API + "?day=" + encodeURIComponent(day), {
       method: "GET", cache: "no-store", headers: { "accept": "application/json" }
     });
     if (!response.ok) throw new Error("Visit count endpoint returned " + response.status);
