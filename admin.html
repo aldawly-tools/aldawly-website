@@ -588,6 +588,7 @@ body .wrap{max-width:1480px!important;width:calc(100% - 28px)!important}
       <button type="button" class="dashboard-tab active" data-tab="dashboardPanel" role="tab" aria-selected="true"><span>⌂</span> الرئيسية</button>
       <a class="dashboard-tab" href="admin.html?add=1" role="tab" aria-label="إضافة منتج جديد"><span>＋</span> إضافة منتج</a>
       <button type="button" class="dashboard-tab" data-tab="catalogPanel" role="tab" aria-selected="false"><span>▦</span> إدارة المنتجات</button>
+      <button type="button" class="dashboard-tab" data-tab="brandsPanel" role="tab" aria-selected="false"><span>◈</span> إدارة الماركات</button>
       <button type="button" class="dashboard-tab" data-tab="pricingPanel" role="tab" aria-selected="false"><span>٪</span> إدارة الأسعار</button>
       <button type="button" class="dashboard-tab" data-tab="ordersPanel" role="tab" aria-selected="false"><span>🛒</span> الطلبات</button>
       <button type="button" class="dashboard-tab" data-tab="ordersPanel" data-filter="cancelled" role="tab" aria-selected="false"><span>⊘</span> الطلبات الملغية</button>
@@ -796,7 +797,12 @@ body .wrap{max-width:1480px!important;width:calc(100% - 28px)!important}
  <small class="muted" style="display:block;margin-top:9px">القيمة تقديرية من أسعار الأصناف المحفوظة داخل الطلبات، وقد لا تشمل الأصناف التي لم يُسجل لها سعر.</small>
 </section>
 <div class="field"><label for="orderSearch">بحث في الطلبات</label><input id="orderSearch" type="search" placeholder="رقم الطلب أو اسم العميل أو الهاتف"></div><div class="field"><label for="orderFilter">تصفية الطلبات حسب الحالة</label><select id="orderFilter"><option value="all">كل الطلبات</option><option value="new">جديد</option><option value="confirmed">تم التأكيد</option><option value="shipped">تم الشحن</option><option value="delivered">تم التسليم</option><option value="cancelled">ملغي</option></select></div><div class="actions" style="gap:10px;align-items:end;flex-wrap:wrap"><div class="field" style="flex:1;min-width:130px"><label for="orderDateFrom">من تاريخ</label><input id="orderDateFrom" type="date"></div><div class="field" style="flex:1;min-width:130px"><label for="orderDateTo">إلى تاريخ</label><input id="orderDateTo" type="date"></div><button class="light" id="clearOrderDates" type="button">مسح التاريخ</button></div><div id="ordersList" class="products"><p class="muted">جارٍ تحميل الطلبات…</p></div></section>
-    <div class="card admin-panel hidden" id="catalogPanel" role="tabpanel"><div class="actions" style="justify-content:space-between;align-items:center"><div><h2 style="margin:0">المنتجات الحالية (<span id="count">0</span>)</h2><p class="muted">استيراد وتصدير ملف CSV متوافق مع Excel. الصور لا تدخل في الملف وتظل محفوظة داخل المتجر.</p></div><div class="actions"><button class="light" id="importBtn" type="button">استيراد Excel / CSV</button><button class="light" id="exportBtn" type="button">تصدير Excel / CSV</button><button class="light" id="templateBtn" type="button">تنزيل قالب Excel</button></div></div><input id="importFile" type="file" accept=".csv,.txt,text/csv,text/plain" hidden><p class="muted">افتح الملف باستخدام Excel. عند الاستيراد: الرقم الموجود يحدّث المنتج نفسه، والرقم الفارغ ينشئ منتجًا جديدًا. راجع الملف قبل التأكيد.</p><p class="status" id="excelStatus" aria-live="polite"></p>
+    <section class="card admin-panel hidden" id="brandsPanel" role="tabpanel">
+<div class="actions" style="justify-content:space-between;align-items:center"><div><h2 style="margin:0">إدارة الماركات</h2><p class="muted">كل الماركات المستخرجة من المنتجات المسجلة، وعدد المنتجات المرتبطة بكل ماركة.</p></div><button class="light" id="refreshBrandsBtn" type="button">تحديث القائمة</button></div>
+<div class="analytics-grid" style="margin:14px 0"><div class="analytics-card"><span>عدد الماركات</span><strong id="brandsTotal">0</strong></div><div class="analytics-card"><span>منتجات مرتبطة بماركات</span><strong id="brandsProductsTotal">0</strong></div><div class="analytics-card"><span>أسماء تحتاج توحيد</span><strong id="brandsDuplicatesTotal">0</strong></div></div>
+<div class="field"><label for="brandsSearch">ابحث عن ماركة</label><input id="brandsSearch" type="search" placeholder="اكتب اسم البراند للبحث…"></div><p class="status" id="brandsStatus" aria-live="polite">جارٍ تجهيز قائمة الماركات…</p><div id="brandsList" class="products"><p class="muted">جارٍ تحميل المنتجات المسجلة…</p></div>
+</section>
+<div class="card admin-panel hidden" id="catalogPanel" role="tabpanel"><div class="actions" style="justify-content:space-between;align-items:center"><div><h2 style="margin:0">المنتجات الحالية (<span id="count">0</span>)</h2><p class="muted">استيراد وتصدير ملف CSV متوافق مع Excel. الصور لا تدخل في الملف وتظل محفوظة داخل المتجر.</p></div><div class="actions"><button class="light" id="importBtn" type="button">استيراد Excel / CSV</button><button class="light" id="exportBtn" type="button">تصدير Excel / CSV</button><button class="light" id="templateBtn" type="button">تنزيل قالب Excel</button></div></div><input id="importFile" type="file" accept=".csv,.txt,text/csv,text/plain" hidden><p class="muted">افتح الملف باستخدام Excel. عند الاستيراد: الرقم الموجود يحدّث المنتج نفسه، والرقم الفارغ ينشئ منتجًا جديدًا. راجع الملف قبل التأكيد.</p><p class="status" id="excelStatus" aria-live="polite"></p>
 <div class="card" id="categoryAuditCard" style="border:1px solid #f0c5c7;background:#fffafa">
 <h3 style="margin:0 0 8px">مراجعة تصنيفات كل المنتجات</h3>
 <p class="muted">افحص الكتالوج المحفوظ في قاعدة البيانات، واعرض القسم الحالي والاقتراح وسبب الاقتراح. لن يتغير أي منتج إلا عند الضغط على «اعتماد التصنيف» أمامه.</p>
@@ -868,7 +874,7 @@ import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signO
 import { collection, deleteDoc, doc, getDoc, getDocs, getFirestore, setDoc, serverTimestamp, writeBatch, query, orderBy, updateDoc, runTransaction, where, increment } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
 
 const $ = function (id) { return document.getElementById(id); };
-const ids = ["dashboardPanel", "productPanel", "catalogPanel", "pricingPanel", "ordersPanel", "postPanel", "analyticsPanel", "inventoryPanel"];
+const ids = ["dashboardPanel", "productPanel", "catalogPanel", "brandsPanel", "pricingPanel", "ordersPanel", "postPanel", "analyticsPanel", "inventoryPanel"];
 const config = window.DAWLY_FIREBASE_CONFIG || {};
 const ADMIN_EMAILS = new Set(["elgoharemahmoud@gmail.com", "ahmedelgohare90@gmail.com"]);
 function isAuthorizedAdmin(user) {
@@ -1003,6 +1009,7 @@ document.querySelectorAll(".dashboard-tab").forEach(function(button) {
       renderOrders();
     }
     window.scrollTo({top:0,behavior:"smooth"});
+    if(button.dataset.tab==="brandsPanel"&&typeof loadProducts==="function"){ $("brandsStatus").textContent="جارٍ تحميل المنتجات والماركات…"; loadProducts(true).then(renderBrandManager).catch(function(error){$("brandsStatus").textContent="تعذر التحميل: "+(error.code||error.message||"خطأ غير معروف");}); }
     if(button.dataset.tab==="catalogPanel"&&typeof loadProducts==="function"){
       $("listSummary").textContent="جارٍ تحميل المنتجات…";
       loadProducts(true).catch(function(error){
@@ -1329,6 +1336,103 @@ function showPreview(url) {
   image.src = url;
   image.classList.remove("hidden");
 }
+
+const brandLogoCache = new Map();
+function normalizeBrandKey(value){
+ return String(value||"").trim().normalize("NFKC").toLocaleLowerCase("ar")
+ .replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه")
+ .replace(/[ـ\u064B-\u065F\u0670]/g,"").replace(/[\s._-]+/g,"");
+}
+function getBrandGroups(){
+ const groups=new Map();
+ products.forEach(function(p){
+  const name=String(p&&(p.brand||p.brandName||p.manufacturer)||"").trim().replace(/\s+/g," ");
+  const key=normalizeBrandKey(name);if(!key)return;
+  if(!groups.has(key))groups.set(key,{key:key,names:new Map(),products:[]});
+  const g=groups.get(key);g.names.set(name,(g.names.get(name)||0)+1);g.products.push(p);
+ });
+ return Array.from(groups.values()).map(function(g){
+  g.names=Array.from(g.names.entries()).sort(function(a,b){return b[1]-a[1]||a[0].localeCompare(b[0],"ar");});
+  g.brand=g.names[0][0];return g;
+ }).sort(function(a,b){return a.brand.localeCompare(b.brand,"ar");});
+}
+async function renderBrandManager(){
+ const host=$("brandsList");if(!host)return;
+ const groups=getBrandGroups(),total=groups.reduce((n,g)=>n+g.products.length,0);
+ const duplicates=groups.filter(g=>g.names.length>1);
+ $("brandsTotal").textContent=String(groups.length);
+ $("brandsProductsTotal").textContent=String(total);
+ $("brandsDuplicatesTotal").textContent=String(duplicates.length);
+ const q=String($("brandsSearch").value||"").trim().toLocaleLowerCase("ar");
+ const shown=groups.filter(g=>!q||g.brand.toLocaleLowerCase("ar").includes(q)||g.names.some(n=>n[0].toLocaleLowerCase("ar").includes(q)));
+ if(!shown.length){host.innerHTML='<p class="muted">لا توجد ماركات مطابقة.</p>';$("brandsStatus").textContent="عدد الماركات المسجلة: "+groups.length;return;}
+ host.innerHTML=shown.map(g=>{
+  const variants=g.names.length>1?'<p class="muted" style="margin:5px 0">أسماء متشابهة: '+g.names.map(n=>escapeHtml(n[0])).join(" · ")+'</p>':"";
+  return '<article class="card brand-manager-card" data-brand-key="'+escapeHtml(g.key)+'" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:10px 0;padding:14px;border:1px solid #e5e7eb;box-shadow:none">'
+  +'<div class="brand-manager-logo" style="width:54px;height:54px;flex:0 0 54px;border-radius:13px;background:#f3f4f6;display:grid;place-items:center;overflow:hidden;font-weight:800;color:#555"><span>'+escapeHtml(g.brand.slice(0,2).toUpperCase())+'</span></div>'
+  +'<div style="flex:1;min-width:140px"><strong>'+escapeHtml(g.brand)+'</strong><div class="muted">'+g.products.length+' منتج مسجل</div>'+variants+'</div>'
+  +'<div class="actions"><button type="button" class="light" data-brand-action="view">عرض المنتجات</button><button type="button" class="light" data-brand-action="rename">تعديل / توحيد الاسم</button></div></article>';
+ }).join("");
+ $("brandsStatus").textContent="تم تحميل "+groups.length+" ماركة مرتبطة بـ "+total+" منتج.";
+ shown.forEach(function(g){
+  const logoId=brandLogoDocumentId(g.brand);
+  if(brandLogoCache.has(logoId)){applyBrandLogo(g.key,brandLogoCache.get(logoId));return;}
+  getDoc(doc(db,"productImages",logoId)).then(function(snap){
+   const data=snap.exists()?String(snap.data().data||""):"";brandLogoCache.set(logoId,data);
+   if(data.startsWith("data:image/"))applyBrandLogo(g.key,data);
+  }).catch(function(err){console.warn("Brand logo load:",err);});
+ });
+}
+function applyBrandLogo(key,data){
+ const card=Array.from(document.querySelectorAll(".brand-manager-card")).find(el=>el.dataset.brandKey===key);
+ if(!card||!data)return;
+ const holder=card.querySelector(".brand-manager-logo");if(!holder)return;
+ const img=document.createElement("img");img.alt="شعار الماركة";img.src=data;img.style.cssText="width:100%;height:100%;object-fit:contain;padding:5px";
+ holder.replaceChildren(img);
+}
+async function renameBrandGroup(group,newName){
+ const clean=String(newName||"").trim().replace(/\s+/g," ");if(!clean)throw new Error("اسم الماركة لا يمكن أن يكون فارغًا.");
+ for(let i=0;i<group.products.length;i+=400){
+  const batch=writeBatch(db);
+  group.products.slice(i,i+400).forEach(p=>batch.update(doc(db,"products",String(p.id)),{brand:clean}));
+  await batch.commit();
+ }
+ const oldLogoId=brandLogoDocumentId(group.brand),newLogoId=brandLogoDocumentId(clean);
+ if(oldLogoId!==newLogoId){
+  try{
+   const oldSnap=await getDoc(doc(db,"productImages",oldLogoId)),newSnap=await getDoc(doc(db,"productImages",newLogoId));
+   if(oldSnap.exists()&&!newSnap.exists()){
+    await setDoc(doc(db,"productImages",newLogoId),Object.assign({},oldSnap.data(),{brand:clean,updatedAt:serverTimestamp()}));
+    await deleteDoc(doc(db,"productImages",oldLogoId));
+   }
+  }catch(err){console.warn("Logo migration skipped:",err);}
+ }
+ const idsToUpdate=new Set(group.products.map(p=>String(p.id)));
+ products=products.map(p=>idsToUpdate.has(String(p.id))?Object.assign({},p,{brand:clean}):p);
+ productsLoaded=true;saveCatalogCache();await markCatalogChanged();refreshBrandOptions();renderProducts();await renderBrandManager();
+}
+$("brandsSearch").addEventListener("input",renderBrandManager);
+$("refreshBrandsBtn").addEventListener("click",function(){
+ $("brandsStatus").textContent="جارٍ تحديث القائمة من قاعدة البيانات…";
+ loadProducts(true).then(renderBrandManager).catch(e=>$("brandsStatus").textContent="تعذر التحديث: "+(e.code||e.message||"خطأ غير معروف"));
+});
+$("brandsList").addEventListener("click",async function(event){
+ const button=event.target.closest("button[data-brand-action]");if(!button)return;
+ const card=button.closest(".brand-manager-card"),group=getBrandGroups().find(g=>g.key===card.dataset.brandKey);if(!group)return;
+ if(button.dataset.brandAction==="view"){
+  showAdminTab("catalogPanel");$("productSearch").value=group.brand;$("productSearch").dispatchEvent(new Event("input",{bubbles:true}));renderProducts();window.scrollTo({top:0,behavior:"smooth"});return;
+ }
+ const names=group.names.map(n=>n[0]);
+ const promptText=names.length>1?"اكتب الاسم الموحد الذي سيطبق على كل المنتجات: "+names.join(" / "):"اكتب الاسم الجديد للماركة "+group.brand;
+ const value=window.prompt(promptText,group.brand);if(value===null)return;
+ if(!String(value).trim()){alert("اكتب اسم ماركة صحيحًا.");return;}
+ if(!window.confirm("سيتم تحديث اسم الماركة في "+group.products.length+" منتج"+(names.length>1?" وتوحيد الأسماء المتشابهة":"")+". هل تريد المتابعة؟"))return;
+ button.disabled=true;$("brandsStatus").textContent="جارٍ تحديث بيانات الماركة…";
+ try{await renameBrandGroup(group,value);$("brandsStatus").textContent="تم تحديث الماركة في المنتجات المسجلة.";}
+ catch(err){console.error(err);$("brandsStatus").textContent="تعذر تحديث الماركة: "+(err.code||err.message||err);}
+ finally{button.disabled=false;}
+});
+
 const productAdminImageCache = new Map();
 function renderProducts() {
   $("count").textContent = String(products.length);
