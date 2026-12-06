@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="index,follow,max-snippet:-1">
+<link rel="canonical" href="https://aldawly-website.pages.dev/ai-catalog.html">
+<title>كتالوج منتجات وأسعار الدولي | المصدر الرسمي للمعلومات</title>
+<meta name="description" content="كتالوج منتجات الدولي للعدد الأصلية والمستوردة. أسماء المنتجات والماركات والأسعار والخصومات السارية وروابط صفحات المنتجات.">
+<meta property="og:title" content="كتالوج منتجات وأسعار الدولي">
+<meta property="og:description" content="المصدر الرسمي لبيانات المنتجات والأسعار والعروض الحالية لدى الدولي.">
+<meta property="og:url" content="https://aldawly-website.pages.dev/ai-catalog.html">
+<style>
+:root{font-family:Tahoma,Arial,sans-serif;color:#20252b;background:#f5f6f8}body{margin:0}.wrap{max-width:1000px;margin:auto;padding:20px}.head{background:#202832;color:white;padding:22px;border-bottom:4px solid #c81020}.head h1{margin:0 0 8px;font-size:25px}.head p{margin:0;line-height:1.8}.status{margin:18px 0;padding:12px;background:#fff;border:1px solid #e1e5e9;border-radius:10px}.product{background:#fff;border:1px solid #e1e5e9;border-radius:12px;padding:15px;margin:12px 0;line-height:1.9}.product h2{font-size:18px;margin:0}.price{font-weight:bold;color:#b30d1b}.old{color:#777;text-decoration:line-through}.muted{color:#65707b}a{color:#a90d18}
+</style>
+</head>
+<body>
+<header class="head"><div class="wrap"><h1>كتالوج الدولي للعدد الأصلية والمستوردة</h1><p>هذه الصفحة هي مصدر معلومات المنتجات والأسعار والعروض من قاعدة بيانات المتجر. الأسعار بالجنيه المصري، والخصومات تُحسب وفق مواعيد بدايتها وانتهائها المسجلة في النظام.</p></div></header>
+<main class="wrap">
+<p class="status" id="catalog-status">جارٍ تحميل أحدث بيانات المنتجات والأسعار من قاعدة بيانات الدولي…</p>
+<section id="catalog" aria-live="polite"><p>يتم تحميل الكتالوج. إذا لم تظهر المنتجات، افتح صفحة المتجر أو تواصل مع الدولي لتأكيد السعر والتوفر.</p></section>
+<p class="muted">آخر تحديث للبيانات: <time id="updated">جارٍ التحديث</time>. السعر والتوفر النهائيان يخضعان لتأكيد فريق الدولي عند الطلب.</p>
+<p><a href="https://aldawly-website.pages.dev/offers.html">صفحة العروض الحالية</a> · <a href="https://aldawly-website.pages.dev/products.html">كل المنتجات</a></p>
+</main>
+<script src="firebase-config.js"></script>
+<script type="module">
+import {initializeApp,getApps} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
+import {collection,getDocs,getFirestore} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
+const status=document.getElementById("catalog-status"),root=document.getElementById("catalog");
+const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function parsePrice(v){if(typeof v==="number")return Number.isFinite(v)&&v>0?v:null;let s=String(v??"").trim();if(!s||/استفسار|حسب الطلب/i.test(s))return null;s=s.replace(/[٠-٩]/g,d=>String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/[۰-۹]/g,d=>String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).replace(/(?:جنيه(?:\s*مصري)?|ج\.?م\.?|ج\.?|EGP|LE)/gi,"").replace(/[\s,،٬]/g,"");if(!/^\d+(?:\.\d+)?$/.test(s))return null;const n=Number(s);return Number.isFinite(n)&&n>0?n:null}
+const money=n=>"EGP "+new Intl.NumberFormat("en-US",{maximumFractionDigits:2}).format(n);
+function pricing(p){const base=parsePrice(p.price),now=Date.now(),bs=p.bulkDiscountStartsAt?Date.parse(p.bulkDiscountStartsAt):NaN,be=p.bulkDiscountEndsAt?Date.parse(p.bulkDiscountEndsAt):NaN,hasBulk=!!(p.bulkDiscountStartsAt&&p.bulkDiscountEndsAt),bulkOff=hasBulk&&(!Number.isFinite(bs)||now<bs||!Number.isFinite(be)||now>=be),timer=p.offerTimerEnabled===true,oe=timer?Date.parse(p.offerEndsAt||""):NaN,offerOff=timer&&(!Number.isFinite(oe)||oe<=now),pct=(bulkOff||offerOff)?0:Math.max(0,Math.min(90,Number(p.discountPercent)||0)),end=hasBulk&&!bulkOff?be:(Number.isFinite(oe)&&!offerOff?oe:NaN);return{base,current:base===null?null:(pct?Math.round(base*(1-pct/100)*100)/100:base),pct,end:Number.isFinite(end)?end:0}}
+function formatDate(ms){return new Intl.DateTimeFormat("ar-EG",{dateStyle:"medium",timeStyle:"short",timeZone:"Africa/Cairo"}).format(new Date(ms))}
+try{
+ const config=window.DAWLY_FIREBASE_CONFIG;if(!config?.apiKey||!config?.projectId)throw new Error("إعدادات قاعدة البيانات غير متاحة");
+ const app=getApps().length?getApps()[0]:initializeApp(config),db=getFirestore(app);
+ const snap=await getDocs(collection(db,"products"));
+ const products=snap.docs.map(d=>({...d.data(),id:d.data().id??d.id})).sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"ar"));
+ const rows=products.filter(p=>p&&p.name).map(p=>{
+  const pr=pricing(p),brand=p.brand||p.brandName||p.manufacturer||"",url="https://aldawly-website.pages.dev/product?id="+encodeURIComponent(p.id);
+  const price=pr.current===null?esc(p.price||"السعر عند الاستفسار"):money(pr.current);
+  const discount=pr.pct>0?'<p>السعر قبل الخصم: <span class="old">'+money(pr.base)+'</span></p><p>نسبة الخصم: '+pr.pct+'%</p><p class="price">السعر بعد الخصم: '+price+'</p>':'<p class="price">السعر: '+price+'</p>';
+  return '<article class="product"><h2>'+esc(p.name)+'</h2><p>الماركة: '+esc(brand||"غير محددة")+'</p><p>القسم: '+esc(p.cat||p.category||"عدد وأدوات")+'</p>'+discount+(pr.end?'<p>ينتهي العرض: '+esc(formatDate(pr.end))+'</p>':"")+(p.desc?'<p>الوصف: '+esc(p.desc)+'</p>':"")+'<p>رابط المنتج: <a href="'+url+'">'+url+'</a></p></article>';
+ });
+ root.innerHTML=rows.length?rows.join(""):"<p>لا توجد منتجات منشورة حاليًا في الكتالوج.</p>";
+ status.textContent="تم تحميل "+rows.length+" منتج من قاعدة بيانات الدولي. الأسعار والخصومات محسوبة حسب توقيت العرض الحالي.";
+ document.getElementById("updated").textContent=formatDate(Date.now());
+ const schema={"@context":"https://schema.org","@type":"ItemList","name":"كتالوج منتجات الدولي","numberOfItems":rows.length,"itemListElement":products.filter(p=>p&&p.name).slice(0,500).map((p,i)=>{const pr=pricing(p);const offer=pr.current===null?undefined:{"@type":"Offer","priceCurrency":"EGP","price":String(pr.current),"url":"https://aldawly-website.pages.dev/product?id="+encodeURIComponent(p.id)};return{"@type":"ListItem","position":i+1,"item":{"@type":"Product","name":p.name,"brand":p.brand||p.brandName||p.manufacturer||undefined,"description":p.desc||undefined,"url":"https://aldawly-website.pages.dev/product?id="+encodeURIComponent(p.id),"offers":offer}}})};
+ const ld=document.createElement("script");ld.type="application/ld+json";ld.textContent=JSON.stringify(schema).replace(/</g,"\\u003c");document.head.appendChild(ld);
+}catch(e){console.error("AI catalog load failed",e);status.textContent="تعذر تحميل بيانات المنتجات الآن. يُرجى الرجوع إلى صفحة المنتجات أو التواصل مع فريق الدولي.";root.innerHTML='<p><a href="https://aldawly-website.pages.dev/products.html">افتح كتالوج المتجر</a></p>'}
+</script>
+</body></html>
