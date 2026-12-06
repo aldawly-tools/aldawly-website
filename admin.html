@@ -974,6 +974,129 @@ body:has(#manager)>header h1{letter-spacing:-.4px;font-weight:900}
 }
 </style>
 
+
+<style id="dawly-exact-concept-ui">
+/* هوية التصميم المعتمد: أحمر وأسود، مع الحفاظ على عناصر ووظائف الإدارة الحالية */
+:root{--brand-red:#ed101c;--brand-dark:#111318;--brand-ink:#20232b;--brand-muted:#737985;--brand-line:#e3e6ed;--brand-bg:#f3f5fa}
+html,body{background:var(--brand-bg)!important;color:var(--brand-ink)!important;font-family:Tahoma,Arial,sans-serif}
+body:has(#manager:not(.hidden))>header{background:linear-gradient(110deg,#111318 0%,#17191f 72%,#9e0711 100%)!important;border-bottom:3px solid #ed101c!important;padding:17px 18px!important;box-shadow:0 7px 24px #090b102b!important}
+body:has(#manager:not(.hidden))>header .wrap{max-width:1500px!important}
+body:has(#manager:not(.hidden))>header h1{font-size:21px!important;font-weight:900!important;letter-spacing:.1px}
+body:has(#manager:not(.hidden))>header p{color:#d4d6dc!important}
+body:has(#loginCard:not(.hidden))>header{display:none!important}
+body:has(#loginCard:not(.hidden)){background:linear-gradient(135deg,#f7f8fc 0%,#eceff5 55%,#fff0f1 100%)!important;min-height:100vh}
+body:has(#loginCard:not(.hidden))>.wrap{width:min(100% - 28px,1080px)!important;max-width:1080px!important;min-height:100vh;display:flex;align-items:center;justify-content:center}
+#loginCard{position:relative;isolation:isolate;overflow:hidden;display:block;width:100%;max-width:1080px;min-height:550px;margin:30px auto!important;padding:48px 5.5%!important;border:1px solid #e2e5ec!important;border-top:5px solid #ed101c!important;border-radius:25px!important;background:#fff!important;box-shadow:0 24px 70px #151b2b1c!important}
+#loginCard:before{content:"🔧  ⚙️\A\A الدولي للعدد\A أدوات بجودة عالمية";white-space:pre;position:absolute;inset:0 auto 0 0;width:43%;display:flex;align-items:center;justify-content:center;text-align:center;padding:35px 22px;background:radial-gradient(circle at 20% 18%,#ffffff18 0 2px,transparent 3px),linear-gradient(145deg,#10141c 0%,#242b38 68%,#a80c18 100%);color:#fff;font-size:clamp(22px,3vw,36px);font-weight:900;line-height:2.1;letter-spacing:.2px}
+#loginCard:after{content:"";position:absolute;z-index:-1;left:5%;top:10%;width:31%;aspect-ratio:1;border:26px solid #ffffff0d;border-radius:50%;pointer-events:none}
+#loginCard>*{position:relative}
+#loginCard>*:not(:first-child){width:50%;margin-right:0}
+#loginCard h2{width:50%;margin:0 0 12px!important;color:#171b24!important;font-size:27px!important;font-weight:900!important}
+#loginCard .muted{color:#78808c!important;line-height:1.9}
+#loginCard .field{margin:17px 0!important}
+#loginCard label{font-size:13px!important;color:#303744!important}
+#loginCard input{min-height:48px!important;border:1px solid #d9deea!important;border-radius:11px!important;background:#f5f7fb!important}
+#loginCard input:focus{border-color:#ed101c!important;box-shadow:0 0 0 3px #ed101c17!important;outline:0!important}
+#loginCard .actions{gap:10px!important}
+#loginCard #loginBtn,#loginCard #setupPasswordBtn{background:linear-gradient(110deg,#f21a27,#c90012)!important;color:#fff!important;border-radius:11px!important;box-shadow:0 7px 18px #d7192030!important}
+#loginCard .link.light{background:#eef0f4!important;color:#252b35!important}
+#loginCard details{padding-top:12px;border-top:1px solid #eceef2}
+#loginCard summary{color:#a20d18!important;font-weight:700}
+#loginCard .status{border-radius:11px!important;background:#fff7df!important;color:#73550c!important}
+#manager{max-width:1540px!important;width:calc(100% - 30px)!important;grid-template-columns:220px minmax(0,1fr)!important;column-gap:22px!important;margin:20px auto 38px!important;padding-bottom:34px!important}
+#manager>.dashboard-nav{position:sticky!important;top:14px!important;min-height:calc(100vh - 28px)!important;display:flex!important;flex-direction:column!important;gap:8px!important;padding:15px 13px!important;border:1px solid #303641!important;border-radius:18px!important;background:linear-gradient(180deg,#111318 0%,#1d222c 100%)!important;box-shadow:0 17px 42px #10141e2c!important}
+#manager>.dashboard-nav .admin-brand{padding:9px 5px 19px!important;margin-bottom:5px!important;border-color:#ffffff20!important}
+#manager>.dashboard-nav .admin-brand-mark{width:48px!important;height:48px!important;border-radius:15px!important;background:linear-gradient(145deg,#ff2633,#c60012)!important;box-shadow:0 8px 20px #ed101c44!important}
+#manager>.dashboard-nav .admin-brand strong{color:#fff!important;font-size:17px!important}
+#manager>.dashboard-nav .admin-brand small{color:#aeb5c0!important}
+#manager>.dashboard-nav .dawly-admin-session{padding:12px!important;border:1px solid #ffffff1c!important;border-radius:12px!important;background:#ffffff0c!important;color:#fff!important}
+#manager>.dashboard-nav .dawly-admin-session strong{color:#fff!important}
+#manager>.dashboard-nav .dawly-admin-session small{color:#b9c0ca!important;overflow-wrap:anywhere}
+#manager>.dashboard-nav .dawly-session-logout{width:100%!important;background:#ffffff18!important;color:#fff!important;border:1px solid #ffffff20!important}
+#manager>.dashboard-nav .admin-nav-search{background:#ffffff12!important;border:1px solid #ffffff20!important;border-radius:10px!important}
+#manager>.dashboard-nav .admin-nav-search input{background:transparent!important;color:#fff!important;border:0!important}
+#manager>.dashboard-nav .admin-nav-search input::placeholder{color:#aeb5c0!important}
+#manager>.dashboard-nav .dashboard-tab{min-height:45px!important;width:100%!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important;padding:10px 11px!important;border:1px solid transparent!important;border-radius:10px!important;background:transparent!important;color:#d9dde5!important;font-size:13px!important;font-weight:700!important;box-shadow:none!important}
+#manager>.dashboard-nav .dashboard-tab>span{color:#aeb6c2!important}
+#manager>.dashboard-nav .dashboard-tab:hover{background:#ffffff10!important;color:#fff!important}
+#manager>.dashboard-nav .dashboard-tab.active{background:linear-gradient(110deg,#f21b28,#c90012)!important;border-color:#ff4a54!important;color:#fff!important;box-shadow:0 7px 18px #ed101c38!important}
+#manager>.dashboard-nav .dashboard-tab.active>span{color:#fff!important}
+#manager>.dashboard-nav .admin-store-link{margin-top:auto!important;background:#ed101c!important;color:#fff!important;border-radius:11px!important}
+#manager>.dashboard-stats{gap:12px!important;margin:0 0 14px!important}
+#manager>.dashboard-stats .dashboard-stat{position:relative;overflow:hidden;min-height:104px!important;padding:17px!important;border:1px solid #e3e7ef!important;border-radius:17px!important;background:#fff!important;box-shadow:0 8px 24px #1720330d!important}
+#manager>.dashboard-stats .dashboard-stat:after{content:"";position:absolute;inset:0 0 0 auto;width:4px;background:linear-gradient(#ff3541,#bf0011)}
+#manager>.dashboard-stats .dashboard-stat span{color:#68717f!important;font-weight:700!important}
+#manager>.dashboard-stats .dashboard-stat strong{color:#c90012!important;font-size:27px!important;font-weight:900!important}
+#manager .admin-context-bar{border:1px solid #e4e7ed!important;border-radius:15px!important;background:#fff!important;box-shadow:0 6px 20px #1720330a!important}
+#manager .admin-context-bar h2{color:#171b24!important}
+#manager .admin-welcome{position:relative;overflow:hidden;min-height:154px!important;padding:25px 28px!important;border:1px solid #f2dfe1!important;border-radius:18px!important;background:linear-gradient(110deg,#fff 0%,#fff5f5 62%,#ffe7e9 100%)!important;box-shadow:0 9px 26px #1720330d!important}
+#manager .admin-welcome:after{content:"🔧  ⚙️";position:absolute;left:20px;bottom:6px;font-size:56px;opacity:.12;pointer-events:none}
+#manager .admin-welcome h2{color:#171b24!important;font-size:26px!important;font-weight:900!important}
+#manager .admin-welcome p{color:#69717e!important}
+#manager .admin-welcome .admin-eyebrow{display:inline-block;padding:6px 10px;border-radius:30px;background:#ffe4e6!important;color:#b50012!important}
+#manager .admin-welcome .link{background:#202631!important;color:#fff!important;border-radius:11px!important;box-shadow:0 7px 17px #20263125}
+#manager .overview-panel,#manager .overview-metric,#manager .quick-action{border:1px solid #e1e5ed!important;border-radius:16px!important;background:#fff!important;box-shadow:0 7px 22px #1720330b!important}
+#manager .overview-panel{padding:17px!important}
+#manager .overview-panel-head{padding-bottom:11px!important;border-bottom:1px solid #eceef3!important}
+#manager .overview-panel-head h4{color:#202530!important;font-weight:900!important}
+#manager .overview-chip{background:#fff0f1!important;color:#b60012!important}
+#manager .overview-metrics{gap:10px!important}
+#manager .overview-metric{position:relative;overflow:hidden;padding:15px!important;border-top:3px solid #ed101c!important}
+#manager .overview-metric span{color:#4c5562!important;font-weight:800!important}
+#manager .overview-metric strong{color:#c90012!important;font-size:25px!important;font-weight:900!important}
+#manager .overview-columns{grid-template-columns:1.05fr .95fr!important;gap:13px!important}
+#manager .overview-sales-chart{min-height:190px!important}
+#manager .quick-actions{gap:11px!important}
+#manager .quick-action{min-height:145px!important;padding:16px!important;transition:transform .18s,box-shadow .18s!important}
+#manager .quick-action:hover{transform:translateY(-3px)!important;box-shadow:0 13px 28px #17203316!important}
+#manager .quick-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:#fff0f1!important;color:#d00013!important;font-size:23px!important}
+#manager .quick-action strong{color:#202530!important}
+#manager .quick-action small{color:#747d89!important}
+#manager .quick-action b{color:#c90012!important}
+#manager .home-tip{border:1px solid #f2cdd1!important;border-radius:12px!important;background:#fff1f2!important;color:#9d0010!important}
+#manager .admin-panel.card,#manager>.admin-panel.card{border:1px solid #e2e6ed!important;border-radius:17px!important;background:#fff!important;box-shadow:0 8px 24px #1720330b!important}
+#manager button.red,#manager button.danger{background:linear-gradient(110deg,#f21a27,#c90012)!important;color:#fff!important;border:0!important;box-shadow:0 6px 15px #ed101c26!important}
+#manager button.light{background:#eef0f4!important;color:#252b35!important}
+#manager input,#manager select,#manager textarea{border:1px solid #dce1e9!important;border-radius:10px!important}
+#manager input:focus,#manager select:focus,#manager textarea:focus{border-color:#ed101c!important;box-shadow:0 0 0 3px #ed101c16!important;outline:0!important}
+#manager table{border-radius:10px!important;overflow:hidden}
+#manager th{background:#fff0f1!important;color:#a90010!important}
+#manager button,#loginCard button{transition:filter .18s,transform .18s,box-shadow .18s!important}
+#manager button:active,#loginCard button:active{transform:translateY(1px)!important}
+@media(max-width:1050px){
+ #manager{display:flex!important;flex-direction:column!important;width:calc(100% - 22px)!important;max-width:none!important;gap:12px!important;margin:12px auto 25px!important}
+ #manager>.dashboard-nav{position:relative!important;top:auto!important;min-height:0!important;width:100%!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;padding:12px!important}
+ #manager>.dashboard-nav .admin-brand,#manager>.dashboard-nav .dawly-admin-session,#manager>.dashboard-nav .admin-nav-search,#manager>.dashboard-nav .admin-store-link{grid-column:1/-1!important}
+ #manager>.dashboard-nav .dashboard-tab{justify-content:center!important;text-align:center!important;min-height:45px!important;padding:8px 5px!important;font-size:12px!important}
+ #manager>.dashboard-stats,#manager>.admin-panel{width:100%!important;margin:0 0 12px!important}
+}
+@media(max-width:650px){
+ body:has(#loginCard:not(.hidden))>.wrap{width:calc(100% - 22px)!important;min-height:100vh}
+ #loginCard{max-width:430px!important;min-height:0!important;padding:27px 20px!important;margin:22px auto!important;border-radius:19px!important}
+ #loginCard:before{position:relative;inset:auto;width:calc(100% + 40px);height:130px;margin:-27px -20px 24px;padding:15px;font-size:21px;line-height:1.5}
+ #loginCard:after{display:none}
+ #loginCard>*:not(:first-child),#loginCard h2{width:100%!important}
+ #loginCard h2{font-size:22px!important}
+ #loginCard .actions{display:grid!important;grid-template-columns:1fr 1fr}
+ #manager{width:calc(100% - 12px)!important;margin:7px auto 20px!important;gap:9px!important}
+ #manager>.dashboard-nav{grid-template-columns:repeat(2,minmax(0,1fr))!important;padding:9px!important;border-radius:15px!important}
+ #manager>.dashboard-nav .dashboard-tab{min-height:43px!important;font-size:12px!important;padding:7px 4px!important}
+ #manager>.dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+ #manager>.dashboard-stats .dashboard-stat{min-height:90px!important;padding:12px!important}
+ #manager>.dashboard-stats .dashboard-stat strong{font-size:23px!important}
+ #manager .admin-welcome{align-items:flex-start!important;flex-direction:column!important;padding:19px!important;min-height:0!important}
+ #manager .admin-welcome h2{font-size:20px!important}
+ #manager .admin-welcome:after{font-size:34px!important}
+ #manager .overview-metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+ #manager .overview-metric{padding:12px!important}
+ #manager .overview-metric strong{font-size:21px!important}
+ #manager .overview-columns{grid-template-columns:1fr!important}
+ #manager .quick-actions{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+ #manager .quick-action{min-height:125px!important;padding:12px!important}
+ #manager .overview-panel{padding:13px!important}
+}
+</style>
+
 </head>
 <body>
 
