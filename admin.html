@@ -3174,7 +3174,7 @@ async function callPasskeyApi(action, payload) {
   const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"تعذر تنفيذ عملية البصمة.");return data;
 }
 function b64urlToBytes(value){const s=String(value).replace(/-/g,"+").replace(/_/g,"/");const raw=atob(s+"=".repeat((4-s.length%4)%4));return Uint8Array.from(raw,c=>c.charCodeAt(0));}
-function bytesToB64url(value){let s="";new Uint8Array(value).forEach(b=>s+=String.fromCharCode(b));return btoa(s).replace(/\\+/g,"-").replace(/\\//g,"_").replace(/=+$/g,"");}
+function bytesToB64url(value){let s="";new Uint8Array(value).forEach(b=>s+=String.fromCharCode(b));return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/g,"");}
 function showAdminWorkspace(user){$("loginCard").hidden=true;$("loginCard").classList.add("hidden");$("manager").hidden=false;$("manager").classList.remove("hidden");$("dawlyPasskeyPanel").hidden=true;if(typeof window.DawlyInitAdminAssistant==="function")window.DawlyInitAdminAssistant();$("signedInAs").textContent="تم تسجيل الدخول: "+user.email;const sessionEmail=$("dawlySessionEmail");if(sessionEmail)sessionEmail.textContent=user.email;if(new URLSearchParams(location.search).get("add")==="1"){showAdminTab("productPanel");$("productForm").reset();$("pid").value="";$("saveBtn").textContent="نشر المنتج في المتجر";document.title="إضافة منتج جديد | الدولي للعدد";}loadProducts().then(loadOrders).catch(error=>{console.error("Admin data load failed:",error);message(saveStatus,"تعذر تحميل البيانات: "+(error.code||error.message||"خطأ غير معروف"));});}
 async function runPasskeyFlow(){const button=$("dawlyPasskeyButton"),box=$("dawlyPasskeyStatus");button.disabled=true;message(box,"جارٍ تجهيز التحقق الآمن…");try{
   if(passkeyMode==="register"){
