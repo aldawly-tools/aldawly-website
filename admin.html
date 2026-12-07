@@ -1532,7 +1532,7 @@ document.querySelectorAll(".quick-action").forEach(function(button) {
     if (button.dataset.go === "ordersPanel") { renderOrders(); if (typeof loadOrders === "function") loadOrders(); }
     if (button.dataset.go === "catalogPanel" && typeof loadProducts === "function") {
       $("listSummary").textContent = "جارٍ تحميل المنتجات…";
-      loadProducts(true).catch(function(error) {
+      loadProducts().catch(function(error) {
         console.error("Catalog load failed:", error);
         $("listSummary").textContent = "تعذر تحميل المنتجات: " + (error.code || error.message || "خطأ غير معروف");
       });
@@ -1571,10 +1571,10 @@ document.querySelectorAll(".dashboard-tab").forEach(function(button) {
       renderOrders();
     }
     window.scrollTo({top:0,behavior:"smooth"});
-    if(button.dataset.tab==="brandsPanel"&&typeof loadProducts==="function"){ $("brandsStatus").textContent="جارٍ تحميل المنتجات والماركات…"; loadProducts(true).then(renderBrandManager).catch(function(error){$("brandsStatus").textContent="تعذر التحميل: "+(error.code||error.message||"خطأ غير معروف");}); }
+    if(button.dataset.tab==="brandsPanel"&&typeof loadProducts==="function"){ $("brandsStatus").textContent="جارٍ تحميل المنتجات والماركات…"; loadProducts().then(renderBrandManager).catch(function(error){$("brandsStatus").textContent="تعذر التحميل: "+(error.code||error.message||"خطأ غير معروف");}); }
     if(button.dataset.tab==="catalogPanel"&&typeof loadProducts==="function"){
       $("listSummary").textContent="جارٍ تحميل المنتجات…";
-      loadProducts(true).catch(function(error){
+      loadProducts().catch(function(error){
         console.error("Catalog load failed:",error);
         $("listSummary").textContent="تعذر تحميل المنتجات: "+(error.code||error.message||"خطأ غير معروف");
       });
