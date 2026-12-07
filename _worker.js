@@ -157,8 +157,8 @@ function renderProductPage(template, product) {
       schema.offers.availability = product.stock === 0 ? "https://schema.org/OutOfStock" : "https://schema.org/InStock";
     }
   }
-  let html = template.replace(/<title>[^<]*<\\/title>/i, "<title>" + esc(name) + " | الدولي للعدد</title>");
-  html = html.replace(/<link\\s+rel=["']canonical["'][^>]*>/i, '<link rel="canonical" href="' + esc(canonical) + '">');
+  let html = template.replace(/<title>[^<]*<\/title>/i, "<title>" + esc(name) + " | الدولي للعدد</title>");
+  html = html.replace(/<link\s+rel=["']canonical["'][^>]*>/i, '<link rel="canonical" href="' + esc(canonical) + '">');
   html = replaceMeta(html, "name", "description", description);
   html = replaceMeta(html, "property", "og:title", name + " | الدولي للعدد");
   html = replaceMeta(html, "property", "og:description", description);
