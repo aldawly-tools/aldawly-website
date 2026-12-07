@@ -1,6 +1,12 @@
 const PROJECT_ID = "wurth-29a1b";
 const SITE = "https://aldawly-website.pages.dev";
 
+function safeErrorMessage(error) {
+  return String(error && error.message ? error.message : error || "Unknown error")
+    .replace(/([?&]key=)[^&\\s]+/gi, "$1[REDACTED]")
+    .slice(0, 300);
+}
+
 function value(field) {
   if (!field || typeof field !== "object") return field;
   if ("stringValue" in field) return field.stringValue;
@@ -192,7 +198,7 @@ async function handleProductPage(request, env) {
     await cache.put(cacheKey, response.clone());
     return response;
   } catch (error) {
-    console.error("Product SEO rendering failed", error);
+    console.error("Product SEO rendering failed", {name:error && error.name || "Error", message:safeErrorMessage(error)});
     return new Response("Product page temporarily unavailable", {status:503, headers:{"content-type":"text/plain; charset=utf-8","cache-control":"no-store"}});
   }
 }
@@ -414,7 +420,7 @@ export default {
           "x-content-type-options":"nosniff"
         }});
       } catch (error) {
-        console.error("Product sitemap generation failed", error);
+        console.error("Product sitemap generation failed", {name:error && error.name || "Error", message:safeErrorMessage(error)});
         return new Response("Sitemap temporarily unavailable", {status:503, headers:{
           "content-type":"text/plain; charset=utf-8",
           "cache-control":"no-store"
@@ -447,7 +453,7 @@ export default {
         await cache.put(staleKey, staleResponse);
         return response;
       } catch (error) {
-        console.error("Catalog API refresh failed", error);
+        console.error("Catalog API refresh failed", {name:error && error.name || "Error", message:safeErrorMessage(error)});
         const stale = await cache.match(staleKey);
         if (stale) {
           return new Response(await stale.text(), {status:200, headers:{
@@ -487,7 +493,7 @@ export default {
         await cache.put(staleKey, staleResponse);
         return response;
       } catch (error) {
-        console.error("AI catalog server render failed", error);
+        console.error("AI catalog server render failed", {name:error && error.name || "Error", message:safeErrorMessage(error)});
         const stale = await cache.match(staleKey);
         if (stale) {
           const staleHtml = await stale.text();
