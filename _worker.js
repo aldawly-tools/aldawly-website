@@ -1,5 +1,4 @@
 const PROJECT_ID = "wurth-29a1b";
-const API_KEY = "AIzaSyBRkIA7yD9kYm9BKCdMDExvKtVDjsCMVY8";
 const SITE = "https://aldawly-website.pages.dev";
 
 function value(field) {
@@ -56,10 +55,11 @@ function pricing(p, now) {
 function dateLabel(ms) {
   return new Intl.DateTimeFormat("ar-EG", {dateStyle:"medium", timeStyle:"short", timeZone:"Africa/Cairo"}).format(new Date(ms));
 }
-async function loadProducts() {
+async function loadProducts(apiKey) {
+  if (!apiKey) throw new Error("Missing FIRESTORE_API_KEY secret");
   let url = new URL("https://firestore.googleapis.com/v1/projects/" + PROJECT_ID + "/databases/(default)/documents/products");
   url.searchParams.set("pageSize", "1000");
-  url.searchParams.set("key", API_KEY);
+  url.searchParams.set("key", apiKey);
   const products = [];
   for (let page = 0; page < 10 && url; page++) {
     const response = await fetch(url.toString(), {headers:{"Accept":"application/json"}, cf:{cacheTtl:30, cacheEverything:true}});
@@ -74,7 +74,7 @@ async function loadProducts() {
     url = payload.nextPageToken ? new URL("https://firestore.googleapis.com/v1/projects/" + PROJECT_ID + "/databases/(default)/documents/products") : null;
     if (url) {
       url.searchParams.set("pageSize", "1000");
-      url.searchParams.set("key", API_KEY);
+      url.searchParams.set("key", apiKey);
       url.searchParams.set("pageToken", payload.nextPageToken);
     }
   }
@@ -118,7 +118,7 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === "/ai-catalog.html") {
       try {
-        const products = await loadProducts();
+        const products = await loadProducts(env.FIRESTORE_API_KEY);
         return new Response(render(products), {status:200, headers:{
           "content-type":"text/html; charset=utf-8",
           "cache-control":"public, max-age=60, s-maxage=60, stale-while-revalidate=120",
