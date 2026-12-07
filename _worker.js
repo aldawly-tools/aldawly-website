@@ -117,16 +117,23 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === "/ai-catalog.html") {
+      const cacheKey = new Request(url.origin + url.pathname, {method:"GET"});
+      const cache = caches.default;
+      const cached = await cache.match(cacheKey);
+      if (cached) return cached;
+
       try {
         const products = await loadProducts(env.FIRESTORE_API_KEY);
-        return new Response(render(products), {status:200, headers:{
+        const response = new Response(render(products), {status:200, headers:{
           "content-type":"text/html; charset=utf-8",
-          "cache-control":"public, max-age=60, s-maxage=60, stale-while-revalidate=120",
+          "cache-control":"public, max-age=300, s-maxage=300, stale-while-revalidate=600",
           "x-content-type-options":"nosniff"
         }});
+        await cache.put(cacheKey, response.clone());
+        return response;
       } catch (error) {
         console.error("AI catalog server render failed", error);
-        return new Response('<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>كتالوج الدولي</title><h1>كتالوج الدولي</h1><p>تعذر تحميل بيانات المنتجات مؤقتًا.</p><p>رمز التشخيص: ' + esc(error && error.message ? error.message : "Unknown error") + '</p></html>', {status:503, headers:{"content-type":"text/html; charset=utf-8","cache-control":"no-store"}});
+        return new Response('<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>كتالوج الدولي</title><h1>كتالوج الدولي</h1><p>تعذر تحميل بيانات المنتجات مؤقتًا. حاول مرة أخرى بعد قليل.</p></html>', {status:503, headers:{"content-type":"text/html; charset=utf-8","cache-control":"no-store"}});
       }
     }
     return env.ASSETS.fetch(request);
