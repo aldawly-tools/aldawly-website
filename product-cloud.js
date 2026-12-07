@@ -1,5 +1,5 @@
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
-import { collection, doc, getDoc, getDocs, getFirestore, onSnapshot } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
+import { doc, getDoc, getFirestore } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
 
 const config = window.DAWLY_FIREBASE_CONFIG || {};
 const CACHE_KEY = "aldawly_catalog_cache_v1";
@@ -105,20 +105,23 @@ if (!config.apiKey || !config.projectId) {
     if (cached && cached.products.length) publishProducts(cached.products);
 
     let catalogVersion = null;
-    async function refreshCatalog(version) {
+    async function refreshCatalog() {
       try {
-        const snapshot = await getDocs(collection(db, "products"));
-        const products = snapshot.docs.map(function (item) {
-          const data = item.data();
-          const productId = data.id !== undefined && data.id !== null && data.id !== ""
-            ? data.id : item.id;
-          return Object.assign({}, data, {id:productId, _docId:item.id});
+        const response = await fetch("/api/catalog", {
+          cache:"no-store",
+          headers:{"accept":"application/json"}
+        });
+        if (!response.ok) throw new Error("Catalog API returned " + response.status);
+        const payload = await response.json();
+        if (!payload || !Array.isArray(payload.products)) throw new Error("Catalog API returned invalid data");
+        const products = payload.products.map(function (item) {
+          return Object.assign({}, item, {_docId:item._docId || String(item.id)});
         }).sort(function (a, b) {
           const aNumber = Number(a.id), bNumber = Number(b.id);
           if (Number.isFinite(aNumber) && Number.isFinite(bNumber)) return aNumber - bNumber;
           return String(a.id).localeCompare(String(b.id), "en");
         });
-        writeCatalogCache(products, version == null ? catalogVersion : version);
+        writeCatalogCache(products, Number(payload.version) || 0);
         publishProducts(products);
         window.dispatchEvent(new Event("dawly-catalog-ready"));
       } catch (error) {
@@ -131,33 +134,17 @@ if (!config.apiKey || !config.projectId) {
     }
 
     window.DAWLY_REFRESH_CATALOG = refreshCatalog;
+    const cacheAge = cached ? Date.now() - Number(cached.savedAt || 0) : Infinity;
     if (cached && cached.products.length) {
       publishProducts(cached.products);
       window.dispatchEvent(new Event("dawly-catalog-ready"));
     }
-
-    // Listen to the lightweight catalog version document. Admin changes bump
-    // this value, so every open storefront refreshes only when the catalog changes.
-    let firstMetaSnapshot = true;
-    onSnapshot(doc(db, "storeMeta", "catalog"), function (snapshot) {
-      const nextVersion = snapshot.exists() ? Number(snapshot.data().version || 0) : 0;
-      if (firstMetaSnapshot) {
-        firstMetaSnapshot = false;
-        catalogVersion = nextVersion;
-        if (!cached || !cached.products.length || Number(cached.catalogVersion) !== nextVersion) {
-          refreshCatalog(nextVersion);
-        }
-        return;
-      }
-      if (nextVersion !== catalogVersion) {
-        catalogVersion = nextVersion;
-        refreshCatalog(nextVersion);
-      }
-    }, function (error) {
-      console.warn("Catalog version listener failed:", error);
-      // Keep the cached catalog available if live synchronization is unavailable.
-      if (!cached || !cached.products.length) refreshCatalog(catalogVersion);
-    });
+    // Refresh a local copy at most once per minute. Cloudflare serves the
+    // shared catalog cache, so customer browsers no longer read every product
+    // document directly from Firestore.
+    if (!cached || !cached.products.length || cacheAge > 60 * 1000) {
+      refreshCatalog();
+    }
 
     // Same-browser admin tabs can still publish their cache immediately.
     window.addEventListener("storage", function (event) {
