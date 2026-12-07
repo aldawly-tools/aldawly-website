@@ -61,13 +61,21 @@ import { getFirestore, doc, setDoc, serverTimestamp } from "https://www.gstatic.
   const productId=isProductPage?params.get("id"):"";
   const id=String(productId||"").replace(/[^a-zA-Z0-9_-]/g,"").slice(0,80);
   if(id){
-   const viewFlag="aldawly_product_view_"+day+"_"+id;
+   // Product views are recorded by the Cloudflare API in D1. The admin exclusion above
+   // runs before this request, so store-owner sessions are never counted.
+   const viewFlag="aldawly_product_view_api_"+day+"_"+id;
    let alreadyViewed=false;
    try{alreadyViewed=localStorage.getItem(viewFlag)==="1";}catch(e){}
    if(!alreadyViewed){
-    setDoc(doc(db,"productViews",visitorId+"_"+day+"_"+id),{visitorId,day,productId:id,createdAt:serverTimestamp()})
-     .then(()=>{try{localStorage.setItem(viewFlag,"1");}catch(e){}})
-     .catch(error=>console.warn("Product view tracking:",error));
+    fetch("/api/product-view-count",{
+     method:"POST",
+     headers:{"content-type":"application/json","accept":"application/json"},
+     cache:"no-store",
+     body:JSON.stringify({visitorId,productId:id})
+    }).then(response=>{
+     if(!response.ok)throw new Error("HTTP "+response.status);
+     try{localStorage.setItem(viewFlag,"1");}catch(e){}
+    }).catch(error=>console.warn("Product view tracking:",error));
    }
   }
  }catch(error){console.warn("Analytics tracker unavailable:",error);}
