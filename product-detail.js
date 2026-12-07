@@ -292,17 +292,10 @@
     if (viewCountNode) {
       (async function () {
         try {
-          let visitorId = "";
-          try { visitorId = localStorage.getItem("aldawly_visitor_id") || ""; } catch (_) {}
-          if (!visitorId) {
-            visitorId = (crypto.randomUUID ? crypto.randomUUID() : "v-" + Math.random().toString(36).slice(2) + Date.now().toString(36));
-            try { localStorage.setItem("aldawly_visitor_id", visitorId); } catch (_) {}
-          }
-          const response = await fetch("/api/product-view-count", {
-            method: "POST",
-            headers: { "content-type": "application/json" },
-            cache: "no-store",
-            body: JSON.stringify({ productId: String(item.id), visitorId: visitorId })
+          const response = await fetch("/api/product-view-count?productId=" + encodeURIComponent(String(item.id)), {
+            method: "GET",
+            headers: { "accept": "application/json" },
+            cache: "no-store"
           });
           if (!response.ok) throw new Error("count unavailable");
           const data = await response.json();
