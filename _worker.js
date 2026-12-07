@@ -115,6 +115,44 @@ function render(products) {
     body + '<p><a href="' + SITE + '/offers.html">العروض الحالية</a> · <a href="' + SITE + '/products.html">كل المنتجات</a></p></main></body></html>';
 }
 
+
+function xmlEsc(input) {
+  return String(input == null ? "" : input).replace(/[&<>"']/g, c => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&apos;"
+  }[c]));
+}
+function productImageUrls(product) {
+  const images = [];
+  if (typeof product.image === "string" && /^https:\/\//i.test(product.image)) images.push(product.image);
+  if (Array.isArray(product.images)) {
+    for (const entry of product.images) {
+      const candidate = typeof entry === "string" ? entry : entry && (entry.url || entry.src || entry.image);
+      if (typeof candidate === "string" && /^https:\/\//i.test(candidate)) images.push(candidate);
+    }
+  }
+  return [...new Set(images)];
+}
+async function renderProductSitemap(apiKey) {
+  const products = await loadProducts(apiKey);
+  const fixed = [
+    SITE + "/",
+    SITE + "/products.html",
+    SITE + "/ai-catalog.html",
+    SITE + "/advisor.html"
+  ];
+  const urls = fixed.map(loc => "<url><loc>" + xmlEsc(loc) + "</loc></url>");
+  for (const product of products) {
+    const loc = SITE + "/product?id=" + encodeURIComponent(String(product.id));
+    const images = productImageUrls(product).map(imageUrl =>
+      "<image:image><image:loc>" + xmlEsc(imageUrl) + "</image:loc></image:image>"
+    ).join("");
+    urls.push("<url><loc>" + xmlEsc(loc) + "</loc>" + images + "</url>");
+  }
+  return '<?xml version="1.0" encoding="UTF-8"?>' +
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">' +
+    urls.join("") + "</urlset>";
+}
+
 const VISIT_ALLOWED_ORIGINS = new Set([
   "https://aldawly-tools.github.io",
   "https://aldawly-website.pages.dev",
@@ -285,6 +323,22 @@ async function handleProductViewCount(request, env) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === "/sitemap.xml") {
+      try {
+        const xml = await renderProductSitemap(env.FIRESTORE_API_KEY);
+        return new Response(xml, {status:200, headers:{
+          "content-type":"application/xml; charset=utf-8",
+          "cache-control":"public, max-age=300, s-maxage=1800, stale-while-revalidate=3600",
+          "x-content-type-options":"nosniff"
+        }});
+      } catch (error) {
+        console.error("Product sitemap generation failed", error);
+        return new Response("Sitemap temporarily unavailable", {status:503, headers:{
+          "content-type":"text/plain; charset=utf-8",
+          "cache-control":"no-store"
+        }});
+      }
+    }
     if (url.pathname === "/api/visit-counts") return handleVisitCounts(request, env);
     if (url.pathname === "/api/product-view-count") return handleProductViewCount(request, env);
     if (url.pathname === "/api/catalog") {
