@@ -197,10 +197,96 @@ async function handleVisitCounts(request, env) {
   }
 }
 
+
+async function handleProductViewCount(request, env) {
+  if (request.method === "OPTIONS") {
+    return new Response(null, { status: 204, headers: visitCorsHeaders(request) });
+  }
+  if (!env.VISITS_DB) {
+    return visitJson({ error: "Visit counter database binding VISITS_DB is missing." }, 503, request);
+  }
+  try {
+    await env.VISITS_DB.prepare(
+      "CREATE TABLE IF NOT EXISTS product_views (visitor_id TEXT NOT NULL, product_id TEXT NOT NULL, visit_day TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY (visitor_id, product_id, visit_day))"
+    ).run();
+
+    if (request.method === "POST") {
+      let body;
+      try { body = await request.json(); }
+      catch { return visitJson({ error: "Invalid JSON." }, 400, request); }
+      const visitorId = String(body.visitorId || "");
+      const productId = String(body.productId || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 80);
+      if (!/^[A-Za-z0-9-]{16,80}$/.test(visitorId) || !/^[A-Za-z0-9_-]{1,80}$/.test(productId)) {
+        return visitJson({ error: "Invalid product view data." }, 400, request);
+      }
+      const parts = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Africa/Cairo", year: "numeric", month: "2-digit", day: "2-digit"
+      }).formatToParts(new Date());
+      const part = type => parts.find(item => item.type === type).value;
+      const day = part("year") + "-" + part("month") + "-" + part("day");
+      await env.VISITS_DB.prepare(
+        "INSERT OR IGNORE INTO product_views (visitor_id, product_id, visit_day, created_at) VALUES (?, ?, ?, ?)"
+      ).bind(visitorId, productId, day, new Date().toISOString()).run();
+      const row = await env.VISITS_DB.prepare(
+        "SELECT COUNT(*) AS count FROM product_views WHERE product_id = ?"
+      ).bind(productId).first();
+      return visitJson({ ok: true, productId, total: Number(row && row.count) || 0 }, 201, request);
+    }
+
+    if (request.method !== "GET") {
+      return new Response(JSON.stringify({ error: "Method not allowed." }), {
+        status: 405,
+        headers: { ...visitCorsHeaders(request), allow: "GET, POST, OPTIONS" }
+      });
+    }
+
+    const url = new URL(request.url);
+    const productId = String(url.searchParams.get("productId") || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 80);
+    const topRaw = url.searchParams.get("top");
+    const from = url.searchParams.get("from") || "";
+    const to = url.searchParams.get("to") || "";
+
+    if (productId) {
+      const row = await env.VISITS_DB.prepare(
+        "SELECT COUNT(*) AS count FROM product_views WHERE product_id = ?"
+      ).bind(productId).first();
+      return visitJson({ productId, total: Number(row && row.count) || 0 }, 200, request);
+    }
+
+    if (from || to) {
+      if (!validVisitDay(from) || !validVisitDay(to) || from > to) {
+        return visitJson({ error: "Invalid date range." }, 400, request);
+      }
+      const result = await env.VISITS_DB.prepare(
+        "SELECT product_id AS productId, COUNT(*) AS total FROM product_views WHERE visit_day >= ? AND visit_day <= ? GROUP BY product_id ORDER BY total DESC"
+      ).bind(from, to).all();
+      return visitJson({ items: (result.results || []).map(row => ({
+        productId: String(row.productId), total: Number(row.total) || 0
+      })) }, 200, request);
+    }
+
+    if (topRaw !== null) {
+      const top = Math.max(1, Math.min(50, Number.parseInt(topRaw, 10) || 10));
+      const result = await env.VISITS_DB.prepare(
+        "SELECT product_id AS productId, COUNT(*) AS total FROM product_views GROUP BY product_id ORDER BY total DESC LIMIT ?"
+      ).bind(top).all();
+      return visitJson({ items: (result.results || []).map(row => ({
+        productId: String(row.productId), total: Number(row.total) || 0
+      })) }, 200, request);
+    }
+
+    return visitJson({ items: [] }, 200, request);
+  } catch (error) {
+    console.error("Product view counter failed:", error);
+    return visitJson({ error: "تعذر تحميل مشاهدات المنتجات حاليًا." }, 503, request);
+  }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === "/api/visit-counts") return handleVisitCounts(request, env);
+    if (url.pathname === "/api/product-view-count") return handleProductViewCount(request, env);
     if (url.pathname === "/api/catalog") {
       const cacheKey = new Request(url.origin + url.pathname, {method:"GET"});
       const staleKey = new Request(url.origin + url.pathname + "?__catalog_stale=1", {method:"GET"});
