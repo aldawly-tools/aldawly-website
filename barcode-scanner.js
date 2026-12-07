@@ -1,8 +1,13 @@
 (function(){
  "use strict";
- var trigger=document.getElementById("openBarcodeScanner");
- if(!trigger||trigger.dataset.bound==="1")return;
- trigger.dataset.bound="1";
+ if(window.__dawlyBarcodeScannerBound)return;
+ window.__dawlyBarcodeScannerBound=true;
+ function installScannerStyles(){
+  if(document.getElementById("dawlyBarcodeScannerStyles"))return;
+  var style=document.createElement("style");style.id="dawlyBarcodeScannerStyles";
+  style.textContent=".barcode-scanner-modal{position:fixed!important;inset:0!important;z-index:2147483000!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:16px!important;background:rgba(0,0,0,.78)!important}.barcode-scanner-modal[hidden]{display:none!important}.barcode-scanner-panel{width:min(100%,520px)!important;max-height:92vh!important;overflow:auto!important;background:#fff!important;color:#171717!important;border-radius:18px!important;padding:18px!important;box-shadow:0 20px 70px #0008!important}.barcode-scanner-head,.barcode-scanner-actions{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important}.barcode-video-wrap{position:relative!important;overflow:hidden!important;background:#111!important;border-radius:12px!important;min-height:220px!important;margin:14px 0!important}.barcode-video-wrap video{display:block!important;width:100%!important;max-height:55vh!important;object-fit:cover!important}.barcode-scan-frame{position:absolute!important;left:12%!important;right:12%!important;top:35%!important;height:30%!important;border:3px solid #f28b20!important;border-radius:12px!important;pointer-events:none!important}.barcode-scanner-panel button{padding:10px 14px!important;border-radius:9px!important;border:1px solid #ddd!important}.barcode-scanner-status{font-weight:700!important;min-height:28px!important}";
+  document.head.appendChild(style);
+ }
  var modal=null,stream=null,reader=null,controls=null,scanTimer=null,scanning=false,torchOn=false;
  function ensureModal(){
   if(modal)return modal;
@@ -11,6 +16,7 @@
   modal.className="barcode-scanner-modal";
   modal.hidden=true;
   modal.innerHTML='<div class="barcode-scanner-panel" role="dialog" aria-modal="true" aria-labelledby="barcodeScannerTitle"><div class="barcode-scanner-head"><div><h2 id="barcodeScannerTitle">مسح باركود المنتج</h2><p>وجّه كاميرا الهاتف نحو الباركود</p></div><button type="button" class="barcode-scanner-close" aria-label="إغلاق">×</button></div><div class="barcode-video-wrap"><video id="barcodeScannerVideo" playsinline muted></video><span class="barcode-scan-frame" aria-hidden="true"></span></div><button type="button" class="barcode-torch-button" id="barcodeScannerTorch" aria-pressed="false" disabled>🔦 تشغيل فلاش الهاتف</button><p class="barcode-scanner-status" id="barcodeScannerStatus" role="status" aria-live="polite">جاري تجهيز الكاميرا...</p><div class="barcode-scanner-actions"><button type="button" class="barcode-start-button" id="barcodeScannerRetry">تشغيل الكاميرا</button><button type="button" class="barcode-cancel-button" id="barcodeScannerCancel">إلغاء</button></div><p class="barcode-scanner-note">تأكد من وجود رقم الباركود في بيانات المنتج داخل لوحة الإدارة. الفلاش متاح حسب دعم الهاتف والمتصفح.</p></div>';
+  installScannerStyles();
   document.body.appendChild(modal);
   modal.addEventListener("click",function(e){if(e.target===modal||e.target.closest(".barcode-scanner-close")||e.target.closest("#barcodeScannerCancel"))closeScanner();});
   modal.querySelector("#barcodeScannerRetry").addEventListener("click",startScanner);
@@ -85,6 +91,11 @@
   }catch(e){stopCamera();status(e&&e.name==="NotAllowedError"?"لم تسمح بالوصول للكاميرا. فعّل إذن الكاميرا للموقع من إعدادات المتصفح.":(e.message||"تعذر تشغيل الكاميرا. حاول مرة أخرى."));}
   finally{retry.disabled=false;syncTorchAvailability();}
  }
- trigger.addEventListener("click",function(){ensureModal();modal.hidden=false;document.body.classList.add("barcode-scanner-open");startScanner();});
+ document.addEventListener("click",function(event){
+  var button=event.target&&event.target.closest?event.target.closest("#openBarcodeScanner"):null;
+  if(!button)return;
+  event.preventDefault();event.stopPropagation();
+  installScannerStyles();ensureModal();modal.hidden=false;document.body.classList.add("barcode-scanner-open");startScanner();
+ },true);
  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&modal&&!modal.hidden)closeScanner();});
 })();
