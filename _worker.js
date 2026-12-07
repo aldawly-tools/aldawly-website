@@ -164,7 +164,7 @@ function renderProductPage(template, product) {
   html = replaceMeta(html, "property", "og:description", description);
   html = replaceMeta(html, "property", "og:url", canonical);
   if (images[0]) html = replaceMeta(html, "property", "og:image", images[0]);
-  html = html.replace("</head>", '<meta name="robots" content="index,follow,max-image-preview:large"><script type="application/ld+json">' + JSON.stringify(schema).replace(/</g, "\\u003c") + "</script></head>");
+  html = html.replace("</head>", '<meta name="robots" content="index,follow,max-image-preview:large"><script id="dawlyProductStructuredData" type="application/ld+json">' + JSON.stringify(schema).replace(/</g, "\\u003c") + "</script></head>");
   return html;
 }
 async function handleProductPage(request, env) {
