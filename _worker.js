@@ -3,7 +3,7 @@ const SITE = "https://aldawly-website.pages.dev";
 
 function safeErrorMessage(error) {
   return String(error && error.message ? error.message : error || "Unknown error")
-    .replace(/([?&]key=)[^&\\s]+/gi, "$1[REDACTED]")
+    .replace(/([?&]key=)[^&\s]+/gi, "$1[REDACTED]")
     .slice(0, 300);
 }
 
