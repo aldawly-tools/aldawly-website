@@ -118,21 +118,40 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === "/ai-catalog.html") {
       const cacheKey = new Request(url.origin + url.pathname, {method:"GET"});
+      const staleKey = new Request(url.origin + url.pathname + "?__catalog_stale=1", {method:"GET"});
       const cache = caches.default;
       const cached = await cache.match(cacheKey);
       if (cached) return cached;
 
       try {
         const products = await loadProducts(env.FIRESTORE_API_KEY);
-        const response = new Response(render(products), {status:200, headers:{
+        const html = render(products);
+        const response = new Response(html, {status:200, headers:{
           "content-type":"text/html; charset=utf-8",
           "cache-control":"public, max-age=300, s-maxage=300, stale-while-revalidate=600",
           "x-content-type-options":"nosniff"
         }});
         await cache.put(cacheKey, response.clone());
+        const staleResponse = new Response(html, {status:200, headers:{
+          "content-type":"text/html; charset=utf-8",
+          "cache-control":"public, max-age=86400, s-maxage=86400",
+          "x-content-type-options":"nosniff"
+        }});
+        await cache.put(staleKey, staleResponse);
         return response;
       } catch (error) {
         console.error("AI catalog server render failed", error);
+        const stale = await cache.match(staleKey);
+        if (stale) {
+          const staleHtml = await stale.text();
+          const notice = '<p class="status">تنبيه: نعرض آخر نسخة محفوظة من الكتالوج مؤقتًا بسبب تعذر تحديث البيانات الآن.</p>';
+          const html = staleHtml.replace('<main class="wrap">', '<main class="wrap">' + notice);
+          return new Response(html, {status:200, headers:{
+            "content-type":"text/html; charset=utf-8",
+            "cache-control":"no-store",
+            "x-content-type-options":"nosniff"
+          }});
+        }
         return new Response('<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>كتالوج الدولي</title><h1>كتالوج الدولي</h1><p>تعذر تحميل بيانات المنتجات مؤقتًا. حاول مرة أخرى بعد قليل.</p></html>', {status:503, headers:{"content-type":"text/html; charset=utf-8","cache-control":"no-store"}});
       }
     }
