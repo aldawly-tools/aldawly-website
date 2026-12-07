@@ -126,7 +126,7 @@ export default {
         }});
       } catch (error) {
         console.error("AI catalog server render failed", error);
-        return new Response('<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>كتالوج الدولي</title><h1>كتالوج الدولي</h1><p>تعذر تحميل بيانات المنتجات مؤقتًا. حاول لاحقًا.</p></html>', {status:503, headers:{"content-type":"text/html; charset=utf-8","cache-control":"no-store"}});
+        return new Response('<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>كتالوج الدولي</title><h1>كتالوج الدولي</h1><p>تعذر تحميل بيانات المنتجات مؤقتًا.</p><p>رمز التشخيص: ' + esc(error && error.message ? error.message : "Unknown error") + '</p></html>', {status:503, headers:{"content-type":"text/html; charset=utf-8","cache-control":"no-store"}});
       }
     }
     return env.ASSETS.fetch(request);
