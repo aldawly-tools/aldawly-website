@@ -69,6 +69,7 @@ async function loadProducts(apiKey) {
       const p = objectValue(doc.fields || {});
       const docId = String(doc.name || "").split("/").pop();
       p.id = p.id == null || p.id === "" ? docId : p.id;
+      p._docId = docId;
       if (p.name) products.push(p);
     }
     url = payload.nextPageToken ? new URL("https://firestore.googleapis.com/v1/projects/" + PROJECT_ID + "/databases/(default)/documents/products") : null;
@@ -116,6 +117,46 @@ function render(products) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === "/api/catalog") {
+      const cacheKey = new Request(url.origin + url.pathname, {method:"GET"});
+      const staleKey = new Request(url.origin + url.pathname + "?__catalog_stale=1", {method:"GET"});
+      const cache = caches.default;
+      const cached = await cache.match(cacheKey);
+      if (cached) return cached;
+
+      try {
+        const products = await loadProducts(env.FIRESTORE_API_KEY);
+        const payload = {products, updatedAt:Date.now()};
+        const response = new Response(JSON.stringify(payload), {status:200, headers:{
+          "content-type":"application/json; charset=utf-8",
+          "cache-control":"public, max-age=60, s-maxage=300, stale-while-revalidate=600",
+          "x-content-type-options":"nosniff"
+        }});
+        await cache.put(cacheKey, response.clone());
+        const staleResponse = new Response(JSON.stringify(payload), {status:200, headers:{
+          "content-type":"application/json; charset=utf-8",
+          "cache-control":"public, max-age=86400, s-maxage=86400",
+          "x-content-type-options":"nosniff"
+        }});
+        await cache.put(staleKey, staleResponse);
+        return response;
+      } catch (error) {
+        console.error("Catalog API refresh failed", error);
+        const stale = await cache.match(staleKey);
+        if (stale) {
+          return new Response(await stale.text(), {status:200, headers:{
+            "content-type":"application/json; charset=utf-8",
+            "cache-control":"no-store",
+            "x-catalog-stale":"1",
+            "x-content-type-options":"nosniff"
+          }});
+        }
+        return new Response(JSON.stringify({error:"تعذر تحميل المنتجات مؤقتًا."}), {status:503, headers:{
+          "content-type":"application/json; charset=utf-8",
+          "cache-control":"no-store"
+        }});
+      }
+    }
     if (url.pathname === "/ai-catalog.html") {
       const cacheKey = new Request(url.origin + url.pathname, {method:"GET"});
       const staleKey = new Request(url.origin + url.pathname + "?__catalog_stale=1", {method:"GET"});
