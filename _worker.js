@@ -116,6 +116,86 @@ function render(products) {
 }
 
 
+
+function productImages(product) {
+  const values = [];
+  if (typeof product.image === "string") values.push(product.image);
+  if (Array.isArray(product.images)) {
+    for (const item of product.images) {
+      const url = typeof item === "string" ? item : item && (item.url || item.src || item.image);
+      if (typeof url === "string") values.push(url);
+    }
+  }
+  return [...new Set(values.filter(url => /^https:\/\//i.test(url)))];
+}
+function replaceMeta(html, selector, attribute, content) {
+  const safe = esc(content);
+  const re = new RegExp("<meta\\s+" + selector + "=[\"']" + attribute + "[\"'][^>]*>", "i");
+  const tag = '<meta ' + selector + '="' + attribute + '" content="' + safe + '">';
+  return re.test(html) ? html.replace(re, tag) : html.replace("</head>", tag + "</head>");
+}
+function renderProductPage(template, product) {
+  const name = String(product.name || "منتج من الدولي").trim();
+  const description = String(product.desc || product.specs || "تفاصيل المنتج ومواصفاته من متجر الدولي للعدد الأصلية والمستوردة.").trim().slice(0, 300);
+  const brand = product.brand || product.brandName || product.manufacturer || "";
+  const images = productImages(product);
+  const canonical = SITE + "/product?id=" + encodeURIComponent(String(product.id));
+  const current = pricing(product, Date.now()).current;
+  const schema = {
+    "@context":"https://schema.org",
+    "@type":"Product",
+    "name":name,
+    "description":description,
+    "url":canonical,
+    "image":images.length ? images : undefined,
+    "brand":brand ? {"@type":"Brand","name":String(brand)} : undefined,
+    "sku":product.sku || product.code || product.model || undefined
+  };
+  if (current !== null) {
+    schema.offers = {"@type":"Offer","url":canonical,"priceCurrency":"EGP","price":String(current)};
+    if (Number.isInteger(product.stock) && product.stock >= 0) {
+      schema.offers.availability = product.stock === 0 ? "https://schema.org/OutOfStock" : "https://schema.org/InStock";
+    }
+  }
+  let html = template.replace(/<title>[^<]*<\\/title>/i, "<title>" + esc(name) + " | الدولي للعدد</title>");
+  html = html.replace(/<link\\s+rel=["']canonical["'][^>]*>/i, '<link rel="canonical" href="' + esc(canonical) + '">');
+  html = replaceMeta(html, "name", "description", description);
+  html = replaceMeta(html, "property", "og:title", name + " | الدولي للعدد");
+  html = replaceMeta(html, "property", "og:description", description);
+  html = replaceMeta(html, "property", "og:url", canonical);
+  if (images[0]) html = replaceMeta(html, "property", "og:image", images[0]);
+  html = html.replace("</head>", '<meta name="robots" content="index,follow,max-image-preview:large"><script type="application/ld+json">' + JSON.stringify(schema).replace(/</g, "\\u003c") + "</script></head>");
+  return html;
+}
+async function handleProductPage(request, env) {
+  const url = new URL(request.url);
+  const id = url.searchParams.get("id");
+  if (!id || id.length > 120) return new Response("Product not found", {status:404, headers:{"content-type":"text/plain; charset=utf-8","x-robots-tag":"noindex"}});
+  const cache = caches.default;
+  const cacheKey = new Request(url.origin + url.pathname + "?id=" + encodeURIComponent(id), {method:"GET"});
+  const cached = await cache.match(cacheKey);
+  if (cached) return cached;
+  try {
+    const products = await loadProducts(env.FIRESTORE_API_KEY);
+    const product = products.find(item => String(item.id) === String(id));
+    if (!product) return new Response("Product not found", {status:404, headers:{"content-type":"text/plain; charset=utf-8","x-robots-tag":"noindex"}});
+    const assetUrl = new URL("/product.html", url.origin);
+    const assetResponse = await env.ASSETS.fetch(new Request(assetUrl, request));
+    if (!assetResponse.ok) return assetResponse;
+    const html = renderProductPage(await assetResponse.text(), product);
+    const response = new Response(html, {status:200, headers:{
+      "content-type":"text/html; charset=utf-8",
+      "cache-control":"public, max-age=60, s-maxage=180, stale-while-revalidate=300",
+      "x-content-type-options":"nosniff"
+    }});
+    await cache.put(cacheKey, response.clone());
+    return response;
+  } catch (error) {
+    console.error("Product SEO rendering failed", error);
+    return new Response("Product page temporarily unavailable", {status:503, headers:{"content-type":"text/plain; charset=utf-8","cache-control":"no-store"}});
+  }
+}
+
 function xmlEsc(input) {
   return String(input == null ? "" : input).replace(/[&<>"']/g, c => ({
     "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&apos;"
@@ -323,6 +403,7 @@ async function handleProductViewCount(request, env) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === "/product") return handleProductPage(request, env);
     if (url.pathname === "/sitemap.xml") {
       try {
         const xml = await renderProductSitemap(env.FIRESTORE_API_KEY);
