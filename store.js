@@ -671,30 +671,51 @@
       const brandMatch = !activeBrand || normalizeBrand(brand) === normalizeBrand(activeBrand);
       let searchable = productSearchCache.get(item);
       if (searchable === undefined) {
-        // Keep ordinary text search tightly scoped to the product name.
-        // Brand, description and specifications must not pull unrelated products into results.
-        searchable = normalizeSearchText(item.name || "");
+        // Search across customer-facing product identity and technical identifiers.
+        // Keep each field normalized once per product for fast typing on large catalogs.
+        const fields = [
+          item.name, productBrand(item), item.brand, item.brandName, item.manufacturer,
+          item.model, item.sku, item.code, item.partNumber, item.barcode, item.barCode,
+          item.ean, item.ean13, item.gtin, item.upc, item.id, item._docId,
+          item.cat, item.catGroup, item.desc, item.description, item.details, item.specs,
+          item.title, item.searchKeywords, item.keywords
+        ].filter(function(value){ return value != null && String(value).trim() !== ""; });
+        searchable = normalizeSearchText(fields.join(" "));
         productSearchCache.set(item, searchable);
       }
-      const exactCodes = [item.barcode, item.barCode, item.ean, item.ean13, item.gtin, item.upc, item.sku, item.code, item.partNumber]
+      const exactCodes = [item.barcode, item.barCode, item.ean, item.ean13, item.gtin, item.upc, item.sku, item.code, item.model, item.partNumber, item.id, item._docId]
         .filter(function(value){ return value != null && String(value).trim() !== ""; })
         .map(function(value){ return normalizeSearchText(value).replace(/\s/g, ""); });
-      const nameWords = searchable.split(" ").filter(Boolean);
+      const searchWords = searchable.split(" ").filter(Boolean);
+      function closeSearchWord(word, term) {
+        if (word.startsWith(term) || term.startsWith(word) || word.includes(term)) return true;
+        if (term.length < 4 || Math.abs(word.length - term.length) > 1) return false;
+        // One-character typo tolerance for longer words (e.g. bossh -> bosch).
+        let i=0,j=0,edits=0;
+        while(i<word.length && j<term.length) {
+          if(word[i]===term[j]) { i++; j++; continue; }
+          edits++;
+          if(edits>1) return false;
+          if(word.length>term.length) i++;
+          else if(term.length>word.length) j++;
+          else { i++; j++; }
+        }
+        if(i<word.length || j<term.length) edits++;
+        return edits<=1;
+      }
       const searchMatch = scannedBarcode
         ? exactCodes.includes(normalizeSearchText(scannedBarcode).replace(/\s/g, ""))
         : (!terms.length || terms.every(function (term) {
-            return nameWords.some(function (word) {
-              return word.startsWith(term) || term.startsWith(word);
-            });
+            return searchWords.some(function (word) { return closeSearchWord(word, term); });
           }));
       return categoryMatch && brandMatch && searchMatch;
     });
     if (terms.length) {
       function relevance(item) {
         const name = normalizeSearchText(item.name);
-        const brand = normalizeSearchText(productBrand(item));
-        const code = normalizeSearchText([item.sku, item.code, item.barcode, item.barCode, item.ean, item.ean13, item.gtin, item.upc, item.model, item.partNumber, item.id].filter(Boolean).join(" "));
-        const description = normalizeSearchText([item.desc, item.specs, item.cat].filter(Boolean).join(" "));
+        const brand = normalizeSearchText([productBrand(item),item.brand,item.brandName,item.manufacturer].filter(Boolean).join(" "));
+        const code = normalizeSearchText([item.sku, item.code, item.barcode, item.barCode, item.ean, item.ean13, item.gtin, item.upc, item.model, item.partNumber, item.id, item._docId].filter(Boolean).join(" "));
+        const description = normalizeSearchText([item.desc,item.description,item.details,item.specs,item.cat,item.catGroup,item.searchKeywords,item.keywords].filter(Boolean).join(" "));
         let score = 0;
         terms.forEach(function(term) {
           if (code === term) score += 120;
