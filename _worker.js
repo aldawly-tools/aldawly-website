@@ -180,7 +180,8 @@ async function handleProductPage(request, env) {
     const product = products.find(item => String(item.id) === String(id));
     if (!product) return new Response("Product not found", {status:404, headers:{"content-type":"text/plain; charset=utf-8","x-robots-tag":"noindex"}});
     const assetUrl = new URL("/product.html", url.origin);
-    const assetResponse = await env.ASSETS.fetch(new Request(assetUrl, request));
+    assetUrl.searchParams.set("id", id);
+    const assetResponse = await env.ASSETS.fetch(new Request(assetUrl.toString(), {method:"GET", headers:request.headers}));
     if (!assetResponse.ok) return assetResponse;
     const html = renderProductPage(await assetResponse.text(), product);
     const response = new Response(html, {status:200, headers:{
