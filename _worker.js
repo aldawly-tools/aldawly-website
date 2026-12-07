@@ -114,9 +114,93 @@ function render(products) {
     '<main class="wrap"><p class="status">عدد المنتجات: ' + rows.length + ' — آخر تحديث: ' + esc(dateLabel(now)) + ' بتوقيت القاهرة.</p>' +
     body + '<p><a href="' + SITE + '/offers.html">العروض الحالية</a> · <a href="' + SITE + '/products.html">كل المنتجات</a></p></main></body></html>';
 }
+
+const VISIT_ALLOWED_ORIGINS = new Set([
+  "https://aldawly-tools.github.io",
+  "https://aldawly-website.pages.dev",
+  "https://aldawlytools.com.eg",
+  "https://www.aldawlytools.com.eg"
+]);
+
+function visitCorsHeaders(request) {
+  const origin = request.headers.get("Origin") || "";
+  const headers = {
+    "content-type": "application/json; charset=utf-8",
+    "cache-control": "no-store",
+    "vary": "Origin",
+    "access-control-allow-methods": "GET, POST, OPTIONS",
+    "access-control-allow-headers": "content-type, accept"
+  };
+  if (VISIT_ALLOWED_ORIGINS.has(origin)) headers["access-control-allow-origin"] = origin;
+  return headers;
+}
+
+function visitJson(data, status, request) {
+  return new Response(JSON.stringify(data), {
+    status: status || 200,
+    headers: visitCorsHeaders(request)
+  });
+}
+
+function validVisitDay(day) {
+  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(day)) return false;
+  const date = new Date(day + "T00:00:00Z");
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === day;
+}
+
+async function handleVisitCounts(request, env) {
+  if (request.method === "OPTIONS") {
+    return new Response(null, { status: 204, headers: visitCorsHeaders(request) });
+  }
+  if (!env.VISITS_DB) {
+    return visitJson({ error: "Visit counter database binding VISITS_DB is missing." }, 503, request);
+  }
+
+  if (request.method === "POST") {
+    let body;
+    try { body = await request.json(); }
+    catch { return visitJson({ error: "Invalid JSON." }, 400, request); }
+    const visitorId = String(body.visitorId || "");
+    const day = String(body.day || "");
+    if (!/^[A-Za-z0-9-]{16,80}$/.test(visitorId) || !validVisitDay(day)) {
+      return visitJson({ error: "Invalid visit data." }, 400, request);
+    }
+    try {
+      await env.VISITS_DB.prepare(
+        "INSERT OR IGNORE INTO site_visits (visitor_id, visit_day, created_at) VALUES (?, ?, ?)"
+      ).bind(visitorId, day, new Date().toISOString()).run();
+      return visitJson({ ok: true }, 201, request);
+    } catch (error) {
+      console.error("Could not record visit:", error);
+      return visitJson({ error: "Could not record visit." }, 503, request);
+    }
+  }
+
+  if (request.method !== "GET") {
+    return new Response(JSON.stringify({ error: "Method not allowed." }), {
+      status: 405,
+      headers: { ...visitCorsHeaders(request), allow: "GET, POST, OPTIONS" }
+    });
+  }
+
+  const day = new URL(request.url).searchParams.get("day") || "";
+  if (!validVisitDay(day)) return visitJson({ error: "Invalid date." }, 400, request);
+  try {
+    const [total, today] = await Promise.all([
+      env.VISITS_DB.prepare("SELECT COUNT(*) AS count FROM site_visits").first(),
+      env.VISITS_DB.prepare("SELECT COUNT(*) AS count FROM site_visits WHERE visit_day = ?").bind(day).first()
+    ]);
+    return visitJson({ total: Number(total && total.count) || 0, today: Number(today && today.count) || 0 }, 200, request);
+  } catch (error) {
+    console.error("Could not read visit totals:", error);
+    return visitJson({ error: "تعذر تحميل أرقام الزيارات حاليًا." }, 503, request);
+  }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === "/api/visit-counts") return handleVisitCounts(request, env);
     if (url.pathname === "/api/catalog") {
       const cacheKey = new Request(url.origin + url.pathname, {method:"GET"});
       const staleKey = new Request(url.origin + url.pathname + "?__catalog_stale=1", {method:"GET"});
