@@ -1599,22 +1599,14 @@ function renderBanner(items){
  const now=Date.now(),states=items.map(p=>offerState(p,now)).filter(Boolean);
  const active=states.some(x=>x.state==="active");
  const upcoming=states.some(x=>x.state==="upcoming");
- if(active){
-  title.textContent="🔥 عروض الدولي متاحة الآن";
-  note.textContent="اكتشف المنتجات اللي عليها خصومات حاليًا.";
-  icon.textContent="🔥";banner.href="products.html#products";
-  banner.setAttribute("aria-label","اكتشف عروض الدولي المتاحة الآن");
- }else if(upcoming){
-  title.textContent="🗓️ انتظروا عروض الدولي";
-  note.textContent="تابعوا المنتجات والعروض القادمة من الدولي.";
-  icon.textContent="🗓️";banner.href="offers.html";
-  banner.setAttribute("aria-label","تابع عروض الدولي القادمة");
- }else{
-  title.textContent="✨ تابعوا عروض الدولي الجديدة";
-  note.textContent="قريبًا مفاجآت وخصومات جديدة على منتجات الدولي.";
-  icon.textContent="✨";banner.href="offers.html";
-  banner.setAttribute("aria-label","تابعوا عروض الدولي الجديدة");
- }
+ title.textContent="🎁 عروض الدولي";
+ if(active&&upcoming)note.textContent="شاهد الخصومات المتاحة الآن، والعروض التي ستبدأ قريبًا.";
+ else if(active)note.textContent="فيه خصومات متاحة الآن على منتجات مختارة.";
+ else if(upcoming)note.textContent="عروض جديدة هتبدأ قريبًا — شوف المنتجات ومواعيد الخصم.";
+ else note.textContent="تابعنا هنا علشان تعرف أول ما تنزل عروض جديدة.";
+ icon.textContent=active?"🔥":upcoming?"🗓️":"🎁";
+ banner.href="offers.html";
+ banner.setAttribute("aria-label","افتح صفحة عروض الدولي السارية والقادمة");
 }
 try{
  const cfg=window.DAWLY_FIREBASE_CONFIG||{};
