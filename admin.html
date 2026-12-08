@@ -4060,6 +4060,9 @@ $("productForm").addEventListener("submit", async function (event) {
        saleByPiece:$("saleByPiece").checked,
       stock:$("stock").value.trim()===""?null:Math.max(0,Math.floor(Number($("stock").value)||0)),
       discountPercent:Math.max(0,Math.min(90,Number($("discountPercent").value)||0)),
+      // setDoc replaces the full product document; preserve bulk-offer dates when editing a product.
+      bulkDiscountStartsAt:previous&&previous.bulkDiscountStartsAt?previous.bulkDiscountStartsAt:null,
+      bulkDiscountEndsAt:previous&&previous.bulkDiscountEndsAt?previous.bulkDiscountEndsAt:null,
       offerTimerEnabled:$("offerTimerEnabled").checked && !!$("offerEndsAt").value,
       offerEndsAt:$("offerTimerEnabled").checked && $("offerEndsAt").value ? new Date($("offerEndsAt").value).toISOString() : "",
       icon:$("icon").value.trim() || "🔧",
