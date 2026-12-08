@@ -793,10 +793,10 @@ html body .brand-mark{
 @keyframes dawlyOfferShine{0%,65%{left:-45%}100%{left:125%}}
 @media(prefers-reduced-motion:reduce){.dawly-upcoming-offers:after{animation:none}}
 </style>
-<section class="dawly-live-offers-wrap" aria-label="انتظروا عروض الدولي الجديدة">
- <a class="dawly-live-offers-link dawly-upcoming-offers" href="offers.html" aria-label="تابع عروض الدولي">
-  <span class="dawly-live-offers-icon" aria-hidden="true">🎁</span>
-  <span class="dawly-live-offers-copy"><strong>✨ انتظروا عروض الدولي الجديدة</strong><small><span class="dawly-coming-soon">قريبًا</span> خصومات ومفاجآت مميزة على منتجات الدولي</small></span>
+<section class="dawly-live-offers-wrap" aria-label="عروض الدولي">
+ <a id="dawlyDynamicOffersBanner" class="dawly-live-offers-link dawly-upcoming-offers" href="offers.html" aria-label="تابع عروض الدولي">
+  <span class="dawly-live-offers-icon" id="dawlyOffersBannerIcon" aria-hidden="true">🗓️</span>
+  <span class="dawly-live-offers-copy"><strong id="dawlyOffersBannerTitle">🗓️ انتظروا عروض الدولي</strong><small id="dawlyOffersBannerText">تابعوا المنتجات والعروض القادمة من الدولي.</small></span>
   <span class="dawly-live-offers-arrow" aria-hidden="true">←</span>
  </a>
 </section>
@@ -1571,6 +1571,64 @@ html body .masthead .search-form button{height:100%!important;background:#fff!im
 
 
 <script src="voice-assistant.js?v=20261208-sync-offers-page" defer></script>
+<script type="module" id="dawly-dynamic-offers-banner-20261209">
+import {initializeApp,getApps} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
+import {collection,getFirestore,onSnapshot} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
+const banner=document.getElementById("dawlyDynamicOffersBanner");
+const title=document.getElementById("dawlyOffersBannerTitle");
+const note=document.getElementById("dawlyOffersBannerText");
+const icon=document.getElementById("dawlyOffersBannerIcon");
+function offerState(p,now){
+ if(p.hiddenFromStore===true||p.availability==="unavailable")return null;
+ const percent=Number(p.discountPercent)||0,price=Number(String(p.price??"").replace(/[^0-9.]/g,""));
+ if(percent<=0||percent>90||!Number.isFinite(price)||price<=0)return null;
+ const hasStart=!!p.bulkDiscountStartsAt,hasEnd=!!p.bulkDiscountEndsAt;
+ const start=hasStart?Date.parse(p.bulkDiscountStartsAt):NaN;
+ const end=hasEnd?Date.parse(p.bulkDiscountEndsAt):NaN;
+ if((hasStart&&!Number.isFinite(start))||(hasEnd&&!Number.isFinite(end))||(hasEnd&&now>=end))return null;
+ let effectiveEnd=end;
+ if(p.offerTimerEnabled===true){
+  const timerEnd=Date.parse(p.offerEndsAt||"");
+  if(!Number.isFinite(timerEnd)||timerEnd<=now)return null;
+  if(!effectiveEnd||timerEnd<effectiveEnd)effectiveEnd=timerEnd;
+ }
+ if(hasStart&&now<start)return {state:"upcoming",start};
+ return {state:"active",end:effectiveEnd};
+}
+function renderBanner(items){
+ const now=Date.now(),states=items.map(p=>offerState(p,now)).filter(Boolean);
+ const active=states.some(x=>x.state==="active");
+ const upcoming=states.some(x=>x.state==="upcoming");
+ if(active){
+  title.textContent="🔥 عروض الدولي متاحة الآن";
+  note.textContent="اكتشف المنتجات اللي عليها خصومات حاليًا.";
+  icon.textContent="🔥";banner.href="products.html#products";
+  banner.setAttribute("aria-label","اكتشف عروض الدولي المتاحة الآن");
+ }else if(upcoming){
+  title.textContent="🗓️ انتظروا عروض الدولي";
+  note.textContent="تابعوا المنتجات والعروض القادمة من الدولي.";
+  icon.textContent="🗓️";banner.href="offers.html";
+  banner.setAttribute("aria-label","تابع عروض الدولي القادمة");
+ }else{
+  title.textContent="✨ تابعوا عروض الدولي الجديدة";
+  note.textContent="قريبًا مفاجآت وخصومات جديدة على منتجات الدولي.";
+  icon.textContent="✨";banner.href="offers.html";
+  banner.setAttribute("aria-label","تابعوا عروض الدولي الجديدة");
+ }
+}
+try{
+ const cfg=window.DAWLY_FIREBASE_CONFIG||{};
+ if(!cfg.apiKey)throw new Error("Firebase config unavailable");
+ const app=getApps().length?getApps()[0]:initializeApp(cfg);
+ const db=getFirestore(app);
+ let latest=[];
+ onSnapshot(collection(db,"products"),snap=>{
+  latest=snap.docs.map(d=>d.data());
+  renderBanner(latest);
+ },err=>console.warn("Dynamic offers banner:",err));
+ setInterval(()=>renderBanner(latest),30000);
+}catch(err){console.warn("Dynamic offers banner:",err)}
+</script>
 </body></html>
 
 
