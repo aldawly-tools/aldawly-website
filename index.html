@@ -1540,6 +1540,51 @@ html body .masthead .search-form button{height:100%!important;background:#fff!im
 
 <script type="module" src="product-inline-piece.js?v=20261206-2"></script>
 
+
+<style id="dawly-install-card-design-20261208">
+#dawlyInstallCard{direction:rtl;display:flex;align-items:center;justify-content:space-between;gap:18px;max-width:1180px;margin:22px auto;padding:clamp(18px,3vw,28px);border-radius:22px;background:linear-gradient(125deg,#151515 0%,#242424 72%,#303030 100%);border:1px solid rgba(255,204,0,.45);box-shadow:0 14px 34px rgba(0,0,0,.16);color:#fff;position:relative;overflow:hidden}
+#dawlyInstallCard:before{content:"";position:absolute;inset:0 auto 0 0;width:6px;background:#ffcc00}
+#dawlyInstallCard .dawly-install-info{display:flex;align-items:center;gap:16px;min-width:0}
+#dawlyInstallCard .dawly-install-icon{width:62px;height:62px;flex:0 0 62px;display:grid;place-items:center;border-radius:17px;background:#ffcc00;color:#171717;box-shadow:0 7px 18px rgba(255,204,0,.2)}
+#dawlyInstallCard .dawly-install-icon svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#dawlyInstallCard h2{margin:0 0 6px;color:#fff;font-size:clamp(18px,2.4vw,24px);font-weight:1000}
+#dawlyInstallCard p{margin:0;color:#dedede;font-size:14px;line-height:1.8;font-weight:600}
+#dawlyInstallCard .dawly-install-btn{flex:0 0 auto;min-height:48px;padding:0 22px;border:0;border-radius:13px;background:#ffcc00;color:#171717;font:900 15px Cairo,Tahoma,sans-serif;cursor:pointer;box-shadow:0 5px 14px rgba(255,204,0,.2);transition:transform .2s,filter .2s}
+#dawlyInstallCard .dawly-install-btn:hover{transform:translateY(-2px);filter:brightness(1.05)}
+#dawlyInstallCard .dawly-install-btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media(max-width:620px){#dawlyInstallCard{margin:16px 12px;padding:17px;gap:12px;align-items:stretch;flex-direction:column}#dawlyInstallCard .dawly-install-info{gap:12px}#dawlyInstallCard .dawly-install-icon{width:52px;height:52px;flex-basis:52px;border-radius:14px}#dawlyInstallCard .dawly-install-icon svg{width:29px;height:29px}#dawlyInstallCard .dawly-install-btn{width:100%}#dawlyInstallCard p{font-size:13px}}
+</style>
+<script id="dawly-install-card-script">
+(function(){
+ function init(){
+  var main=document.querySelector('main#mainContent,main');
+  if(!main||document.getElementById('dawlyInstallCard'))return;
+  if(window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true)return;
+  var card=document.createElement('section');
+  card.id='dawlyInstallCard';
+  card.setAttribute('aria-label','تثبيت تطبيق الدولي');
+  card.innerHTML='<div class="dawly-install-info"><div class="dawly-install-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M12 7v8m-3-3 3 3 3-3M10 18h4"/></svg></div><div><h2>تطبيق الدولي معاك في كل وقت</h2><p>ثبّت التطبيق على موبايلك للوصول السريع للمنتجات والأسعار والعروض.</p></div></div><button class="dawly-install-btn" type="button">تثبيت تطبيق الدولي</button>';
+  var hero=main.querySelector('.hero-shell');
+  if(hero&&hero.parentNode===main)hero.insertAdjacentElement('afterend',card);else main.insertBefore(card,main.firstChild);
+  var button=card.querySelector('button'),installEvent=null;
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();installEvent=e;button.textContent='ثبّت التطبيق الآن';});
+  window.addEventListener('appinstalled',function(){card.remove();installEvent=null;});
+  button.addEventListener('click',async function(){
+   if(installEvent){
+    installEvent.prompt();
+    try{await installEvent.userChoice;}catch(e){}
+    installEvent=null;
+    return;
+   }
+   var ua=navigator.userAgent||'';
+   if(/iphone|ipad|ipod/i.test(ua))alert('لتثبيت التطبيق: اضغط مشاركة من المتصفح، ثم اختر «إضافة إلى الشاشة الرئيسية».');
+   else alert('إذا لم تظهر نافذة التثبيت، افتح قائمة المتصفح ⋮ ثم اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».');
+  });
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
+</script>
+
 </body></html>
 
 
