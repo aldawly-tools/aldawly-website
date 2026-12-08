@@ -427,46 +427,9 @@ async function handleProductViewCount(request, env) {
 }
 
 
-async function handleVoiceSession(request, env) {
-  const allowedOrigins = new Set(["https://aldawly-website.pages.dev","https://aldawlytools.com.eg","https://www.aldawlytools.com.eg"]);
-  const origin = request.headers.get("Origin") || "";
-  const headers = {"content-type":"application/json; charset=utf-8","cache-control":"no-store, no-cache, must-revalidate","pragma":"no-cache","vary":"Origin","x-content-type-options":"nosniff"};
-  if (!allowedOrigins.has(origin)) return new Response(JSON.stringify({error:"Origin not allowed."}), {status:403,headers});
-  if (request.method !== "POST") return new Response(JSON.stringify({error:"Method not allowed."}), {status:405,headers:{...headers,allow:"POST"}});
-  if (!env.OPENAI_API_KEY) return new Response(JSON.stringify({error:"Voice service is not configured. Add OPENAI_API_KEY as a server secret."}), {status:503,headers});
-  const instructions = [
-    "أنت مساعد الدولي الذكي، مساعد متجر الدولي للعدد والأدوات في مصر.",
-    "تحدث دائمًا بالعربية المصرية الطبيعية وبأسلوب ودود وواضح، واجعل إجاباتك الصوتية مختصرة ومفيدة.",
-    "أجب أيضًا عن الأسئلة العامة بأمانة. إذا لم تعرف معلومة فقل ذلك بوضوح.",
-    "عندما يسأل المستخدم عن منتج أو سعر أو ماركة أو مواصفات أو توافر في متجر الدولي، استخدم أداة search_store_products أولًا. لا تخمّن الأسعار أو المخزون أو المواصفات.",
-    "اعرض النتائج المطابقة فقط، واذكر السعر كما ورد في كتالوج المتجر. إذا لم يظهر سعر فقل السعر عند الاستفسار. لا تعتبر وجود المنتج في الكتالوج تأكيدًا للمخزون الفعلي.",
-    "إذا وجدت منتجًا مناسبًا، اذكر اسمه وسعره ورابط صفحته. إذا كانت عبارة البحث غامضة، اسأل سؤالًا توضيحيًا قصيرًا بدل التخمين.",
-    "لا تطلب بيانات دفع أو كلمات مرور أو معلومات حساسة."
-  ].join(" ");
-  const payload = {
-    expires_after:{anchor:"created_at",seconds:600},
-    session:{
-      type:"realtime",model:"gpt-realtime-2.1",instructions,
-      audio:{input:{turn_detection:{type:"server_vad"}},output:{voice:"marin"}},
-      tools:[{type:"function",name:"search_store_products",description:"ابحث في كتالوج منتجات الدولي الحالي عن المنتجات والأسعار والماركات والأكواد. استخدمها قبل الإجابة عن أي سؤال متعلق بمنتجات المتجر.",parameters:{type:"object",properties:{query:{type:"string",description:"اسم المنتج أو الماركة أو الكود المطلوب البحث عنه"}},required:["query"],additionalProperties:false}}],
-      tool_choice:"auto"
-    }
-  };
-  try {
-    const response = await fetch("https://api.openai.com/v1/realtime/client_secrets",{method:"POST",headers:{"Authorization":"Bearer "+env.OPENAI_API_KEY,"Content-Type":"application/json"},body:JSON.stringify(payload)});
-    const data = await response.json().catch(()=>({}));
-    if (!response.ok || !data.value) { console.error("Voice client secret request failed:",response.status); return new Response(JSON.stringify({error:"تعذر تجهيز خدمة الصوت حاليًا."}),{status:502,headers}); }
-    return new Response(JSON.stringify({value:data.value,expires_at:data.expires_at}),{status:200,headers});
-  } catch (error) {
-    console.error("Voice session setup failed:",safeErrorMessage(error));
-    return new Response(JSON.stringify({error:"تعذر الاتصال بخدمة الصوت حاليًا."}),{status:502,headers});
-  }
-}
-
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (url.pathname === "/api/voice-session") return handleVoiceSession(request, env);
     if (url.pathname.startsWith("/go/")) {
       let id = "";
       try { id = decodeURIComponent(url.pathname.slice(4)); } catch (_) {}
