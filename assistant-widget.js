@@ -192,7 +192,17 @@ if(mic){
   recognition=new SpeechRecognition();recognition.lang="ar-EG";recognition.interimResults=false;recognition.maxAlternatives=1;
   recognition.onstart=function(){mic.classList.add("is-listening");mic.textContent="🔴";msg("سامعك... اتكلم دلوقتي.","bot");};
   recognition.onresult=function(e){var spoken=e.results&&e.results[0]&&e.results[0][0]?e.results[0][0].transcript:"";if(spoken){document.getElementById("dawlyBotInput").value=spoken;send(spoken);}};
-  recognition.onerror=function(e){msg(e.error==="not-allowed"?"اسمح للمتصفح باستخدام الميكروفون من إعدادات الموقع.":"ماقدرتش أسمع بوضوح. جرّب تاني أو اكتب سؤالك.","bot");};
+  recognition.onerror=function(e){
+  var errors={
+   "not-allowed":"إذن الميكروفون مرفوض. افتح إعدادات الموقع من علامة القفل بجوار العنوان، واسمح باستخدام الميكروفون ثم حدّث الصفحة.",
+   "service-not-allowed":"خدمة تحويل الصوت إلى نص محظورة في المتصفح. جرّب Google Chrome مع اتصال إنترنت.",
+   "no-speech":"لم ألتقط كلامًا. اضغط 🎤 وانتظر ظهور علامة التسجيل الحمراء، ثم تحدث بوضوح.",
+   "audio-capture":"لم أجد ميكروفونًا يعمل. تأكد أن الميكروفون متصل وغير مستخدم بواسطة تطبيق آخر.",
+   "network":"تعذر الاتصال بخدمة التعرف على الصوت. تأكد من الإنترنت، وأوقف VPN أو مانع الإعلانات مؤقتًا ثم أعد المحاولة.",
+   "aborted":"تم إيقاف التسجيل. اضغط 🎤 وجرّب مرة أخرى."
+  };
+  msg(errors[e.error]||("تعذر تشغيل الميكروفون ("+(e.error||"خطأ غير معروف")+"). جرّب Chrome واسمح بإذن الميكروفون."),"bot");
+ };
   recognition.onend=function(){mic.classList.remove("is-listening");mic.textContent="🎤";};
   mic.addEventListener("click",function(){try{recognition.start();}catch(_){try{recognition.stop();}catch(__){}}});
  }
