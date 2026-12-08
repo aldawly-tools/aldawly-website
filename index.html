@@ -783,11 +783,16 @@ html body .brand-mark{
 .dawly-live-offers-icon{display:grid;place-items:center;flex:0 0 46px;width:46px;height:46px;border-radius:13px;background:#fff;color:#bd0925;font-size:25px;font-weight:1000}
 .dawly-live-offers-arrow{font-size:25px;font-weight:900}
 @media(max-width:560px){.dawly-live-offers-wrap{padding:12px 12px 4px}.dawly-live-offers-link{padding:13px 14px;gap:10px;border-radius:14px}.dawly-live-offers-copy small{font-size:11px}.dawly-live-offers-icon{width:40px;height:40px;flex-basis:40px}}
+.dawly-upcoming-offers{position:relative;overflow:hidden;background:linear-gradient(110deg,#780010 0%,#bd0925 48%,#ed344c 100%)}
+.dawly-upcoming-offers:after{content:"";position:absolute;inset:0 auto 0 -45%;width:32%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.18),transparent);transform:skewX(-20deg);animation:dawlyOfferShine 4.5s ease-in-out infinite;pointer-events:none}
+.dawly-coming-soon{display:inline-block;margin-inline-end:6px;padding:2px 9px;border-radius:20px;background:#fff;color:#b9001b;font-size:10px;font-weight:1000;vertical-align:1px}
+@keyframes dawlyOfferShine{0%,65%{left:-45%}100%{left:125%}}
+@media(prefers-reduced-motion:reduce){.dawly-upcoming-offers:after{animation:none}}
 </style>
-<section class="dawly-live-offers-wrap" aria-label="عروض الدولي الحالية">
- <a class="dawly-live-offers-link" href="offers.html">
-  <span class="dawly-live-offers-icon" aria-hidden="true">٪</span>
-  <span class="dawly-live-offers-copy"><strong>🔥 عروض الدولي الحالية</strong><small>اكتشف المنتجات المخفضة والخصومات السارية الآن</small></span>
+<section class="dawly-live-offers-wrap" aria-label="انتظروا عروض الدولي الجديدة">
+ <a class="dawly-live-offers-link dawly-upcoming-offers" href="offers.html" aria-label="تابع عروض الدولي">
+  <span class="dawly-live-offers-icon" aria-hidden="true">🎁</span>
+  <span class="dawly-live-offers-copy"><strong>✨ انتظروا عروض الدولي الجديدة</strong><small><span class="dawly-coming-soon">قريبًا</span> خصومات ومفاجآت مميزة على منتجات الدولي</small></span>
   <span class="dawly-live-offers-arrow" aria-hidden="true">←</span>
  </a>
 </section>
