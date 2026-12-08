@@ -3867,12 +3867,33 @@ $("removeImageBtn").addEventListener("click", function () {
   showPreview("");
   message(saveStatus, "تم مسح الصورة من النموذج. اضغط حفظ المنتج لتأكيد إزالة الصورة من المنتج.");
 });
+// Capture product action clicks before other delegated handlers so Edit always opens the form.
 $("productList").addEventListener("click", function (event) {
-  const edit = event.target.closest("[data-edit]");
-  const remove = event.target.closest("[data-delete]");
-  if (edit) editProduct(edit.dataset.edit);
-  if (remove) deleteProduct(remove.dataset.delete);
-});
+  const edit = event.target && event.target.closest ? event.target.closest("button[data-edit]") : null;
+  const remove = event.target && event.target.closest ? event.target.closest("button[data-delete]") : null;
+  if (edit && $("productList").contains(edit)) {
+    event.preventDefault();
+    event.stopPropagation();
+    event.stopImmediatePropagation();
+    const id = String(edit.getAttribute("data-edit") || "");
+    const product = products.find(function (item) { return String(item.id) === id; });
+    if (!product) {
+      message(saveStatus, "لم يتم العثور على المنتج في القائمة الحالية. اضغط تحديث المنتجات ثم حاول مرة أخرى.");
+      return;
+    }
+    editProduct(id).catch(function (error) {
+      console.error("Open product editor failed:", error);
+      message(saveStatus, "تعذر فتح تعديل المنتج: " + (error && (error.message || error.code) || "خطأ غير معروف"));
+    });
+    return;
+  }
+  if (remove && $("productList").contains(remove)) {
+    event.preventDefault();
+    event.stopPropagation();
+    event.stopImmediatePropagation();
+    deleteProduct(String(remove.getAttribute("data-delete") || ""));
+  }
+}, true);
 $("productList").addEventListener("click", async function (event) {
   const saveButton = event.target.closest("[data-save-product-quick]");
   if (!saveButton) return;
