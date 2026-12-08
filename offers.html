@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#b90f1c">
-<meta name="description" content="شاهد عروض الدولي الحالية على العدد الأصلية والمستوردة. خصومات سارية على منتجات مختارة، والمنتجات تتحدث تلقائيًا حسب مواعيد العروض.">
+<meta name="description" content="شاهد عروض الدولي السارية والقادمة على العدد الأصلية والمستوردة، وتتحدث المنتجات تلقائيًا حسب مواعيد الخصومات.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ar_EG">
 <meta property="og:site_name" content="الدولي — العدد الأصلية والمستوردة">
 <meta property="og:title" content="عروض الدولي الحالية | خصومات على العدد الأصلية">
-<meta property="og:description" content="كل العروض السارية من الدولي في رابط واحد. افتح الصفحة لمشاهدة المنتجات وأسعارها ووقت انتهاء كل عرض.">
+<meta property="og:description" content="كل العروض السارية والقادمة من الدولي في صفحة واحدة، وتتحدث تلقائيًا حسب مواعيد الخصومات.">
 <meta property="og:url" content="https://aldawly-website.pages.dev/offers.html">
 <meta property="og:image" content="https://aldawly-website.pages.dev/assets/store-hero.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -48,8 +48,8 @@ footer{text-align:center;color:#818991;font-size:11px;padding:0 12px 24px}
 <header class="top"><div class="top-inner"><a class="brand" href="index.html">الدولي <small>العدد الأصلية والمستوردة</small></a></div></header>
 <main class="wrap">
 <section class="hero">
-<h1>🗓️ انتظروا عروض الدولي</h1>
-<p>تابعوا المنتجات والعروض القادمة من الدولي. الخصم يبدأ في موعده المحدد.</p>
+<h1 id="offersTitle">🔥 عروض الدولي</h1>
+<p id="offersIntro">كل الخصومات والعروض القادمة على منتجات الدولي في صفحة واحدة، وتتحدث تلقائيًا حسب مواعيدها.</p>
 <div class="actions">
 <button class="btn btn-white" id="shareBtn" type="button">مشاركة العروض على فيسبوك</button>
 <button class="btn btn-glass" id="whatsappOffersBtn" type="button">مشاركة العروض على واتساب</button>
@@ -88,24 +88,32 @@ async function load(){
   const app=getApps().length?getApps()[0]:initializeApp(cfg),db=getFirestore(app);
   const snap=await getDocs(collection(db,"products"));
   const all=snap.docs.map(d=>Object.assign({},d.data(),{id:d.data().id??d.id})).filter(p=>p.hiddenFromStore!==true&&p.availability!=="unavailable").map(p=>({p,o:offerInfo(p)})).filter(x=>x.o);
+  const active=all.filter(x=>x.o.state==="active").sort((a,b)=>(a.o.deadline||Infinity)-(b.o.deadline||Infinity));
   const upcoming=all.filter(x=>x.o.state==="upcoming").sort((a,b)=>a.o.start-b.o.start);
-  $("offerCount").textContent=upcoming.length?upcoming.length+" عرض قادم":"";
-  $("statusText").textContent=upcoming.length?"العروض القادمة من الدولي":"";
+  const items=[...active,...upcoming];
+  $("offersTitle").textContent=active.length?"🔥 عروض الدولي متاحة الآن":upcoming.length?"🗓️ انتظروا عروض الدولي":"✨ تابعونا لعروض الدولي الجديدة";
+  $("offersIntro").textContent=active.length&&upcoming.length?"شاهد العروض السارية الآن، وتعرّف على الخصومات القادمة قبل موعد بدايتها.":active.length?"خصومات شغالة حاليًا على منتجات مختارة من الدولي — الحق العرض.":upcoming.length?"تابع المنتجات التي ستبدأ عليها الخصومات في مواعيدها المحددة.":"بنجهز لكم عروض ومفاجآت جديدة قريبًا.";
+  $("offerCount").textContent=items.length?items.length+" منتج":"";
+  $("statusText").textContent=active.length?"العروض السارية الآن"+(upcoming.length?" — ومعاها عروض قادمة":""):upcoming.length?"العروض القادمة من الدولي":"";
   const imageDb=new Map();
-  grid.innerHTML=upcoming.length?upcoming.map(({p,o})=>{
+  grid.innerHTML=items.length?items.map(({p,o})=>{
    const name=String(p.name||"منتج من الدولي"),brand=String(p.brand||p.brandName||p.cat||"الدولي"),href="product.html?id="+encodeURIComponent(String(p.id));
    let image=p.image?'<img src="'+esc(p.image)+'" alt="'+esc(name)+'" loading="lazy">':p.imageId?'<img data-image-id="'+esc(p.imageId)+'" alt="'+esc(name)+'" loading="lazy">':'<span class="placeholder">🔧</span>';
-   const priceMarkup='<div class="price"><span>'+money(o.base)+'</span></div><div class="timer"><div class="timer-title">🗓️ يبدأ العرض في</div><b>'+esc(new Date(o.start).toLocaleString("ar-EG"))+'</b></div>';
-   return '<article class="card"><a class="visual" href="'+href+'">'+image+'<span class="discount">خصم '+o.percent+'%</span></a><div class="info"><div class="brandline">'+esc(brand)+'</div><h2 class="name">'+esc(name)+'</h2>'+priceMarkup+'<a class="open" href="'+href+'">شاهد تفاصيل المنتج ←</a></div></article>';
-  }).join(""):'<div class="empty">مفيش عروض قادمة حاليًا. تابعنا علشان توصلك العروض الجديدة.</div>';
+   const priceMarkup=o.state==="active"?'<div class="price"><span>'+money(o.current)+'</span><del>'+money(o.base)+'</del></div>':'<div class="price"><span>'+money(o.base)+'</span></div>';
+   const timing=o.state==="active"?(o.deadline?timerMarkup(o.deadline):'<div class="timer"><div class="timer-title">🔥 العرض متاح الآن</div></div>'):'<div class="timer"><div class="timer-title">🗓️ يبدأ العرض في</div><b>'+esc(new Date(o.start).toLocaleString("ar-EG"))+'</b></div>';
+   const stateLabel=o.state==="active"?"🔥 خصم "+o.percent+"%":"خصم "+o.percent+"% قريبًا";
+   return '<article class="card"><a class="visual" href="'+href+'">'+image+'<span class="discount">'+stateLabel+'</span></a><div class="info"><div class="brandline">'+esc(brand)+'</div><h2 class="name">'+esc(name)+'</h2>'+priceMarkup+timing+'<a class="open" href="'+href+'">'+(o.state==="active"?"اطلب المنتج الآن ←":"شاهد تفاصيل المنتج ←")+'</a></div></article>';
+  }).join(""):'<div class="empty">مفيش عروض سارية أو قادمة حاليًا. تابعنا علشان توصلك العروض الجديدة.</div>';
   grid.querySelectorAll("img[data-image-id]").forEach(async img=>{try{let url=imageDb.get(img.dataset.imageId);if(!url){const d=await getDoc(doc(db,"productImages",String(img.dataset.imageId)));url=d.exists()?String(d.data().data||""):"";imageDb.set(img.dataset.imageId,url)}if(url)img.src=url;else img.replaceWith(Object.assign(document.createElement("span"),{className:"placeholder",textContent:"🔧"}))}catch(_){img.replaceWith(Object.assign(document.createElement("span"),{className:"placeholder",textContent:"🔧"}))}});
-  updateTimers();setInterval(updateTimers,1000);
+  updateTimers();
  }catch(e){console.error(e);$("statusText").textContent="تعذر تحميل العروض";grid.innerHTML='<div class="error">حصلت مشكلة في تحميل العروض. حدّث الصفحة بعد قليل.</div>'}
 }
+
 $("shareBtn").addEventListener("click",()=>{const url="https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(pageUrl);window.open(url,"_blank","noopener,noreferrer")});
 $("whatsappOffersBtn").addEventListener("click",()=>{const message="🗓️ عروض الدولي القادمة\nتابع المنتجات والعروض القادمة من هنا:\n"+pageUrl;window.open("https://wa.me/?text="+encodeURIComponent(message),"_blank","noopener,noreferrer")});
 grid.addEventListener("click",event=>{const button=event.target.closest("[data-share-offer]");if(!button)return;const id=button.getAttribute("data-share-offer");const card=button.closest(".card");const productName=card?.querySelector(".name")?.textContent?.trim()||"منتج من الدولي";const brand=card?.querySelector(".brandline")?.textContent?.trim()||"الدولي";const prices=card?.querySelector(".price");const current=prices?.querySelector("span")?.textContent?.trim()||"";const original=prices?.querySelector("del")?.textContent?.trim()||"";const percent=card?.querySelector(".discount")?.textContent?.trim()||"";const link=new URL("product.html?id="+encodeURIComponent(id),location.href).href;const timer=card?.querySelector(".timer")?.dataset.end;const expiry=timer?new Date(Number(timer)).toLocaleString("ar-EG"):"حسب مدة العرض المحددة";const message="🔥 عرض من الدولي\n"+productName+"\nالماركة: "+brand+"\n"+percent+"\nالسعر بعد الخصم: "+current+"\nالسعر قبل الخصم: "+original+"\nينتهي العرض: "+expiry+"\nاطلب أو شاهد التفاصيل: "+link;window.open("https://wa.me/?text="+encodeURIComponent(message),"_blank","noopener,noreferrer")});
 $("copyBtn").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(pageUrl);$("copyBtn").textContent="تم نسخ الرابط ✓"}catch(_){window.prompt("انسخ رابط العروض:",pageUrl)}});
 load();
+setInterval(load,30000);
 </script>
 </body></html>
