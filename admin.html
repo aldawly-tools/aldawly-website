@@ -2669,12 +2669,19 @@ $("previewBulkDiscountBtn").addEventListener("click",async function(){
   }
   const changes=[];let skipped=0;
   products.forEach(p=>{
-   const parsed=parseBulkPrice(p.price);if(!parsed){skipped++;return;}
+   const parsed=parseBulkPrice(p.price);
    const oldPercent=Math.max(0,Math.min(90,Number(p.discountPercent)||0)),newPercent=scope==="clear"?0:percent;
    const oldStartsAt=p.bulkDiscountStartsAt||null,oldEndsAt=p.bulkDiscountEndsAt||null;
-   if(oldPercent===newPercent&&(!newPercent||oldStartsAt===new Date(startsAt).toISOString()&&oldEndsAt===new Date(endsAt).toISOString())){skipped++;return;}
-   const amount=newPercent?Math.round(parsed.number*(1-newPercent/100)*100)/100:parsed.number;
-   changes.push({id:String(p.id),name:String(p.name||"منتج"),price:String(p.price),oldPercent,newPercent,oldStartsAt,oldEndsAt,after:"EGP "+new Intl.NumberFormat("en-US",{maximumFractionDigits:2}).format(amount)});
+   const oldTimerEnabled=p.offerTimerEnabled===true,oldOfferEndsAt=p.offerEndsAt||null;
+   if(scope==="clear"){
+    const hasOfferData=oldPercent>0||!!oldStartsAt||!!oldEndsAt||oldTimerEnabled||!!oldOfferEndsAt;
+    if(!hasOfferData){skipped++;return;}
+   }else{
+    if(!parsed){skipped++;return;}
+    if(oldPercent===newPercent&&oldStartsAt===new Date(startsAt).toISOString()&&oldEndsAt===new Date(endsAt).toISOString()){skipped++;return;}
+   }
+   const amount=parsed?(newPercent?Math.round(parsed.number*(1-newPercent/100)*100)/100:parsed.number):null;
+   changes.push({id:String(p.id),name:String(p.name||"منتج"),price:String(p.price??"—"),oldPercent,newPercent,oldStartsAt,oldEndsAt,oldTimerEnabled,oldOfferEndsAt,after:amount===null?"—":"EGP "+new Intl.NumberFormat("en-US",{maximumFractionDigits:2}).format(amount)});
   });
   bulkDiscountPreviewData={scope,percent,startsAt:new Date(startsAt).toISOString(),endsAt:endsAt?new Date(endsAt).toISOString():null,changes,skipped};renderBulkDiscountPreview();
   discountMessage(changes.length?"المعاينة جاهزة. راجع النسبة والمدة ثم اضغط تطبيق الخصم.":"لا توجد منتجات تحتاج إلى تعديل.");
@@ -2689,11 +2696,11 @@ $("applyBulkDiscountBtn").addEventListener("click",async function(){
  const ref=doc(db,"storeMeta",BULK_DISCOUNT_HISTORY_ID);
  try{
   const prev=await getDoc(ref);if(prev.exists()&&prev.data().status==="applying")throw Error("هناك عملية خصم سابقة غير مكتملة؛ راجع سجلها أولًا.");
-  await setDoc(ref,{status:"applying",scope:d.scope,percent:d.percent,startsAt:d.scope==="clear"?null:d.startsAt,endsAt:d.scope==="clear"?null:d.endsAt,createdAt:serverTimestamp(),createdBy:auth.currentUser.email,changes:d.changes.map(c=>({id:c.id,oldPercent:c.oldPercent,newPercent:c.newPercent,oldStartsAt:c.oldStartsAt,oldEndsAt:c.oldEndsAt}))});
+  await setDoc(ref,{status:"applying",scope:d.scope,percent:d.percent,startsAt:d.scope==="clear"?null:d.startsAt,endsAt:d.scope==="clear"?null:d.endsAt,createdAt:serverTimestamp(),createdBy:auth.currentUser.email,changes:d.changes.map(c=>({id:c.id,oldPercent:c.oldPercent,newPercent:c.newPercent,oldStartsAt:c.oldStartsAt,oldEndsAt:c.oldEndsAt,oldTimerEnabled:c.oldTimerEnabled,oldOfferEndsAt:c.oldOfferEndsAt}))});
   for(let i=0;i<d.changes.length;i+=400){const batch=writeBatch(db);d.changes.slice(i,i+400).forEach(c=>batch.update(doc(db,"products",c.id),{discountPercent:c.newPercent,bulkDiscountStartsAt:d.scope==="clear"?null:d.startsAt,bulkDiscountEndsAt:d.scope==="clear"?null:d.endsAt,updatedAt:serverTimestamp()}));await batch.commit();}
   await markCatalogChanged();
   await updateDoc(ref,{status:"completed",completedAt:serverTimestamp()});
-  products=products.map(p=>{const c=d.changes.find(x=>x.id===String(p.id));return c?Object.assign({},p,{discountPercent:c.newPercent,bulkDiscountStartsAt:d.scope==="clear"?null:d.startsAt,bulkDiscountEndsAt:d.scope==="clear"?null:d.endsAt}):p;});
+  products=products.map(p=>{const c=d.changes.find(x=>x.id===String(p.id));return c?Object.assign({},p,{discountPercent:c.newPercent,bulkDiscountStartsAt:d.scope==="clear"?null:d.startsAt,bulkDiscountEndsAt:d.scope==="clear"?null:d.endsAt,offerTimerEnabled:d.scope==="clear"?false:p.offerTimerEnabled,offerEndsAt:d.scope==="clear"?null:p.offerEndsAt}):p;});
   saveCatalogCache();renderProducts();refreshPostProducts();bulkDiscountPreviewData=null;renderBulkDiscountPreview();
   discountMessage(d.scope==="clear"?"تمت إزالة الخصومات وإرجاع عرض الأسعار الأصلية.":"تم حفظ الخصم والمدة على "+d.changes.length+" منتج. سيبدأ تلقائيًا وينتهي في الموعد المحدد.");
  }catch(e){console.error("Bulk discount failed",e);discountMessage("تعذر إكمال العملية: "+(e.message||"خطأ غير معروف")+". راجع سجل العملية قبل إعادة المحاولة.");}
@@ -2707,8 +2714,8 @@ $("undoBulkDiscountBtn").addEventListener("click",async function(){
  try{
   const snap=await getDoc(ref);if(!snap.exists()||snap.data().status!=="completed"||snap.data().undoneAt)throw Error("لا توجد عملية خصم مكتملة قابلة للتراجع.");
   const restore=[];let skipped=0;
-  for(const c of snap.data().changes||[]){const pr=doc(db,"products",String(c.id)),cur=await getDoc(pr);if(!cur.exists()||Number(cur.data().discountPercent||0)!==Number(c.newPercent)||String(cur.data().bulkDiscountStartsAt||"")!==String(snap.data().startsAt||"")||String(cur.data().bulkDiscountEndsAt||"")!==String(snap.data().endsAt||"")){skipped++;continue;}restore.push({ref:pr,value:c.oldPercent,startsAt:c.oldStartsAt||null,endsAt:c.oldEndsAt||null});}
-  for(let i=0;i<restore.length;i+=400){const batch=writeBatch(db);restore.slice(i,i+400).forEach(x=>batch.update(x.ref,{discountPercent:x.value,bulkDiscountStartsAt:x.startsAt,bulkDiscountEndsAt:x.endsAt,updatedAt:serverTimestamp()}));await batch.commit();}
+  for(const c of snap.data().changes||[]){const pr=doc(db,"products",String(c.id)),cur=await getDoc(pr);if(!cur.exists()||Number(cur.data().discountPercent||0)!==Number(c.newPercent)||String(cur.data().bulkDiscountStartsAt||"")!==String(snap.data().startsAt||"")||String(cur.data().bulkDiscountEndsAt||"")!==String(snap.data().endsAt||"")){skipped++;continue;}restore.push({ref:pr,value:c.oldPercent,startsAt:c.oldStartsAt||null,endsAt:c.oldEndsAt||null,timerEnabled:c.oldTimerEnabled===true,offerEndsAt:c.oldOfferEndsAt||null});}
+  for(let i=0;i<restore.length;i+=400){const batch=writeBatch(db);restore.slice(i,i+400).forEach(x=>batch.update(x.ref,{discountPercent:x.value,bulkDiscountStartsAt:x.startsAt,bulkDiscountEndsAt:x.endsAt,offerTimerEnabled:x.timerEnabled,offerEndsAt:x.offerEndsAt,updatedAt:serverTimestamp()}));await batch.commit();}
   if(restore.length)await markCatalogChanged();
   await updateDoc(ref,{undoneAt:serverTimestamp(),undoRestored:restore.length,undoSkipped:skipped});await loadProducts(true);
   discountMessage("تم التراجع عن الخصم في "+restore.length+" منتج، وتخطي "+skipped+" منتج تغيّر خصمه يدويًا.");
