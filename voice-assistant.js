@@ -287,7 +287,8 @@
     var query=String(raw||"").trim();if(!query)return;
     addMessage(query,"user");input.value="";setStatus("بدور لك في منتجات الدولي...",true);
     try{
-      if(isOffersRequest(query)){await showActiveOffers();setStatus("جاهز لسؤالك التالي",false);return;}\n      var general=answerGeneral(query);
+      if(isOffersRequest(query)){await showActiveOffers();setStatus("جاهز لسؤالك التالي",false);return;}
+      var general=answerGeneral(query);
       if(general){addMessage(general,"assistant");speak(general);setStatus("جاهز للمساعدة",false);return;}
       var results=await searchProducts(query);
       if(!results.length){
