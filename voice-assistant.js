@@ -6,8 +6,8 @@
 
   var style = document.createElement("style");
   style.textContent = [
-    "#dawlyVoiceLauncher{position:fixed;right:16px;bottom:92px;z-index:10060;display:flex;align-items:center;gap:9px;padding:10px 14px;border:0;border-radius:999px;background:#c81020;color:#fff;font:700 13px Tahoma,Arial,sans-serif;box-shadow:0 5px 20px rgba(0,0,0,.22);cursor:pointer}",
-    "#dawlyVoiceLauncher .dv-icon{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.17);flex:none}#dawlyVoiceLauncher .dv-icon svg{width:21px;height:21px;display:block}",
+    "#dawlyVoiceLauncher{position:fixed;right:16px;bottom:92px;z-index:10060;display:flex;align-items:center;gap:8px;padding:6px 11px 6px 7px;border:1px solid #c81020;border-radius:999px;background:#fff;color:#a90d1b;font:700 11px Tahoma,Arial,sans-serif;box-shadow:0 4px 15px rgba(0,0,0,.16);cursor:pointer;min-height:43px}",
+    "#dawlyVoiceLauncher .dv-icon{width:31px;height:31px;display:grid;place-items:center;border-radius:50%;background:#c81020;color:#fff;flex:none}#dawlyVoiceLauncher .dv-icon svg{width:20px;height:20px;display:block}",
     "#dawlyVoicePanel{position:fixed;right:14px;bottom:150px;z-index:10061;width:min(370px,calc(100vw - 24px));max-height:min(590px,calc(100dvh - 170px));display:none;flex-direction:column;overflow:hidden;border:1px solid #e5e7eb;border-radius:18px;background:#fff;box-shadow:0 16px 48px rgba(0,0,0,.24);direction:rtl;font-family:Tahoma,Arial,sans-serif;color:#20252b}",
     "#dawlyVoicePanel.dv-open{display:flex}#dawlyVoicePanel .dv-head{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#c81020;color:#fff}",
     "#dawlyVoicePanel .dv-head-icon{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:rgba(255,255,255,.16);flex:none}#dawlyVoicePanel .dv-head-icon svg{width:27px;height:27px;display:block}",
@@ -26,7 +26,7 @@
     "#dawlyVoicePanel .dv-send,#dawlyVoicePanel .dv-mic{min-width:42px;border:0;border-radius:11px;background:#c81020;color:#fff;font-size:17px;cursor:pointer}",
     "#dawlyVoicePanel .dv-mic{background:#252b33}#dawlyVoicePanel .dv-mic.dv-listening{background:#168447}",
     "#dawlyVoicePanel .dv-note{padding:0 12px 10px;color:#858d96;font-size:10px;line-height:1.6}",
-    "@media(max-width:480px){#dawlyVoiceLauncher{right:12px;bottom:84px;padding:8px 11px;font-size:12px}#dawlyVoicePanel{right:12px;bottom:138px;max-height:calc(100dvh - 155px)}}"
+    "@media(max-width:480px){#dawlyVoiceLauncher{right:12px;bottom:84px;min-height:40px;padding:5px 9px 5px 6px;gap:7px;font-size:10px}#dawlyVoiceLauncher .dv-icon{width:29px;height:29px}#dawlyVoicePanel{right:12px;bottom:132px;max-height:calc(100dvh - 150px)}}"
   ].join("");
   document.head.appendChild(style);
 
