@@ -1270,6 +1270,29 @@ var categories=document.getElementById('dawlyDockCategories');if(categories)cate
 /* dawly-dock-scroll-behavior */
 </script>
 
+<script id="remove-old-install-banner">
+(function(){
+ function removeInstallBanner(){
+  var nodes=document.querySelectorAll('body *');
+  nodes.forEach(function(el){
+   if(el.children.length>3)return;
+   var t=(el.innerText||el.textContent||'').replace(/\\s+/g,' ').trim();
+   if(!t||t.length>90||!/(تثبيت تطبيق الدولي|تثبيت التطبيق|ثبّت التطبيق)/.test(t))return;
+   var target=el;
+   for(var i=0;i<4&&target.parentElement&&target.parentElement!==document.body;i++){
+    var p=target.parentElement,st=getComputedStyle(p);
+    if(st.position==='fixed'||p.id.toLowerCase().includes('install')||p.className.toString().toLowerCase().includes('install')){target=p;break;}
+    if((p.innerText||'').trim().length>120)break;
+    target=p;
+   }
+   target.style.setProperty('display','none','important');
+   target.setAttribute('aria-hidden','true');
+  });
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',removeInstallBanner,{once:true});else removeInstallBanner();
+ new MutationObserver(removeInstallBanner).observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
 <!-- PWA registration: enables installable standalone app experience -->
 <script id="dawly-pwa-registration">
 (function(){
@@ -1543,7 +1566,7 @@ html body .masthead .search-form button{height:100%!important;background:#fff!im
 
 
 
-<script src="voice-assistant.js?v=20261208-free-5" defer></script>
+<script src="voice-assistant.js?v=20261208-free-6" defer></script>
 </body></html>
 
 
