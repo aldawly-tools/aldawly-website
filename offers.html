@@ -67,6 +67,7 @@ footer{text-align:center;color:#818991;font-size:11px;padding:0 12px 24px}
 import {initializeApp,getApps} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
 import {collection,getDocs,getDoc,doc,getFirestore} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
 const $=id=>document.getElementById(id), pageUrl=location.origin+location.pathname;
+let db=null;
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=v=>new Intl.NumberFormat("ar-EG",{maximumFractionDigits:2}).format(v)+" ج.م";
 function price(v){if(typeof v==="number"&&Number.isFinite(v))return v;const n=Number(String(v??"").replace(/[^0-9.]/g,""));return Number.isFinite(n)&&n>0?n:null}
@@ -99,7 +100,7 @@ function renderProducts(list,target){
 async function load(){
  try{
   const cfg=window.DAWLY_FIREBASE_CONFIG||{};if(!cfg.apiKey)throw Error("تعذر الاتصال بقاعدة بيانات المنتجات");
-  const app=getApps().length?getApps()[0]:initializeApp(cfg),db=getFirestore(app);
+  const app=getApps().length?getApps()[0]:initializeApp(cfg);db=getFirestore(app);
   const snap=await getDocs(collection(db,"products"));
   const all=snap.docs.map(d=>Object.assign({},d.data(),{id:d.data().id??d.id})).filter(p=>p.hiddenFromStore!==true&&p.availability!=="unavailable").map(p=>({p,o:offerInfo(p)})).filter(x=>x.o);
   const active=all.filter(x=>x.o.state==="active").sort((a,b)=>(a.o.deadline||Infinity)-(b.o.deadline||Infinity));
