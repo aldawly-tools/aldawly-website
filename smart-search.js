@@ -85,7 +85,7 @@
     return prev[b.length];
   }
   function fuzzyWordMatch(term,field) {
-    if(term.length<4||!field)return false;
+    if(term.length<3||!field)return false;
     var limit=term.length>=8?2:1;
     return field.split(" ").filter(Boolean).some(function(word){
       return Math.abs(word.length-term.length)<=limit&&editDistanceWithin(term,word,limit)<=limit;
@@ -114,7 +114,7 @@
           if(exact)best=Math.max(best,120);
           else if(prefix||contains)best=Math.max(best,90);
         }else if(exact||prefix||contains)best=Math.max(best,index===3?35:20);
-        if(!best&&fuzzyWordMatch(term,field)){
+        if(fuzzyWordMatch(term,field)){
           best=Math.max(best,index===0?48:index===1?40:index===2?75:12);
         }
       });
