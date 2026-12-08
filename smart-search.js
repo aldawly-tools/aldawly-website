@@ -76,7 +76,24 @@
     ["مفتاح ربط","مفتاح","wrench","spanner"],
     ["بنسة","كماشه","combination pliers"],
     ["صنفرة","ورق صنفره","sandpaper","sanding paper"],
-    ["هيلتي","هامر","rotary hammer","hammer drill"]
+    ["هيلتي","هامر","rotary hammer","hammer drill"],
+    ["نظاره حمايه","نظارات امان","safety glasses","protective eyewear"],
+    ["جوانتي","قفاز","قفازات","work gloves","safety gloves"],
+    ["شنطه عدد","صندوق عدة","صندوق عدد","toolbox","tool box"],
+    ["مفتاح الن","مفتاح سداسي","مفتاح الين","allen key","hex key","hex wrench"],
+    ["مفتاح صدمات","مفتاح هواء","impact wrench","pneumatic wrench"],
+    ["مفك صدمات","مفك كهربائي","impact driver","electric screwdriver"],
+    ["شنيور لاسلكي","شنيور بطاريه","cordless drill","battery drill"],
+    ["قدمه ورنيه","قدمة قياس","vernier caliper","caliper"],
+    ["ميكرومتر","micrometer"],
+    ["منجله","ملزمه","bench vise","bench vice"],
+    ["كمبروسر","ضاغط هواء","air compressor","compressor"],
+    ["مسدس شحم","شحم","grease gun"],
+    ["ماكينه لحام","جهاز لحام","welding machine","welder"],
+    ["ريشه تخريم","بنطه خرسانه","masonry drill bit","concrete drill bit"],
+    ["صاروخ تجليخ","قرص تجليخ","grinding disc","grinding wheel"],
+    ["طقم مفاتيح","طقم لقم","socket set","wrench set","spanner set"],
+    ["مفك صليبه","مفك عاده","phillips screwdriver","flathead screwdriver"]
   ].map(function(group){return group.map(norm);});
   function expandBilingual(value) {
     var base=norm(value), padded=" "+base+" ", aliases=[];
