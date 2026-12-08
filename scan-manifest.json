@@ -1,0 +1,18 @@
+{
+ "id":"/scan.html",
+ "name":"ماسح الدولي",
+ "short_name":"ماسح الدولي",
+ "description":"امسح باركود القطعة واعرف سعرها فورًا",
+ "lang":"ar",
+ "dir":"rtl",
+ "start_url":"/scan.html",
+ "scope":"/",
+ "display":"standalone",
+ "orientation":"portrait",
+ "background_color":"#f4f5f6",
+ "theme_color":"#171717",
+ "icons":[
+  {"src":"/assets/app-icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+  {"src":"/assets/app-icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"}
+ ]
+}
