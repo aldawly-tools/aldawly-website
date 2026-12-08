@@ -1493,7 +1493,11 @@ let selectedBrandLogoScale = 34;
 function showAdminTab(panelId) {
   ids.forEach(function(id) {
     const panel = $(id);
-    if (panel) panel.classList.toggle("hidden", id !== panelId);
+    if (!panel) return;
+    const visible = id === panelId;
+    panel.classList.toggle("hidden", !visible);
+    panel.hidden = !visible;
+    panel.setAttribute("aria-hidden", visible ? "false" : "true");
   });
   document.querySelectorAll(".dashboard-tab").forEach(function(button) {
     const active = button.dataset.tab === panelId;
