@@ -61,26 +61,41 @@
   }
   function buildSearchIndex(list) {
     searchIndex = (Array.isArray(list) ? list : []).map(function(p) {
+      if(p.hiddenFromStore===true)return null;
       var name=norm(p.name), brand=norm(p.brand||p.brandName||p.manufacturer);
-      var code=norm([p.sku,p.code,p.model,p.partNumber,p.id].join(" "));
+      var code=norm([p.sku,p.code,p.barcode,p.barCode,p.ean,p.ean13,p.gtin,p.upc,p.model,p.partNumber,p.id].join(" "));
       var category=norm(p.cat), details=norm([p.desc,p.specs].join(" "));
-      var hay=norm([p.name,p.brand,p.brandName,p.manufacturer,p.cat,p.desc,p.specs,p.sku,p.code,p.model,p.partNumber,p.id].join(" "));
+      var hay=norm([p.name,p.brand,p.brandName,p.manufacturer,p.cat,p.desc,p.specs,p.sku,p.code,p.barcode,p.barCode,p.ean,p.ean13,p.gtin,p.upc,p.model,p.partNumber,p.id].join(" "));
       return {p:p,name:name,brand:brand,code:code,category:category,details:details,hay:hay};
-    }).filter(function(entry){return entry.hay;});
+    }).filter(function(entry){return entry&&entry.hay;});
   }
   function score(entry, terms) {
-    var nameWords=entry.name.split(" ").filter(Boolean);
-    // Search product names only; descriptions, brands and specifications must not create false matches.
-    var allNameTermsMatch=terms.every(function(term){
-      return nameWords.some(function(word){return word.startsWith(term)||term.startsWith(word);});
-    });
-    if(!allNameTermsMatch)return -1;
+    var fields=[entry.name,entry.brand,entry.code,entry.category,entry.details];
     var total=0;
-    terms.forEach(function(term){
-      if(entry.name===term)total+=100;
-      else if(entry.name.startsWith(term))total+=65;
-      else total+=45;
-    });
+    for(var i=0;i<terms.length;i++){
+      var term=terms[i], best=0;
+      fields.forEach(function(field,index){
+        if(!field)return;
+        var words=field.split(" ").filter(Boolean);
+        var exact=field===term||words.some(function(word){return word===term;});
+        var prefix=words.some(function(word){return word.startsWith(term)||term.startsWith(word);});
+        var contains=field.includes(term);
+        if(index===0){
+          if(exact)best=Math.max(best,100);
+          else if(prefix)best=Math.max(best,75);
+          else if(contains)best=Math.max(best,55);
+        }else if(index===1){
+          if(exact)best=Math.max(best,85);
+          else if(prefix)best=Math.max(best,65);
+          else if(contains)best=Math.max(best,45);
+        }else if(index===2){
+          if(exact)best=Math.max(best,120);
+          else if(prefix||contains)best=Math.max(best,90);
+        }else if(exact||prefix||contains)best=Math.max(best,index===3?35:20);
+      });
+      if(!best)return -1;
+      total+=best;
+    }
     return total;
   }
   buildSearchIndex(products);
