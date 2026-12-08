@@ -98,10 +98,23 @@
   var SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
 
   function setStatus(text,live){statusText.textContent=text;statusDot.classList.toggle("dv-live",!!live);}
-  function addMessage(text,who,link){
+  function addMessage(text,who,link,imageUrl){
     var node=document.createElement("div");node.className="dv-message "+(who==="user"?"dv-user":"dv-assistant");
-    node.textContent=text;
-    if(link){var a=document.createElement("a");a.href=link;a.textContent="افتح صفحة المنتج";a.target="_blank";a.rel="noopener";a.style.display="block";a.style.marginTop="5px";node.appendChild(a);}
+    var content=node;
+    if(imageUrl){
+      node.style.display="flex";node.style.alignItems="center";node.style.gap="10px";
+      var thumb=document.createElement("img");
+      thumb.className="dv-product-thumb";thumb.src=imageUrl;thumb.alt="صورة المنتج";
+      thumb.loading="lazy";thumb.decoding="async";
+      thumb.style.cssText="width:64px;height:64px;min-width:64px;object-fit:contain;background:#fff;border:1px solid #e2e5e9;border-radius:10px;padding:3px;box-sizing:border-box;";
+      thumb.onerror=function(){thumb.style.display="none";};
+      content=document.createElement("div");content.style.cssText="flex:1;min-width:0;";
+      node.appendChild(thumb);node.appendChild(content);
+    }else{
+      node.textContent=text;
+    }
+    if(imageUrl){var label=document.createElement("div");label.textContent=text;content.appendChild(label);}
+    if(link){var a=document.createElement("a");a.href=link;a.textContent="افتح صفحة المنتج";a.target="_blank";a.rel="noopener";a.style.display="block";a.style.marginTop="5px";content.appendChild(a);}
     messages.appendChild(node);
     panel.querySelector(".dv-body").scrollTop=panel.querySelector(".dv-body").scrollHeight;
   }
@@ -229,7 +242,8 @@
         brand:String(p.brand||p.brandName||p.manufacturer||"غير محددة"),
         price:priceText(p),
         code:String(p.code||p.sku||p.barcode||p.barCode||p.ean||id||""),
-        url:location.origin+"/product?id="+encodeURIComponent(String(id))
+        url:location.origin+"/product?id="+encodeURIComponent(String(id)),
+        imageUrl:id!=null&&String(id).trim()?"/fb-product-image?id="+encodeURIComponent(String(id)):""
       };
     });
   }
@@ -269,7 +283,8 @@
       var base=Number(raw),current=Math.round(base*(1-percent/100)*100)/100;
       var money=function(n){return new Intl.NumberFormat("en-US",{maximumFractionDigits:2}).format(n)+" جنيه";};
       var url=location.origin+"/product?id="+encodeURIComponent(String(id));
-      addMessage(name+" — "+brand+" — خصم "+percent+"% — السعر قبل الخصم: "+money(base)+" — بعد الخصم: "+money(current),"assistant",url);
+      var imageUrl=id!=null&&String(id).trim()?"/fb-product-image?id="+encodeURIComponent(String(id)):"";
+      addMessage(name+" — "+brand+" — خصم "+percent+"% — السعر قبل الخصم: "+money(base)+" — بعد الخصم: "+money(current),"assistant",url,imageUrl);
     });
     speak("لقيت "+offers.length+" عرض ساري حاليًا. تفاصيل المنتجات والأسعار ظاهرة قدامك.");
   }
@@ -297,7 +312,7 @@
       }else{
         results.forEach(function(p){
           var line=p.name+" — السعر: "+p.price+" — الماركة: "+p.brand+(p.code?" — الكود: "+p.code:"");
-          addMessage(line,"assistant",p.url);
+          addMessage(line,"assistant",p.url,p.imageUrl);
         });
         var spoken=results.length===1?"لقيت المنتج "+results[0].name+"، وسعره "+results[0].price+".":"لقيت "+results.length+" منتجات مطابقة. أول نتيجة "+results[0].name+" وسعرها "+results[0].price+". التفاصيل والروابط ظاهرة قدامك.";
         speak(spoken);
