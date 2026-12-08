@@ -27,7 +27,7 @@ a{color:inherit;text-decoration:none}.top{background:linear-gradient(120deg,#171
 .hero h1{margin:0 0 7px;font-size:clamp(24px,4vw,36px);font-weight:1000}.hero p{margin:0;color:#ffe7e9;font-weight:700}
 .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:17px}.btn{border:0;border-radius:11px;padding:11px 17px;font:900 13px Cairo;cursor:pointer}.btn-white{background:#fff;color:#b10d1a}.btn-glass{background:#ffffff20;color:#fff;border:1px solid #ffffff60}
 .status{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:18px 2px;color:#59616a;font-size:13px;font-weight:800}.count{color:#b30d1b}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding-bottom:36px}
+.section-title{margin:22px 2px 12px;font-size:20px;font-weight:1000;color:#252b32}.section-note{margin:-5px 2px 13px;color:#727b84;font-size:12px;font-weight:700}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding-bottom:36px}
 .card{overflow:hidden;border:1px solid #e1e5e9;border-radius:17px;background:#fff;box-shadow:0 7px 23px #17202a0d;position:relative}
 .visual{height:210px;display:grid;place-items:center;background:linear-gradient(145deg,#fff,#edf1f5);padding:14px;position:relative}
 .visual img{width:100%;height:100%;object-fit:contain}.placeholder{font-size:54px}
@@ -57,27 +57,28 @@ footer{text-align:center;color:#818991;font-size:11px;padding:0 12px 24px}
 </div>
 </section>
 <div class="status"><span id="statusText">جاري تحميل العروض…</span><span class="count" id="offerCount"></span></div>
-<section class="grid" id="offersGrid" aria-live="polite"><div class="loading">جاري تحميل المنتجات والعروض…</div></section>
+<section class="grid" id="offersGrid" aria-live="polite"><div class="loading">جاري تحميل المنتجات والعروض…</div></section><h2 class="section-title" id="upcomingTitle" hidden>🗓️ انتظروا عروض الدولي</h2><p class="section-note" id="upcomingNote" hidden>عروض قادمة — السعر المخفض يبدأ في موعد العرض المحدد.</p><section class="grid" id="upcomingGrid" aria-live="polite" hidden></section>
 </main>
 <footer>الدولي — العدد الأصلية والمستوردة · تتحدث قائمة العروض تلقائيًا عند فتح الصفحة</footer>
 <script src="firebase-config.js?v=20261206-offers"></script>
 <script type="module">
 import {initializeApp,getApps} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
 import {collection,getDocs,getDoc,doc,getFirestore} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
-const $=id=>document.getElementById(id), grid=$("offersGrid"), pageUrl=location.origin+location.pathname;
+const $=id=>document.getElementById(id), grid=$("offersGrid"), upcomingGrid=$("upcomingGrid"), pageUrl=location.origin+location.pathname;
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=v=>new Intl.NumberFormat("ar-EG",{maximumFractionDigits:2}).format(v)+" ج.م";
 function price(v){if(typeof v==="number"&&Number.isFinite(v))return v;const n=Number(String(v??"").replace(/[^0-9.]/g,""));return Number.isFinite(n)&&n>0?n:null}
 function offerInfo(p){
- const now=Date.now(),start=p.bulkDiscountStartsAt?Date.parse(p.bulkDiscountStartsAt):NaN,end=p.bulkDiscountEndsAt?Date.parse(p.bulkDiscountEndsAt):NaN;
- const scheduled=!!(p.bulkDiscountStartsAt&&p.bulkDiscountEndsAt);
- if(scheduled&&(!Number.isFinite(start)||!Number.isFinite(end)||now<start||now>=end))return null;
- let deadline=scheduled?end:0;
- if(p.offerTimerEnabled===true){const oe=Date.parse(p.offerEndsAt||"");if(!Number.isFinite(oe)||oe<=now)return null;if(!deadline||oe<deadline)deadline=oe}
+ const now=Date.now(),hasStart=!!p.bulkDiscountStartsAt,hasEnd=!!p.bulkDiscountEndsAt;
+ const start=hasStart?Date.parse(p.bulkDiscountStartsAt):NaN,end=hasEnd?Date.parse(p.bulkDiscountEndsAt):NaN;
+ if((hasStart&&!Number.isFinite(start))||(hasEnd&&!Number.isFinite(end)))return null;
+ if(hasEnd&&now>=end)return null;
  const percent=Math.max(0,Math.min(90,Number(p.discountPercent)||0));
- if(!percent)return null;
- const base=price(p.price);if(base===null)return null;
- return {percent,base,current:Math.round(base*(1-percent/100)*100)/100,deadline};
+ const base=price(p.price);if(!percent||base===null)return null;
+ if(hasStart&&now<start)return {state:"upcoming",percent,base,start};
+ let deadline=hasEnd?end:0;
+ if(p.offerTimerEnabled===true){const oe=Date.parse(p.offerEndsAt||"");if(!Number.isFinite(oe)||oe<=now)return null;if(!deadline||oe<deadline)deadline=oe}
+ return {state:"active",percent,base,current:Math.round(base*(1-percent/100)*100)/100,deadline};
 }
 function timerMarkup(end){return end?'<div class="timer" data-end="'+end+'"><div class="timer-title">⏳ ينتهي العرض خلال</div><div class="units">'+[['days','يوم'],['hours','ساعة'],['minutes','دقيقة'],['seconds','ثانية']].map(([k,l])=>'<span class="unit"><b data-unit="'+k+'">00</b><small>'+l+'</small></span>').join("")+'</div></div>':""}
 function updateTimers(){document.querySelectorAll("[data-end]").forEach(node=>{const ms=Number(node.dataset.end)-Date.now();if(ms<=0){node.closest(".card")?.remove();return}const t=Math.floor(ms/1000),v={days:Math.floor(t/86400),hours:Math.floor(t%86400/3600),minutes:Math.floor(t%3600/60),seconds:t%60};Object.entries(v).forEach(([k,n])=>{const e=node.querySelector('[data-unit="'+k+'"]');if(e)e.textContent=String(n).padStart(2,"0")})})}
@@ -86,17 +87,21 @@ async function load(){
   const cfg=window.DAWLY_FIREBASE_CONFIG||{};if(!cfg.apiKey)throw Error("تعذر الاتصال بقاعدة بيانات المنتجات");
   const app=getApps().length?getApps()[0]:initializeApp(cfg),db=getFirestore(app);
   const snap=await getDocs(collection(db,"products"));
-  const products=snap.docs.map(d=>Object.assign({},d.data(),{id:d.data().id??d.id})).filter(p=>p.hiddenFromStore!==true&&p.availability!=="unavailable").map(p=>({p,o:offerInfo(p)})).filter(x=>x.o).sort((a,b)=>b.o.percent-a.o.percent);
-  $("offerCount").textContent=products.length?products.length+" عرض ساري":"";
-  $("statusText").textContent=products.length?"المنتجات صاحبة الخصم الساري حاليًا":"لا توجد عروض سارية حاليًا";
-  if(!products.length){grid.innerHTML='<div class="empty">مفيش عروض سارية حاليًا. تابعنا علشان توصلك العروض الجديدة.</div>';return}
+  const all=snap.docs.map(d=>Object.assign({},d.data(),{id:d.data().id??d.id})).filter(p=>p.hiddenFromStore!==true&&p.availability!=="unavailable").map(p=>({p,o:offerInfo(p)})).filter(x=>x.o);
+  const active=all.filter(x=>x.o.state==="active").sort((a,b)=>b.o.percent-a.o.percent);
+  const upcoming=all.filter(x=>x.o.state==="upcoming").sort((a,b)=>a.o.start-b.o.start);
+  $("offerCount").textContent=active.length?active.length+" عرض ساري":"";
+  $("statusText").textContent=active.length?"المنتجات صاحبة الخصم الساري حاليًا":"لا توجد عروض سارية حاليًا";
   const imageDb=new Map();
-  grid.innerHTML=products.map(({p,o})=>{
+  const renderCards=(items,isUpcoming)=>items.map(({p,o})=>{
    const name=String(p.name||"منتج من الدولي"),brand=String(p.brand||p.brandName||p.cat||"الدولي"),href="product.html?id="+encodeURIComponent(String(p.id));
    let image=p.image?'<img src="'+esc(p.image)+'" alt="'+esc(name)+'" loading="lazy">':p.imageId?'<img data-image-id="'+esc(p.imageId)+'" alt="'+esc(name)+'" loading="lazy">':'<span class="placeholder">🔧</span>';
-   return '<article class="card"><a class="visual" href="'+href+'">'+image+'<span class="discount">خصم '+o.percent+'%</span></a><div class="info"><div class="brandline">'+esc(brand)+'</div><h2 class="name">'+esc(name)+'</h2><div class="price"><span>'+money(o.current)+'</span><del>'+money(o.base)+'</del></div>'+timerMarkup(o.deadline)+'<a class="open" href="'+href+'">شاهد تفاصيل المنتج ←</a><button class="share-offer" type="button" data-share-offer="'+esc(String(p.id))+'">إرسال العرض على واتساب</button></div></article>';
+   const priceMarkup=isUpcoming?'<div class="price"><span>'+money(o.base)+'</span></div><div class="timer"><div class="timer-title">🗓️ يبدأ العرض في</div><b>'+esc(new Date(o.start).toLocaleString("ar-EG"))+'</b></div>':'<div class="price"><span>'+money(o.current)+'</span><del>'+money(o.base)+'</del></div>'+timerMarkup(o.deadline);
+   return '<article class="card"><a class="visual" href="'+href+'">'+image+'<span class="discount">خصم '+o.percent+'%</span></a><div class="info"><div class="brandline">'+esc(brand)+'</div><h2 class="name">'+esc(name)+'</h2>'+priceMarkup+'<a class="open" href="'+href+'">شاهد تفاصيل المنتج ←</a>'+(isUpcoming?'':'<button class="share-offer" type="button" data-share-offer="'+esc(String(p.id))+'">إرسال العرض على واتساب</button>')+'</div></article>';
   }).join("");
-  grid.querySelectorAll("img[data-image-id]").forEach(async img=>{try{let url=imageDb.get(img.dataset.imageId);if(!url){const d=await getDoc(doc(db,"productImages",String(img.dataset.imageId)));url=d.exists()?String(d.data().data||""):"";imageDb.set(img.dataset.imageId,url)}if(url)img.src=url;else img.replaceWith(Object.assign(document.createElement("span"),{className:"placeholder",textContent:"🔧"}))}catch(_){img.replaceWith(Object.assign(document.createElement("span"),{className:"placeholder",textContent:"🔧"}))}});
+  grid.innerHTML=active.length?renderCards(active,false):'<div class="empty">مفيش عروض سارية حاليًا. تابعنا علشان توصلك العروض الجديدة.</div>';
+  if(upcoming.length){$("upcomingTitle").hidden=false;$("upcomingNote").hidden=false;upcomingGrid.hidden=false;upcomingGrid.innerHTML=renderCards(upcoming,true)}
+  document.querySelectorAll("#offersGrid img[data-image-id],#upcomingGrid img[data-image-id]").forEach(async img=>{try{let url=imageDb.get(img.dataset.imageId);if(!url){const d=await getDoc(doc(db,"productImages",String(img.dataset.imageId)));url=d.exists()?String(d.data().data||""):"";imageDb.set(img.dataset.imageId,url)}if(url)img.src=url;else img.replaceWith(Object.assign(document.createElement("span"),{className:"placeholder",textContent:"🔧"}))}catch(_){img.replaceWith(Object.assign(document.createElement("span"),{className:"placeholder",textContent:"🔧"}))}});
   updateTimers();setInterval(updateTimers,1000);
  }catch(e){console.error(e);$("statusText").textContent="تعذر تحميل العروض";grid.innerHTML='<div class="error">حصلت مشكلة في تحميل العروض. حدّث الصفحة بعد قليل.</div>'}
 }
