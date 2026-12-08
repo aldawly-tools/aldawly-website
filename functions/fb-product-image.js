@@ -1,4 +1,4 @@
-import { getProductById, productImageResponse } from "./_lib/product-og.js";
+import { getProductById, productImageResponse, productImageDataResponse } from "./_lib/product-og.js";
 
 export async function onRequest(context) {
   const url = new URL(context.request.url);
@@ -6,7 +6,7 @@ export async function onRequest(context) {
   if (!id) return new Response("Missing image or product id", { status: 400 });
 
   try {
-    // Accept either a product ID or the image document ID stored in imageId.
+    // First accept a direct image-document ID; otherwise resolve a product ID or barcode.
     const directImage = await productImageResponse(String(id));
     if (directImage.ok) return directImage;
 
@@ -14,6 +14,10 @@ export async function onRequest(context) {
     if (!product) return directImage;
 
     const direct = product.image || product.imageUrl || product.photo || "";
+    if (typeof direct === "string" && /^data:image\//i.test(direct)) {
+      const embedded = productImageDataResponse(direct);
+      if (embedded.ok) return embedded;
+    }
     if (direct && /^https?:\/\//i.test(String(direct))) {
       return Response.redirect(String(direct), 302);
     }
@@ -22,17 +26,25 @@ export async function onRequest(context) {
       (Array.isArray(product.imageIds) && product.imageIds.find(Boolean)) ||
       product.imageId || product.imageID || "";
 
-    if (!imageId && Array.isArray(product.images) && product.images.length) {
+    if (Array.isArray(product.images) && product.images.length) {
       const first = product.images[0];
       if (typeof first === "object" && first) {
-        const galleryUrl = first.url || first.src || first.image || "";
+        const galleryUrl = first.url || first.src || first.image || first.data || "";
+        if (typeof galleryUrl === "string" && /^data:image\//i.test(galleryUrl)) {
+          const embedded = productImageDataResponse(galleryUrl);
+          if (embedded.ok) return embedded;
+        }
         if (galleryUrl && /^https?:\/\//i.test(String(galleryUrl))) {
           return Response.redirect(String(galleryUrl), 302);
         }
         const galleryId = first.id || first.imageId || "";
         if (galleryId) return await productImageResponse(String(galleryId));
-      } else if (typeof first === "string" && /^https?:\/\//i.test(first)) {
-        return Response.redirect(first, 302);
+      } else if (typeof first === "string") {
+        if (/^data:image\//i.test(first)) {
+          const embedded = productImageDataResponse(first);
+          if (embedded.ok) return embedded;
+        }
+        if (/^https?:\/\//i.test(first)) return Response.redirect(first, 302);
       }
     }
 
