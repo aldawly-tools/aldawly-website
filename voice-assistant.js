@@ -44,6 +44,50 @@
     '<div class="dv-note">نسخة مجانية تستخدم إمكانيات المتصفح؛ قد يختلف دعم الميكروفون حسب المتصفح والجهاز.</div>';
   document.body.appendChild(launcher);document.body.appendChild(panel);
 
+  // Make the floating assistant draggable on touch screens and with a mouse.
+  launcher.style.touchAction="none";
+  launcher.style.cursor="grab";
+  var dragState=null,dragMoved=false;
+  try{
+    var saved=JSON.parse(localStorage.getItem("dawlyAssistantPosition")||"null");
+    if(saved&&Number.isFinite(saved.left)&&Number.isFinite(saved.top)){
+      launcher.style.left=Math.max(0,Math.min(saved.left,window.innerWidth-54))+"px";
+      launcher.style.top=Math.max(0,Math.min(saved.top,window.innerHeight-54))+"px";
+      launcher.style.right="auto";launcher.style.bottom="auto";
+    }
+  }catch(_){}
+  launcher.addEventListener("pointerdown",function(e){
+    if(e.button!==undefined&&e.button!==0)return;
+    var r=launcher.getBoundingClientRect();
+    dragState={id:e.pointerId,startX:e.clientX,startY:e.clientY,left:r.left,top:r.top};
+    dragMoved=false;launcher.style.cursor="grabbing";
+    try{launcher.setPointerCapture(e.pointerId);}catch(_){}
+  });
+  launcher.addEventListener("pointermove",function(e){
+    if(!dragState||dragState.id!==e.pointerId)return;
+    var dx=e.clientX-dragState.startX,dy=e.clientY-dragState.startY;
+    if(!dragMoved&&Math.hypot(dx,dy)<5)return;
+    dragMoved=true;
+    var left=Math.max(0,Math.min(dragState.left+dx,window.innerWidth-launcher.offsetWidth));
+    var top=Math.max(0,Math.min(dragState.top+dy,window.innerHeight-launcher.offsetHeight));
+    launcher.style.left=left+"px";launcher.style.top=top+"px";
+    launcher.style.right="auto";launcher.style.bottom="auto";
+  });
+  function finishLauncherDrag(e){
+    if(!dragState||dragState.id!==e.pointerId)return;
+    if(dragMoved){
+      var r=launcher.getBoundingClientRect();
+      try{localStorage.setItem("dawlyAssistantPosition",JSON.stringify({left:r.left,top:r.top}));}catch(_){}
+    }
+    dragState=null;launcher.style.cursor="grab";
+  }
+  launcher.addEventListener("pointerup",finishLauncherDrag);
+  launcher.addEventListener("pointercancel",finishLauncherDrag);
+  launcher.addEventListener("click",function(e){
+    if(dragMoved){e.preventDefault();e.stopImmediatePropagation();dragMoved=false;}
+  },true);
+
+
   var messages=panel.querySelector(".dv-messages");
   var statusText=panel.querySelector(".dv-status-text");
   var statusDot=panel.querySelector(".dv-dot");
