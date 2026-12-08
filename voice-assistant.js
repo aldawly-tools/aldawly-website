@@ -105,9 +105,9 @@
       node.style.display="flex";node.style.alignItems="center";node.style.gap="10px";
       var thumb=document.createElement("img");
       thumb.className="dv-product-thumb";thumb.src=imageUrl;thumb.alt="صورة المنتج";
-      thumb.loading="lazy";thumb.decoding="async";
+      thumb.loading="eager";thumb.decoding="async";thumb.fetchPriority="high";
       thumb.style.cssText="width:64px;height:64px;min-width:64px;object-fit:contain;background:#fff;border:1px solid #e2e5e9;border-radius:10px;padding:3px;box-sizing:border-box;";
-      thumb.onerror=function(){thumb.style.display="none";};
+      thumb.onerror=function(){if(!thumb.dataset.retried){thumb.dataset.retried="1";var retry=new URL(thumb.src,location.href);retry.searchParams.set("_retry",String(Date.now()));thumb.src=retry.href;return;}thumb.removeAttribute("src");thumb.alt="صورة المنتج غير متاحة";thumb.style.objectFit="contain";thumb.style.background="#f3f4f6";};
       content=document.createElement("div");content.style.cssText="flex:1;min-width:0;";
       node.appendChild(thumb);node.appendChild(content);
     }else{
@@ -243,7 +243,7 @@
         price:priceText(p),
         code:String(p.code||p.sku||p.barcode||p.barCode||p.ean||id||""),
         url:location.origin+"/product?id="+encodeURIComponent(String(id)),
-        imageUrl:id!=null&&String(id).trim()?"/fb-product-image?id="+encodeURIComponent(String(id)):""
+        imageUrl:(p.image||p.imageUrl||p.photo||"")&&/^https?:\/\//i.test(String(p.image||p.imageUrl||p.photo||""))?String(p.image||p.imageUrl||p.photo):id!=null&&String(id).trim()?"/fb-product-image?id="+encodeURIComponent(String(id)):""
       };
     });
   }
