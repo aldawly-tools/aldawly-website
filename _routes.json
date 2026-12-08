@@ -1,11 +1,12 @@
 {
   "version": 1,
   "include": [
-    "/sitemap.xml",
+    "/ai-catalog.html",
     "/api/*",
-    "/product",
     "/fb-product-image",
-    "/ai-catalog.html"
+    "/go/*",
+    "/product",
+    "/sitemap.xml"
   ],
   "exclude": []
 }
