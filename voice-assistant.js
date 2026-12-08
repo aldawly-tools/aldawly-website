@@ -243,7 +243,7 @@
         price:priceText(p),
         code:String(p.code||p.sku||p.barcode||p.barCode||p.ean||id||""),
         url:location.origin+"/product?id="+encodeURIComponent(String(id)),
-        imageUrl:(p.image||p.imageUrl||p.photo||"")&&/^https?:\/\//i.test(String(p.image||p.imageUrl||p.photo||""))?String(p.image||p.imageUrl||p.photo):id!=null&&String(id).trim()?"/fb-product-image?id="+encodeURIComponent(String(id)):""
+        imageUrl:(p.image||p.imageUrl||p.photo||"")&&/^https?:\/\//i.test(String(p.image||p.imageUrl||p.photo||""))?String(p.image||p.imageUrl||p.photo):((Array.isArray(p.imageIds)&&p.imageIds.find(Boolean))||p.imageId||p.imageID||id)!=null?"/fb-product-image?id="+encodeURIComponent(String((Array.isArray(p.imageIds)&&p.imageIds.find(Boolean))||p.imageId||p.imageID||id)):""
       };
     });
   }
