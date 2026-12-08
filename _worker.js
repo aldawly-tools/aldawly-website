@@ -410,6 +410,16 @@ async function handleProductViewCount(request, env) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname.startsWith("/go/")) {
+      let id = "";
+      try { id = decodeURIComponent(url.pathname.slice(4)); } catch (_) {}
+      if (!id || id.length > 120 || id.includes("/") || id === "." || id === "..") {
+        return new Response("QR link not valid", {status:404, headers:{"content-type":"text/plain; charset=utf-8","cache-control":"no-store"}});
+      }
+      const target = new URL("/product.html", url.origin);
+      target.searchParams.set("id", id);
+      return new Response(null, {status:302, headers:{"location":target.toString(),"cache-control":"no-store"}});
+    }
     if (url.pathname === "/product") return handleProductPage(request, env);
     if (url.pathname === "/sitemap.xml") {
       try {
