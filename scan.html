@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#171717"><title>مسح القطعة ومعرفة السعر | الدولي للعدد</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5f6;color:#171717;font-family:Cairo,Tahoma,sans-serif}
+header{background:#171717;color:#fff;padding:18px 16px;text-align:center;border-bottom:5px solid #f4d21f}header b{font-size:19px}header a{display:inline-block;color:#f4d21f;text-decoration:none;font-size:13px;margin-top:5px}
+main{width:min(100% - 24px,520px);margin:18px auto 40px}.intro,.result{background:#fff;border:1px solid #e4e6e8;border-radius:18px;padding:18px;box-shadow:0 6px 22px #0000000c}
+h1{font-size:22px;margin:0 0 8px}.muted{color:#68707a;font-size:13px;line-height:1.8}
+.camera-wrap{position:relative;margin-top:16px;background:#101010;border-radius:16px;overflow:hidden;min-height:230px;display:grid;place-items:center}
+video{width:100%;max-height:360px;object-fit:cover;display:block}#cameraHint{color:#fff;padding:20px;text-align:center;line-height:1.8}
+.scan-line{position:absolute;left:10%;right:10%;top:50%;height:2px;background:#f4d21f;box-shadow:0 0 10px #f4d21f;pointer-events:none}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}button{border:0;border-radius:12px;padding:13px 10px;font:800 14px Cairo;cursor:pointer}.primary{background:#f4d21f;color:#171717}.secondary{background:#eceef0;color:#272b30}button:disabled{opacity:.55}
+#status{margin:12px 0;padding:11px;border-radius:10px;background:#fff8db;color:#675000;font-size:13px;line-height:1.8}#status:empty{display:none}
+.result{margin-top:14px;display:none}.result.show{display:block}.product-name{font-size:20px;font-weight:900;margin:0 0 4px}.brand{color:#6b727b;font-size:13px}.price{font-size:30px;font-weight:900;color:#b20f19;margin:12px 0}.badge{display:inline-block;padding:5px 10px;border-radius:20px;background:#e8f7ec;color:#176b32;font-size:12px;font-weight:800}.badge.off{background:#fff0f0;color:#a00}
+.manual{margin-top:14px;background:#fff;border:1px solid #e4e6e8;border-radius:16px;padding:15px}.manual label{display:block;font-size:14px;font-weight:800;margin-bottom:7px}.manual input{width:100%;padding:13px;border:1px solid #cfd4da;border-radius:10px;font:16px Cairo}.manual button{width:100%;margin-top:9px}
+</style></head>
+<body>
+<header><b>الدولي للعدد الأصلية والمستوردة</b><br><a href="index.html">العودة إلى المتجر</a></header>
+<main>
+<section class="intro"><h1>📷 امسح القطعة واعرف سعرها</h1><div class="muted">وجّه كاميرا الموبايل إلى الباركود الموجود على علبة المنتج. سيبحث الموقع عن المنتج المسجل ويعرض سعره الحالي.</div>
+<div class="camera-wrap"><video id="video" playsinline muted></video><div id="cameraHint">اضغط «تشغيل الكاميرا» واسمح باستخدام الكاميرا.</div><div class="scan-line" id="scanLine" hidden></div></div>
+<div class="actions"><button class="primary" id="startBtn">تشغيل الكاميرا</button><button class="secondary" id="stopBtn" disabled>إيقاف الكاميرا</button></div>
+<div id="status" role="status" aria-live="polite"></div></section>
+<section class="manual"><label for="manualCode">أو اكتب رقم الباركود يدويًا للتجربة</label><input id="manualCode" inputmode="numeric" autocomplete="off" placeholder="رقم الباركود"><button class="primary" id="searchBtn">بحث عن السعر</button></section>
+<section class="result" id="result" aria-live="polite"></section>
+</main>
+<script src="firebase-config.js"></script>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
+import {getFirestore,collection,query,where,getDocs,limit} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
+import {BrowserMultiFormatReader} from "https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/+esm";
+const $=id=>document.getElementById(id), video=$("video");
+let db=null,reader=null,controls=null,lastCode="",lastAt=0;
+function status(s){$("status").textContent=s}
+function clean(s){return String(s||"").trim().replace(/\s+/g,"")}
+try{if(!window.DAWLY_FIREBASE_CONFIG)throw new Error("إعدادات المتجر غير جاهزة");db=getFirestore(initializeApp(window.DAWLY_FIREBASE_CONFIG));}
+catch(e){status("تعذر تهيئة خدمة المنتجات: "+e.message);}
+async function findProduct(code){
+ code=clean(code);if(!code)throw new Error("اكتب رقم الباركود أولًا");
+ status("جارٍ البحث عن المنتج…");$("result").classList.remove("show");
+ const products=collection(db,"products");
+ for(const field of ["manufacturerBarcode","barcode"]){
+  const snap=await getDocs(query(products,where(field,"==",code),limit(2)));
+  if(!snap.empty){const d=snap.docs[0].data();return {...d,id:d.id??snap.docs[0].id};}
+ }
+ // Accept the internal QR route's product ID if the scanned value is a DL code.
+ if(/^DL\d{8}$/i.test(code)){
+  const snap=await getDocs(query(products,where("barcode","==",code.toUpperCase()),limit(1)));
+  if(!snap.empty)return {...snap.docs[0].data(),id:snap.docs[0].id};
+ }
+ return null;
+}
+function showProduct(p,code){
+ const node=$("result");node.classList.add("show");
+ if(!p){node.innerHTML='<b>لم نعثر على منتج مرتبط بهذا الباركود.</b><p class="muted">أضف الرقم في خانة «الباركود الأصلي للقطعة» داخل لوحة الإدارة، ثم جرّب المسح مرة أخرى.</p>';status("تمت قراءة الباركود: "+code);return;}
+ const price=String(p.price??"السعر عند الاستفسار");
+ const availability=p.availability==="unavailable"||p.stock===0?"غير متاح":(p.availability==="ask"?"استفسر عن التوفر":"متاح");
+ const discount=Math.max(0,Math.min(90,Number(p.discountPercent)||0));
+ const shown=discount>0&&/^\s*\d+(?:\.\d+)?\s*$/.test(price)?(Number(price)*(1-discount/100)).toLocaleString("en-US")+" جنيه":price;
+ node.innerHTML='<h2 class="product-name"></h2><div class="brand"></div><div class="price"></div><span class="badge"></span><p class="muted"></p>';
+ node.querySelector(".product-name").textContent=p.name||"منتج بدون اسم";
+ node.querySelector(".brand").textContent=p.brand||"بدون ماركة";
+ node.querySelector(".price").textContent=shown+(shown.includes("جنيه")?"":" جنيه");
+ node.querySelector(".badge").textContent=availability;
+ if(availability==="غير متاح")node.querySelector(".badge").classList.add("off");
+ node.querySelector(".muted").textContent="كود المنتج: "+(p.id??"—")+" · الباركود: "+code;
+ status("تم العثور على المنتج بنجاح.");
+}
+async function search(code){if(!db){status("خدمة المنتجات غير متاحة حاليًا.");return;}try{const p=await findProduct(code);showProduct(p,clean(code));}catch(e){console.error(e);status("تعذر البحث: "+(e.code||e.message||"خطأ غير معروف"));}}
+$("searchBtn").addEventListener("click",()=>search($("manualCode").value));
+$("manualCode").addEventListener("keydown",e=>{if(e.key==="Enter")search($("manualCode").value)});
+async function stop(){try{if(controls){controls.stop();controls=null;}if(reader){reader.reset();}}catch(e){}video.srcObject?.getTracks().forEach(t=>t.stop());video.srcObject=null;$("scanLine").hidden=true;$("startBtn").disabled=false;$("stopBtn").disabled=true;$("cameraHint").hidden=false;}
+$("startBtn").addEventListener("click",async()=>{
+ try{
+  if(!navigator.mediaDevices?.getUserMedia)throw new Error("المتصفح لا يدعم تشغيل الكاميرا. افتح الموقع عبر HTTPS ومن متصفح حديث.");
+  $("startBtn").disabled=true;status("جارٍ تشغيل الكاميرا…");$("cameraHint").hidden=true;
+  reader=new BrowserMultiFormatReader();
+  controls=await reader.decodeFromVideoDevice(undefined,video,(result,error)=>{
+   if(result){const code=result.getText(),now=Date.now();if(code!==lastCode||now-lastAt>2500){lastCode=code;lastAt=now;$("manualCode").value=code;search(code);}}
+  });
+  $("scanLine").hidden=false;$("stopBtn").disabled=false;status("الكاميرا تعمل. وجّهها إلى الباركود.");
+ }catch(e){console.error(e);$("startBtn").disabled=false;$("cameraHint").hidden=false;status("لم نتمكن من تشغيل الكاميرا: "+(e.message||e)+" — تأكد من السماح بالكاميرا.");}
+});
+$("stopBtn").addEventListener("click",stop);
+window.addEventListener("pagehide",stop);
+</script></body></html>
