@@ -194,7 +194,8 @@
     if(q.includes("اسمك")||q.includes("انت مين")||q.includes("مساعد"))return "أنا مساعد الدولي المجاني. أقدر أبحث في منتجات المتجر وأسعارها وأكوادها، وأساعدك في استخدام الموقع.";
     if(q.includes("تعمل ايه")||q.includes("تقدر تعمل ايه")||q.includes("مساعدتك"))return "أقدر أبحث عن منتج بالاسم أو الماركة أو الكود، وأقول لك السعر المسجل وأفتح لك صفحة المنتج.";
     if(q.includes("شكرا")||q.includes("متشكر")||q.includes("تسلم"))return "العفو، تحت أمرك في أي وقت! 😊";
-    if(q.includes("سعر")||q.includes("منتج")||q.includes("متاح")||q.includes("عندكم")||q.includes("عايز")||q.includes("ابحث")||q.includes("دور"))return null;
+    var hasProductAlias=q.split(" ").some(function(word){return !!aliases[word];});
+    if(hasProductAlias||q.includes("سعر")||q.includes("منتج")||q.includes("متاح")||q.includes("عندكم")||q.includes("عايز")||q.includes("عاوز")||q.includes("عاوزه")||q.includes("ابحث")||q.includes("دور")||q.includes("بكام")||q.includes("كام"))return null;
     return "أنا النسخة المجانية، ومش متصل حاليًا بنموذج ذكاء اصطناعي للأسئلة العامة. لكن أقدر أبحث لك في منتجات الدولي وأسعارها. اكتب اسم المنتج أو كوده.";
   }
   async function handleQuery(raw){
