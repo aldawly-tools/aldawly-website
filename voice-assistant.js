@@ -254,16 +254,13 @@
   function getActiveOffers(products){
     var now=Date.now();
     return products.filter(function(p){
-      var startRaw=p.bulkDiscountStartsAt||"";
-      var endRaw=p.bulkDiscountEndsAt||"";
-      var start=startRaw?Date.parse(startRaw):NaN;
-      var end=endRaw?Date.parse(endRaw):NaN;
-      // A dated offer is excluded only when it has not started or has expired.
-      if(startRaw&&Number.isFinite(start)&&now<start)return false;
-      if(endRaw&&Number.isFinite(end)&&now>=end)return false;
-      var timerEnd=p.offerEndsAt?Date.parse(p.offerEndsAt):NaN;
-      if(p.offerTimerEnabled===true&&Number.isFinite(timerEnd)&&timerEnd<=now)return false;
-      var percent=Number(p.discountPercent)||0;
+      var start=p.bulkDiscountStartsAt?Date.parse(p.bulkDiscountStartsAt):NaN;
+      var end=p.bulkDiscountEndsAt?Date.parse(p.bulkDiscountEndsAt):NaN;
+      var scheduled=!!(p.bulkDiscountStartsAt&&p.bulkDiscountEndsAt);
+      if(scheduled&&(!Number.isFinite(start)||!Number.isFinite(end)||now<start||now>=end))return false;
+      var timerEnd=p.offerTimerEnabled===true?Date.parse(p.offerEndsAt||""):NaN;
+      if(p.offerTimerEnabled===true&&(!Number.isFinite(timerEnd)||timerEnd<=now))return false;
+      var percent=Math.max(0,Math.min(90,Number(p.discountPercent)||0));
       var raw=String(p.price==null?"":p.price).replace(/[٠-٩]/g,function(d){return String("٠١٢٣٤٥٦٧٨٩".indexOf(d));}).replace(/[۰-۹]/g,function(d){return String("۰۱۲۳۴۵۶۷۸۹".indexOf(d));}).replace(/[^0-9.]/g,"");
       return percent>0&&Number(raw)>0&&p.hiddenFromStore!==true&&p.availability!=="unavailable";
     }).sort(function(a,b){return (Number(b.discountPercent)||0)-(Number(a.discountPercent)||0);});
