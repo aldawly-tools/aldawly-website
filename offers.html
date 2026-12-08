@@ -34,6 +34,11 @@ a{color:inherit;text-decoration:none}.top{background:linear-gradient(120deg,#171
 .discount{position:absolute;top:12px;right:12px;background:#c81020;color:#fff;border-radius:9px;padding:6px 10px;font-size:13px;font-weight:1000;box-shadow:0 4px 12px #a00a1a35}
 .info{padding:14px}.brandline{font-size:11px;color:#7b838c;font-weight:900}.name{font-size:15px;line-height:1.6;margin:5px 0 9px;min-height:48px;font-weight:1000}
 .price{display:flex;align-items:center;gap:9px;flex-wrap:wrap;color:#bd101f;font-size:21px;font-weight:1000}.price del{font-size:13px;color:#939aa2;font-weight:700}
+.price-block{margin-top:8px;padding:10px 11px;border:1px solid #f0d5d8;border-radius:12px;background:linear-gradient(135deg,#fff8f8,#fff)}
+.price-caption{display:block;margin-bottom:4px;color:#727b84;font-size:10px;font-weight:900}
+.price strong{font-size:23px;line-height:1.35;color:#b90f1c;font-weight:1000}
+.price del{font-size:12px;color:#9aa1a8;font-weight:700}
+@media(max-width:430px){.price-block{padding:8px}.price strong{font-size:18px}.price-caption{font-size:9px}}
 .timer{margin:11px 0;padding:9px;border:1px solid #f0cdd0;border-radius:11px;background:#fff5f5;color:#a70c18}
 .timer-title{font-size:11px;font-weight:900;margin-bottom:7px}.units{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.unit{background:#fff;border:1px solid #f2dadd;border-radius:7px;text-align:center;padding:5px 2px}.unit b{display:block;font-size:17px;line-height:1.2;font-weight:1000}.unit small{font-size:9px;color:#81585c;font-weight:800}
 .open{display:block;text-align:center;margin-top:12px;background:#c81020;color:#fff;border-radius:10px;padding:11px;font-weight:900;font-size:13px}
@@ -76,11 +81,13 @@ function offerInfo(p){
  const start=hasStart?Date.parse(p.bulkDiscountStartsAt):NaN,end=hasEnd?Date.parse(p.bulkDiscountEndsAt):NaN;
  if((hasStart&&!Number.isFinite(start))||(hasEnd&&!Number.isFinite(end)))return null;
  if(hasEnd&&now>=end)return null;
- const percent=Math.max(0,Math.min(90,Number(p.discountPercent)||0));
+ const rawPercent=String(p.discountPercent??"").replace(/[٠-٩۰-۹]/g,c=>({"٠":"0","١":"1","٢":"2","٣":"3","٤":"4","٥":"5","٦":"6","٧":"7","٨":"8","٩":"9","۰":"0","۱":"1","۲":"2","۳":"3","۴":"4","۵":"5","۶":"6","۷":"7","۸":"8","۹":"9"}[c])).replace(/[^0-9.]/g,"");
+ const percent=Math.max(0,Math.min(90,Number(rawPercent)||0));
  const base=price(p.price);if(!percent||base===null)return null;
  if(hasStart&&now<start)return {state:"upcoming",percent,base,start};
  let deadline=hasEnd?end:0;
- if(p.offerTimerEnabled===true){const oe=Date.parse(p.offerEndsAt||"");if(!Number.isFinite(oe)||oe<=now)return null;if(!deadline||oe<deadline)deadline=oe}
+ // A bulk offer has its own schedule. Do not let an old, expired individual timer hide it.
+ if(!hasStart&&!hasEnd&&p.offerTimerEnabled===true){const oe=Date.parse(p.offerEndsAt||"");if(!Number.isFinite(oe)||oe<=now)return null;if(!deadline||oe<deadline)deadline=oe}
  return {state:"active",percent,base,current:Math.round(base*(1-percent/100)*100)/100,deadline};
 }
 function timerMarkup(end){return end?'<div class="timer" data-end="'+end+'"><div class="timer-title">⏳ ينتهي العرض خلال</div><div class="units">'+[['days','يوم'],['hours','ساعة'],['minutes','دقيقة'],['seconds','ثانية']].map(([k,l])=>'<span class="unit"><b data-unit="'+k+'">00</b><small>'+l+'</small></span>').join("")+'</div></div>':""}
@@ -90,7 +97,10 @@ function renderProducts(list,target){
  target.innerHTML=list.length?list.map(({p,o})=>{
   const name=String(p.name||"منتج من الدولي"),brand=String(p.brand||p.brandName||p.cat||"الدولي"),href="product.html?id="+encodeURIComponent(String(p.id));
   let image=p.image?'<img src="'+esc(p.image)+'" alt="'+esc(name)+'" loading="lazy">':p.imageId?'<img data-image-id="'+esc(p.imageId)+'" alt="'+esc(name)+'" loading="lazy">':'<span class="placeholder">🔧</span>';
-  const priceMarkup=o.state==="active"?'<div class="price"><span>'+money(o.current)+'</span><del>'+money(o.base)+'</del></div>':'<div class="price"><span>'+money(o.base)+'</span></div>';
+  const offerPrice=Math.round(o.base*(1-o.percent/100)*100)/100;
+  const priceMarkup=o.state==="active"
+   ?'<div class="price-block"><small class="price-caption">سعر العرض الآن</small><div class="price"><strong>'+money(o.current)+'</strong><del>'+money(o.base)+'</del></div></div>'
+   :'<div class="price-block"><small class="price-caption">السعر بعد بدء الخصم</small><div class="price"><strong>'+money(offerPrice)+'</strong><del>'+money(o.base)+'</del></div></div>';
   const timing=o.state==="active"?(o.deadline?timerMarkup(o.deadline):'<div class="timer"><div class="timer-title">🔥 الخصم متاح الآن</div></div>'):'<div class="timer"><div class="timer-title">🗓️ يبدأ الخصم في</div><b>'+esc(new Date(o.start).toLocaleString("ar-EG"))+'</b></div>';
   const stateLabel=o.state==="active"?"خصم "+o.percent+"% متاح":"خصم "+o.percent+"% قريبًا";
   return '<article class="card"><a class="visual" href="'+href+'">'+image+'<span class="discount">'+stateLabel+'</span></a><div class="info"><div class="brandline">'+esc(brand)+'</div><h2 class="name">'+esc(name)+'</h2>'+priceMarkup+timing+'<a class="open" href="'+href+'">'+(o.state==="active"?"اطلب المنتج الآن ←":"شاهد تفاصيل المنتج ←")+'</a></div></article>';
