@@ -119,14 +119,25 @@
     panel.querySelector(".dv-body").scrollTop=panel.querySelector(".dv-body").scrollHeight;
   }
   function speak(text){
-    if(!("speechSynthesis" in window))return;
+    if(!("speechSynthesis" in window)||typeof SpeechSynthesisUtterance==="undefined")return;
     window.speechSynthesis.cancel();
-    var utterance=new SpeechSynthesisUtterance(text);
-    utterance.lang="ar-EG";utterance.rate=0.96;utterance.pitch=1;
-    var voices=window.speechSynthesis.getVoices();
-    var arabic=voices.find(function(v){return /^ar(-|$)/i.test(v.lang);});
-    if(arabic)utterance.voice=arabic;
-    window.speechSynthesis.speak(utterance);
+    var utterance=new SpeechSynthesisUtterance(String(text||""));
+    utterance.lang="ar-EG";utterance.rate=0.94;utterance.pitch=1;
+    function speakWithArabicVoice(){
+      var voices=window.speechSynthesis.getVoices()||[];
+      var arabic=voices.find(function(v){return /^ar-EG$/i.test(v.lang);})||voices.find(function(v){return /^ar[-_]/i.test(v.lang);});
+      if(arabic)utterance.voice=arabic;
+      utterance.lang="ar-EG";
+      window.speechSynthesis.speak(utterance);
+    }
+    var available=window.speechSynthesis.getVoices()||[];
+    if(available.length){speakWithArabicVoice();}
+    else{
+      var started=false;
+      var onVoices=function(){if(started)return;started=true;window.speechSynthesis.removeEventListener("voiceschanged",onVoices);speakWithArabicVoice();};
+      window.speechSynthesis.addEventListener("voiceschanged",onVoices);
+      setTimeout(function(){if(!started){started=true;window.speechSynthesis.removeEventListener("voiceschanged",onVoices);speakWithArabicVoice();}},700);
+    }
   }
   function normalize(value){
     return String(value==null?"":value).toLocaleLowerCase("ar").normalize("NFD")
@@ -243,7 +254,7 @@
         price:priceText(p),
         code:String(p.code||p.sku||p.barcode||p.barCode||p.ean||id||""),
         url:location.origin+"/product?id="+encodeURIComponent(String(id)),
-        imageUrl:(p.image||p.imageUrl||p.photo||"")&&/^https?:\/\//i.test(String(p.image||p.imageUrl||p.photo||""))?String(p.image||p.imageUrl||p.photo):"/fb-product-image?id="+encodeURIComponent(String(id))
+        imageUrl:(function(){var direct=String(p.image||p.imageUrl||p.photo||"").trim();if(/^https?:\/\//i.test(direct))return direct;var ids=Array.isArray(p.imageIds)?p.imageIds:[];var imageId=p.imageId||p.imageID||ids.find(Boolean)||p._docId||id;return imageId?"/fb-product-image?id="+encodeURIComponent(String(imageId)):"";})()
       };
     });
   }
