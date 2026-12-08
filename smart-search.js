@@ -69,6 +69,28 @@
       return {p:p,name:name,brand:brand,code:code,category:category,details:details,hay:hay};
     }).filter(function(entry){return entry&&entry.hay;});
   }
+  function editDistanceWithin(a,b,limit) {
+    if(Math.abs(a.length-b.length)>limit)return limit+1;
+    var prev=new Array(b.length+1), curr=new Array(b.length+1);
+    for(var j=0;j<=b.length;j++)prev[j]=j;
+    for(var i=1;i<=a.length;i++){
+      curr[0]=i; var rowMin=i;
+      for(var k=1;k<=b.length;k++){
+        curr[k]=Math.min(curr[k-1]+1,prev[k]+1,prev[k-1]+(a.charAt(i-1)===b.charAt(k-1)?0:1));
+        if(curr[k]<rowMin)rowMin=curr[k];
+      }
+      if(rowMin>limit)return limit+1;
+      var swap=prev;prev=curr;curr=swap;
+    }
+    return prev[b.length];
+  }
+  function fuzzyWordMatch(term,field) {
+    if(term.length<4||!field)return false;
+    var limit=term.length>=8?2:1;
+    return field.split(" ").filter(Boolean).some(function(word){
+      return Math.abs(word.length-term.length)<=limit&&editDistanceWithin(term,word,limit)<=limit;
+    });
+  }
   function score(entry, terms) {
     var fields=[entry.name,entry.brand,entry.code,entry.category,entry.details];
     var total=0;
@@ -92,6 +114,9 @@
           if(exact)best=Math.max(best,120);
           else if(prefix||contains)best=Math.max(best,90);
         }else if(exact||prefix||contains)best=Math.max(best,index===3?35:20);
+        if(!best&&fuzzyWordMatch(term,field)){
+          best=Math.max(best,index===0?48:index===1?40:index===2?75:12);
+        }
       });
       if(!best)return -1;
       total+=best;
