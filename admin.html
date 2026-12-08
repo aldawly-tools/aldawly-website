@@ -1401,42 +1401,46 @@ body:has(#loginCard:not(.hidden))>.wrap{width:min(100% - 28px,1080px)!important;
 </div><div class="field"><label for="productSearch">ابحث في المنتجات أو امسح الباركود</label><input id="productSearch" type="search" placeholder="اسم المنتج أو الماركة أو كود الباركود"><button class="light" id="openBarcodeScanner" type="button" style="margin-top:8px">📷 مسح باركود بالكاميرا</button></div><p class="muted" id="listSummary" aria-live="polite"></p><div class="products" id="productList"></div></div>
     <section class="card admin-panel hidden" id="inventoryPanel" role="tabpanel"><div class="actions" style="justify-content:space-between;align-items:center"><div><h2 style="margin:0">إدارة المخزون</h2><p class="muted">تحديث الكميات ومراجعة المنتجات النافدة أو القريبة من النفاد.</p></div><button class="light" type="button" id="refreshInventoryBtn">تحديث القائمة</button></div><div class="analytics-grid"><div class="analytics-card"><span>منتجات لها كمية مسجلة</span><strong id="inventoryTrackedCount">0</strong></div><div class="analytics-card"><span>نفد المخزون</span><strong id="inventoryOutCount">0</strong></div><div class="analytics-card"><span>تحتاج إعادة توفير</span><strong id="inventoryLowCount">0</strong></div></div><div class="inventory-alert-head"><div><strong>تنبيهات المخزون الذكية</strong><p class="muted">تنبيه تلقائي عند نفاد الكمية أو وصولها للحد الذي تحدده.</p></div><div style="display:flex;align-items:center;gap:8px;min-width:190px"><label for="inventoryLowThreshold" style="margin:0;white-space:nowrap">حد التنبيه</label><input id="inventoryLowThreshold" type="number" min="1" max="9999" step="1" value="5" style="max-width:100px"></div></div><div id="inventoryAlerts" aria-live="polite"></div><p class="status" id="inventoryStatus" aria-live="polite"></p><div class="field"><label for="inventorySearch">بحث في المخزون</label><input id="inventorySearch" type="search" placeholder="اسم المنتج أو الماركة أو رقم المنتج"></div><div id="inventoryList" class="products"></div></section>
     <section class="card admin-panel hidden" id="pricingPanel" role="tabpanel">
-      <div class="product-control-heading"><span>٪</span><div><strong>إدارة الأسعار بالجملة</strong><small>تعديل أسعار المنتجات دفعة واحدة مع معاينة وسجل تراجع</small></div></div>
-      <p class="muted">اختر زيادة أو تخفيض، واكتب النسبة. سيتم تطبيقها على كل المنتجات ذات السعر الرقمي فقط. المنتجات التي سعرها عند الاستفسار أو لا يحتوي على رقم ستظل كما هي.</p>
-      <div class="product-control-grid">
-        <div class="field"><label for="bulkPriceMode">نوع التعديل</label><select id="bulkPriceMode"><option value="increase">زيادة الأسعار</option><option value="decrease">تخفيض الأسعار</option></select></div>
-        <div class="field"><label for="bulkPricePercent">النسبة المئوية (%)</label><input id="bulkPricePercent" type="number" min="0.01" max="500" step="0.01" value="10" inputmode="decimal"><small>من 0.01% إلى 500% كحد أقصى للعملية الواحدة.</small></div>
-      </div>
-      <div class="actions" style="margin-top:14px"><button class="light" id="previewBulkPricesBtn" type="button">معاينة الأسعار الجديدة</button><button class="red" id="applyBulkPricesBtn" type="button" disabled>تطبيق التعديل على الكل</button></div>
-      <p class="status" id="bulkPriceStatus" aria-live="polite"></p>
-      <div id="bulkPricePreview" class="hidden" style="margin-top:14px">
-        <div class="order-top"><strong>معاينة قبل الحفظ</strong><span class="pill" id="bulkPriceCount"></span></div>
-        <div class="muted" id="bulkPriceSummary" style="margin:8px 0"></div>
-        <div style="overflow:auto;max-height:360px;border:1px solid #e6e8eb;border-radius:12px">
-          <table style="width:100%;border-collapse:collapse;min-width:440px;font-size:13px;text-align:right">
-            <thead style="position:sticky;top:0;background:#f5f6f8"><tr><th style="padding:10px">المنتج</th><th style="padding:10px">السعر الحالي</th><th style="padding:10px">السعر الجديد</th></tr></thead>
-            <tbody id="bulkPricePreviewRows"></tbody>
-          </table>
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px"><span style="display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:#fff3c4;color:#8a5a00;font-size:25px">٪</span><div><h2 style="margin:0">إدارة الأسعار والعروض</h2><p class="muted" style="margin:4px 0 0">اختار العملية المطلوبة، راجع النتيجة، وبعدها أكد التطبيق.</p></div></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:18px">
+        <div style="border:1px solid #e5e7eb;border-radius:16px;padding:16px;background:#fff">
+          <div style="font-size:12px;font-weight:800;color:#8a5a00;margin-bottom:6px">العملية الأولى</div>
+          <h3 style="margin:0 0 6px">تعديل السعر الأساسي</h3>
+          <p class="muted">يزيد أو يقلل السعر المسجل للمنتج نفسه. لا تستخدم هذا الخيار لإنشاء عرض مؤقت.</p>
+          <div class="product-control-grid">
+            <div class="field"><label for="bulkPriceMode">نوع التعديل</label><select id="bulkPriceMode"><option value="increase">زيادة الأسعار</option><option value="decrease">تخفيض الأسعار</option></select></div>
+            <div class="field"><label for="bulkPricePercent">النسبة (%)</label><input id="bulkPricePercent" type="number" min="0.01" max="500" step="0.01" value="10" inputmode="decimal"><small>من 0.01% إلى 500%.</small></div>
+          </div>
+          <div class="actions" style="margin-top:12px"><button class="light" id="previewBulkPricesBtn" type="button">1) معاينة التغيير</button><button class="red" id="applyBulkPricesBtn" type="button" disabled>2) تأكيد وتطبيق</button></div>
+          <p class="status" id="bulkPriceStatus" aria-live="polite"></p>
+          <div id="bulkPricePreview" class="hidden" style="margin-top:12px">
+            <div class="order-top"><strong>مراجعة الأسعار قبل الحفظ</strong><span class="pill" id="bulkPriceCount"></span></div>
+            <div class="muted" id="bulkPriceSummary" style="margin:8px 0"></div>
+            <div style="overflow:auto;max-height:300px;border:1px solid #e6e8eb;border-radius:12px"><table style="width:100%;border-collapse:collapse;min-width:440px;font-size:13px;text-align:right"><thead style="position:sticky;top:0;background:#f5f6f8"><tr><th style="padding:10px">المنتج</th><th style="padding:10px">السعر الحالي</th><th style="padding:10px">السعر الجديد</th></tr></thead><tbody id="bulkPricePreviewRows"></tbody></table></div>
+          </div>
+          <div class="actions" style="margin-top:12px"><button class="light" id="undoBulkPricesBtn" type="button">تراجع عن آخر تعديل للأسعار</button></div>
+          <small class="muted">التراجع يخص آخر عملية جماعية فقط، ويتخطى أي منتج تغير سعره يدويًا بعدها.</small>
+        </div>
+        <div style="border:1px solid #e5e7eb;border-radius:16px;padding:16px;background:#fff">
+          <div style="font-size:12px;font-weight:800;color:#8a5a00;margin-bottom:6px">العملية الثانية</div>
+          <h3 style="margin:0 0 6px">إنشاء خصم / عرض</h3>
+          <p class="muted">يظهر السعر القديم مشطوبًا والسعر بعد الخصم. السعر الأساسي لا يتغير.</p>
+          <div class="product-control-grid">
+            <div class="field"><label for="bulkDiscountPercent">نسبة الخصم (%)</label><input id="bulkDiscountPercent" type="number" min="1" max="90" step="1" value="10" inputmode="numeric"><small>من 1% إلى 90%.</small></div>
+            <div class="field"><label for="bulkDiscountScope">تطبيق على</label><select id="bulkDiscountScope"><option value="all">كل المنتجات المسعّرة</option><option value="clear">إزالة الخصومات الحالية</option></select></div>
+          </div>
+          <div class="product-control-grid" id="bulkDiscountScheduleFields">
+            <div class="field"><label for="bulkDiscountStartsAt">يبدأ العرض (اختياري)</label><input id="bulkDiscountStartsAt" type="datetime-local"><small>اتركه فارغًا ليبدأ فورًا.</small></div>
+            <div class="field"><label for="bulkDiscountEndsAt">ينتهي العرض (اختياري)</label><input id="bulkDiscountEndsAt" type="datetime-local"><small>اتركه فارغًا ليظل العرض مستمرًا حتى إزالته يدويًا.</small></div>
+          </div>
+          <div class="actions" style="margin-top:12px"><button class="light" id="previewBulkDiscountBtn" type="button">1) معاينة العرض</button><button class="red" id="applyBulkDiscountBtn" type="button" disabled>2) تأكيد وتفعيل العرض</button></div>
+          <p class="status" id="bulkDiscountStatus" aria-live="polite"></p>
+          <div id="bulkDiscountPreview" class="hidden" style="margin-top:12px"><div class="order-top"><strong>مراجعة العرض قبل التفعيل</strong><span class="pill" id="bulkDiscountCount"></span></div><div class="muted" id="bulkDiscountSummary" style="margin:8px 0"></div><div style="overflow:auto;max-height:300px;border:1px solid #e6e8eb;border-radius:12px"><table style="width:100%;border-collapse:collapse;min-width:420px;font-size:13px;text-align:right"><thead style="position:sticky;top:0;background:#f5f6f8"><tr><th style="padding:9px">المنتج</th><th style="padding:9px">السعر الأصلي</th><th style="padding:9px">بعد الخصم</th><th style="padding:9px">الخصم</th></tr></thead><tbody id="bulkDiscountPreviewRows"></tbody></table></div></div>
+          <div class="actions" style="margin-top:12px"><button class="light" id="undoBulkDiscountBtn" type="button">تراجع عن آخر خصم جماعي</button></div>
+          <small class="muted">العرض ينعكس على بطاقات المنتجات والتفاصيل والسلة، مع الاحتفاظ بالسعر الأصلي.</small>
         </div>
       </div>
-      <div class="actions" style="margin-top:16px"><button class="light" id="undoBulkPricesBtn" type="button">التراجع عن آخر تعديل جماعي</button></div>
-      <p class="muted">التراجع متاح لآخر عملية جماعية مكتملة فقط، ولن يعيد سعر منتج تم تعديله يدويًا بعد العملية.</p>
-      <div style="height:1px;background:#e8ebef;margin:22px 0"></div>
-      <div class="product-control-heading"><span>٪</span><div><strong>خصومات المنتجات بالجملة</strong><small>إظهار نسبة الخصم والسعر قبل وبعد الخصم للعملاء دون تغيير السعر الأساسي</small></div></div>
-      <p class="muted">يتم تطبيق الخصم على المنتجات ذات الأسعار الرقمية فقط. السعر الأصلي يظل محفوظًا ويمكن إزالة الخصم أو التراجع عنه.</p>
-      <div class="product-control-grid">
-        <div class="field"><label for="bulkDiscountPercent">نسبة الخصم (%)</label><input id="bulkDiscountPercent" type="number" min="1" max="90" step="1" value="10" inputmode="numeric"></div>
-        <div class="field"><label for="bulkDiscountScope">نطاق العملية</label><select id="bulkDiscountScope"><option value="all">تطبيق الخصم على كل المنتجات المسعّرة</option><option value="clear">إزالة الخصم من كل المنتجات</option></select></div>
-      </div>
-      <div class="product-control-grid" id="bulkDiscountScheduleFields">
-        <div class="field"><label for="bulkDiscountStartsAt">بداية الخصم (اختياري)</label><input id="bulkDiscountStartsAt" type="datetime-local"><small>اتركه فارغًا ليبدأ الخصم فور التطبيق.</small></div>
-        <div class="field"><label for="bulkDiscountEndsAt">انتهاء الخصم</label><input id="bulkDiscountEndsAt" type="datetime-local"><small>سيُلغى الخصم تلقائيًا في الموعد المحدد حتى لو لم تفتح لوحة الإدارة.</small></div>
-      </div>
-      <div class="actions" style="margin-top:12px"><button class="light" id="previewBulkDiscountBtn" type="button">معاينة الخصومات</button><button class="red" id="applyBulkDiscountBtn" type="button" disabled>تطبيق الخصم على الموقع</button></div>
-      <p class="status" id="bulkDiscountStatus" aria-live="polite"></p>
-      <div id="bulkDiscountPreview" class="hidden" style="margin-top:12px"><div class="order-top"><strong>معاينة الخصومات</strong><span class="pill" id="bulkDiscountCount"></span></div><div class="muted" id="bulkDiscountSummary" style="margin:8px 0"></div><div style="overflow:auto;max-height:320px;border:1px solid #e6e8eb;border-radius:12px"><table style="width:100%;border-collapse:collapse;min-width:420px;font-size:13px;text-align:right"><thead style="position:sticky;top:0;background:#f5f6f8"><tr><th style="padding:9px">المنتج</th><th style="padding:9px">السعر الأصلي</th><th style="padding:9px">بعد الخصم</th><th style="padding:9px">النسبة</th></tr></thead><tbody id="bulkDiscountPreviewRows"></tbody></table></div></div>
-      <div class="actions" style="margin-top:14px"><button class="light" id="undoBulkDiscountBtn" type="button">التراجع عن آخر خصم جماعي</button></div>
-      <p class="muted">سيظهر الخصم في بطاقات المنتجات وصفحة التفاصيل والسلة، ويُحسب في إجمالي الطلب.</p>
+      <div style="margin-top:14px;padding:12px 14px;border-radius:12px;background:#fff8df;border:1px solid #f2df9c;color:#674b0b;font-size:13px">تنبيه: العمليتان تؤثران على جميع المنتجات ذات الأسعار الرقمية، وليس منتجًا واحدًا. راجع جدول المعاينة قبل التأكيد. المنتجات التي سعرها «عند الاستفسار» يتم تخطيها.</div>
     </section>
     <section class="card admin-panel hidden" id="postPanel" role="tabpanel">
       <h2>منشئ بوستات فيسبوك</h2><p class="muted">اختار منتجًا من المتجر وسيتم تجهيز نص تسويقي قابل للتعديل والنسخ. راجع السعر والمواصفات قبل النشر.</p>
@@ -2670,7 +2674,7 @@ function renderBulkDiscountPreview(){
  if(!d){$("bulkDiscountPreview").classList.add("hidden");$("applyBulkDiscountBtn").disabled=true;return;}
  $("bulkDiscountPreview").classList.remove("hidden");
  $("bulkDiscountCount").textContent=d.changes.length+" منتج";
- const timing=d.scope==="clear"?"":(" · البداية: "+new Date(d.startsAt).toLocaleString("ar-EG")+" · النهاية: "+new Date(d.endsAt).toLocaleString("ar-EG"));
+ const timing=d.scope==="clear"?"":(" · البداية: "+new Date(d.startsAt).toLocaleString("ar-EG")+" · النهاية: "+(d.endsAt?new Date(d.endsAt).toLocaleString("ar-EG"):"بدون موعد انتهاء"));
  $("bulkDiscountSummary").textContent=(d.scope==="clear"?"إزالة الخصم من ":"خصم "+d.percent+"% على ")+d.changes.length+" منتج؛ تم تجاوز "+d.skipped+" منتج بلا سعر رقمي."+timing;
  $("bulkDiscountPreviewRows").innerHTML=d.changes.slice(0,150).map(c=>'<tr style="border-top:1px solid #edf0f2"><td style="padding:8px">'+escapeHtml(c.name)+'</td><td style="padding:8px;white-space:nowrap">'+escapeHtml(c.price)+'</td><td style="padding:8px;white-space:nowrap;color:#b20f19;font-weight:800">'+escapeHtml(c.after)+'</td><td style="padding:8px">'+(c.newPercent?c.newPercent+"%":"—")+'</td></tr>').join("")+(d.changes.length>150?'<tr><td colspan="4" style="padding:9px">تظهر أول 150 نتيجة فقط.</td></tr>':"");
  $("applyBulkDiscountBtn").disabled=!d.changes.length||bulkPriceBusy;
@@ -2691,9 +2695,10 @@ $("previewBulkDiscountBtn").addEventListener("click",async function(){
    if(!Number.isInteger(percent)||percent<1||percent>90)throw Error("اكتب نسبة خصم من 1% إلى 90%.");
    const startInput=$("bulkDiscountStartsAt").value,endInput=$("bulkDiscountEndsAt").value;
    if(startInput){startsAt=Date.parse(startInput);if(!Number.isFinite(startsAt))throw Error("موعد بداية الخصم غير صحيح.");}
-   if(!endInput)throw Error("حدد موعد انتهاء الخصم.");
-   endsAt=Date.parse(endInput);
-   if(!Number.isFinite(endsAt)||endsAt<=startsAt)throw Error("يجب أن يكون موعد الانتهاء بعد موعد البداية.");
+   if(endInput){
+    endsAt=Date.parse(endInput);
+    if(!Number.isFinite(endsAt)||endsAt<=startsAt)throw Error("يجب أن يكون موعد الانتهاء بعد موعد البداية.");
+   }
   }
   const changes=[];let skipped=0;
   products.forEach(p=>{
@@ -2706,7 +2711,8 @@ $("previewBulkDiscountBtn").addEventListener("click",async function(){
     if(!hasOfferData){skipped++;return;}
    }else{
     if(!parsed){skipped++;return;}
-    if(oldPercent===newPercent&&oldStartsAt===new Date(startsAt).toISOString()&&oldEndsAt===new Date(endsAt).toISOString()){skipped++;return;}
+    const expectedEnd=endsAt?new Date(endsAt).toISOString():null;
+   if(oldPercent===newPercent&&String(oldStartsAt||"")===new Date(startsAt).toISOString()&&String(oldEndsAt||"")===String(expectedEnd||"")){skipped++;return;}
    }
    const amount=parsed?(newPercent?Math.round(parsed.number*(1-newPercent/100)*100)/100:parsed.number):null;
    changes.push({id:String(p.id),name:String(p.name||"منتج"),price:String(p.price??"—"),oldPercent,newPercent,oldStartsAt,oldEndsAt,oldTimerEnabled,oldOfferEndsAt,after:amount===null?"—":"EGP "+new Intl.NumberFormat("en-US",{maximumFractionDigits:2}).format(amount)});
@@ -2718,7 +2724,7 @@ $("previewBulkDiscountBtn").addEventListener("click",async function(){
 });
 $("applyBulkDiscountBtn").addEventListener("click",async function(){
  const d=bulkDiscountPreviewData;if(!d||!d.changes.length||bulkPriceBusy)return;
- const startText=d.scope==="clear"?"":(" بداية "+new Date(d.startsAt).toLocaleString("ar-EG")+" ونهاية "+new Date(d.endsAt).toLocaleString("ar-EG"));
+ const startText=d.scope==="clear"?"":(" بداية "+new Date(d.startsAt).toLocaleString("ar-EG")+(d.endsAt?" ونهاية "+new Date(d.endsAt).toLocaleString("ar-EG"):" وبدون موعد انتهاء"));
  if(!confirm((d.scope==="clear"?"إزالة الخصومات من ":"تطبيق خصم "+d.percent+"% على ")+d.changes.length+" منتج؟"+startText+" السعر الأساسي لن يتغير."))return;
  bulkPriceBusy=true;this.disabled=true;$("previewBulkDiscountBtn").disabled=true;
  const ref=doc(db,"storeMeta",BULK_DISCOUNT_HISTORY_ID);
