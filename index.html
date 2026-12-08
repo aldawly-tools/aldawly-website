@@ -1620,6 +1620,29 @@ try{
  setInterval(()=>renderBanner(latest),30000);
 }catch(err){console.warn("Dynamic offers banner:",err)}
 </script>
+
+<style id="dawly-floating-support-20261209">
+#dawlyFloatingSupport{position:fixed;z-index:9990;right:22px;bottom:28px;display:inline-flex;align-items:center;gap:9px;padding:13px 18px;border:1px solid #f3cf27;border-radius:999px;background:#171717;color:#ffd928;text-decoration:none;font-family:Cairo,Tahoma,sans-serif;font-size:15px;font-weight:900;box-shadow:0 8px 24px rgba(0,0,0,.22);transition:opacity .18s ease,transform .18s ease;opacity:1;transform:translateY(0)}
+#dawlyFloatingSupport svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#dawlyFloatingSupport.is-scrolling{opacity:0;transform:translateY(12px);pointer-events:none}
+@media(max-width:700px){#dawlyFloatingSupport{right:14px;bottom:86px;padding:11px 15px;font-size:14px}}
+@media(prefers-reduced-motion:reduce){#dawlyFloatingSupport{transition:none}}
+</style>
+<a id="dawlyFloatingSupport" href="advisor.html" aria-label="الدعم الفني">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13v-2a8 8 0 0 1 16 0v2M4 13h3v6H5a2 2 0 0 1-2-2v-2a2 2 0 0 1 1-2ZM20 13h-3v6h2a2 2 0 0 0 2-2v-2a2 2 0 0 0-1-2Z"/></svg>
+<span>الدعم الفني</span></a>
+<script id="dawly-floating-support-scroll-20261209">
+(function(){
+ var button=document.getElementById('dawlyFloatingSupport');if(!button)return;
+ var timer=0;
+ window.addEventListener('scroll',function(){
+  button.classList.add('is-scrolling');
+  clearTimeout(timer);
+  timer=setTimeout(function(){button.classList.remove('is-scrolling');},650);
+ },{passive:true});
+})();
+</script>
+
 </body></html>
 
 
