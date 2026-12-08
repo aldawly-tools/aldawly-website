@@ -7,10 +7,10 @@
   var style = document.createElement("style");
   style.textContent = [
     "#dawlyVoiceLauncher{position:fixed;right:16px;bottom:92px;z-index:10060;display:flex;align-items:center;gap:9px;padding:10px 14px;border:0;border-radius:999px;background:#c81020;color:#fff;font:700 13px Tahoma,Arial,sans-serif;box-shadow:0 5px 20px rgba(0,0,0,.22);cursor:pointer}",
-    "#dawlyVoiceLauncher .dv-icon{width:27px;height:27px;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.17);font-size:16px}",
+    "#dawlyVoiceLauncher .dv-icon{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.17);flex:none}#dawlyVoiceLauncher .dv-icon svg{width:21px;height:21px;display:block}",
     "#dawlyVoicePanel{position:fixed;right:14px;bottom:150px;z-index:10061;width:min(370px,calc(100vw - 24px));max-height:min(590px,calc(100dvh - 170px));display:none;flex-direction:column;overflow:hidden;border:1px solid #e5e7eb;border-radius:18px;background:#fff;box-shadow:0 16px 48px rgba(0,0,0,.24);direction:rtl;font-family:Tahoma,Arial,sans-serif;color:#20252b}",
     "#dawlyVoicePanel.dv-open{display:flex}#dawlyVoicePanel .dv-head{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#c81020;color:#fff}",
-    "#dawlyVoicePanel .dv-head-icon{width:36px;height:36px;display:grid;place-items:center;border-radius:11px;background:rgba(255,255,255,.16);font-size:20px}",
+    "#dawlyVoicePanel .dv-head-icon{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:rgba(255,255,255,.16);flex:none}#dawlyVoicePanel .dv-head-icon svg{width:27px;height:27px;display:block}",
     "#dawlyVoicePanel .dv-head-copy{flex:1;min-width:0}#dawlyVoicePanel .dv-head-copy strong{display:block;font-size:14px}#dawlyVoicePanel .dv-head-copy small{display:block;margin-top:4px;font-size:10px;opacity:.9}",
     "#dawlyVoicePanel .dv-close{border:0;background:transparent;color:#fff;font-size:23px;cursor:pointer;padding:2px 7px}",
     "#dawlyVoicePanel .dv-body{padding:13px;overflow:auto;min-height:150px;max-height:330px}",
@@ -32,12 +32,12 @@
 
   var launcher=document.createElement("button");
   launcher.id="dawlyVoiceLauncher";launcher.type="button";
-  launcher.innerHTML='<span class="dv-icon" aria-hidden="true">🎙️</span><span>مساعد الدولي المجاني</span>';
+  launcher.innerHTML='<span class="dv-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 3V5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="2.5" r="1" fill="currentColor"/><rect x="4" y="6" width="16" height="13" rx="4" stroke="currentColor" stroke-width="1.8"/><path d="M2.5 10V15M21.5 10V15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="9" cy="11.5" r="1.2" fill="currentColor"/><circle cx="15" cy="11.5" r="1.2" fill="currentColor"/><path d="M9 15C10.5 16.2 13.5 16.2 15 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span><span>مساعد الدولي المجاني</span>';
   launcher.setAttribute("aria-label","افتح مساعد الدولي المجاني");
   var panel=document.createElement("section");
   panel.id="dawlyVoicePanel";panel.setAttribute("aria-label","مساعد الدولي المجاني");
   panel.innerHTML=
-    '<div class="dv-head"><div class="dv-head-icon" aria-hidden="true">🎙️</div><div class="dv-head-copy"><strong>مساعد الدولي المجاني</strong><small>اسأل بصوتك أو اكتب سؤالك</small></div><button class="dv-close" type="button" aria-label="إغلاق">×</button></div>'+
+    '<div class="dv-head"><div class="dv-head-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 3V5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="2.5" r="1" fill="currentColor"/><rect x="4" y="6" width="16" height="13" rx="4" stroke="currentColor" stroke-width="1.8"/><path d="M2.5 10V15M21.5 10V15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="9" cy="11.5" r="1.2" fill="currentColor"/><circle cx="15" cy="11.5" r="1.2" fill="currentColor"/><path d="M9 15C10.5 16.2 13.5 16.2 15 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></div><div class="dv-head-copy"><strong>مساعد الدولي المجاني</strong><small>اسأل بصوتك أو اكتب سؤالك</small></div><button class="dv-close" type="button" aria-label="إغلاق">×</button></div>'+
     '<div class="dv-body"><div class="dv-welcome">أهلاً بيك 👋 أقدر أبحث لك عن منتجات الدولي وأسعارها وأكوادها. اضغط الميكروفون واتكلم، أو اكتب سؤالك.</div><div class="dv-messages" aria-live="polite"></div><div class="dv-status" aria-live="polite"><span class="dv-dot"></span><span class="dv-status-text">جاهز للمساعدة</span></div></div>'+
     '<form class="dv-compose"><input class="dv-input" type="text" autocomplete="off" placeholder="اكتب اسم المنتج أو سؤالك..."><button class="dv-send" type="submit" aria-label="إرسال">➤</button><button class="dv-mic" type="button" aria-label="ابدأ التحدث">🎤</button></form>'+
     '<div class="dv-note">نسخة مجانية تستخدم إمكانيات المتصفح؛ قد يختلف دعم الميكروفون حسب المتصفح والجهاز.</div>';
