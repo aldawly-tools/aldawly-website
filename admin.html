@@ -1428,7 +1428,7 @@ body:has(#loginCard:not(.hidden))>.wrap{width:min(100% - 28px,1080px)!important;
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
 import { getAuth, GoogleAuthProvider, EmailAuthProvider, onAuthStateChanged, signInWithRedirect, signInWithEmailAndPassword, linkWithCredential, signOut, setPersistence, browserSessionPersistence } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
-import { collection, deleteDoc, doc, getDoc, getDocs, initializeFirestore, setDoc, serverTimestamp, writeBatch, query, orderBy, updateDoc, runTransaction, where, increment } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
+import { collection, deleteDoc, doc, getDoc, getDocs, getFirestore, initializeFirestore, setDoc, serverTimestamp, writeBatch, query, orderBy, updateDoc, runTransaction, where, increment } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
 
 const $ = function (id) { return document.getElementById(id); };
 const ids = ["dashboardPanel", "productPanel", "catalogPanel", "brandsPanel", "pricingPanel", "ordersPanel", "postPanel", "analyticsPanel", "inventoryPanel"];
@@ -4074,8 +4074,15 @@ if (!readyConfig()) {
 } else {
   try {
     const app = initializeApp(config);
-    db = initializeFirestore(app, { experimentalForceLongPolling: true });
+    // Initialize Authentication first so a Firestore transport/settings issue
+    // cannot leave the login form with auth === null.
     auth = getAuth(app);
+    try {
+      db = initializeFirestore(app, { experimentalForceLongPolling: true });
+    } catch (firestoreInitError) {
+      console.warn("Firestore long-polling initialization failed; using default transport:", firestoreInitError);
+      db = getFirestore(app);
+    }
     message(status, "خدمة الدخول جاهزة. استخدم اسم المستخدم admin وكلمة المرور.");
     await setPersistence(auth, browserSessionPersistence);
     onAuthStateChanged(auth, async function (user) {
