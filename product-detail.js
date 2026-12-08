@@ -288,6 +288,26 @@
       '<a class="detail-back-link" href="products.html">← العودة إلى المنتجات</a></div>' + '<div class="product-trust-strip" aria-label="مميزات الخدمة"><div><b>🚚</b><span>شحن لجميع المحافظات</span></div><div><b>✓</b><span>تأكيد الطلب عبر واتساب</span></div><div><b>🛠</b><span>مساعدة في اختيار العدد</span></div></div>' + '</div>' + (specsHtml ? '<div class="product-specs-column">' + specsHtml + '</div>' : '<div class="product-specs-column product-specs-empty"></div>') + '</article>';
 
 
+    // Record one view per visitor/product/Cairo day for the homepage popular-products shelf.
+    (async function recordProductView() {
+      try {
+        let visitorId = "";
+        try { visitorId = localStorage.getItem("aldawly_visitor_id") || ""; } catch (_) {}
+        if (!/^[A-Za-z0-9-]{16,80}$/.test(visitorId)) {
+          visitorId = window.crypto && typeof window.crypto.randomUUID === "function"
+            ? window.crypto.randomUUID()
+            : "v-" + Math.random().toString(36).slice(2) + Date.now().toString(36);
+          try { localStorage.setItem("aldawly_visitor_id", visitorId); } catch (_) {}
+        }
+        await fetch("/api/product-view-count", {
+          method: "POST",
+          headers: {"content-type":"application/json","accept":"application/json"},
+          body: JSON.stringify({visitorId:visitorId, productId:String(item.id)}),
+          keepalive: true
+        });
+      } catch (_) {}
+    })();
+
     const viewCountNode = root.querySelector("[data-product-view-count] [data-view-number]");
     if (viewCountNode) {
       (async function () {
