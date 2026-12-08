@@ -1,22 +1,6 @@
 (function(){
 "use strict";
-/* Hard-disable speech and audio on Ask Dawly before widget initialization. */
-(function disableAskDawlyAudio(){
- try{
-  if(window.speechSynthesis){try{window.speechSynthesis.cancel();}catch(_){}try{window.speechSynthesis.speak=function(){};}catch(_){}}
-  if(window.HTMLMediaElement)window.HTMLMediaElement.prototype.play=function(){try{this.pause();this.muted=true;this.volume=0;this.removeAttribute("autoplay");}catch(_){}return Promise.resolve();};
-  if(window.AudioContext)window.AudioContext.prototype.resume=function(){return Promise.resolve();};
-  if(window.webkitAudioContext)window.webkitAudioContext.prototype.resume=function(){return Promise.resolve();};
-  function clean(){
-   document.querySelectorAll("audio,video").forEach(function(e){try{e.pause();e.muted=true;e.volume=0;e.removeAttribute("autoplay");}catch(_){}});
-   document.querySelectorAll("[data-voice],[data-audio],[data-speech],.voice-button,.audio-button,.speak-button,.read-aloud,.tts-button").forEach(function(e){e.remove();});
-   document.querySelectorAll("button").forEach(function(e){var t=((e.textContent||"")+" "+(e.getAttribute("aria-label")||"")+" "+(e.title||"")).toLowerCase();if(/صوت|استمع|ميكروفون|تحدث صوت|voice|audio|speak|microphone|read aloud/.test(t))e.remove();});
-  }
-  clean();
-  if(document.documentElement)new MutationObserver(clean).observe(document.documentElement,{childList:true,subtree:true});
-  document.addEventListener("play",function(e){if(e.target&&/^(AUDIO|VIDEO)$/.test(e.target.tagName)){e.target.pause();e.target.muted=true;e.target.volume=0;}},true);
- }catch(_){}
-})();
+
 if(document.getElementById("dawlyBotLauncher")) return;
 var fullPage=document.body.dataset.assistantPage==="true";
 var products=Array.isArray(window.DAWLY_PRODUCTS)?window.DAWLY_PRODUCTS:[];
@@ -161,7 +145,7 @@ async function send(q){
  reply(q);
 }
 var launcher=document.createElement("button");launcher.id="dawlyBotLauncher";launcher.type="button";launcher.setAttribute("aria-label","افتح مساعد الدولي");launcher.innerHTML='<span class="dawly-bot-face" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M3 13v-2a9 9 0 0 1 18 0v2"/><rect x="2.5" y="11" width="4.5" height="8" rx="2"/><rect x="17" y="11" width="4.5" height="8" rx="2"/><path d="M19 19a5 5 0 0 1-5 3h-2"/></svg></span><span class="dawly-bot-prompt">تحدث مع مساعد الدولي</span>';
-var panel=document.createElement("section");panel.id="dawlyBotPanel";panel.hidden=true;panel.setAttribute("aria-label","مساعد الدولي");panel.innerHTML='<header class="dawly-bot-head"><div class="dawly-bot-avatar">🤖</div><div><strong>مساعد الدولي</strong><small>مساعد فني للعدد والمنتجات</small></div><button type="button" id="dawlyBotClose" aria-label="إغلاق">×</button></header><div class="dawly-bot-messages" id="dawlyBotMessages" aria-live="polite"><div class="dawly-bot-chips" id="dawlyBotChips" hidden><button type="button">طقم مفكات WÜRTH</button><button type="button">بنط HSS للمعادن</button><button type="button">أدوات النجارة</button></div></div><form class="dawly-bot-form" id="dawlyBotForm"><input id="dawlyBotInput" autocomplete="off" placeholder="اسم الأداة أو الاستخدام أو المقاس..." aria-label="اكتب سؤالك"><button type="submit">إرسال</button></form><a class="dawly-bot-wa" href="https://wa.me/201024787222" target="_blank" rel="noopener">محتاج تأكيد فني؟ كلمنا واتساب</a>';
+var panel=document.createElement("section");panel.id="dawlyBotPanel";panel.hidden=true;panel.setAttribute("aria-label","مساعد الدولي");panel.innerHTML='<header class="dawly-bot-head"><div class="dawly-bot-avatar">🤖</div><div><strong>مساعد الدولي</strong><small>مساعد فني للعدد والمنتجات</small></div><button type="button" id="dawlyBotClose" aria-label="إغلاق">×</button></header><div class="dawly-bot-messages" id="dawlyBotMessages" aria-live="polite"><div class="dawly-bot-chips" id="dawlyBotChips" hidden><button type="button">طقم مفكات WÜRTH</button><button type="button">بنط HSS للمعادن</button><button type="button">أدوات النجارة</button></div></div><form class="dawly-bot-form" id="dawlyBotForm"><input id="dawlyBotInput" autocomplete="off" placeholder="اسم الأداة أو الاستخدام أو المقاس..." aria-label="اكتب سؤالك"><button type="button" class="dawly-bot-tool-btn" id="dawlyBotMic" aria-label="البحث بالصوت" title="تحدث">🎤</button><button type="button" class="dawly-bot-tool-btn" id="dawlyBotCamera" aria-label="البحث بالتصوير" title="صوّر المنتج أو الباركود">📷</button><input id="dawlyBotImageInput" type="file" accept="image/*" capture="environment" hidden><button type="submit">إرسال</button></form><a class="dawly-bot-wa" href="https://wa.me/201024787222" target="_blank" rel="noopener">محتاج تأكيد فني؟ كلمنا واتساب</a>';
 if(!fullPage) document.body.appendChild(launcher);
 var chatHost=fullPage?(document.getElementById("assistantPageChat")||document.body):document.body;
 panel.hidden=!fullPage;
@@ -199,6 +183,57 @@ if(!fullPage){
 }
 document.getElementById("dawlyBotClose").addEventListener("click",function(){if(fullPage){window.location.href="index.html";return;}opened=false;panel.hidden=true;});
 document.getElementById("dawlyBotForm").addEventListener("submit",function(e){e.preventDefault();send(document.getElementById("dawlyBotInput").value);});
+/* Voice input using the browser's Arabic speech recognition. */
+var mic=document.getElementById("dawlyBotMic"),imageButton=document.getElementById("dawlyBotCamera"),imageInput=document.getElementById("dawlyBotImageInput");
+var SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition,recognition=null;
+if(mic){
+ if(!SpeechRecognition){mic.title="التحدث غير مدعوم في هذا المتصفح";mic.addEventListener("click",function(){msg("البحث بالصوت غير مدعوم في هذا المتصفح. جرّب Chrome أو استخدم الكتابة.","bot");});}
+ else{
+  recognition=new SpeechRecognition();recognition.lang="ar-EG";recognition.interimResults=false;recognition.maxAlternatives=1;
+  recognition.onstart=function(){mic.classList.add("is-listening");mic.textContent="🔴";msg("سامعك... اتكلم دلوقتي.","bot");};
+  recognition.onresult=function(e){var spoken=e.results&&e.results[0]&&e.results[0][0]?e.results[0][0].transcript:"";if(spoken){document.getElementById("dawlyBotInput").value=spoken;send(spoken);}};
+  recognition.onerror=function(e){msg(e.error==="not-allowed"?"اسمح للمتصفح باستخدام الميكروفون من إعدادات الموقع.":"ماقدرتش أسمع بوضوح. جرّب تاني أو اكتب سؤالك.","bot");};
+  recognition.onend=function(){mic.classList.remove("is-listening");mic.textContent="🎤";};
+  mic.addEventListener("click",function(){try{recognition.start();}catch(_){try{recognition.stop();}catch(__){}}});
+ }
+}
+if(imageButton&&imageInput){
+ imageButton.addEventListener("click",function(){imageInput.click();});
+ imageInput.addEventListener("change",async function(){
+  var file=imageInput.files&&imageInput.files[0];if(!file)return;
+  if(!/^image\\//i.test(file.type)){msg("اختار صورة بصيغة JPG أو PNG.","bot");return;}
+  var preview=URL.createObjectURL(file);
+  var bubble=document.createElement("div");bubble.className="dawly-bot-msg user dawly-bot-photo";
+  var label=document.createElement("div");label.textContent="الصورة الملتقطة — جاري فحص الباركود والنص الظاهر...";
+  var img=document.createElement("img");img.src=preview;img.alt="الصورة الملتقطة للبحث";bubble.appendChild(img);bubble.appendChild(label);
+  document.getElementById("dawlyBotMessages").appendChild(bubble);
+  document.getElementById("dawlyBotMessages").scrollTop=document.getElementById("dawlyBotMessages").scrollHeight;
+  var detected=[];
+  try{
+   if("BarcodeDetector" in window){
+    var detector=new BarcodeDetector();var codes=await detector.detect(img);
+    codes.forEach(function(x){if(x.rawValue)detected.push(x.rawValue);});
+   }
+  }catch(_){}
+  try{
+   if(!detected.length&&"TextDetector" in window){
+    var ocr=new TextDetector();var lines=await ocr.detect(img);
+    lines.forEach(function(x){if(x.rawValue)detected.push(x.rawValue);});
+   }
+  }catch(_){}
+  URL.revokeObjectURL(preview);
+  if(detected.length){
+   var query=detected.join(" ");
+   label.textContent="تمت قراءة: "+query;
+   send("ابحث في كتالوج الدولي عن المنتج الذي يحمل الكود أو النص التالي: "+query);
+  }else{
+   label.textContent="تم استلام الصورة.";
+   msg("استلمت الصورة، لكن قراءة النص أو الباركود منها غير مدعومة على هذا الجهاز. اكتب اسم الأداة أو رقم الموديل الظاهر في الصورة وسأبحث لك في كتالوج الدولي. الأفضل تصوير ملصق المنتج أو الباركود بوضوح.","bot");
+  }
+  imageInput.value="";
+ });
+}
+
 panel.addEventListener("click",function(e){var b=e.target.closest(".dawly-bot-chips button");if(b)send(b.textContent);});
 window.addEventListener("dawly-products-updated",function(e){if(Array.isArray(e.detail)){products=e.detail;if(products.length){catalogReady=true;catalogWaiters.splice(0).forEach(function(fn){fn();});}}});
 window.addEventListener("dawly-catalog-ready",function(){products=Array.isArray(window.DAWLY_PRODUCTS)?window.DAWLY_PRODUCTS:products;catalogReady=true;catalogWaiters.splice(0).forEach(function(fn){fn();});loadImages(panel);});
