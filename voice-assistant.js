@@ -100,32 +100,92 @@
   function priceText(p){
     var raw=p.price;
     if(raw==null||raw==="")return "السعر غير مسجل";
-    var normalized=String(raw).replace(/[٠-٩]/g,function(d){return String("٠١٢٣٤٥٦٧٨٩".indexOf(d));});
-    var amount=Number(normalized.replace(/[^0-9.]/g,""));
-    if(!Number.isFinite(amount)||amount<=0)return normalized;
+    if(typeof raw==="number")return new Intl.NumberFormat("en-US",{maximumFractionDigits:2}).format(raw)+" جنيه";
+    var normalized=String(raw)
+      .replace(/[٠-٩]/g,function(d){return String("٠١٢٣٤٥٦٧٨٩".indexOf(d));})
+      .replace(/[۰-۹]/g,function(d){return String("۰۱۲۳۴۵۶۷۸۹".indexOf(d));})
+      .replace(/(?:جنيه(?:\s*مصري)?|ج\.?\s*م\.?|ج\.?|EGP|LE)/gi,"")
+      .replace(/[,\u060C\u066C\s]/g,"");
+    var amount=Number(normalized);
+    if(!Number.isFinite(amount)||amount<=0)return String(raw);
     var now=Date.now(),start=Date.parse(p.bulkDiscountStartsAt||""),end=Date.parse(p.bulkDiscountEndsAt||"");
     var timerEnd=Date.parse(p.offerEndsAt||"");
-    var activeBulk=!!(p.bulkDiscountStartsAt&&p.bulkDiscountEndsAt&&Number.isFinite(start)&&Number.isFinite(end)&&now>=start&&now<end);
+    var hasBulk=!!(p.bulkDiscountStartsAt&&p.bulkDiscountEndsAt);
+    var activeBulk=hasBulk&&Number.isFinite(start)&&Number.isFinite(end)&&now>=start&&now<end;
     var activeTimer=p.offerTimerEnabled===true&&Number.isFinite(timerEnd)&&timerEnd>now;
     var discount=(activeBulk||activeTimer)?Math.max(0,Math.min(90,Number(p.discountPercent)||0)):0;
     var current=discount?Math.round(amount*(1-discount/100)*100)/100:amount;
     return new Intl.NumberFormat("en-US",{maximumFractionDigits:2}).format(current)+" جنيه"+(discount?" بعد خصم "+discount+"%":"");
   }
+  function productSearchText(p){
+    var fields=["name","title","productName","brand","brandName","manufacturer","cat","category","desc","description","specs","sku","code","barcode","barCode","ean","model","id","tasks","tags","type"];
+    return normalize(fields.map(function(key){
+      var v=p&&p[key];
+      if(Array.isArray(v))return v.join(" ");
+      if(v&&typeof v==="object")return Object.values(v).join(" ");
+      return v==null?"":String(v);
+    }).join(" "));
+  }
+  var ignoredWords=new Set(["عايز","عاوزه","عاوز","محتاج","محتاجه","عندك","عندكم","لو","سمحت","من","فضلك","بكام","كام","سعر","اسعار","السعر","الاسعار","منتج","المنتج","في","هل","ممكن","هات","وريني","ابحث","دور","عن","لي","يا","ال"]);
+  function editDistanceOne(a,b){
+    if(a===b)return true;
+    if(Math.abs(a.length-b.length)>1||Math.min(a.length,b.length)<4)return false;
+    var i=0,j=0,diff=0;
+    while(i<a.length&&j<b.length){
+      if(a[i]===b[j]){i++;j++;continue;}
+      if(++diff>1)return false;
+      if(a.length>b.length)i++;else if(b.length>a.length)j++;else{i++;j++;}
+    }
+    if(i<a.length||j<b.length)diff++;
+    return diff<=1;
+  }
   async function searchProducts(query){
     var products=await getCatalog();
-    var terms=normalize(query).split(" ").filter(function(t){return t.length>1;});
-    var expanded=terms.slice();
-    terms.forEach(function(t){if(aliases[t])expanded=expanded.concat(normalize(aliases[t]).split(" "));});
+    if(!products.length)throw new Error("كتالوج المنتجات رجع فاضي. جرّب تاني بعد شوية.");
+    var clean=normalize(query);
+    var codeQuery=clean.replace(/\s/g,"");
+    var rawTerms=clean.split(" ").filter(function(t){return t.length>1&&!ignoredWords.has(t);});
+    var terms=[];
+    rawTerms.forEach(function(t){
+      if(aliases[t]){
+        normalize(aliases[t]).split(" ").forEach(function(a){if(a.length>1&&!terms.includes(a))terms.push(a);});
+      }
+      if(!terms.includes(t))terms.push(t);
+    });
+    if(!terms.length&&/^\d+$/.test(codeQuery))terms=[codeQuery];
     var matches=products.map(function(p){
-      var hay=normalize([p.name,p.brand,p.brandName,p.manufacturer,p.cat,p.category,p.desc,p.specs,p.sku,p.code,p.barcode,p.barCode,p.ean,p.model,p.id].join(" "));
-      var score=0;
-      expanded.forEach(function(t){if(hay.includes(t))score+=t.length>=5?2:1;});
-      if(String(p.id)===String(query).trim())score+=10;
-      return {p:p,score:score};
-    }).filter(function(x){return x.score>0;}).sort(function(a,b){return b.score-a.score;}).slice(0,5);
+      var name=normalize(p.name||p.title||p.productName||"");
+      var hay=productSearchText(p);
+      var score=0,matched=0;
+      terms.forEach(function(t){
+        var inName=name.includes(t);
+        var inAll=hay.includes(t);
+        if(inName){score+=t.length>=5?8:5;matched++;}
+        else if(inAll){score+=2;matched++;}
+        else if(t.length>=4){
+          var words=name.split(" ");
+          if(words.some(function(w){return editDistanceOne(w,t);})){score+=3;matched++;}
+        }
+      });
+      var id=String(p.id==null?"":p.id).trim();
+      var codes=[p.code,p.sku,p.barcode,p.barCode,p.ean,p._docId].map(function(x){return String(x==null?"":x).toLowerCase();});
+      if(id===codeQuery||codes.includes(codeQuery.toLowerCase()))score+=100;
+      var required=terms.filter(function(t){return t.length>=3;}).length;
+      if(required>1&&matched<1)score=0;
+      return {p:p,score:score,matched:matched,name:name};
+    }).filter(function(x){return x.score>0;}).sort(function(a,b){
+      return b.score-a.score||b.matched-a.matched||a.name.localeCompare(b.name,"ar");
+    }).slice(0,5);
     return matches.map(function(x){
       var p=x.p;
-      return {name:String(p.name||"منتج"),brand:String(p.brand||p.brandName||p.manufacturer||"غير محددة"),price:priceText(p),code:String(p.code||p.sku||p.barcode||p.id||""),url:location.origin+"/product?id="+encodeURIComponent(String(p.id))};
+      var id=p.id==null?p._docId:p.id;
+      return {
+        name:String(p.name||p.title||p.productName||"منتج"),
+        brand:String(p.brand||p.brandName||p.manufacturer||"غير محددة"),
+        price:priceText(p),
+        code:String(p.code||p.sku||p.barcode||p.barCode||p.ean||id||""),
+        url:location.origin+"/product?id="+encodeURIComponent(String(id))
+      };
     });
   }
   function answerGeneral(query){
