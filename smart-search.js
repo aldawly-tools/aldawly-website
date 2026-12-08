@@ -59,6 +59,34 @@
       return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
     });
   }
+  // Common Arabic/English tool-name equivalents. These are search-only aliases;
+  // the product's displayed name and stored data remain unchanged.
+  var bilingualGroups = [
+    ["بنطه","بنط","drill bit","drill bits","twist drill"],
+    ["شنيور","دريل","drill","power drill"],
+    ["مفك","مفكات","screwdriver","screw driver"],
+    ["كماشه","كماشات","زراديه","pliers"],
+    ["لقمه","لقم","socket","sockets"],
+    ["شاكوش","مطرقه","hammer"],
+    ["منشار","saw"],
+    ["صاروخ","جلاخه","angle grinder","grinder"],
+    ["اسطوانه قطع","قرص قطع","cutting disc","cut off wheel"],
+    ["متر قياس","شريط قياس","tape measure","measuring tape"],
+    ["مفتاح انجليزي","مفتاح فرنساوي","adjustable wrench","adjustable spanner"],
+    ["مفتاح ربط","مفتاح","wrench","spanner"],
+    ["بنسة","كماشه","combination pliers"],
+    ["صنفرة","ورق صنفره","sandpaper","sanding paper"],
+    ["هيلتي","هامر","rotary hammer","hammer drill"]
+  ].map(function(group){return group.map(norm);});
+  function expandBilingual(value) {
+    var base=norm(value), padded=" "+base+" ", aliases=[];
+    bilingualGroups.forEach(function(group){
+      if(group.some(function(term){return term&&padded.includes(" "+term+" ");})){
+        aliases=aliases.concat(group);
+      }
+    });
+    return norm([base].concat(aliases).join(" "));
+  }
   function buildSearchIndex(list) {
     searchIndex = (Array.isArray(list) ? list : []).map(function(p) {
       if(p.hiddenFromStore===true)return null;
@@ -66,7 +94,8 @@
       var code=norm([p.sku,p.code,p.barcode,p.barCode,p.ean,p.ean13,p.gtin,p.upc,p.model,p.partNumber,p.id].join(" "));
       var category=norm(p.cat), details=norm([p.desc,p.specs].join(" "));
       var hay=norm([p.name,p.brand,p.brandName,p.manufacturer,p.cat,p.desc,p.specs,p.sku,p.code,p.barcode,p.barCode,p.ean,p.ean13,p.gtin,p.upc,p.model,p.partNumber,p.id].join(" "));
-      return {p:p,name:name,brand:brand,code:code,category:category,details:details,hay:hay};
+      var bilingual=expandBilingual(hay);
+      return {p:p,name:name,brand:brand,code:code,category:category,details:details,bilingual:bilingual,hay:hay};
     }).filter(function(entry){return entry&&entry.hay;});
   }
   function editDistanceWithin(a,b,limit) {
@@ -92,7 +121,7 @@
     });
   }
   function score(entry, terms) {
-    var fields=[entry.name,entry.brand,entry.code,entry.category,entry.details];
+    var fields=[entry.name,entry.brand,entry.code,entry.category,entry.details,entry.bilingual];
     var total=0;
     for(var i=0;i<terms.length;i++){
       var term=terms[i], best=0;
@@ -113,9 +142,9 @@
         }else if(index===2){
           if(exact)best=Math.max(best,120);
           else if(prefix||contains)best=Math.max(best,90);
-        }else if(exact||prefix||contains)best=Math.max(best,index===3?35:20);
+        }else if(exact||prefix||contains)best=Math.max(best,index===3?35:index===5?(exact?24:16):20);
         if(fuzzyWordMatch(term,field)){
-          best=Math.max(best,index===0?48:index===1?40:index===2?75:12);
+          best=Math.max(best,index===0?48:index===1?40:index===2?75:index===5?10:12);
         }
       });
       if(!best)return -1;
