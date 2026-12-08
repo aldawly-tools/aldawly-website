@@ -475,14 +475,26 @@
         });
       });
     }
-    if (mainImage && uniqueGallery.length) {
+    function loadMainGalleryImage() {
+      if (!mainImage || !uniqueGallery.length || !mainImage.isConnected) return;
+      // If the Firebase image loader has not initialized yet, wait for its ready event.
+      if (!uniqueGallery[0].url && typeof window.DAWLY_LOAD_PRODUCT_IMAGE !== "function") return;
+      galleryLoadPromises[0] = null;
       loadGalleryUrl(0).then(function (url) {
         if (url && mainImage.isConnected) {
           if (!mainImage.getAttribute("src") || mainImage.dataset.cloudImage) mainImage.src = url;
           resolvedGalleryUrls[0] = url;
+          mainImage.removeAttribute("data-cloud-image");
           fitDetailImageToItsOwnRatio();
         }
+      }).catch(function (error) {
+        console.warn("تعذر تحميل صورة المنتج:", error);
       });
+    }
+    if (mainImage && uniqueGallery.length) {
+      loadMainGalleryImage();
+      // product-cloud.js is a module and may initialize after this page renders.
+      window.addEventListener("dawly-product-image-loader-ready", loadMainGalleryImage);
     }
     if (imageHolder && uniqueGallery.length > 1) {
       let touchStartX = 0;
