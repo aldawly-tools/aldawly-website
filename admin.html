@@ -1110,6 +1110,34 @@ body:has(#loginCard:not(.hidden))>.wrap{width:min(100% - 28px,1080px)!important;
 /* Slightly reduce the overall admin page scale on phones */
 @media(max-width:700px){body{zoom:.90}}
 </style>
+<style id="dawly-desktop-login-fit">
+/* Desktop-only login sizing: fit the sign-in form at normal browser zoom. */
+@media (min-width: 651px){
+  body:has(#loginCard:not(.hidden)) { min-height:100vh!important; }
+  body:has(#loginCard:not(.hidden)) > .wrap{
+    width:calc(100% - 40px)!important;
+    max-width:960px!important;
+    min-height:100vh!important;
+    margin:0 auto!important;
+    display:flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+  }
+  #loginCard{
+    width:100%!important;
+    max-width:900px!important;
+    min-height:0!important;
+    margin:24px auto!important;
+    padding:38px 4%!important;
+  }
+  #loginCard:before{width:40%!important;padding:28px 18px!important;font-size:clamp(21px,2.5vw,32px)!important;line-height:1.9!important}
+  #loginCard:after{width:28%!important;border-width:20px!important}
+  #loginCard>*:not(:first-child),#loginCard h2{width:54%!important}
+  #loginCard h2{font-size:clamp(21px,2vw,26px)!important}
+  #loginCard .field{margin:13px 0!important}
+  #loginCard input{min-height:44px!important}
+}
+</style>
 </head>
 <body>
 
