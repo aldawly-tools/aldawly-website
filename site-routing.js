@@ -6,7 +6,7 @@
   var host = window.location.hostname.toLowerCase();
 
   if (host === LEGACY) {
-    var path = window.location.pathname.replace(/^\\/aldawly-website(?=\\/|$)/, "") || "/";
+    var path = window.location.pathname.replace(/^\/aldawly-website(?=\/|$)/, "") || "/";
     var params = new URLSearchParams(window.location.search);
     params.delete("__dawly_cart");
     var target = "https://" + PRIMARY + path +
