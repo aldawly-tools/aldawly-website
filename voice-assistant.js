@@ -233,6 +233,46 @@
       };
     });
   }
+  function isOffersRequest(query){
+    var q=normalize(query);
+    return (q.includes("عرض")||q.includes("عروض"))&&(q.includes("متاح")||q.includes("حالي")||q==="العروض"||q==="عروض");
+  }
+  function getActiveOffers(products){
+    var now=Date.now();
+    return products.filter(function(p){
+      var start=p.bulkDiscountStartsAt?Date.parse(p.bulkDiscountStartsAt):NaN;
+      var end=p.bulkDiscountEndsAt?Date.parse(p.bulkDiscountEndsAt):NaN;
+      var scheduled=!!(p.bulkDiscountStartsAt&&p.bulkDiscountEndsAt);
+      if(scheduled&&(!Number.isFinite(start)||!Number.isFinite(end)||now<start||now>=end))return false;
+      var timerEnd=p.offerTimerEnabled===true?Date.parse(p.offerEndsAt||""):NaN;
+      if(p.offerTimerEnabled===true&&(!Number.isFinite(timerEnd)||timerEnd<=now))return false;
+      var active=scheduled||(p.offerTimerEnabled===true&&Number.isFinite(timerEnd)&&timerEnd>now);
+      var percent=Number(p.discountPercent)||0;
+      var raw=String(p.price==null?"":p.price).replace(/[٠-٩]/g,function(d){return String("٠١٢٣٤٥٦٧٨٩".indexOf(d));}).replace(/[۰-۹]/g,function(d){return String("۰۱۲۳۴۵۶۷۸۹".indexOf(d));}).replace(/[^0-9.]/g,"");
+      return active&&percent>0&&Number(raw)>0&&p.hiddenFromStore!==true&&p.availability!=="unavailable";
+    }).sort(function(a,b){return (Number(b.discountPercent)||0)-(Number(a.discountPercent)||0);});
+  }
+  async function showActiveOffers(){
+    var products=await getCatalog();
+    var offers=getActiveOffers(products);
+    if(!offers.length){
+      var empty="مفيش عروض سارية حاليًا. تابعنا علشان توصلك العروض الجديدة.";
+      addMessage(empty,"assistant");speak(empty);return;
+    }
+    addMessage("🔥 لقيت "+offers.length+" عرض ساري حاليًا من الدولي:", "assistant");
+    offers.forEach(function(p){
+      var id=p.id==null?p._docId:p.id;
+      var name=String(p.name||p.title||p.productName||"منتج من الدولي");
+      var brand=String(p.brand||p.brandName||p.manufacturer||"الدولي");
+      var percent=Math.max(0,Math.min(90,Number(p.discountPercent)||0));
+      var raw=String(p.price==null?"":p.price).replace(/[٠-٩]/g,function(d){return String("٠١٢٣٤٥٦٧٨٩".indexOf(d));}).replace(/[۰-۹]/g,function(d){return String("۰۱۲۳۴۵۶۷۸۹".indexOf(d));}).replace(/[^0-9.]/g,"");
+      var base=Number(raw),current=Math.round(base*(1-percent/100)*100)/100;
+      var money=function(n){return new Intl.NumberFormat("en-US",{maximumFractionDigits:2}).format(n)+" جنيه";};
+      var url=location.origin+"/product?id="+encodeURIComponent(String(id));
+      addMessage(name+" — "+brand+" — خصم "+percent+"% — السعر قبل الخصم: "+money(base)+" — بعد الخصم: "+money(current),"assistant",url);
+    });
+    speak("لقيت "+offers.length+" عرض ساري حاليًا. تفاصيل المنتجات والأسعار ظاهرة قدامك.");
+  }
   function answerGeneral(query){
     var q=normalize(query);
     if(/^(السلام عليكم|سلام|اهلا|اهلين|مرحبا|صباح الخير|مساء الخير|ازيك|عامل ايه|هاي|hello|hi)$/.test(q))return "أهلاً بيك في الدولي! 😊 قول لي اسم المنتج اللي بتدور عليه وأنا أبحث لك عن سعره وبياناته.";
@@ -247,7 +287,7 @@
     var query=String(raw||"").trim();if(!query)return;
     addMessage(query,"user");input.value="";setStatus("بدور لك في منتجات الدولي...",true);
     try{
-      var general=answerGeneral(query);
+      if(isOffersRequest(query)){await showActiveOffers();setStatus("جاهز لسؤالك التالي",false);return;}\n      var general=answerGeneral(query);
       if(general){addMessage(general,"assistant");speak(general);setStatus("جاهز للمساعدة",false);return;}
       var results=await searchProducts(query);
       if(!results.length){
