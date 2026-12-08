@@ -1,6 +1,12 @@
 (function(){
 "use strict";
 if(document.getElementById("dawlyBotLauncher")) return;
+
+// Audio is intentionally disabled in Ask Dawly: no voice input or spoken replies.
+try {
+ if (window.speechSynthesis && typeof window.speechSynthesis.cancel==="function") window.speechSynthesis.cancel();
+ document.querySelectorAll("#assistantPageChat audio, #assistantPageChat [data-voice], #assistantPageChat [data-audio], #assistantPageChat .voice-button, #assistantPageChat .audio-button").forEach(function(el){el.remove();});
+} catch (_) {}
 var fullPage=document.body.dataset.assistantPage==="true";
 var products=Array.isArray(window.DAWLY_PRODUCTS)?window.DAWLY_PRODUCTS:[];
 var opened=false, history=[], chatTurns=[], aiSetupNoticeShown=false, aiBusy=false, catalogReady=Array.isArray(window.DAWLY_PRODUCTS)&&window.DAWLY_PRODUCTS.length>0, catalogWaiters=[];
@@ -23,7 +29,16 @@ function productScore(p,raw,expanded){var name=norm(p.name),full=ptext(p),score=
 function find(q){var raw=norm(q).split(" ").filter(function(t){return t.length>=2&&!stop.includes(t);});if(!raw.length)return [];var expanded=termsFor(q);var rows=products.filter(function(p){return p&&p.hiddenFromStore!==true;}).map(function(p){var r=productScore(p,raw,expanded);return {p:p,score:r.score,matched:r.matched};}).filter(function(x){return x.matched>=1&&x.score>=6;}).sort(function(a,b){return b.score-a.score;});if(!rows.length)return [];var best=rows[0].score;return rows.filter(function(x){return x.score>=Math.max(6,best*.65);}).slice(0,4).map(function(x){return x.p;});}
 function findForAI(q){var raw=norm(q).split(" ").filter(function(t){return t.length>=2&&!stop.includes(t);});if(!raw.length)return [];var expanded=termsFor(q);return products.filter(function(p){return p&&p.hiddenFromStore!==true;}).map(function(p){var r=productScore(p,raw,expanded);return {p:p,score:r.score,matched:r.matched};}).filter(function(x){return x.matched>=1&&x.score>=6;}).sort(function(a,b){return b.score-a.score;}).slice(0,12).map(function(x){return x.p;});}
 function price(p){var v=String(p.price==null?"":p.price).trim();if(!v)return "السعر عند التواصل";if(/استفسار|حسب الطلب/i.test(v))return esc(v);return /^(EGP|ج\.?م)/i.test(v)?esc(v):"EGP "+esc(v);}
-function card(p){var name=esc(p.name||"منتج من الدولي"),rawUrl=p.image||p.imageUrl||p.imageURL||p.photo||"",url=/^https?:\/\//i.test(String(rawUrl))?String(rawUrl):"",ids=Array.isArray(p.imageIds)?p.imageIds:[],iid=p.imageId||p.imageID||ids.find(Boolean)||p._docId||p.id||"",href="product.html?id="+encodeURIComponent(p.id);var im=url?'<img src="'+esc(url)+'" alt="'+name+'" loading="lazy">':iid?'<img data-bot-image="'+esc(iid)+'" alt="'+name+'" loading="lazy">':'<span>🔧</span>';return '<a class="dawly-bot-product" href="'+href+'" target="_blank" rel="noopener noreferrer" aria-label="عرض تفاصيل '+name+'"><div class="dawly-bot-product-img">'+im+'</div><div class="dawly-bot-product-info"><strong>'+name+'</strong><small>'+esc(p.brand||p.cat||"من كتالوج الدولي")+'</small><b>'+price(p)+'</b><span class="dawly-bot-product-open">عرض المنتج ←</span></div></a>';}
+function card(p){
+ var name=esc(p.name||"منتج من الدولي");
+ var rawUrl=p.image||p.imageUrl||p.imageURL||p.photo||p.photoUrl||p.photoURL||"";
+ var url=/^https?:\/\//i.test(String(rawUrl))?String(rawUrl):"";
+ var ids=Array.isArray(p.imageIds)?p.imageIds:[];
+ var iid=p.imageId||p.imageID||ids.find(Boolean)||p._docId||p.id||"";
+ var href="product.html?id="+encodeURIComponent(p.id);
+ var im=url?'<img src="'+esc(url)+'" alt="'+name+'" loading="eager">':iid?'<img data-bot-image="'+esc(iid)+'" alt="'+name+'" loading="eager">':'<span class="dawly-bot-image-missing">صورة المنتج غير مسجلة</span>';
+ return '<a class="dawly-bot-product" href="'+href+'" target="_blank" rel="noopener noreferrer" aria-label="عرض تفاصيل '+name+'"><div class="dawly-bot-product-img">'+im+'</div><div class="dawly-bot-product-info"><strong>'+name+'</strong><small>'+esc(p.brand||p.cat||"من كتالوج الدولي")+'</small><b>'+price(p)+'</b><span class="dawly-bot-product-open">عرض المنتج ←</span></div></a>';
+}
 function loadImages(root){if(!root||typeof window.DAWLY_LOAD_PRODUCT_IMAGE!=="function")return;root.querySelectorAll("img[data-bot-image]").forEach(function(im){if(im.dataset.loading||im.dataset.loaded==="1")return;im.dataset.loading="1";window.DAWLY_LOAD_PRODUCT_IMAGE(im.dataset.botImage).then(function(u){if(u&&im.isConnected){im.src=u;im.dataset.loaded="1";}else if(im.isConnected){im.dataset.loading="";im.alt="صورة المنتج غير متاحة";}}).catch(function(){if(im.isConnected){im.dataset.loading="";im.alt="تعذر تحميل صورة المنتج";}});});}
 function msg(t,who){var box=document.getElementById("dawlyBotMessages"),el=document.createElement("div");el.className="dawly-bot-msg "+who;var textNode=document.createElement("div");textNode.className="dawly-bot-msg-text";textNode.textContent=t;el.appendChild(textNode);if(who==="bot"&&document.body.dataset.whatsappHelper==="true"){var copy=document.createElement("button");copy.type="button";copy.className="dawly-wa-copy";copy.textContent="نسخ الرد";copy.addEventListener("click",function(){var value=textNode.textContent;navigator.clipboard&&navigator.clipboard.writeText? navigator.clipboard.writeText(value).then(function(){copy.textContent="تم النسخ";setTimeout(function(){copy.textContent="نسخ الرد";},1600);}).catch(function(){copy.textContent="حدد الرد وانسخه";}):(copy.textContent="حدد الرد وانسخه");});el.appendChild(copy);}box.appendChild(el);box.scrollTop=box.scrollHeight;}
 function show(list){
