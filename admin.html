@@ -1293,6 +1293,7 @@ body:has(#loginCard:not(.hidden))>.wrap{width:min(100% - 28px,1080px)!important;
         <section class="product-form-section">
           <div class="product-form-section-head"><span class="step">02</span><div><h3>السعر والمخزون</h3><p>حدد السعر والكمية وأي عرض خاص بالمنتج</p></div></div>
           <div class="product-form-grid">
+            <div class="field"><label for="manufacturerBarcode">الباركود الأصلي للقطعة</label><input id="manufacturerBarcode" inputmode="numeric" autocomplete="off" placeholder="امسح أو اكتب الباركود الموجود على العلبة"><small class="muted">يُستخدم للعثور على المنتج بكاميرا الموبايل.</small></div>
             <div class="field"><label for="price">السعر</label><input id="price" placeholder="السعر عند الاستفسار"><label for="saleByPiece" style="display:flex;align-items:center;gap:8px;margin-top:10px;font-weight:700;cursor:pointer"><input id="saleByPiece" type="checkbox" style="width:18px;height:18px;margin:0"> متاح البيع بالقطعة</label></div>
             <div class="field"><label for="stock">الكمية المتاحة بالمخزون</label><input id="stock" type="number" min="0" step="1" inputmode="numeric" placeholder="مثال: 25"><small class="muted">تُخصم الكمية تلقائيًا عند تأكيد الطلب.</small></div>
           </div>
@@ -3391,6 +3392,7 @@ async function editProduct(id) {
   syncCategoryGroupFromSubcategory();
   dawlyCategoryManual=true; if($("categoryAutoHint"))$("categoryAutoHint").textContent="تم الحفاظ على قسم المنتج الحالي: "+$("cat").value+". غيّره يدويًا إذا لزم.";
   $("price").value = product.price || "";
+  $("manufacturerBarcode").value = product.manufacturerBarcode || "";
    $("saleByPiece").checked = product.saleByPiece === true;
   $("stock").value = Number.isInteger(product.stock) && product.stock >= 0 ? String(product.stock) : "";
   $("discountPercent").value = String(Math.max(0,Math.min(90,Number(product.discountPercent)||0)));
@@ -4015,6 +4017,7 @@ $("productForm").addEventListener("submit", async function (event) {
       desc:$("desc").value.trim(),
       specs:collectSpecsText(),
       price:$("price").value.trim() || "السعر عند الاستفسار",
+      manufacturerBarcode:$("manufacturerBarcode").value.trim().replace(/\\s+/g,""),
        saleByPiece:$("saleByPiece").checked,
       stock:$("stock").value.trim()===""?null:Math.max(0,Math.floor(Number($("stock").value)||0)),
       discountPercent:Math.max(0,Math.min(90,Number($("discountPercent").value)||0)),
