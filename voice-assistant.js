@@ -283,9 +283,9 @@
       var base=Number(raw),current=Math.round(base*(1-percent/100)*100)/100;
       var money=function(n){return new Intl.NumberFormat("en-US",{maximumFractionDigits:2}).format(n)+" جنيه";};
       var url=location.origin+"/product?id="+encodeURIComponent(String(id));
-      var directImage=String(p.image||p.imageUrl||p.photo||(Array.isArray(p.images)?p.images.find(function(x){return typeof x==="string"&&/^https?:\\/\\//i.test(x);}):"")||"").trim();
+      var directImage=String(p.image||p.imageUrl||p.photo||(Array.isArray(p.images)?p.images.find(function(x){return typeof x==="string"&&(x.indexOf("http://")===0||x.indexOf("https://")===0);}):"")||"").trim();
       var imageId=(Array.isArray(p.imageIds)&&p.imageIds.find(Boolean))||p.imageId||p.imageID||"";
-      var imageUrl=directImage&&/^https?:\\/\\//i.test(directImage)?directImage:imageId?"/fb-product-image?id="+encodeURIComponent(String(imageId)):id!=null&&String(id).trim()?"/fb-product-image?id="+encodeURIComponent(String(id)):"";
+      var imageUrl=directImage&&(directImage.indexOf("http://")===0||directImage.indexOf("https://")===0)?directImage:imageId?"/fb-product-image?id="+encodeURIComponent(String(imageId)):id!=null&&String(id).trim()?"/fb-product-image?id="+encodeURIComponent(String(id)):"";
       addMessage(name+" — "+brand+" — خصم "+percent+"% — السعر قبل الخصم: "+money(base)+" — بعد الخصم: "+money(current),"assistant",url,imageUrl);
     });
     speak("لقيت "+offers.length+" عرض ساري حاليًا. تفاصيل المنتجات والأسعار ظاهرة قدامك.");
