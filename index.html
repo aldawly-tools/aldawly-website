@@ -608,6 +608,11 @@ html body .brand-mark{
  filter:drop-shadow(0 2px 2px rgba(0,0,0,.28)) drop-shadow(0 0 2px rgba(201,0,24,.18))!important;
 }
 </style>
+<style>
+.popular-products-section .popular-product-card{position:relative}
+.popular-products-section .popular-view-badge{position:absolute;top:10px;right:10px;z-index:2;padding:6px 10px;border-radius:20px;background:#fff4d7;color:#765500;font-size:11px;font-weight:900;box-shadow:0 2px 8px #00000012}
+.popular-products-section .popular-view-count{display:block;margin-top:7px;color:#68717b;font-size:11px;font-weight:800}
+</style>
 </head>
 
 <body>
@@ -812,6 +817,7 @@ html body .brand-mark{
   <div class="product-grid home-offers-grid" id="homeOffersGrid" aria-live="polite"></div>
  </div>
 </section>
+<section class="section popular-products-section" id="popularProductsSection" hidden aria-labelledby="popularProductsTitle"><div class="container"><div class="section-heading"><div><h2 class="section-title" id="popularProductsTitle">الأكثر مشاهدة</h2><p class="section-subtitle">المنتجات التي يهتم بها زوار الدولي</p></div><a class="text-link" href="products.html">كل المنتجات ‹</a></div><div class="product-grid" id="popularProductsGrid" aria-live="polite"></div></div></section>
 <section class="section dawly-all-tools" aria-labelledby="allToolsTitle"><div class="container"><div class="dawly-showcase"><div class="dawly-showcase-content"><span class="dawly-showcase-kicker">DAWLY TOOLS • ORIGINAL &amp; IMPORTED</span><h2 id="allToolsTitle">كل أدواتك الأصلية <span>في مكان واحد</span></h2><p>اكتشف تشكيلة العدد والأدوات الاحترافية من أشهر الماركات العالمية، واختر الأداة المناسبة لشغلك.</p><div class="dawly-brand-marquee" aria-label="اختار الماركة"><div class="dawly-showcase-brands" id="dawlyShowcaseBrands" aria-label="جميع الماركات المتاحة"></div></div><a class="dawly-showcase-cta" href="products.html">تصفح جميع المنتجات <span aria-hidden="true">←</span></a><small class="dawly-showcase-note">منتجات أصلية • شحن لجميع المحافظات • دعم فني</small></div></div></div></section>
 <section class="section" id="categories" aria-labelledby="categoriesTitle"><div class="container">
  <div class="section-heading"><div><h2 class="section-title" id="categoriesTitle">تسوق حسب القسم</h2><p class="section-subtitle">اختَر من الأقسام الأكثر طلبًا</p></div><a class="text-link" href="products.html#filterBar">كل الأقسام ‹</a></div>
@@ -998,6 +1004,7 @@ html body .brand-mark{
 })();
 </script>
 <script src="recently-viewed.js?v=1"></script>
+<script src="popular-products.js?v=20261208-1" defer></script>
 <script type="module" src="visitor-counter.js?v=visitor-fix-20261206-2"></script>
 
 <script>
