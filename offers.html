@@ -70,7 +70,7 @@ const $=id=>document.getElementById(id), pageUrl=location.origin+location.pathna
 let db=null;
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=v=>new Intl.NumberFormat("ar-EG",{maximumFractionDigits:2}).format(v)+" ج.م";
-function price(v){if(typeof v==="number"&&Number.isFinite(v))return v;const n=Number(String(v??"").replace(/[^0-9.]/g,""));return Number.isFinite(n)&&n>0?n:null}
+function price(v){if(typeof v==="number"&&Number.isFinite(v))return v;let s=String(v??"").trim();const digits={"٠":"0","١":"1","٢":"2","٣":"3","٤":"4","٥":"5","٦":"6","٧":"7","٨":"8","٩":"9","۰":"0","۱":"1","۲":"2","۳":"3","۴":"4","۵":"5","۶":"6","۷":"7","۸":"8","۹":"9"};s=s.replace(/[٠-٩۰-۹]/g,c=>digits[c]).replace(/[٬،]/g,",").replace(/[٫]/g,".");s=s.replace(/,(?=\d{3}(?:\D|$))/g,"").replace(/[^0-9.]/g,"");const n=Number(s);return Number.isFinite(n)&&n>0?n:null}
 function offerInfo(p){
  const now=Date.now(),hasStart=!!p.bulkDiscountStartsAt,hasEnd=!!p.bulkDiscountEndsAt;
  const start=hasStart?Date.parse(p.bulkDiscountStartsAt):NaN,end=hasEnd?Date.parse(p.bulkDiscountEndsAt):NaN;
