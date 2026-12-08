@@ -3,24 +3,24 @@ import { getProductById, productImageResponse } from "./_lib/product-og.js";
 export async function onRequest(context) {
   const url = new URL(context.request.url);
   const id = url.searchParams.get("id");
-  if (!id) return new Response("Missing product id", { status: 400 });
+  if (!id) return new Response("Missing image or product id", { status: 400 });
 
   try {
-    const product = await getProductById(id);
-    if (!product) return new Response("Product not found", { status: 404 });
+    // Accept either a product ID or the image document ID stored in imageId.
+    const directImage = await productImageResponse(String(id));
+    if (directImage.ok) return directImage;
 
-    // Prefer a public image URL when the catalog already has one.
+    const product = await getProductById(id);
+    if (!product) return directImage;
+
     const direct = product.image || product.imageUrl || product.photo || "";
     if (direct && /^https?:\/\//i.test(String(direct))) {
       return Response.redirect(String(direct), 302);
     }
 
-    // Support both current image fields and older gallery-shaped records.
-    let imageId =
-      (Array.isArray(product.imageIds) && product.imageIds[0]) ||
-      product.imageId ||
-      product.imageID ||
-      "";
+    const imageId =
+      (Array.isArray(product.imageIds) && product.imageIds.find(Boolean)) ||
+      product.imageId || product.imageID || "";
 
     if (!imageId && Array.isArray(product.images) && product.images.length) {
       const first = product.images[0];
@@ -29,16 +29,14 @@ export async function onRequest(context) {
         if (galleryUrl && /^https?:\/\//i.test(String(galleryUrl))) {
           return Response.redirect(String(galleryUrl), 302);
         }
-        imageId = first.id || first.imageId || "";
+        const galleryId = first.id || first.imageId || "";
+        if (galleryId) return await productImageResponse(String(galleryId));
       } else if (typeof first === "string" && /^https?:\/\//i.test(first)) {
         return Response.redirect(first, 302);
       }
     }
 
-    if (!imageId) {
-      return new Response("Product image not found", { status: 404 });
-    }
-
+    if (!imageId) return directImage;
     return await productImageResponse(String(imageId));
   } catch (error) {
     console.error("Product image preview error:", error);
