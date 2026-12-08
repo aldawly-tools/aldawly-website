@@ -703,3 +703,23 @@ a.dawly-bot-product .dawly-bot-product-info .dawly-bot-product-open{
 @media(max-width:480px){
  .dawly-bot-product-img{height:clamp(145px,48vw,190px)!important}
 }
+
+/* Voice and camera search controls in the assistant composer. */
+.dawly-bot-form .dawly-bot-tool-btn{
+ flex:0 0 44px!important;min-width:44px!important;min-height:44px!important;
+ display:grid!important;place-items:center!important;padding:0!important;
+ border:1px solid #d9dee5!important;border-radius:11px!important;
+ background:#f4f5f7!important;color:#202832!important;font-size:20px!important;
+ cursor:pointer!important;
+}
+.dawly-bot-form .dawly-bot-tool-btn.is-listening{
+ background:#ffe5e7!important;border-color:#c8101e!important;
+ box-shadow:0 0 0 3px #c8101e22!important;
+}
+.dawly-bot-photo{display:flex!important;flex-direction:column!important;gap:7px!important}
+.dawly-bot-photo img{display:block;max-width:min(220px,65vw);max-height:220px;object-fit:contain;border-radius:10px;background:#fff}
+@media(max-width:600px){
+ #dawlyBotPanel.dawly-bot-fullpage .dawly-bot-form{gap:5px!important}
+ #dawlyBotPanel.dawly-bot-fullpage .dawly-bot-form .dawly-bot-tool-btn{flex:0 0 42px!important;min-width:42px!important;min-height:48px!important;font-size:19px!important}
+ #dawlyBotPanel.dawly-bot-fullpage .dawly-bot-form button[type="submit"]{flex:0 0 66px!important;min-width:66px!important}
+}
