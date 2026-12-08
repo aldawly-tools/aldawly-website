@@ -1,12 +1,23 @@
 (function(){
 "use strict";
+/* Hard-disable speech and audio on Ask Dawly before widget initialization. */
+(function disableAskDawlyAudio(){
+ try{
+  if(window.speechSynthesis){try{window.speechSynthesis.cancel();}catch(_){}try{window.speechSynthesis.speak=function(){};}catch(_){}}
+  if(window.HTMLMediaElement)window.HTMLMediaElement.prototype.play=function(){try{this.pause();this.muted=true;this.volume=0;this.removeAttribute("autoplay");}catch(_){}return Promise.resolve();};
+  if(window.AudioContext)window.AudioContext.prototype.resume=function(){return Promise.resolve();};
+  if(window.webkitAudioContext)window.webkitAudioContext.prototype.resume=function(){return Promise.resolve();};
+  function clean(){
+   document.querySelectorAll("audio,video").forEach(function(e){try{e.pause();e.muted=true;e.volume=0;e.removeAttribute("autoplay");}catch(_){}});
+   document.querySelectorAll("[data-voice],[data-audio],[data-speech],.voice-button,.audio-button,.speak-button,.read-aloud,.tts-button").forEach(function(e){e.remove();});
+   document.querySelectorAll("button").forEach(function(e){var t=((e.textContent||"")+" "+(e.getAttribute("aria-label")||"")+" "+(e.title||"")).toLowerCase();if(/صوت|استمع|ميكروفون|تحدث صوت|voice|audio|speak|microphone|read aloud/.test(t))e.remove();});
+  }
+  clean();
+  if(document.documentElement)new MutationObserver(clean).observe(document.documentElement,{childList:true,subtree:true});
+  document.addEventListener("play",function(e){if(e.target&&/^(AUDIO|VIDEO)$/.test(e.target.tagName)){e.target.pause();e.target.muted=true;e.target.volume=0;}},true);
+ }catch(_){}
+})();
 if(document.getElementById("dawlyBotLauncher")) return;
-
-// Audio is intentionally disabled in Ask Dawly: no voice input or spoken replies.
-try {
- if (window.speechSynthesis && typeof window.speechSynthesis.cancel==="function") window.speechSynthesis.cancel();
- document.querySelectorAll("#assistantPageChat audio, #assistantPageChat [data-voice], #assistantPageChat [data-audio], #assistantPageChat .voice-button, #assistantPageChat .audio-button").forEach(function(el){el.remove();});
-} catch (_) {}
 var fullPage=document.body.dataset.assistantPage==="true";
 var products=Array.isArray(window.DAWLY_PRODUCTS)?window.DAWLY_PRODUCTS:[];
 var opened=false, history=[], chatTurns=[], aiSetupNoticeShown=false, aiBusy=false, catalogReady=Array.isArray(window.DAWLY_PRODUCTS)&&window.DAWLY_PRODUCTS.length>0, catalogWaiters=[];
