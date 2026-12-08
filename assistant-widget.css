@@ -669,3 +669,37 @@ a.dawly-bot-product .dawly-bot-product-info .dawly-bot-product-open{
 }
 
 
+
+
+/* Search results: product photography is the primary element. */
+.dawly-bot-product{
+ display:flex!important;flex-direction:column!important;gap:0!important;
+ padding:10px!important;overflow:hidden!important;
+ border:1px solid #dce2e8!important;border-radius:15px!important;
+ background:#fff!important;box-shadow:0 5px 16px #17232c0c!important;
+ text-decoration:none!important;
+}
+.dawly-bot-product-img{
+ width:100%!important;height:clamp(150px,26vw,220px)!important;flex:0 0 auto!important;
+ display:grid!important;place-items:center!important;overflow:hidden!important;
+ border-radius:11px!important;background:#f7f8f9!important;
+ border:1px solid #edf0f2!important;
+}
+.dawly-bot-product-img img{
+ display:block!important;width:100%!important;height:100%!important;
+ max-width:100%!important;max-height:100%!important;object-fit:contain!important;
+}
+.dawly-bot-image-missing{padding:12px;color:#89939c;font-size:12px;font-weight:800}
+.dawly-bot-product-info{padding:10px 3px 3px!important;gap:5px!important}
+.dawly-bot-product-info strong{font-size:14px!important;line-height:1.65!important}
+.dawly-bot-product-info small{font-size:11px!important}
+.dawly-bot-product-info b{font-size:15px!important}
+.dawly-bot-product-open{display:block!important;margin-top:4px;color:#a90f1b;font-size:12px;font-weight:900}
+@media(min-width:620px){
+ .dawly-bot-results{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+ .dawly-bot-results-title{grid-column:1/-1}
+ .dawly-bot-product-img{height:210px!important}
+}
+@media(max-width:480px){
+ .dawly-bot-product-img{height:clamp(145px,48vw,190px)!important}
+}
