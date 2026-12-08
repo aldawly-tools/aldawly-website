@@ -1541,50 +1541,9 @@ html body .masthead .search-form button{height:100%!important;background:#fff!im
 <script type="module" src="product-inline-piece.js?v=20261206-2"></script>
 
 
-<style id="dawly-install-card-design-20261208">
-#dawlyInstallCard{direction:rtl;display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:1180px;margin:9px auto;padding:10px 14px;border-radius:13px;background:#202020;border:1px solid rgba(255,204,0,.28);box-shadow:0 4px 12px rgba(0,0,0,.08);color:#fff;position:relative;overflow:hidden}
-#dawlyInstallCard:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:#ffcc00}
-#dawlyInstallCard .dawly-install-info{display:flex;align-items:center;gap:10px;min-width:0}
-#dawlyInstallCard .dawly-install-icon{width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;border-radius:10px;background:#ffcc00;color:#171717}
-#dawlyInstallCard .dawly-install-icon svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#dawlyInstallCard h2{margin:0 0 2px;color:#fff;font-size:15px;font-weight:900;line-height:1.35}
-#dawlyInstallCard p{margin:0;color:#dedede;font-size:11px;line-height:1.5;font-weight:600}
-#dawlyInstallCard .dawly-install-btn{flex:0 0 auto;min-height:32px;padding:0 12px;border:0;border-radius:8px;background:#ffcc00;color:#171717;font:800 12px Cairo,Tahoma,sans-serif;cursor:pointer;white-space:nowrap}
-#dawlyInstallCard .dawly-install-btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
-@media(max-width:620px){#dawlyInstallCard{margin:7px 10px;padding:9px 10px;gap:8px;border-radius:11px}#dawlyInstallCard .dawly-install-info{gap:8px}#dawlyInstallCard .dawly-install-icon{width:32px;height:32px;flex-basis:32px;border-radius:8px}#dawlyInstallCard .dawly-install-icon svg{width:19px;height:19px}#dawlyInstallCard h2{font-size:13px;margin-bottom:1px}#dawlyInstallCard p{font-size:10px;line-height:1.4}#dawlyInstallCard .dawly-install-btn{min-height:29px;padding:0 9px;font-size:10px}}
-</style>
-<script id="dawly-install-card-script">
-(function(){
- function init(){
-  var main=document.querySelector('main#mainContent,main');
-  if(!main||document.getElementById('dawlyInstallCard'))return;
-  if(window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true)return;
-  var card=document.createElement('section');
-  card.id='dawlyInstallCard';
-  card.setAttribute('aria-label','تثبيت تطبيق الدولي');
-  card.innerHTML='<div class="dawly-install-info"><div class="dawly-install-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M12 7v8m-3-3 3 3 3-3M10 18h4"/></svg></div><div><h2>تطبيق الدولي</h2><p>ثبّت التطبيق للوصول السريع للمنتجات.</p></div></div><button class="dawly-install-btn" type="button">تثبيت تطبيق الدولي</button>';
-  var hero=main.querySelector('.hero-shell');
-  if(hero&&hero.parentNode===main)hero.insertAdjacentElement('afterend',card);else main.insertBefore(card,main.firstChild);
-  var button=card.querySelector('button'),installEvent=null;
-  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();installEvent=e;button.textContent='ثبّت التطبيق الآن';});
-  window.addEventListener('appinstalled',function(){card.remove();installEvent=null;});
-  button.addEventListener('click',async function(){
-   if(installEvent){
-    installEvent.prompt();
-    try{await installEvent.userChoice;}catch(e){}
-    installEvent=null;
-    return;
-   }
-   var ua=navigator.userAgent||'';
-   if(/iphone|ipad|ipod/i.test(ua))alert('لتثبيت التطبيق: اضغط مشاركة من المتصفح، ثم اختر «إضافة إلى الشاشة الرئيسية».');
-   else alert('إذا لم تظهر نافذة التثبيت، افتح قائمة المتصفح ⋮ ثم اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».');
-  });
- }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
-})();
-</script>
 
-<script src="voice-assistant.js?v=20261208-free-4" defer></script>
+
+<script src="voice-assistant.js?v=20261208-free-5" defer></script>
 </body></html>
 
 
