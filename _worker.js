@@ -199,6 +199,25 @@ async function handleProductPage(request, env) {
     return response;
   } catch (error) {
     console.error("Product SEO rendering failed", {name:error && error.name || "Error", message:safeErrorMessage(error)});
+    // Keep the product page usable if server-side SEO lookup is unavailable.
+    // product-detail.js loads the public catalog in the browser using the same ?id= parameter.
+    try {
+      const fallbackUrl = new URL("/product.html", url.origin);
+      fallbackUrl.searchParams.set("id", id);
+      const fallback = await env.ASSETS.fetch(new Request(fallbackUrl.toString(), {
+        method: "GET",
+        headers: request.headers
+      }));
+      if (fallback.ok) {
+        const headers = new Headers(fallback.headers);
+        headers.set("cache-control", "no-store");
+        headers.set("x-dawly-product-render", "client-fallback");
+        return new Response(fallback.body, {status: 200, headers});
+      }
+      console.error("Product page client fallback returned", fallback.status);
+    } catch (fallbackError) {
+      console.error("Product page client fallback failed", safeErrorMessage(fallbackError));
+    }
     return new Response("Product page temporarily unavailable", {status:503, headers:{"content-type":"text/plain; charset=utf-8","cache-control":"no-store"}});
   }
 }
