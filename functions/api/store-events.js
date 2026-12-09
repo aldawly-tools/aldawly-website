@@ -20,8 +20,8 @@ export async function onRequest({request,env}){
   if(request.method==="GET"){
    const from=url.searchParams.get("from")||"",to=url.searchParams.get("to")||"";
    if(!validDay(from)||!validDay(to)||from>to)return json({error:"Invalid date range"},400);
-   const result=await env.DB.prepare("SELECT event_type AS eventType,visitor_id AS visitorId,day,product_id AS productId,product_name AS productName,brand,item_count AS itemCount,product_names AS productNames FROM store_events WHERE day>=? AND day<=? ORDER BY created_at DESC LIMIT 10000").bind(from,to).all();
-   return json({items:(result.results||[]).map(row=>({...row,itemCount:Number(row.itemCount)||0,productNames:(()=>{try{return JSON.parse(row.productNames||"[]")}catch(_){return []}})()}))});
+   const result=await env.DB.prepare("SELECT event_type AS eventType, product_name AS productName, COUNT(*) AS count FROM store_events WHERE day>=? AND day<=? GROUP BY event_type, product_name ORDER BY count DESC").bind(from,to).all();
+   return json({items:(result.results||[]).map(row=>({eventType:String(row.eventType),productName:String(row.productName||""),count:Number(row.count)||0}))});
   }
   return json({error:"Method not allowed"},405);
  }catch(error){console.error("Store events API failed:",error&&error.message||error);return json({error:"تعذر حفظ أو تحميل أحداث المتجر."},500);}
