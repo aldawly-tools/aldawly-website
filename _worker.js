@@ -300,8 +300,8 @@ function renderOffersSharePage(products) {
 async function handleOffersShare(request, env) {
   const cache = caches.default;
   // Versioned cache keys prevent an older redirect/interstitial response from being reused.
-  const cacheKey = new Request(new URL("/offers-share?__render=v2", request.url).toString(), {method:"GET"});
-  const staleKey = new Request(new URL("/offers-share?__render=v2&__stale=1", request.url).toString(), {method:"GET"});
+  const cacheKey = new Request(new URL("/offers-share?__render=v3", request.url).toString(), {method:"GET"});
+  const staleKey = new Request(new URL("/offers-share?__render=v3&__stale=1", request.url).toString(), {method:"GET"});
   if (request.method !== "GET" && request.method !== "HEAD") {
     return new Response("Method not allowed", {status:405, headers:{"allow":"GET, HEAD","cache-control":"no-store"}});
   }
@@ -310,13 +310,13 @@ async function handleOffersShare(request, env) {
     return request.method === "HEAD" ? new Response(null, {status:cached.status, headers:cached.headers}) : cached;
   }
   try {
-    const products = await loadProducts(env.FIRESTORE_API_KEY);
+    const products = await loadProducts(env.FIRESTORE_API_KEY || FIREBASE_WEB_API_KEY);
     const html = renderOffersSharePage(products);
     const response = new Response(html, {status:200, headers:{
       "content-type":"text/html; charset=utf-8",
       "cache-control":"public, max-age=30, s-maxage=60, stale-while-revalidate=120",
       "x-content-type-options":"nosniff",
-      "x-aldawly-share-page":"offers-v2"
+      "x-aldawly-share-page":"offers-v3"
     }});
     await cache.put(cacheKey, response.clone());
     await cache.put(staleKey, new Response(html, {status:200, headers:{
@@ -335,7 +335,7 @@ async function handleOffersShare(request, env) {
         "content-type":"text/html; charset=utf-8",
         "cache-control":"no-store",
         "x-content-type-options":"nosniff",
-        "x-aldawly-share-page":"offers-v2-stale"
+        "x-aldawly-share-page":"offers-v3-stale"
       }});
     }
     const fallback = '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تعذر تحميل العروض — الدولي</title><style>body{font-family:Tahoma,Arial,sans-serif;background:#f3f5f7;color:#20252b;margin:0;padding:24px;line-height:1.9}.box{max-width:680px;margin:8vh auto;background:#fff;padding:24px;border-radius:14px;border-top:4px solid #c81020}a{display:inline-block;background:#c81020;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none}</style></head><body><main class="box"><h1>تعذر تحميل العروض حاليًا</h1><p>لم نتمكن من الاتصال بقاعدة بيانات المنتجات. لم نعرض عددًا صفريًا حتى لا نظهر أن العروض غير موجودة بينما التحميل متعذر.</p><p>يرجى المحاولة بعد قليل.</p><a href="' + SITE + '/offers.html">فتح صفحة العروض</a></main></body></html>';
@@ -344,7 +344,7 @@ async function handleOffersShare(request, env) {
       "cache-control":"no-store",
       "retry-after":"60",
       "x-content-type-options":"nosniff",
-      "x-aldawly-share-page":"offers-v2-error"
+      "x-aldawly-share-page":"offers-v3-error"
     }});
   }
 }
