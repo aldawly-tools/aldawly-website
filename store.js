@@ -110,9 +110,9 @@
 
   function getProductImageId(item) {
     if (!item || typeof item !== "object") return "";
-    if (getProductImageId(item)) return String(getProductImageId(item));
-    if (Array.isArray(getProductImageId(item)s)) {
-      const first = getProductImageId(item)s.find(function (value) { return value != null && String(value).trim(); });
+    if (item.imageId) return String(item.imageId);
+    if (Array.isArray(item.imageIds)) {
+      const first = item.imageIds.find(function (value) { return value != null && String(value).trim(); });
       return first ? String(first) : "";
     }
     return "";
