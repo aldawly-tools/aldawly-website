@@ -1,14 +1,12 @@
 /* Anonymous traffic and product-view analytics. Admin accounts are excluded before any write. */
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
-import { getFirestore, doc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
 
 (async function trackStoreTraffic(){
  try {
   if(!window.DAWLY_FIREBASE_CONFIG)return;
   const app=getApps().length?getApps()[0]:initializeApp(window.DAWLY_FIREBASE_CONFIG);
   const auth=getAuth(app);
-  const db=getFirestore(app);
   const ADMIN_EMAILS=new Set(["elgoharemahmoud@gmail.com","ahmedelgohare90@gmail.com"].map(v=>v.toLowerCase()));
 
   // Wait for Firebase to restore the session. If auth cannot be checked, fail closed:
@@ -52,9 +50,15 @@ import { getFirestore, doc, setDoc, serverTimestamp } from "https://www.gstatic.
   let sourceAlreadyLogged=false;
   try{sourceAlreadyLogged=localStorage.getItem(sourceFlag)==="1";}catch(e){}
   if(!sourceAlreadyLogged){
-   setDoc(doc(db,"trafficSources",visitorId+"_"+day),{visitorId,day,source,createdAt:serverTimestamp()})
-    .then(()=>{try{localStorage.setItem(sourceFlag,"1");}catch(e){}})
-    .catch(error=>console.warn("Traffic source tracking:",error));
+   fetch("/api/traffic-source",{
+    method:"POST",
+    headers:{"content-type":"application/json","accept":"application/json"},
+    cache:"no-store",
+    body:JSON.stringify({visitorId,day,source})
+   }).then(response=>{
+    if(!response.ok)throw new Error("HTTP "+response.status);
+    try{localStorage.setItem(sourceFlag,"1");}catch(e){}
+   }).catch(error=>console.warn("Traffic source tracking:",error));
   }
 
   const isProductPage=/(?:^|\/)product(?:\.html)?\/?$/i.test(location.pathname);
