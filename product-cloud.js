@@ -139,10 +139,10 @@ if (!config.apiKey || !config.projectId) {
       publishProducts(cached.products);
       window.dispatchEvent(new Event("dawly-catalog-ready"));
     }
-    // Refresh a local copy at most once per minute. Cloudflare serves the
+    // Refresh a local copy at most once every five minutes. Cloudflare serves the
     // shared catalog cache, so customer browsers no longer read every product
     // document directly from Firestore.
-    if (!cached || !cached.products.length || cacheAge > 60 * 1000) {
+    if (!cached || !cached.products.length || cacheAge > 5 * 60 * 1000) {
       refreshCatalog();
     }
 
