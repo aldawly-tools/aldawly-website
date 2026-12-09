@@ -98,7 +98,7 @@ async function loadProducts(apiKey) {
     }
     products.sort((a,b) => String(a.name).localeCompare(String(b.name), "ar"));
     const body = JSON.stringify(products);
-    await cache.put(freshKey, new Response(body, {headers:{"content-type":"application/json","cache-control":"public, max-age=60"}}));
+    await cache.put(freshKey, new Response(body, {headers:{"content-type":"application/json","cache-control":"public, max-age=300"}}));
     await cache.put(staleKey, new Response(body, {headers:{"content-type":"application/json","cache-control":"public, max-age=86400"}}));
     return products;
   } catch (error) {
@@ -333,7 +333,7 @@ async function handleOffersShare(request, env) {
     const html = renderOffersSharePage(products);
     const response = new Response(html, {status:200, headers:{
       "content-type":"text/html; charset=utf-8",
-      "cache-control":"public, max-age=30, s-maxage=60, stale-while-revalidate=120",
+      "cache-control":"public, max-age=300, s-maxage=300, stale-while-revalidate=600",
       "x-content-type-options":"nosniff",
       "x-aldawly-share-page":"offers-v4"
     }});
