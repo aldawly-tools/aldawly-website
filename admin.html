@@ -3990,14 +3990,27 @@ $("productForm").addEventListener("submit", async function (event) {
   message(saveStatus, "جارٍ مراجعة المنتجات لمنع التكرار…");
   let latestProducts;
   try {
-    const latestSnapshot = await getDocs(collection(db, "products"));
-    latestProducts = latestSnapshot.docs.map(function (snapshot) {
-      const data = snapshot.data();
-      return Object.assign({}, data, {id: data.id != null ? data.id : snapshot.id});
+    // Use the shared Cloudflare catalog (D1 + edge cache) instead of reading
+    // the entire Firestore products collection on every admin save.
+    const catalogResponse = await fetch("/api/catalog", {
+      method:"GET",
+      cache:"no-store",
+      headers:{"accept":"application/json"}
+    });
+    if (!catalogResponse.ok) throw new Error("Catalog API returned " + catalogResponse.status);
+    const catalogPayload = await catalogResponse.json();
+    if (!catalogPayload || !Array.isArray(catalogPayload.products)) {
+      throw new Error("Catalog API returned invalid data");
+    }
+    latestProducts = catalogPayload.products.map(function (data) {
+      return Object.assign({}, data, {
+        id:data.id != null ? data.id : data._docId,
+        _docId:data._docId || String(data.id || "")
+      });
     });
   } catch (checkError) {
     $("saveBtn").disabled = false;
-    message(saveStatus, "تعذر مراجعة قائمة المنتجات الآن؛ لم يتم الحفظ لتجنب إضافة منتج مكرر. تحقق من الاتصال وحاول مرة أخرى.");
+    message(saveStatus, "تعذر مراجعة كتالوج Cloudflare الآن؛ لم يتم الحفظ لتجنب إضافة منتج مكرر. حاول مرة أخرى بعد عودة الاتصال.");
     console.error("Duplicate product check failed:", checkError);
     return;
   }
