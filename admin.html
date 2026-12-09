@@ -2240,8 +2240,8 @@ async function loadAnalytics(force){
    eventTrackingReady=false;
    console.warn("Conversion analytics are waiting for Firestore storeEvents rules:",eventError);
   }
-  const unique=new Set(records.map(v=>String(v.visitorId||"")).filter(Boolean));
-  const countDay=day=>records.filter(v=>v.day===day).length;
+  const uniqueCount=Number(visitRangeData.uniqueVisitors)||0;
+  const countDay=day=>Number((records.find(v=>v.day===day)||{}).count)||0;
   const weekDays=Array.from({length:7},(_,i)=>shiftDay(today,i-6));
   const week=weekDays.reduce((sum,day)=>sum+countDay(day),0);
   const month=records.reduce((sum,v)=>sum+(Number(v.count)||0),0);
