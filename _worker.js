@@ -607,6 +607,58 @@ async function handleProductViewCount(request, env) {
 }
 
 
+
+async function handleAdminCatalogProduct(request, env, url) {
+  const json = (data, status=200) => new Response(JSON.stringify(data), {status, headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});
+  if (request.method !== "POST") return json({error:"Method not allowed"},405);
+  const authHeader = request.headers.get("Authorization") || "";
+  const tokenMatch = authHeader.match(/^Bearer\\s+(.+)$/i);
+  if (!tokenMatch) return json({error:"يلزم تسجيل الدخول بحساب الإدارة."},401);
+  let verified;
+  try {
+    const lookup = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=" + FIREBASE_WEB_API_KEY, {
+      method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({idToken:tokenMatch[1]})
+    });
+    if (!lookup.ok) return json({error:"تعذر التحقق من جلسة الإدارة."},401);
+    const payload = await lookup.json();
+    verified = payload.users && payload.users[0];
+  } catch (_) { return json({error:"تعذر التحقق من جلسة الإدارة."},503); }
+  const email = String(verified && verified.email || "").toLowerCase();
+  const google = Array.isArray(verified && verified.providerUserInfo) && verified.providerUserInfo.some(p => p.providerId === "google.com");
+  if (!verified || !["elgoharemahmoud@gmail.com","ahmedelgohare90@gmail.com"].includes(email) || !(verified.emailVerified === true || google)) {
+    return json({error:"غير مصرح بهذا الحساب."},403);
+  }
+  let body;
+  try { body = await request.json(); } catch (_) { return json({error:"بيانات غير صالحة."},400); }
+  const product = body && body.product;
+  const id = String(product && (product._docId || product.id) || "").trim();
+  if (!product || typeof product !== "object" || !id || id.length > 120 || !String(product.name || "").trim()) {
+    return json({error:"بيانات المنتج غير مكتملة."},400);
+  }
+  if (JSON.stringify(product).length > 450000) return json({error:"بيانات المنتج أكبر من المسموح."},413);
+  try {
+    let catalog = await readD1Catalog(env);
+    if (!catalog) catalog = {products:await loadProducts(env.FIRESTORE_API_KEY || FIREBASE_WEB_API_KEY, env)};
+    const products = catalog.products.filter(p => String(p._docId || p.id) !== id);
+    products.push(Object.assign({}, product, {_docId:id}));
+    products.sort((a,b) => String(a.name || "").localeCompare(String(b.name || ""), "ar"));
+    await writeD1Catalog(env, products);
+    const cache = caches.default;
+    const keys = [
+      new Request(url.origin + "/api/catalog"),
+      new Request(url.origin + "/api/catalog?__catalog_stale=1"),
+      new Request(url.origin + "/ai-catalog.html"),
+      new Request(SITE + "/__internal/products-catalog-v2"),
+      new Request(SITE + "/__internal/products-catalog-stale-v2")
+    ];
+    await Promise.all(keys.map(key => cache.delete(key)));
+    return json({ok:true, productId:id, catalogCount:products.length},200);
+  } catch (error) {
+    console.error("Admin catalog sync failed", safeErrorMessage(error));
+    return json({error:"تم حفظ المنتج، لكن تعذر تحديث نسخة الكتالوج السريعة."},503);
+  }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -665,6 +717,7 @@ export default {
     }
     if (url.pathname === "/api/visit-counts") return handleVisitCounts(request, env);
     if (url.pathname === "/api/product-view-count") return handleProductViewCount(request, env);
+    if (url.pathname === "/api/admin/catalog-product") return handleAdminCatalogProduct(request, env, url);
     if (url.pathname === "/api/catalog") {
       const cacheKey = new Request(url.origin + url.pathname, {method:"GET"});
       const staleKey = new Request(url.origin + url.pathname + "?__catalog_stale=1", {method:"GET"});
