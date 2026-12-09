@@ -2221,25 +2221,20 @@ async function loadAnalytics(force){
   if(!liveVisitResponse.ok)throw new Error("تعذر قراءة عداد الزيارات الفعلي: "+liveVisitResponse.status);
   const liveVisitCounts=await liveVisitResponse.json();
   // Cloudflare already supplies all-time and today totals; avoid a duplicate Firestore count request.
-  const [visitRangeResponse,sourceRangeResponse,productViewResponse]=await Promise.all([
+  const [visitRangeResponse,sourceRangeResponse,productViewResponse,eventRangeResponse]=await Promise.all([
    fetch("/api/visit-counts?from="+encodeURIComponent(monthStart)+"&to="+encodeURIComponent(today),{cache:"no-store",headers:{"accept":"application/json"}}),
    fetch("/api/traffic-source?from="+encodeURIComponent(monthStart)+"&to="+encodeURIComponent(today),{cache:"no-store",headers:{"accept":"application/json"}}),
-   fetch("/api/product-view-count?from="+encodeURIComponent(monthStart)+"&to="+encodeURIComponent(today),{cache:"no-store",headers:{"accept":"application/json"}})
+   fetch("/api/product-view-count?from="+encodeURIComponent(monthStart)+"&to="+encodeURIComponent(today),{cache:"no-store",headers:{"accept":"application/json"}}),
+   fetch("/api/store-events?from="+encodeURIComponent(monthStart)+"&to="+encodeURIComponent(today),{cache:"no-store",headers:{"accept":"application/json"}})
   ]);
   if(!visitRangeResponse.ok)throw new Error("تعذر تحميل سجل الزيارات: "+visitRangeResponse.status);
   if(!sourceRangeResponse.ok)throw new Error("تعذر تحميل مصادر الزيارات: "+sourceRangeResponse.status);
   if(!productViewResponse.ok)throw new Error("تعذر تحميل مشاهدات المنتجات: "+productViewResponse.status);
-  const [visitRangeData,sourceRangeData,productViewData]=await Promise.all([visitRangeResponse.json(),sourceRangeResponse.json(),productViewResponse.json()]);
+  if(!eventRangeResponse.ok)throw new Error("تعذر تحميل أحداث المتجر: "+eventRangeResponse.status);
+  const [visitRangeData,sourceRangeData,productViewData,eventRangeData]=await Promise.all([visitRangeResponse.json(),sourceRangeResponse.json(),productViewResponse.json(),eventRangeResponse.json()]);
   const records=Array.isArray(visitRangeData.daily)?visitRangeData.daily:[];
-  let eventRecords=[];
-  let eventTrackingReady=true;
-  try{
-   const eventSnap=await getDocs(query(collection(db,"storeEvents"),where("day",">=",monthStart),where("day","<=",today)));
-   eventRecords=eventSnap.docs.map(d=>d.data());
-  }catch(eventError){
-   eventTrackingReady=false;
-   console.warn("Conversion analytics are waiting for Firestore storeEvents rules:",eventError);
-  }
+  const eventRecords=Array.isArray(eventRangeData.items)?eventRangeData.items:[];
+  const eventTrackingReady=true;
   const uniqueCount=Number(visitRangeData.uniqueVisitors)||0;
   const countDay=day=>Number((records.find(v=>v.day===day)||{}).count)||0;
   const weekDays=Array.from({length:7},(_,i)=>shiftDay(today,i-6));
