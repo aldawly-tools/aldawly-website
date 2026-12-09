@@ -4114,6 +4114,22 @@ $("productForm").addEventListener("submit", async function (event) {
     };
     await setDoc(doc(db, "products", String(id)), product);
     productSaved = true;
+    // Update the Cloudflare D1 catalog immediately after the Firestore write.
+    // This keeps duplicate checks current without another full products read.
+    let catalogSyncWarning = "";
+    try {
+      const adminToken = await auth.currentUser.getIdToken();
+      const syncResponse = await fetch("/api/admin/catalog-product", {
+        method:"POST",
+        headers:{"content-type":"application/json","authorization":"Bearer " + adminToken},
+        body:JSON.stringify({product:Object.assign({}, product, {_docId:String(id)})})
+      });
+      const syncPayload = await syncResponse.json().catch(function(){return {};});
+      if (!syncResponse.ok || !syncPayload.ok) throw new Error(syncPayload.error || "Catalog sync failed");
+    } catch (catalogSyncError) {
+      console.error("Cloudflare catalog sync failed after product save:", catalogSyncError);
+      catalogSyncWarning = " تنبيه: تم حفظ المنتج، لكن تحديث كتالوج Cloudflare تأخر؛ أعد تحميل لوحة الإدارة بعد قليل.";
+    }
     await markCatalogChanged();
     if (imageChanged && previousImageIds.length) {
       const obsoleteIds = previousImageIds.filter(function (oldId) { return !imageIds.includes(oldId); });
@@ -4131,7 +4147,7 @@ $("productForm").addEventListener("submit", async function (event) {
     saveCatalogCache();
     renderProducts();
     resetForm();
-    message(saveStatus, previous ? "تم تحديث المنتج بنجاح." : "تم إضافة المنتج بنجاح.");
+    message(saveStatus, (previous ? "تم تحديث المنتج بنجاح." : "تم إضافة المنتج بنجاح.") + catalogSyncWarning);
     // بعد تعديل منتج موجود، ارجع تلقائيًا إلى قائمة المنتجات؛ الإضافة الجديدة تبقى في نموذج الإضافة.
     if (previous) {
       showAdminTab("catalogPanel");
