@@ -654,7 +654,7 @@ export default {
       if (cached) return cached;
 
       try {
-        const products = await loadProducts(env.FIRESTORE_API_KEY);
+        const products = await loadProducts(env.FIRESTORE_API_KEY || FIREBASE_WEB_API_KEY);
         const html = render(products);
         const response = new Response(html, {status:200, headers:{
           "content-type":"text/html; charset=utf-8",
