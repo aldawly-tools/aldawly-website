@@ -64,16 +64,48 @@ function pricing(p, now) {
 function dateLabel(ms) {
   return new Intl.DateTimeFormat("ar-EG", {dateStyle:"medium", timeStyle:"short", timeZone:"Africa/Cairo"}).format(new Date(ms));
 }
-async function loadProducts(apiKey) {
-  if (!apiKey) throw new Error("Missing FIRESTORE_API_KEY secret");
+async function ensureD1Catalog(env) {
+  if (!env || !env.DB) return false;
+  await env.DB.exec("CREATE TABLE IF NOT EXISTS catalog_products (product_id TEXT NOT NULL, generation TEXT NOT NULL, data_json TEXT NOT NULL, PRIMARY KEY (product_id, generation)); CREATE INDEX IF NOT EXISTS idx_catalog_products_generation ON catalog_products(generation); CREATE TABLE IF NOT EXISTS catalog_sync_state (id TEXT PRIMARY KEY, generation TEXT NOT NULL, synced_at INTEGER NOT NULL, product_count INTEGER NOT NULL);");
+  return true;
+}
+async function readD1Catalog(env) {
+  if (!await ensureD1Catalog(env)) return null;
+  const state = await env.DB.prepare("SELECT generation, synced_at, product_count FROM catalog_sync_state WHERE id = 'main'").first();
+  if (!state) return null;
+  const rows = await env.DB.prepare("SELECT data_json FROM catalog_products WHERE generation = ? ORDER BY product_id").bind(state.generation).all();
+  const products = (rows.results || []).map(row => { try { return JSON.parse(row.data_json); } catch (_) { return null; } }).filter(Boolean);
+  if (products.length !== Number(state.product_count)) return null;
+  return {products, syncedAt:Number(state.synced_at) || 0};
+}
+async function writeD1Catalog(env, products) {
+  if (!await ensureD1Catalog(env)) return;
+  const generation = Date.now().toString() + "-" + crypto.randomUUID();
+  const statements = [];
+  for (const product of products) {
+    const id = String(product && (product._docId || product.id) || "").trim();
+    if (!id) continue;
+    statements.push(env.DB.prepare("INSERT INTO catalog_products (product_id, generation, data_json) VALUES (?, ?, ?) ON CONFLICT(product_id, generation) DO UPDATE SET data_json = excluded.data_json").bind(id, generation, JSON.stringify(product)));
+  }
+  for (let i = 0; i < statements.length; i += 100) await env.DB.batch(statements.slice(i, i + 100));
+  await env.DB.prepare("INSERT INTO catalog_sync_state (id, generation, synced_at, product_count) VALUES ('main', ?, ?, ?) ON CONFLICT(id) DO UPDATE SET generation = excluded.generation, synced_at = excluded.synced_at, product_count = excluded.product_count").bind(generation, Date.now(), statements.length).run();
+  await env.DB.prepare("DELETE FROM catalog_products WHERE generation != ?").bind(generation).run();
+}
+async function loadProducts(apiKey, env) {
+  const d1 = await readD1Catalog(env).catch(error => { console.warn("D1 catalog read failed", safeErrorMessage(error)); return null; });
+  if (d1 && Date.now() - d1.syncedAt < 5 * 60 * 1000) return d1.products;
   const cache = caches.default;
   const freshKey = new Request(SITE + "/__internal/products-catalog-v2");
   const staleKey = new Request(SITE + "/__internal/products-catalog-stale-v2");
   const fresh = await cache.match(freshKey);
-  if (fresh) return await fresh.json();
-
+  if (fresh) {
+    const products = await fresh.json();
+    if (!d1 || Date.now() - d1.syncedAt >= 5 * 60 * 1000) await writeD1Catalog(env, products).catch(error => console.warn("D1 catalog refresh failed", safeErrorMessage(error)));
+    return products;
+  }
   const stale = await cache.match(staleKey);
   try {
+    if (!apiKey) throw new Error("Missing FIRESTORE_API_KEY secret");
     let url = new URL("https://firestore.googleapis.com/v1/projects/" + PROJECT_ID + "/databases/(default)/documents/products");
     url.searchParams.set("pageSize", "1000");
     url.searchParams.set("key", apiKey);
@@ -90,21 +122,21 @@ async function loadProducts(apiKey) {
         if (p.name) products.push(p);
       }
       url = payload.nextPageToken ? new URL("https://firestore.googleapis.com/v1/projects/" + PROJECT_ID + "/databases/(default)/documents/products") : null;
-      if (url) {
-        url.searchParams.set("pageSize", "1000");
-        url.searchParams.set("key", apiKey);
-        url.searchParams.set("pageToken", payload.nextPageToken);
-      }
+      if (url) { url.searchParams.set("pageSize", "1000"); url.searchParams.set("key", apiKey); url.searchParams.set("pageToken", payload.nextPageToken); }
     }
     products.sort((a,b) => String(a.name).localeCompare(String(b.name), "ar"));
+    await writeD1Catalog(env, products);
     const body = JSON.stringify(products);
     await cache.put(freshKey, new Response(body, {headers:{"content-type":"application/json","cache-control":"public, max-age=300"}}));
     await cache.put(staleKey, new Response(body, {headers:{"content-type":"application/json","cache-control":"public, max-age=86400"}}));
     return products;
   } catch (error) {
+    if (d1) { console.warn("Firestore catalog request failed; serving D1 catalog", safeErrorMessage(error)); return d1.products; }
     if (stale) {
       console.warn("Firestore catalog request failed; serving stale catalog", safeErrorMessage(error));
-      return await stale.json();
+      const products = await stale.json();
+      await writeD1Catalog(env, products).catch(writeError => console.warn("D1 stale catalog seed failed", safeErrorMessage(writeError)));
+      return products;
     }
     throw error;
   }
@@ -204,7 +236,7 @@ async function handleProductPage(request, env) {
   const cached = await cache.match(cacheKey);
   if (cached) return cached;
   try {
-    const products = await loadProducts(env.FIRESTORE_API_KEY || FIREBASE_WEB_API_KEY);
+    const products = await loadProducts(env.FIRESTORE_API_KEY || FIREBASE_WEB_API_KEY, env);
     const product = products.find(item => String(item.id) === String(id));
     if (!product) return new Response("Product not found", {status:404, headers:{"content-type":"text/plain; charset=utf-8","x-robots-tag":"noindex"}});
     const assetUrl = new URL("/product.html", url.origin);
@@ -329,7 +361,7 @@ async function handleOffersShare(request, env) {
     return request.method === "HEAD" ? new Response(null, {status:cached.status, headers:cached.headers}) : cached;
   }
   try {
-    const products = await loadProducts(env.FIRESTORE_API_KEY || FIREBASE_WEB_API_KEY);
+    const products = await loadProducts(env.FIRESTORE_API_KEY || FIREBASE_WEB_API_KEY, env);
     const html = renderOffersSharePage(products);
     const response = new Response(html, {status:200, headers:{
       "content-type":"text/html; charset=utf-8",
@@ -384,8 +416,8 @@ function productImageUrls(product) {
   }
   return [...new Set(images)];
 }
-async function renderProductSitemap(apiKey) {
-  const products = await loadProducts(apiKey);
+async function renderProductSitemap(apiKey, env) {
+  const products = await loadProducts(apiKey, env);
   const fixed = [
     SITE + "/",
     SITE + "/products.html",
@@ -590,7 +622,7 @@ export default {
     if (url.pathname === "/offers-share") return handleOffersShare(request, env);
     if (url.pathname === "/sitemap.xml") {
       try {
-        const xml = await renderProductSitemap(env.FIRESTORE_API_KEY || FIREBASE_WEB_API_KEY);
+        const xml = await renderProductSitemap(env.FIRESTORE_API_KEY || FIREBASE_WEB_API_KEY, env);
         return new Response(xml, {status:200, headers:{
           "content-type":"application/xml; charset=utf-8",
           "cache-control":"public, max-age=300, s-maxage=1800, stale-while-revalidate=3600",
@@ -614,7 +646,7 @@ export default {
       if (cached) return cached;
 
       try {
-        const products = await loadProducts(env.FIRESTORE_API_KEY || FIREBASE_WEB_API_KEY);
+        const products = await loadProducts(env.FIRESTORE_API_KEY || FIREBASE_WEB_API_KEY, env);
         const payload = {products, updatedAt:Date.now()};
         const response = new Response(JSON.stringify(payload), {status:200, headers:{
           "content-type":"application/json; charset=utf-8",
@@ -654,7 +686,7 @@ export default {
       if (cached) return cached;
 
       try {
-        const products = await loadProducts(env.FIRESTORE_API_KEY || FIREBASE_WEB_API_KEY);
+        const products = await loadProducts(env.FIRESTORE_API_KEY || FIREBASE_WEB_API_KEY, env);
         const html = render(products);
         const response = new Response(html, {status:200, headers:{
           "content-type":"text/html; charset=utf-8",
