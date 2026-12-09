@@ -229,10 +229,20 @@ function offerPercent(input) {
   return Math.max(0, Math.min(90, Number(raw) || 0));
 }
 function getShareOffer(product, now) {
+  // Keep this filter and schedule logic identical to offerInfo() in offers.html.
   if (product.hiddenFromStore === true || product.availability === "unavailable") return null;
-  const base = parsePrice(product.price);
+  const rawPrice = String(product.price ?? "").trim();
+  const digits = {"٠":"0","١":"1","٢":"2","٣":"3","٤":"4","٥":"5","٦":"6","٧":"7","٨":"8","٩":"9","۰":"0","۱":"1","۲":"2","۳":"3","۴":"4","۵":"5","۶":"6","۷":"7","۸":"8","۹":"9"};
+  const normalizedPrice = rawPrice
+    .replace(/[٠-٩۰-۹]/g, d => digits[d])
+    .replace(/[٬،]/g, ",").replace(/[٫]/g, ".")
+    .replace(/,(?=\\d{3}(?:\\D|$))/g, "")
+    .replace(/[^0-9.]/g, "");
+  const parsedPrice = typeof product.price === "number" && Number.isFinite(product.price)
+    ? product.price : Number(normalizedPrice);
+  const base = Number.isFinite(parsedPrice) && parsedPrice > 0 ? parsedPrice : null;
   const percent = offerPercent(product.discountPercent);
-  if (!base || !percent) return null;
+  if (base === null || !percent) return null;
   const hasStart = !!product.bulkDiscountStartsAt;
   const hasEnd = !!product.bulkDiscountEndsAt;
   const start = hasStart ? Date.parse(product.bulkDiscountStartsAt) : NaN;
@@ -241,6 +251,7 @@ function getShareOffer(product, now) {
   if (hasEnd && now >= end) return null;
   if (hasStart && now < start) return {product, state:"upcoming", base, percent, start};
   let deadline = hasEnd ? end : 0;
+  // An individual timer applies only when no bulk schedule is configured.
   if (!hasStart && !hasEnd && product.offerTimerEnabled === true) {
     const individualEnd = Date.parse(product.offerEndsAt || "");
     if (!Number.isFinite(individualEnd) || individualEnd <= now) return null;
