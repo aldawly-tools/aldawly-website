@@ -51,24 +51,29 @@ if (!config.apiKey || !config.projectId) {
     }
     async function readSavedImage(key) {
       const database = await openImageCache();
-      if (!database) return "";
+      if (!database) return null;
       return new Promise(function(resolve) {
         try {
           const request = database.transaction("images", "readonly").objectStore("images").get(key);
           request.onsuccess = function() {
             const row = request.result;
-            resolve(row && Date.now() - Number(row.savedAt || 0) < 7 * 24 * 60 * 60 * 1000 ? String(row.url || "") : "");
+            if (!row || Date.now() - Number(row.savedAt || 0) >= (row.missing ? 60 * 60 * 1000 : 7 * 24 * 60 * 60 * 1000)) {
+              resolve(null);
+              return;
+            }
+            resolve({url:String(row.url || ""), missing:!!row.missing});
           };
-          request.onerror = function() { resolve(""); };
-        } catch (_) { resolve(""); }
+          request.onerror = function() { resolve(null); };
+        } catch (_) { resolve(null); }
       });
     }
-    async function saveImage(key, url) {
-      if (!url) return;
+    async function saveImage(key, url, missing) {
       const database = await openImageCache();
       if (!database) return;
       try {
-        database.transaction("images", "readwrite").objectStore("images").put({id:key, url:url, savedAt:Date.now()});
+        database.transaction("images", "readwrite").objectStore("images").put({
+          id:key, url:url || "", missing:!!missing, savedAt:Date.now()
+        });
       } catch (_) {}
     }
 
@@ -77,11 +82,12 @@ if (!config.apiKey || !config.projectId) {
       if (imageCache.has(key)) return imageCache.get(key);
       const pending = (async function() {
         const saved = await readSavedImage(key);
-        if (saved) return saved;
+        if (saved) return saved.url;
         const snapshot = await getDoc(doc(db, "productImages", key));
         const url = snapshot.exists() ? String(snapshot.data().data || "") : "";
-        if (url) saveImage(key, url).catch(function() {});
-        // Show the downloaded image immediately; persist it in IndexedDB in the background.
+        // Cache successful images for seven days and missing/empty image records for one hour.
+        // This prevents repeated Firestore reads for products without an uploaded image.
+        saveImage(key, url, !url).catch(function() {});
         return url;
       })().catch(function(error) {
         imageCache.delete(key);
