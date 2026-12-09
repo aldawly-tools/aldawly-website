@@ -222,6 +222,92 @@ async function handleProductPage(request, env) {
   }
 }
 
+
+function offerPercent(input) {
+  const digits = {"٠":"0","١":"1","٢":"2","٣":"3","٤":"4","٥":"5","٦":"6","٧":"7","٨":"8","٩":"9","۰":"0","۱":"1","۲":"2","۳":"3","۴":"4","۵":"5","۶":"6","۷":"7","۸":"8","۹":"9"};
+  const raw = String(input == null ? "" : input).replace(/[٠-٩۰-۹]/g, d => digits[d]).replace(/[^0-9.]/g, "");
+  return Math.max(0, Math.min(90, Number(raw) || 0));
+}
+function getShareOffer(product, now) {
+  if (product.hiddenFromStore === true || product.availability === "unavailable") return null;
+  const base = parsePrice(product.price);
+  const percent = offerPercent(product.discountPercent);
+  if (!base || !percent) return null;
+  const hasStart = !!product.bulkDiscountStartsAt;
+  const hasEnd = !!product.bulkDiscountEndsAt;
+  const start = hasStart ? Date.parse(product.bulkDiscountStartsAt) : NaN;
+  const end = hasEnd ? Date.parse(product.bulkDiscountEndsAt) : NaN;
+  if ((hasStart && !Number.isFinite(start)) || (hasEnd && !Number.isFinite(end))) return null;
+  if (hasEnd && now >= end) return null;
+  if (hasStart && now < start) return {product, state:"upcoming", base, percent, start};
+  let deadline = hasEnd ? end : 0;
+  if (!hasStart && !hasEnd && product.offerTimerEnabled === true) {
+    const individualEnd = Date.parse(product.offerEndsAt || "");
+    if (!Number.isFinite(individualEnd) || individualEnd <= now) return null;
+    deadline = individualEnd;
+  }
+  return {product, state:"active", base, percent, current:Math.round(base * (1-percent/100) * 100)/100, deadline};
+}
+function renderOffersSharePage(products) {
+  const now = Date.now();
+  const offers = products.map(p => getShareOffer(p, now)).filter(Boolean);
+  const active = offers.filter(o => o.state === "active");
+  const upcoming = offers.filter(o => o.state === "upcoming").sort((a,b) => a.start-b.start);
+  const featured = offers.slice(0, 3);
+  const featuredText = featured.map(o => String(o.product.name || "منتج").slice(0, 55) + " (" + o.percent + "%)").join("، ");
+  const title = offers.length ? "عروض الدولي الآن — " + offers.length + " عرض على العدد والأدوات" : "عروض الدولي للعدد الأصلية والمستوردة";
+  const description = (offers.length ? "اكتشف " + offers.length + " عرضًا من الدولي. أبرز العروض: " + featuredText + ". افتح الصفحة لمشاهدة الصور والأسعار والتفاصيل." : "تابع أحدث الخصومات على العدد والأدوات الأصلية والمستوردة من الدولي.") .slice(0, 290);
+  const firstImage = featured.map(o => productImages(o.product)[0]).find(Boolean) || SITE + "/assets/store-hero.png";
+  const card = o => {
+    const p = o.product;
+    const img = productImages(p)[0];
+    const href = SITE + "/product?id=" + encodeURIComponent(String(p.id));
+    const shown = o.state === "active" ? o.current : Math.round(o.base * (1-o.percent/100) * 100)/100;
+    const timing = o.state === "active" ? (o.deadline ? "ينتهي العرض: " + dateLabel(o.deadline) : "الخصم متاح الآن") : "يبدأ الخصم: " + dateLabel(o.start);
+    return '<article class="item">' + (img ? '<img src="' + esc(img) + '" alt="' + esc(p.name || "صورة المنتج") + '">' : '<div class="noimg">الدولي</div>') +
+      '<div class="details"><span class="badge">' + (o.state === "active" ? "عرض متاح الآن" : "عرض قادم") + " · خصم " + o.percent + '%</span><h2>' + esc(p.name || "منتج من الدولي") + '</h2>' +
+      '<p class="brand">' + esc(p.brand || p.brandName || p.manufacturer || "الدولي") + '</p><p class="price">' + money(shown) + (o.state === "active" ? ' <del>' + money(o.base) + '</del>' : '') +
+      '</p><p class="time">' + esc(timing) + '</p><a href="' + esc(href) + '">تفاصيل المنتج ←</a></div></article>';
+  };
+  const body = active.map(card).join("") + upcoming.map(card).join("");
+  const html = '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+    '<title>' + esc(title) + '</title><meta name="description" content="' + esc(description) + '">' +
+    '<link rel="canonical" href="' + SITE + '/offers-share"><meta property="og:type" content="website"><meta property="og:locale" content="ar_EG">' +
+    '<meta property="og:site_name" content="الدولي — العدد الأصلية والمستوردة"><meta property="og:title" content="' + esc(title) + '">' +
+    '<meta property="og:description" content="' + esc(description) + '"><meta property="og:url" content="' + SITE + '/offers-share">' +
+    '<meta property="og:image" content="' + esc(firstImage) + '"><meta property="og:image:alt" content="أحد منتجات وعروض الدولي">' +
+    '<meta name="twitter:card" content="summary_large_image"><meta name="robots" content="index,follow,max-image-preview:large">' +
+    '<style>*{box-sizing:border-box}body{margin:0;background:#f3f5f7;color:#20252b;font-family:Tahoma,Arial,sans-serif}.head{background:#202832;color:#fff;padding:24px 16px;border-bottom:4px solid #c81020}.wrap{max-width:1000px;margin:auto;padding:18px}.head h1{margin:0 0 8px;font-size:26px}.head p{margin:0;line-height:1.8;color:#e5e9ed}.count{font-weight:bold;margin:12px 0}.item{display:flex;gap:16px;align-items:center;background:#fff;border:1px solid #e1e5e9;border-radius:14px;padding:13px;margin:12px 0;box-shadow:0 5px 18px #17202a0b}.item img,.noimg{width:150px;height:130px;flex:0 0 150px;object-fit:contain;background:#f6f7f8;border-radius:10px}.noimg{display:grid;place-items:center;font-weight:bold;color:#b90f1c}.details{min-width:0}.badge{color:#b90f1c;font-weight:bold;font-size:12px}.details h2{font-size:18px;margin:6px 0}.brand,.time{color:#68717a;font-size:12px}.price{font-size:20px;color:#b90f1c;font-weight:bold;margin:8px 0}.price del{font-size:13px;color:#8b9299;margin-right:7px}.details a,.all{display:inline-block;color:#fff;background:#c81020;padding:10px 15px;border-radius:9px;text-decoration:none;font-weight:bold}.all{margin:14px 0 24px}.empty{background:white;padding:25px;border-radius:12px}@media(max-width:540px){.wrap{padding:12px}.item{gap:10px;padding:9px}.item img,.noimg{width:108px;height:112px;flex-basis:108px}.details h2{font-size:14px}.price{font-size:17px}.head h1{font-size:22px}}</style></head><body>' +
+    '<header class="head"><div class="wrap"><h1>🔥 عروض الدولي</h1><p>' + esc(description) + '</p></div></header><main class="wrap"><p class="count">العروض المتاحة الآن: ' + active.length + ' · العروض القادمة: ' + upcoming.length + '</p>' +
+    (body || '<p class="empty">لا توجد عروض منشورة حاليًا. تفضل بزيارة صفحة العروض لمتابعة الجديد.</p>') +
+    '<a class="all" href="' + SITE + '/offers.html">مشاهدة صفحة العروض كاملة ←</a></main></body></html>';
+  return html;
+}
+async function handleOffersShare(request, env) {
+  const cache = caches.default;
+  const cacheKey = new Request(new URL("/offers-share", request.url).toString(), {method:"GET"});
+  const staleKey = new Request(new URL("/offers-share?__stale=1", request.url).toString(), {method:"GET"});
+  const cached = await cache.match(cacheKey);
+  if (cached) return cached;
+  try {
+    const products = await loadProducts(env.FIRESTORE_API_KEY);
+    const html = renderOffersSharePage(products);
+    const response = new Response(html, {status:200, headers:{
+      "content-type":"text/html; charset=utf-8",
+      "cache-control":"public, max-age=60, s-maxage=120, stale-while-revalidate=300",
+      "x-content-type-options":"nosniff"
+    }});
+    await cache.put(cacheKey, response.clone());
+    await cache.put(staleKey, new Response(html, {status:200, headers:{"content-type":"text/html; charset=utf-8","cache-control":"public, max-age=3600"}}));
+    return response;
+  } catch (error) {
+    console.error("Offers share page rendering failed", {name:error && error.name || "Error", message:safeErrorMessage(error)});
+    const stale = await cache.match(staleKey);
+    if (stale) return new Response(await stale.text(), {status:200, headers:{"content-type":"text/html; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff"}});
+    return new Response("Offers are temporarily unavailable. Please try again shortly.", {status:503, headers:{"content-type":"text/plain; charset=utf-8","cache-control":"no-store"}});
+  }
+}
+
 function xmlEsc(input) {
   return String(input == null ? "" : input).replace(/[&<>"']/g, c => ({
     "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&apos;"
@@ -441,6 +527,7 @@ export default {
       return new Response(null, {status:302, headers:{"location":target.toString(),"cache-control":"no-store"}});
     }
     if (url.pathname === "/product") return handleProductPage(request, env);
+    if (url.pathname === "/offers-share") return handleOffersShare(request, env);
     if (url.pathname === "/sitemap.xml") {
       try {
         const xml = await renderProductSitemap(env.FIRESTORE_API_KEY);
