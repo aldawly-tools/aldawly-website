@@ -2251,11 +2251,11 @@ async function loadAnalytics(force){
   $("analyticsActiveOrders").textContent=analyticsFormat(orders.filter(o=>o.status!=="cancelled").length);
   const cartEvents=eventRecords.filter(e=>e.eventType==="add_to_cart");
   const whatsappEvents=eventRecords.filter(e=>e.eventType==="whatsapp_order");
-  $("analyticsCartAdds").textContent=eventTrackingReady?analyticsFormat(cartEvents.length):"بانتظار التفعيل";
-  $("analyticsWhatsappOrders").textContent=eventTrackingReady?analyticsFormat(whatsappEvents.length):"بانتظار التفعيل";
-  $("analyticsConversionRate").textContent=eventTrackingReady?(month?Math.round(whatsappEvents.length/month*100)+"%":"0%"):"—";
+  $("analyticsCartAdds").textContent=eventTrackingReady?analyticsFormat(cartEvents.reduce((sum,e)=>sum+(Number(e.count)||0),0)):"بانتظار التفعيل";
+  $("analyticsWhatsappOrders").textContent=eventTrackingReady?analyticsFormat(whatsappEvents.reduce((sum,e)=>sum+(Number(e.count)||0),0)):"بانتظار التفعيل";
+  $("analyticsConversionRate").textContent=eventTrackingReady?(month?Math.round(whatsappEvents.reduce((sum,e)=>sum+(Number(e.count)||0),0)/month*100)+"%":"0%"):"—";
   const cartProductCounts={};
-  cartEvents.forEach(e=>{const name=String(e.productName||"").trim();if(name)cartProductCounts[name]=(cartProductCounts[name]||0)+1;});
+  cartEvents.forEach(e=>{const name=String(e.productName||"").trim();if(name)cartProductCounts[name]=(cartProductCounts[name]||0)+(Number(e.count)||0);});
   const cartProductRows=Object.entries(cartProductCounts).sort((a,b)=>b[1]-a[1]).slice(0,10);
   $("analyticsCartProductsRows").innerHTML=cartProductRows.length?cartProductRows.map(([name,count])=>"<tr><td style=\"padding:9px\">"+escapeHtml(name)+"</td><td style=\"padding:9px\"><b>"+analyticsFormat(count)+"</b></td></tr>").join(""):(eventTrackingReady?"<tr><td colspan=\"2\" style=\"padding:9px\">لا توجد إضافات للسلة مسجلة بعد.</td></tr>":"<tr><td colspan=\"2\" style=\"padding:9px\">فعّل صلاحيات Firestore لمجموعة storeEvents لبدء القياس.</td></tr>");
   const max=Math.max(1,...weekDays.map(countDay));
