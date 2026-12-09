@@ -1,14 +1,12 @@
 /* Anonymous conversion tracking. Admin accounts and uncertain auth states are excluded. */
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
-import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
 
 (async function initConversionTracking(){
   try{
     if(!window.DAWLY_FIREBASE_CONFIG)return;
     const app=getApps().length?getApps()[0]:initializeApp(window.DAWLY_FIREBASE_CONFIG);
     const auth=getAuth(app);
-    const db=getFirestore(app);
     const admins=new Set(["elgoharemahmoud@gmail.com","ahmedelgohare90@gmail.com"].map(v=>v.toLowerCase()));
     const authState=await new Promise(resolve=>{
       let unsubscribe=()=>{};
@@ -37,10 +35,14 @@ import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.g
         productName:String(safe.productName||"").slice(0,180),
         brand:String(safe.brand||"").slice(0,80),
         itemCount:Math.max(0,Math.min(100,Number(safe.itemCount||0))),
-        productNames:Array.isArray(safe.productNames)?safe.productNames.slice(0,30).map(v=>String(v).slice(0,180)):[],
-        createdAt:serverTimestamp()
+        productNames:Array.isArray(safe.productNames)?safe.productNames.slice(0,30).map(v=>String(v).slice(0,180)):[]
       };
-      return addDoc(collection(db,"storeEvents"),record).then(()=>true).catch(error=>{console.warn("Conversion event was not saved:",error);return false;});
+      return fetch("/api/store-events",{
+        method:"POST",
+        headers:{"content-type":"application/json","accept":"application/json"},
+        cache:"no-store",
+        body:JSON.stringify(record)
+      }).then(response=>response.ok).catch(error=>{console.warn("Conversion event was not saved:",error);return false;});
     };
   }catch(error){console.warn("Conversion tracker unavailable:",error);}
 })();
