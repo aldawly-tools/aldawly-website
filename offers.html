@@ -85,11 +85,10 @@ footer{text-align:center;color:#818991;font-size:11px;padding:0 12px 24px}
 </main>
 <footer>الدولي — العدد الأصلية والمستوردة · تتحدث قائمة العروض تلقائيًا عند فتح الصفحة</footer>
 <script src="firebase-config.js?v=20261206-offers"></script>
+<script type="module" src="product-cloud.js?v=offers-catalog-cache-20261209-1"></script>
 <script type="module">
-import {initializeApp,getApps} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
-import {collection,getDocs,getDoc,doc,getFirestore} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
 const $=id=>document.getElementById(id), pageUrl=location.origin+location.pathname;
-let db=null;
+let latestProducts=null;
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=v=>new Intl.NumberFormat("ar-EG",{maximumFractionDigits:2}).format(v)+" ج.م";
 function price(v){if(typeof v==="number"&&Number.isFinite(v))return v;let s=String(v??"").trim();const digits={"٠":"0","١":"1","٢":"2","٣":"3","٤":"4","٥":"5","٦":"6","٧":"7","٨":"8","٩":"9","۰":"0","۱":"1","۲":"2","۳":"3","۴":"4","۵":"5","۶":"6","۷":"7","۸":"8","۹":"9"};s=s.replace(/[٠-٩۰-۹]/g,c=>digits[c]).replace(/[٬،]/g,",").replace(/[٫]/g,".");s=s.replace(/,(?=\d{3}(?:\D|$))/g,"").replace(/[^0-9.]/g,"");const n=Number(s);return Number.isFinite(n)&&n>0?n:null}
@@ -122,31 +121,46 @@ function renderProducts(list,target){
   const stateLabel=o.state==="active"?"خصم "+o.percent+"% متاح":"خصم "+o.percent+"% قريبًا";
   return '<article class="card"><a class="visual" href="'+href+'">'+image+'<span class="discount">'+stateLabel+'</span></a><div class="info"><div class="brandline">'+esc(brand)+'</div><h2 class="name">'+esc(name)+'</h2>'+priceMarkup+timing+'<a class="open" href="'+href+'">'+(o.state==="active"?"اطلب المنتج الآن ←":"شاهد تفاصيل المنتج ←")+'</a></div></article>';
  }).join(""):'';
- target.querySelectorAll("img[data-image-id]").forEach(async img=>{try{let url=imageDb.get(img.dataset.imageId);if(!url){const d=await getDoc(doc(db,"productImages",String(img.dataset.imageId)));url=d.exists()?String(d.data().data||""):"";imageDb.set(img.dataset.imageId,url)}if(url)img.src=url;else img.replaceWith(Object.assign(document.createElement("span"),{className:"placeholder",textContent:"🔧"}))}catch(_){img.replaceWith(Object.assign(document.createElement("span"),{className:"placeholder",textContent:"🔧"}))}});
+ target.querySelectorAll("img[data-image-id]").forEach(async img=>{try{let loader=window.DAWLY_LOAD_PRODUCT_IMAGE;if(typeof loader!=="function"){await Promise.race([new Promise(resolve=>window.addEventListener("dawly-product-image-loader-ready",resolve,{once:true})),new Promise(resolve=>setTimeout(resolve,3500))]);loader=window.DAWLY_LOAD_PRODUCT_IMAGE}const url=typeof loader==="function"?await loader(img.dataset.imageId):"";if(url)img.src=url;else img.replaceWith(Object.assign(document.createElement("span"),{className:"placeholder",textContent:"🔧"}))}catch(_){img.replaceWith(Object.assign(document.createElement("span"),{className:"placeholder",textContent:"🔧"}))}});
+}
+function renderOfferList(products){
+ latestProducts=Array.isArray(products)?products:[];
+ const all=latestProducts.filter(p=>p&&p.hiddenFromStore!==true&&p.availability!=="unavailable").map(p=>({p,o:offerInfo(p)})).filter(x=>x.o);
+ const active=all.filter(x=>x.o.state==="active").sort((a,b)=>(a.o.deadline||Infinity)-(b.o.deadline||Infinity));
+ const upcoming=all.filter(x=>x.o.state==="upcoming").sort((a,b)=>a.o.start-b.o.start);
+ $("activeSection").hidden=!active.length;$("upcomingSection").hidden=!upcoming.length;
+ $("noOffers").hidden=!!(active.length||upcoming.length);
+ renderProducts(active,$("activeGrid"));renderProducts(upcoming,$("upcomingGrid"));
+ $("offerCount").textContent=(active.length+upcoming.length)?(active.length+upcoming.length)+" منتج":"";
+ $("statusText").textContent=active.length&&upcoming.length?"العروض المتاحة الآن والعروض القادمة":active.length?"العروض المتاحة الآن":upcoming.length?"العروض القادمة":"لا توجد عروض حاليًا";
+ $("offersIntro").textContent=active.length&&upcoming.length?"قسم للعروض اللي تقدر تستفيد منها الآن، وقسم منفصل للعروض اللي لسه هتبدأ.":active.length?"كل المنتجات المعروضة هنا عليها خصومات سارية تقدر تستفيد منها الآن.":upcoming.length?"المنتجات هنا عليها خصومات قادمة، وكل منتج موضح له موعد بداية الخصم.":"تابع الصفحة باستمرار لمعرفة العروض الجديدة أول ما تنزل.";
+ updateTimers();
 }
 async function load(){
  try{
-  const cfg=window.DAWLY_FIREBASE_CONFIG||{};if(!cfg.apiKey)throw Error("تعذر الاتصال بقاعدة بيانات المنتجات");
-  const app=getApps().length?getApps()[0]:initializeApp(cfg);db=getFirestore(app);
-  const snap=await getDocs(collection(db,"products"));
-  const all=snap.docs.map(d=>Object.assign({},d.data(),{id:d.data().id??d.id})).filter(p=>p.hiddenFromStore!==true&&p.availability!=="unavailable").map(p=>({p,o:offerInfo(p)})).filter(x=>x.o);
-  const active=all.filter(x=>x.o.state==="active").sort((a,b)=>(a.o.deadline||Infinity)-(b.o.deadline||Infinity));
-  const upcoming=all.filter(x=>x.o.state==="upcoming").sort((a,b)=>a.o.start-b.o.start);
-  $("activeSection").hidden=!active.length;$("upcomingSection").hidden=!upcoming.length;
-  $("noOffers").hidden=!!(active.length||upcoming.length);
-  renderProducts(active,$("activeGrid"));renderProducts(upcoming,$("upcomingGrid"));
-  $("offerCount").textContent=(active.length+upcoming.length)?(active.length+upcoming.length)+" منتج":"";
-  $("statusText").textContent=active.length&&upcoming.length?"العروض المتاحة الآن والعروض القادمة":active.length?"العروض المتاحة الآن":upcoming.length?"العروض القادمة":"لا توجد عروض حاليًا";
-  $("offersIntro").textContent=active.length&&upcoming.length?"قسم للعروض اللي تقدر تستفيد منها الآن، وقسم منفصل للعروض اللي لسه هتبدأ.":active.length?"كل المنتجات المعروضة هنا عليها خصومات سارية تقدر تستفيد منها الآن.":upcoming.length?"المنتجات هنا عليها خصومات قادمة، وكل منتج موضح له موعد بداية الخصم.":"تابع الصفحة باستمرار لمعرفة العروض الجديدة أول ما تنزل.";
-  updateTimers();
+  let products=Array.isArray(window.DAWLY_PRODUCTS)?window.DAWLY_PRODUCTS:null;
+  if(!products){
+   await Promise.race([new Promise(resolve=>window.addEventListener("dawly-catalog-ready",resolve,{once:true})),new Promise(resolve=>setTimeout(resolve,10000))]);
+   products=Array.isArray(window.DAWLY_PRODUCTS)?window.DAWLY_PRODUCTS:null;
+  }
+  if(!products){
+   const response=await fetch("/api/catalog",{headers:{"accept":"application/json"}});
+   if(!response.ok)throw new Error("Catalog API returned "+response.status);
+   const payload=await response.json();
+   if(!Array.isArray(payload.products))throw new Error("Catalog API returned invalid data");
+   products=payload.products;
+  }
+  renderOfferList(products);
  }catch(e){console.error(e);$("statusText").textContent="تعذر تحميل العروض";$("noOffers").hidden=false;$("noOffers").textContent="حصلت مشكلة في تحميل العروض. حدّث الصفحة بعد قليل."}
 }
+window.addEventListener("dawly-products-updated",event=>{if(Array.isArray(event.detail))renderOfferList(event.detail)});
 
 $("shareBtn").addEventListener("click",()=>{const shareUrl=location.origin+"/offers-share?v=2";const url="https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(shareUrl)+"&quote="+encodeURIComponent("🔥 عروض الدولي على العدد والأدوات الأصلية والمستوردة — شاهد المنتجات والصور والأسعار:");window.open(url,"_blank","noopener,noreferrer")});
 $("whatsappOffersBtn").addEventListener("click",()=>{const message="🎁 عروض الدولي\nشاهد العروض المتاحة الآن والعروض القادمة من هنا:\n"+pageUrl;window.open("https://wa.me/?text="+encodeURIComponent(message),"_blank","noopener,noreferrer")});
 document.querySelector("main").addEventListener("click",event=>{const button=event.target.closest("[data-share-offer]");if(!button)return;const id=button.getAttribute("data-share-offer");const card=button.closest(".card");const productName=card?.querySelector(".name")?.textContent?.trim()||"منتج من الدولي";const brand=card?.querySelector(".brandline")?.textContent?.trim()||"الدولي";const prices=card?.querySelector(".price");const current=prices?.querySelector("span")?.textContent?.trim()||"";const original=prices?.querySelector("del")?.textContent?.trim()||"";const percent=card?.querySelector(".discount")?.textContent?.trim()||"";const link=new URL("product.html?id="+encodeURIComponent(id),location.href).href;const timer=card?.querySelector(".timer")?.dataset.end;const expiry=timer?new Date(Number(timer)).toLocaleString("ar-EG"):"حسب مدة العرض المحددة";const message="🔥 عرض من الدولي\n"+productName+"\nالماركة: "+brand+"\n"+percent+"\nالسعر بعد الخصم: "+current+"\nالسعر قبل الخصم: "+original+"\nينتهي العرض: "+expiry+"\nاطلب أو شاهد التفاصيل: "+link;window.open("https://wa.me/?text="+encodeURIComponent(message),"_blank","noopener,noreferrer")});
 $("copyBtn").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(pageUrl);$("copyBtn").textContent="تم نسخ الرابط ✓"}catch(_){window.prompt("انسخ رابط العروض:",pageUrl)}});
 load();
-setInterval(load,30000);
+setInterval(updateTimers,1000);
+setInterval(()=>{if(latestProducts)renderOfferList(latestProducts)},60000);
 </script>
 </body></html>
