@@ -1,5 +1,8 @@
 const PROJECT_ID = "wurth-29a1b";
 const SITE = "https://aldawly-website.pages.dev";
+// This is the public Firebase Web API key already used by the storefront.
+// It is not a secret; the Firestore Security Rules remain responsible for access.
+const FIREBASE_WEB_API_KEY = "AIzaSyBRkIA7yD9kYm9BKCdMDExvKtVDjsCMVY8";
 
 function safeErrorMessage(error) {
   return String(error && error.message ? error.message : error || "Unknown error")
@@ -68,7 +71,7 @@ async function loadProducts(apiKey) {
   url.searchParams.set("key", apiKey);
   const products = [];
   for (let page = 0; page < 10 && url; page++) {
-    const response = await fetch(url.toString(), {headers:{"Accept":"application/json"}, cf:{cacheTtl:30, cacheEverything:true}});
+    const response = await fetch(url.toString(), {headers:{"Accept":"application/json","Origin":SITE,"Referer":SITE + "/"}, cf:{cacheTtl:30, cacheEverything:true}});
     if (!response.ok) throw new Error("Firestore returned " + response.status);
     const payload = await response.json();
     for (const doc of payload.documents || []) {
@@ -182,7 +185,7 @@ async function handleProductPage(request, env) {
   const cached = await cache.match(cacheKey);
   if (cached) return cached;
   try {
-    const products = await loadProducts(env.FIRESTORE_API_KEY);
+    const products = await loadProducts(env.FIRESTORE_API_KEY || FIREBASE_WEB_API_KEY);
     const product = products.find(item => String(item.id) === String(id));
     if (!product) return new Response("Product not found", {status:404, headers:{"content-type":"text/plain; charset=utf-8","x-robots-tag":"noindex"}});
     const assetUrl = new URL("/product.html", url.origin);
