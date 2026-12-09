@@ -2221,14 +2221,16 @@ async function loadAnalytics(force){
   if(!liveVisitResponse.ok)throw new Error("تعذر قراءة عداد الزيارات الفعلي: "+liveVisitResponse.status);
   const liveVisitCounts=await liveVisitResponse.json();
   // Cloudflare already supplies all-time and today totals; avoid a duplicate Firestore count request.
-  const [visitSnap,sourceSnap,productViewResponse]=await Promise.all([
-   getDocs(query(collection(db,"siteVisits"),where("day",">=",monthStart),where("day","<=",today))),
-   getDocs(query(collection(db,"trafficSources"),where("day",">=",monthStart),where("day","<=",today))),
+  const [visitRangeResponse,sourceRangeResponse,productViewResponse]=await Promise.all([
+   fetch("/api/visit-counts?from="+encodeURIComponent(monthStart)+"&to="+encodeURIComponent(today),{cache:"no-store",headers:{"accept":"application/json"}}),
+   fetch("/api/traffic-source?from="+encodeURIComponent(monthStart)+"&to="+encodeURIComponent(today),{cache:"no-store",headers:{"accept":"application/json"}}),
    fetch("/api/product-view-count?from="+encodeURIComponent(monthStart)+"&to="+encodeURIComponent(today),{cache:"no-store",headers:{"accept":"application/json"}})
   ]);
+  if(!visitRangeResponse.ok)throw new Error("تعذر تحميل سجل الزيارات: "+visitRangeResponse.status);
+  if(!sourceRangeResponse.ok)throw new Error("تعذر تحميل مصادر الزيارات: "+sourceRangeResponse.status);
   if(!productViewResponse.ok)throw new Error("تعذر تحميل مشاهدات المنتجات: "+productViewResponse.status);
-  const productViewData=await productViewResponse.json();
-  const records=visitSnap.docs.map(d=>d.data()).filter(v=>/^\d{4}-\d{2}-\d{2}$/.test(String(v.day||"")));
+  const [visitRangeData,sourceRangeData,productViewData]=await Promise.all([visitRangeResponse.json(),sourceRangeResponse.json(),productViewResponse.json()]);
+  const records=Array.isArray(visitRangeData.daily)?visitRangeData.daily:[];
   let eventRecords=[];
   let eventTrackingReady=true;
   try{
@@ -2242,9 +2244,9 @@ async function loadAnalytics(force){
   const countDay=day=>records.filter(v=>v.day===day).length;
   const weekDays=Array.from({length:7},(_,i)=>shiftDay(today,i-6));
   const week=weekDays.reduce((sum,day)=>sum+countDay(day),0);
-  const month=records.filter(v=>v.day>=monthStart&&v.day<=today).length;
+  const month=records.reduce((sum,v)=>sum+(Number(v.count)||0),0);
   $("analyticsTotalVisits").textContent=analyticsFormat(liveVisitCounts.total);
-  $("analyticsUniqueVisitors").textContent=analyticsFormat(unique.size);
+  $("analyticsUniqueVisitors").textContent=analyticsFormat(uniqueCount);
   $("analyticsToday").textContent=analyticsFormat(liveVisitCounts.today);
   $("analyticsTodayDate").textContent="اليوم: "+today+" — القاهرة";
   $("analyticsWeek").textContent=analyticsFormat(week);
@@ -2256,7 +2258,7 @@ async function loadAnalytics(force){
   const whatsappEvents=eventRecords.filter(e=>e.eventType==="whatsapp_order");
   $("analyticsCartAdds").textContent=eventTrackingReady?analyticsFormat(cartEvents.length):"بانتظار التفعيل";
   $("analyticsWhatsappOrders").textContent=eventTrackingReady?analyticsFormat(whatsappEvents.length):"بانتظار التفعيل";
-  $("analyticsConversionRate").textContent=eventTrackingReady?(records.length?Math.round(whatsappEvents.length/records.length*100)+"%":"0%"):"—";
+  $("analyticsConversionRate").textContent=eventTrackingReady?(month?Math.round(whatsappEvents.length/month*100)+"%":"0%"):"—";
   const cartProductCounts={};
   cartEvents.forEach(e=>{const name=String(e.productName||"").trim();if(name)cartProductCounts[name]=(cartProductCounts[name]||0)+1;});
   const cartProductRows=Object.entries(cartProductCounts).sort((a,b)=>b[1]-a[1]).slice(0,10);
@@ -2268,7 +2270,7 @@ async function loadAnalytics(force){
   }).join("");
   const sourceLabels={facebook:"فيسبوك",google:"جوجل",whatsapp:"واتساب",instagram:"إنستجرام",tiktok:"تيك توك",direct:"دخول مباشر",other:"مصادر أخرى","chatgpt.com":"ChatGPT",chatgpt:"ChatGPT"};
   const sourceCounts={};
-  sourceSnap.docs.forEach(d=>{const src=String(d.data().source||"other");sourceCounts[src]=(sourceCounts[src]||0)+1;});
+  (Array.isArray(sourceRangeData.items)?sourceRangeData.items:[]).forEach(row=>{const src=String(row.source||"other");sourceCounts[src]=Number(row.count)||0;});
   const sourceRows=Object.entries(sourceCounts).sort((a,b)=>b[1]-a[1]);
   const sourceTotal=sourceRows.reduce((sum,row)=>sum+row[1],0);
   const countSource=key=>sourceCounts[key]||0;
