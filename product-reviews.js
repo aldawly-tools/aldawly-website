@@ -1,6 +1,6 @@
 import { getApps, getApp, initializeApp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
 import {
-  addDoc, collection, getFirestore, onSnapshot, query, serverTimestamp
+  addDoc, collection, getDocs, getFirestore, limit, orderBy, query, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
 
 (function () {
@@ -65,18 +65,19 @@ import {
     ).join("");
   }
 
-  onSnapshot(reviewsRef, snapshot => {
-    const items = snapshot.docs.map(doc => doc.data());
-    items.sort((a,b) => {
-      const ta = a.createdAt && a.createdAt.seconds || 0;
-      const tb = b.createdAt && b.createdAt.seconds || 0;
-      return tb - ta;
-    });
-    renderReviews(items);
-  }, error => {
-    console.warn("Reviews could not be loaded:", error);
-    list.innerHTML = '<p class="reviews-empty">تعذر تحميل التقييمات حاليًا.</p>';
-  });
+  let loadedReviews = [];
+  async function loadReviews() {
+    try {
+      const snapshot = await getDocs(query(reviewsRef, orderBy("createdAt", "desc"), limit(30)));
+      loadedReviews = snapshot.docs.map(doc => doc.data());
+      renderReviews(loadedReviews);
+    } catch (error) {
+      console.warn("Reviews could not be loaded:", error);
+      list.innerHTML = '<p class="reviews-empty">تعذر تحميل التقييمات حاليًا.</p>';
+    }
+  }
+  // One bounded read per product page; avoid a persistent listener for public reviews.
+  loadReviews();
 
   form.addEventListener("submit", async event => {
     event.preventDefault();
@@ -87,6 +88,8 @@ import {
     const text = form.querySelector("#reviewText").value.trim().slice(0,500);
     try {
       await addDoc(reviewsRef, {rating:selectedRating, name, text, createdAt:serverTimestamp()});
+      loadedReviews = [{rating:selectedRating, name, text, createdAt:{seconds:Date.now()/1000}}, ...loadedReviews].slice(0,30);
+      renderReviews(loadedReviews);
       form.reset();
       selectedRating = 0;
       stars.forEach(star => { star.classList.remove("active"); star.setAttribute("aria-pressed","false"); });
