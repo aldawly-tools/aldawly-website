@@ -47,7 +47,7 @@ export async function onRequest(context) {
     const from = url.searchParams.get("from") || "";
     const to = url.searchParams.get("to") || "";
     if (from || to) {
-      if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(from) || !/^\\d{4}-\\d{2}-\\d{2}$/.test(to) || from > to) return json({ error: "Invalid date range" }, 400);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(from) || !/^\d{4}-\d{2}-\d{2}$/.test(to) || from > to) return json({ error: "Invalid date range" }, 400);
       try {
         const result = await env.DB.prepare(
           "SELECT product_id, COUNT(*) AS total FROM product_views WHERE view_day >= ? AND view_day <= ? GROUP BY product_id ORDER BY total DESC"
