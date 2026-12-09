@@ -997,7 +997,8 @@
 
 /* ---------- mobile header: two rows (brand+actions, then search) ------ */
 @media (max-width:860px){
-  #v2root .masthead-grid{    display:flex !important;flex-wrap:wrap !important;height:auto !important;
+  #v2root .masthead-grid{
+    display:flex !important;flex-wrap:wrap !important;height:auto !important;
     min-height:0 !important;gap:8px !important;padding:9px 14px !important;
     align-items:center !important;
   }
@@ -1115,7 +1116,9 @@
   }
 }
 
-/* ---------- fix add-to-cart button text inherited from legacy gradient -- */
+/* ---------- hotfix 2026-12-09: readable labels on the light cards -------- */
+/* the old theme paints button labels with a gold gradient + transparent
+   text fill; on white cards that leaves the label almost invisible. */
 #v2root .home-shelf-add,
 #v2root .home-shelf-add *,
 #v2root .product-add-cart-prominent,
@@ -1132,4 +1135,47 @@
 #v2root .home-shelf-add.is-in-cart *{
   color:var(--v2-ink-3) !important;
   -webkit-text-fill-color:var(--v2-ink-3) !important;
+}
+/* availability chip: no pale green pill, readable grey text */
+#v2root .product-card-status{
+  background:none !important;border:0 !important;padding:0 !important;
+  box-shadow:none !important;
+}
+#v2root .product-card-status .stock-status,
+#v2root .stock-status{
+  color:var(--v2-ink-2) !important;
+  -webkit-text-fill-color:var(--v2-ink-2) !important;
+  background:none !important;border:0 !important;padding:0 !important;
+  font-weight:600 !important;
+}
+
+/* same gold-gradient text bug on the countdown chips and the quick-view link */
+#v2root .offer-countdown-units strong,
+#v2root .offer-countdown-units span,
+#v2root .offer-countdown-units small{
+  -webkit-text-fill-color:currentColor !important;
+  background-image:none !important;
+  text-shadow:none !important;
+}
+#v2root .offer-countdown-units strong{color:var(--v2-ink) !important}
+#v2root .offer-countdown-units span,
+#v2root .offer-countdown-units small{color:var(--v2-ink-3) !important}
+#v2root .quick-view-trigger,
+#v2root .quick-view-trigger *{
+  color:var(--v2-ink-2) !important;
+  -webkit-text-fill-color:var(--v2-ink-2) !important;
+  background-image:none !important;
+  text-shadow:none !important;
+}
+#v2root .product-discount,
+#v2root .product-discount *{
+  -webkit-text-fill-color:var(--v2-red) !important;
+  background-image:none !important;
+}
+
+/* global safety net: the old theme paints some labels with a transparent
+   text fill + gradient. Make every label follow its own text colour. */
+#v2root,
+#v2root *{
+  -webkit-text-fill-color:currentColor !important;
 }
