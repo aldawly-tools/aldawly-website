@@ -108,6 +108,16 @@
   }
   let cloudImageObserver = null;
 
+  function getProductImageId(item) {
+    if (!item || typeof item !== "object") return "";
+    if (getProductImageId(item)) return String(getProductImageId(item));
+    if (Array.isArray(getProductImageId(item)s)) {
+      const first = getProductImageId(item)s.find(function (value) { return value != null && String(value).trim(); });
+      return first ? String(first) : "";
+    }
+    return "";
+  }
+
   function showProductImageFallback(image) {
     if (!image || !image.parentNode) return;
     const placeholder = document.createElement("span");
@@ -439,9 +449,9 @@
       const url = "product.html?id=" + encodeURIComponent(String(item.id));
       const rissFallback = normalizeBrand(productBrand(item)) === "riss" ? "assets/brands/riss.webp" : "";
       const image = item.image
-        ? '<img src="' + escapeHtml(item.image) + '"' + (item.imageId ? ' data-cloud-image="' + escapeHtml(item.imageId) + '"' : '') + ' alt="' + escapeHtml(name) + '" width="300" height="300" '+imagePriority+' decoding="async" draggable="false">'
-        : item.imageId
-          ? '<img data-cloud-image="' + escapeHtml(item.imageId) + '" alt="' + escapeHtml(name) + '" width="300" height="300" '+imagePriority+' decoding="async" draggable="false">'
+        ? '<img src="' + escapeHtml(item.image) + '"' + (getProductImageId(item) ? ' data-cloud-image="' + escapeHtml(getProductImageId(item)) + '"' : '') + ' alt="' + escapeHtml(name) + '" width="300" height="300" '+imagePriority+' decoding="async" draggable="false">'
+        : getProductImageId(item)
+          ? '<img data-cloud-image="' + escapeHtml(getProductImageId(item)) + '" alt="' + escapeHtml(name) + '" width="300" height="300" '+imagePriority+' decoding="async" draggable="false">'
           : rissFallback
             ? '<img src="' + rissFallback + '" alt="RISS German Technology" width="300" height="300" '+imagePriority+' decoding="async" draggable="false" class="brand-product-fallback">'
             : '<span class="product-placeholder" aria-hidden="true">' + escapeHtml(item.icon || "🔧") + '</span>';
@@ -754,8 +764,8 @@
       const rissFallback = normalizeBrand(productBrand(item)) === "riss" ? "assets/brands/riss.webp" : "";
       const visual = item.image
         ? '<img src="' + escapeHtml(item.image) + '" alt="' + escapeHtml(name) + '" width="300" height="300" '+imagePriority+' decoding="async" draggable="false">'
-        : item.imageId
-          ? '<img data-cloud-image="' + escapeHtml(item.imageId) + '" alt="' + escapeHtml(name) + '" width="300" height="300" '+imagePriority+' decoding="async">'
+        : getProductImageId(item)
+          ? '<img data-cloud-image="' + escapeHtml(getProductImageId(item)) + '" alt="' + escapeHtml(name) + '" width="300" height="300" '+imagePriority+' decoding="async">'
           : rissFallback
             ? '<img src="' + rissFallback + '" alt="RISS German Technology" width="300" height="300" '+imagePriority+' decoding="async" draggable="false" class="brand-product-fallback">'
             : '<span class="product-placeholder" aria-hidden="true">' + escapeHtml(item.icon || "🔧") + '</span>';
@@ -799,8 +809,8 @@
         const detailUrl = "product.html?id=" + encodeURIComponent(String(item.id));
         const visual = item.image
           ? '<img src="' + escapeHtml(item.image) + '" alt="' + escapeHtml(name) + '" width="300" height="300" loading="lazy" decoding="async">'
-          : item.imageId
-            ? '<img data-cloud-image="' + escapeHtml(item.imageId) + '" alt="' + escapeHtml(name) + '" width="300" height="300" loading="lazy">'
+          : getProductImageId(item)
+            ? '<img data-cloud-image="' + escapeHtml(getProductImageId(item)) + '" alt="' + escapeHtml(name) + '" width="300" height="300" loading="lazy">'
             : '<span class="product-placeholder" aria-hidden="true">' + escapeHtml(item.icon || "🔧") + '</span>';
         const timer = pricing.endsAt ? '<div class="product-offer-countdown home-offer-countdown" data-offer-end="' + pricing.endsAt + '"><div class="offer-countdown-heading"><span>⏳ ينتهي العرض خلال</span><b>عرض محدود</b></div><div class="offer-countdown-units"><span><strong data-time-unit="days">00</strong><small>يوم</small></span><span><strong data-time-unit="hours">00</strong><small>ساعة</small></span><span><strong data-time-unit="minutes">00</strong><small>دقيقة</small></span><span><strong data-time-unit="seconds">00</strong><small>ثانية</small></span></div></div>' : '';
         return '<article class="product-card home-offer-card"><a class="product-visual product-open-link" href="' + detailUrl + '">' + visual + '<em class="product-discount">خصم ' + pricing.percent + '%</em></a><div class="product-info"><span class="product-category">' + escapeHtml(displayBrand(productBrand(item)) || item.cat || "منتجات") + '</span><h3 class="product-name"><a class="product-name-link" href="' + detailUrl + '">' + escapeHtml(name) + '</a></h3><span class="product-price"><strong>' + escapeHtml(money(pricing.current)) + '</strong><del>' + escapeHtml(money(pricing.base)) + '</del></span>' + timer + '<a class="button-primary home-offer-cta" href="' + detailUrl + '">اكتشف العرض الآن ←</a></div></article>';
@@ -877,8 +887,8 @@
       const cartDetails = cartDescription ? '<button class="cart-details-toggle" type="button" data-cart-details aria-expanded="false">عرض التفاصيل الفنية <span aria-hidden="true">＋</span></button><small class="cart-product-description" hidden><b>التفاصيل: </b>' + escapeHtml(cartDescription.length > 260 ? cartDescription.slice(0,257) + "…" : cartDescription) + '</small>' : '';
       const cartImage = item.image
         ? '<img src="' + escapeHtml(item.image) + '" alt="" width="80" height="80" loading="lazy" decoding="async">'
-        : item.imageId
-          ? '<img data-cart-image="' + escapeHtml(item.imageId) + '" alt="" width="80" height="80" loading="lazy" decoding="async">'
+        : getProductImageId(item)
+          ? '<img data-cart-image="' + escapeHtml(getProductImageId(item)) + '" alt="" width="80" height="80" loading="lazy" decoding="async">'
           : '<span aria-hidden="true">🔧</span>';
       return '<div class="cart-row"><div class="cart-product-main"><div class="cart-product-thumb">' + cartImage + '</div><div class="cart-product-copy"><strong>' + escapeHtml(cleanProductName(item.name)) + '</strong>' + cartDetails + cartPriceHtml + lineTotal +
         '<div class="quantity"><button type="button" data-qty="' + escapeHtml(item.id) + '" data-delta="-1" aria-label="تقليل الكمية">−</button><span>' + line.qty + '</span><button type="button" data-qty="' + escapeHtml(item.id) + '" data-delta="1" aria-label="زيادة الكمية">+</button></div></div></div>' +
@@ -1123,8 +1133,8 @@
       const description = cleanProductCopy(item.desc || item.specs || "للاستفسار عن المواصفات والتوفر تواصل معنا.");
       const image = item.image
         ? '<img src="' + escapeHtml(item.image) + '" alt="' + escapeHtml(name) + '" width="300" height="300">'
-        : item.imageId
-          ? '<img data-cloud-image="' + escapeHtml(item.imageId) + '" alt="' + escapeHtml(name) + '" width="300" height="300">'
+        : getProductImageId(item)
+          ? '<img data-cloud-image="' + escapeHtml(getProductImageId(item)) + '" alt="' + escapeHtml(name) + '" width="300" height="300">'
           : '<div class="quick-view-placeholder">🔧</div>';
       const brand = displayBrand(productBrand(item) || item.brand || "");
       const specs = cleanProductCopy(item.specs || "");
@@ -1438,10 +1448,10 @@
       ctx.fillRect(68, y, width - 136, rowHeight - 12);
       ctx.fillStyle = "#fff"; ctx.fillRect(86, y + 42, 136, 136);
       let src = item.image || "";
-      if (!src && item.imageId && typeof window.DAWLY_LOAD_PRODUCT_IMAGE === "function") {
+      if (!src && getProductImageId(item) && typeof window.DAWLY_LOAD_PRODUCT_IMAGE === "function") {
         try {
           src = await Promise.race([
-            window.DAWLY_LOAD_PRODUCT_IMAGE(item.imageId),
+            window.DAWLY_LOAD_PRODUCT_IMAGE(getProductImageId(item)),
             new Promise(function(resolve){ setTimeout(function(){ resolve(""); }, 6000); })
           ]);
         } catch (e) { src = ""; }
@@ -1712,7 +1722,7 @@
         unitPrice: parsedPrice === null ? "عند الاستفسار" : money(parsedPrice),
         unitPriceAmount: parsedPrice,
         image: item.image || item.imageUrl || item.photo || "",
-        imageId: item.imageId || "",
+        imageId: getProductImageId(item) || "",
         code: item.sku || item.code || item.model || item.partNumber || "",
         brand: productBrand(item) || ""
       };
