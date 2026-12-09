@@ -96,11 +96,20 @@ if (!config.apiKey || !config.projectId) {
       imageCache.set(key, pending);
       return pending;
     };
-    window.DAWLY_LOAD_BRAND_LOGO_META = async function(id) {
-      const snapshot = await getDoc(doc(db, "productImages", String(id)));
-      if (!snapshot.exists()) return null;
-      const data = snapshot.data() || {};
-      return {url:String(data.data || ""),scale:Math.max(16,Math.min(100,Number(data.scale) || 34))};
+    const brandLogoMetaCache = new Map();
+    window.DAWLY_LOAD_BRAND_LOGO_META = function(id) {
+      const key = String(id);
+      if (brandLogoMetaCache.has(key)) return brandLogoMetaCache.get(key);
+      const pending = getDoc(doc(db, "productImages", key)).then(function(snapshot) {
+        if (!snapshot.exists()) return null;
+        const data = snapshot.data() || {};
+        return {url:String(data.data || ""),scale:Math.max(16,Math.min(100,Number(data.scale) || 34))};
+      }).catch(function(error) {
+        brandLogoMetaCache.delete(key);
+        throw error;
+      });
+      brandLogoMetaCache.set(key, pending);
+      return pending;
     };
     // Notify product pages that the asynchronous image loader is now available.
     window.dispatchEvent(new Event("dawly-product-image-loader-ready"));
