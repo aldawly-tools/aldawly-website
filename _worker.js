@@ -67,8 +67,8 @@ function dateLabel(ms) {
 async function loadProducts(apiKey) {
   if (!apiKey) throw new Error("Missing FIRESTORE_API_KEY secret");
   const cache = caches.default;
-  const freshKey = new Request(SITE + "/__internal/products-catalog-v1");
-  const staleKey = new Request(SITE + "/__internal/products-catalog-stale-v1");
+  const freshKey = new Request(SITE + "/__internal/products-catalog-v2");
+  const staleKey = new Request(SITE + "/__internal/products-catalog-stale-v2");
   const fresh = await cache.match(freshKey);
   if (fresh) return await fresh.json();
 
@@ -98,7 +98,7 @@ async function loadProducts(apiKey) {
     }
     products.sort((a,b) => String(a.name).localeCompare(String(b.name), "ar"));
     const body = JSON.stringify(products);
-    await cache.put(freshKey, new Response(body, {headers:{"content-type":"application/json","cache-control":"public, max-age=600"}}));
+    await cache.put(freshKey, new Response(body, {headers:{"content-type":"application/json","cache-control":"public, max-age=60"}}));
     await cache.put(staleKey, new Response(body, {headers:{"content-type":"application/json","cache-control":"public, max-age=86400"}}));
     return products;
   } catch (error) {
@@ -618,7 +618,7 @@ export default {
         const payload = {products, updatedAt:Date.now()};
         const response = new Response(JSON.stringify(payload), {status:200, headers:{
           "content-type":"application/json; charset=utf-8",
-          "cache-control":"public, max-age=60, s-maxage=300, stale-while-revalidate=600",
+          "cache-control":"public, max-age=30, s-maxage=60, stale-while-revalidate=120",
           "x-content-type-options":"nosniff"
         }});
         await cache.put(cacheKey, response.clone());
