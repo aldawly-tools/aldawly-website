@@ -236,7 +236,7 @@ function getShareOffer(product, now) {
   const normalizedPrice = rawPrice
     .replace(/[٠-٩۰-۹]/g, d => digits[d])
     .replace(/[٬،]/g, ",").replace(/[٫]/g, ".")
-    .replace(/,(?=\\d{3}(?:\\D|$))/g, "")
+    .replace(/,(?=\d{3}(?:\D|$))/g, "")
     .replace(/[^0-9.]/g, "");
   const parsedPrice = typeof product.price === "number" && Number.isFinite(product.price)
     ? product.price : Number(normalizedPrice);
@@ -335,12 +335,13 @@ async function handleOffersShare(request, env) {
         "x-aldawly-share-page":"offers-v2-stale"
       }});
     }
-    const fallback = renderOffersSharePage([]);
-    return new Response(request.method === "HEAD" ? null : fallback, {status:200, headers:{
+    const fallback = '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تعذر تحميل العروض — الدولي</title><style>body{font-family:Tahoma,Arial,sans-serif;background:#f3f5f7;color:#20252b;margin:0;padding:24px;line-height:1.9}.box{max-width:680px;margin:8vh auto;background:#fff;padding:24px;border-radius:14px;border-top:4px solid #c81020}a{display:inline-block;background:#c81020;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none}</style></head><body><main class="box"><h1>تعذر تحميل العروض حاليًا</h1><p>لم نتمكن من الاتصال بقاعدة بيانات المنتجات. لم نعرض عددًا صفريًا حتى لا نظهر أن العروض غير موجودة بينما التحميل متعذر.</p><p>يرجى المحاولة بعد قليل.</p><a href="' + SITE + '/offers.html">فتح صفحة العروض</a></main></body></html>';
+    return new Response(request.method === "HEAD" ? null : fallback, {status:503, headers:{
       "content-type":"text/html; charset=utf-8",
       "cache-control":"no-store",
+      "retry-after":"60",
       "x-content-type-options":"nosniff",
-      "x-aldawly-share-page":"offers-v2-fallback"
+      "x-aldawly-share-page":"offers-v2-error"
     }});
   }
 }
