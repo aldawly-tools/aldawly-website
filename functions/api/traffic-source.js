@@ -1,7 +1,7 @@
 const ALLOWED_ORIGINS = new Set(["https://aldawly-tools.github.io","https://aldawly-website.pages.dev"]);
 function headers(request){const origin=request.headers.get("Origin")||"";const h={"content-type":"application/json; charset=utf-8","cache-control":"no-store","vary":"Origin","access-control-allow-methods":"GET, POST, OPTIONS","access-control-allow-headers":"content-type, accept"};if(ALLOWED_ORIGINS.has(origin))h["access-control-allow-origin"]=origin;return h;}
 function json(data,status,request){return new Response(JSON.stringify(data),{status:status||200,headers:headers(request)});}
-function validDay(day){if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(day))return false;const d=new Date(day+"T00:00:00Z");return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===day;}
+function validDay(day){if(!/^\d{4}-\d{2}-\d{2}$/.test(day))return false;const d=new Date(day+"T00:00:00Z");return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===day;}
 async function ensureTable(db){await db.prepare("CREATE TABLE IF NOT EXISTS traffic_sources (visitor_id TEXT NOT NULL, visit_day TEXT NOT NULL, source TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY(visitor_id, visit_day))").run();await db.prepare("CREATE INDEX IF NOT EXISTS idx_traffic_sources_day ON traffic_sources(visit_day)").run();}
 export async function onRequest({request,env}){
  if(request.method==="OPTIONS")return new Response(null,{status:204,headers:headers(request)});
