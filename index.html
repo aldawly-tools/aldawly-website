@@ -1570,55 +1570,52 @@ html body .masthead .search-form button{height:100%!important;background:#fff!im
 
 
 
-<script type="module" id="dawly-dynamic-offers-banner-20261209">
-import {initializeApp,getApps} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
-import {collection,getFirestore,onSnapshot} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
-const banner=document.getElementById("dawlyDynamicOffersBanner");
-const title=document.getElementById("dawlyOffersBannerTitle");
-const note=document.getElementById("dawlyOffersBannerText");
-const icon=document.getElementById("dawlyOffersBannerIcon");
-function offerState(p,now){
- if(p.hiddenFromStore===true||p.availability==="unavailable")return null;
- const percent=Number(p.discountPercent)||0,price=Number(String(p.price??"").replace(/[^0-9.]/g,""));
- if(percent<=0||percent>90||!Number.isFinite(price)||price<=0)return null;
- const hasStart=!!p.bulkDiscountStartsAt,hasEnd=!!p.bulkDiscountEndsAt;
- const start=hasStart?Date.parse(p.bulkDiscountStartsAt):NaN;
- const end=hasEnd?Date.parse(p.bulkDiscountEndsAt):NaN;
- if((hasStart&&!Number.isFinite(start))||(hasEnd&&!Number.isFinite(end))||(hasEnd&&now>=end))return null;
- let effectiveEnd=end;
- if(p.offerTimerEnabled===true){
-  const timerEnd=Date.parse(p.offerEndsAt||"");
-  if(!Number.isFinite(timerEnd)||timerEnd<=now)return null;
-  if(!effectiveEnd||timerEnd<effectiveEnd)effectiveEnd=timerEnd;
+<script id="dawly-dynamic-offers-banner-20261209">
+(function(){
+ const banner=document.getElementById("dawlyDynamicOffersBanner");
+ const title=document.getElementById("dawlyOffersBannerTitle");
+ const note=document.getElementById("dawlyOffersBannerText");
+ const icon=document.getElementById("dawlyOffersBannerIcon");
+ function offerState(p,now){
+  if(p.hiddenFromStore===true||p.availability==="unavailable")return null;
+  const digits={"٠":"0","١":"1","٢":"2","٣":"3","٤":"4","٥":"5","٦":"6","٧":"7","٨":"8","٩":"9","۰":"0","۱":"1","۲":"2","۳":"3","۴":"4","۵":"5","۶":"6","۷":"7","۸":"8","۹":"9"};
+  const rawPrice=String(p.price??"").replace(/[٠-٩۰-۹]/g,c=>digits[c]).replace(/[^0-9.]/g,"");
+  const percent=Number(String(p.discountPercent??"").replace(/[٠-٩۰-۹]/g,c=>digits[c]).replace(/[^0-9.]/g,""))||0;
+  const price=Number(rawPrice);
+  if(percent<=0||percent>90||!Number.isFinite(price)||price<=0)return null;
+  const hasStart=!!p.bulkDiscountStartsAt,hasEnd=!!p.bulkDiscountEndsAt;
+  const start=hasStart?Date.parse(p.bulkDiscountStartsAt):NaN;
+  const end=hasEnd?Date.parse(p.bulkDiscountEndsAt):NaN;
+  if((hasStart&&!Number.isFinite(start))||(hasEnd&&!Number.isFinite(end))||(hasEnd&&now>=end))return null;
+  let effectiveEnd=end;
+  if(!hasStart&&!hasEnd&&p.offerTimerEnabled===true){
+   const timerEnd=Date.parse(p.offerEndsAt||"");
+   if(!Number.isFinite(timerEnd)||timerEnd<=now)return null;
+   if(!effectiveEnd||timerEnd<effectiveEnd)effectiveEnd=timerEnd;
+  }
+  if(hasStart&&now<start)return {state:"upcoming",start};
+  return {state:"active",end:effectiveEnd};
  }
- if(hasStart&&now<start)return {state:"upcoming",start};
- return {state:"active",end:effectiveEnd};
-}
-function renderBanner(items){
- const now=Date.now(),states=items.map(p=>offerState(p,now)).filter(Boolean);
- const active=states.some(x=>x.state==="active");
- const upcoming=states.some(x=>x.state==="upcoming");
- title.textContent="🎁 عروض الدولي";
- if(active&&upcoming)note.textContent="شاهد الخصومات المتاحة الآن، والعروض التي ستبدأ قريبًا.";
- else if(active)note.textContent="فيه خصومات متاحة الآن على منتجات مختارة.";
- else if(upcoming)note.textContent="عروض جديدة هتبدأ قريبًا — شوف المنتجات ومواعيد الخصم.";
- else note.textContent="تابعنا هنا علشان تعرف أول ما تنزل عروض جديدة.";
- icon.textContent=active?"🔥":upcoming?"🗓️":"🎁";
- banner.href="offers.html";
- banner.setAttribute("aria-label","افتح صفحة عروض الدولي السارية والقادمة");
-}
-try{
- const cfg=window.DAWLY_FIREBASE_CONFIG||{};
- if(!cfg.apiKey)throw new Error("Firebase config unavailable");
- const app=getApps().length?getApps()[0]:initializeApp(cfg);
- const db=getFirestore(app);
- let latest=[];
- onSnapshot(collection(db,"products"),snap=>{
-  latest=snap.docs.map(d=>d.data());
-  renderBanner(latest);
- },err=>console.warn("Dynamic offers banner:",err));
+ function renderBanner(items){
+  if(!banner||!title||!note||!icon)return;
+  const now=Date.now(),states=(Array.isArray(items)?items:[]).map(p=>offerState(p,now)).filter(Boolean);
+  const active=states.some(x=>x.state==="active"),upcoming=states.some(x=>x.state==="upcoming");
+  title.textContent="🎁 عروض الدولي";
+  if(active&&upcoming)note.textContent="شاهد الخصومات المتاحة الآن، والعروض التي ستبدأ قريبًا.";
+  else if(active)note.textContent="فيه خصومات متاحة الآن على منتجات مختارة.";
+  else if(upcoming)note.textContent="عروض جديدة هتبدأ قريبًا — شوف المنتجات ومواعيد الخصم.";
+  else note.textContent="تابعنا هنا علشان تعرف أول ما تنزل عروض جديدة.";
+  icon.textContent=active?"🔥":upcoming?"🗓️":"🎁";
+  banner.href="offers.html";
+  banner.setAttribute("aria-label","افتح صفحة عروض الدولي السارية والقادمة");
+ }
+ let latest=Array.isArray(window.DAWLY_PRODUCTS)?window.DAWLY_PRODUCTS:[];
+ renderBanner(latest);
+ window.addEventListener("dawly-products-updated",event=>{
+  if(Array.isArray(event.detail)){latest=event.detail;renderBanner(latest);}
+ });
  setInterval(()=>renderBanner(latest),30000);
-}catch(err){console.warn("Dynamic offers banner:",err)}
+})();
 </script>
 
 
