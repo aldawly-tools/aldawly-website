@@ -1,15 +1,9 @@
 
-import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
-import { doc, getDoc, getFirestore } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
 (function(){
-  const config = window.DAWLY_FIREBASE_CONFIG || {};
   const section = document.getElementById("brands");
-  if (!section || !config.apiKey || !config.projectId) return;
+  if (!section) return;
   const tiles = section.querySelector(".brands-marquee-group");
   if (!tiles) return;
-  let db;
-  try { const app=getApps().length?getApps()[0]:initializeApp(config); db=getFirestore(app); }
-  catch(error){console.warn("Brand logo library could not start:",error);return;}
   function key(value){
     return String(value||"").trim().toLocaleLowerCase("ar")
       .replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه")
@@ -42,9 +36,11 @@ import { doc, getDoc, getFirestore } from "https://www.gstatic.com/firebasejs/13
     if(!imageId||tile.dataset.logoLoaded===imageId)return;
     tile.dataset.logoLoaded=imageId;
     try{
-      const snapshot=await getDoc(doc(db,"productImages",String(imageId)));
-      if(!snapshot.exists())return;
-      const data=String(snapshot.data().data||"");if(!data.startsWith("data:image/"))return;
+      // Reuse the shared product-image loader (memory + IndexedDB cache).
+      const loadImage=window.DAWLY_LOAD_PRODUCT_IMAGE;
+      if(typeof loadImage!=="function")throw new Error("Shared image cache is not ready");
+      const data=String(await loadImage(imageId)||"");
+      if(!data.startsWith("data:image/")&&!/^https:\/\//i.test(data))return;
       let img=tile.querySelector(".brand-logo");
       if(!img){img=document.createElement("img");img.className="brand-logo";img.alt=brand+" logo";img.loading="lazy";img.decoding="async";tile.insertBefore(img,tile.querySelector(".brand-name-sr"));}
       img.src=data;tile.classList.remove("brand-text-logo");
