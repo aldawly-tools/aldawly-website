@@ -6,7 +6,8 @@
     "/fb-product-image",
     "/go/*",
     "/product",
-    "/sitemap.xml"
+    "/sitemap.xml",
+    "/offers-share"
   ],
   "exclude": []
 }
