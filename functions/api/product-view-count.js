@@ -44,6 +44,20 @@ export async function onRequest(context) {
   }
 
   if (request.method === "GET") {
+    const from = url.searchParams.get("from") || "";
+    const to = url.searchParams.get("to") || "";
+    if (from || to) {
+      if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(from) || !/^\\d{4}-\\d{2}-\\d{2}$/.test(to) || from > to) return json({ error: "Invalid date range" }, 400);
+      try {
+        const result = await env.DB.prepare(
+          "SELECT product_id, COUNT(*) AS total FROM product_views WHERE view_day >= ? AND view_day <= ? GROUP BY product_id ORDER BY total DESC"
+        ).bind(from, to).all();
+        return json({ items: (result.results || []).map(row => ({ productId: String(row.product_id), total: Number(row.total) || 0 })) });
+      } catch (error) {
+        console.error("Product view range failed:", error && error.message || error);
+        return json({ error: "تعذر تحميل مشاهدات المنتجات للفترة المحددة." }, 500);
+      }
+    }
     const topLimit = Number(url.searchParams.get("top") || 0);
     if (topLimit > 0) {
       const limit = Math.max(1, Math.min(50, Math.floor(topLimit)));
