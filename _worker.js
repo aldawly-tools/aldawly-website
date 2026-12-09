@@ -590,7 +590,7 @@ export default {
     if (url.pathname === "/offers-share") return handleOffersShare(request, env);
     if (url.pathname === "/sitemap.xml") {
       try {
-        const xml = await renderProductSitemap(env.FIRESTORE_API_KEY);
+        const xml = await renderProductSitemap(env.FIRESTORE_API_KEY || FIREBASE_WEB_API_KEY);
         return new Response(xml, {status:200, headers:{
           "content-type":"application/xml; charset=utf-8",
           "cache-control":"public, max-age=300, s-maxage=1800, stale-while-revalidate=3600",
@@ -614,7 +614,7 @@ export default {
       if (cached) return cached;
 
       try {
-        const products = await loadProducts(env.FIRESTORE_API_KEY);
+        const products = await loadProducts(env.FIRESTORE_API_KEY || FIREBASE_WEB_API_KEY);
         const payload = {products, updatedAt:Date.now()};
         const response = new Response(JSON.stringify(payload), {status:200, headers:{
           "content-type":"application/json; charset=utf-8",
