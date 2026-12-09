@@ -285,26 +285,52 @@ function renderOffersSharePage(products) {
 }
 async function handleOffersShare(request, env) {
   const cache = caches.default;
-  const cacheKey = new Request(new URL("/offers-share", request.url).toString(), {method:"GET"});
-  const staleKey = new Request(new URL("/offers-share?__stale=1", request.url).toString(), {method:"GET"});
+  // Versioned cache keys prevent an older redirect/interstitial response from being reused.
+  const cacheKey = new Request(new URL("/offers-share?__render=v2", request.url).toString(), {method:"GET"});
+  const staleKey = new Request(new URL("/offers-share?__render=v2&__stale=1", request.url).toString(), {method:"GET"});
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    return new Response("Method not allowed", {status:405, headers:{"allow":"GET, HEAD","cache-control":"no-store"}});
+  }
   const cached = await cache.match(cacheKey);
-  if (cached) return cached;
+  if (cached) {
+    return request.method === "HEAD" ? new Response(null, {status:cached.status, headers:cached.headers}) : cached;
+  }
   try {
     const products = await loadProducts(env.FIRESTORE_API_KEY);
     const html = renderOffersSharePage(products);
     const response = new Response(html, {status:200, headers:{
       "content-type":"text/html; charset=utf-8",
-      "cache-control":"public, max-age=60, s-maxage=120, stale-while-revalidate=300",
-      "x-content-type-options":"nosniff"
+      "cache-control":"public, max-age=30, s-maxage=60, stale-while-revalidate=120",
+      "x-content-type-options":"nosniff",
+      "x-aldawly-share-page":"offers-v2"
     }});
     await cache.put(cacheKey, response.clone());
-    await cache.put(staleKey, new Response(html, {status:200, headers:{"content-type":"text/html; charset=utf-8","cache-control":"public, max-age=3600"}}));
-    return response;
+    await cache.put(staleKey, new Response(html, {status:200, headers:{
+      "content-type":"text/html; charset=utf-8",
+      "cache-control":"public, max-age=1800",
+      "x-content-type-options":"nosniff",
+      "x-aldawly-share-page":"offers-v2"
+    }}));
+    return request.method === "HEAD" ? new Response(null, {status:200, headers:response.headers}) : response;
   } catch (error) {
     console.error("Offers share page rendering failed", {name:error && error.name || "Error", message:safeErrorMessage(error)});
     const stale = await cache.match(staleKey);
-    if (stale) return new Response(await stale.text(), {status:200, headers:{"content-type":"text/html; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff"}});
-    return new Response("Offers are temporarily unavailable. Please try again shortly.", {status:503, headers:{"content-type":"text/plain; charset=utf-8","cache-control":"no-store"}});
+    if (stale) {
+      const html = await stale.text();
+      return new Response(request.method === "HEAD" ? null : html, {status:200, headers:{
+        "content-type":"text/html; charset=utf-8",
+        "cache-control":"no-store",
+        "x-content-type-options":"nosniff",
+        "x-aldawly-share-page":"offers-v2-stale"
+      }});
+    }
+    const fallback = renderOffersSharePage([]);
+    return new Response(request.method === "HEAD" ? null : fallback, {status:200, headers:{
+      "content-type":"text/html; charset=utf-8",
+      "cache-control":"no-store",
+      "x-content-type-options":"nosniff",
+      "x-aldawly-share-page":"offers-v2-fallback"
+    }});
   }
 }
 
