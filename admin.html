@@ -2387,15 +2387,35 @@ async function loadProducts(force) {
           reject(error);
         }, 45000);
       });
-      let result;
+      let catalogPayload;
       try {
-        result = await Promise.race([getDocs(collection(db, "products")), timeout]);
+        // Prefer Cloudflare's shared D1/cache catalog so opening the admin panel
+        // does not read every product document from Firestore.
+        const response = await Promise.race([
+          fetch("/api/catalog", {cache:"no-store", headers:{"accept":"application/json"}}),
+          timeout
+        ]);
+        if (!response.ok) throw new Error("Catalog API returned " + response.status);
+        catalogPayload = await response.json();
+        if (!catalogPayload || !Array.isArray(catalogPayload.products)) {
+          throw new Error("Catalog API returned invalid data");
+        }
+      } catch (catalogApiError) {
+        console.warn("Cloudflare catalog unavailable; using Firestore fallback:", catalogApiError);
+        // Keep administration usable if the shared catalog service is temporarily unavailable.
+        const result = await Promise.race([getDocs(collection(db, "products")), timeout]);
+        catalogPayload = {products:result.docs.map(function(item) {
+          const data=item.data();
+          return Object.assign({},data,{id:data.id || item.id,_docId:item.id});
+        })};
       } finally {
         clearTimeout(timeoutId);
       }
-      products = result.docs.map(function (item) {
-        const data = item.data();
-        return Object.assign({}, data, {id:Number(data.id || item.id)});
+      products = catalogPayload.products.map(function (data) {
+        return Object.assign({}, data, {
+          id:Number(data.id || data._docId),
+          _docId:data._docId || String(data.id || "")
+        });
       }).sort(function (a, b) { return a.id - b.id; });
       productsLoaded = true;
       refreshBrandOptions();
