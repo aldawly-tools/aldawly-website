@@ -1114,3 +1114,22 @@
     font-size:12px !important;font-weight:700 !important;padding:0 6px !important;
   }
 }
+
+/* ---------- fix add-to-cart button text inherited from legacy gradient -- */
+#v2root .home-shelf-add,
+#v2root .home-shelf-add *,
+#v2root .product-add-cart-prominent,
+#v2root .product-add-cart-prominent *{
+  color:var(--v2-ink) !important;
+  -webkit-text-fill-color:var(--v2-ink) !important;
+  background-image:none !important;
+  -webkit-background-clip:border-box !important;
+  background-clip:border-box !important;
+  text-shadow:none !important;
+  filter:none !important;
+}
+#v2root .home-shelf-add.is-in-cart,
+#v2root .home-shelf-add.is-in-cart *{
+  color:var(--v2-ink-3) !important;
+  -webkit-text-fill-color:var(--v2-ink-3) !important;
+}
