@@ -1,5 +1,5 @@
 function json(data,status=200){return new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});}
-function validDay(day){if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(day))return false;const d=new Date(day+"T00:00:00Z");return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===day;}
+function validDay(day){if(!/^\d{4}-\d{2}-\d{2}$/.test(day))return false;const d=new Date(day+"T00:00:00Z");return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===day;}
 async function ensureTable(db){await db.prepare("CREATE TABLE IF NOT EXISTS store_events (id INTEGER PRIMARY KEY AUTOINCREMENT,event_type TEXT NOT NULL,visitor_id TEXT NOT NULL,day TEXT NOT NULL,product_id TEXT NOT NULL DEFAULT '',product_name TEXT NOT NULL DEFAULT '',brand TEXT NOT NULL DEFAULT '',item_count INTEGER NOT NULL DEFAULT 0,product_names TEXT NOT NULL DEFAULT '[]',created_at INTEGER NOT NULL)").run();await db.prepare("CREATE INDEX IF NOT EXISTS idx_store_events_day ON store_events(day)").run();await db.prepare("CREATE INDEX IF NOT EXISTS idx_store_events_type_day ON store_events(event_type,day)").run();}
 export async function onRequest({request,env}){
  if(!env.DB)return json({error:"Events database unavailable"},503);
