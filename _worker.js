@@ -416,8 +416,7 @@ function productImageUrls(product) {
   }
   return [...new Set(images)];
 }
-async function renderProductSitemap(apiKey, env) {
-  const products = await loadProducts(apiKey, env);
+function buildProductSitemap(products) {
   const fixed = [
     SITE + "/",
     SITE + "/products.html",
@@ -435,6 +434,9 @@ async function renderProductSitemap(apiKey, env) {
   return '<?xml version="1.0" encoding="UTF-8"?>' +
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">' +
     urls.join("") + "</urlset>";
+}
+async function renderProductSitemap(apiKey, env) {
+  return buildProductSitemap(await loadProducts(apiKey, env));
 }
 
 const VISIT_ALLOWED_ORIGINS = new Set([
@@ -630,6 +632,31 @@ export default {
         }});
       } catch (error) {
         console.error("Product sitemap generation failed", {name:error && error.name || "Error", message:safeErrorMessage(error)});
+        // Reuse the already cached public catalog response before failing the sitemap.
+        try {
+          const cache = caches.default;
+          const catalogKeys = [
+            new Request(url.origin + "/api/catalog"),
+            new Request(url.origin + "/api/catalog?__catalog_stale=1")
+          ];
+          for (const key of catalogKeys) {
+            const cachedCatalog = await cache.match(key);
+            if (!cachedCatalog) continue;
+            const payload = await cachedCatalog.json();
+            const products = Array.isArray(payload) ? payload : payload && payload.products;
+            if (!Array.isArray(products) || !products.length) continue;
+            await writeD1Catalog(env, products).catch(writeError => console.warn("Sitemap catalog cache seed failed", safeErrorMessage(writeError)));
+            const xml = buildProductSitemap(products);
+            return new Response(xml, {status:200, headers:{
+              "content-type":"application/xml; charset=utf-8",
+              "cache-control":"public, max-age=300, s-maxage=1800, stale-while-revalidate=3600",
+              "x-content-type-options":"nosniff",
+              "x-sitemap-source":"cached-catalog-fallback"
+            }});
+          }
+        } catch (fallbackError) {
+          console.error("Sitemap cached catalog fallback failed", safeErrorMessage(fallbackError));
+        }
         return new Response("Sitemap temporarily unavailable", {status:503, headers:{
           "content-type":"text/plain; charset=utf-8",
           "cache-control":"no-store"
