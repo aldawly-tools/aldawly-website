@@ -60,9 +60,24 @@ export async function onRequest({ request, env }) {
     });
   }
 
-  const day = new URL(request.url).searchParams.get("day") || "";
+  const url = new URL(request.url);
+  const from = url.searchParams.get("from") || "";
+  const to = url.searchParams.get("to") || "";
+  if (from || to) {
+    if (!validDay(from) || !validDay(to) || from > to) return json({ error: "Invalid date range." }, 400, request);
+    try {
+      const [daily, unique] = await Promise.all([
+        env.VISITS_DB.prepare("SELECT visit_day AS day, COUNT(*) AS count FROM site_visits WHERE visit_day >= ? AND visit_day <= ? GROUP BY visit_day ORDER BY visit_day").bind(from, to).all(),
+        env.VISITS_DB.prepare("SELECT COUNT(DISTINCT visitor_id) AS count FROM site_visits WHERE visit_day >= ? AND visit_day <= ?").bind(from, to).first()
+      ]);
+      return json({ daily: (daily.results || []).map(row => ({day: row.day, count: Number(row.count) || 0})), uniqueVisitors: Number(unique?.count) || 0 }, 200, request);
+    } catch (error) {
+      console.error("Could not read visit range:", error);
+      return json({ error: "تعذر تحميل إحصائيات الزيارات." }, 503, request);
+    }
+  }
+  const day = url.searchParams.get("day") || "";
   if (!validDay(day)) return json({ error: "Invalid date." }, 400, request);
-
   try {
     const [total, today] = await Promise.all([
       env.VISITS_DB.prepare("SELECT COUNT(*) AS count FROM site_visits").first(),
