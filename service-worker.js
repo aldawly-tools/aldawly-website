@@ -1,4 +1,4 @@
-const CACHE_NAME = "aldawly-tools-v30-unified-redesign";
+const CACHE_NAME = "aldawly-tools-v31-phone-header-refresh";
 const APP_SHELL = [
   "/",
   "/index.html",
@@ -37,7 +37,8 @@ self.addEventListener("fetch", event => {
   if (requestUrl.pathname.startsWith("/api/")) return;
   // Respect the site's Cache-Control headers so versioned JS/CSS and images
   // can use the browser HTTP cache on repeat visits.
-  event.respondWith(fetch(request).then(response => {
+  const networkRequest = request.mode === "navigate" ? new Request(request, { cache: "no-store" }) : request;
+  event.respondWith(fetch(networkRequest).then(response => {
     if (response && response.ok) {
       const copy = response.clone();
       caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
