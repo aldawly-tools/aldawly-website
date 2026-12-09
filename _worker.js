@@ -421,7 +421,8 @@ function buildProductSitemap(products) {
     SITE + "/",
     SITE + "/products.html",
     SITE + "/ai-catalog.html",
-    SITE + "/advisor.html"
+    SITE + "/offers",
+    SITE + "/assistant"
   ];
   const urls = fixed.map(loc => "<url><loc>" + xmlEsc(loc) + "</loc></url>");
   for (const product of products) {
