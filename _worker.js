@@ -66,29 +66,48 @@ function dateLabel(ms) {
 }
 async function loadProducts(apiKey) {
   if (!apiKey) throw new Error("Missing FIRESTORE_API_KEY secret");
-  let url = new URL("https://firestore.googleapis.com/v1/projects/" + PROJECT_ID + "/databases/(default)/documents/products");
-  url.searchParams.set("pageSize", "1000");
-  url.searchParams.set("key", apiKey);
-  const products = [];
-  for (let page = 0; page < 10 && url; page++) {
-    const response = await fetch(url.toString(), {headers:{"Accept":"application/json","Origin":SITE,"Referer":SITE + "/"}, cf:{cacheTtl:30, cacheEverything:true}});
-    if (!response.ok) throw new Error("Firestore returned " + response.status);
-    const payload = await response.json();
-    for (const doc of payload.documents || []) {
-      const p = objectValue(doc.fields || {});
-      const docId = String(doc.name || "").split("/").pop();
-      p.id = p.id == null || p.id === "" ? docId : p.id;
-      p._docId = docId;
-      if (p.name) products.push(p);
+  const cache = caches.default;
+  const freshKey = new Request(SITE + "/__internal/products-catalog-v1");
+  const staleKey = new Request(SITE + "/__internal/products-catalog-stale-v1");
+  const fresh = await cache.match(freshKey);
+  if (fresh) return await fresh.json();
+
+  const stale = await cache.match(staleKey);
+  try {
+    let url = new URL("https://firestore.googleapis.com/v1/projects/" + PROJECT_ID + "/databases/(default)/documents/products");
+    url.searchParams.set("pageSize", "1000");
+    url.searchParams.set("key", apiKey);
+    const products = [];
+    for (let page = 0; page < 10 && url; page++) {
+      const response = await fetch(url.toString(), {headers:{"Accept":"application/json","Origin":SITE,"Referer":SITE + "/"}, cf:{cacheTtl:300, cacheEverything:true}});
+      if (!response.ok) throw new Error("Firestore returned " + response.status);
+      const payload = await response.json();
+      for (const doc of payload.documents || []) {
+        const p = objectValue(doc.fields || {});
+        const docId = String(doc.name || "").split("/").pop();
+        p.id = p.id == null || p.id === "" ? docId : p.id;
+        p._docId = docId;
+        if (p.name) products.push(p);
+      }
+      url = payload.nextPageToken ? new URL("https://firestore.googleapis.com/v1/projects/" + PROJECT_ID + "/databases/(default)/documents/products") : null;
+      if (url) {
+        url.searchParams.set("pageSize", "1000");
+        url.searchParams.set("key", apiKey);
+        url.searchParams.set("pageToken", payload.nextPageToken);
+      }
     }
-    url = payload.nextPageToken ? new URL("https://firestore.googleapis.com/v1/projects/" + PROJECT_ID + "/databases/(default)/documents/products") : null;
-    if (url) {
-      url.searchParams.set("pageSize", "1000");
-      url.searchParams.set("key", apiKey);
-      url.searchParams.set("pageToken", payload.nextPageToken);
+    products.sort((a,b) => String(a.name).localeCompare(String(b.name), "ar"));
+    const body = JSON.stringify(products);
+    await cache.put(freshKey, new Response(body, {headers:{"content-type":"application/json","cache-control":"public, max-age=600"}}));
+    await cache.put(staleKey, new Response(body, {headers:{"content-type":"application/json","cache-control":"public, max-age=86400"}}));
+    return products;
+  } catch (error) {
+    if (stale) {
+      console.warn("Firestore catalog request failed; serving stale catalog", safeErrorMessage(error));
+      return await stale.json();
     }
+    throw error;
   }
-  return products.sort((a,b) => String(a.name).localeCompare(String(b.name), "ar"));
 }
 function render(products) {
   const now = Date.now();
