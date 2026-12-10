@@ -99,9 +99,12 @@
         var line = Array.prototype.map.call(arguments, function (value) {
           return typeof value === "string" ? value : JSON.stringify(value);
         }).join(" ");
-        if (/onesignal|subscri|push|worker|vapid|jwt/i.test(line)) {
-          window.__sdkLog.push(key + ": " + line.slice(0, 300));
-          if (window.__sdkLog.length > 60) window.__sdkLog.shift();
+        var worthShowing = key === "warn" || key === "error" ||
+          /Subscribing with options|SW ready|shouldInstallWorker|Missing required|permission|vapid|subscribe|not allowed/i.test(line);
+        var noisy = /CoreModuleDirector|OpRepo|\[WM\]|Page views|pageTitle|initializeInternal|Checking sub expiration|getSubscription|getIdentityModel|getPropertiesModel/i.test(line);
+        if (worthShowing && !noisy) {
+          window.__sdkLog.push(key + ": " + line.slice(0, 200));
+          if (window.__sdkLog.length > 40) window.__sdkLog.shift();
           if (window.__renderSdkLog) window.__renderSdkLog();
         }
       } catch (error) {}
@@ -148,7 +151,7 @@
     if (lastError !== "—") return;
     var log = window.__sdkLog || [];
     var line = log.length ? log[log.length - 1] : "";
-    if (line) setState("s-error", line, "meh");
+    if (line) setState("s-error", line.replace(/^(debug|info):\s*/, "").slice(0, 140), "meh");
   };
 
   function enableDebug(OneSignal) {
@@ -288,7 +291,7 @@
             if (!id) {
               button.disabled = false;
               var lastLine = (window.__sdkLog || []).slice(-1)[0] || "";
-              if (lastLine) setState("s-error", lastLine, "no");
+              if (lastLine) setState("s-error", lastLine.replace(/^(debug|info):\s*/, "").slice(0, 140), "no");
               showResult("bad", "لم يكتمل الاشتراك. اضغط الزر مرة أخرى، ولو تكرر ابعت صورة الشاشة دي.");
               return;
             }
