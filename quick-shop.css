@@ -795,8 +795,8 @@ html #v3root#v3root .dy-card .dy-card-specs{
   font-size:12.5px !important;
   line-height:1.7 !important;
   font-weight:600 !important;
-  color:#8f8f89 !important;
-  -webkit-text-fill-color:#8f8f89 !important;
+  color:#6b6b66 !important;
+  -webkit-text-fill-color:#6b6b66 !important;
   white-space:nowrap !important;
   overflow:hidden !important;
   text-overflow:ellipsis !important;
@@ -948,7 +948,7 @@ html #v3root#v3root .dy-card .qs-order{display:none !important}
   html #v3root#v3root .product-card.dy-card{border-radius:16px !important}
   html #v3root#v3root .dy-card .product-info.dy-card-body{padding:11px 11px 12px !important}
   html #v3root#v3root .dy-card .product-name{font-size:13.5px !important;line-height:1.45 !important;min-height:calc(2 * 1.45em) !important}
-  html #v3root#v3root .dy-card .dy-card-specs{font-size:10.5px !important;min-height:17px !important;margin-top:4px !important}
+  html #v3root#v3root .dy-card .dy-card-specs{font-size:12px !important;min-height:19px !important;margin-top:4px !important}
   html #v3root#v3root .dy-card .product-price{margin-top:8px !important;gap:5px !important}
   html #v3root#v3root .dy-card .product-price strong{font-size:15px !important}
   html #v3root#v3root .dy-card .product-price del{font-size:10px !important;min-width:0 !important;overflow:hidden !important}
@@ -958,3 +958,7 @@ html #v3root#v3root .dy-card .qs-order{display:none !important}
   html #v3root#v3root .dy-card .dy-card-wa svg{width:20px !important;height:20px !important}
   html #v3root#v3root .dy-card .dy-badge{top:8px !important;inset-inline-start:auto !important;left:8px !important;right:auto !important;font-size:10.5px !important;padding:3px 9px !important}
 }
+
+/* never show a broken image icon: empty sources are hidden, failed loads are marked by the image error handler */
+img[src=""]{display:none !important}
+.dy-img-broken{visibility:hidden !important}
