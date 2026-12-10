@@ -2425,6 +2425,7 @@ html body main#mainContent #categories #categoryTiles>.category-row-card .catego
 
 
 
+
 <style id="dawly-brands-marquee-20261210">
 /* Homepage brand logos: moving strip (approved option 1, 2026-12-10) */
 #dyBrandBand{position:relative!important;display:block!important;width:100%!important;height:60px!important;margin:0!important;padding:0!important;overflow:hidden!important;direction:ltr!important;box-sizing:border-box!important;
@@ -2522,7 +2523,7 @@ html body main#mainContent #categories #categoryTiles>.category-row-card .catego
       var mo=new MutationObserver(function(){ clearTimeout(t); t=setTimeout(build,120); });
       mo.observe(target,{childList:true,subtree:true});
     }catch(e){}
-    var n=0, iv=setInterval(function(){ build(); keepRowHidden(); if(++n>80) clearInterval(iv); },250);
+    var n=0, iv=setInterval(function(){ build(); keepRowHidden(); if(++n>200) clearInterval(iv); },120);
   }
   setInterval(keepRowHidden,2000);
   var lastMob=window.innerWidth<MOB, rz;
