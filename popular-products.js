@@ -141,7 +141,11 @@
     }
 
     host.innerHTML = ranked.map(({product, total}) => {
-      const name = String(product.name || "منتج من الدولي");
+      const name = String(product.name || "منتج من الدولي")
+        .replace(/^[\s\u2022\u00b7\u25aa\u25cf\u2023\u2043\-\u2013\u2014*\u061f\u060c]+/u, "")
+        .replace(/\s*\.\s*/g, " ")
+        .replace(/[\s\u2022\u00b7\u25aa\u25cf\-\.]+$/u, "")
+        .replace(/\s{2,}/g, " ").trim() || "منتج من الدولي";
       const href = "product.html?id=" + encodeURIComponent(String(product.id));
       let image = '<span class="product-placeholder" aria-hidden="true">' + esc(product.icon || "🔧") + '</span>';
       if (product.image) {
