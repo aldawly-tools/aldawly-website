@@ -15,6 +15,10 @@
           appId: "bebf3183-447f-44b1-8bcd-d9c67544bd72",
           serviceWorkerPath: "/push/OneSignalSDKWorker.js",
           serviceWorkerParam: { scope: "/push/" },
+          // Without this the SDK ignores the two lines above and looks for its worker
+          // at the app's default scope (/), where the storefront worker lives. It then
+          // finds no registration of its own and subscription creation dies silently.
+          serviceWorkerOverrideForTypical: true,
           notifyButton: { enable: false }
         });
         window.__oneSignalInstance = OneSignal;

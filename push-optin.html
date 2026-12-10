@@ -87,7 +87,30 @@
   <div class="build">pushoptin-1 · <span id="build-host"></span></div>
 </div>
 
-<script src="onesignal-init.js?v=onesignal-push-scope-20261210-1" defer></script>
+<script>
+/* Captures the OneSignal SDK's own console output so a silent failure shows a reason
+   in the status card instead of nothing. This runs before the SDK is injected. */
+(function () {
+  window.__sdkLog = [];
+  ["log", "warn", "error", "info", "debug"].forEach(function (key) {
+    var original = console[key];
+    console[key] = function () {
+      try {
+        var line = Array.prototype.map.call(arguments, function (value) {
+          return typeof value === "string" ? value : JSON.stringify(value);
+        }).join(" ");
+        if (/onesignal|subscri|push|worker|vapid|jwt/i.test(line)) {
+          window.__sdkLog.push(key + ": " + line.slice(0, 300));
+          if (window.__sdkLog.length > 60) window.__sdkLog.shift();
+          if (window.__renderSdkLog) window.__renderSdkLog();
+        }
+      } catch (error) {}
+      return original.apply(console, arguments);
+    };
+  });
+})();
+</script>
+<script src="onesignal-init.js?v=onesignal-push-scope-20261210-2" defer></script>
 <script>
 (function () {
   "use strict";
@@ -118,6 +141,24 @@
     lastError = stage + " :: " + errorText(error).slice(0, 120);
     setState("s-error", lastError, "no");
     showResult("bad", "تعذر التفعيل عند: " + stage + ". ابعت صورة الشاشة دي للمتجر.");
+  }
+
+  /* The SDK's own last line is the only thing that explains a silent failure. */
+  window.__renderSdkLog = function () {
+    if (lastError !== "—") return;
+    var log = window.__sdkLog || [];
+    var line = log.length ? log[log.length - 1] : "";
+    if (line) setState("s-error", line, "meh");
+  };
+
+  function enableDebug(OneSignal) {
+    if (!OneSignal || window.__debugOn) return;
+    try {
+      if (OneSignal.Debug && OneSignal.Debug.setLogLevel) {
+        OneSignal.Debug.setLogLevel("trace");
+        window.__debugOn = true;
+      }
+    } catch (error) {}
   }
 
   function subscriptionOf(OneSignal) {
@@ -154,6 +195,7 @@
     setState("s-permission", permission,
       permission === "granted" ? "yes" : permission === "denied" ? "no" : "meh");
 
+    enableDebug(window.__oneSignalInstance);
     var sdk = window.__oneSignalInstance ? "متصل" : "جارٍ التحميل…";
     setState("s-sdk", sdk, window.__oneSignalInstance ? "yes" : "meh");
 
@@ -236,6 +278,7 @@
       }
       return withOneSignal().then(function (OneSignal) {
         if (!OneSignal) throw new Error("OneSignal SDK لم يكتمل تحميله");
+        enableDebug(OneSignal);
         return OneSignal.User.PushSubscription.optIn()
           .catch(function () { /* the rebuild below is the real attempt */ })
           .then(function () {
@@ -244,6 +287,8 @@
           .then(function (id) {
             if (!id) {
               button.disabled = false;
+              var lastLine = (window.__sdkLog || []).slice(-1)[0] || "";
+              if (lastLine) setState("s-error", lastLine, "no");
               showResult("bad", "لم يكتمل الاشتراك. اضغط الزر مرة أخرى، ولو تكرر ابعت صورة الشاشة دي.");
               return;
             }

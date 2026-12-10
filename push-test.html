@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
+<title>push wiring test</title></head><body>
+<div id="out">running</div>
+<script>
+/* Temporary wiring test page: pretends the browser permission is granted, then records
+   which worker the SDK registers and which VAPID key it hands to pushManager.subscribe.
+   Removed right after verification. */
+window.__t = { registers: [], subscribe: null, api: [], logs: [], initOk: false, id: null, err: null, done: false };
+try {
+  Object.defineProperty(Notification, "permission", { get: function () { return "granted"; }, configurable: true });
+} catch (e) { window.__t.permErr = e.message; }
+Notification.requestPermission = function () { return Promise.resolve("granted"); };
+
+(function () {
+  var orig = navigator.serviceWorker.register.bind(navigator.serviceWorker);
+  navigator.serviceWorker.register = function (url, opts) {
+    window.__t.registers.push({ url: String(url), scope: opts && opts.scope ? String(opts.scope) : "" });
+    return orig(url, opts);
+  };
+})();
+(function () {
+  var orig = PushManager.prototype.subscribe;
+  PushManager.prototype.subscribe = function (opts) {
+    try {
+      var key = opts && opts.applicationServerKey ? new Uint8Array(opts.applicationServerKey) : null;
+      window.__t.subscribe = { userVisibleOnly: !!(opts && opts.userVisibleOnly), keyBytes: key ? key.length : 0, keyB64: key ? btoa(String.fromCharCode.apply(null, key)).slice(0, 24) : null };
+    } catch (e) { window.__t.subscribe = { err: e.message }; }
+    return orig.apply(this, arguments);
+  };
+})();
+(function () {
+  var of = window.fetch;
+  window.fetch = function () {
+    var args = arguments;
+    var url = (args[0] && args[0].url) || String(args[0]);
+    return of.apply(this, args).then(function (res) {
+      try { res.clone().text().then(function (t) { window.__t.api.push({ url: url.slice(0, 130), status: res.status, body: t.slice(0, 160) }); }); } catch (e) {}
+      return res;
+    });
+  };
+})();
+["log", "warn", "error", "info", "debug"].forEach(function (k) {
+  var orig = console[k];
+  console[k] = function () {
+    try { window.__t.logs.push(k + ": " + Array.prototype.map.call(arguments, function (x) { return typeof x === "string" ? x : JSON.stringify(x); }).join(" ").slice(0, 220)); } catch (e) {}
+    return orig.apply(console, arguments);
+  };
+});
+window.OneSignalDeferred = window.OneSignalDeferred || [];
+window.OneSignalDeferred.push(function (OneSignal) {
+  (async function () {
+    try {
+      await OneSignal.init({
+        appId: "bebf3183-447f-44b1-8bcd-d9c67544bd72",
+        serviceWorkerPath: "/push/OneSignalSDKWorker.js",
+        serviceWorkerParam: { scope: "/push/" },
+        serviceWorkerOverrideForTypical: true,
+        notifyButton: { enable: false }
+      });
+      window.__t.initOk = true;
+    } catch (e) { window.__t.initErr = e.name + ": " + e.message; }
+    try { OneSignal.Debug.setLogLevel("trace"); } catch (e) {}
+    await new Promise(function (r) { setTimeout(r, 2500); });
+    try { window.__t.permState = OneSignal.Notifications.permission; } catch (e) {}
+    try { await OneSignal.User.PushSubscription.optIn(); } catch (e) { window.__t.err = e.name + ": " + e.message; }
+    await new Promise(function (r) { setTimeout(r, 6000); });
+    try { window.__t.id = OneSignal.User.PushSubscription.id || null; window.__t.optedIn = OneSignal.User.PushSubscription.optedIn; } catch (e) {}
+    window.__t.done = true;
+    document.getElementById("out").textContent = "done";
+  })();
+});
+</script>
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js"></script>
+</body></html>
