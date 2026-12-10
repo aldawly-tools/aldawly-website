@@ -3091,9 +3091,13 @@ $("enablePushBtn").addEventListener("click", async function () {
       message(pushStatus, "تم السماح بإذن Chrome، لكن OneSignal لم يكتمل تشغيله. تفاصيل الخطأ: " + (window.__oneSignalLoadError || "لم يصل رد من خادم OneSignal. افتح الصفحة مجددًا بعد تحديث النشر."));
       return;
     }
-    await dawlySubscribeToPush(OneSignal);
-    await OneSignal.User.addTag("store_admin", "true");
-    const subscribed = await dawlyRefreshPushState();
+    let subscribed = await dawlySubscribeToPush(OneSignal);
+    try {
+      await OneSignal.User.addTag("store_admin", "true");
+    } catch (error) {
+      await dawlyPushLog("tag-failed", dawlyErrorText(error));
+    }
+    subscribed = (await dawlyRefreshPushState()) || subscribed;
     if (subscribed) {
       message(pushStatus, "تم تفعيل إشعارات الزوار والطلبات على هذا الهاتف.");
     } else {
@@ -3205,72 +3209,77 @@ function dawlyErrorText(error) {
    clear its IndexedDB and cached flags, then reload and opt in clean under the current
    app id. Every step is logged with the exact error OneSignal or the browser raised. */
 async function dawlySubscribeToPush(OneSignal) {
+  const errText = dawlyErrorText;
+  const hasId = function () {
+    const subscription = dawlySubscription(OneSignal);
+    return !!(subscription && subscription.id);
+  };
   try {
     await OneSignal.User.PushSubscription.optIn();
     const subscription = dawlySubscription(OneSignal);
     await dawlyPushLog("optIn-ok", "id=" + ((subscription && subscription.id) || "none"));
-    return;
+    if (hasId()) return true;
   } catch (error) {
-    window.__dawlyPushLastError = dawlyErrorText(error);
-    await dawlyPushLog("optIn-failed", dawlyErrorText(error));
+    window.__dawlyPushLastError = errText(error);
+    await dawlyPushLog("optIn-failed", errText(error));
   }
+
+  /* optIn() resolved but OneSignal still holds no subscription while the browser has
+     one: that subscription was made with another app's key and the SDK will not adopt
+     it. Rebuild it from scratch, one awaited step at a time. */
   await dawlyPushLog("reset-start", "permission=" + (("Notification" in window) ? Notification.permission : "none"));
   try {
     const registrations = await navigator.serviceWorker.getRegistrations();
-    for (const registration of registrations) {
+    const pushRegistration = registrations.filter(function (registration) { return String(registration.scope).indexOf("/push/") !== -1; })[0];
+    let existing = null;
+    if (pushRegistration && pushRegistration.pushManager) {
+      existing = await pushRegistration.pushManager.getSubscription();
+    }
+    await dawlyPushLog("step1-read", existing ? "browser subscription exists" : "no browser subscription");
+    if (existing) {
       try {
-        if (registration.pushManager) {
-          const existing = await registration.pushManager.getSubscription();
-          if (existing) {
-            await existing.unsubscribe();
-            await dawlyPushLog("unsubscribed", registration.scope);
-          }
-        }
+        await existing.unsubscribe();
+        const after = await pushRegistration.pushManager.getSubscription();
+        await dawlyPushLog("step2-unsubscribe", after ? "still present" : "gone");
       } catch (error) {
-        await dawlyPushLog("unsubscribe-failed", dawlyErrorText(error));
-      }
-      if (String(registration.scope).indexOf("/onesignal/") !== -1) {
-        try {
-          await registration.unregister();
-          await dawlyPushLog("sw-unregistered", registration.scope);
-        } catch (error) {
-          await dawlyPushLog("sw-unregister-failed", dawlyErrorText(error));
-        }
+        await dawlyPushLog("step2-unsubscribe-failed", errText(error));
       }
     }
-  } catch (error) {
-    await dawlyPushLog("sw-enum-failed", dawlyErrorText(error));
-  }
-  try {
-    if (indexedDB.databases) {
-      const databases = await indexedDB.databases();
-      for (const info of databases) {
-        const name = String(info && info.name || "");
-        if (/onesignal/i.test(name)) {
-          indexedDB.deleteDatabase(name);
-          await dawlyPushLog("idb-deleted", name);
-        }
+    try {
+      await OneSignal.User.PushSubscription.optOut();
+      await dawlyPushLog("step2b-sdk-optOut", "ok");
+    } catch (error) {
+      await dawlyPushLog("step2b-sdk-optOut-failed", errText(error));
+    }
+    if (pushRegistration) {
+      try {
+        await pushRegistration.unregister();
+        const remaining = (await navigator.serviceWorker.getRegistrations()).filter(function (registration) { return String(registration.scope).indexOf("/push/") !== -1; }).length;
+        await dawlyPushLog("step3-unregister", remaining ? "still registered" : "gone");
+      } catch (error) {
+        await dawlyPushLog("step3-unregister-failed", errText(error));
       }
     }
-  } catch (error) {
-    await dawlyPushLog("idb-failed", dawlyErrorText(error));
-  }
-  try {
-    Object.keys(localStorage).filter(function (key) { return /^os_/i.test(key); }).forEach(function (key) { localStorage.removeItem(key); });
-    await dawlyPushLog("local-storage-cleared", "ok");
-  } catch (error) {
-    await dawlyPushLog("local-storage-failed", dawlyErrorText(error));
-  }
-  /* Retry in the same page. The old version reloaded here, which is what made the
-     button look like it "exited out" instead of showing a result. */
-  try {
-    await OneSignal.User.PushSubscription.optIn();
+    try {
+      const fresh = await navigator.serviceWorker.register("/push/OneSignalSDKWorker.js", { scope: "/push/" });
+      await dawlyPushLog("step4-register", fresh.scope);
+    } catch (error) {
+      await dawlyPushLog("step4-register-failed", errText(error));
+    }
+    await new Promise(function (resolve) { setTimeout(resolve, 900); });
+    try {
+      await OneSignal.User.PushSubscription.optIn();
+    } catch (error) {
+      window.__dawlyPushLastError = errText(error);
+      await dawlyPushLog("step5-optIn-failed", errText(error));
+    }
     const subscription = dawlySubscription(OneSignal);
-    await dawlyPushLog("retry-optIn-ok", "id=" + ((subscription && subscription.id) || "none"));
+    await dawlyPushLog("step5-result", "id=" + ((subscription && subscription.id) || "none"));
   } catch (error) {
-    window.__dawlyPushLastError = dawlyErrorText(error);
-    await dawlyPushLog("retry-optIn-failed", dawlyErrorText(error));
+    window.__dawlyPushLastError = errText(error);
+    await dawlyPushLog("reset-failed", errText(error));
   }
+  return hasId();
 }
 
 window.OneSignalDeferred = window.OneSignalDeferred || [];
