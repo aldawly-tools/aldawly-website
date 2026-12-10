@@ -867,19 +867,6 @@ html body .masthead .lw1-desc{font-family:"Cairo",Tahoma,Arial,sans-serif!import
     </div>
 </section>
 
-<section class="dy-why" aria-labelledby="dyWhyTitle">
-  <div class="wrap">
-    <h2 id="dyWhyTitle">ليه تشتري من الدولي</h2>
-    <p class="sub">تسع ماركات عالمية في متجر واحد، وكل اللي بتحتاجه لشغلك في مكان واحد.</p>
-    <div class="grid">
-      <div class="item"><span class="num">01</span><h3>منتجات أصلية</h3><p>عدد أصلية ومستوردة من WÜRTH وWERA وKNIPEX وGEDORE وغيرهم، والكتالوج كله متاح في المتجر.</p></div>
-      <div class="item"><span class="num">02</span><h3>شحن لكل المحافظات</h3><p>بنشحن لكل المحافظات، وتقدر تسأل على تفاصيل الشحن قبل الطلب.</p></div>
-      <div class="item"><span class="num">03</span><h3>تأكيد السعر قبل الطلب</h3><p>السعر بيتأكد على واتساب قبل الطلب، والطلب نفسه بيتبعت على واتساب.</p></div>
-    </div>
-  </div>
-</section>
-
-
 <section class="dy-gal" id="dyGallery" aria-labelledby="dyGalTitle">
   <div class="wrap">
     <div class="dy-head">
@@ -2073,16 +2060,6 @@ html body .masthead .search-form button{height:100%!important;background:#fff!im
 #mainContent #dyBrands .brand-card:after,
 #mainContent #dyBrands .brand-card:before{display:none}
 
-/* ---------- why band ---------- */
-.dy-why{background:var(--dy-ink);color:#fff;padding:88px 0 92px}
-.dy-why .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
-.dy-why h2{font-size:clamp(26px,3vw,40px);font-weight:900;line-height:1.25;margin:0}
-.dy-why .sub{margin-top:16px;font-size:16px;line-height:1.85;color:#a5a5a0;max-width:56ch;font-weight:500}
-.dy-why .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:44px;margin-top:54px}
-.dy-why .item{border-top:1px solid #34342f;padding-top:24px}
-.dy-why .num{font-size:13px;font-weight:800;letter-spacing:.14em;color:var(--dy-red);direction:ltr;display:block}
-.dy-why h3{font-size:18.5px;font-weight:800;line-height:1.5;margin:14px 0 0}
-.dy-why .item p{font-size:14.5px;line-height:1.95;color:#a9a9a4;margin:12px 0 0;font-weight:500}
 
 /* ---------- gallery ---------- */
 .dy-gal{padding:92px 0 96px;background:#fff}
@@ -2144,7 +2121,6 @@ html body .masthead .search-form button{height:100%!important;background:#fff!im
 
 /* ---------- responsive ---------- */
 @media(max-width:900px){
-  .dy-why .grid{grid-template-columns:1fr;gap:28px}
   .dy-grid4{grid-template-columns:1fr 1fr}
   .dy-deep .grid{grid-template-columns:1fr;gap:32px}
   .dy-cta .wrap{grid-template-columns:1fr;gap:28px}
@@ -2167,8 +2143,6 @@ html body .masthead .search-form button{height:100%!important;background:#fff!im
     justify-items:center!important;gap:20px 8px!important}
   #mainContent #dyBrands #brandsRow .brand-card{width:auto!important}
   #mainContent #dyBrands #brandsRow .brand-card-mark img{max-height:24px!important}
-  .dy-why{padding:56px 0 60px}
-  .dy-why .grid{margin-top:34px}
   .dy-gal{padding:56px 0 60px}
   .dy-deep{padding:56px 0}
   .dy-cta{padding:52px 0}
@@ -2349,6 +2323,9 @@ html body .masthead .search-form button{height:100%!important;background:#fff!im
 /* the chip's label / separator / percentage stay one text run on desktop (identical rendering);
    the spans only exist so a phone can drop the label without dropping the number */
 #mainContent #dyHero .qs-pill-label,#mainContent #dyHero .qs-pill-sep,#mainContent #dyHero .qs-pill-pct{display:contents}
+/* brand strip: the nine marks are colour files, so show them in colour at full strength. Sizes, spacing and the unboxed row are untouched. */
+#mainContent #dyBrands #brandsStrip .brand-card-mark img{filter:none!important;opacity:1!important}
+#mainContent #dyBrands #brandsStrip .brand-card:hover .brand-card-mark img{opacity:1!important}
 /* ===== phone widths only: the desktop hero is left exactly as it renders today ===== */
 @media(max-width:760px){
   #mainContent #dyHero .qs-hero-card{padding:14px 16px 28px!important}
