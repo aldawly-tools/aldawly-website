@@ -55,6 +55,42 @@
       '<em class="product-discount">خصم ' + pricing.percent + '%</em>';
   }
 
+
+  function cartIds() {
+    try {
+      var key = null;
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf("dawly_cart_v3_") === 0) { key = k; break; }
+      }
+      if (!key) return [];
+      var raw = JSON.parse(localStorage.getItem(key) || "[]");
+      return (Array.isArray(raw) ? raw : []).map(function (line) { return String(line && line.id); });
+    } catch (_) { return []; }
+  }
+
+  function syncCartButtons() {
+    if (!host) return;
+    var ids = cartIds();
+    host.querySelectorAll(".popular-product-card [data-add]").forEach(function (btn) {
+      var inCart = ids.indexOf(String(btn.dataset.add)) >= 0;
+      var soldOut = btn.dataset.soldout === "1";
+      btn.classList.toggle("is-in-cart", inCart);
+      btn.disabled = inCart || soldOut;
+      if (inCart || soldOut) btn.setAttribute("aria-disabled", "true");
+      else btn.removeAttribute("aria-disabled");
+      var label = btn.querySelector("span:last-child");
+      if (label) label.textContent = soldOut ? "غير متاح حاليًا" : (inCart ? "مضافة بالفعل" : "أضف إلى السلة");
+    });
+  }
+
+  function watchCart() {
+    var counter = document.getElementById("cartCount");
+    if (!counter || typeof MutationObserver !== "function" || counter.dataset.popularWatch === "1") return;
+    counter.dataset.popularWatch = "1";
+    new MutationObserver(syncCartButtons).observe(counter, {childList: true, characterData: true, subtree: true});
+  }
+
   function render(items) {
     const byId = new Map(catalog.filter(p => p && p.id != null && p.hiddenFromStore !== true && p.availability !== "unavailable").map(p => [String(p.id), p]));
     const ranked = (Array.isArray(items) ? items : [])
@@ -78,12 +114,18 @@
         image = '<img data-popular-image="' + esc(product.imageId) + '" alt="' + esc(name) + '" width="300" height="300" loading="lazy" decoding="async">';
       }
       const brand = product.brand || product.brandName || product.cat || "منتجات الدولي";
+      const stockNumber = Number(product.stock);
+      const soldOut = product.availability === "unavailable" ||
+        (product.availability !== "available" && Number.isInteger(stockNumber) && stockNumber === 0);
+      const inCart = cartIds().indexOf(String(product.id)) >= 0;
       return '<article class="product-card popular-product-card">' +
         '<a class="product-visual product-open-link" href="' + href + '">' + image + '<span class="popular-view-badge">الأكثر مشاهدة</span></a>' +
         '<div class="product-info"><span class="product-category">' + esc(brand) + '</span>' +
         '<h3 class="product-name"><a class="product-name-link" href="' + href + '">' + esc(name) + '</a></h3>' +
         '<span class="product-price' + (productPricing(product).current === null ? ' price-on-request' : '') + '">' + priceMarkup(product) + '</span>' +
-        '<small class="popular-view-count">👁 ' + new Intl.NumberFormat("ar-EG").format(total) + ' مشاهدة</small></div></article>';
+        '<small class="popular-view-count">👁 ' + new Intl.NumberFormat("ar-EG").format(total) + ' مشاهدة</small>' +
+        '<div class="card-cart-actions"><button class="button-primary home-shelf-add product-add-cart-prominent' + (inCart ? ' is-in-cart' : '') + '" type="button" data-add="' + esc(String(product.id)) + '" data-soldout="' + (soldOut ? '1' : '0') + '"' + (inCart || soldOut ? ' disabled aria-disabled="true"' : '') + '><span class="add-cart-icon" aria-hidden="true">🛒</span><span>' + (soldOut ? 'غير متاح حاليًا' : inCart ? 'مضافة بالفعل' : 'أضف إلى السلة') + '</span></button></div>' +
+        '</div></article>';
     }).join("");
 
     if (typeof window.DAWLY_LOAD_PRODUCT_IMAGE === "function") {
@@ -93,6 +135,8 @@
         }).catch(function () {});
       });
     }
+    watchCart();
+    syncCartButtons();
     section.hidden = false;
   }
 
