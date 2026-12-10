@@ -355,9 +355,9 @@
 <script src="firebase-config.js?v=live-refresh-20261114-1"></script>
 <script type="module" src="traffic-analytics.js?v=chatgpt-source-20261118-2"></script>
 <script type="module" src="conversion-analytics.js?v=admin-exclusion-20261118-1"></script>
-<script src="onesignal-init.js?v=onesignal-push-scope-20261211-1"></script>
+<script src="onesignal-init.js?v=live-refresh-20261114-1"></script>
 <script src="store.js?v=20261209-imageids-array-fix-1"></script>
-<script type="module" src="customer-orders.js?v=order-push-20261210-1"></script>
+<script type="module" src="customer-orders.js?v=20261201-1"></script>
 <script src="product-scroll-experience.js?v=20261121-1" defer></script>
 <script>
 (function(){
@@ -391,11 +391,11 @@
 <script src="voice-search.js?v=voice-no-autoscroll-20261120-4" defer></script>
 <script src="share-product.js?v=share-whitespace-fix-20261117-1"></script>
 <script src="image-zoom.js?v=product-card-navigation-20261116-1"></script>
-<script type="module" src="product-cloud.js?v=direct-image-20261210-2"></script>
+<script type="module" src="product-cloud.js?v=direct-image-20261210-1"></script>
 <script src="recently-viewed.js?v=1"></script>
 <script src="assistant-widget.js?v=20261209-no-audio-images-1"></script>
 <script src="floating-actions.js?v=quick-menu-20261118-1"></script>
-<script type="module" src="visitor-counter.js?v=no-dead-call-20261210-1"></script>
+<script type="module" src="visitor-counter.js?v=all-pages-dedup-20261118-2"></script>
 
 
 
@@ -487,44 +487,16 @@ var categories=document.getElementById('dawlyDockCategories');if(categories)cate
   if(!CFG.projectId||!CFG.apiKey)return;
   var base="https://firestore.googleapis.com/v1/projects/"+CFG.projectId+"/databases/(default)/documents/productImages/";
   var inflight={};
-  function fromRoute(id){
-    return Promise.resolve(window.DAWLY_LOAD_PRODUCT_IMAGE(id)).then(function(url){return url?String(url):"";}).catch(function(){return "";});
-  }
-  // Legacy fallback: read the image document directly. Only used when the
-  // /fb-product-image loader never becomes available on this page.
-  function fromStore(id){
-    return fetch(base+encodeURIComponent(id)+"?key="+CFG.apiKey,{headers:{accept:"application/json"}})
+  function fill(id){
+    if(!id)return Promise.resolve("");
+    if(inflight[id])return inflight[id];
+    inflight[id]=fetch(base+encodeURIComponent(id)+"?key="+CFG.apiKey,{headers:{accept:"application/json"}})
       .then(function(r){return r.ok?r.json():null;})
       .then(function(j){
         var v=j&&j.fields&&j.fields.data&&j.fields.data.stringValue;
         return v?String(v):"";
       })
       .catch(function(){return "";});
-  }
-  function fill(id){
-    if(!id)return Promise.resolve("");
-    if(inflight[id])return inflight[id];
-    if(typeof window.DAWLY_LOAD_PRODUCT_IMAGE==="function"){
-      inflight[id]=fromRoute(id);
-      return inflight[id];
-    }
-    inflight[id]=new Promise(function(resolve){
-      var settled=false;
-      function useRoute(){
-        if(settled)return;
-        settled=true;
-        resolve(fromRoute(id));
-      }
-      window.addEventListener("dawly-product-image-loader-ready",useRoute,{once:true});
-      setTimeout(function(){
-        if(typeof window.DAWLY_LOAD_PRODUCT_IMAGE==="function")useRoute();
-      },800);
-      setTimeout(function(){
-        if(settled)return;
-        settled=true;
-        resolve(fromStore(id));
-      },2500);
-    });
     return inflight[id];
   }
   function sweep(){
@@ -550,7 +522,6 @@ var categories=document.getElementById('dawlyDockCategories');if(categories)cate
     if(grid&&window.MutationObserver)new MutationObserver(later).observe(grid,{childList:true});
     window.addEventListener("dawly-products-updated",later);
   });
-  window.addEventListener("dawly-product-image-loader-ready",later);
 })();
 </script>
 <script id="qs-brand-toggle">
