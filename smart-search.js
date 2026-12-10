@@ -43,12 +43,30 @@
     .dawly-search-empty{padding:14px 12px;color:#6d7782;font-size:13px;line-height:1.8}
     .dawly-search-footer{padding:8px 11px 5px;border-top:1px solid #f0f2f4;color:#8a929b;font-size:11px}
     @media(max-width:820px){.dawly-search-suggestions{max-height:58vh}}
+    /* The header icon-button rule in quick-shop.css (#v3root .masthead .search-form button)
+       also matched these result rows and crushed them to 22px. Keep the list layout. */
+    #v3root .masthead .search-form .dawly-search-suggestions,
+    #v3root .search-form .dawly-search-suggestions{width:100%!important;max-width:100%!important;box-sizing:border-box!important}
+    #v3root .masthead .search-form .dawly-search-suggestions .dawly-search-suggestion,
+    #v3root .search-form .dawly-search-suggestions .dawly-search-suggestion,
+    .dawly-search-suggestions .dawly-search-suggestion{display:flex!important;align-items:center!important;justify-content:flex-start!important;width:100%!important;max-width:100%!important;min-width:0!important;height:auto!important;min-height:64px!important;padding:10px!important;margin:0!important;border:0!important;border-radius:10px!important;background:#fff!important;color:#202a35!important;box-shadow:none!important;text-align:right!important;white-space:normal!important;cursor:pointer!important;box-sizing:border-box!important;position:relative!important;flex:0 0 auto!important;gap:11px!important}
+    #v3root .masthead .search-form .dawly-search-suggestions .dawly-search-thumb,
+    #v3root .search-form .dawly-search-suggestions .dawly-search-thumb{flex:0 0 56px!important;width:56px!important;min-width:56px!important;height:56px!important;display:grid!important;place-items:center!important;overflow:hidden!important}
+    #v3root .masthead .search-form .dawly-search-suggestions .dawly-search-copy,
+    #v3root .search-form .dawly-search-suggestions .dawly-search-copy{flex:1 1 auto!important;width:auto!important;min-width:0!important;display:flex!important;flex-direction:column!important;gap:4px!important;text-align:right!important;overflow:hidden!important}
+    #v3root .masthead .search-form .dawly-search-suggestions .dawly-search-name,
+    #v3root .search-form .dawly-search-suggestions .dawly-search-name{display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow:hidden!important;font-size:13px!important;font-weight:900!important;line-height:1.5!important;color:#202a35!important;white-space:normal!important;overflow-wrap:anywhere!important;width:auto!important}
+    #v3root .masthead .search-form .dawly-search-suggestions .dawly-search-meta,
+    #v3root .search-form .dawly-search-suggestions .dawly-search-meta{font-size:11px!important;line-height:1.5!important;color:#77818c!important;white-space:normal!important;width:auto!important}
+    .dawly-search-meta strong{font-weight:900!important;color:#202a35!important;font-size:12px!important}
+    .dawly-search-meta del{color:#98a1ab!important;font-weight:700!important;text-decoration:line-through!important;font-size:10.5px!important}
+    .dawly-search-chip{display:inline-block!important;padding:1px 6px!important;border-radius:20px!important;background:#fdeceb!important;color:#d71920!important;font-style:normal!important;font-weight:800!important;font-size:10px!important;white-space:nowrap!important}
   `;
   document.head.appendChild(style);
 
   function norm(value) {
     return String(value == null ? "" : value).toLocaleLowerCase("ar").normalize("NFD")
-      .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+      .replace(/[ً-ٰٟـ]/g, "")
       .replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه")
       .replace(/[٠-٩]/g, function(d){return String("٠١٢٣٤٥٦٧٨٩".indexOf(d));})
       .replace(/[۰-۹]/g, function(d){return String("۰۱۲۳۴۵۶۷۸۹".indexOf(d));})
@@ -58,6 +76,46 @@
     return String(value == null ? "" : value).replace(/[&<>"']/g,function(c){
       return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
     });
+  }
+
+  function parsePrice(value) {
+    var text = String(value == null ? "" : value).trim();
+    if (!text) return null;
+    text = text
+      .replace(/[٠-٩]/g, function (d) { return String("٠١٢٣٤٥٦٧٨٩".indexOf(d)); })
+      .replace(/[۰-۹]/g, function (d) { return String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)); })
+      .replace(/(?:جنيه(?:\s*مصري)?|ج\.?م\.?|ج\.?|EGP|LE)/gi, "")
+      .replace(/[\s,،٬]/g, "");
+    if (!/^\d+(?:\.\d+)?$/.test(text)) return null;
+    var amount = Number(text);
+    return Number.isFinite(amount) && amount > 0 ? amount : null;
+  }
+  function money(amount) {
+    return "EGP " + new Intl.NumberFormat("en-US", {maximumFractionDigits: 2}).format(amount);
+  }
+  function productPricing(item) {
+    var base = parsePrice(item && item.price);
+    var now = Date.now();
+    var bulkStart = item && item.bulkDiscountStartsAt ? Date.parse(item.bulkDiscountStartsAt) : NaN;
+    var bulkEnd = item && item.bulkDiscountEndsAt ? Date.parse(item.bulkDiscountEndsAt) : NaN;
+    var hasBulkSchedule = !!(item && item.bulkDiscountStartsAt && item.bulkDiscountEndsAt);
+    var bulkNotStarted = hasBulkSchedule && (!Number.isFinite(bulkStart) || now < bulkStart);
+    var bulkExpired = hasBulkSchedule && (!Number.isFinite(bulkEnd) || now >= bulkEnd);
+    var timerEnabled = item && item.offerTimerEnabled === true;
+    var offerEnd = timerEnabled ? Date.parse(item.offerEndsAt || "") : NaN;
+    var offerExpired = timerEnabled && (!Number.isFinite(offerEnd) || offerEnd <= now);
+    var percent = (bulkNotStarted || bulkExpired || offerExpired) ? 0 : Math.max(0, Math.min(90, Number(item && item.discountPercent) || 0));
+    var current = base === null ? null : (percent ? Math.round(base * (1 - percent / 100) * 100) / 100 : base);
+    return {base: base, current: current, percent: percent};
+  }
+  function priceMarkup(item) {
+    var pricing = productPricing(item);
+    if (pricing.current === null) {
+      var raw = String(item && item.price != null ? item.price : "").trim();
+      return esc(raw || "السعر عند التواصل");
+    }
+    if (!pricing.percent) return esc(money(pricing.current));
+    return '<strong>' + esc(money(pricing.current)) + '</strong> <del>' + esc(money(pricing.base)) + '</del> <em class="dawly-search-chip">خصم ' + pricing.percent + '%</em>';
   }
   // Common Arabic/English tool-name equivalents. These are search-only aliases;
   // the product's displayed name and stored data remain unchanged.
@@ -191,7 +249,7 @@
       panel.innerHTML=matches.map(function(x,i){
         var p=x.p, directImage=p.image||p.imageUrl||p.photo||p.thumbnail||"", cloudImage=(Array.isArray(p.imageIds)&&p.imageIds[0])||p.imageId||"", image=directImage?'<img src="'+esc(directImage)+'" alt="" loading="lazy">' : cloudImage?'<img data-smart-cloud="'+esc(cloudImage)+'" alt="" loading="lazy">' :(p.icon||"🔧");
         var brand=p.brand||p.brandName||p.manufacturer||p.cat||"منتجات";
-        return '<button type="button" class="dawly-search-suggestion" role="option" aria-selected="false" data-smart-index="'+i+'"><span class="dawly-search-thumb">'+image+'</span><span class="dawly-search-copy"><span class="dawly-search-name">'+esc(p.name||"منتج")+'</span><span class="dawly-search-meta">'+esc(brand)+' · '+(p.price==null||p.price===""?"السعر عند التواصل":esc(p.price)+" جنيه")+'</span></span></button>';
+        return '<button type="button" class="dawly-search-suggestion" role="option" aria-selected="false" data-smart-index="'+i+'"><span class="dawly-search-thumb">'+image+'</span><span class="dawly-search-copy"><span class="dawly-search-name">'+esc(p.name||"منتج")+'</span><span class="dawly-search-meta">'+esc(brand)+' · '+priceMarkup(p)+'</span></span></button>';
       }).join("")+'<div class="dawly-search-footer">اختار المنتج لفتح التفاصيل • أو اضغط بحث لعرض كل النتائج</div>';
       panel._matches=matches;
     }
