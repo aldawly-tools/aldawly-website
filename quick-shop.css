@@ -659,3 +659,300 @@
 #v3root .popular-product-card .product-category,
 #v3root .product-grid .product-category,
 #v3root .recently-viewed-grid .product-category{display:none!important}
+
+/* ============================================================================
+   Product card v4 — approved design (card-noframe)
+   White card, 20px radius, thin border. The product photo fills the top of the
+   card edge to edge (no padding box, no plate, no border, no own radius, no
+   circle) with the red discount badge floating on it. Under the photo: name
+   clamped to two lines, one small grey spec line, big price with the old price
+   struck beside it, then a full-width red "أكمل طلبك" button with a small
+   square white WhatsApp button beside it.
+   Appended last so it wins over the earlier card layers.
+   ========================================================================== */
+
+html #v3root#v3root .product-card.dy-card{
+  background:#fff !important;
+  border:1px solid #e8e8e8 !important;
+  border-radius:20px !important;
+  box-shadow:0 1px 3px rgba(23,23,23,.05) !important;
+  padding:0 !important;
+  display:flex !important;
+  flex-direction:column !important;
+  gap:0 !important;
+  min-width:0 !important;
+  overflow:hidden !important;
+  transform:none !important;
+  transition:box-shadow .18s ease,border-color .18s ease !important;
+}
+html #v3root#v3root .product-card.dy-card:hover{
+  border-color:#e0e0e0 !important;
+  box-shadow:0 10px 26px rgba(23,23,23,.10) !important;
+  transform:none !important;
+}
+
+/* photo: fills the card edge to edge */
+html #v3root#v3root .dy-card .product-visual.dy-card-media{
+  position:relative !important;
+  display:block !important;
+  width:100% !important;
+  background:transparent !important;
+  border:0 !important;
+  border-radius:0 !important;
+  padding:0 !important;
+  margin:0 !important;
+  aspect-ratio:1/1 !important;
+  overflow:hidden !important;
+  box-shadow:none !important;
+}
+html #v3root#v3root .dy-card .dy-card-media img{
+  display:block !important;
+  width:100% !important;
+  height:100% !important;
+  max-width:none !important;
+  max-height:none !important;
+  object-fit:contain !important;
+  object-position:center !important;
+  padding:0 !important;
+  border:0 !important;
+  border-radius:0 !important;
+  transform:none !important;
+  background:transparent !important;
+  box-shadow:none !important;
+}
+html #v3root#v3root .dy-card .dy-card-media .product-placeholder{
+  display:flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  width:100% !important;
+  height:100% !important;
+  font-size:48px !important;
+  background:#f4f4f2 !important;
+}
+
+/* discount badge floating on the photo */
+html #v3root#v3root .dy-card .dy-badge{
+  position:absolute !important;
+  top:12px !important;
+  inset-inline-start:12px !important;
+  z-index:3 !important;
+  display:inline-block !important;
+  background:#d71920 !important;
+  color:#fff !important;
+  -webkit-text-fill-color:#fff !important;
+  border:0 !important;
+  border-radius:999px !important;
+  padding:5px 12px !important;
+  font-size:12.5px !important;
+  font-weight:800 !important;
+  line-height:1.6 !important;
+  letter-spacing:0 !important;
+  box-shadow:0 4px 12px rgba(0,0,0,.18) !important;
+}
+
+/* copy block */
+html #v3root#v3root .dy-card .product-info.dy-card-body{
+  display:flex !important;
+  flex-direction:column !important;
+  flex:1 1 auto !important;
+  gap:0 !important;
+  padding:16px 18px 18px !important;
+  min-width:0 !important;
+}
+
+/* name: two lines maximum */
+html #v3root#v3root .dy-card .product-name{
+  margin:0 !important;
+  min-height:calc(2 * 1.5em) !important;
+  font-size:17px !important;
+  line-height:1.5 !important;
+  font-weight:800 !important;
+  color:#171717 !important;
+  -webkit-text-fill-color:#171717 !important;
+  display:-webkit-box !important;
+  -webkit-box-orient:vertical !important;
+  -webkit-line-clamp:2 !important;
+  overflow:hidden !important;
+  text-overflow:ellipsis !important;
+  white-space:normal !important;
+  letter-spacing:0 !important;
+}
+html #v3root#v3root .dy-card .product-name a,
+html #v3root#v3root .dy-card .product-name-link{
+  display:inline !important;
+  font:inherit !important;
+  color:#171717 !important;
+  -webkit-text-fill-color:#171717 !important;
+  text-decoration:none !important;
+}
+
+/* one small grey spec line */
+html #v3root#v3root .dy-card .dy-card-specs{
+  margin:6px 0 0 !important;
+  min-height:20px !important;
+  font-size:12.5px !important;
+  line-height:1.7 !important;
+  font-weight:600 !important;
+  color:#8f8f89 !important;
+  -webkit-text-fill-color:#8f8f89 !important;
+  white-space:nowrap !important;
+  overflow:hidden !important;
+  text-overflow:ellipsis !important;
+}
+
+/* price row */
+html #v3root#v3root .dy-card .product-price{
+  display:flex !important;
+  align-items:baseline !important;
+  gap:10px !important;
+  flex-wrap:wrap !important;
+  margin:12px 0 0 !important;
+  padding:0 !important;
+  background:none !important;
+  background-image:none !important;
+  border:0 !important;
+  border-radius:0 !important;
+  box-shadow:none !important;
+  min-height:0 !important;
+}
+html #v3root#v3root .dy-card .product-price strong,
+html #v3root#v3root .dy-card .product-price del{white-space:nowrap !important}
+html #v3root#v3root .dy-card .product-price strong{
+  font-size:24px !important;
+  font-weight:900 !important;
+  line-height:1.2 !important;
+  color:#171717 !important;
+  -webkit-text-fill-color:#171717 !important;
+  letter-spacing:0 !important;
+}
+html #v3root#v3root .dy-card .product-price del{
+  font-size:13.5px !important;
+  font-weight:700 !important;
+  color:#a8a8a2 !important;
+  -webkit-text-fill-color:#a8a8a2 !important;
+  text-decoration:line-through !important;
+}
+html #v3root#v3root .dy-card .product-price.price-on-request{
+  display:block !important;
+  margin:12px 0 0 !important;
+  font-size:13.5px !important;
+  font-weight:700 !important;
+  color:#6b7280 !important;
+  -webkit-text-fill-color:#6b7280 !important;
+  white-space:normal !important;
+  overflow:visible !important;
+  text-overflow:clip !important;
+}
+
+/* actions: red button + square WhatsApp button */
+html #v3root#v3root .dy-card .card-cart-actions.dy-card-actions{
+  display:flex !important;
+  align-items:center !important;
+  gap:10px !important;
+  margin:auto 0 0 !important;
+  padding:16px 0 0 !important;
+}
+html #v3root#v3root .dy-card .dy-card-buy{
+  flex:1 1 auto !important;
+  min-width:0 !important;
+  height:50px !important;
+  min-height:50px !important;
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  background:#d71920 !important;
+  background-image:none !important;
+  border:1px solid #d71920 !important;
+  border-radius:14px !important;
+  color:#fff !important;
+  -webkit-text-fill-color:#fff !important;
+  font-size:15.5px !important;
+  font-weight:800 !important;
+  line-height:1 !important;
+  text-decoration:none !important;
+  letter-spacing:0 !important;
+  box-shadow:0 8px 18px rgba(215,25,32,.18) !important;
+  cursor:pointer !important;
+  padding:0 12px !important;
+}
+html #v3root#v3root .dy-card .dy-card-buy *{
+  color:#fff !important;
+  -webkit-text-fill-color:#fff !important;
+  background:transparent !important;
+  background-image:none !important;
+}
+html #v3root#v3root .dy-card .dy-card-buy:hover{
+  background:#bd1319 !important;
+  border-color:#bd1319 !important;
+  box-shadow:0 10px 22px rgba(215,25,32,.24) !important;
+}
+html #v3root#v3root .dy-card .dy-card-buy[disabled],
+html #v3root#v3root .dy-card .dy-card-buy.is-in-cart{
+  background:#f4f4f2 !important;
+  border-color:#e8e8e5 !important;
+  color:#9a9a94 !important;
+  -webkit-text-fill-color:#9a9a94 !important;
+  box-shadow:none !important;
+  cursor:default !important;
+}
+html #v3root#v3root .dy-card .dy-card-buy[disabled] *,
+html #v3root#v3root .dy-card .dy-card-buy.is-in-cart *{
+  color:#9a9a94 !important;
+  -webkit-text-fill-color:#9a9a94 !important;
+}
+html #v3root#v3root .dy-card .dy-card-wa{
+  flex:0 0 auto !important;
+  width:50px !important;
+  height:50px !important;
+  min-height:50px !important;
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  background:#fff !important;
+  border:1px solid #e6e6e3 !important;
+  border-radius:14px !important;
+  color:#25d366 !important;
+  text-decoration:none !important;
+  box-shadow:none !important;
+  font-size:0 !important;
+}
+html #v3root#v3root .dy-card .dy-card-wa:hover{border-color:#c9e9d6 !important;background:#f7fdf9 !important}
+html #v3root#v3root .dy-card .dy-card-wa svg{
+  width:24px !important;
+  height:24px !important;
+  display:block !important;
+  fill:#25d366 !important;
+}
+
+/* nothing else on the card */
+html #v3root#v3root .dy-card .product-category,
+html #v3root#v3root .dy-card .product-card-status,
+html #v3root#v3root .dy-card .product-sku,
+html #v3root#v3root .dy-card .product-description,
+html #v3root#v3root .dy-card .product-offer-countdown,
+html #v3root#v3root .dy-card .product-card-countdown,
+html #v3root#v3root .dy-card .popular-view-badge,
+html #v3root#v3root .dy-card .popular-view-count,
+html #v3root#v3root .dy-card .product-card-tools,
+html #v3root#v3root .dy-card .quick-view-trigger,
+html #v3root#v3root .dy-card .share-product-button,
+html #v3root#v3root .dy-card .product-discount,
+html #v3root#v3root .dy-card .product-price-note,
+html #v3root#v3root .dy-card .add-cart-icon,
+html #v3root#v3root .dy-card .qs-order{display:none !important}
+
+/* mobile */
+@media (max-width:760px){
+  html #v3root#v3root .product-card.dy-card{border-radius:16px !important}
+  html #v3root#v3root .dy-card .product-info.dy-card-body{padding:11px 11px 12px !important}
+  html #v3root#v3root .dy-card .product-name{font-size:13.5px !important;line-height:1.45 !important;min-height:calc(2 * 1.45em) !important}
+  html #v3root#v3root .dy-card .dy-card-specs{font-size:10.5px !important;min-height:17px !important;margin-top:4px !important}
+  html #v3root#v3root .dy-card .product-price{margin-top:8px !important;gap:5px !important}
+  html #v3root#v3root .dy-card .product-price strong{font-size:15px !important}
+  html #v3root#v3root .dy-card .product-price del{font-size:10px !important;min-width:0 !important;overflow:hidden !important}
+  html #v3root#v3root .dy-card .card-cart-actions.dy-card-actions{gap:7px !important;padding-top:11px !important}
+  html #v3root#v3root .dy-card .dy-card-buy{height:42px !important;min-height:42px !important;font-size:13px !important;border-radius:11px !important;padding:0 8px !important}
+  html #v3root#v3root .dy-card .dy-card-wa{width:42px !important;height:42px !important;min-height:42px !important;border-radius:11px !important}
+  html #v3root#v3root .dy-card .dy-card-wa svg{width:20px !important;height:20px !important}
+  html #v3root#v3root .dy-card .dy-badge{top:8px !important;inset-inline-start:8px !important;font-size:10.5px !important;padding:3px 9px !important}
+}

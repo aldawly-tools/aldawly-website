@@ -46,13 +46,49 @@
     return {base: base, current: current, percent: percent};
   }
 
+
+  /* ---- product card v4 helpers (image badge, spec line, WhatsApp button) ---- */
+  const DY_CARD_WA = "201024787222";
+  const DY_WA_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>';
+  function dyCardSpecs(item) {
+    const raw = String((item && (item.desc || item.specs)) || "");
+    const out = [];
+    raw.split(/[\n\u2022]+/).forEach(function (line) {
+      if (out.length >= 2) return;
+      const text = String(line)
+        .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{2B00}-\u{2BFF}]/gu, " ")
+        .replace(/\s+/g, " ").trim();
+      const cut = text.indexOf(":");
+      if (cut < 2 || cut > 24) return;
+      const key = text.slice(0, cut).trim();
+      const value = text.slice(cut + 1).trim();
+      if (!key || !value || value.length > 34) return;
+      out.push(key + ": " + value);
+    });
+    if (out.length) return out.join(" \u00b7 ");
+    const fallback = String((item && (item.specs || item.cat)) || "").replace(/\s+/g, " ").trim();
+    return fallback.length > 46 ? fallback.slice(0, 45) + "\u2026" : fallback;
+  }
+  function dyCardWa(item, name, priceText) {
+    const message = "\u0623\u0646\u0627 \u0639\u0627\u064a\u0632 \u0623\u0637\u0644\u0628: " + name +
+      (priceText ? " \u2014 " + priceText : "") + "\n" +
+      location.origin + "/product?id=" + encodeURIComponent(String(item.id));
+    return '<a class="dy-card-wa" href="https://wa.me/' + DY_CARD_WA + '?text=' + encodeURIComponent(message) +
+      '" target="_blank" rel="noopener" aria-label="\u0627\u0637\u0644\u0628 \u0639\u0644\u0649 \u0648\u0627\u062a\u0633\u0627\u0628">' + DY_WA_ICON + '</a>';
+  }
+
   function priceMarkup(product) {
     const pricing = productPricing(product);
-    if (pricing.current === null) return esc("للاستفسار عن السعر");
-    if (!pricing.percent) return esc(money(pricing.current));
-    return '<strong>' + esc(money(pricing.current)) + '</strong>' +
-      '<del>' + esc(money(pricing.base)) + '</del>' +
-      '<em class="product-discount">خصم ' + pricing.percent + '%</em>';
+    if (pricing.current === null) return esc("السعر عند الاستفسار");
+    let html = '<strong>' + esc(money(pricing.current)) + '</strong>';
+    if (pricing.percent && pricing.base > pricing.current) html += '<del>' + esc(money(pricing.base)) + '</del>';
+    return html;
+  }
+
+  function badgeMarkup(product) {
+    const pricing = productPricing(product);
+    if (!pricing.percent || pricing.base === pricing.current) return '';
+    return '<span class="dy-badge">خصم ' + pricing.percent + '%</span>';
   }
 
 
@@ -80,7 +116,7 @@
       if (inCart || soldOut) btn.setAttribute("aria-disabled", "true");
       else btn.removeAttribute("aria-disabled");
       var label = btn.querySelector("span:last-child");
-      if (label) label.textContent = soldOut ? "غير متاح حاليًا" : (inCart ? "مضافة بالفعل" : "أضف إلى السلة");
+      if (label) label.textContent = soldOut ? "غير متاح حاليًا" : (inCart ? "مضافة بالفعل" : "أكمل طلبك");
     });
   }
 
@@ -118,14 +154,19 @@
       const soldOut = product.availability === "unavailable" ||
         (product.availability !== "available" && Number.isInteger(stockNumber) && stockNumber === 0);
       const inCart = cartIds().indexOf(String(product.id)) >= 0;
-      return '<article class="product-card popular-product-card">' +
-        '<a class="product-visual product-open-link" href="' + href + '">' + image + '<span class="popular-view-badge">الأكثر مشاهدة</span></a>' +
-        '<div class="product-info"><span class="product-category">' + esc(brand) + '</span>' +
+      const pricing = productPricing(product);
+      const specs = dyCardSpecs(product);
+      const priceText = pricing.current === null ? "" : money(pricing.current);
+      return '<article class="product-card dy-card popular-product-card">' +
+        '<a class="product-visual product-open-link dy-card-media" href="' + href + '">' + image + badgeMarkup(product) + '</a>' +
+        '<div class="product-info dy-card-body">' +
         '<h3 class="product-name"><a class="product-name-link" href="' + href + '">' + esc(name) + '</a></h3>' +
-        '<span class="product-price' + (productPricing(product).current === null ? ' price-on-request' : '') + '">' + priceMarkup(product) + '</span>' +
-        '<small class="popular-view-count">👁 ' + new Intl.NumberFormat("ar-EG").format(total) + ' مشاهدة</small>' +
-        '<div class="card-cart-actions"><button class="button-primary home-shelf-add product-add-cart-prominent' + (inCart ? ' is-in-cart' : '') + '" type="button" data-add="' + esc(String(product.id)) + '" data-soldout="' + (soldOut ? '1' : '0') + '"' + (inCart || soldOut ? ' disabled aria-disabled="true"' : '') + '><span class="add-cart-icon" aria-hidden="true">🛒</span><span>' + (soldOut ? 'غير متاح حاليًا' : inCart ? 'مضافة بالفعل' : 'أضف إلى السلة') + '</span></button></div>' +
-        '</div></article>';
+        '<p class="dy-card-specs">' + esc(specs) + '</p>' +
+        '<span class="product-price' + (pricing.current === null ? ' price-on-request' : '') + '">' + priceMarkup(product) + '</span>' +
+        '<div class="card-cart-actions dy-card-actions">' +
+        '<button class="button-primary home-shelf-add product-add-cart-prominent dy-card-buy' + (inCart ? ' is-in-cart' : '') + '" type="button" data-add="' + esc(String(product.id)) + '" data-soldout="' + (soldOut ? '1' : '0') + '"' + (inCart || soldOut ? ' disabled aria-disabled="true"' : '') + '><span>' + (soldOut ? 'غير متاح حاليًا' : inCart ? 'مضافة بالفعل' : 'أكمل طلبك') + '</span></button>' +
+        dyCardWa(product, name, priceText) +
+        '</div></div></article>';
     }).join("");
 
     if (typeof window.DAWLY_LOAD_PRODUCT_IMAGE === "function") {
