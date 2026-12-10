@@ -332,7 +332,7 @@ exports.notifySiteVisit = onRequest(
     const visitorId = String(req.body && req.body.visitorId || "");
     const day = String(req.body && req.body.day || "");
     const page = safeText(req.body && req.body.page, 180);
-    if (!/^[A-Za-z0-9-]{16,80}$/.test(visitorId) || !/^\\d{4}-\\d{2}-\\d{2}$/.test(day)) {
+    if (!/^[A-Za-z0-9-]{16,80}$/.test(visitorId) || !/^\d{4}-\d{2}-\d{2}$/.test(day)) {
       res.status(400).json({ error: "Invalid visit data." });
       return;
     }
