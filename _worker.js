@@ -987,15 +987,43 @@ const handleImportProductLink = (() => {
 // MyMemory API. If no translation is possible the original text is returned with a flag.
 
 const MAX_BYTES = 2000000;
+const MAX_PASTE = 3000000;
+const PASTE_BASE = "https://pasted.invalid/";
 const MAX_REDIRECTS = 5;
 const TIMEOUT_MS = 12000;
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
 const FIREBASE_WEB_API_KEY = "AIzaSyBRkIA7yD9kYm9BKCdMDExvKtVDjsCMVY8";
 
+// Headers a real Chrome sends when a person opens a product page. Some shops answer a bare
+// server request with 403 and the same URL with 200 once these are present.
+const BROWSER_HEADERS = {
+  "user-agent": UA,
+  "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8",
+  "accept-language": "en-US,en;q=0.9",
+  "accept-encoding": "gzip, deflate",
+  "cache-control": "no-cache",
+  "pragma": "no-cache",
+  "upgrade-insecure-requests": "1",
+  "sec-ch-ua": "\"Chromium\";v=\"124\", \"Google Chrome\";v=\"124\", \"Not-A.Brand\";v=\"99\"",
+  "sec-ch-ua-mobile": "?0",
+  "sec-ch-ua-platform": "\"Windows\"",
+  "sec-fetch-dest": "document",
+  "sec-fetch-mode": "navigate",
+  "sec-fetch-site": "none",
+  "sec-fetch-user": "?1",
+  "priority": "u=0, i"
+};
+
+
 async function onRequestPost(context) {
   const { request, env } = context;
   const allowed = await authorized(request, env);
   if (!allowed) return json({ ok: false, error: "سجّل الدخول بحساب إدارة المتجر أولًا." }, 401);
+
+  const declared = Number(request.headers.get("content-length") || 0);
+  if (declared > MAX_PASTE + 200000) {
+    return json({ ok: false, error: "الصفحة الملصوقة كبيرة جدًا. افتح صفحة المنتج لوحدها وجرّب تاني." }, 413);
+  }
 
   let payload = null;
   try {
@@ -1003,37 +1031,111 @@ async function onRequestPost(context) {
   } catch (error) {
     return json({ ok: false, error: "صيغة الطلب غير صحيحة." }, 400);
   }
-  const target = normalizeUrl(String((payload && payload.url) || "").trim());
-  if (!target) return json({ ok: false, error: "الرابط غير صالح. لازم يبدأ بـ http:// أو https:// ويكون لينك منتج على النت." }, 400);
 
-  let page;
-  try {
-    page = await fetchPage(target.toString());
-  } catch (error) {
-    return json({ ok: false, error: "تعذر فتح اللينك: " + (error && error.message ? error.message : "الموقع رفض الطلب.") }, 502);
+  const rawHtml = typeof (payload && payload.html) === "string" ? payload.html : "";
+  const rawText = typeof (payload && payload.text) === "string" ? payload.text : "";
+  if (rawHtml.length + rawText.length > MAX_PASTE) {
+    return json({ ok: false, error: "الصفحة الملصوقة كبيرة جدًا. افتح صفحة المنتج لوحدها وجرّب تاني." }, 413);
   }
 
-  if (looksBlocked(page.html)) {
-    return json({ ok: false, error: "الموقع رفض الطلب بصفحة تحقق (Challenge Validation). افتح اللينك في المتصفح وابعت صورة المنتج بدل اللينك، أو جرّب لينك تاني." }, 422);
+  const urlValue = String((payload && payload.url) || "").trim();
+  const target = urlValue ? normalizeUrl(urlValue) : null;
+  if (urlValue && !target) return json({ ok: false, error: "الرابط غير صالح. لازم يبدأ بـ http:// أو https:// ويكون لينك منتج على النت." }, 400);
+  if (!target && !rawHtml && !rawText) {
+    return json({ ok: false, error: "الصق لينك المنتج، أو الصق صفحة المنتج نفسها في الخانة اللي تحت اللينك." }, 400);
   }
 
-  const product = extractProduct(page.html, page.finalUrl);
-  const hasSignal = !!(product.price || product.description || product.images.length || product.specs.length || product.sku || product.gtin);
-  if (!product.name && !hasSignal) {
-    return json({ ok: false, error: "الصفحة اتفتحت بس مفيش بيانات منتج واضحة فيها." }, 422);
+  const attempts = [];
+  let product = null;
+  let via = "";
+  let finalUrl = target ? target.toString() : "";
+
+  if (rawHtml || rawText) {
+    via = "paste";
+    if (rawHtml) {
+      const listing = detectListing(rawHtml, finalUrl);
+      if (listing.isListing) return json({ ok: false, code: "listing", error: listingMessage(listing.count) }, 422);
+      if (looksBlocked(rawHtml)) {
+        return json({ ok: false, code: "blocked", error: "الصفحة اللي لصقتها صفحة حماية من الموقع مش صفحة المنتج. افتح المنتج نفسه في المتصفح، استنى الصفحة تحمّل بالكامل، وبعدها لصق تاني." }, 422);
+      }
+      product = extractProduct(rawHtml, finalUrl || PASTE_BASE);
+      if (!finalUrl && product && Array.isArray(product.images)) {
+        product.images = product.images.filter(function (src) { return String(src).indexOf(PASTE_BASE) !== 0; });
+      }
+    }
+    if (!usableProduct(product) && rawText) {
+      const fromText = extractFromMarkdown(rawText, finalUrl);
+      if (usableProduct(fromText)) product = fromText;
+    }
+  } else {
+    let page = { html: "", finalUrl: finalUrl, status: 0, via: "direct" };
+    try {
+      page = await fetchDirect(finalUrl);
+      attempts.push({ via: "direct", status: page.status });
+    } catch (error) {
+      attempts.push({ via: "direct", status: (error && error.status) || 0 });
+      if (error && error.html) {
+        page = { html: error.html, finalUrl: error.finalUrl || finalUrl, status: error.status || 0, via: "direct" };
+      }
+    }
+    if (page.status === 404 || page.status === 410) {
+      return json({ ok: false, code: "missing", fetch: { attempts: attempts }, error: "الصفحة مش موجودة على الموقع (كود " + page.status + "). راجع اللينك." }, 422);
+    }
+    if (page.html) {
+      const listing = detectListing(page.html, finalUrl);
+      if (listing.isListing) return json({ ok: false, code: "listing", error: listingMessage(listing.count) }, 422);
+    }
+    const okStatus = page.status >= 200 && page.status < 300;
+    product = okStatus && page.html && !looksBlocked(page.html) ? extractProduct(page.html, page.finalUrl) : null;
+    via = "direct";
+    finalUrl = page.finalUrl || finalUrl;
+
+    if (!usableProduct(product)) {
+      const proxied = await fetchViaProxies(finalUrl, attempts);
+      if (proxied && usableProduct(proxied.product)) {
+        product = proxied.product;
+        via = proxied.via;
+        finalUrl = proxied.finalUrl || finalUrl;
+      }
+    }
+
+    if (!usableProduct(product)) {
+      const status = page.status || (attempts[0] && attempts[0].status) || 0;
+      const challenge = !!(page.html && looksBlocked(page.html));
+      const blocked = status === 403 || status === 401 || status === 429 || status === 503 || challenge;
+      let message;
+      if (challenge) {
+        message = "الموقع رجّع صفحة حماية (Access Denied) بدل صفحة المنتج. افتح اللينك في المتصفح، واضغط Ctrl+A بعدين Ctrl+C، والصق الصفحة في الخانة اللي تحت اللينك.";
+      } else if (status === 404) {
+        message = "الصفحة مش موجودة على الموقع (كود 404). راجع اللينك.";
+      } else if (blocked) {
+        message = "الموقع بيرفض طلبات السيرفر (كود " + status + "). افتح اللينك في المتصفح، واضغط Ctrl+A بعدين Ctrl+C، والصق الصفحة في الخانة اللي تحت اللينك.";
+      } else {
+        message = "الصفحة اتفتحت بس مفيش بيانات منتج واضحة فيها. جرّب لينك صفحة المنتج نفسه، أو الصق الصفحة.";
+      }
+      return json({ ok: false, code: blocked ? "blocked" : "empty", fetch: { attempts: attempts }, error: message }, 422);
+    }
   }
-  if (!hasSignal) {
-    return json({ ok: false, error: "الصفحة فيها عنوان بس من غير بيانات منتج (سعر أو وصف أو صورة). جرّب لينك المنتج نفسه." }, 422);
+
+  if (!usableProduct(product)) {
+    return json({ ok: false, code: "empty", fetch: { via: via, attempts: attempts }, error: "الصفحة الملصوقة مفيهاش بيانات منتج واضحة. اتأكد إنك لصقت صفحة المنتج نفسها بعد ما تحمّلت بالكامل." }, 422);
   }
 
   const translated = await translateProduct(product, env);
   return json({
     ok: true,
-    url: target.toString(),
-    finalUrl: page.finalUrl,
+    url: finalUrl || "",
+    finalUrl: finalUrl || "",
+    fetch: { via: via, attempts: attempts },
     product: translated.product,
     translation: { ok: translated.ok, provider: translated.provider, error: translated.error || "" }
   }, 200);
+}
+
+function usableProduct(product) {
+  if (!product) return false;
+  const signal = !!(product.price || product.description || (product.images && product.images.length) || (product.specs && product.specs.length) || product.sku || product.gtin);
+  return !!(product.name && signal);
 }
 
 async function onRequestGet() {
@@ -1117,58 +1219,307 @@ function isPrivateHost(host) {
   return false;
 }
 
-async function fetchPage(startUrl) {
+async function fetchDirect(startUrl) {
   let current = startUrl;
+  let referer = "";
   for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
-    const response = await fetch(current, {
-      redirect: "manual",
-      headers: {
-        "User-Agent": UA,
-        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-        "Accept-Language": "en-US,en;q=0.9,ar;q=0.8"
-      },
-      signal: timeoutSignal(TIMEOUT_MS)
-    });
+    const headers = Object.assign({}, BROWSER_HEADERS);
+    if (referer) headers.referer = referer;
+    let response;
+    try {
+      response = await fetch(current, { redirect: "manual", headers: headers, signal: timeoutSignal(TIMEOUT_MS) });
+    } catch (error) {
+      const failure = new Error("تعذر الوصول للموقع.");
+      failure.status = 0;
+      throw failure;
+    }
     if (response.status >= 300 && response.status < 400) {
       const location = response.headers.get("location");
       if (!location) throw new Error("الموقع حوّل الصفحة بدون عنوان.");
       const next = new URL(location, current);
       if (!normalizeUrl(next.toString())) throw new Error("الموقع حوّل الطلب لعنوان غير مسموح.");
+      try { referer = new URL(current).origin + "/"; } catch (error) { referer = ""; }
       current = next.toString();
       continue;
     }
-    if (!response.ok) throw new Error("الموقع رجّع خطأ " + response.status + ".");
+    const html = await bodyText(response);
+    if (!response.ok) {
+      const failure = new Error("الموقع رجّع خطأ " + response.status + ".");
+      failure.status = response.status;
+      failure.html = html;
+      failure.finalUrl = current;
+      throw failure;
+    }
     const type = String(response.headers.get("content-type") || "").toLowerCase();
     if (type && type.indexOf("html") < 0 && type.indexOf("xml") < 0 && type.indexOf("text/plain") < 0) {
       throw new Error("اللينك مش صفحة منتج (نوع الملف: " + type + ").");
     }
-    const html = await readCapped(response);
-    return { html: html, finalUrl: current };
+    return { html: html, finalUrl: current, status: response.status, via: "direct" };
   }
   throw new Error("الموقع حوّل الطلب مرات كتير.");
 }
 
-async function readCapped(response) {
+/* Fallback chain. Runs only when the direct fetch is refused, challenged or yields nothing.
+   Each proxy is handed nothing but the user's own target URL. */
+async function fetchViaProxies(targetUrl, attempts) {
+  const proxies = [
+    { name: "r.jina.ai", run: fetchJina },
+    { name: "allorigins", run: fetchAllOrigins }
+  ];
+  for (let index = 0; index < proxies.length; index++) {
+    const proxy = proxies[index];
+    try {
+      const got = await proxy.run(targetUrl);
+      attempts.push({ via: proxy.name, status: got.status });
+      const product = got.markdown
+        ? extractFromMarkdown(got.markdown, targetUrl)
+        : extractProduct(got.html, got.finalUrl || targetUrl);
+      if (usableProduct(product)) return { via: proxy.name, product: product, finalUrl: got.finalUrl || targetUrl };
+    } catch (error) {
+      attempts.push({ via: proxy.name, status: (error && error.status) || 0 });
+    }
+  }
+  return null;
+}
+
+async function fetchJina(targetUrl) {
+  const response = await fetch("https://r.jina.ai/" + targetUrl, {
+    headers: {
+      "accept": "text/plain",
+      "user-agent": UA,
+      "x-respond-with": "markdown",
+      "x-timeout": "20"
+    },
+    signal: timeoutSignal(22000)
+  });
+  const text = await bodyText(response);
+  if (!response.ok) {
+    const failure = new Error("proxy " + response.status);
+    failure.status = response.status;
+    throw failure;
+  }
+  const head = text.slice(0, 600);
+  if (/Target URL returned error (403|401|404|410|429)/i.test(text) || /^\s*Title:\s*(Access Denied|Forbidden|404|Page not found|Not found)/im.test(head) || /\b404\s*Not Found\b/i.test(head)) {
+    const failure = new Error("proxy refused by target");
+    failure.status = 403;
+    throw failure;
+  }
+  return { markdown: text, status: response.status };
+}
+
+async function fetchAllOrigins(targetUrl) {
+  const endpoint = "https://api.allorigins.win/raw?url=" + encodeURIComponent(targetUrl);
+  const response = await fetch(endpoint, {
+    headers: { "user-agent": UA, "accept": "text/html,application/xhtml+xml,*/*;q=0.8" },
+    signal: timeoutSignal(18000)
+  });
+  const html = await bodyText(response);
+  if (!response.ok) {
+    const failure = new Error("proxy " + response.status);
+    failure.status = response.status;
+    throw failure;
+  }
+  if (!html || html.length < 500) {
+    const failure = new Error("proxy empty");
+    failure.status = 0;
+    throw failure;
+  }
+  return { html: html, finalUrl: targetUrl, status: response.status };
+}
+
+async function bodyText(response) {
+  let bytes = await readBytesCapped(response, MAX_BYTES);
+  const encoding = String(response.headers.get("content-encoding") || "").toLowerCase();
+  if (encoding.indexOf("gzip") >= 0 || encoding.indexOf("deflate") >= 0) {
+    try {
+      const format = encoding.indexOf("gzip") >= 0 ? "gzip" : "deflate";
+      const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream(format));
+      const inflated = await new Response(stream).arrayBuffer();
+      bytes = new Uint8Array(inflated).slice(0, MAX_BYTES * 2);
+    } catch (error) { /* keep the raw bytes */ }
+  }
+  return new TextDecoder("utf-8").decode(bytes);
+}
+
+async function readBytesCapped(response, cap) {
   const reader = response.body && response.body.getReader ? response.body.getReader() : null;
   if (!reader) {
-    const text = await response.text();
-    return text.slice(0, MAX_BYTES);
+    const buffer = new Uint8Array(await response.arrayBuffer());
+    return buffer.slice(0, cap);
   }
-  const decoder = new TextDecoder("utf-8");
+  const chunks = [];
   let received = 0;
-  let out = "";
   while (true) {
     const chunk = await reader.read();
     if (chunk.done) break;
+    chunks.push(chunk.value);
     received += chunk.value.byteLength;
-    out += decoder.decode(chunk.value, { stream: true });
-    if (received >= MAX_BYTES) {
+    if (received >= cap) {
       try { await reader.cancel(); } catch (error) { /* ignore */ }
       break;
     }
   }
-  out += decoder.decode();
-  return out;
+  const out = new Uint8Array(received);
+  let offset = 0;
+  for (let index = 0; index < chunks.length; index++) {
+    const part = chunks[index];
+    const take = Math.min(part.byteLength, out.length - offset);
+    out.set(part.subarray(0, take), offset);
+    offset += take;
+  }
+  return out.slice(0, offset);
+}
+
+/* ------------------------ listing detection ------------------------- */
+
+function detectListing(html, url) {
+  const target = String(url || "");
+  const skuLinks = (html.match(/href="[^"]*\.sku[^"]*"/gi) || []).length;
+  const variantHits = (html.match(/"hasVariant"/gi) || []).length;
+  const variantTable = /<table[^>]*class="[^"]*(?:displayTableMode|dataTable)[^"]*"/i.test(html);
+  let variantRows = 0;
+  const variantTableMatch = /<table[^>]*class="[^"]*(?:displayTableMode|dataTable)[^"]*"[\s\S]*?<\/table>/i.exec(html);
+  if (variantTableMatch) variantRows = (variantTableMatch[0].match(/<tr\b/gi) || []).length;
+  const count = Math.max(skuLinks, variantHits, variantRows);
+  if (/\.sku\b|\/products?\/|\/p\/|\/dp\/|\/item\//i.test(target)) return { isListing: false, count: count };
+  const urlListing = /\/product-categories\/|\.cgid\b|\/collections\/[^/]+\/?$|\/(?:search|category|catalog|kategorie)\b/i.test(target);
+  const isListing = urlListing || count >= 3 || (variantTable && count > 1);
+  return { isListing: isListing, count: count };
+}
+
+function listingMessage(count) {
+  const howMany = count > 1 ? " فيها حوالي " + count + " منتج/نسخة" : " فيها أكتر من منتج";
+  return "اللينك ده صفحة قسم،" + howMany + " ومش منتج واحد محدد. افتح المنتج اللي عايزه من الصفحة دي، وبعدين ابعت لينك صفحة المنتج نفسه (اللي فيها كود المنتج Art.-no.) وأنا هجيب الاسم والمواصفات والصور منه.";
+}
+
+/* ---------------------- markdown (proxy) parsing -------------------- */
+
+function extractFromMarkdown(markdown, url) {
+  const raw = String(markdown || "");
+  const lines = raw.split(/\r?\n/);
+  let title = "";
+  const body = [];
+  for (let index = 0; index < lines.length; index++) {
+    const line = lines[index];
+    const titled = /^Title:\s*(.+)$/i.exec(line.trim());
+    if (titled && !title) { title = titled[1].trim(); continue; }
+    if (/^(URL Source|Published Time|Markdown Content|Description|Warning):/i.test(line.trim())) continue;
+    body.push(line);
+  }
+  if (!title) {
+    const heading = /^#\s+(.+)$/m.exec(raw);
+    if (heading) title = heading[1].trim();
+  }
+  if (!title) {
+    const nav = /^(skip|menu|search|cart|basket|account|login|log in|sign in|home|welcome|cookie|accept|language|english|deutsch|fran|espa|nederlands|svenska|polski|dansk|norsk|italiano|magyar|slovensky|portugu|t.rk|for trade|for business|newsletter|contact|imprint|privacy)/i;
+    for (let index = 0; index < body.length; index++) {
+      const candidate = cleanText(body[index].replace(/^[#*_>`\-\s]+/, "").trim());
+      if (candidate.length < 8 || candidate.length > 120) continue;
+      if (nav.test(candidate)) continue;
+      if (!/[A-Za-z]/.test(candidate)) continue;
+      title = candidate;
+      break;
+    }
+  }
+  title = cleanText(stripSiteName(title).replace(/^(Buy|Shop|Order)\s+/i, ""));
+
+  const images = [];
+  const seenImage = Object.create(null);
+  const imagePattern = /!\[[^\]]*\]\((https?:\/\/[^)\s]+)\)/g;
+  let match;
+  while ((match = imagePattern.exec(raw))) {
+    const source = match[1];
+    if (isJunkImage(source)) continue;
+    const key = imageKey(source);
+    if (seenImage[key]) continue;
+    seenImage[key] = true;
+    images.push(source);
+    if (images.length >= 8) break;
+  }
+
+  const specs = [];
+  const seenSpec = Object.create(null);
+  function addSpec(label, value) {
+    const cleanLabel = cleanText(String(label || "").replace(/[*_`]/g, "")).trim();
+    const cleanValue = cleanText(String(value || "").replace(/[*_`]/g, "")).trim();
+    if (!cleanLabel || !cleanValue) return;
+    if (cleanLabel.length > 60 || cleanValue.length > 220) return;
+    const furniture = /(click to upload|drag and drop|cookie|newsletter|sign in|log in|add to (?:cart|basket|wishlist)|review|rating|share|privacy|terms|accept all|subscribe|^language$|^currency$|^country$|^menu$|^home$)/i;
+    if (furniture.test(cleanLabel) || furniture.test(cleanValue)) return;
+    const key = cleanLabel.toLowerCase();
+    if (seenSpec[key]) return;
+    seenSpec[key] = true;
+    specs.push({ label: cleanLabel, value: cleanValue });
+  }
+  for (let index = 0; index < body.length; index++) {
+    const line = body[index].trim();
+    if (!line) continue;
+    if (line.charAt(0) === "|") {
+      const cells = line.split("|").map(function (cell) { return cell.trim(); }).filter(function (cell, position, all) {
+        if (position === 0 && cell === "") return false;
+        if (position === all.length - 1 && cell === "") return false;
+        return true;
+      });
+      if (cells.length >= 2) {
+        const onlyRules = cells.every(function (cell) { return cell === "" || /^:?-{2,}:?$/.test(cell); });
+        if (!onlyRules) addSpec(cells[0], cells[1]);
+      }
+      continue;
+    }
+    const bold = /^\s*(?:[-*+]\s*)?\*\*([^*]{2,60})\*\*\s*[:\-]?\s*(.+)$/.exec(line);
+    if (bold) { addSpec(bold[1], bold[2]); continue; }
+    const plain = /^\s*(?:[-*+]\s*)?([A-Za-z][A-Za-z0-9 ./()\-]{2,40}):\s+(\S.+)$/.exec(line);
+    if (plain && !/^https?:\/\//i.test(plain[2])) addSpec(plain[1], plain[2]);
+  }
+
+  // A price is only taken when the page labels it, so a stray amount in the text
+  // never lands in the form as the product price.
+  let price = null;
+  let currency = "";
+  const labelled = /(?:^|\n)\s*(?:[*_]*\s*)?(?:price|sale price|our price|now|from|starting at|ab price|list price)(?:\s*[*_]*)?\s*[:\-]?\s*(?:€|EUR|USD|\$|£|EGP)?\s*([0-9][0-9.,]*)/i.exec(raw);
+  if (labelled) {
+    const cleaned = String(labelled[1]).replace(/\.(?=\d{3}\b)/g, "").replace(/,/g, ".");
+    const numeric = Number(cleaned);
+    if (Number.isFinite(numeric) && numeric > 0) {
+      price = numeric;
+      const around = raw.slice(Math.max(0, labelled.index), labelled.index + 120);
+      if (/€|EUR/i.test(around)) currency = "EUR";
+      else if (/USD|\$/i.test(around)) currency = "USD";
+      else if (/£|GBP/i.test(around)) currency = "GBP";
+      else if (/EGP|ج\.م/i.test(around)) currency = "EGP";
+    }
+  }
+
+  return {
+    name: title,
+    brand: "",
+    sku: "",
+    gtin: "",
+    price: price,
+    currency: currency,
+    description: markdownDescription(body),
+    specs: specs,
+    images: images,
+    sourceUrl: url || ""
+  };
+}
+
+function markdownDescription(body) {
+  const stop = /^(#{1,4}\s|Technical data|Technical details|Characteristics|Specifications|Specification|Product details|Related products|You may also|Reviews|Delivery|Shipping|Payment)/i;
+  const noise = /(cookie|newsletter|sign in|log in|add to (?:cart|basket|wishlist)|skip to|menu|search|share|breadcrumb|home\s*[>/]|privacy|terms|all rights reserved|you've already reviewed|write another review|how would you rate)/i;
+  const paragraphs = [];
+  for (let index = 0; index < body.length; index++) {
+    const line = body[index].trim();
+    if (!line) continue;
+    if (stop.test(line)) break;
+    if (line.charAt(0) === "|" || /^!\[/.test(line) || /^\[!\[/.test(line)) continue;
+    const text = cleanText(line.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/^[#>*\-\s]+/, ""));
+    if (text.length < 40) continue;
+    if (noise.test(text)) continue;
+    paragraphs.push(text);
+    if (paragraphs.join(" ").length > 900) break;
+  }
+  return truncate(paragraphs.join(" ").trim(), 1200);
 }
 
 /* ---------------------------- extraction ---------------------------- */
@@ -1410,6 +1761,7 @@ function collectSpecs(html, productNode) {
     if (!cleanLabel || !cleanValue) return;
     if (cleanLabel.length > 60 || cleanValue.length > 240) return;
     if (/^(price|preis|quantity|menge|total|subtotal|add to|in den|sku|art\.?-?no\.?|artikelnummer)$/i.test(cleanLabel)) return;
+    if (/(personal information|privacy|cookie|consent|newsletter|subscribe|add to (?:cart|basket)|shipping cost|terms|imprint|all rights|identifiers|email address|billing address|ip address|device identifiers|commercial information|financial information|inferences|purchase history|payment information|browsing activity|demographic)/i.test(cleanLabel + " " + cleanValue)) return;
     const key = cleanLabel.toLowerCase();
     if (seen[key]) return;
     seen[key] = true;

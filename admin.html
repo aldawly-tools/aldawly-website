@@ -716,6 +716,11 @@ html.dawly-add-mode .admin-brand{display:none!important}
             <div class="actions" style="margin-top:8px"><button class="red" id="importProductLinkBtn" type="button">جيب بيانات المنتج من اللينك</button><span class="muted" id="productLinkStatus" aria-live="polite"></span></div>
             <small class="muted">السعر بيتحط لو الصفحة منشورة فيه. لو الموقع رفض الطلب أو مش منشور فيه سعر، هقولك في الرسالة اللي تحت الزرار.</small>
           </div>
+          <div class="field paste-tidy-field" id="productLinkPasteField" style="margin-top:14px">
+            <div class="desc-field-head"><label for="productLinkPaste">أو الصق صفحة المنتج من المتصفح</label><button class="light" id="clearProductLinkPasteBtn" type="button">مسح اللصق</button></div>
+            <textarea id="productLinkPaste" rows="4" wrap="soft" placeholder="افتح صفحة المنتج في المتصفح، اضغط Ctrl+A بعدين Ctrl+C، والصق هنا." style="width:100%;min-height:110px;box-sizing:border-box;overflow-x:hidden;resize:vertical"></textarea>
+            <small class="muted">افتح صفحة المنتج في المتصفح، اضغط Ctrl+A بعدين Ctrl+C، والصق هنا. استخدم الخانة دي لو الموقع رفض اللينك.</small>
+          </div>
           <div class="desc-tidy-preview hidden" id="productLinkImages">
             <span class="desc-tidy-label">اختار الصورة اللي تتحفظ مع المنتج</span>
             <div class="link-img-grid" id="productLinkThumbs"></div>
@@ -1261,6 +1266,7 @@ function parseSpecsText(value){
  });
  renderCategorySpecs(values,extras);
 }
+ window.DawlyParseSpecs = parseSpecsText;
 function addExtraSpecRow(name="",value=""){
  $("extraSpecsList").appendChild(makeSpecRow(name,value,false));syncSpecsField();
 }
@@ -4330,6 +4336,8 @@ window.DawlyInitAdminAssistant = function(){
 <script id="productLinkScript">
 (function(){
   var urlInput=document.getElementById('productLinkUrl');
+  var pasteEl=document.getElementById('productLinkPaste');
+  var clearPasteBtn=document.getElementById('clearProductLinkPasteBtn');
   var btn=document.getElementById('importProductLinkBtn');
   var statusEl=document.getElementById('productLinkStatus');
   var imagesBox=document.getElementById('productLinkImages');
@@ -4339,6 +4347,7 @@ window.DawlyInitAdminAssistant = function(){
   var originalBox=document.getElementById('productLinkOriginalBox');
   if(!urlInput||!btn||!thumbs) return;
   var original={name:'',description:'',specs:''};
+  var pastedHtml='';
 
   function say(text){ if(statusEl) statusEl.textContent=text; }
   function fire(id){ var el=document.getElementById(id); if(!el) return; el.dispatchEvent(new Event('input',{bubbles:true})); el.dispatchEvent(new Event('change',{bubbles:true})); }
@@ -4384,17 +4393,39 @@ window.DawlyInitAdminAssistant = function(){
     originalBox.classList.toggle('hidden');
   });
 
+  if(pasteEl){
+    pasteEl.addEventListener('paste',function(event){
+      try{
+        var data=event.clipboardData||window.clipboardData;
+        var htmlText=data&&data.getData?data.getData('text/html'):'';
+        if(htmlText&&htmlText.length>200) pastedHtml=htmlText;
+      }catch(error){}
+    });
+    pasteEl.addEventListener('input',function(){ if(!String(pasteEl.value||'').trim()) pastedHtml=''; });
+  }
+  if(clearPasteBtn) clearPasteBtn.addEventListener('click',function(){ if(pasteEl) pasteEl.value=''; pastedHtml=''; say('تم مسح اللصق.'); });
+
   btn.addEventListener('click',async function(){
     var url=String(urlInput.value||'').trim();
-    if(!url){ say('الصق لينك المنتج الأول.'); return; }
+    var pasted=String(pasteEl&&pasteEl.value||'').trim();
+    var requestBody=null;
+    if(pasted.length>=40){
+      requestBody=pastedHtml&&pastedHtml.length>200?{html:pastedHtml,text:pasted}:{text:pasted};
+      if(url) requestBody.url=url;
+    }else if(url){
+      requestBody={url:url};
+    }else{
+      say('الصق لينك المنتج، أو الصق صفحة المنتج في الخانة اللي تحت اللينك.');
+      return;
+    }
     btn.disabled=true;
-    say('جاري فتح اللينك وجلب البيانات…');
+    say(requestBody.html?'جاري قراءة الصفحة الملصوقة…':(requestBody.text?'جاري قراءة النص الملصوق…':'جاري فتح اللينك وجلب البيانات…'));
     try{
       var token='';
       try{ if(window.DawlyGetToken) token=await window.DawlyGetToken(); }catch(error){}
       var headers={'Content-Type':'application/json'};
       if(token) headers.Authorization='Bearer '+token;
-      var response=await fetch('/api/import-product-link',{method:'POST',headers:headers,body:JSON.stringify({url:url})});
+      var response=await fetch('/api/import-product-link',{method:'POST',headers:headers,body:JSON.stringify(requestBody)});
       var data=await response.json().catch(function(){ return {}; });
       if(!response.ok||!data.ok) throw new Error(data.error||'تعذر جلب بيانات المنتج من اللينك.');
       var p=data.product||{};
@@ -4408,8 +4439,10 @@ window.DawlyInitAdminAssistant = function(){
         if(descEl){ descEl.value=tidy(descriptionText); fire('desc'); filled.push('الوصف'); }
       }
       var specs=(p.specsArabic&&p.specsArabic.length?p.specsArabic:p.specs)||[];
-      if(specs.length && window.DawlyParseSpecs){
-        window.DawlyParseSpecs(specs.map(function(item){ return String(item.label||'مواصفة')+': '+String(item.value||''); }).join('\n'));
+      if(specs.length){
+        var specLines=specs.map(function(item){ return String(item.label||'مواصفة')+': '+String(item.value||''); }).join('\n');
+        if(window.DawlyParseSpecs){ window.DawlyParseSpecs(specLines); }
+        else { var specsField=document.getElementById('specs'); if(specsField) specsField.value=specLines; }
         fire('specs');
         filled.push('المواصفات');
       }
