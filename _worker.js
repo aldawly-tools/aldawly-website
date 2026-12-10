@@ -693,11 +693,18 @@ async function handleOneSignalKey(request, env) {
   if (!match) return visitJson({ error: "Sign in first." }, 401, request);
   let email = "";
   try {
-    const info = await fetch("https://oauth2.googleapis.com/tokeninfo?id_token=" + encodeURIComponent(match[1]), { signal: AbortSignal.timeout(8000) });
+    // Firebase verifies its own ID tokens through the Identity Toolkit lookup.
+    const apiKey = env.FIRESTORE_API_KEY || FIREBASE_WEB_API_KEY;
+    const info = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=" + encodeURIComponent(apiKey), {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ idToken: match[1] }),
+      signal: AbortSignal.timeout(8000)
+    });
     if (!info.ok) return visitJson({ error: "Invalid session." }, 401, request);
     const data = await info.json();
-    if (String(data.aud || "") !== "wurth-29a1b") return visitJson({ error: "Wrong project." }, 403, request);
-    email = String(data.email || "").toLowerCase();
+    const user = data && data.users && data.users[0];
+    email = String(user && user.email || "").toLowerCase();
   } catch (_) {
     return visitJson({ error: "Could not verify the session." }, 503, request);
   }
