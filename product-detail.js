@@ -208,7 +208,13 @@
     script.textContent = JSON.stringify(data).replace(/</g, "\\u003c");
   }
   function cleanProductName(value) {
-    let text = cleanProductCopy(value).replace(/[\uFE0E\uFE0F\u200D]/g, "").replace(/[\u{1F1E6}-\u{1F1FF}]/gu, " ").replace(/\p{Extended_Pictographic}/gu, " ");
+    let text = cleanProductCopy(value)
+      .replace(/^[\s\u2022\u00b7\u25aa\u25cf\u2023\u2043\-\u2013\u2014*\u061f\u060c]+/u, "")
+      .replace(/\s*\.\s*/g, " ")
+      .replace(/^[\s\u2022\u00b7\u25aa\u25cf\-\u2013\u2014*]+/u, "")
+      .replace(/[\s\u2022\u00b7\u25aa\u25cf\-\.]+$/u, "")
+      .replace(/\s{2,}/g, " ")
+      .replace(/[\uFE0E\uFE0F\u200D]/g, "").replace(/[\u{1F1E6}-\u{1F1FF}]/gu, " ").replace(/\p{Extended_Pictographic}/gu, " ");
     text = text.replace(/\s+(?:لو بتدور(?:ي)?|لو عايز|لو محتاج|لو محتاجة|سرعة في الأداء|دقة في التحكم|جودة للمحترفين|شغل أنضف|اطلب الآن).*/iu, "").replace(/\s+/g, " ").trim();
     if (text.length > 72) {
       let shortText = text.slice(0, 69);

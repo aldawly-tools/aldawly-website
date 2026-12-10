@@ -789,7 +789,7 @@ html.dawly-add-mode .admin-brand{display:none!important}
 
         <section class="product-form-section">
           <div class="product-form-section-head"><span class="step">04</span><div><h3>وصف المنتج ومواصفاته</h3><p>اكتب تفاصيل تساعد العميل على فهم المنتج واستخدامه</p></div></div>
-          <div class="field"><label for="desc">وصف المنتج</label><textarea id="desc" rows="3" placeholder="اكتب وصفًا واضحًا للمنتج واستخدامه..."></textarea></div>
+          <div class="field desc-field"><div class="desc-field-head"><label for="desc">وصف المنتج</label><div class="desc-field-tools"><button class="light" id="tidyDescBtn" type="button">✨ رتّب التفاصيل</button><button class="light hidden" id="undoTidyDescBtn" type="button">رجّع اللي كتبته</button></div></div><textarea id="desc" rows="3" placeholder="اكتب وصفًا واضحًا للمنتج واستخدامه..."></textarea><small class="muted">كل سطر يبدأ بـ * أو - يبقى نقطة، والسطور العادية تبقى فقرة. راجع المعاينة قبل الحفظ.</small><div class="desc-tidy-preview hidden" id="descTidyPreview"><span class="desc-tidy-label">هتظهر في صفحة المنتج كده</span><div class="desc-tidy-body" id="descTidyBody"></div></div></div>
           <section class="field specs-editor" aria-labelledby="specsHeading">
             <div class="specs-editor-head"><div><label id="specsHeading">المواصفات الفنية الذكية</label><small class="muted">تتغير الحقول تلقائيًا حسب قسم المنتج. املأ المتاح فقط.</small></div><span class="specs-count" id="specsCategoryHint">عدد يدوية</span></div>
             <div id="categorySpecsList" class="category-specs-list" aria-live="polite"></div>
@@ -4165,6 +4165,99 @@ window.DawlyInitAdminAssistant = function(){
     moveTab(dx < 0 ? 1 : -1);
   }, {passive:true});
   document.addEventListener('touchcancel', function(){ tracking = false; }, {passive:true});
+})();
+</script>
+
+<style id="descTidyStyle">
+#undoTidyDescBtn.hidden,#descTidyPreview.hidden{display:none!important}
+.desc-field-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.desc-field-head>label{margin:0}
+.desc-field-tools{display:flex;gap:8px;flex-wrap:wrap}
+.desc-field-tools button{padding:9px 14px;border-radius:10px;font-size:13px;font-weight:800;line-height:1.2;white-space:nowrap}
+.desc-tidy-preview{margin-top:10px;padding:14px 16px;border:1px dashed #d8dde3;border-radius:12px;background:#fbfcfd}
+.desc-tidy-label{display:block;font-size:12px;font-weight:800;color:#5d6770;margin-bottom:8px}
+.desc-tidy-body{color:#0f1113;font-size:15px;line-height:1.9;font-weight:600;text-align:start;direction:rtl}
+.desc-tidy-body p{margin:0 0 10px}
+.desc-tidy-body p:last-child{margin-bottom:0}
+.desc-tidy-body ul{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-direction:column;gap:8px}
+.desc-tidy-body ul:last-child{margin-bottom:0}
+.desc-tidy-body li{position:relative;padding-inline-start:18px;line-height:1.85}
+.desc-tidy-body li::before{content:"\2022";position:absolute;inset-inline-start:0;top:0;color:#d71920;font-weight:900;line-height:1.85}
+@media (max-width:560px){
+.desc-field-head{flex-direction:column;align-items:stretch;gap:8px}
+.desc-field-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.desc-field-tools button{width:100%;padding:11px 10px;font-size:13px}
+.desc-tidy-preview{padding:12px 13px}
+}
+</style>
+
+<script id="descTidyScript">
+(function(){
+  var ta=document.getElementById("desc");
+  var btn=document.getElementById("tidyDescBtn");
+  var undo=document.getElementById("undoTidyDescBtn");
+  var box=document.getElementById("descTidyPreview");
+  var body=document.getElementById("descTidyBody");
+  if(!ta||!btn||!undo||!box||!body) return;
+  var MARK=/^[*\u2022\u00b7\u25cf\u25aa\u2023\u2043\u2013\u2014-]+[\s]*/;
+  var previous=null;
+  function esc(v){return String(v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+  function cleanLine(line){
+    var t=String(line||"").replace(/[\u200e\u200f\u202a-\u202e]/g,"").replace(/[\t ]+/g," ").trim();
+    t=t.replace(MARK,"");
+    t=t.replace(/^[.\u060c\u061b:]+[\s]*/,"");
+    t=t.replace(/\s+([.\u060c\u061b:!\u061f])/g,"$1");
+    t=t.replace(/[\s.]+$/,"");
+    return t.trim();
+  }
+  function tidy(raw){
+    var lines=String(raw||"").replace(/\r/g,"").split("\n");
+    var out=[],blocks=[],list=null,para=null;
+    lines.forEach(function(line){
+      var isBullet=MARK.test(String(line).trim());
+      var text=cleanLine(line);
+      if(!text) return;
+      if(isBullet){
+        out.push("* "+text);
+        para=null;
+        if(!list){list=[];blocks.push({type:"ul",items:list});}
+        list.push(text);
+      }else{
+        out.push(text);
+        list=null;
+        if(!para){para=[];blocks.push({type:"p",items:para});}
+        para.push(text);
+      }
+    });
+    return {text:out.join("\n"),blocks:blocks};
+  }
+  function render(blocks){
+    return blocks.map(function(b){
+      if(b.type==="ul") return "<ul>"+b.items.map(function(i){return "<li>"+esc(i)+"</li>";}).join("")+"</ul>";
+      return "<p>"+b.items.map(function(i){return esc(i);}).join("<br>")+"</p>";
+    }).join("");
+  }
+  function fireInput(){ta.dispatchEvent(new Event("input",{bubbles:true}));}
+  btn.addEventListener("click",function(){
+    var raw=ta.value;
+    if(!raw.trim()){return;}
+    var res=tidy(raw);
+    if(!res.text){return;}
+    previous=raw;
+    ta.value=res.text;
+    fireInput();
+    body.innerHTML=render(res.blocks);
+    box.classList.remove("hidden");
+    undo.classList.remove("hidden");
+  });
+  undo.addEventListener("click",function(){
+    if(previous===null) return;
+    ta.value=previous;
+    previous=null;
+    fireInput();
+    box.classList.add("hidden");
+    undo.classList.add("hidden");
+  });
 })();
 </script>
 </body>
