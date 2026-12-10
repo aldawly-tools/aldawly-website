@@ -653,3 +653,9 @@
 #v3root .product-card .product-price *,
 #v3root .product-card .product-add-cart-prominent,
 #v3root .product-card .home-shelf-add{text-shadow:none !important;filter:none !important}
+
+/* No brand names on product cards: image, name, price only. */
+#v3root .product-card .product-category,
+#v3root .popular-product-card .product-category,
+#v3root .product-grid .product-category,
+#v3root .recently-viewed-grid .product-category{display:none!important}
