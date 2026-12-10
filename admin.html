@@ -3108,16 +3108,30 @@ $("enablePushBtn").addEventListener("click", async function () {
 /* The activation card must show what OneSignal actually holds, not a label written
    once by the click handler: a reload used to reset it to "not activated" even
    while the device was subscribed. */
+/* OneSignal v16 exposes the subscription as User.PushSubscription; older builds only
+   had User.pushSubscription. Reading the wrong one threw "Cannot read properties of
+   undefined (reading 'id')" and made a successful opt-in look like a failure. */
+function dawlySubscription(OneSignal) {
+  try {
+    if (!OneSignal || !OneSignal.User) return null;
+    return OneSignal.User.PushSubscription || OneSignal.User.pushSubscription || null;
+  } catch (error) {
+    return null;
+  }
+}
+
 async function dawlyRefreshPushState() {
   const state = $("visitorNotificationState");
   let active = false;
   try {
     const OneSignal = window.__oneSignalInstance;
     if (OneSignal && "Notification" in window) {
-      const permission = OneSignal.Notifications ? OneSignal.Notifications.permission : (Notification.permission === "granted");
-      const subscription = OneSignal.User && OneSignal.User.pushSubscription;
+      const permission = OneSignal.Notifications && typeof OneSignal.Notifications.permission === "boolean"
+        ? OneSignal.Notifications.permission
+        : (Notification.permission === "granted");
+      const subscription = dawlySubscription(OneSignal);
       const id = subscription && subscription.id;
-      active = !!permission && !!id && subscription.optedIn !== false;
+      active = !!permission && !!id && (subscription.optedIn === undefined || subscription.optedIn !== false);
     }
   } catch (error) {
     active = false;
@@ -3154,7 +3168,8 @@ function dawlyErrorText(error) {
 async function dawlySubscribeToPush(OneSignal) {
   try {
     await OneSignal.User.PushSubscription.optIn();
-    await dawlyPushLog("optIn-ok", "id=" + (OneSignal.User.pushSubscription.id || "none"));
+    const subscription = dawlySubscription(OneSignal);
+    await dawlyPushLog("optIn-ok", "id=" + ((subscription && subscription.id) || "none"));
     return;
   } catch (error) {
     await dawlyPushLog("optIn-failed", dawlyErrorText(error));
@@ -3206,28 +3221,21 @@ async function dawlySubscribeToPush(OneSignal) {
   } catch (error) {
     await dawlyPushLog("local-storage-failed", dawlyErrorText(error));
   }
-  try { sessionStorage.setItem("dawly_push_reset", "1"); } catch (error) {}
-  await dawlyPushLog("reload", "after reset");
-  window.location.reload();
+  /* Retry in the same page. The old version reloaded here, which is what made the
+     button look like it "exited out" instead of showing a result. */
+  try {
+    await OneSignal.User.PushSubscription.optIn();
+    const subscription = dawlySubscription(OneSignal);
+    await dawlyPushLog("retry-optIn-ok", "id=" + ((subscription && subscription.id) || "none"));
+  } catch (error) {
+    await dawlyPushLog("retry-optIn-failed", dawlyErrorText(error));
+  }
 }
 
 window.OneSignalDeferred = window.OneSignalDeferred || [];
 window.OneSignalDeferred.push(async function (OneSignal) {
   try { OneSignal.User.PushSubscription.addEventListener("change", function () { dawlyRefreshPushState(); }); } catch (error) {}
   try { OneSignal.Notifications.addEventListener("permissionChange", function () { dawlyRefreshPushState(); }); } catch (error) {}
-  let resume = null;
-  try { resume = sessionStorage.getItem("dawly_push_reset"); } catch (error) {}
-  if (resume === "1") {
-    try { sessionStorage.removeItem("dawly_push_reset"); } catch (error) {}
-    await dawlyPushLog("auto-resume", "permission=" + (("Notification" in window) ? Notification.permission : "none"));
-    try {
-      await OneSignal.User.PushSubscription.optIn();
-      await OneSignal.User.addTag("store_admin", "true");
-      await dawlyPushLog("auto-optIn-ok", "id=" + (OneSignal.User.pushSubscription.id || "none"));
-    } catch (error) {
-      await dawlyPushLog("auto-optIn-failed", dawlyErrorText(error));
-    }
-  }
   await dawlyRefreshPushState();
 });
 document.addEventListener("DOMContentLoaded", function () {
