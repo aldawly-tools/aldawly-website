@@ -1,4 +1,4 @@
-const CACHE_NAME = "aldawly-tools-v31-phone-header-refresh";
+const CACHE_NAME = "aldawly-tools-v32-admin-network-only";
 const APP_SHELL = [
   "/",
   "/index.html",
@@ -35,6 +35,9 @@ self.addEventListener("fetch", event => {
   if (request.method !== "GET" || requestUrl.origin !== self.location.origin) return;
   // API responses are dynamic and must never enter the offline asset cache.
   if (requestUrl.pathname.startsWith("/api/")) return;
+  // Admin pages are never cached: a stale admin.html keeps running old code after a
+  // deploy, which is how a fixed activation button kept failing on the same phone.
+  if (requestUrl.pathname === "/admin" || requestUrl.pathname === "/admin.html") return;
   // Respect the site's Cache-Control headers so versioned JS/CSS and images
   // can use the browser HTTP cache on repeat visits.
   const networkRequest = request.mode === "navigate" ? new Request(request, { cache: "no-store" }) : request;
