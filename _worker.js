@@ -760,6 +760,45 @@ async function handleOneSignalKey(request, env) {
     const admin = await adminEmailFromRequest(request);
     if (admin.error) return visitJson({ error: admin.error }, admin.status, request);
     if (!storedKey) return visitJson({ configured: false }, 200, request);
+    if (url.searchParams.get("probe") === "1") {
+      /* Isolates auth from everything else: a fake subscription id means nothing can be
+         delivered, so a 200 or a complaint about the subscription proves the key was
+         accepted, while an auth error proves OneSignal refused the key itself. */
+      const probePayload = {
+        app_id: PUSH_APP_ID,
+        include_subscription_ids: ["00000000-0000-0000-0000-000000000000"],
+        contents: { en: "test" }
+      };
+      const headers = { "content-type": "application/json", authorization: "Key " + storedKey };
+      const body = JSON.stringify(probePayload);
+      let probe;
+      try {
+        const response = await fetch("https://api.onesignal.com/notifications", {
+          method: "POST",
+          headers,
+          body,
+          signal: AbortSignal.timeout(10000)
+        });
+        probe = { status: response.status, body: (await response.text()).slice(0, 300) };
+      } catch (error) {
+        probe = { error: safeErrorMessage(error) };
+      }
+      return visitJson({
+        configured: true,
+        appId: PUSH_APP_ID,
+        request: {
+          method: "POST",
+          url: "https://api.onesignal.com/notifications",
+          headerNames: Object.keys(headers),
+          authorizationScheme: "Key",
+          authorizationValueLength: headers.authorization.length,
+          keyLength: storedKey.length,
+          bodyLength: body.length,
+          bodyKeys: Object.keys(probePayload)
+        },
+        probe
+      }, 200, request);
+    }
     let appRead;
     try {
       const response = await fetch("https://api.onesignal.com/apps/" + encodeURIComponent(PUSH_APP_ID), {
