@@ -734,7 +734,9 @@ html #v3root#v3root .dy-card .dy-card-media .product-placeholder{
 html #v3root#v3root .dy-card .dy-badge{
   position:absolute !important;
   top:12px !important;
-  inset-inline-start:12px !important;
+  inset-inline-start:auto !important;
+  left:12px !important;
+  right:auto !important;
   z-index:3 !important;
   display:inline-block !important;
   background:#d71920 !important;
@@ -954,5 +956,5 @@ html #v3root#v3root .dy-card .qs-order{display:none !important}
   html #v3root#v3root .dy-card .dy-card-buy{height:42px !important;min-height:42px !important;font-size:13px !important;border-radius:11px !important;padding:0 8px !important}
   html #v3root#v3root .dy-card .dy-card-wa{width:42px !important;height:42px !important;min-height:42px !important;border-radius:11px !important}
   html #v3root#v3root .dy-card .dy-card-wa svg{width:20px !important;height:20px !important}
-  html #v3root#v3root .dy-card .dy-badge{top:8px !important;inset-inline-start:8px !important;font-size:10.5px !important;padding:3px 9px !important}
+  html #v3root#v3root .dy-card .dy-badge{top:8px !important;inset-inline-start:auto !important;left:8px !important;right:auto !important;font-size:10.5px !important;padding:3px 9px !important}
 }
