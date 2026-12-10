@@ -547,6 +547,35 @@ html.dawly-add-mode .admin-brand{display:none!important}
 .admin-panel>.actions h2{margin:0!important}
 
 </style>
+<style id="admin-mobile-product-form-fix-2026-12">
+/* ===== إصلاح صفحة إضافة المنتج على الموبايل ===== */
+/* السبب: في وضع ?add=1 كان النموذج شبكة عمودين (1fr + 380px) على كل المقاسات،
+   فالنص الأساسي كان يتضغط لعمود بعرض صفر تقريبًا. نرجّعه لعمود واحد زي وضع /admin العادي. */
+@media (max-width:1100px){
+  html.dawly-add-mode #productForm{grid-template-columns:minmax(0,1fr)!important}
+  html.dawly-add-mode #productForm>#liveProductCard{grid-column:1!important;grid-row:auto!important;position:static!important;top:auto!important}
+}
+@media (max-width:760px){
+  /* بند استيراد منتج من فيسبوك */
+  #facebookImportSection .product-form-section-head{align-items:flex-start!important;gap:8px!important}
+  #facebookImportSection .product-form-section-head>div{min-width:0!important}
+  #facebookImportSection .product-form-section-head h3{font-size:13.5px!important;line-height:1.8!important;white-space:normal!important;overflow-wrap:break-word!important;word-break:normal!important}
+  #facebookImportSection .product-form-section-head p{font-size:11px!important;line-height:1.9!important}
+  #facebookImportSection .field>label,#facebookImportSection .field label{font-size:12px!important;line-height:1.9!important;overflow-wrap:break-word!important;word-break:normal!important}
+  #facebookImportSection .field input,#facebookImportSection .field textarea{width:100%!important;font-size:16px!important;height:46px!important}
+  #facebookImportSection .field textarea{height:auto!important;min-height:112px!important;line-height:1.9!important}
+  #facebookImportSection .actions{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:9px!important}
+  #facebookImportSection .actions>button{width:100%!important;height:44px!important;font-size:13px!important}
+  #facebookImportSection .actions>span{display:block!important;text-align:center!important;font-size:11.5px!important;line-height:1.8!important}
+  /* أزرار الحفظ/منتج جديد: تحت بعض ومش فوق بعض */
+  #productForm>.actions.form-actions{flex-direction:column!important;align-items:stretch!important;gap:9px!important}
+  #productForm>.actions.form-actions>button{width:100%!important;height:46px!important;font-size:13.5px!important}
+  .dawly-draft-actions{display:flex!important;gap:9px!important}
+  .dawly-draft-actions>button{flex:1 1 0!important;min-width:0!important;height:44px!important}
+  /* زر مساعد الدولي فوق شريط الحفظ بدل ما يغطيه */
+  html.dawly-add-mode #dawlyAiLauncher{bottom:132px!important;left:12px!important}
+}
+</style>
 </head>
 <body>
 
