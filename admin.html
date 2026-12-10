@@ -3292,6 +3292,14 @@ $("importFacebookBtn").addEventListener("click", async function () {
     const cleanTitle = String(p.title || "").trim();
     if (cleanTitle && !/^facebook(\s|$)/i.test(cleanTitle) && !$("name").value.trim()) $("name").value = cleanTitle;
     if (p.description) { const rawImported = String(p.description).trim(); const tidiedImported = window.DawlyTidyDesc ? window.DawlyTidyDesc.tidy(rawImported).text : ""; $("desc").value = tidiedImported || rawImported; }
+    let importedPrice = "";
+    if (!$("price").value.trim()) {
+      const apiPrice = String(p.price || "").trim();
+      importedPrice = dawlyFindPrice(apiPrice);
+      if (!importedPrice && apiPrice) { const barePrice = dawlyPriceNumber(apiPrice); if (barePrice) importedPrice = barePrice + " جنيه"; }
+      if (!importedPrice) importedPrice = dawlyFindPrice([cleanTitle, p.description].filter(Boolean).join("\n"));
+      if (importedPrice) { $("price").value = importedPrice; $("price").dispatchEvent(new Event("input", { bubbles: true })); }
+    }
     if (p.image) {
       $("imageUrl").value = p.image;
       $("imageUrl").dispatchEvent(new Event("input", { bubbles: true }));
@@ -3299,25 +3307,51 @@ $("importFacebookBtn").addEventListener("click", async function () {
     }
     ["name", "desc", "imageUrl"].forEach(id => $(id).dispatchEvent(new Event("input", { bubbles: true })));
     if (typeof window.DawlyComposeRefresh === "function") window.DawlyComposeRefresh();
-    const got = [cleanTitle ? "العنوان" : "", p.description ? "الوصف" : "", p.image ? "رابط الصورة" : ""].filter(Boolean);
+    const got = [cleanTitle ? "العنوان" : "", p.description ? "الوصف" : "", importedPrice ? "السعر" : "", p.image ? "رابط الصورة" : ""].filter(Boolean);
     output.textContent = got.length ? "تم جلب " + got.join(" و") + ". راجع البيانات وأكمل الماركة والقسم ثم احفظ المنتج." : "تم الاتصال، لكن لم تظهر بيانات قابلة للاستيراد.";
     message(saveStatus, "تم استيراد بيانات مبدئية من Facebook. لم يتم حفظ المنتج؛ راجع النموذج أولًا.");
   } catch (error) {
     output.textContent = error && error.message ? error.message : "تعذر استيراد المنشور.";
   } finally { button.disabled = false; }
 });
+function dawlyNormalizeDigits(text) {
+  return String(text || "").replace(/[\u0660-\u0669\u06F0-\u06F9]/g, function (ch) {
+    var code = ch.charCodeAt(0);
+    return String(code >= 0x06F0 ? code - 0x06F0 : code - 0x0660);
+  });
+}
+function dawlyPriceNumber(value) {
+  var s = dawlyNormalizeDigits(value).replace(/[\s\u00a0\u202f]/g, "");
+  s = s.replace(/[\u066c\u060c,]/g, "");
+  s = s.replace(/\u066b/g, ".");
+  var parts = s.split(".");
+  if (parts.length === 2 && parts[1].length === 3 && parts[0].length >= 1) s = parts.join("");
+  return /^\d+(?:\.\d{1,2})?$/.test(s) ? s : "";
+}
+function dawlyFindPrice(text) {
+  var src = dawlyNormalizeDigits(text);
+  if (!src) return "";
+  var num = "(\\d{1,3}(?:[\\s\\u00a0\\u202f\\u066c\\u060c,\\.]\\d{3})+(?:[.,]\\d{1,2})?|\\d+(?:[.,]\\d{1,2})?)";
+  var cur = "(?:\u062c\u0646\u064a\u0647|\u062c\\s*\\.?\\s*\u0645|EGP|LE|L\\.E\\.?)";
+  var after = src.match(new RegExp(num + "\\s*" + cur, "i"));
+  var before = src.match(new RegExp(cur + "\\s*" + num, "i"));
+  var hit = after ? after[1] : (before ? before[1] : "");
+  if (!hit) return "";
+  var value = dawlyPriceNumber(hit);
+  return value ? value + " \u062c\u0646\u064a\u0647" : "";
+}
 function applyFacebookPastedText() {
   const raw = String($("facebookPasteText").value || "").trim();
   if (!raw) return false;
   const lines = raw.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
   const firstUseful = (lines.find(line => !/^https?:\/\//i.test(line) && line.length > 2) || "").replace(/^[*\u2022\u00b7\u25cf\u25aa\u2023\u2043\u2013\u2014\-.]+[\s]*/, "").trim();
-  const priceMatch = raw.match(/(?:السعر|price)?\s*[:：-]?\s*([\d٠-٩۰-۹][\d٠-٩۰-۹,.،]*)\s*(?:جنيه|ج\.?م|EGP|LE)\b/i);
+  const priceText = dawlyFindPrice(raw);
   const modelMatch = raw.match(/(?:موديل|model|رقم الموديل|part\s*no\.?|item\s*no\.?|sku)\s*[:：#-]?\s*([A-Z0-9._/-]+)/i);
   const lower = raw.toLocaleLowerCase("ar");
   const brand = ["WÜRTH","WURTH","Wera","KNIPEX","BOSCH","HILTI","GESIPA","BAHCO","BETA","ELORA","HAZET","KOKEN","USAG","MAKITA","DEWALT","M-Top","MTop"].find(name => lower.includes(name.toLocaleLowerCase("ar")));
   if (firstUseful && !$("name").value.trim()) $("name").value = firstUseful.slice(0,120);
   if (brand && !$("brand").value.trim()) $("brand").value = brand;
-  if (priceMatch && !$("price").value.trim()) $("price").value = priceMatch[1] + " جنيه";
+  if (priceText && !$("price").value.trim()) $("price").value = priceText;
   if (raw && !$("desc").value.trim()) { const pastedRaw = raw.slice(0,4000); const tidiedPasted = window.DawlyTidyDesc ? window.DawlyTidyDesc.tidy(pastedRaw).text : ""; $("desc").value = tidiedPasted || pastedRaw; }
   if (modelMatch) {
     const specs = $("specs").value || "";
