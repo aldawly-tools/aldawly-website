@@ -708,6 +708,23 @@ html.dawly-add-mode .admin-brand{display:none!important}
       <p class="status" id="saveStatus" aria-live="polite"></p>
       <form id="productForm">
         <input type="hidden" id="pid">
+        <section class="product-form-section" id="productLinkSection" style="border:1px solid #c9d8f0;background:#f7faff">
+          <div class="product-form-section-head"><span class="step">🔗</span><div><h3>جيب بيانات المنتج من لينك الشركة</h3><p>الصق لينك صفحة المنتج من موقع الشركة: بيجيب الاسم والصورة والوصف والمواصفات، ويترجمهم لعربي، ويحطهم في النموذج. راجعهم قبل الحفظ.</p></div></div>
+          <div class="field">
+            <label for="productLinkUrl">لينك المنتج</label>
+            <input id="productLinkUrl" type="url" inputmode="url" placeholder="https://www.example.com/product/123">
+            <div class="actions" style="margin-top:8px"><button class="red" id="importProductLinkBtn" type="button">جيب بيانات المنتج من اللينك</button><span class="muted" id="productLinkStatus" aria-live="polite"></span></div>
+            <small class="muted">السعر بيتحط لو الصفحة منشورة فيه. لو الموقع رفض الطلب أو مش منشور فيه سعر، هقولك في الرسالة اللي تحت الزرار.</small>
+          </div>
+          <div class="desc-tidy-preview hidden" id="productLinkImages">
+            <span class="desc-tidy-label">اختار الصورة اللي تتحفظ مع المنتج</span>
+            <div class="link-img-grid" id="productLinkThumbs"></div>
+          </div>
+          <div id="productLinkOriginalWrap" class="hidden" style="margin-top:10px">
+            <a href="#" id="productLinkOriginalLink" style="font-weight:800">الأصل (English)</a>
+            <pre id="productLinkOriginalBox" class="hidden" style="white-space:pre-wrap;background:#fff;border:1px solid #e3e6ea;border-radius:10px;padding:10px;margin-top:6px;font-size:12px;line-height:1.7;direction:ltr;text-align:left;max-height:240px;overflow:auto"></pre>
+          </div>
+        </section>
         <section class="product-form-section" id="facebookImportSection" style="border:1px solid #f0c5c7;background:#fffafa">
           <div class="product-form-section-head"><span class="step">↧</span><div><h3>استيراد منتج من فيسبوك</h3><p>الصق رابط منشور عام لجلب الصورة والنص تلقائيًا إلى النموذج.</p></div></div>
           <div class="field"><label for="facebookPostUrl">رابط منشور Facebook</label><input id="facebookPostUrl" type="url" inputmode="url" placeholder="https://www.facebook.com/..."></div>
@@ -923,6 +940,7 @@ const saveStatus = $("saveStatus");
 const baseProducts = Array.isArray(window.DAWLY_PRODUCTS) ? window.DAWLY_PRODUCTS.map(function (item) { return Object.assign({}, item); }) : [];
 let db = null;
 let auth = null;
+window.DawlyGetToken = async function () { try { return auth && auth.currentUser ? await auth.currentUser.getIdToken() : ""; } catch (error) { return ""; } };
 let products = [];
 function refreshBrandOptions(source) {
   const picker = $("brandPicker");
@@ -1234,6 +1252,7 @@ function readCurrentSpecValues(){
  const values={};document.querySelectorAll("#categorySpecsList .smart-spec-row").forEach(row=>{values[row.dataset.specName]=row.querySelector("[data-spec-value]").value;});return values;
 }
 function parseSpecsText(value){
+ window.DawlyParseSpecs = parseSpecsText;
  const values={},extras=[],known=new Set(Object.values(SPEC_TEMPLATES).flat());
  String(value||"").split(/\r?\n/).map(line=>line.trim()).filter(Boolean).forEach(line=>{
   const colon=line.search(/[:：]/);if(colon<0){extras.push({name:"مواصفة إضافية",value:line});return;}
@@ -4298,6 +4317,121 @@ window.DawlyInitAdminAssistant = function(){
   }
   wire({ta:"desc",btn:"tidyDescBtn",undo:"undoTidyDescBtn",box:"descTidyPreview",body:"descTidyBody"});
   wire({ta:"facebookPasteText",btn:"tidyPasteBtn",undo:"undoTidyPasteBtn",box:"pasteTidyPreview",body:"pasteTidyBody"});
+})();
+</script>
+<style id="productLinkStyle">
+.link-img-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px}
+.link-thumb{position:relative;display:block;padding:0;border:2px solid #e3e6ea;border-radius:10px;overflow:hidden;background:#fff;cursor:pointer}
+.link-thumb img{display:block;width:100%;height:86px;object-fit:contain;background:#fff}
+.link-thumb.picked{border-color:#d71920;box-shadow:0 0 0 2px rgba(215,25,32,.15)}
+.link-thumb.picked::after{content:"\2713";position:absolute;top:4px;left:4px;background:#d71920;color:#fff;border-radius:999px;width:18px;height:18px;font-size:12px;line-height:18px;text-align:center}
+@media (max-width:560px){.link-img-grid{grid-template-columns:repeat(auto-fill,minmax(74px,1fr))}.link-thumb img{height:74px}}
+</style>
+<script id="productLinkScript">
+(function(){
+  var urlInput=document.getElementById('productLinkUrl');
+  var btn=document.getElementById('importProductLinkBtn');
+  var statusEl=document.getElementById('productLinkStatus');
+  var imagesBox=document.getElementById('productLinkImages');
+  var thumbs=document.getElementById('productLinkThumbs');
+  var originalWrap=document.getElementById('productLinkOriginalWrap');
+  var originalLink=document.getElementById('productLinkOriginalLink');
+  var originalBox=document.getElementById('productLinkOriginalBox');
+  if(!urlInput||!btn||!thumbs) return;
+  var original={name:'',description:'',specs:''};
+
+  function say(text){ if(statusEl) statusEl.textContent=text; }
+  function fire(id){ var el=document.getElementById(id); if(!el) return; el.dispatchEvent(new Event('input',{bubbles:true})); el.dispatchEvent(new Event('change',{bubbles:true})); }
+  function fillIfEmpty(id,value){ if(!value) return false; var el=document.getElementById(id); if(!el) return false; if(String(el.value||'').trim()) return false; el.value=value; fire(id); return true; }
+  function tidy(text){ return window.DawlyTidyDesc ? window.DawlyTidyDesc.tidy(text).text : text; }
+
+  function renderThumbs(images){
+    thumbs.innerHTML='';
+    if(!images||!images.length){ imagesBox.classList.add('hidden'); return; }
+    images.forEach(function(src,index){
+      var button=document.createElement('button');
+      button.type='button';
+      button.className='link-thumb'+(index===0?' picked':'');
+      button.title='استخدم الصورة دي';
+      var image=document.createElement('img');
+      image.src=src; image.alt='صورة المنتج '+(index+1); image.loading='lazy';
+      button.appendChild(image);
+      button.addEventListener('click',function(){
+        Array.prototype.forEach.call(thumbs.children,function(item){ item.classList.remove('picked'); });
+        button.classList.add('picked');
+        var field=document.getElementById('imageUrl');
+        if(field){ field.value=src; fire('imageUrl'); }
+        say('تم اختيار الصورة. هتتحفظ مع المنتج لما تضغط حفظ.');
+      });
+      thumbs.appendChild(button);
+    });
+    imagesBox.classList.remove('hidden');
+    var field=document.getElementById('imageUrl');
+    if(field && !String(field.value||'').trim()){ field.value=images[0]; fire('imageUrl'); }
+  }
+
+  function showOriginal(){
+    var parts=[];
+    if(original.name) parts.push(original.name);
+    if(original.description) parts.push(original.description);
+    if(original.specs) parts.push(original.specs);
+    if(!parts.length){ originalWrap.classList.add('hidden'); return; }
+    originalBox.textContent=parts.join('\n\n');
+    originalWrap.classList.remove('hidden');
+  }
+  if(originalLink) originalLink.addEventListener('click',function(event){
+    event.preventDefault();
+    originalBox.classList.toggle('hidden');
+  });
+
+  btn.addEventListener('click',async function(){
+    var url=String(urlInput.value||'').trim();
+    if(!url){ say('الصق لينك المنتج الأول.'); return; }
+    btn.disabled=true;
+    say('جاري فتح اللينك وجلب البيانات…');
+    try{
+      var token='';
+      try{ if(window.DawlyGetToken) token=await window.DawlyGetToken(); }catch(error){}
+      var headers={'Content-Type':'application/json'};
+      if(token) headers.Authorization='Bearer '+token;
+      var response=await fetch('/api/import-product-link',{method:'POST',headers:headers,body:JSON.stringify({url:url})});
+      var data=await response.json().catch(function(){ return {}; });
+      if(!response.ok||!data.ok) throw new Error(data.error||'تعذر جلب بيانات المنتج من اللينك.');
+      var p=data.product||{};
+      var filled=[];
+      if(fillIfEmpty('name',p.nameArabic||p.name)) filled.push('الاسم');
+      if(fillIfEmpty('brand',p.brand)) filled.push('الماركة');
+      if(p.price && fillIfEmpty('price',String(p.price)+(p.currency?' '+p.currency:''))) filled.push('السعر');
+      var descriptionText=p.descriptionArabic||p.description||'';
+      if(descriptionText){
+        var descEl=document.getElementById('desc');
+        if(descEl){ descEl.value=tidy(descriptionText); fire('desc'); filled.push('الوصف'); }
+      }
+      var specs=(p.specsArabic&&p.specsArabic.length?p.specsArabic:p.specs)||[];
+      if(specs.length && window.DawlyParseSpecs){
+        window.DawlyParseSpecs(specs.map(function(item){ return String(item.label||'مواصفة')+': '+String(item.value||''); }).join('\n'));
+        fire('specs');
+        filled.push('المواصفات');
+      }
+      renderThumbs(p.images||[]);
+      if(p.images&&p.images.length) filled.push('الصورة');
+      original.name=p.name||'';
+      original.description=p.description||'';
+      original.specs=(p.specs||[]).map(function(item){ return item.label+': '+item.value; }).join('\n');
+      showOriginal();
+      if(typeof window.DawlyComposeRefresh==='function') window.DawlyComposeRefresh();
+      var parts=[];
+      if(filled.length) parts.push('تم جلب: '+filled.join(' و')+'. راجعهم قبل الحفظ.');
+      else parts.push('الصفحة اتفتحت بس مفيش بيانات جديدة تتضاف.');
+      if(data.translation && data.translation.ok===false) parts.push('الترجمة مش متاحة دلوقتي، فحطيت النص الأصلي زي ما هو.');
+      if(!p.price) parts.push('السعر مش منشور على الصفحة، فاتركه فاضي أو اكتبه بنفسك.');
+      say(parts.join(' '));
+    }catch(error){
+      say(error&&error.message?error.message:'تعذر جلب البيانات من اللينك.');
+    }finally{
+      btn.disabled=false;
+    }
+  });
 })();
 </script>
 </body>
