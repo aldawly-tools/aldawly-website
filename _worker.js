@@ -674,7 +674,7 @@ async function sendAdminPush(env, opts) {
     const id = typeof result.id === "string" && result.id ? result.id : "";
     if (!id) {
       console.error("OneSignal accepted the request without a notification id:", JSON.stringify(result).slice(0, 300));
-      return { sent: false, reason: "no-message-id", status: response.status, recipients: result.recipients === undefined ? null : result.recipients };
+      return { sent: false, reason: "no-message-id", status: response.status, recipients: result.recipients === undefined ? null : result.recipients, raw: JSON.stringify(result).slice(0, 300) };
     }
     return { sent: true, id, recipients: result.recipients === undefined ? null : result.recipients };
   } catch (error) {
