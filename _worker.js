@@ -636,7 +636,38 @@ async function handleVisitCounts(request, env) {
     });
   }
 
-  const day = new URL(request.url).searchParams.get("day") || "";
+  const params = new URL(request.url).searchParams;
+  const day = params.get("day") || "";
+  const from = params.get("from") || "";
+  const to = params.get("to") || "";
+
+  // Range mode: the admin analytics panel asks for the last 30 Cairo days in one request.
+  if (!day && (from || to)) {
+    const days = visitDayList(from, to);
+    if (!days) return visitJson({ error: "Invalid date range." }, 400, request);
+    try {
+      const [dailyRows, unique] = await Promise.all([
+        env.VISITS_DB.prepare(
+          "SELECT visit_day AS day, COUNT(*) AS count FROM site_visits WHERE visit_day >= ? AND visit_day <= ? GROUP BY visit_day ORDER BY visit_day"
+        ).bind(from, to).all(),
+        env.VISITS_DB.prepare(
+          "SELECT COUNT(DISTINCT visitor_id) AS count FROM site_visits WHERE visit_day >= ? AND visit_day <= ?"
+        ).bind(from, to).first()
+      ]);
+      const counts = new Map();
+      for (const row of (dailyRows.results || [])) counts.set(String(row.day), Number(row.count) || 0);
+      return visitJson({
+        from,
+        to,
+        daily: days.map(item => ({ day: item, count: counts.get(item) || 0 })),
+        uniqueVisitors: Number(unique && unique.count) || 0
+      }, 200, request);
+    } catch (error) {
+      console.error("Could not read visit range:", error);
+      return visitJson({ error: "تعذر تحميل سجل الزيارات حاليًا." }, 503, request);
+    }
+  }
+
   if (!validVisitDay(day)) return visitJson({ error: "Invalid date." }, 400, request);
   try {
     const [total, today] = await Promise.all([
@@ -647,6 +678,157 @@ async function handleVisitCounts(request, env) {
   } catch (error) {
     console.error("Could not read visit totals:", error);
     return visitJson({ error: "تعذر تحميل أرقام الزيارات حاليًا." }, 503, request);
+  }
+}
+
+// Inclusive list of Cairo day keys between two validated days, or null when the range is unusable.
+function visitDayList(from, to) {
+  if (!validVisitDay(from) || !validVisitDay(to)) return null;
+  const start = Date.parse(from + "T00:00:00Z");
+  const end = Date.parse(to + "T00:00:00Z");
+  if (Number.isNaN(start) || Number.isNaN(end) || end < start) return null;
+  const span = Math.round((end - start) / 86400000) + 1;
+  if (span > 400) return null;
+  const days = [];
+  for (let i = 0; i < span; i++) days.push(new Date(start + i * 86400000).toISOString().slice(0, 10));
+  return days;
+}
+
+const STORE_EVENT_TYPES = new Set(["add_to_cart", "whatsapp_order"]);
+
+async function ensureAnalyticsTables(env) {
+  await env.VISITS_DB.prepare(
+    "CREATE TABLE IF NOT EXISTS traffic_sources (visitor_id TEXT NOT NULL, source TEXT NOT NULL, visit_day TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY (visitor_id, visit_day))"
+  ).run();
+  await env.VISITS_DB.prepare(
+    "CREATE TABLE IF NOT EXISTS store_events (id TEXT PRIMARY KEY, event_type TEXT NOT NULL, visitor_id TEXT NOT NULL, product_id TEXT NOT NULL, product_name TEXT NOT NULL, brand TEXT NOT NULL, item_count INTEGER NOT NULL, product_names TEXT NOT NULL, visit_day TEXT NOT NULL, created_at TEXT NOT NULL)"
+  ).run();
+  await env.VISITS_DB.prepare(
+    "CREATE INDEX IF NOT EXISTS idx_store_events_day ON store_events(visit_day)"
+  ).run();
+}
+
+function cleanTrafficSource(input) {
+  const source = String(input == null ? "" : input).trim().toLowerCase().replace(/[^a-z0-9._-]/g, "").slice(0, 40);
+  return source || "other";
+}
+
+// Accepts day=<day> or from=<day>&to=<day>; returns null when the caller sent something unusable.
+function analyticsDateRange(params) {
+  const day = params.get("day") || "";
+  if (day) return validVisitDay(day) ? { from: day, to: day } : null;
+  const from = params.get("from") || "";
+  const to = params.get("to") || "";
+  if (!from || !to) return null;
+  if (!validVisitDay(from) || !validVisitDay(to) || from > to) return null;
+  return { from, to };
+}
+
+async function handleTrafficSource(request, env) {
+  if (request.method === "OPTIONS") {
+    return new Response(null, { status: 204, headers: visitCorsHeaders(request) });
+  }
+  if (!env.VISITS_DB) {
+    return visitJson({ error: "Visit counter database binding VISITS_DB is missing." }, 503, request);
+  }
+  try {
+    await ensureAnalyticsTables(env);
+
+    if (request.method === "POST") {
+      let body;
+      try { body = await request.json(); }
+      catch { return visitJson({ error: "Invalid JSON." }, 400, request); }
+      const visitorId = String(body.visitorId || "");
+      const day = String(body.day || "");
+      if (!/^[A-Za-z0-9-]{16,80}$/.test(visitorId) || !validVisitDay(day)) {
+        return visitJson({ error: "Invalid traffic source data." }, 400, request);
+      }
+      const source = cleanTrafficSource(body.source);
+      await env.VISITS_DB.prepare(
+        "INSERT OR IGNORE INTO traffic_sources (visitor_id, source, visit_day, created_at) VALUES (?, ?, ?, ?)"
+      ).bind(visitorId, source, day, new Date().toISOString()).run();
+      return visitJson({ ok: true }, 201, request);
+    }
+
+    if (request.method !== "GET") {
+      return new Response(JSON.stringify({ error: "Method not allowed." }), {
+        status: 405,
+        headers: { ...visitCorsHeaders(request), allow: "GET, POST, OPTIONS" }
+      });
+    }
+
+    const range = analyticsDateRange(new URL(request.url).searchParams);
+    if (!range) return visitJson({ error: "Invalid date range." }, 400, request);
+    const result = await env.VISITS_DB.prepare(
+      "SELECT source, COUNT(*) AS count, COUNT(DISTINCT visitor_id) AS uniqueVisitors FROM traffic_sources WHERE visit_day >= ? AND visit_day <= ? GROUP BY source ORDER BY count DESC"
+    ).bind(range.from, range.to).all();
+    const items = (result.results || []).map(row => ({
+      source: String(row.source || "other"),
+      count: Number(row.count) || 0,
+      uniqueVisitors: Number(row.uniqueVisitors) || 0
+    }));
+    return visitJson({ from: range.from, to: range.to, items, total: items.reduce((sum, row) => sum + row.count, 0) }, 200, request);
+  } catch (error) {
+    console.error("Traffic source analytics failed:", error);
+    return visitJson({ error: "تعذر تحميل مصادر الزيارات حاليًا." }, 503, request);
+  }
+}
+
+async function handleStoreEvents(request, env) {
+  if (request.method === "OPTIONS") {
+    return new Response(null, { status: 204, headers: visitCorsHeaders(request) });
+  }
+  if (!env.VISITS_DB) {
+    return visitJson({ error: "Visit counter database binding VISITS_DB is missing." }, 503, request);
+  }
+  try {
+    await ensureAnalyticsTables(env);
+
+    if (request.method === "POST") {
+      let body;
+      try { body = await request.json(); }
+      catch { return visitJson({ error: "Invalid JSON." }, 400, request); }
+      const eventType = String(body.eventType || "");
+      const visitorId = String(body.visitorId || "");
+      const day = String(body.day || "");
+      if (!STORE_EVENT_TYPES.has(eventType) || !/^[A-Za-z0-9-]{16,80}$/.test(visitorId) || !validVisitDay(day)) {
+        return visitJson({ error: "Invalid store event data." }, 400, request);
+      }
+      const productId = String(body.productId || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 80);
+      const productName = String(body.productName || "").slice(0, 180);
+      const brand = String(body.brand || "").slice(0, 80);
+      const itemCount = Math.max(0, Math.min(100, Number(body.itemCount) || 0));
+      const productNames = Array.isArray(body.productNames)
+        ? body.productNames.slice(0, 30).map(item => String(item).slice(0, 180))
+        : [];
+      await env.VISITS_DB.prepare(
+        "INSERT INTO store_events (id, event_type, visitor_id, product_id, product_name, brand, item_count, product_names, visit_day, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+      ).bind(crypto.randomUUID(), eventType, visitorId, productId, productName, brand, itemCount, JSON.stringify(productNames), day, new Date().toISOString()).run();
+      return visitJson({ ok: true }, 201, request);
+    }
+
+    if (request.method !== "GET") {
+      return new Response(JSON.stringify({ error: "Method not allowed." }), {
+        status: 405,
+        headers: { ...visitCorsHeaders(request), allow: "GET, POST, OPTIONS" }
+      });
+    }
+
+    const range = analyticsDateRange(new URL(request.url).searchParams);
+    if (!range) return visitJson({ error: "Invalid date range." }, 400, request);
+    const result = await env.VISITS_DB.prepare(
+      "SELECT event_type AS eventType, product_name AS productName, COUNT(*) AS count, COALESCE(SUM(item_count), 0) AS itemCount FROM store_events WHERE visit_day >= ? AND visit_day <= ? GROUP BY event_type, product_name ORDER BY count DESC"
+    ).bind(range.from, range.to).all();
+    const items = (result.results || []).map(row => ({
+      eventType: String(row.eventType || ""),
+      productName: String(row.productName || ""),
+      count: Number(row.count) || 0,
+      itemCount: Number(row.itemCount) || 0
+    }));
+    return visitJson({ from: range.from, to: range.to, items }, 200, request);
+  } catch (error) {
+    console.error("Store events analytics failed:", error);
+    return visitJson({ error: "تعذر تحميل أحداث المتجر حاليًا." }, 503, request);
   }
 }
 
@@ -856,6 +1038,8 @@ export default {
     }
     if (url.pathname === "/api/visit-counts") return handleVisitCounts(request, env);
     if (url.pathname === "/api/product-view-count") return handleProductViewCount(request, env);
+    if (url.pathname === "/api/traffic-source") return handleTrafficSource(request, env);
+    if (url.pathname === "/api/store-events") return handleStoreEvents(request, env);
     if (url.pathname === "/api/admin/catalog-product") return handleAdminCatalogProduct(request, env, url);
     if (url.pathname === "/api/catalog") {
       const cacheKey = new Request(url.origin + url.pathname, {method:"GET"});
