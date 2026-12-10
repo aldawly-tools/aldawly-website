@@ -12,7 +12,7 @@
     window.OneSignalDeferred.push(async function (OneSignal) {
       try {
         await OneSignal.init({
-          appId: "bebf3183-447f-44b1-8bcd-d9c67544bd72",
+          appId: "d87b624d-3b5b-46a9-aac0-ff545ae24022",
           serviceWorkerPath: "/push/OneSignalSDKWorker.js",
           serviceWorkerParam: { scope: "/push/" },
           // Without this the SDK ignores the two lines above and looks for its worker
