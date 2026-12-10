@@ -146,12 +146,33 @@
     showResult("bad", "تعذر التفعيل عند: " + stage + ". ابعت صورة الشاشة دي للمتجر.");
   }
 
+  /* Turns the SDK's own words into a sentence the shop owner can act on. */
+  function explain(line) {
+    if (/Identity Verification|create-subscription was dropped|jwt/i.test(line)) {
+      return "الإشعارات متوقفة من إعدادات التطبيق: «التحقق من الهوية» (Identity Verification) مفعّل. لازم يتوقف من لوحة OneSignal قبل التفعيل.";
+    }
+    if (/Missing required 'applicationServerKey'|vapid/i.test(line)) {
+      return "مفتاح الإشعارات (VAPID) غير موجود في إعدادات التطبيق. لازم يتولد من لوحة OneSignal.";
+    }
+    if (/NotAllowed|permission denied|denied/i.test(line)) {
+      return "المتصفح رفض الإشعارات. اسمح بها من إعدادات الموقع في المتصفح ثم أعد المحاولة.";
+    }
+    return "";
+  }
+
   /* The SDK's own last line is the only thing that explains a silent failure. */
   window.__renderSdkLog = function () {
-    if (lastError !== "—") return;
     var log = window.__sdkLog || [];
     var line = log.length ? log[log.length - 1] : "";
-    if (line) setState("s-error", line.replace(/^(debug|info):\s*/, "").slice(0, 140), "meh");
+    if (!line) return;
+    var plain = explain(line);
+    if (plain) {
+      setState("s-error", line.replace(/^(debug|info|warn|error):\s*/, "").slice(0, 140), "no");
+      showResult("bad", plain);
+      return;
+    }
+    if (lastError !== "—") return;
+    setState("s-error", line.replace(/^(debug|info):\s*/, "").slice(0, 140), "meh");
   };
 
   function enableDebug(OneSignal) {
