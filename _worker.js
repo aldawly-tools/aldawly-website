@@ -188,17 +188,122 @@ function productImages(product) {
   }
   return [...new Set(values.filter(url => /^https:\/\//i.test(url)))];
 }
+function productImageIds(product) {
+  const values = [];
+  if (typeof product.imageId === "string" && product.imageId.trim()) values.push(product.imageId.trim());
+  if (Array.isArray(product.imageIds)) {
+    for (const item of product.imageIds) {
+      if (typeof item === "string" && item.trim()) values.push(item.trim());
+    }
+  }
+  return [...new Set(values.filter(id => id.length <= 120 && /^[A-Za-z0-9_.:-]+$/.test(id)))];
+}
+function imageDimensions(dataUrl) {
+  const match = String(dataUrl || "").match(/^data:image\/[a-zA-Z0-9.+-]+;base64,([A-Za-z0-9+/=\s]+)$/);
+  if (!match) return null;
+  try {
+    const binary = atob(match[1].replace(/\s/g, ""));
+    const len = binary.length;
+    const at = i => binary.charCodeAt(i);
+    if (len > 24 && at(0) === 0x89 && at(1) === 0x50 && at(2) === 0x4e && at(3) === 0x47) {
+      return {width:((at(16) << 24) | (at(17) << 16) | (at(18) << 8) | at(19)) >>> 0,
+              height:((at(20) << 24) | (at(21) << 16) | (at(22) << 8) | at(23)) >>> 0};
+    }
+    if (len > 4 && at(0) === 0xff && at(1) === 0xd8) {
+      let i = 2;
+      while (i + 9 < len) {
+        if (at(i) !== 0xff) { i++; continue; }
+        const marker = at(i + 1);
+        if (marker === 0xd8 || marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) { i += 2; continue; }
+        const size = (at(i + 2) << 8) | at(i + 3);
+        if (size < 2) break;
+        if (marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc) {
+          return {width:(at(i + 7) << 8) | at(i + 8), height:(at(i + 5) << 8) | at(i + 6)};
+        }
+        i += 2 + size;
+      }
+    }
+    if (len > 30 && at(0) === 0x52 && at(1) === 0x49 && at(8) === 0x57 && at(9) === 0x45) {
+      const chunk = String.fromCharCode(at(12), at(13), at(14), at(15));
+      if (chunk === "VP8X") {
+        return {width:1 + (at(24) | (at(25) << 8) | (at(26) << 16)),
+                height:1 + (at(27) | (at(28) << 8) | (at(29) << 16))};
+      }
+      if (chunk === "VP8 ") {
+        return {width:((at(27) << 8) | at(26)) & 0x3fff, height:((at(29) << 8) | at(28)) & 0x3fff};
+      }
+      if (chunk === "VP8L") {
+        const b0 = at(21), b1 = at(22), b2 = at(23), b3 = at(24);
+        return {width:1 + (((b1 & 0x3f) << 8) | b0), height:1 + (((b3 & 0x0f) << 10) | (b2 << 2) | ((b1 & 0xc0) >> 6))};
+      }
+    }
+  } catch (_) {}
+  return null;
+}
+function imageDataResponse(input) {
+  let data = String(input || "");
+  const match = data.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,/i);
+  if (!match) return new Response("Image not found", {status:404, headers:{"content-type":"text/plain; charset=utf-8","x-robots-tag":"noindex"}});
+  const mime = match[1].toLowerCase();
+  data = data.slice(match[0].length).replace(/\s/g, "");
+  if (!data || data.length > 12000000 || !/^[A-Za-z0-9+/]*={0,2}$/.test(data)) {
+    return new Response("Image not found", {status:404, headers:{"content-type":"text/plain; charset=utf-8","x-robots-tag":"noindex"}});
+  }
+  try {
+    const binary = atob(data);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return new Response(bytes, {status:200, headers:{
+      "content-type":mime,
+      "content-length":String(bytes.length),
+      "cache-control":"public, max-age=86400, s-maxage=604800",
+      "x-content-type-options":"nosniff",
+      "access-control-allow-origin":"*"
+    }});
+  } catch (_) {
+    return new Response("Image not found", {status:404, headers:{"content-type":"text/plain; charset=utf-8","x-robots-tag":"noindex"}});
+  }
+}
+async function loadProductImageData(imageId, apiKey) {
+  const endpoint = "https://firestore.googleapis.com/v1/projects/" + PROJECT_ID +
+    "/databases/(default)/documents/productImages/" + encodeURIComponent(imageId) + "?key=" + apiKey;
+  const response = await fetch(endpoint, {headers:{accept:"application/json"}});
+  if (!response.ok) return "";
+  const doc = await response.json();
+  const fields = objectValue(doc.fields || {});
+  return String(fields.data || fields.image || "");
+}
+async function handleProductImage(request, env, imageId) {
+  if (!imageId || imageId.length > 120) {
+    return new Response("Image not found", {status:404, headers:{"content-type":"text/plain; charset=utf-8","x-robots-tag":"noindex"}});
+  }
+  const url = new URL(request.url);
+  const cache = caches.default;
+  const cacheKey = new Request(url.origin + "/img/" + encodeURIComponent(imageId), {method:"GET"});
+  const cached = await cache.match(cacheKey);
+  if (cached) return cached;
+  try {
+    const data = await loadProductImageData(imageId, env.FIRESTORE_API_KEY || FIREBASE_WEB_API_KEY);
+    const response = imageDataResponse(data);
+    if (response.status === 200) await cache.put(cacheKey, response.clone());
+    return response;
+  } catch (error) {
+    console.error("Product image route failed", {name:error && error.name || "Error", message:safeErrorMessage(error)});
+    return new Response("Image not found", {status:404, headers:{"content-type":"text/plain; charset=utf-8","x-robots-tag":"noindex"}});
+  }
+}
 function replaceMeta(html, selector, attribute, content) {
   const safe = esc(content);
   const re = new RegExp("<meta\\s+" + selector + "=[\"']" + attribute + "[\"'][^>]*>", "i");
   const tag = '<meta ' + selector + '="' + attribute + '" content="' + safe + '">';
   return re.test(html) ? html.replace(re, tag) : html.replace("</head>", tag + "</head>");
 }
-function renderProductPage(template, product) {
+function renderProductPage(template, product, socialImage) {
   const name = String(product.name || "منتج من الدولي").trim();
   const description = String(product.desc || product.specs || "تفاصيل المنتج ومواصفاته من متجر الدولي للعدد الأصلية والمستوردة.").trim().slice(0, 300);
   const brand = product.brand || product.brandName || product.manufacturer || "";
   const images = productImages(product);
+  const shareImage = socialImage && socialImage.url ? socialImage : null;
   const canonical = SITE + "/product?id=" + encodeURIComponent(String(product.id));
   const current = pricing(product, Date.now()).current;
   const schema = {
@@ -207,7 +312,7 @@ function renderProductPage(template, product) {
     "name":name,
     "description":description,
     "url":canonical,
-    "image":images.length ? images : undefined,
+    "image":images.length ? images : (shareImage ? [shareImage.url] : undefined),
     "brand":brand ? {"@type":"Brand","name":String(brand)} : undefined,
     "sku":product.sku || product.code || product.model || undefined
   };
@@ -224,6 +329,15 @@ function renderProductPage(template, product) {
   html = replaceMeta(html, "property", "og:description", description);
   html = replaceMeta(html, "property", "og:url", canonical);
   if (images[0]) html = replaceMeta(html, "property", "og:image", images[0]);
+  else if (shareImage) html = replaceMeta(html, "property", "og:image", shareImage.url);
+  html = replaceMeta(html, "property", "og:type", "product");
+  if (shareImage && !images[0]) {
+    if (shareImage.width > 0 && shareImage.height > 0) {
+      html = replaceMeta(html, "property", "og:image:width", String(shareImage.width));
+      html = replaceMeta(html, "property", "og:image:height", String(shareImage.height));
+    }
+    html = replaceMeta(html, "property", "og:image:alt", name);
+  }
   html = html.replace("</head>", '<meta name="robots" content="index,follow,max-image-preview:large"><script id="dawlyProductStructuredData" type="application/ld+json">' + JSON.stringify(schema).replace(/</g, "\\u003c") + "</script></head>");
   return html;
 }
@@ -243,7 +357,21 @@ async function handleProductPage(request, env) {
     assetUrl.searchParams.set("id", id);
     const assetResponse = await env.ASSETS.fetch(new Request(assetUrl.toString(), {method:"GET", headers:request.headers}));
     if (!assetResponse.ok) return assetResponse;
-    const html = renderProductPage(await assetResponse.text(), product);
+    let socialImage = null;
+    const directImage = productImages(product)[0];
+    const imageIds = productImageIds(product);
+    if (!directImage && imageIds.length) {
+      const imageUrl = SITE + "/img/" + encodeURIComponent(imageIds[0]);
+      let dimensions = null;
+      try {
+        const data = await loadProductImageData(imageIds[0], env.FIRESTORE_API_KEY || FIREBASE_WEB_API_KEY);
+        dimensions = data ? imageDimensions(data) : null;
+      } catch (error) {
+        console.error("Product share image lookup failed", {name:error && error.name || "Error", message:safeErrorMessage(error)});
+      }
+      socialImage = {url:imageUrl, width:dimensions ? dimensions.width : 0, height:dimensions ? dimensions.height : 0};
+    }
+    const html = renderProductPage(await assetResponse.text(), product, socialImage);
     const response = new Response(html, {status:200, headers:{
       "content-type":"text/html; charset=utf-8",
       "cache-control":"public, max-age=60, s-maxage=180, stale-while-revalidate=300",
@@ -672,6 +800,16 @@ export default {
       const target = new URL("/product.html", url.origin);
       target.searchParams.set("id", id);
       return new Response(null, {status:302, headers:{"location":target.toString(),"cache-control":"no-store"}});
+    }
+    if (url.pathname.startsWith("/img/")) {
+      let imageId = "";
+      try { imageId = decodeURIComponent(url.pathname.slice(5)); } catch (_) {}
+      if (!imageId || imageId.includes("/")) return new Response("Image not found", {status:404, headers:{"content-type":"text/plain; charset=utf-8","x-robots-tag":"noindex"}});
+      return handleProductImage(request, env, imageId);
+    }
+    if (url.pathname === "/fb-product-image") {
+      const imageId = url.searchParams.get("id") || "";
+      return handleProductImage(request, env, imageId);
     }
     if (url.pathname === "/product") return handleProductPage(request, env);
     if (url.pathname === "/offers-share") return handleOffersShare(request, env);

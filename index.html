@@ -618,14 +618,43 @@ html body .brand-mark{
 .popular-products-section .popular-view-badge{position:absolute;top:10px;right:10px;z-index:2;padding:6px 10px;border-radius:20px;background:#fff4d7;color:#765500;font-size:11px;font-weight:900;box-shadow:0 2px 8px #00000012}
 .popular-products-section .popular-view-count{display:block;margin-top:7px;color:#68717b;font-size:11px;font-weight:800}
 </style>
-<style id="approved-brands-contrast-fix">
-/* Approved brands: force readable high-contrast cards */
-.v2-brands{display:block!important;max-width:1200px;margin:28px auto!important;padding:22px 18px!important;background:#171717!important;border:1px solid #333!important;border-radius:16px!important;box-sizing:border-box}
-.v2-brands .v2-brands-lbl{display:block!important;margin:0 0 16px!important;color:#ffd400!important;font-size:clamp(19px,2.4vw,25px)!important;font-weight:1000!important;text-align:center!important;opacity:1!important;text-shadow:none!important}
-.v2-brands .v2-brands-row{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(125px,1fr))!important;gap:10px!important;align-items:stretch!important}
-.v2-brands .wm{display:flex!important;align-items:center!important;justify-content:center!important;min-height:58px!important;padding:10px 8px!important;box-sizing:border-box!important;background:#fff!important;color:#171717!important;border:2px solid #ffd400!important;border-radius:10px!important;font-family:Arial,sans-serif!important;font-size:clamp(16px,2vw,22px)!important;font-weight:1000!important;letter-spacing:-.4px!important;line-height:1.2!important;opacity:1!important;text-shadow:none!important;white-space:nowrap!important}
-@media(max-width:480px){.v2-brands{margin:20px 12px!important;padding:18px 12px!important}.v2-brands .v2-brands-row{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}.v2-brands .wm{min-height:52px!important}}
+<style id="dawly-brands-cards-20261210">
+/* Approved brands: equal cards, real brand marks, name under each mark.
+   Scoped with #v3root #brandsStrip so quick-shop.css (.v2-brands flex rules) cannot win. */
+#v3root #brandsStrip{display:block!important;width:100%!important;align-self:stretch!important;max-width:1200px!important;margin:28px auto!important;
+  padding:24px 22px 26px!important;background:#fff!important;border:1px solid #e4e7ea!important;
+  border-radius:8px!important;box-shadow:0 1px 2px rgba(16,24,40,.04)!important;
+  box-sizing:border-box!important;flex-direction:row!important;align-items:stretch!important}
+#v3root #brandsStrip .v2-brands-lbl{display:block!important;width:100%!important;margin:0 0 18px!important;
+  color:#1d2226!important;-webkit-text-fill-color:#1d2226!important;font-size:clamp(18px,2.2vw,21px)!important;
+  font-weight:900!important;text-align:start!important;letter-spacing:-.01em!important;
+  text-shadow:none!important;opacity:1!important;flex:0 0 auto!important}
+#v3root #brandsStrip .v2-brands-row{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:14px!important;align-items:stretch!important;width:100%!important;flex:1 1 auto!important;
+  justify-content:stretch!important;flex-wrap:nowrap!important}
+#v3root #brandsStrip .brand-card{display:flex!important;flex-direction:column;align-items:center;justify-content:center;
+  gap:12px;width:100%!important;min-width:0;height:136px;padding:18px 14px;box-sizing:border-box;
+  background:#fff;border:1px solid #e2e5e8;border-radius:8px;box-shadow:0 2px 10px rgba(16,24,40,.05);
+  text-decoration:none!important;transition:border-color .18s,box-shadow .18s,transform .18s}
+#v3root #brandsStrip .brand-card:hover{border-color:#c8102e;box-shadow:0 10px 24px rgba(200,16,46,.15);transform:translateY(-2px)}
+#v3root #brandsStrip .brand-card-mark{display:flex;align-items:center;justify-content:center;width:100%;height:60px}
+#v3root #brandsStrip .brand-card-mark img{max-height:60px;max-width:100%;width:auto;height:auto;object-fit:contain;display:block}
+#v3root #brandsStrip .brand-card-mark b{font:900 22px/1 'Inter',Arial,sans-serif;letter-spacing:.04em;color:#33383e}
+#v3root #brandsStrip .brand-card.has-logo .brand-card-mark b{display:none!important}
+#v3root #brandsStrip .brand-card-name{font:800 11px/1.2 'Inter',system-ui,sans-serif;letter-spacing:.10em;
+  text-transform:uppercase;color:#5b6167;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#v3root #brandsStrip .brand-card:hover .brand-card-name{color:#c8102e}
+@media(max-width:860px){
+  #v3root #brandsStrip{width:calc(100% - 24px)!important;max-width:calc(100% - 24px)!important;margin:22px 12px!important;padding:18px 14px 20px!important}
+  #v3root #brandsStrip .v2-brands-row{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;flex-wrap:nowrap!important}
+  #v3root #brandsStrip .brand-card{height:112px;padding:12px 10px;gap:9px}
+  #v3root #brandsStrip .brand-card-mark{height:46px}
+  #v3root #brandsStrip .brand-card-mark img{max-height:46px}
+  #v3root #brandsStrip .brand-card-mark b{font-size:17px}
+  #v3root #brandsStrip .brand-card-name{font-size:9.5px;letter-spacing:.06em}
+}
 </style>
+
 </head>
 
 <body class="v3" id="v3root">
@@ -827,12 +856,96 @@ html body .brand-mark{
 </div></section>
 <section class="section popular-products-section" id="popularProductsSection" hidden aria-labelledby="popularProductsTitle"><div class="container"><div class="section-heading"><div><h2 class="section-title" id="popularProductsTitle">الأكثر مشاهدة</h2><p class="section-subtitle">المنتجات التي يهتم بها زوار الدولي</p></div><a class="text-link" href="products.html">كل المنتجات ‹</a></div><div class="product-grid" id="popularProductsGrid" aria-live="polite"></div></div></section>
 <section class="section dawly-all-tools" aria-labelledby="allToolsTitle"><div class="container"><div class="dawly-showcase"><div class="dawly-showcase-content"><span class="dawly-showcase-kicker">DAWLY TOOLS • ORIGINAL &amp; IMPORTED</span><h2 id="allToolsTitle">كل أدواتك الأصلية <span>في مكان واحد</span></h2><p>اكتشف تشكيلة العدد والأدوات الاحترافية من أشهر الماركات العالمية، واختر الأداة المناسبة لشغلك.</p><div class="dawly-brand-marquee" aria-label="اختار الماركة"><div class="dawly-showcase-brands" id="dawlyShowcaseBrands" aria-label="جميع الماركات المتاحة"></div></div><a class="dawly-showcase-cta" href="products.html">تصفح جميع المنتجات <span aria-hidden="true">←</span></a><small class="dawly-showcase-note">منتجات أصلية • شحن لجميع المحافظات • دعم فني</small></div></div></div></section>
-<div class="v2-brands">
+<div class="v2-brands" id="brandsStrip">
       <span class="v2-brands-lbl">الماركات المعتمدة</span>
-      <div class="v2-brands-row">
-        <span class="wm">WÜRTH</span><span class="wm">WERA</span><span class="wm">KNIPEX</span><span class="wm">BOSCH</span><span class="wm">HAZET</span><span class="wm">GEDORE</span><span class="wm">ELORA</span><span class="wm">BAHCO</span><span class="wm">MODECO</span>
+      <div class="v2-brands-row" id="brandsRow">
+        <a class="brand-card" href="products.html?brand=W%C3%9CRTH#productGrid" aria-label="تصفح منتجات WÜRTH" data-logo-src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAASwAAABACAMAAACX4rrSAAAAM1BMVEXMAQHjdHT////VLCzw8PDbTU320tKqqqqRkZHPz8/5+fkzMzMBAQFRUVFubm7ojY3vr6/Bfc7YAAAFPklEQVR42u2ba2OrIAyGV8VysdD+/197pq2QkMQLstWz+n7ZBorwmIQI7OtL0KWZdBGuaFXzYfo6YZ2wTljv1gnrhHXCertOWCesX4bVXSd1J6wlWMs6YZ2wfgmW0i8ZrRVXro2F11szFRuNr8P3NxZUuFhmvqWJrHJMp55XGs3coMRHkIqqsPpblAblOhX34B7nU3kY+5X+viGqhmkAlGH13ljHPpyXJY9wwrNvVd0wHz3zPACBsK0Da5BP1nFYWKBhn54ILQhaHGDT27qwvl+WOjosOPxUaXs4CNZBnmhrwnrxPzAs6FiWg4IghhzhJljhtqDXlYeFBYOW4aBACtA79XZYS5b1/QbcsWGBlgMHBUIE3vlymbqW9XoFx4XFBS2L++bFkLUtz1oBa2z2uLC4oJX1lvMj02wXNGI7SSOEo8HaEAU616fSt8GC71vTIgTR00sLYUHWGk69WbtCGvg2WHQI0NiE8snYnE1CbSsgJz6JGnJmsUeDBQLUKxBlIYsrnxJYy2Yeo7kkLXkxfDkZkv2wruVinIPaCwmwtHwa7JrZMFYEej9B4hupphBWU1chHxadtXRePoWWTbDE+WE/LOWAfhIWMJjnsks0NY/GBrIvNskQ86wly9rvhjfg9L2HIbc2LJt1KP7tI8YxRIExxW/uKrD2B3hZtWHlEGInQqx5pj/MkDbB4t3QodTB4r4dDhZ446N7xQ5q+CvqXBxSaYBPSalBn1Z9Nl0fDxYOWtCcDOxpxnQ7rBWjyz8MjgcL+1cKWQ797oC3crfWgJUb1gFhgaAVQB8MrLEw/0zvvzIs8hG1H5YqlmtYIQdDcSqkP4CzJiylMWslqwqw2mJdeFqQQwpZCtYE0De4/lwRVs98nO+HVa6OhwWGrHFuFWt6lfrt2Ts35VmMvGV6tjaDR9uKcH7dA4t3Q5CbGxiyUNDiQlZxnsWYFfse938btsWwLg2v9M597F72nUi+IAkszbe4DpawQPZOWHcBFrOQK++0wPkdwkI5UmCuh3uUY0IahFZrwroUw3oIsGy+3Bf7Rta2cK+lb2BYzsEK9LHsQvV+WPdiWNx61qBsOwf0Xa55VkMowD2hQXpmwyLQYfV7AvzM4l8pq1bIs7iJyi7WkOoQm1cQcWAGEagBUhpVYLmuEJYU3+XF0bkaWj2dVlCIcAzd1LLw7eV51txKaakfSiGLCVqxa0qsed6IQRptrTboluReDCxkgn52v7wUVqEfzpz7I6FJL9eQ4fAK3CBi4YJp1ViDL/NDKXHIHzDIrqhhTIsR2xJ/UqBfe3xsE6xHkWFJcyF5w+isVkaDDGjhiy+wgwh88wRIDVhFIV4O7w0JTWFNDVufCbINbCsIdp4+VNkKK4has4aVhybNd/jGxRU7QwslTzwsZFo+S27q7Btuz+LlqZA8AY8RBy0mdbRikPdSThb44h846zAUqK2O2IkJ6VMoaKEXjF49+wmnDG9cAV8swEKWmbVfaUf6uu1zet4Jmyz0iHugbJo9DDgQXH3IjdAIzSDTFfeqd23fPxgio75/0JoFJxy276RzaehgmpXuVzr4Pq6y+qCZc3NCMwot3aFbdDqUpWea02LFtGFB8vhLPP9BaC2yqiI1HE7Tw+kjt7+xOppguZxWzA1IZnEvfNT/r7gVltMSYf2OXR1SYN/w0a6AtRyv/rDgJiv6N0weVrc0D/5poR1pdW9nYbX3j/sXQ6Rs+z4ZFwPrs82qIbAaN+EisLrHYabwd4k5GHIdnRHDai/Xj0fFwhrM697FbMp17eXx2bFq0j/S1GBLmsuNQgAAAABJRU5ErkJggg=="><span class="brand-card-mark"><b>WÜRTH</b></span><span class="brand-card-name">WÜRTH</span></a>
+        <a class="brand-card" href="products.html?brand=WERA#productGrid" aria-label="تصفح منتجات WERA" data-logo-id="brand_logo_wera"><span class="brand-card-mark"><b>WERA</b></span><span class="brand-card-name">WERA</span></a>
+        <a class="brand-card" href="products.html?brand=KNIPEX#productGrid" aria-label="تصفح منتجات KNIPEX" data-logo-id="brand_logo_knipex"><span class="brand-card-mark"><b>KNIPEX</b></span><span class="brand-card-name">KNIPEX</span></a>
+        <a class="brand-card" href="products.html?brand=BOSCH#productGrid" aria-label="تصفح منتجات BOSCH" data-logo-id="brand_logo_bosch"><span class="brand-card-mark"><b>BOSCH</b></span><span class="brand-card-name">BOSCH</span></a>
+        <a class="brand-card" href="products.html?brand=HAZET#productGrid" aria-label="تصفح منتجات HAZET" data-logo-id="brand_logo_hazet"><span class="brand-card-mark"><b>HAZET</b></span><span class="brand-card-name">HAZET</span></a>
+        <a class="brand-card" href="products.html?brand=GEDORE#productGrid" aria-label="تصفح منتجات GEDORE" data-logo-src="data:image/png;base64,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"><span class="brand-card-mark"><b>GEDORE</b></span><span class="brand-card-name">GEDORE</span></a>
+        <a class="brand-card" href="products.html?brand=ELORA#productGrid" aria-label="تصفح منتجات ELORA" data-logo-id="brand_logo_elora"><span class="brand-card-mark"><b>ELORA</b></span><span class="brand-card-name">ELORA</span></a>
+        <a class="brand-card" href="products.html?brand=BAHCO#productGrid" aria-label="تصفح منتجات BAHCO" data-logo-id="brand_logo_bahco"><span class="brand-card-mark"><b>BAHCO</b></span><span class="brand-card-name">BAHCO</span></a>
+        <a class="brand-card" href="products.html?brand=MODECO#productGrid" aria-label="تصفح منتجات MODECO" data-logo-src="assets/brands/modeco.webp"><span class="brand-card-mark"><b>MODECO</b></span><span class="brand-card-name">MODECO</span></a>
       </div>
     </div>
+<script id="dawly-brands-cards-loader">
+(function(){
+  "use strict";
+  var row=document.getElementById("brandsRow");
+  if(!row)return;
+  function cropToContent(img){
+    var w=img.naturalWidth||0,h=img.naturalHeight||0;
+    if(!w||!h)return;
+    try{
+      var c=document.createElement("canvas");c.width=w;c.height=h;
+      var ctx=c.getContext("2d");ctx.drawImage(img,0,0,w,h);
+      var d=ctx.getImageData(0,0,w,h).data;
+      var minX=w,minY=h,maxX=-1,maxY=-1;
+      for(var y=0;y<h;y++){for(var x=0;x<w;x++){
+        var i=(y*w+x)*4,a=d[i+3],r=d[i],g=d[i+1],b=d[i+2];
+        if(a>12&&!(r>243&&g>243&&b>243)){
+          if(x<minX)minX=x;if(y<minY)minY=y;if(x>maxX)maxX=x;if(y>maxY)maxY=y;
+        }}}
+      if(maxX<=minX||maxY<=minY)return;
+      var cw=maxX-minX+1,ch=maxY-minY+1;
+      var TARGET=16000;
+      var nw=Math.sqrt(TARGET*cw/ch),nh=Math.sqrt(TARGET*ch/cw);
+      var capH=110,capW=480,k=1;
+      if(nh>capH)k=Math.min(k,capH/nh);
+      if(nw>capW)k=Math.min(k,capW/nw);
+      nw*=k;nh*=k;
+      var ow=Math.max(1,Math.round(nw)),oh=Math.max(1,Math.round(nh));
+      var out=document.createElement("canvas");out.width=ow;out.height=oh;
+      var octx=out.getContext("2d");
+      octx.imageSmoothingQuality="high";
+      octx.drawImage(img,minX,minY,cw,ch,0,0,ow,oh);
+      img.src=out.toDataURL("image/png");
+      img.style.width=(ow/2)+"px";
+      img.style.height=(oh/2)+"px";
+    }catch(_){}
+  }
+  function paint(card,url,name){
+    if(!url)return;
+    var mark=card.querySelector(".brand-card-mark");
+    if(!mark)return;
+    var img=document.createElement("img");
+    img.alt=name+" logo";img.loading="lazy";img.decoding="async";
+    img.onload=function(){cropToContent(img);card.classList.add("has-logo");};
+    img.onerror=function(){img.remove();card.classList.remove("has-logo");};
+    img.src=url;
+    mark.appendChild(img);
+  }
+  function load(){
+    var metaLoader=window.DAWLY_LOAD_BRAND_LOGO_META;
+    var imageLoader=window.DAWLY_LOAD_PRODUCT_IMAGE;
+    Array.prototype.forEach.call(row.querySelectorAll(".brand-card"),function(card){
+      if(card.getAttribute("data-logo-done")==="1")return;
+      var nameEl=card.querySelector(".brand-card-name");
+      var name=nameEl?nameEl.textContent:"";
+      var logoId=card.getAttribute("data-logo-id")||"";
+      var direct=card.getAttribute("data-logo-src")||"";
+      if(direct){card.setAttribute("data-logo-done","1");paint(card,direct,name);return;}
+      if(!logoId)return;
+      if(typeof metaLoader==="function"){
+        card.setAttribute("data-logo-done","1");
+        Promise.resolve(metaLoader(logoId)).then(function(meta){if(meta&&meta.url)paint(card,meta.url,name);}).catch(function(){});
+      }else if(typeof imageLoader==="function"){
+        card.setAttribute("data-logo-done","1");
+        Promise.resolve(imageLoader(logoId)).then(function(url){paint(card,url,name);}).catch(function(){});
+      }
+    });
+  }
+  window.addEventListener("dawly-product-image-loader-ready",load);
+  window.addEventListener("dawly-catalog-ready",load);
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",load,{once:true});
+  else load();
+  setTimeout(load,1200);
+  setTimeout(load,3000);
+})();
+</script>
+
 <section class="section" id="categories" aria-labelledby="categoriesTitle"><div class="container">
  <div class="section-heading"><div><h2 class="section-title" id="categoriesTitle">تسوق حسب القسم</h2><p class="section-subtitle">اختَر من الأقسام الأكثر طلبًا</p></div><a class="text-link" href="products.html#filterBar">كل الأقسام ‹</a></div>
  <div class="categories-grid" id="categoryTiles"></div>
@@ -1651,6 +1764,7 @@ html body .masthead .search-form button{height:100%!important;background:#fff!im
 <script id="qs-order-buttons">
 (function(){
   var WA='https://wa.me/201024787222?text=';
+  var SITE='https://aldawly-website.pages.dev';
   function nameOf(card){
     var a=card.querySelector('.product-name-link, .product-name a, .product-name');
     return (a&&a.textContent||'').replace(/\s+/g,' ').trim();
@@ -1727,7 +1841,7 @@ html body .masthead .search-form button{height:100%!important;background:#fff!im
       setText(eta,'');
       setText(h1p,arNum(pr.base)+' ج.م');
       setText(pill,'عرض الأسبوع');
-      if(wa&&wa.getAttribute('data-wa-base')){wa.href=HERO_WA+encodeURIComponent('أنا عايز أطلب: WÜRTH WDM 8-14 (200 متر) — '+arNum(pr.base)+' ج.م');}
+      if(wa&&wa.getAttribute('data-wa-base')){wa.href=HERO_WA+encodeURIComponent('أنا عايز أطلب: WÜRTH WDM 8-14 (200 متر) — '+arNum(pr.base)+' ج.م\n'+SITE+'/product?id=1');}
       return;
     }
     box.classList.add('has-offer');
@@ -1743,7 +1857,7 @@ html body .masthead .search-form button{height:100%!important;background:#fff!im
     setText(h1p,arNum(pr.current)+' ج.م');
     setText(pill,'عرض الأسبوع · خصم '+arNum(pr.percent)+'٪');
     if(wa&&wa.getAttribute('data-wa-base')){
-      wa.href=HERO_WA+encodeURIComponent('أنا عايز أطلب: WÜRTH WDM 8-14 (200 متر) — '+arNum(pr.current)+' ج.م (بدل '+arNum(pr.base)+' ج.م)');
+      wa.href=HERO_WA+encodeURIComponent('أنا عايز أطلب: WÜRTH WDM 8-14 (200 متر) — '+arNum(pr.current)+' ج.م (بدل '+arNum(pr.base)+' ج.م)\n'+SITE+'/product?id=1');
     }
   }
 
@@ -1757,7 +1871,10 @@ html body .masthead .search-form button{height:100%!important;background:#fff!im
       var info=card.querySelector('.product-info')||card;
       var n=nameOf(card), p=priceOf(card);
       if(!n)return;
-      var txt='أنا عايز أطلب: '+n+(p?' — '+p:'');
+      var linkEl=card.querySelector('a[href*="id="]')||card.querySelector('a[href*="product"]');
+      var pid='';
+      if(linkEl){var mm=(linkEl.getAttribute('href')||'').match(/[?&]id=(\d+)/);if(mm)pid=mm[1];}
+      var txt='أنا عايز أطلب: '+n+(p?' — '+p:'')+(pid?'\n'+SITE+'/product?id='+pid:'');
       var a=document.createElement('a');
       a.className='qs-order';
       a.href=WA+encodeURIComponent(txt);
@@ -1852,3 +1969,4 @@ html body>header.masthead .brand-copy .brand-tag{
   #v3root .qs-price-tag .qs-offer-eta{display:none}
 }
 </style>
+
