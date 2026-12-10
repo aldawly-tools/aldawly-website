@@ -361,7 +361,7 @@ async function handleProductPage(request, env) {
     const directImage = productImages(product)[0];
     const imageIds = productImageIds(product);
     if (!directImage && imageIds.length) {
-      const imageUrl = SITE + "/img/" + encodeURIComponent(imageIds[0]);
+      const imageUrl = SITE + "/fb-product-image?id=" + encodeURIComponent(imageIds[0]);
       let dimensions = null;
       try {
         const data = await loadProductImageData(imageIds[0], env.FIRESTORE_API_KEY || FIREBASE_WEB_API_KEY);
