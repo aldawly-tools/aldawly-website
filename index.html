@@ -1523,7 +1523,8 @@ html body .masthead .cart-count{background:#fff!important;color:#bd0925!importan
 html body .masthead .masthead-grid{
  display:grid!important;
  grid-template-columns:minmax(0,1fr) auto!important;
- grid-template-rows:auto auto!important;
+ grid-template-rows:auto auto auto!important;
+ grid-auto-flow:row!important;
  align-items:center!important;
  gap:10px!important;
  min-height:0!important;
@@ -1591,6 +1592,13 @@ html body .masthead .search-form{
 }
 html body .masthead .search-form input{min-width:0!important;background:#fff!important;color:#20252b!important}
 html body .masthead .search-form button{height:100%!important;background:#fff!important;color:#bd0925!important}
+html body .masthead .main-nav{
+ grid-column:1/-1!important;grid-row:3!important;
+ position:relative!important;inset:auto!important;
+ width:100%!important;min-width:0!important;
+ margin:0!important;transform:none!important;
+ justify-self:stretch!important;
+}
 @media(min-width:901px){
  html body .masthead .masthead-grid{min-height:88px!important;grid-template-columns:350px minmax(0,1fr) 220px!important;grid-template-rows:auto!important;gap:20px!important;padding-block:10px!important}
  html body .masthead .brand{grid-column:1!important;grid-row:1!important}
