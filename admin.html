@@ -712,11 +712,12 @@ html.dawly-add-mode .admin-brand{display:none!important}
           <div class="product-form-section-head"><span class="step">↧</span><div><h3>استيراد منتج من فيسبوك</h3><p>الصق رابط منشور عام لجلب الصورة والنص تلقائيًا إلى النموذج.</p></div></div>
           <div class="field"><label for="facebookPostUrl">رابط منشور Facebook</label><input id="facebookPostUrl" type="url" inputmode="url" placeholder="https://www.facebook.com/..."></div>
           <div class="actions"><button class="red" id="importFacebookBtn" type="button">جلب بيانات المنتج من الرابط</button><span class="muted" id="facebookImportStatus" aria-live="polite"></span></div>
-          <div class="field" style="margin-top:14px">
-            <label for="facebookPasteText">أو الصق نص المنشور والصورة معًا</label>
+          <div class="field paste-tidy-field" id="facebookPasteField" style="margin-top:14px">
+            <div class="desc-field-head"><label for="facebookPasteText">أو الصق نص المنشور والصورة معًا</label><div class="desc-field-tools"><button class="light" id="tidyPasteBtn" type="button">✨ رتّب التفاصيل</button><button class="light hidden" id="undoTidyPasteBtn" type="button">رجّع اللي كتبته</button></div></div>
             <textarea id="facebookPasteText" rows="4" placeholder="انسخ نص المنشور من Facebook، ثم اضغط هنا Ctrl + V. يمكنك لصق الصورة في نفس المربع أيضًا." style="min-height:110px"></textarea>
             <div class="actions" style="margin-top:8px"><button class="light" id="applyFacebookPasteBtn" type="button">استخراج البيانات من النص</button><button class="light" id="clearFacebookPasteBtn" type="button">مسح اللصق</button></div>
             <small class="muted">انسخ النص والصورة من المنشور، ثم الصقهما هنا. الصورة ستُضاف إلى صور المنتج وتظهر معاينتها قبل الحفظ.</small>
+            <div class="desc-tidy-preview hidden" id="pasteTidyPreview"><span class="desc-tidy-label">الوصف هيتحفظ في صفحة المنتج بالشكل ده</span><div class="desc-tidy-body" id="pasteTidyBody"></div></div>
           </div>
           <small class="muted">لن يتم حفظ المنتج تلقائيًا. راجع البيانات والصورة ثم اضغط «حفظ المنتج».</small>
         </section>
@@ -3290,7 +3291,7 @@ $("importFacebookBtn").addEventListener("click", async function () {
     const p = result.product || {};
     const cleanTitle = String(p.title || "").trim();
     if (cleanTitle && !/^facebook(\s|$)/i.test(cleanTitle) && !$("name").value.trim()) $("name").value = cleanTitle;
-    if (p.description) $("desc").value = String(p.description).trim();
+    if (p.description) { const rawImported = String(p.description).trim(); const tidiedImported = window.DawlyTidyDesc ? window.DawlyTidyDesc.tidy(rawImported).text : ""; $("desc").value = tidiedImported || rawImported; }
     if (p.image) {
       $("imageUrl").value = p.image;
       $("imageUrl").dispatchEvent(new Event("input", { bubbles: true }));
@@ -3309,7 +3310,7 @@ function applyFacebookPastedText() {
   const raw = String($("facebookPasteText").value || "").trim();
   if (!raw) return false;
   const lines = raw.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
-  const firstUseful = lines.find(line => !/^https?:\/\//i.test(line) && line.length > 2) || "";
+  const firstUseful = (lines.find(line => !/^https?:\/\//i.test(line) && line.length > 2) || "").replace(/^[*\u2022\u00b7\u25cf\u25aa\u2023\u2043\u2013\u2014\-.]+[\s]*/, "").trim();
   const priceMatch = raw.match(/(?:السعر|price)?\s*[:：-]?\s*([\d٠-٩۰-۹][\d٠-٩۰-۹,.،]*)\s*(?:جنيه|ج\.?م|EGP|LE)\b/i);
   const modelMatch = raw.match(/(?:موديل|model|رقم الموديل|part\s*no\.?|item\s*no\.?|sku)\s*[:：#-]?\s*([A-Z0-9._/-]+)/i);
   const lower = raw.toLocaleLowerCase("ar");
@@ -3317,7 +3318,7 @@ function applyFacebookPastedText() {
   if (firstUseful && !$("name").value.trim()) $("name").value = firstUseful.slice(0,120);
   if (brand && !$("brand").value.trim()) $("brand").value = brand;
   if (priceMatch && !$("price").value.trim()) $("price").value = priceMatch[1] + " جنيه";
-  if (raw && !$("desc").value.trim()) $("desc").value = raw.slice(0,4000);
+  if (raw && !$("desc").value.trim()) { const pastedRaw = raw.slice(0,4000); const tidiedPasted = window.DawlyTidyDesc ? window.DawlyTidyDesc.tidy(pastedRaw).text : ""; $("desc").value = tidiedPasted || pastedRaw; }
   if (modelMatch) {
     const specs = $("specs").value || "";
     parseSpecsText((specs ? specs + "\n" : "") + "الموديل: " + modelMatch[1]);
@@ -4169,7 +4170,7 @@ window.DawlyInitAdminAssistant = function(){
 </script>
 
 <style id="descTidyStyle">
-#undoTidyDescBtn.hidden,#descTidyPreview.hidden{display:none!important}
+#undoTidyDescBtn.hidden,#descTidyPreview.hidden,#undoTidyPasteBtn.hidden,#pasteTidyPreview.hidden{display:none!important}
 .desc-field-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
 .desc-field-head>label{margin:0}
 .desc-field-tools{display:flex;gap:8px;flex-wrap:wrap}
@@ -4193,14 +4194,7 @@ window.DawlyInitAdminAssistant = function(){
 
 <script id="descTidyScript">
 (function(){
-  var ta=document.getElementById("desc");
-  var btn=document.getElementById("tidyDescBtn");
-  var undo=document.getElementById("undoTidyDescBtn");
-  var box=document.getElementById("descTidyPreview");
-  var body=document.getElementById("descTidyBody");
-  if(!ta||!btn||!undo||!box||!body) return;
   var MARK=/^[*\u2022\u00b7\u25cf\u25aa\u2023\u2043\u2013\u2014-]+[\s]*/;
-  var previous=null;
   function esc(v){return String(v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
   function cleanLine(line){
     var t=String(line||"").replace(/[\u200e\u200f\u202a-\u202e]/g,"").replace(/[\t ]+/g," ").trim();
@@ -4237,27 +4231,39 @@ window.DawlyInitAdminAssistant = function(){
       return "<p>"+b.items.map(function(i){return esc(i);}).join("<br>")+"</p>";
     }).join("");
   }
-  function fireInput(){ta.dispatchEvent(new Event("input",{bubbles:true}));}
-  btn.addEventListener("click",function(){
-    var raw=ta.value;
-    if(!raw.trim()){return;}
-    var res=tidy(raw);
-    if(!res.text){return;}
-    previous=raw;
-    ta.value=res.text;
-    fireInput();
-    body.innerHTML=render(res.blocks);
-    box.classList.remove("hidden");
-    undo.classList.remove("hidden");
-  });
-  undo.addEventListener("click",function(){
-    if(previous===null) return;
-    ta.value=previous;
-    previous=null;
-    fireInput();
-    box.classList.add("hidden");
-    undo.classList.add("hidden");
-  });
+  window.DawlyTidyDesc={tidy:tidy,render:render,cleanLine:cleanLine};
+  function wire(ids){
+    var ta=document.getElementById(ids.ta);
+    var btn=document.getElementById(ids.btn);
+    var undo=document.getElementById(ids.undo);
+    var box=document.getElementById(ids.box);
+    var body=document.getElementById(ids.body);
+    if(!ta||!btn||!undo||!box||!body) return;
+    var previous=null;
+    function fireInput(){ta.dispatchEvent(new Event("input",{bubbles:true}));}
+    btn.addEventListener("click",function(){
+      var raw=ta.value;
+      if(!raw.trim()) return;
+      var res=tidy(raw);
+      if(!res.text) return;
+      previous=raw;
+      ta.value=res.text;
+      fireInput();
+      body.innerHTML=render(res.blocks);
+      box.classList.remove("hidden");
+      undo.classList.remove("hidden");
+    });
+    undo.addEventListener("click",function(){
+      if(previous===null) return;
+      ta.value=previous;
+      previous=null;
+      fireInput();
+      box.classList.add("hidden");
+      undo.classList.add("hidden");
+    });
+  }
+  wire({ta:"desc",btn:"tidyDescBtn",undo:"undoTidyDescBtn",box:"descTidyPreview",body:"descTidyBody"});
+  wire({ta:"facebookPasteText",btn:"tidyPasteBtn",undo:"undoTidyPasteBtn",box:"pasteTidyPreview",body:"pasteTidyBody"});
 })();
 </script>
 </body>
