@@ -643,9 +643,16 @@ async function sendAdminPush(env, opts) {
     const result = await response.json().catch(() => ({}));
     if (!response.ok) {
       console.error("OneSignal rejected store push:", response.status, JSON.stringify(result.errors || result).slice(0, 300));
-      return { sent: false, reason: "onesignal-" + response.status };
+      return { sent: false, reason: "onesignal-" + response.status, status: response.status, errors: result.errors || null };
     }
-    return { sent: true, id: result.id || null, recipients: result.recipients === undefined ? null : result.recipients };
+    // A bare 200 is acceptance of the request, not delivery. Only a message id proves
+    // OneSignal took the notification, so that is what "sent" means here.
+    const id = typeof result.id === "string" && result.id ? result.id : "";
+    if (!id) {
+      console.error("OneSignal accepted the request without a notification id:", JSON.stringify(result).slice(0, 300));
+      return { sent: false, reason: "no-message-id", status: response.status, recipients: result.recipients === undefined ? null : result.recipients };
+    }
+    return { sent: true, id, recipients: result.recipients === undefined ? null : result.recipients };
   } catch (error) {
     console.error("OneSignal store push failed:", error && error.message);
     return { sent: false, reason: "network" };
