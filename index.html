@@ -836,8 +836,8 @@ html body .masthead .lw1-desc{font-family:"Cairo",Tahoma,Arial,sans-serif!import
    <div class="qs-price-tag has-offer" id="qsHeroPrice"><b>١٨٬٠٠٠ <span>ج.م</span></b><del>٢٠٬٠٠٠ ج.م</del><small id="qsHeroPriceNote"><span id="qsHeroPriceLabel">خصم ١٠٪</span><span class="qs-offer-eta" id="qsHeroPriceEta"> · ينتهي خلال ٢٣ ساعة</span></small></div>
   </div>
   <div class="qs-hero-copy">
-   <span class="qs-pill" id="qsHeroPill">عرض الأسبوع · خصم ١٠٪</span>
-   <h1 id="qsHeroTitle">متر الليزر <span class="latin" dir="ltr">WÜRTH WDM 8-14</span><br>مدى 200 متر — <em id="qsHeroH1Price">١٨٬٠٠٠ ج.م</em></h1>
+   <span class="qs-pill" id="qsHeroPill"><span class="qs-pill-label" id="qsHeroPillLabel">عرض الأسبوع</span><span class="qs-pill-sep" aria-hidden="true"> · </span><span class="qs-pill-pct" id="qsHeroPct">خصم ١٠٪</span></span>
+   <h1 id="qsHeroTitle">متر الليزر <span class="latin" dir="ltr">WÜRTH WDM 8-14</span><br><span class="qs-hero-tag" id="qsHeroTag">مدى 200 متر</span><span class="qs-hero-dash" id="qsHeroDash"> — </span><em id="qsHeroH1Price">١٨٬٠٠٠ ج.م</em></h1>
    <p>عدد أصلية ومستوردة، ودعم فني يساعدك تختار قبل ما تشتري.</p>
    <div class="qs-acts">
     <a class="qs-btn-wa" id="qsHeroWa" data-wa-base="1" href="https://wa.me/201024787222?text=%D8%A3%D9%86%D8%A7%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B7%D9%84%D8%A8%3A%20W%C3%9CRTH%20WDM%208-14%20(200%20%D9%85%D8%AA%D8%B1)%20-%2020%2C000%20%D8%AC.%D9%85" target="_blank" rel="noopener"><span class="qs-wa-dot" aria-hidden="true"></span>اطلب على واتساب</a>
@@ -1921,6 +1921,8 @@ html body .masthead .search-form button{height:100%!important;background:#fff!im
     var label=document.getElementById('qsHeroPriceLabel'), eta=document.getElementById('qsHeroPriceEta');
     var h1p=document.getElementById('qsHeroH1Price');
     var pill=document.getElementById('qsHeroPill');
+    var pillLabel=document.getElementById('qsHeroPillLabel');
+    var pillPct=document.getElementById('qsHeroPct');
     var wa=document.getElementById('qsHeroWa');
     if(!pr.percent){
       box.classList.remove('has-offer');
@@ -1929,14 +1931,17 @@ html body .masthead .search-form button{height:100%!important;background:#fff!im
       setText(label,'آخر سعر معلن');
       setText(eta,'');
       setText(h1p,arNum(pr.base)+' ج.م');
-      setText(pill,'عرض الأسبوع');
+      if(pill)pill.style.display='none';
       if(wa&&wa.getAttribute('data-wa-base')){wa.href=HERO_WA+encodeURIComponent('أنا عايز أطلب: WÜRTH WDM 8-14 (200 متر) — '+arNum(pr.base)+' ج.م\n'+SITE+'/product?id=1');}
       return;
     }
     box.classList.add('has-offer');
+    if(pill)pill.style.display='';
     setHtml(b,arNum(pr.current)+' <span>ج.م</span>');
     setText(del,arNum(pr.base)+' ج.م');
     setText(label,'خصم '+arNum(pr.percent)+'٪');
+    setText(pillLabel,'عرض الأسبوع');
+    setText(pillPct,'خصم '+arNum(pr.percent)+'٪');
     var etaText='';
     if(pr.endsAt){
       var left=pr.endsAt-Date.now();
@@ -1944,7 +1949,6 @@ html body .masthead .search-form button{height:100%!important;background:#fff!im
     }
     setText(eta,etaText);
     setText(h1p,arNum(pr.current)+' ج.م');
-    setText(pill,'عرض الأسبوع · خصم '+arNum(pr.percent)+'٪');
     if(wa&&wa.getAttribute('data-wa-base')){
       wa.href=HERO_WA+encodeURIComponent('أنا عايز أطلب: WÜRTH WDM 8-14 (200 متر) — '+arNum(pr.current)+' ج.م (بدل '+arNum(pr.base)+' ج.م)\n'+SITE+'/product?id=1');
     }
@@ -2303,12 +2307,14 @@ html body .masthead .search-form button{height:100%!important;background:#fff!im
   function fixHero(){
     var img=document.getElementById("qsHeroImg");
     if(!img)return;
+    var phone=window.matchMedia("(max-width:760px)").matches;
     img.style.setProperty("height","auto","important");
-    img.style.setProperty("max-height","none","important");
-    img.style.setProperty("width","100%","important");
-    img.style.setProperty("max-width","440px","important");
+    img.style.setProperty("max-height",phone?"190px":"none","important");
+    img.style.setProperty("width",phone?"auto":"100%","important");
+    img.style.setProperty("max-width",phone?"100%":"440px","important");
     img.style.setProperty("object-fit","contain","important");
   }
+  window.addEventListener("resize",function(){try{fixHero();}catch(e){}});
   function render(){try{fixHero();renderTiles();renderDeep();}catch(e){}}
   window.addEventListener("dawly-catalog-ready",render);
   document.addEventListener("DOMContentLoaded",render,{once:true});
@@ -2317,6 +2323,74 @@ html body .masthead .search-form button{height:100%!important;background:#fff!im
 })();
 </script>
 
+<script id="dy-hero-phone-fix-20261210">
+(function(){
+  var mq=window.matchMedia('(max-width:760px)');
+  function box(){return document.getElementById('qsHeroPrice');}
+  function place(){
+    var b=box(), title=document.getElementById('qsHeroTitle'), media=document.querySelector('.qs-hero-media');
+    if(!b||!title||!media)return;
+    if(mq.matches){
+      if(b.parentNode!==title.parentNode||b.previousElementSibling!==title){title.insertAdjacentElement('afterend',b);}
+      b.classList.add('qs-price-mobile');
+    }else{
+      b.classList.remove('qs-price-mobile');
+      if(b.parentNode!==media){media.appendChild(b);}
+    }
+  }
+  place();
+  if(mq.addEventListener)mq.addEventListener('change',place);else if(mq.addListener)mq.addListener(place);
+  window.addEventListener('dawly-catalog-ready',place);
+  window.addEventListener('dawly-products-updated',place);
+  setTimeout(place,1500);setTimeout(place,3500);
+})();
+</script>
+<style id="dy-hero-phone-fix-css-20261210">
+/* the chip's label / separator / percentage stay one text run on desktop (identical rendering);
+   the spans only exist so a phone can drop the label without dropping the number */
+#mainContent #dyHero .qs-pill-label,#mainContent #dyHero .qs-pill-sep,#mainContent #dyHero .qs-pill-pct{display:contents}
+/* ===== phone widths only: the desktop hero is left exactly as it renders today ===== */
+@media(max-width:760px){
+  #mainContent #dyHero .qs-hero-card{padding:14px 16px 28px!important}
+  #mainContent #dyHero .qs-hero-media{margin:4px 0 2px!important;aspect-ratio:auto!important;height:auto!important;min-height:0!important;max-height:none!important;padding:0!important;display:block!important;background:transparent!important}
+  #mainContent #dyHero .qs-hero-media img{width:auto!important;max-width:100%!important;max-height:190px!important;
+    height:auto!important;object-fit:contain!important;margin:0 auto!important}
+  #mainContent #dyHero .qs-pill{font-size:11.5px!important;padding:7px 13px!important;white-space:nowrap!important;
+    max-width:none!important;overflow:visible!important;text-overflow:clip!important;flex-wrap:nowrap!important}
+  #mainContent #dyHero .qs-pill-label,#mainContent #dyHero .qs-pill-sep,#mainContent #dyHero .qs-pill-pct{white-space:nowrap!important}
+  #mainContent #dyHero .qs-pill-pct{font-weight:900!important;flex:none!important}
+  #mainContent #dyHero #qsHeroTitle{font-size:24px!important;line-height:1.22!important;margin-top:10px!important}
+  #mainContent #dyHero #qsHeroTitle .latin{font-size:.6em!important;margin-top:2px!important}
+  #mainContent #dyHero #qsHeroTag{display:block!important;font-size:14.5px!important;line-height:1.5!important;
+    color:#4a4a46!important;font-weight:700!important;margin-top:7px!important}
+  #mainContent #dyHero #qsHeroDash{display:none!important}
+  #mainContent #dyHero #qsHeroH1Price{display:none!important}
+  #mainContent #dyHero #qsHeroPrice.qs-price-mobile{display:flex!important;flex-direction:column!important;
+    align-items:flex-start!important;gap:1px!important;position:static!important;inset:auto!important;top:auto!important;
+    left:auto!important;right:auto!important;background:transparent!important;border:0!important;border-radius:0!important;
+    box-shadow:none!important;padding:0!important;margin:8px 0 0!important;transform:none!important;
+    white-space:nowrap!important;width:auto!important;max-width:none!important;z-index:auto!important}
+  #mainContent #dyHero #qsHeroPrice.qs-price-mobile del{order:1;display:block!important;font-size:16px!important;
+    font-weight:700!important;color:#8b8f94!important;-webkit-text-fill-color:#8b8f94!important;text-decoration:none!important;line-height:1.5!important;white-space:nowrap!important;margin:0 0 2px!important;position:relative!important;display:inline-block!important}
+  #mainContent #dyHero #qsHeroPrice.qs-price-mobile del:after{content:"";position:absolute;left:0;right:0;top:57%;height:1.7px;
+    background:#8b8f94;border-radius:1px}
+  #mainContent #dyHero #qsHeroPrice.qs-price-mobile b{order:2;display:inline-flex!important;align-items:baseline!important;
+    gap:6px!important;font-size:31px!important;font-weight:900!important;line-height:1.15!important;
+    color:var(--dy-red)!important;-webkit-text-fill-color:var(--dy-red)!important;white-space:nowrap!important;margin:0!important;direction:rtl!important}
+  #mainContent #dyHero #qsHeroPrice.qs-price-mobile b span{font-size:14px!important;font-weight:800!important;
+    color:var(--dy-red)!important;-webkit-text-fill-color:var(--dy-red)!important;white-space:nowrap!important;flex:none!important;display:inline-block!important}
+  #mainContent #dyHero #qsHeroPrice.qs-price-mobile small{order:3;display:block!important;margin-top:4px!important;
+    font-size:12px!important;font-weight:800!important;color:var(--dy-red)!important;white-space:nowrap!important}
+  #mainContent #dyHero #qsHeroPrice.qs-price-mobile #qsHeroPriceLabel{display:none!important}
+  #mainContent #dyHero .qs-hero-copy p{font-size:13.5px!important;line-height:1.7!important;margin-top:9px!important}
+  #mainContent #dyHero .qs-acts{margin-top:15px!important}
+  #mainContent #dyHero .qs-btn-wa{padding:13px 22px!important;font-size:15px!important}
+  #mainContent #dyHero .qs-facts{margin-top:16px!important;padding-top:13px!important;gap:6px 16px!important;font-size:12px!important}
+}
+@media(max-width:340px){
+  #mainContent #dyHero .qs-pill-label,#mainContent #dyHero .qs-pill-sep{display:none!important}
+}
+</style>
 </body></html>
 
 
