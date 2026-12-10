@@ -2423,6 +2423,7 @@ html body main#mainContent #categories #categoryTiles>.category-row-card .catego
 </style>
 
 
+
 <style id="dawly-brands-marquee-20261210">
 /* Homepage brand logos: moving strip (approved option 1, 2026-12-10) */
 #dyBrandBand{position:relative!important;display:block!important;width:100%!important;height:60px!important;margin:0!important;padding:0!important;overflow:hidden!important;direction:ltr!important;box-sizing:border-box!important;
@@ -2435,16 +2436,12 @@ html body main#mainContent #categories #categoryTiles>.category-row-card .catego
   width:76px!important;height:40px!important;min-width:76px!important;max-width:76px!important;box-sizing:border-box!important;padding:0 8px!important;margin:0 9px 0 0!important;
   background:#fff!important;border:1px solid #e6e9ec!important;border-radius:10px!important;box-shadow:0 1px 2px rgba(16,24,40,.05)!important;text-decoration:none!important;transform:none!important;opacity:1!important;filter:none!important}
 #dyBrandBand .dy-mq-item img{display:block!important;height:auto!important;width:auto!important;max-height:22px!important;max-width:56px!important;object-fit:contain!important;filter:none!important;opacity:1!important;transform:none!important}
-@media (min-width:600px){
-  #dyBrandBand{height:58px!important}
-  #dyBrandBand .dy-mq-item{width:92px!important;min-width:92px!important;max-width:92px!important;margin:0 12px 0 0!important}
-  #dyBrandBand .dy-mq-item img{max-width:72px!important}
-}
 @media (prefers-reduced-motion:reduce){#dyBrandBand .dy-mq-track{animation:none!important}}
 
 </style>
 <script id="dawly-brands-marquee-20261210-js">
 (function(){
+  var MOB=600;
   function logoSrc(c){
     var im=c.querySelector('img');
     return (im&&(im.currentSrc||im.src))||c.getAttribute('data-logo-src')||'';
@@ -2461,6 +2458,7 @@ html body main#mainContent #categories #categoryTiles>.category-row-card .catego
   function build(){
     try{
       if(document.getElementById('dyBrandBand')) return;
+      if(window.innerWidth>=MOB) return;
       if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       var row=document.querySelector('#brandsRow'); if(!row) return;
       var cards=cardsReady(); if(!cards) return;
@@ -2491,8 +2489,6 @@ html body main#mainContent #categories #categoryTiles>.category-row-card .catego
         track.style.animationDuration=Math.max(8,half/SPEED).toFixed(2)+'s';
       }
       setDur();
-      var rt;
-      window.addEventListener('resize',function(){ clearTimeout(rt); rt=setTimeout(setDur,250); });
       window.addEventListener('load',setDur);
       setTimeout(function(){
         var tiles=band.querySelectorAll('.dy-mq-item img');
@@ -2504,6 +2500,10 @@ html body main#mainContent #categories #categoryTiles>.category-row-card .catego
         setDur();
       },2500);
     }catch(e){}
+  }
+  function teardown(){
+    var b=document.getElementById('dyBrandBand'); if(b) b.remove();
+    var row=document.querySelector('#brandsRow'); if(row) row.style.removeProperty('display');
   }
   function keepRowHidden(){
     if(!document.getElementById('dyBrandBand')) return;
@@ -2520,6 +2520,16 @@ html body main#mainContent #categories #categoryTiles>.category-row-card .catego
     var n=0, iv=setInterval(function(){ build(); keepRowHidden(); if(++n>80) clearInterval(iv); },250);
   }
   setInterval(keepRowHidden,2000);
+  var rz;
+  window.addEventListener('resize',function(){
+    clearTimeout(rz);
+    rz=setTimeout(function(){
+      var isMob=window.innerWidth<MOB;
+      var built=!!document.getElementById('dyBrandBand');
+      if(isMob&&!built){ build(); }
+      else if(!isMob&&built){ teardown(); }
+    },300);
+  });
 })();
 
 </script>
