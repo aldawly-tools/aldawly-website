@@ -100,8 +100,8 @@
           return typeof value === "string" ? value : JSON.stringify(value);
         }).join(" ");
         var worthShowing = key === "warn" || key === "error" ||
-          /Subscribing with options|SW ready|shouldInstallWorker|Missing required|permission|vapid|subscribe|not allowed/i.test(line);
-        var noisy = /CoreModuleDirector|OpRepo|\[WM\]|Page views|pageTitle|initializeInternal|Checking sub expiration|getSubscription|getIdentityModel|getPropertiesModel/i.test(line);
+          /Subscribing with options|SW ready|Missing required|not allowed|NotAllowed/i.test(line);
+        var noisy = /CoreModuleDirector|OpRepo|\[WM\]|Page views|pageTitle|initializeInternal|Checking sub expiration|getSubscription|getIdentityModel|getPropertiesModel|skipping initialization/i.test(line);
         if (worthShowing && !noisy) {
           window.__sdkLog.push(key + ": " + line.slice(0, 200));
           if (window.__sdkLog.length > 40) window.__sdkLog.shift();
