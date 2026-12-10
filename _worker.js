@@ -601,7 +601,103 @@ function validVisitDay(day) {
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === day;
 }
 
-async function handleVisitCounts(request, env) {
+
+/* ---- Store-admin web push (OneSignal) ------------------------------------
+   The REST API key lives in the Pages environment as ONESIGNAL_REST_API_KEY.
+   With no key configured every caller below is a no-op. */
+const PUSH_APP_ID = "d87b624d-3b5b-46a9-aac0-ff545ae24022";
+const VISIT_PUSH_WINDOW_MS = 10 * 60 * 1000;
+
+async function sendAdminPush(env, opts) {
+  const apiKey = env && env.ONESIGNAL_REST_API_KEY;
+  if (!apiKey) return { sent: false, reason: "push-not-configured" };
+  const payload = {
+    app_id: PUSH_APP_ID,
+    target_channel: "push",
+    filters: [{ field: "tag", key: "store_admin", relation: "=", value: "true" }],
+    headings: { en: opts.title, ar: opts.title },
+    contents: { en: opts.body, ar: opts.body },
+    url: opts.url || "https://aldawly-website.pages.dev/admin"
+  };
+  if (opts.data) payload.data = opts.data;
+  try {
+    const response = await fetch("https://api.onesignal.com/notifications", {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: "Key " + apiKey },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(10000)
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      console.error("OneSignal rejected store push:", response.status, JSON.stringify(result.errors || result).slice(0, 300));
+      return { sent: false, reason: "onesignal-" + response.status };
+    }
+    return { sent: true, id: result.id || null, recipients: result.recipients === undefined ? null : result.recipients };
+  } catch (error) {
+    console.error("OneSignal store push failed:", error && error.message);
+    return { sent: false, reason: "network" };
+  }
+}
+
+async function ensurePushState(env) {
+  await env.VISITS_DB.prepare("CREATE TABLE IF NOT EXISTS push_state (key TEXT PRIMARY KEY, last_sent_at INTEGER NOT NULL DEFAULT 0, pending INTEGER NOT NULL DEFAULT 0)").run();
+}
+
+/* One visit notification per window at most, carrying the count since the last one,
+   so a busy day cannot flood the admin phone. */
+async function notifyNewVisit(env) {
+  if (!env.VISITS_DB) return;
+  await ensurePushState(env);
+  const now = Date.now();
+  await env.VISITS_DB.prepare(
+    "INSERT INTO push_state(key, last_sent_at, pending) VALUES('visits', 0, 1) ON CONFLICT(key) DO UPDATE SET pending = pending + 1"
+  ).run();
+  const row = await env.VISITS_DB.prepare("SELECT last_sent_at, pending FROM push_state WHERE key = 'visits'").first();
+  if (!row) return;
+  const last = Number(row.last_sent_at) || 0;
+  const pending = Math.max(1, Number(row.pending) || 0);
+  if (now - last < VISIT_PUSH_WINDOW_MS) return;
+  await env.VISITS_DB.prepare("UPDATE push_state SET last_sent_at = ?, pending = 0 WHERE key = 'visits'").bind(now).run();
+  await sendAdminPush(env, {
+    title: "\u{1F440} زوار على متجر الدولي",
+    body: pending === 1 ? "زائر جديد دخل الموقع الآن." : "دخل " + pending + " زوار جدد على الموقع في آخر ١٠ دقائق.",
+    data: { kind: "visit", count: pending }
+  });
+}
+
+/* Called by customer-orders.js right after a new order document is written. */
+async function handleNotifyOrder(request, env, ctx) {
+  if (request.method !== "POST") return visitJson({ error: "Method not allowed" }, 405, request);
+  const origin = request.headers.get("Origin") || "";
+  const self = new URL(request.url).origin;
+  if (origin && origin !== self) return visitJson({ error: "Forbidden" }, 403, request);
+  let body;
+  try { body = await request.json(); } catch { return visitJson({ error: "Invalid JSON" }, 400, request); }
+  const orderNumber = String(body.orderNumber || "").trim();
+  if (!/^DW-[0-9]{8}$/.test(orderNumber)) return visitJson({ error: "Invalid order number" }, 400, request);
+  const customer = String(body.customerName || "").slice(0, 80);
+  const total = String(body.totalText || "").slice(0, 120);
+  const task = (async () => {
+    try {
+      if (env.VISITS_DB) {
+        await ensurePushState(env);
+        const marker = await env.VISITS_DB.prepare("INSERT OR IGNORE INTO push_state(key, last_sent_at, pending) VALUES(?, 0, 0)").bind("order:" + orderNumber).run();
+        if (marker.meta && marker.meta.changes === 0) return;
+      }
+      await sendAdminPush(env, {
+        title: "\u{1F6D2} طلب جديد من متجر الدولي",
+        body: "الطلب " + orderNumber + (customer ? " — " + customer : "") + (total ? " — " + total : ""),
+        data: { kind: "order", orderNumber }
+      });
+    } catch (error) {
+      console.error("Order push failed:", error && error.message);
+    }
+  })();
+  if (ctx && ctx.waitUntil) ctx.waitUntil(task); else await task;
+  return visitJson({ ok: true }, 200, request);
+}
+
+async function handleVisitCounts(request, env, ctx) {
   if (request.method === "OPTIONS") {
     return new Response(null, { status: 204, headers: visitCorsHeaders(request) });
   }
@@ -619,9 +715,13 @@ async function handleVisitCounts(request, env) {
       return visitJson({ error: "Invalid visit data." }, 400, request);
     }
     try {
-      await env.VISITS_DB.prepare(
+      const inserted = await env.VISITS_DB.prepare(
         "INSERT OR IGNORE INTO site_visits (visitor_id, visit_day, created_at) VALUES (?, ?, ?)"
       ).bind(visitorId, day, new Date().toISOString()).run();
+      if (inserted.meta && inserted.meta.changes > 0) {
+        const task = notifyNewVisit(env).catch(error => console.error("Visit push failed:", error && error.message));
+        if (ctx && ctx.waitUntil) ctx.waitUntil(task); else await task;
+      }
       return visitJson({ ok: true }, 201, request);
     } catch (error) {
       console.error("Could not record visit:", error);
@@ -2244,7 +2344,7 @@ function json(body, status) {
 })();
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.pathname.startsWith("/go/")) {
       let id = "";
@@ -2309,7 +2409,8 @@ export default {
         }});
       }
     }
-    if (url.pathname === "/api/visit-counts") return handleVisitCounts(request, env);
+    if (url.pathname === "/api/visit-counts") return handleVisitCounts(request, env, ctx);
+    if (url.pathname === "/api/notify-order") return handleNotifyOrder(request, env, ctx);
     if (url.pathname === "/api/product-view-count") return handleProductViewCount(request, env);
     if (url.pathname === "/api/traffic-source") return handleTrafficSource(request, env);
     if (url.pathname === "/api/store-events") return handleStoreEvents(request, env);
