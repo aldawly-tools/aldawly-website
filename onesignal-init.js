@@ -13,8 +13,8 @@
       try {
         await OneSignal.init({
           appId: "bebf3183-447f-44b1-8bcd-d9c67544bd72",
-          serviceWorkerPath: "/onesignal/OneSignalSDKWorker.js",
-          serviceWorkerParam: { scope: "/onesignal/" },
+          serviceWorkerPath: "/push/OneSignalSDKWorker.js",
+          serviceWorkerParam: { scope: "/push/" },
           notifyButton: { enable: false }
         });
         window.__oneSignalInstance = OneSignal;
