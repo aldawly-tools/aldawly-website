@@ -690,14 +690,11 @@ async function notifyNewVisit(env) {
    store it; the value is never returned. */
 const PUSH_ADMIN_EMAILS = ["elgoharemahmoud@gmail.com", "ahmedelgohare90@gmail.com"];
 
-async function handleOneSignalKey(request, env) {
-  if (request.method === "GET") return visitJson({ configured: !!(await resolvePushKey(env)) }, 200, request);
-  if (request.method !== "POST") return visitJson({ error: "Method not allowed" }, 405, request);
-  const origin = request.headers.get("Origin") || "";
-  if (origin && origin !== new URL(request.url).origin) return visitJson({ error: "Forbidden" }, 403, request);
-  if (!env.VISITS_DB) return visitJson({ error: "Storage unavailable." }, 503, request);
+/* Verifies an admin Firebase ID token sent as "Authorization: Bearer <token>".
+   Returns {email} for an allowed admin, or {error, status}. */
+async function adminEmailFromRequest(request) {
   const match = String(request.headers.get("Authorization") || "").match(/^Bearer (.+)$/);
-  if (!match) return visitJson({ error: "Sign in first." }, 401, request);
+  if (!match) return { error: "Sign in first.", status: 401 };
   let email = "";
   try {
     // Firebase verifies its own ID tokens through the Identity Toolkit lookup.
@@ -711,15 +708,60 @@ async function handleOneSignalKey(request, env) {
     });
     if (!info.ok) {
       console.error("Admin session lookup failed:", info.status, (await info.text().catch(() => "")).slice(0, 200));
-      return visitJson({ error: "Invalid session." }, 401, request);
+      return { error: "Invalid session.", status: 401 };
     }
     const data = await info.json();
     const user = data && data.users && data.users[0];
     email = String(user && user.email || "").toLowerCase();
   } catch (_) {
-    return visitJson({ error: "Could not verify the session." }, 503, request);
+    return { error: "Could not verify the session.", status: 503 };
   }
-  if (!PUSH_ADMIN_EMAILS.includes(email)) return visitJson({ error: "This account is not allowed." }, 403, request);
+  if (!PUSH_ADMIN_EMAILS.includes(email)) return { error: "This account is not allowed.", status: 403 };
+  return { email };
+}
+
+async function sha256Hex(text) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function handleOneSignalKey(request, env) {
+  const url = new URL(request.url);
+  if (request.method === "GET") {
+    const storedKey = await resolvePushKey(env);
+    /* ?diag=1 is admin-only: it reports what is actually stored and what OneSignal
+       answers for it. The key itself is never returned, only its length, format
+       prefix and SHA-256, so a caller can prove the stored bytes match what it sent. */
+    if (url.searchParams.get("diag") !== "1") return visitJson({ configured: !!storedKey }, 200, request);
+    const admin = await adminEmailFromRequest(request);
+    if (admin.error) return visitJson({ error: admin.error }, admin.status, request);
+    if (!storedKey) return visitJson({ configured: false }, 200, request);
+    let appRead;
+    try {
+      const response = await fetch("https://api.onesignal.com/apps/" + encodeURIComponent(PUSH_APP_ID), {
+        headers: { authorization: "Key " + storedKey },
+        signal: AbortSignal.timeout(8000)
+      });
+      appRead = { status: response.status, body: (await response.text()).slice(0, 300) };
+    } catch (error) {
+      appRead = { error: safeErrorMessage(error) };
+    }
+    return visitJson({
+      configured: true,
+      appId: PUSH_APP_ID,
+      keyLength: storedKey.length,
+      keyPrefix: storedKey.slice(0, 11),
+      keyHasWhitespace: /\s/.test(storedKey),
+      keySha256: await sha256Hex(storedKey),
+      appRead
+    }, 200, request);
+  }
+  if (request.method !== "POST") return visitJson({ error: "Method not allowed" }, 405, request);
+  const origin = request.headers.get("Origin") || "";
+  if (origin && origin !== new URL(request.url).origin) return visitJson({ error: "Forbidden" }, 403, request);
+  if (!env.VISITS_DB) return visitJson({ error: "Storage unavailable." }, 503, request);
+  const admin = await adminEmailFromRequest(request);
+  if (admin.error) return visitJson({ error: admin.error }, admin.status, request);
   let body;
   try { body = await request.json(); } catch { return visitJson({ error: "Invalid JSON" }, 400, request); }
   if (body && body.test === true) {
