@@ -230,7 +230,18 @@
     if(!/^[0-9]+(\.[0-9]+)?$/.test(text))return null;
     const n=Number(text);return Number.isFinite(n)&&n>0?n:null;
   }
-  function money(value){return "EGP "+new Intl.NumberFormat("en-US",{maximumFractionDigits:2}).format(value);}
+  function money(value){return new Intl.NumberFormat("ar-EG",{maximumFractionDigits:2}).format(value)+" \u062c.\u0645";}
+  function arabicDigits(value) {
+    return new Intl.NumberFormat("ar-EG", {maximumFractionDigits: 0, useGrouping: false}).format(Number(value) || 0);
+  }
+  function cleanSpecMarks(text) {
+    return String(text == null ? "" : text)
+      .replace(/^[\s*\u2022\u00b7\-.\u2013\u2014:]+/, "")
+      .replace(/[\s*\u00b7.\-\u2013\u2014]+$/, "")
+      .replace(/\s{2,}/g, " ")
+      .trim();
+  }
+
   function productPricing(item) {
     const base = parsePrice(item && item.price);
     const now = Date.now();
@@ -354,7 +365,7 @@
     const discountPercent = bulkInactive||offerExpired?0:Math.max(0,Math.min(90,Number(item.discountPercent)||0));
     const finalPrice = basePrice===null?null:(discountPercent?Math.round(basePrice*(1-discountPercent/100)*100)/100:basePrice);
     updateProductStructuredData(item, name, seoDescription, canonicalUrl, finalPrice);
-    const price = finalPrice===null?escapeHtml(formatPrice(item.price)):(discountPercent?'<strong>'+escapeHtml(money(finalPrice))+'</strong><del>'+escapeHtml(money(basePrice))+'</del><em class="product-discount">خصم '+discountPercent+'%</em>':escapeHtml(money(finalPrice)));
+    const price = finalPrice===null?escapeHtml(formatPrice(item.price)):(discountPercent?'<strong>'+escapeHtml(money(finalPrice))+'</strong><del>'+escapeHtml(money(basePrice))+'</del><em class="product-discount">خصم '+arabicDigits(discountPercent)+'٪</em>':escapeHtml(money(finalPrice)));
     const offerTimerHtml=Number.isFinite(offerEndsAt)&&!offerExpired?'<div id="detailOfferCountdown" class="product-offer-countdown detail-offer-countdown" data-offer-end="'+offerEndsAt+'"><div class="offer-countdown-heading"><span>⏳ ينتهي العرض خلال</span><b>عرض محدود</b></div><div class="offer-countdown-units"><span><strong data-time-unit="days">00</strong><small>يوم</small></span><span><strong data-time-unit="hours">00</strong><small>ساعة</small></span><span><strong data-time-unit="minutes">00</strong><small>دقيقة</small></span><span><strong data-time-unit="seconds">00</strong><small>ثانية</small></span></div></div>':"";
     const stockKnown = Number.isInteger(item.stock) && item.stock >= 0;
     const stockHtml = stockKnown
@@ -364,10 +375,10 @@
       : "";
     const specsText = cleanProductCopy(item.specs || "");
     const specsRows = specsText.split("\n").map(function (line) {
-      const parts = line.split(/[:：]/);
+      const parts = cleanSpecMarks(line).split(/[:：]/);
       if (parts.length < 2) return null;
-      const label = parts.shift().trim();
-      const value = parts.join(":").trim();
+      const label = cleanSpecMarks(parts.shift());
+      const value = cleanSpecMarks(parts.join(":"));
       return label && value ? {label:label,value:value} : null;
     }).filter(Boolean);
     const specsHtml = specsRows.length
@@ -456,7 +467,7 @@
               : '<span>' + escapeHtml(product.icon || "🔧") + '</span>';
           const relatedPricing = productPricing(product);
           const relatedBadge = relatedPricing.percent
-            ? '<span class="related-discount" style="position:absolute !important;top:8px !important;inset-inline-start:8px !important;z-index:3 !important;background:#d71920 !important;color:#fff !important;-webkit-text-fill-color:#fff !important;border-radius:999px !important;padding:3px 9px !important;font-size:11px !important;font-weight:800 !important;line-height:1.7 !important;letter-spacing:0 !important;white-space:nowrap !important;box-shadow:0 3px 8px rgba(0,0,0,.16) !important">خصم ' + relatedPricing.percent + '%</span>'
+            ? '<span class="related-discount" style="position:absolute !important;top:8px !important;inset-inline-start:8px !important;z-index:3 !important;background:#d71920 !important;color:#fff !important;-webkit-text-fill-color:#fff !important;border-radius:999px !important;padding:3px 9px !important;font-size:11px !important;font-weight:800 !important;line-height:1.7 !important;letter-spacing:0 !important;white-space:nowrap !important;box-shadow:0 3px 8px rgba(0,0,0,.16) !important">خصم ' + arabicDigits(relatedPricing.percent) + '٪</span>'
             : '';
           const relatedPrice = relatedPricing.current === null
             ? escapeHtml(formatPrice(product.price))
@@ -761,7 +772,7 @@
         .join("\n");
       const pricing = productPricing(item);
       const offerLines = pricing.percent > 0
-        ? "🔥 عرض ساري - خصم " + pricing.percent + "%\nالسعر قبل الخصم: " + formatPrice(pricing.base) + "\nالسعر بعد الخصم: " + formatPrice(pricing.current) + (pricing.endsAt ? "\nينتهي العرض: " + new Date(pricing.endsAt).toLocaleString("ar-EG") : "")
+        ? "🔥 عرض ساري - خصم " + arabicDigits(pricing.percent) + "٪\nالسعر قبل الخصم: " + formatPrice(pricing.base) + "\nالسعر بعد الخصم: " + formatPrice(pricing.current) + (pricing.endsAt ? "\nينتهي العرض: " + new Date(pricing.endsAt).toLocaleString("ar-EG") : "")
         : "💰 السعر: " + formatPrice(item.price);
       const caption = [
         "🧰 " + name,
@@ -785,7 +796,7 @@
     const description = cleanProductCopy(item.desc || item.specs || "للاستفسار عن المواصفات والتوفر تواصل مع متجر الدولي.");
     const pricing = productPricing(item);
     const offerLines = pricing.percent > 0
-      ? "🔥 عرض ساري - خصم " + pricing.percent + "%\nالسعر قبل الخصم: " + formatPrice(pricing.base) + "\nالسعر بعد الخصم: " + formatPrice(pricing.current) + (pricing.endsAt ? "\nينتهي العرض: " + new Date(pricing.endsAt).toLocaleString("ar-EG") : "")
+      ? "🔥 عرض ساري - خصم " + arabicDigits(pricing.percent) + "٪\nالسعر قبل الخصم: " + formatPrice(pricing.base) + "\nالسعر بعد الخصم: " + formatPrice(pricing.current) + (pricing.endsAt ? "\nينتهي العرض: " + new Date(pricing.endsAt).toLocaleString("ar-EG") : "")
       : "💰 السعر: " + formatPrice(item.price);
     const caption = [
       "🧰 " + name,
@@ -855,5 +866,5 @@
   });
   render();
   // Keep a compact, fixed cart shortcut visible while the customer continues browsing.
-  renderMiniCart();
+  if (typeof window.renderMiniCart === "function") { window.renderMiniCart(); }
 })();
