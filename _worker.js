@@ -923,7 +923,7 @@ async function handleAdminCatalogProduct(request, env, url) {
   const json = (data, status=200) => new Response(JSON.stringify(data), {status, headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});
   if (request.method !== "POST") return json({error:"Method not allowed"},405);
   const authHeader = request.headers.get("Authorization") || "";
-  const tokenMatch = authHeader.match(/^Bearer\\s+(.+)$/i);
+  const tokenMatch = authHeader.match(/^Bearer\s+(.+)$/i);
   if (!tokenMatch) return json({error:"يلزم تسجيل الدخول بحساب الإدارة."},401);
   let verified;
   try {
