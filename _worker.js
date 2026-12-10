@@ -671,7 +671,7 @@ async function notifyNewVisit(env) {
   const pending = Math.max(1, Number(row.pending) || 0);
   if (now - last < VISIT_PUSH_WINDOW_MS) return;
   await env.VISITS_DB.prepare("UPDATE push_state SET last_sent_at = ?, pending = 0 WHERE key = 'visits'").bind(now).run();
-  await sendAdminPush(env, {
+  return await sendAdminPush(env, {
     title: "\u{1F440} زوار على متجر الدولي",
     body: pending === 1 ? "زائر جديد دخل الموقع الآن." : "دخل " + pending + " زوار جدد على الموقع في آخر ١٠ دقائق.",
     data: { kind: "visit", count: pending }
@@ -704,6 +704,14 @@ async function handleOneSignalKey(request, env) {
   if (!PUSH_ADMIN_EMAILS.includes(email)) return visitJson({ error: "This account is not allowed." }, 403, request);
   let body;
   try { body = await request.json(); } catch { return visitJson({ error: "Invalid JSON" }, 400, request); }
+  if (body && body.test === true) {
+    const push = await sendAdminPush(env, {
+      title: "اختبار إشعارات الدولي",
+      body: "الإشعارات تعمل على هذا الجهاز.",
+      data: { kind: "test" }
+    });
+    return visitJson({ ok: true, push }, 200, request);
+  }
   const key = String(body.key || "").trim();
   if (key.length < 20 || key.length > 200 || /\s/.test(key)) return visitJson({ error: "Invalid key." }, 400, request);
   try {
@@ -728,24 +736,22 @@ async function handleNotifyOrder(request, env, ctx) {
   if (!/^DW-[0-9]{8}$/.test(orderNumber)) return visitJson({ error: "Invalid order number" }, 400, request);
   const customer = String(body.customerName || "").slice(0, 80);
   const total = String(body.totalText || "").slice(0, 120);
-  const task = (async () => {
-    try {
-      if (env.VISITS_DB) {
-        await ensurePushState(env);
-        const marker = await env.VISITS_DB.prepare("INSERT OR IGNORE INTO push_state(key, last_sent_at, pending) VALUES(?, 0, 0)").bind("order:" + orderNumber).run();
-        if (marker.meta && marker.meta.changes === 0) return;
-      }
-      await sendAdminPush(env, {
-        title: "\u{1F6D2} طلب جديد من متجر الدولي",
-        body: "الطلب " + orderNumber + (customer ? " — " + customer : "") + (total ? " — " + total : ""),
-        data: { kind: "order", orderNumber }
-      });
-    } catch (error) {
-      console.error("Order push failed:", error && error.message);
+  try {
+    if (env.VISITS_DB) {
+      await ensurePushState(env);
+      const marker = await env.VISITS_DB.prepare("INSERT OR IGNORE INTO push_state(key, last_sent_at, pending) VALUES(?, 0, 0)").bind("order:" + orderNumber).run();
+      if (marker.meta && marker.meta.changes === 0) return visitJson({ ok: true, push: { sent: false, reason: "duplicate" } }, 200, request);
     }
-  })();
-  if (ctx && ctx.waitUntil) ctx.waitUntil(task); else await task;
-  return visitJson({ ok: true }, 200, request);
+    const push = await sendAdminPush(env, {
+      title: "\u{1F6D2} طلب جديد من متجر الدولي",
+      body: "الطلب " + orderNumber + (customer ? " — " + customer : "") + (total ? " — " + total : ""),
+      data: { kind: "order", orderNumber }
+    });
+    return visitJson({ ok: true, push }, 200, request);
+  } catch (error) {
+    console.error("Order push failed:", error && error.message);
+    return visitJson({ ok: true, push: { sent: false, reason: "error" } }, 200, request);
+  }
 }
 
 async function handleVisitCounts(request, env, ctx) {
@@ -769,11 +775,14 @@ async function handleVisitCounts(request, env, ctx) {
       const inserted = await env.VISITS_DB.prepare(
         "INSERT OR IGNORE INTO site_visits (visitor_id, visit_day, created_at) VALUES (?, ?, ?)"
       ).bind(visitorId, day, new Date().toISOString()).run();
+      let push = null;
       if (inserted.meta && inserted.meta.changes > 0) {
-        const task = notifyNewVisit(env).catch(error => console.error("Visit push failed:", error && error.message));
-        if (ctx && ctx.waitUntil) ctx.waitUntil(task); else await task;
+        push = await notifyNewVisit(env).catch(error => {
+          console.error("Visit push failed:", error && error.message);
+          return { sent: false, reason: "error" };
+        });
       }
-      return visitJson({ ok: true }, 201, request);
+      return visitJson({ ok: true, push }, 201, request);
     } catch (error) {
       console.error("Could not record visit:", error);
       return visitJson({ error: "Could not record visit." }, 503, request);
