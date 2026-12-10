@@ -618,6 +618,14 @@ html body .brand-mark{
 .popular-products-section .popular-view-badge{position:absolute;top:10px;right:10px;z-index:2;padding:6px 10px;border-radius:20px;background:#fff4d7;color:#765500;font-size:11px;font-weight:900;box-shadow:0 2px 8px #00000012}
 .popular-products-section .popular-view-count{display:block;margin-top:7px;color:#68717b;font-size:11px;font-weight:800}
 </style>
+<style id="approved-brands-contrast-fix">
+/* Approved brands: force readable high-contrast cards */
+.v2-brands{display:block!important;max-width:1200px;margin:28px auto!important;padding:22px 18px!important;background:#171717!important;border:1px solid #333!important;border-radius:16px!important;box-sizing:border-box}
+.v2-brands .v2-brands-lbl{display:block!important;margin:0 0 16px!important;color:#ffd400!important;font-size:clamp(19px,2.4vw,25px)!important;font-weight:1000!important;text-align:center!important;opacity:1!important;text-shadow:none!important}
+.v2-brands .v2-brands-row{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(125px,1fr))!important;gap:10px!important;align-items:stretch!important}
+.v2-brands .wm{display:flex!important;align-items:center!important;justify-content:center!important;min-height:58px!important;padding:10px 8px!important;box-sizing:border-box!important;background:#fff!important;color:#171717!important;border:2px solid #ffd400!important;border-radius:10px!important;font-family:Arial,sans-serif!important;font-size:clamp(16px,2vw,22px)!important;font-weight:1000!important;letter-spacing:-.4px!important;line-height:1.2!important;opacity:1!important;text-shadow:none!important;white-space:nowrap!important}
+@media(max-width:480px){.v2-brands{margin:20px 12px!important;padding:18px 12px!important}.v2-brands .v2-brands-row{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}.v2-brands .wm{min-height:52px!important}}
+</style>
 </head>
 
 <body class="v3" id="v3root">
