@@ -694,14 +694,18 @@ async function handleOneSignalKey(request, env) {
   let email = "";
   try {
     // Firebase verifies its own ID tokens through the Identity Toolkit lookup.
-    const apiKey = env.FIRESTORE_API_KEY || FIREBASE_WEB_API_KEY;
+    // The public web API key is the one the page itself signs in with, so it always matches.
+    const apiKey = FIREBASE_WEB_API_KEY;
     const info = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=" + encodeURIComponent(apiKey), {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ idToken: match[1] }),
       signal: AbortSignal.timeout(8000)
     });
-    if (!info.ok) return visitJson({ error: "Invalid session." }, 401, request);
+    if (!info.ok) {
+      console.error("Admin session lookup failed:", info.status, (await info.text().catch(() => "")).slice(0, 200));
+      return visitJson({ error: "Invalid session." }, 401, request);
+    }
     const data = await info.json();
     const user = data && data.users && data.users[0];
     email = String(user && user.email || "").toLowerCase();
