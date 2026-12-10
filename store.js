@@ -241,8 +241,23 @@
     return Number.isFinite(amount) && amount > 0 ? amount : null;
   }
   function money(amount) {
-    return "EGP " + new Intl.NumberFormat("en-US", {maximumFractionDigits:2}).format(amount);
+    return new Intl.NumberFormat("ar-EG", {maximumFractionDigits:2}).format(amount) + " \u062c.\u0645";
   }
+  function arabicDigits(value) {
+    return new Intl.NumberFormat("ar-EG", {maximumFractionDigits: 0, useGrouping: false}).format(Number(value) || 0);
+  }
+  function cleanSpecMarks(text) {
+    return String(text == null ? "" : text)
+      .replace(/^[\s*\u2022\u00b7\-.\u2013\u2014:]+/, "")
+      .replace(/[\s*\u00b7.\-\u2013\u2014]+$/, "")
+      .replace(/\s{2,}/g, " ")
+      .trim();
+  }
+  document.addEventListener("error", function (event) {
+    const node = event.target;
+    if (node && node.tagName === "IMG") { node.style.visibility = "hidden"; node.classList.add("dy-img-broken"); }
+  }, true);
+
   function formatPrice(value) {
     const amount = parsePrice(value);
     return amount === null ? cleanProductCopy(value || "السعر عند الاستفسار") : money(amount);
@@ -273,13 +288,13 @@
     const out = [];
     raw.split(/[\n\u2022]+/).forEach(function (line) {
       if (out.length >= 2) return;
-      const text = String(line)
+      const text = cleanSpecMarks(String(line)
         .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{2B00}-\u{2BFF}]/gu, " ")
-        .replace(/\s+/g, " ").trim();
+        .replace(/\s+/g, " ").trim());
       const cut = text.indexOf(":");
       if (cut < 2 || cut > 24) return;
-      const key = text.slice(0, cut).trim();
-      const value = text.slice(cut + 1).trim();
+      const key = cleanSpecMarks(text.slice(0, cut));
+      const value = cleanSpecMarks(text.slice(cut + 1));
       if (!key || !value || value.length > 34) return;
       out.push(key + ": " + value);
     });
@@ -495,7 +510,7 @@
       const alreadyInCart = isItemInCart(item);
       const availabilityLabel = item.availability === "ask" ? '<span class="stock-status">استفسر عن التوفر</span>' : soldOut ? '<span class="stock-status out">غير متوفر حاليًا</span>' : '<span class="stock-status">متوفر — يُرجى التأكيد عند الطلب</span>';
       const pricing=productPricing(item);
-      const shelfPrice=pricing.current===null?escapeHtml(formatPrice(item.price)):(pricing.percent?'<strong>'+escapeHtml(money(pricing.current))+'</strong><del>'+escapeHtml(money(pricing.base))+'</del><em class="product-discount">خصم '+pricing.percent+'%</em>':escapeHtml(formatPrice(item.price)));
+      const shelfPrice=pricing.current===null?escapeHtml(formatPrice(item.price)):(pricing.percent?'<strong>'+escapeHtml(money(pricing.current))+'</strong><del>'+escapeHtml(money(pricing.base))+'</del><em class="product-discount">خصم '+arabicDigits(pricing.percent)+'٪</em>':escapeHtml(formatPrice(item.price)));
       const offerTimer=pricing.endsAt?'<div  class="product-offer-countdown" data-offer-end="'+pricing.endsAt+'"><div class="offer-countdown-heading"><span>⏳ ينتهي العرض خلال</span><b>عرض محدود</b></div><div class="offer-countdown-units"><span><strong data-time-unit="days">00</strong><small>يوم</small></span><span><strong data-time-unit="hours">00</strong><small>ساعة</small></span><span><strong data-time-unit="minutes">00</strong><small>دقيقة</small></span><span><strong data-time-unit="seconds">00</strong><small>ثانية</small></span></div></div>':"";
       return '<article class="product-card home-shelf-card"><a class="product-visual product-open-link" href="' + url + '">' + image + '</a><div class="product-info"><span class="product-category">' + escapeHtml(displayBrand(productBrand(item)) || item.cat || "منتجات") + '</span><h3 class="product-name"><a href="' + url + '">' + escapeHtml(name) + '</a></h3><div class="product-card-status">' + availabilityLabel + '</div>'+offerTimer+'<span class="product-price' + ((item.price === null || item.price === undefined || item.price === "") ? ' price-on-request' : '') + '">' + shelfPrice + (item.saleByPiece === true ? '<small class="product-price-note"> · متاح البيع بالقطعة</small>' : '') + '<small>' + (item.price === null || item.price === undefined || item.price === "" ? 'السعر عند التواصل' : '') + '</small></span><button class="button-primary home-shelf-add product-add-cart-prominent' + (alreadyInCart ? ' is-in-cart' : '') + '" type="button" data-add="' + escapeHtml(item.id) + '"' + (soldOut || alreadyInCart ? ' disabled aria-disabled="true"' : '') + '>' + (soldOut ? 'غير متاح حاليًا' : alreadyInCart ? '<span>مضافة بالفعل</span>' : '<span class="add-cart-icon" aria-hidden="true">🛒</span><span>أضف إلى السلة</span>') + '</button><button class="quick-view-trigger" type="button" data-quick-view="' + escapeHtml(item.id) + '">معاينة سريعة</button></div></article>';
     }
@@ -819,7 +834,7 @@
       const stockLabel = availabilityLabel;
       const cardSpecs = dyCardSpecs(item);
       const cardBadge = discountPercent && currentPrice !== null && compareAtPrice !== null && compareAtPrice > currentPrice
-        ? '<span class="dy-badge">خصم ' + discountPercent + '%</span>' : '';
+        ? '<span class="dy-badge">خصم ' + arabicDigits(discountPercent) + '٪</span>' : '';
       const cardPrice = currentPrice === null
         ? '<span class="product-price price-on-request">السعر عند الاستفسار</span>'
         : '<span class="product-price"><strong>' + escapeHtml(money(currentPrice)) + '</strong>' +
@@ -856,7 +871,7 @@
             ? '<img data-cloud-image="' + escapeHtml(getProductImageId(item)) + '" alt="' + escapeHtml(name) + '" width="300" height="300" loading="lazy">'
             : '<span class="product-placeholder" aria-hidden="true">' + escapeHtml(item.icon || "🔧") + '</span>';
         const timer = pricing.endsAt ? '<div class="product-offer-countdown home-offer-countdown" data-offer-end="' + pricing.endsAt + '"><div class="offer-countdown-heading"><span>⏳ ينتهي العرض خلال</span><b>عرض محدود</b></div><div class="offer-countdown-units"><span><strong data-time-unit="days">00</strong><small>يوم</small></span><span><strong data-time-unit="hours">00</strong><small>ساعة</small></span><span><strong data-time-unit="minutes">00</strong><small>دقيقة</small></span><span><strong data-time-unit="seconds">00</strong><small>ثانية</small></span></div></div>' : '';
-        return '<article class="product-card home-offer-card"><a class="product-visual product-open-link" href="' + detailUrl + '">' + visual + '<em class="product-discount">خصم ' + pricing.percent + '%</em></a><div class="product-info"><span class="product-category">' + escapeHtml(displayBrand(productBrand(item)) || item.cat || "منتجات") + '</span><h3 class="product-name"><a class="product-name-link" href="' + detailUrl + '">' + escapeHtml(name) + '</a></h3><span class="product-price"><strong>' + escapeHtml(money(pricing.current)) + '</strong><del>' + escapeHtml(money(pricing.base)) + '</del></span>' + timer + '<a class="button-primary home-offer-cta" href="' + detailUrl + '">اكتشف العرض الآن ←</a></div></article>';
+        return '<article class="product-card home-offer-card"><a class="product-visual product-open-link" href="' + detailUrl + '">' + visual + '<em class="product-discount">خصم ' + arabicDigits(pricing.percent) + '٪</em></a><div class="product-info"><span class="product-category">' + escapeHtml(displayBrand(productBrand(item)) || item.cat || "منتجات") + '</span><h3 class="product-name"><a class="product-name-link" href="' + detailUrl + '">' + escapeHtml(name) + '</a></h3><span class="product-price"><strong>' + escapeHtml(money(pricing.current)) + '</strong><del>' + escapeHtml(money(pricing.base)) + '</del></span>' + timer + '<a class="button-primary home-offer-cta" href="' + detailUrl + '">اكتشف العرض الآن ←</a></div></article>';
       }).join("");
       observeCloudImages();
     }
@@ -922,7 +937,7 @@
       const itemPricing = cartLinePricing(item, line);
       const price = itemPricing.current;
       const cartPriceHtml = itemPricing.percent > 0
-        ? '<small class="cart-original-price" style="display:block;color:#747b84;text-decoration:line-through;font-weight:700">قبل الخصم: ' + escapeHtml(money(itemPricing.base)) + '</small><strong class="cart-current-price" style="display:block;color:#b70e1b;font-size:15px;font-weight:1000">بعد الخصم: ' + escapeHtml(money(price)) + '</strong><span class="cart-discount-badge" style="display:inline-block;margin:3px 0 5px;padding:3px 8px;border-radius:7px;background:#fff0f1;color:#b70e1b;font-size:12px;font-weight:1000">خصم ' + itemPricing.percent + '%</span>'
+        ? '<small class="cart-original-price" style="display:block;color:#747b84;text-decoration:line-through;font-weight:700">قبل الخصم: ' + escapeHtml(money(itemPricing.base)) + '</small><strong class="cart-current-price" style="display:block;color:#b70e1b;font-size:15px;font-weight:1000">بعد الخصم: ' + escapeHtml(money(price)) + '</strong><span class="cart-discount-badge" style="display:inline-block;margin:3px 0 5px;padding:3px 8px;border-radius:7px;background:#fff0f1;color:#b70e1b;font-size:12px;font-weight:1000">خصم ' + arabicDigits(itemPricing.percent) + '٪</span>'
         : '<small class="cart-regular-price">' + escapeHtml(formatPrice(item.price)) + '</small>';
       const lineTotal = price === null ? "" : '<small class="cart-line-total">مجموع هذا المنتج: ' + escapeHtml(money(price * line.qty)) + '</small>' +
         (itemPricing.percent > 0 ? '<small class="cart-line-saving" style="display:block;color:#16834a;font-weight:900">وفرت ' + escapeHtml(money((itemPricing.base - price) * line.qty)) + '</small>' : '');
@@ -1188,7 +1203,7 @@
         '<h2 id="quickViewTitle">' + escapeHtml(name) + '</h2>' +
         '<p class="quick-view-description">' + escapeHtml(description) + '</p>' +
         (specs ? '<div class="quick-view-specs">' + escapeHtml(specs) + '</div>' : '') +
-        '<div class="quick-view-price">' + (productPricing(item).percent ? '<strong>'+escapeHtml(money(productPricing(item).current))+'</strong><del>'+escapeHtml(money(productPricing(item).base))+'</del><em class="product-discount">خصم '+productPricing(item).percent+'%</em>' : escapeHtml(formatPrice(item.price))) + (item.saleByPiece === true ? '<small class="product-price-note" style="display:inline-block;margin-inline-start:8px;padding:5px 9px;border:1px solid #f2c4c8;border-radius:8px;background:#fff3f4;color:#b20f1b;font-size:12px;font-weight:900">متاح البيع بالقطعة</small>' : '') + '</div>' +
+        '<div class="quick-view-price">' + (productPricing(item).percent ? '<strong>'+escapeHtml(money(productPricing(item).current))+'</strong><del>'+escapeHtml(money(productPricing(item).base))+'</del><em class="product-discount">خصم '+arabicDigits(productPricing(item).percent)+'٪</em>' : escapeHtml(formatPrice(item.price))) + (item.saleByPiece === true ? '<small class="product-price-note" style="display:inline-block;margin-inline-start:8px;padding:5px 9px;border:1px solid #f2c4c8;border-radius:8px;background:#fff3f4;color:#b20f1b;font-size:12px;font-weight:900">متاح البيع بالقطعة</small>' : '') + '</div>' +
         '<div class="quick-view-actions"><a class="quick-view-details" href="product.html?id=' + encodeURIComponent(String(item.id)) + '">عرض التفاصيل الكاملة</a>' +
         '<button class="button-primary" type="button" data-add="' + escapeHtml(item.id) + '"' + (soldOut ? ' disabled' : '') + '>' + (soldOut ? 'غير متاح حاليًا' : 'أضف إلى السلة') + '</button></div></div>';
       modal.classList.add("is-open");
@@ -1722,7 +1737,7 @@
       const code = item.sku || item.code || item.model || item.partNumber || "";
       return (index + 1) + ") " + cleanOrderProductName(item.name).slice(0, 160) +
         (brand ? "\nالماركة: " + brand : "") + (code ? "\nالكود: " + String(code).slice(0, 70) : "") +
-        (itemPricing.percent > 0 ? "\n🔥 عرض ساري - خصم " + itemPricing.percent + "%\nالسعر قبل الخصم: " + money(itemPricing.base) + "\nالسعر بعد الخصم: " + money(price) + (itemPricing.endsAt ? "\nينتهي العرض: " + new Date(itemPricing.endsAt).toLocaleString("ar-EG") : "") : "\nالسعر: " + (price === null ? "عند الاستفسار" : money(price))) +
+        (itemPricing.percent > 0 ? "\n🔥 عرض ساري - خصم " + arabicDigits(itemPricing.percent) + "٪\nالسعر قبل الخصم: " + money(itemPricing.base) + "\nالسعر بعد الخصم: " + money(price) + (itemPricing.endsAt ? "\nينتهي العرض: " + new Date(itemPricing.endsAt).toLocaleString("ar-EG") : "") : "\nالسعر: " + (price === null ? "عند الاستفسار" : money(price))) +
         "\nالكمية: " + line.qty +
         "\nالإجمالي: " + (price === null ? "عند الاستفسار" : money(price * line.qty)) +
         "\nرابط المنتج: " + productUrl;
