@@ -608,8 +608,21 @@ function validVisitDay(day) {
 const PUSH_APP_ID = "d87b624d-3b5b-46a9-aac0-ff545ae24022";
 const VISIT_PUSH_WINDOW_MS = 10 * 60 * 1000;
 
+/* The key comes from the Pages environment when it is set there, otherwise from
+   the one-time setup stored in D1 by /api/admin/onesignal-key. */
+async function resolvePushKey(env) {
+  if (env && env.ONESIGNAL_REST_API_KEY) return env.ONESIGNAL_REST_API_KEY;
+  if (!env || !env.VISITS_DB) return "";
+  try {
+    const row = await env.VISITS_DB.prepare("SELECT value FROM app_secrets WHERE key = 'onesignal_rest_api_key'").first();
+    return row ? String(row.value || "") : "";
+  } catch (_) {
+    return "";
+  }
+}
+
 async function sendAdminPush(env, opts) {
-  const apiKey = env && env.ONESIGNAL_REST_API_KEY;
+  const apiKey = await resolvePushKey(env);
   if (!apiKey) return { sent: false, reason: "push-not-configured" };
   const payload = {
     app_id: PUSH_APP_ID,
@@ -663,6 +676,44 @@ async function notifyNewVisit(env) {
     body: pending === 1 ? "زائر جديد دخل الموقع الآن." : "دخل " + pending + " زوار جدد على الموقع في آخر ١٠ دقائق.",
     data: { kind: "visit", count: pending }
   });
+}
+
+
+/* One-time setup for the OneSignal REST API key. Only a signed-in store admin can
+   store it; the value is never returned. */
+const PUSH_ADMIN_EMAILS = ["elgoharemahmoud@gmail.com", "ahmedelgohare90@gmail.com"];
+
+async function handleOneSignalKey(request, env) {
+  if (request.method === "GET") return visitJson({ configured: !!(await resolvePushKey(env)) }, 200, request);
+  if (request.method !== "POST") return visitJson({ error: "Method not allowed" }, 405, request);
+  const origin = request.headers.get("Origin") || "";
+  if (origin && origin !== new URL(request.url).origin) return visitJson({ error: "Forbidden" }, 403, request);
+  if (!env.VISITS_DB) return visitJson({ error: "Storage unavailable." }, 503, request);
+  const match = String(request.headers.get("Authorization") || "").match(/^Bearer (.+)$/);
+  if (!match) return visitJson({ error: "Sign in first." }, 401, request);
+  let email = "";
+  try {
+    const info = await fetch("https://oauth2.googleapis.com/tokeninfo?id_token=" + encodeURIComponent(match[1]), { signal: AbortSignal.timeout(8000) });
+    if (!info.ok) return visitJson({ error: "Invalid session." }, 401, request);
+    const data = await info.json();
+    if (String(data.aud || "") !== "wurth-29a1b") return visitJson({ error: "Wrong project." }, 403, request);
+    email = String(data.email || "").toLowerCase();
+  } catch (_) {
+    return visitJson({ error: "Could not verify the session." }, 503, request);
+  }
+  if (!PUSH_ADMIN_EMAILS.includes(email)) return visitJson({ error: "This account is not allowed." }, 403, request);
+  let body;
+  try { body = await request.json(); } catch { return visitJson({ error: "Invalid JSON" }, 400, request); }
+  const key = String(body.key || "").trim();
+  if (key.length < 20 || key.length > 200 || /\s/.test(key)) return visitJson({ error: "Invalid key." }, 400, request);
+  try {
+    await env.VISITS_DB.prepare("CREATE TABLE IF NOT EXISTS app_secrets (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at INTEGER NOT NULL)").run();
+    await env.VISITS_DB.prepare("INSERT INTO app_secrets(key, value, updated_at) VALUES('onesignal_rest_api_key', ?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at").bind(key, Date.now()).run();
+  } catch (error) {
+    console.error("Could not store the push key:", error && error.message);
+    return visitJson({ error: "Could not store the key." }, 503, request);
+  }
+  return visitJson({ ok: true, configured: true }, 200, request);
 }
 
 /* Called by customer-orders.js right after a new order document is written. */
@@ -2411,6 +2462,7 @@ export default {
     }
     if (url.pathname === "/api/visit-counts") return handleVisitCounts(request, env, ctx);
     if (url.pathname === "/api/notify-order") return handleNotifyOrder(request, env, ctx);
+    if (url.pathname === "/api/admin/onesignal-key") return handleOneSignalKey(request, env);
     if (url.pathname === "/api/product-view-count") return handleProductViewCount(request, env);
     if (url.pathname === "/api/traffic-source") return handleTrafficSource(request, env);
     if (url.pathname === "/api/store-events") return handleStoreEvents(request, env);
