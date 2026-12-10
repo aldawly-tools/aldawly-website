@@ -634,16 +634,40 @@ async function sendAdminPush(env, opts) {
   };
   if (opts.data) payload.data = opts.data;
   try {
-    const response = await fetch("https://api.onesignal.com/notifications", {
-      method: "POST",
-      headers: { "content-type": "application/json", authorization: "Key " + apiKey },
-      body: JSON.stringify(payload),
-      signal: AbortSignal.timeout(10000)
-    });
-    const result = await response.json().catch(() => ({}));
+    /* OneSignal issues two key formats. The current App API key (os_v2_app_...) is
+       sent as "Key <value>"; the older UUID-style REST key has historically also
+       been accepted as "Basic <value>" on the legacy host. Try the format that
+       matches the stored key first and fall back to the other one, so either kind
+       of key works without asking the store owner which one he copied. */
+    const attempts = String(apiKey).startsWith("os_v2_app_")
+      ? [
+        { scheme: "Key", url: "https://api.onesignal.com/notifications" },
+        { scheme: "Basic", url: "https://onesignal.com/api/v1/notifications" }
+      ]
+      : [
+        { scheme: "Key", url: "https://api.onesignal.com/notifications" },
+        { scheme: "Basic", url: "https://api.onesignal.com/notifications" },
+        { scheme: "Basic", url: "https://onesignal.com/api/v1/notifications" },
+        { scheme: "Key", url: "https://onesignal.com/api/v1/notifications" }
+      ];
+    const tried = [];
+    let response = null;
+    let result = {};
+    for (const attempt of attempts) {
+      response = await fetch(attempt.url, {
+        method: "POST",
+        headers: { "content-type": "application/json", authorization: attempt.scheme + " " + apiKey },
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(10000)
+      });
+      result = await response.json().catch(() => ({}));
+      tried.push({ scheme: attempt.scheme, host: new URL(attempt.url).host, status: response.status, errors: (result && result.errors) || null });
+      // A rejected credential is the only reason to try the next scheme.
+      if (response.ok || (response.status !== 401 && response.status !== 403)) break;
+    }
     if (!response.ok) {
       console.error("OneSignal rejected store push:", response.status, JSON.stringify(result.errors || result).slice(0, 300));
-      return { sent: false, reason: "onesignal-" + response.status, status: response.status, errors: result.errors || null };
+      return { sent: false, reason: "onesignal-" + response.status, status: response.status, errors: result.errors || null, tried };
     }
     // A bare 200 is acceptance of the request, not delivery. Only a message id proves
     // OneSignal took the notification, so that is what "sent" means here.
