@@ -3126,34 +3126,109 @@ async function dawlyRefreshPushState() {
   return active;
 }
 
+/* Records what OneSignal answered at each step, so a failure on his phone can be read
+   from the site instead of guessed at. */
+async function dawlyPushLog(stage, message) {
+  try {
+    const token = window.DawlyGetToken ? await window.DawlyGetToken() : "";
+    await fetch("/api/admin/onesignal-key", {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: "Bearer " + token },
+      body: JSON.stringify({ pushLog: { stage: String(stage || ""), message: String(message || "").slice(0, 300) } })
+    });
+  } catch (error) {
+    console.warn("Push log could not be sent:", error && error.message);
+  }
+}
+
+function dawlyErrorText(error) {
+  if (!error) return "unknown";
+  return (error.name ? error.name + ": " : "") + (error.message || String(error));
+}
+
 /* Switching OneSignal apps leaves the browser holding a push subscription made with
-   the previous app's key, and subscribing again then fails with InvalidStateError.
-   Drop that stale subscription once and retry, instead of asking him to clear site data. */
+   the previous app's key, and subscribing again under the new app fails. One tap now
+   performs the whole reset: drop that subscription, unregister the OneSignal worker,
+   clear its IndexedDB and cached flags, then reload and opt in clean under the current
+   app id. Every step is logged with the exact error OneSignal or the browser raised. */
 async function dawlySubscribeToPush(OneSignal) {
   try {
     await OneSignal.User.PushSubscription.optIn();
+    await dawlyPushLog("optIn-ok", "id=" + (OneSignal.User.pushSubscription.id || "none"));
     return;
   } catch (error) {
-    console.warn("Push opt-in failed, clearing a stale subscription and retrying:", error && error.message);
+    await dawlyPushLog("optIn-failed", dawlyErrorText(error));
   }
+  await dawlyPushLog("reset-start", "permission=" + (("Notification" in window) ? Notification.permission : "none"));
   try {
     const registrations = await navigator.serviceWorker.getRegistrations();
     for (const registration of registrations) {
-      if (!registration.pushManager) continue;
-      const existing = await registration.pushManager.getSubscription();
-      if (existing) await existing.unsubscribe();
+      try {
+        if (registration.pushManager) {
+          const existing = await registration.pushManager.getSubscription();
+          if (existing) {
+            await existing.unsubscribe();
+            await dawlyPushLog("unsubscribed", registration.scope);
+          }
+        }
+      } catch (error) {
+        await dawlyPushLog("unsubscribe-failed", dawlyErrorText(error));
+      }
+      if (String(registration.scope).indexOf("/onesignal/") !== -1) {
+        try {
+          await registration.unregister();
+          await dawlyPushLog("sw-unregistered", registration.scope);
+        } catch (error) {
+          await dawlyPushLog("sw-unregister-failed", dawlyErrorText(error));
+        }
+      }
     }
   } catch (error) {
-    console.warn("Could not clear the stale push subscription:", error && error.message);
+    await dawlyPushLog("sw-enum-failed", dawlyErrorText(error));
   }
-  await OneSignal.User.PushSubscription.optIn();
+  try {
+    if (indexedDB.databases) {
+      const databases = await indexedDB.databases();
+      for (const info of databases) {
+        const name = String(info && info.name || "");
+        if (/onesignal/i.test(name)) {
+          indexedDB.deleteDatabase(name);
+          await dawlyPushLog("idb-deleted", name);
+        }
+      }
+    }
+  } catch (error) {
+    await dawlyPushLog("idb-failed", dawlyErrorText(error));
+  }
+  try {
+    Object.keys(localStorage).filter(function (key) { return /^os_/i.test(key); }).forEach(function (key) { localStorage.removeItem(key); });
+    await dawlyPushLog("local-storage-cleared", "ok");
+  } catch (error) {
+    await dawlyPushLog("local-storage-failed", dawlyErrorText(error));
+  }
+  try { sessionStorage.setItem("dawly_push_reset", "1"); } catch (error) {}
+  await dawlyPushLog("reload", "after reset");
+  window.location.reload();
 }
 
 window.OneSignalDeferred = window.OneSignalDeferred || [];
-window.OneSignalDeferred.push(function (OneSignal) {
+window.OneSignalDeferred.push(async function (OneSignal) {
   try { OneSignal.User.PushSubscription.addEventListener("change", function () { dawlyRefreshPushState(); }); } catch (error) {}
   try { OneSignal.Notifications.addEventListener("permissionChange", function () { dawlyRefreshPushState(); }); } catch (error) {}
-  dawlyRefreshPushState();
+  let resume = null;
+  try { resume = sessionStorage.getItem("dawly_push_reset"); } catch (error) {}
+  if (resume === "1") {
+    try { sessionStorage.removeItem("dawly_push_reset"); } catch (error) {}
+    await dawlyPushLog("auto-resume", "permission=" + (("Notification" in window) ? Notification.permission : "none"));
+    try {
+      await OneSignal.User.PushSubscription.optIn();
+      await OneSignal.User.addTag("store_admin", "true");
+      await dawlyPushLog("auto-optIn-ok", "id=" + (OneSignal.User.pushSubscription.id || "none"));
+    } catch (error) {
+      await dawlyPushLog("auto-optIn-failed", dawlyErrorText(error));
+    }
+  }
+  await dawlyRefreshPushState();
 });
 document.addEventListener("DOMContentLoaded", function () {
   dawlyRefreshPushState();

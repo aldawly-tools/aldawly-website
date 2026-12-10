@@ -787,6 +787,16 @@ async function handleOneSignalKey(request, env) {
       }
       return visitJson({ configured: true, appId: PUSH_APP_ID, subscriptions: list }, 200, request);
     }
+    if (url.searchParams.get("logs") === "1") {
+      let logs = [];
+      try {
+        const rows = await env.VISITS_DB.prepare("SELECT ts, stage, message, ua FROM push_logs ORDER BY id DESC LIMIT 12").all();
+        logs = (rows && rows.results) || [];
+      } catch (error) {
+        logs = [{ stage: "read-failed", message: safeErrorMessage(error) }];
+      }
+      return visitJson({ configured: true, logs }, 200, request);
+    }
     if (url.searchParams.get("probe") === "1") {
       /* Isolates auth from everything else: a fake subscription id means nothing can be
          delivered, so a 200 or a complaint about the subscription proves the key was
@@ -854,6 +864,18 @@ async function handleOneSignalKey(request, env) {
   if (admin.error) return visitJson({ error: admin.error }, admin.status, request);
   let body;
   try { body = await request.json(); } catch { return visitJson({ error: "Invalid JSON" }, 400, request); }
+  /* The admin page reports what OneSignal answered at each step of a push reset, so a
+     failure on his phone can be read here instead of guessed at. */
+  if (body && body.pushLog && typeof body.pushLog === "object") {
+    try {
+      await env.VISITS_DB.prepare("CREATE TABLE IF NOT EXISTS push_logs (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER NOT NULL, stage TEXT, message TEXT, ua TEXT)").run();
+      await env.VISITS_DB.prepare("INSERT INTO push_logs(ts, stage, message, ua) VALUES(?,?,?,?)")
+        .bind(Date.now(), String(body.pushLog.stage || "").slice(0, 60), String(body.pushLog.message || "").slice(0, 300), String(request.headers.get("user-agent") || "").slice(0, 140)).run();
+    } catch (error) {
+      return visitJson({ error: "Could not log." }, 503, request);
+    }
+    return visitJson({ ok: true }, 200, request);
+  }
   if (body && body.test === true) {
     const push = await sendAdminPush(env, {
       title: "اختبار إشعارات الدولي",
