@@ -859,47 +859,201 @@ html.dawly-add-mode .admin-brand{display:none!important}
 <div id="categoryAuditResults" class="products" style="margin-top:12px"></div>
 </div><div class="field"><label for="productSearch">ابحث في المنتجات أو امسح الباركود</label><input id="productSearch" type="search" placeholder="اسم المنتج أو الماركة أو كود الباركود"><button class="light" id="openBarcodeScanner" type="button" style="margin-top:8px">📷 مسح باركود بالكاميرا</button></div><p class="muted" id="listSummary" aria-live="polite"></p><div class="products" id="productList"></div></div>
     <section class="card admin-panel hidden" id="inventoryPanel" role="tabpanel"><div class="actions" style="justify-content:space-between;align-items:center"><div><h2 style="margin:0">إدارة المخزون</h2><p class="muted">تحديث الكميات ومراجعة المنتجات النافدة أو القريبة من النفاد.</p></div><button class="light" type="button" id="refreshInventoryBtn">تحديث القائمة</button></div><div class="analytics-grid"><div class="analytics-card"><span>منتجات لها كمية مسجلة</span><strong id="inventoryTrackedCount">0</strong></div><div class="analytics-card"><span>نفد المخزون</span><strong id="inventoryOutCount">0</strong></div><div class="analytics-card"><span>تحتاج إعادة توفير</span><strong id="inventoryLowCount">0</strong></div></div><div class="inventory-alert-head"><div><strong>تنبيهات المخزون الذكية</strong><p class="muted">تنبيه تلقائي عند نفاد الكمية أو وصولها للحد الذي تحدده.</p></div><div style="display:flex;align-items:center;gap:8px;min-width:190px"><label for="inventoryLowThreshold" style="margin:0;white-space:nowrap">حد التنبيه</label><input id="inventoryLowThreshold" type="number" min="1" max="9999" step="1" value="5" style="max-width:100px"></div></div><div id="inventoryAlerts" aria-live="polite"></div><p class="status" id="inventoryStatus" aria-live="polite"></p><div class="field"><label for="inventorySearch">بحث في المخزون</label><input id="inventorySearch" type="search" placeholder="اسم المنتج أو الماركة أو رقم المنتج"></div><div id="inventoryList" class="products"></div></section>
+    <style id="pricing-redesign-2026-12-11">
+/* ===== إدارة الأسعار والعروض — تنسيق مرتب (موبايل أولًا) ===== */
+#pricingPanel{
+  --px-ink:#101828; --px-ink2:#5b6474; --px-ink3:#8b93a1;
+  --px-line:#eceef2; --px-line2:#f3f5f8; --px-soft:#f8f9fb;
+  --px-red:#d71920; --px-red-ink:#c4161d; --px-red-soft:#fdecec;
+  display:block!important;padding:0 0 104px!important}
+#pricingPanel *{box-sizing:border-box}
+
+/* رأس القسم */
+#pricingPanel .px-head{display:flex;align-items:center;gap:13px;padding:15px 15px;
+  border:1px solid var(--px-line);border-radius:16px;background:#fff;box-shadow:0 1px 2px rgba(16,24,40,.05)}
+#pricingPanel .px-head-mark{width:46px;height:46px;flex:0 0 46px;border-radius:14px;display:grid;place-items:center;
+  background:var(--px-red-soft);color:var(--px-red);font-size:22px;font-weight:900;line-height:1}
+#pricingPanel .px-head-text{min-width:0}
+#pricingPanel .px-head h2{margin:0;font-size:18px;font-weight:900;color:var(--px-ink);line-height:1.35}
+#pricingPanel .px-head p{margin:4px 0 0!important;font-size:12.5px!important;font-weight:600!important;
+  color:var(--px-ink2)!important;line-height:1.7!important}
+
+/* خطوات العمل */
+#pricingPanel .px-steps{display:flex;flex-wrap:wrap;gap:7px;margin:11px 0 0;padding:0;list-style:none}
+#pricingPanel .px-steps li{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;
+  border:1px solid var(--px-line);border-radius:999px;background:#fff;
+  font-size:11.5px;font-weight:700;color:var(--px-ink2);white-space:nowrap}
+#pricingPanel .px-steps span{width:17px;height:17px;border-radius:50%;display:grid;place-items:center;
+  background:var(--px-red-soft);color:var(--px-red-ink);font-size:10.5px;font-weight:900}
+
+/* البطاقات */
+#pricingPanel .px-grid{display:grid;grid-template-columns:1fr;gap:13px;margin-top:13px;align-items:start}
+#pricingPanel .px-card{display:flex;flex-direction:column;gap:13px;background:#fff;
+  border:1px solid var(--px-line);border-radius:16px;padding:15px;box-shadow:0 1px 2px rgba(16,24,40,.05)}
+#pricingPanel .px-card-head{display:flex;align-items:flex-start;gap:10px;padding-bottom:12px;
+  border-bottom:1px solid var(--px-line2)}
+#pricingPanel .px-card-step{width:27px;height:27px;flex:0 0 27px;border-radius:9px;display:grid;place-items:center;
+  background:var(--px-red);color:#fff;font-size:12.5px;font-weight:900;
+  box-shadow:0 8px 16px -10px rgba(215,25,32,.9)}
+#pricingPanel .px-card-head h3{margin:0;font-size:15.5px;font-weight:900;color:var(--px-ink);line-height:1.4}
+#pricingPanel .px-card-head p{margin:3px 0 0!important;font-size:11.5px!important;font-weight:600!important;
+  color:var(--px-ink3)!important;line-height:1.7!important}
+
+/* الحقول */
+#pricingPanel .px-form{display:grid!important;grid-template-columns:1fr!important;gap:12px!important;
+  max-width:none!important;margin:0!important}
+#pricingPanel .px-form .field{max-width:none!important;margin:0!important}
+#pricingPanel .px-form .field>label,#pricingPanel .px-form .field label{font-size:12.5px!important;
+  font-weight:800!important;color:var(--px-ink)!important;margin:0 0 6px!important;display:block!important}
+#pricingPanel .px-form .field input,#pricingPanel .px-form .field select{height:46px!important;
+  font-size:14px!important;border-radius:11px!important;padding:0 12px!important;border:1px solid var(--px-line)!important;
+  background:#fff!important;color:var(--px-ink)!important;width:100%!important}
+#pricingPanel .px-form .field input:focus,#pricingPanel .px-form .field select:focus{
+  border-color:#e3a6a8!important;box-shadow:0 0 0 3px #fdecec!important;outline:0!important}
+#pricingPanel .px-form .field small{display:block;margin:6px 0 0!important;font-size:11px!important;
+  font-weight:600!important;color:var(--px-ink3)!important;line-height:1.6!important}
+
+/* الأزرار */
+#pricingPanel .px-actions{display:grid!important;grid-template-columns:1fr!important;gap:9px!important;
+  max-width:none!important;margin:0!important}
+#pricingPanel .px-actions button{width:100%!important;height:46px!important;border-radius:12px!important;
+  font-size:14px!important;font-weight:800!important;cursor:pointer!important}
+#pricingPanel .px-actions button.light{background:#fff!important;border:1.5px solid #f2c9cb!important;
+  color:var(--px-red-ink)!important;box-shadow:none!important}
+#pricingPanel .px-actions button.light:hover{background:#fff7f7!important;border-color:#e8a9ac!important}
+#pricingPanel .px-actions button.red{box-shadow:0 10px 20px -14px rgba(215,25,32,.95)!important}
+#pricingPanel .px-actions button.red:disabled{background:#f6dedf!important;color:#c4161d!important;
+  border-color:#f6dedf!important;box-shadow:none!important;cursor:not-allowed!important;opacity:1!important}
+#pricingPanel .px-actions button:focus-visible{outline:2px solid #e3a6a8;outline-offset:2px}
+
+/* رسالة الحالة */
+#pricingPanel .status{margin:0!important;border-radius:11px!important;font-size:12px!important;line-height:1.7!important}
+
+/* المعاينة */
+#pricingPanel .px-preview{margin:0!important;padding:12px!important;border:1px solid var(--px-line)!important;
+  border-radius:14px!important;background:var(--px-soft)!important}
+#pricingPanel .px-preview .order-top{margin:0 0 8px!important;display:flex!important;align-items:center!important;
+  justify-content:space-between!important;gap:8px!important;flex-wrap:wrap!important}
+#pricingPanel .px-preview .order-top strong{font-size:13px!important;font-weight:900!important;color:var(--px-ink)!important}
+#pricingPanel .px-preview-summary{margin:0 0 10px!important;font-size:11.5px!important;font-weight:600!important;
+  color:var(--px-ink2)!important;line-height:1.75!important}
+#pricingPanel .px-table-wrap{overflow:auto;max-height:300px;border:1px solid var(--px-line);border-radius:12px;background:#fff}
+#pricingPanel .px-table{width:100%;border-collapse:collapse;min-width:400px;font-size:12.5px;text-align:right}
+#pricingPanel .px-table thead th{position:sticky;top:0;z-index:1;background:#f7f8fa!important;color:var(--px-ink2)!important;
+  font-size:11px!important;font-weight:800!important;padding:9px 8px!important;white-space:nowrap;
+  border-bottom:1px solid var(--px-line)!important}
+#pricingPanel .px-table tbody td{padding:9px 8px!important;font-size:12px!important;color:var(--px-ink)!important;
+  border-top:1px solid var(--px-line2)!important;vertical-align:middle!important;
+  font-variant-numeric:tabular-nums;line-height:1.6!important}
+#pricingPanel .px-table tbody tr:nth-child(even){background:#fcfcfd}
+
+/* أسفل البطاقة */
+#pricingPanel .px-card-foot{display:flex;flex-direction:column;gap:7px;margin-top:auto;
+  padding-top:12px;border-top:1px solid var(--px-line2)}
+#pricingPanel .px-card-foot button{width:auto!important;align-self:flex-start;height:40px!important;
+  padding:0 14px!important;border-radius:10px!important;font-size:12px!important;font-weight:800!important}
+#pricingPanel .px-card-foot small{font-size:10.5px!important;font-weight:600!important;
+  color:var(--px-ink3)!important;line-height:1.65!important}
+
+/* ملاحظات القسم */
+#pricingPanel .px-note{margin-top:13px;padding:14px 15px;border-radius:14px;
+  background:#fff8f8;border:1px solid #f6dedf;color:#7a1015}
+#pricingPanel .px-note strong{display:block;font-size:13px;font-weight:900;margin:0 0 7px}
+#pricingPanel .px-note ul{margin:0;padding-inline-start:17px;display:grid;gap:5px}
+#pricingPanel .px-note li{font-size:11.5px;font-weight:600;line-height:1.7}
+
+@media(min-width:860px){
+  #pricingPanel .px-head{padding:18px 20px}
+  #pricingPanel .px-head h2{font-size:20px}
+  #pricingPanel .px-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  #pricingPanel .px-card{padding:18px}
+  #pricingPanel .px-form{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  #pricingPanel .px-actions{grid-template-columns:1fr 1fr!important}
+  #pricingPanel .px-actions button{height:44px!important;font-size:13.5px!important}
+  #pricingPanel .px-note li{font-size:12px}
+}
+</style>
     <section class="card admin-panel hidden" id="pricingPanel" role="tabpanel">
-      <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px"><span style="display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:#fff3c4;color:#8a5a00;font-size:25px">٪</span><div><h2 style="margin:0">إدارة الأسعار والعروض</h2><p class="muted" style="margin:4px 0 0">اختار العملية المطلوبة، راجع النتيجة، وبعدها أكد التطبيق.</p></div></div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:18px">
-        <div style="border:1px solid #e5e7eb;border-radius:16px;padding:16px;background:#fff">
-          <div style="font-size:12px;font-weight:800;color:#8a5a00;margin-bottom:6px">العملية الأولى</div>
-          <h3 style="margin:0 0 6px">تعديل السعر الأساسي</h3>
-          <p class="muted">يزيد أو يقلل السعر المسجل للمنتج نفسه. لا تستخدم هذا الخيار لإنشاء عرض مؤقت.</p>
-          <div class="product-control-grid">
+      <header class="px-head">
+        <span class="px-head-mark" aria-hidden="true">٪</span>
+        <div class="px-head-text">
+          <h2>إدارة الأسعار والعروض</h2>
+          <p class="muted">اختار العملية المطلوبة، راجع النتيجة، وبعدها أكد التطبيق.</p>
+        </div>
+      </header>
+      <ol class="px-steps" aria-label="خطوات العمل">
+        <li><span>١</span> اضبط النسبة والمدة</li>
+        <li><span>٢</span> راجع المعاينة</li>
+        <li><span>٣</span> أكّد التفعيل</li>
+      </ol>
+      <div class="px-grid">
+        <article class="px-card">
+          <div class="px-card-head">
+            <span class="px-card-step" aria-hidden="true">١</span>
+            <div>
+              <h3>تعديل السعر الأساسي</h3>
+              <p class="muted">يزيد أو يقلل السعر المسجل للمنتج نفسه. لا تستخدم هذا الخيار لإنشاء عرض مؤقت.</p>
+            </div>
+          </div>
+          <div class="px-form product-control-grid">
             <div class="field"><label for="bulkPriceMode">نوع التعديل</label><select id="bulkPriceMode"><option value="increase">زيادة الأسعار</option><option value="decrease">تخفيض الأسعار</option></select></div>
             <div class="field"><label for="bulkPricePercent">النسبة (%)</label><input id="bulkPricePercent" type="number" min="0.01" max="500" step="0.01" value="10" inputmode="decimal"><small>من 0.01% إلى 500%.</small></div>
           </div>
-          <div class="actions" style="margin-top:12px"><button class="light" id="previewBulkPricesBtn" type="button">1) معاينة التغيير</button><button class="red" id="applyBulkPricesBtn" type="button" disabled>2) تأكيد وتطبيق</button></div>
-          <p class="status" id="bulkPriceStatus" aria-live="polite"></p>
-          <div id="bulkPricePreview" class="hidden" style="margin-top:12px">
-            <div class="order-top"><strong>مراجعة الأسعار قبل الحفظ</strong><span class="pill" id="bulkPriceCount"></span></div>
-            <div class="muted" id="bulkPriceSummary" style="margin:8px 0"></div>
-            <div style="overflow:auto;max-height:300px;border:1px solid #e6e8eb;border-radius:12px"><table style="width:100%;border-collapse:collapse;min-width:440px;font-size:13px;text-align:right"><thead style="position:sticky;top:0;background:#f5f6f8"><tr><th style="padding:10px">المنتج</th><th style="padding:10px">السعر الحالي</th><th style="padding:10px">السعر الجديد</th></tr></thead><tbody id="bulkPricePreviewRows"></tbody></table></div>
+          <div class="px-actions actions">
+            <button class="light" id="previewBulkPricesBtn" type="button">1) معاينة التغيير</button>
+            <button class="red" id="applyBulkPricesBtn" type="button" disabled>2) تأكيد وتطبيق</button>
           </div>
-          <div class="actions" style="margin-top:12px"><button class="light" id="undoBulkPricesBtn" type="button">تراجع عن آخر تعديل للأسعار</button></div>
-          <small class="muted">التراجع يخص آخر عملية جماعية فقط، ويتخطى أي منتج تغير سعره يدويًا بعدها.</small>
-        </div>
-        <div style="border:1px solid #e5e7eb;border-radius:16px;padding:16px;background:#fff">
-          <div style="font-size:12px;font-weight:800;color:#8a5a00;margin-bottom:6px">العملية الثانية</div>
-          <h3 style="margin:0 0 6px">إنشاء خصم / عرض</h3>
-          <p class="muted">يظهر السعر القديم مشطوبًا والسعر بعد الخصم. السعر الأساسي لا يتغير.</p>
-          <div class="product-control-grid">
+          <p class="status" id="bulkPriceStatus" aria-live="polite"></p>
+          <div id="bulkPricePreview" class="hidden px-preview">
+            <div class="order-top"><strong>مراجعة الأسعار قبل الحفظ</strong><span class="pill" id="bulkPriceCount"></span></div>
+            <div class="muted px-preview-summary" id="bulkPriceSummary"></div>
+            <div class="px-table-wrap"><table class="px-table"><thead><tr><th>المنتج</th><th>السعر الحالي</th><th>السعر الجديد</th></tr></thead><tbody id="bulkPricePreviewRows"></tbody></table></div>
+          </div>
+          <div class="px-card-foot">
+            <button class="light" id="undoBulkPricesBtn" type="button">تراجع عن آخر تعديل للأسعار</button>
+            <small class="muted">التراجع يخص آخر عملية جماعية فقط، ويتخطى أي منتج تغير سعره يدويًا بعدها.</small>
+          </div>
+        </article>
+        <article class="px-card">
+          <div class="px-card-head">
+            <span class="px-card-step" aria-hidden="true">٢</span>
+            <div>
+              <h3>إنشاء خصم / عرض</h3>
+              <p class="muted">يظهر السعر القديم مشطوبًا والسعر بعد الخصم. السعر الأساسي لا يتغير.</p>
+            </div>
+          </div>
+          <div class="px-form product-control-grid">
             <div class="field"><label for="bulkDiscountPercent">نسبة الخصم (%)</label><input id="bulkDiscountPercent" type="number" min="1" max="90" step="1" value="10" inputmode="numeric"><small>من 1% إلى 90%.</small></div>
             <div class="field"><label for="bulkDiscountScope">تطبيق على</label><select id="bulkDiscountScope"><option value="all">كل المنتجات المسعّرة</option><option value="clear">إزالة الخصومات الحالية</option></select></div>
           </div>
-          <div class="product-control-grid" id="bulkDiscountScheduleFields">
+          <div class="px-form product-control-grid" id="bulkDiscountScheduleFields">
             <div class="field"><label for="bulkDiscountStartsAt">يبدأ العرض (اختياري)</label><input id="bulkDiscountStartsAt" type="datetime-local"><small>اتركه فارغًا ليبدأ فورًا.</small></div>
             <div class="field"><label for="bulkDiscountEndsAt">ينتهي العرض (اختياري)</label><input id="bulkDiscountEndsAt" type="datetime-local"><small>اتركه فارغًا ليظل العرض مستمرًا حتى إزالته يدويًا.</small></div>
           </div>
-          <div class="actions" style="margin-top:12px"><button class="light" id="previewBulkDiscountBtn" type="button">1) معاينة العرض</button><button class="red" id="applyBulkDiscountBtn" type="button" disabled>2) تأكيد وتفعيل العرض</button></div>
+          <div class="px-actions actions">
+            <button class="light" id="previewBulkDiscountBtn" type="button">1) معاينة العرض</button>
+            <button class="red" id="applyBulkDiscountBtn" type="button" disabled>2) تأكيد وتفعيل العرض</button>
+          </div>
           <p class="status" id="bulkDiscountStatus" aria-live="polite"></p>
-          <div id="bulkDiscountPreview" class="hidden" style="margin-top:12px"><div class="order-top"><strong>مراجعة العرض قبل التفعيل</strong><span class="pill" id="bulkDiscountCount"></span></div><div class="muted" id="bulkDiscountSummary" style="margin:8px 0"></div><div style="overflow:auto;max-height:300px;border:1px solid #e6e8eb;border-radius:12px"><table style="width:100%;border-collapse:collapse;min-width:420px;font-size:13px;text-align:right"><thead style="position:sticky;top:0;background:#f5f6f8"><tr><th style="padding:9px">المنتج</th><th style="padding:9px">السعر الأصلي</th><th style="padding:9px">بعد الخصم</th><th style="padding:9px">الخصم</th></tr></thead><tbody id="bulkDiscountPreviewRows"></tbody></table></div></div>
-          <div class="actions" style="margin-top:12px"><button class="light" id="undoBulkDiscountBtn" type="button">تراجع عن آخر خصم جماعي</button></div>
-          <small class="muted">العرض ينعكس على بطاقات المنتجات والتفاصيل والسلة، مع الاحتفاظ بالسعر الأصلي.</small>
-        </div>
+          <div id="bulkDiscountPreview" class="hidden px-preview">
+            <div class="order-top"><strong>مراجعة العرض قبل التفعيل</strong><span class="pill" id="bulkDiscountCount"></span></div>
+            <div class="muted px-preview-summary" id="bulkDiscountSummary"></div>
+            <div class="px-table-wrap"><table class="px-table"><thead><tr><th>المنتج</th><th>السعر الأصلي</th><th>بعد الخصم</th><th>الخصم</th></tr></thead><tbody id="bulkDiscountPreviewRows"></tbody></table></div>
+          </div>
+          <div class="px-card-foot">
+            <button class="light" id="undoBulkDiscountBtn" type="button">تراجع عن آخر خصم جماعي</button>
+            <small class="muted">العرض ينعكس على بطاقات المنتجات والتفاصيل والسلة، مع الاحتفاظ بالسعر الأصلي.</small>
+          </div>
+        </article>
       </div>
-      <div style="margin-top:14px;padding:12px 14px;border-radius:12px;background:#fff8df;border:1px solid #f2df9c;color:#674b0b;font-size:13px">تنبيه: العمليتان تؤثران على جميع المنتجات ذات الأسعار الرقمية، وليس منتجًا واحدًا. راجع جدول المعاينة قبل التأكيد. المنتجات التي سعرها «عند الاستفسار» يتم تخطيها.</div>
+      <div class="px-note" role="note">
+        <strong>قبل ما تأكد</strong>
+        <ul>
+          <li>العمليتان تؤثران على جميع المنتجات ذات الأسعار الرقمية، وليس منتجًا واحدًا.</li>
+          <li>راجع جدول المعاينة قبل التأكيد.</li>
+          <li>المنتجات التي سعرها «عند الاستفسار» يتم تخطيها.</li>
+        </ul>
+      </div>
     </section>
     <section class="card admin-panel hidden" id="postPanel" role="tabpanel">
       <h2>منشئ بوستات فيسبوك</h2><p class="muted">اختار منتجًا من المتجر وسيتم تجهيز نص تسويقي قابل للتعديل والنسخ. راجع السعر والمواصفات قبل النشر.</p>
