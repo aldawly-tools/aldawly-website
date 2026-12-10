@@ -3091,10 +3091,12 @@ $("enablePushBtn").addEventListener("click", async function () {
       message(pushStatus, "تم السماح بإذن Chrome، لكن OneSignal لم يكتمل تشغيله. تفاصيل الخطأ: " + (window.__oneSignalLoadError || "لم يصل رد من خادم OneSignal. افتح الصفحة مجددًا بعد تحديث النشر."));
       return;
     }
-    await OneSignal.User.PushSubscription.optIn();
+    await dawlySubscribeToPush(OneSignal);
     await OneSignal.User.addTag("store_admin", "true");
-    message(pushStatus, "تم تفعيل إشعارات الزوار والطلبات على هذا الهاتف.");
-    const state = $("visitorNotificationState"); if (state) state.textContent = "مفعّلة";
+    const subscribed = await dawlyRefreshPushState();
+    message(pushStatus, subscribed
+      ? "تم تفعيل إشعارات الزوار والطلبات على هذا الهاتف."
+      : "تم السماح بالإشعارات، لكن الاشتراك لم يكتمل بعد. اضغط الزر مرة أخرى، أو حدّث الصفحة وحاول مرة ثانية.");
   } catch (error) {
     console.error("Notification activation error:", error);
     message(pushStatus, error && error.message ? error.message : "تعذر تفعيل الإشعارات. تحقق من إعدادات Chrome والاتصال.");
@@ -3102,6 +3104,62 @@ $("enablePushBtn").addEventListener("click", async function () {
     button.disabled = false;
   }
 });
+
+/* The activation card must show what OneSignal actually holds, not a label written
+   once by the click handler: a reload used to reset it to "not activated" even
+   while the device was subscribed. */
+async function dawlyRefreshPushState() {
+  const state = $("visitorNotificationState");
+  let active = false;
+  try {
+    const OneSignal = window.__oneSignalInstance;
+    if (OneSignal && "Notification" in window) {
+      const permission = OneSignal.Notifications ? OneSignal.Notifications.permission : (Notification.permission === "granted");
+      const subscription = OneSignal.User && OneSignal.User.pushSubscription;
+      const id = subscription && subscription.id;
+      active = !!permission && !!id && subscription.optedIn !== false;
+    }
+  } catch (error) {
+    active = false;
+  }
+  if (state) state.textContent = active ? "مفعّلة" : "لم يتم التفعيل";
+  return active;
+}
+
+/* Switching OneSignal apps leaves the browser holding a push subscription made with
+   the previous app's key, and subscribing again then fails with InvalidStateError.
+   Drop that stale subscription once and retry, instead of asking him to clear site data. */
+async function dawlySubscribeToPush(OneSignal) {
+  try {
+    await OneSignal.User.PushSubscription.optIn();
+    return;
+  } catch (error) {
+    console.warn("Push opt-in failed, clearing a stale subscription and retrying:", error && error.message);
+  }
+  try {
+    const registrations = await navigator.serviceWorker.getRegistrations();
+    for (const registration of registrations) {
+      if (!registration.pushManager) continue;
+      const existing = await registration.pushManager.getSubscription();
+      if (existing) await existing.unsubscribe();
+    }
+  } catch (error) {
+    console.warn("Could not clear the stale push subscription:", error && error.message);
+  }
+  await OneSignal.User.PushSubscription.optIn();
+}
+
+window.OneSignalDeferred = window.OneSignalDeferred || [];
+window.OneSignalDeferred.push(function (OneSignal) {
+  try { OneSignal.User.PushSubscription.addEventListener("change", function () { dawlyRefreshPushState(); }); } catch (error) {}
+  try { OneSignal.Notifications.addEventListener("permissionChange", function () { dawlyRefreshPushState(); }); } catch (error) {}
+  dawlyRefreshPushState();
+});
+document.addEventListener("DOMContentLoaded", function () {
+  dawlyRefreshPushState();
+  window.setTimeout(dawlyRefreshPushState, 2500);
+});
+
 async function dawlyAdminLogout(){
   const buttons=[$("logoutBtn"),$("dawlyPersistentLogout")].filter(Boolean);
   buttons.forEach(button=>button.disabled=true);

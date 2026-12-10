@@ -760,6 +760,33 @@ async function handleOneSignalKey(request, env) {
     const admin = await adminEmailFromRequest(request);
     if (admin.error) return visitJson({ error: admin.error }, admin.status, request);
     if (!storedKey) return visitJson({ configured: false }, 200, request);
+    if (url.searchParams.get("subs") === "1") {
+      /* Read-only: what OneSignal actually holds for this app, so the admin card and
+         the send result can be checked against reality instead of a local label. */
+      let list;
+      try {
+        const response = await fetch("https://api.onesignal.com/apps/" + encodeURIComponent(PUSH_APP_ID) + "/subscriptions?limit=20", {
+          headers: { authorization: "Key " + storedKey },
+          signal: AbortSignal.timeout(10000)
+        });
+        const data = await response.json().catch(() => ({}));
+        const subs = Array.isArray(data.subscriptions) ? data.subscriptions : [];
+        list = {
+          status: response.status,
+          total: data.total_count === undefined ? subs.length : data.total_count,
+          sample: subs.slice(0, 10).map((item) => ({
+            id: String(item.id || "").slice(0, 8),
+            type: item.type || null,
+            enabled: item.enabled === undefined ? null : item.enabled,
+            tags: item.tags || null,
+            lastActive: item.last_active || null
+          }))
+        };
+      } catch (error) {
+        list = { error: safeErrorMessage(error) };
+      }
+      return visitJson({ configured: true, appId: PUSH_APP_ID, subscriptions: list }, 200, request);
+    }
     if (url.searchParams.get("probe") === "1") {
       /* Isolates auth from everything else: a fake subscription id means nothing can be
          delivered, so a 200 or a complaint about the subscription proves the key was
