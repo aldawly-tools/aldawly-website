@@ -724,7 +724,11 @@ async function handleOneSignalKey(request, env) {
     return visitJson({ ok: true, push }, 200, request);
   }
   const key = String(body.key || "").trim();
-  if (key.length < 20 || key.length > 200 || /\s/.test(key)) return visitJson({ error: "Invalid key." }, 400, request);
+  // Accepts both key formats OneSignal issues: the legacy REST API key (UUID-like,
+  // 36-50 chars) and the current App API key (os_v2_app_..., 70+ chars). Both are
+  // sent as "Authorization: Key <value>" to api.onesignal.com.
+  const looksLikeKey = /^(os_v2_app_[A-Za-z0-9_-]{20,}|[A-Za-z0-9-]{20,})$/.test(key) && key.length <= 400;
+  if (!looksLikeKey) return visitJson({ error: "Invalid key." }, 400, request);
   try {
     await env.VISITS_DB.prepare("CREATE TABLE IF NOT EXISTS app_secrets (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at INTEGER NOT NULL)").run();
     await env.VISITS_DB.prepare("INSERT INTO app_secrets(key, value, updated_at) VALUES('onesignal_rest_api_key', ?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at").bind(key, Date.now()).run();
