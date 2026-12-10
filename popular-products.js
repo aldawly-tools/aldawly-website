@@ -13,9 +13,46 @@
     });
   }
 
-  function money(value) {
-    const n = Number(String(value == null ? "" : value).replace(/[^0-9.]/g, ""));
-    return Number.isFinite(n) && n > 0 ? new Intl.NumberFormat("ar-EG").format(n) + " ج.م" : "للاستفسار عن السعر";
+  function parsePrice(value) {
+    let text = String(value == null ? "" : value).trim();
+    if (!text) return null;
+    text = text
+      .replace(/[٠-٩]/g, function (d) { return String("٠١٢٣٤٥٦٧٨٩".indexOf(d)); })
+      .replace(/[۰-۹]/g, function (d) { return String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)); })
+      .replace(/(?:جنيه(?:\s*مصري)?|ج\.?م\.?|ج\.?|EGP|LE)/gi, "")
+      .replace(/[\s,،٬]/g, "");
+    if (!/^\d+(?:\.\d+)?$/.test(text)) return null;
+    const amount = Number(text);
+    return Number.isFinite(amount) && amount > 0 ? amount : null;
+  }
+
+  function money(amount) {
+    return "EGP " + new Intl.NumberFormat("en-US", {maximumFractionDigits: 2}).format(amount);
+  }
+
+  function productPricing(item) {
+    const base = parsePrice(item && item.price);
+    const now = Date.now();
+    const bulkStart = item && item.bulkDiscountStartsAt ? Date.parse(item.bulkDiscountStartsAt) : NaN;
+    const bulkEnd = item && item.bulkDiscountEndsAt ? Date.parse(item.bulkDiscountEndsAt) : NaN;
+    const hasBulkSchedule = !!(item && item.bulkDiscountStartsAt && item.bulkDiscountEndsAt);
+    const bulkNotStarted = hasBulkSchedule && (!Number.isFinite(bulkStart) || now < bulkStart);
+    const bulkExpired = hasBulkSchedule && (!Number.isFinite(bulkEnd) || now >= bulkEnd);
+    const timerEnabled = item && item.offerTimerEnabled === true;
+    const offerEnd = timerEnabled ? Date.parse(item.offerEndsAt || "") : NaN;
+    const offerExpired = timerEnabled && (!Number.isFinite(offerEnd) || offerEnd <= now);
+    const percent = (bulkNotStarted || bulkExpired || offerExpired) ? 0 : Math.max(0, Math.min(90, Number(item && item.discountPercent) || 0));
+    const current = base === null ? null : (percent ? Math.round(base * (1 - percent / 100) * 100) / 100 : base);
+    return {base: base, current: current, percent: percent};
+  }
+
+  function priceMarkup(product) {
+    const pricing = productPricing(product);
+    if (pricing.current === null) return esc("للاستفسار عن السعر");
+    if (!pricing.percent) return esc(money(pricing.current));
+    return '<strong>' + esc(money(pricing.current)) + '</strong>' +
+      '<del>' + esc(money(pricing.base)) + '</del>' +
+      '<em class="product-discount">خصم ' + pricing.percent + '%</em>';
   }
 
   function render(items) {
@@ -45,7 +82,7 @@
         '<a class="product-visual product-open-link" href="' + href + '">' + image + '<span class="popular-view-badge">الأكثر مشاهدة</span></a>' +
         '<div class="product-info"><span class="product-category">' + esc(brand) + '</span>' +
         '<h3 class="product-name"><a class="product-name-link" href="' + href + '">' + esc(name) + '</a></h3>' +
-        '<span class="product-price">' + money(product.price) + '</span>' +
+        '<span class="product-price' + (productPricing(product).current === null ? ' price-on-request' : '') + '">' + priceMarkup(product) + '</span>' +
         '<small class="popular-view-count">👁 ' + new Intl.NumberFormat("ar-EG").format(total) + ' مشاهدة</small></div></article>';
     }).join("");
 
