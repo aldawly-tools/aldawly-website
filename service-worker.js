@@ -1,4 +1,4 @@
-const CACHE_NAME = "aldawly-tools-v32-admin-network-only";
+const CACHE_NAME = "aldawly-tools-v33-push-optin";
 const APP_SHELL = [
   "/",
   "/index.html",
@@ -12,6 +12,9 @@ const APP_SHELL = [
 ];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
+});
+self.addEventListener("message", event => {
+  if (event.data && event.data.type === "skipWaiting") self.skipWaiting();
 });
 self.addEventListener("activate", event => {
   event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key)))).then(() => self.clients.claim()));
@@ -38,6 +41,8 @@ self.addEventListener("fetch", event => {
   // Admin pages are never cached: a stale admin.html keeps running old code after a
   // deploy, which is how a fixed activation button kept failing on the same phone.
   if (requestUrl.pathname === "/admin" || requestUrl.pathname === "/admin.html") return;
+  // The push opt-in page must always be the live copy: a cached one would hide a fix.
+  if (requestUrl.pathname === "/push-optin" || requestUrl.pathname === "/push-optin.html") return;
   // Respect the site's Cache-Control headers so versioned JS/CSS and images
   // can use the browser HTTP cache on repeat visits.
   const networkRequest = request.mode === "navigate" ? new Request(request, { cache: "no-store" }) : request;
