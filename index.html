@@ -776,14 +776,14 @@ html body .brand-mark{
  <div class="qs-hero-card">
   <div class="qs-hero-media">
    <img id="qsHeroImg" alt="متر الليزر WÜRTH WDM 8-14" width="520" height="520">
-   <div class="qs-price-tag"><b>٢٠٬٠٠٠ <span>ج.م</span></b><small>آخر سعر معلن</small></div>
+   <div class="qs-price-tag has-offer" id="qsHeroPrice"><b>١٨٬٠٠٠ <span>ج.م</span></b><del>٢٠٬٠٠٠ ج.م</del><small id="qsHeroPriceNote"><span id="qsHeroPriceLabel">خصم ١٠٪</span><span class="qs-offer-eta" id="qsHeroPriceEta"> · ينتهي خلال ٢٣ ساعة</span></small></div>
   </div>
   <div class="qs-hero-copy">
-   <span class="qs-pill">عرض الأسبوع · خصم ١٠٪</span>
-   <h1 id="qsHeroTitle">متر الليزر <span class="latin" dir="ltr">WÜRTH WDM 8-14</span><br>مدى 200 متر — <em>٢٠٬٠٠٠ ج.م</em></h1>
+   <span class="qs-pill" id="qsHeroPill">عرض الأسبوع · خصم ١٠٪</span>
+   <h1 id="qsHeroTitle">متر الليزر <span class="latin" dir="ltr">WÜRTH WDM 8-14</span><br>مدى 200 متر — <em id="qsHeroH1Price">١٨٬٠٠٠ ج.م</em></h1>
    <p>جهّز شغلك بالأداة الصح: عدد أصلية ومستوردة بضمان الماركة، ودعم فني يساعدك تختار قبل ما تشتري.</p>
    <div class="qs-acts">
-    <a class="qs-btn-wa" href="https://wa.me/201024787222?text=%D8%A3%D9%86%D8%A7%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B7%D9%84%D8%A8%3A%20W%C3%9CRTH%20WDM%208-14%20(200%20%D9%85%D8%AA%D8%B1)%20-%2020%2C000%20%D8%AC.%D9%85" target="_blank" rel="noopener"><span class="qs-wa-dot" aria-hidden="true"></span>اطلب على واتساب</a>
+    <a class="qs-btn-wa" id="qsHeroWa" data-wa-base="1" href="https://wa.me/201024787222?text=%D8%A3%D9%86%D8%A7%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B7%D9%84%D8%A8%3A%20W%C3%9CRTH%20WDM%208-14%20(200%20%D9%85%D8%AA%D8%B1)%20-%2020%2C000%20%D8%AC.%D9%85" target="_blank" rel="noopener"><span class="qs-wa-dot" aria-hidden="true"></span>اطلب على واتساب</a>
     <a class="qs-btn-line" href="#products">كل المنتجات</a>
    </div>
    <div class="qs-facts">
@@ -1659,7 +1659,99 @@ html body .masthead .search-form button{height:100%!important;background:#fff!im
     var p=card.querySelector('.product-price, .price, [class*="price"]');
     return (p&&p.textContent||'').replace(/\s+/g,' ').trim();
   }
+  /* --- hero: image + offer price come from product #1 itself, never from
+     whichever product card happens to be first in the DOM ------------- */
+  var HERO_ID='1', HERO_IMAGE_FALLBACK='1_1794627456285_0', HERO_WA='https://wa.me/201024787222?text=';
+  function arNum(n){
+    var s=String(Math.round(Number(n))).replace(/\B(?=(\d{3})+(?!\d))/g,'٬');
+    return s.replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.charAt(Number(d));});
+  }
+  function heroProduct(){
+    var list=window.DAWLY_PRODUCTS||[];
+    for(var i=0;i<list.length;i++){if(list[i]&&String(list[i].id)===HERO_ID)return list[i];}
+    return null;
+  }
+  function heroImageId(p){
+    if(p&&p.imageId&&String(p.imageId).trim())return String(p.imageId);
+    if(p&&Array.isArray(p.imageIds)){
+      for(var i=0;i<p.imageIds.length;i++){var v=p.imageIds[i];if(v!=null&&String(v).trim())return String(v);}
+    }
+    return HERO_IMAGE_FALLBACK;
+  }
+  var heroImagePending=false;
+  function loadHeroImage(){
+    var hero=document.getElementById('qsHeroImg');
+    if(!hero||hero.getAttribute('src')||heroImagePending)return;
+    if(typeof window.DAWLY_LOAD_PRODUCT_IMAGE!=='function')return;
+    var id=heroImageId(heroProduct());
+    heroImagePending=true;
+    window.DAWLY_LOAD_PRODUCT_IMAGE(id).then(function(url){
+      if(url&&hero.isConnected){hero.src=url;hero.setAttribute('data-hero-image',id);}
+      heroImagePending=false;
+    }).catch(function(){heroImagePending=false;});
+  }
+  function heroPricing(p){
+    if(!p)return null;
+    var base=Number(String(p.price==null?'':p.price).replace(/[^0-9.]/g,''));
+    if(!base||!isFinite(base))return null;
+    var now=Date.now();
+    var hasBulk=!!(p.bulkDiscountStartsAt&&p.bulkDiscountEndsAt);
+    var bs=hasBulk?Date.parse(p.bulkDiscountStartsAt):NaN;
+    var be=hasBulk?Date.parse(p.bulkDiscountEndsAt):NaN;
+    var notStarted=hasBulk&&(!isFinite(bs)||now<bs);
+    var bulkExpired=hasBulk&&(!isFinite(be)||now>=be);
+    var timer=p.offerTimerEnabled===true;
+    var oe=timer?Date.parse(p.offerEndsAt||''):NaN;
+    var offerExpired=timer&&(!isFinite(oe)||oe<=now);
+    var percent=(notStarted||bulkExpired||offerExpired)?0:Math.max(0,Math.min(90,Number(p.discountPercent)||0));
+    var endsAt=(hasBulk&&!notStarted&&!bulkExpired)?be:((isFinite(oe)&&!offerExpired)?oe:0);
+    return {base:base,current:percent?Math.round(base*(1-percent/100)*100)/100:base,percent:percent,endsAt:endsAt};
+  }
+  function setText(el,txt){if(el&&el.textContent!==txt)el.textContent=txt;}
+  function setHtml(el,h){if(el&&el.innerHTML!==h)el.innerHTML=h;}
+  function heroPrice(){
+    var box=document.getElementById('qsHeroPrice');
+    if(!box)return;
+    var pr=heroPricing(heroProduct());
+    if(!pr)return;
+    var b=box.querySelector('b'), del=box.querySelector('del');
+    var label=document.getElementById('qsHeroPriceLabel'), eta=document.getElementById('qsHeroPriceEta');
+    var h1p=document.getElementById('qsHeroH1Price');
+    var pill=document.getElementById('qsHeroPill');
+    var wa=document.getElementById('qsHeroWa');
+    if(!pr.percent){
+      box.classList.remove('has-offer');
+      setHtml(b,arNum(pr.base)+' <span>ج.م</span>');
+      if(del&&del.parentNode)del.parentNode.removeChild(del);
+      setText(label,'آخر سعر معلن');
+      setText(eta,'');
+      setText(h1p,arNum(pr.base)+' ج.م');
+      setText(pill,'عرض الأسبوع');
+      if(wa&&wa.getAttribute('data-wa-base')){wa.href=HERO_WA+encodeURIComponent('أنا عايز أطلب: WÜRTH WDM 8-14 (200 متر) — '+arNum(pr.base)+' ج.م');}
+      return;
+    }
+    box.classList.add('has-offer');
+    setHtml(b,arNum(pr.current)+' <span>ج.م</span>');
+    setText(del,arNum(pr.base)+' ج.م');
+    setText(label,'خصم '+arNum(pr.percent)+'٪');
+    var etaText='';
+    if(pr.endsAt){
+      var left=pr.endsAt-Date.now();
+      if(left>0)etaText=' · ينتهي خلال '+arNum(Math.max(1,Math.round(left/3600000)))+' ساعة';
+    }
+    setText(eta,etaText);
+    setText(h1p,arNum(pr.current)+' ج.م');
+    setText(pill,'عرض الأسبوع · خصم '+arNum(pr.percent)+'٪');
+    if(wa&&wa.getAttribute('data-wa-base')){
+      wa.href=HERO_WA+encodeURIComponent('أنا عايز أطلب: WÜRTH WDM 8-14 (200 متر) — '+arNum(pr.current)+' ج.م (بدل '+arNum(pr.base)+' ج.م)');
+    }
+  }
+
+  var decorating=false;
   function decorate(){
+    if(decorating)return;
+    decorating=true;
+    try{
     document.querySelectorAll('.product-card').forEach(function(card){
       if(card.querySelector('.qs-order'))return;
       var info=card.querySelector('.product-info')||card;
@@ -1687,12 +1779,9 @@ html body .masthead .search-form button{height:100%!important;background:#fff!im
       var qb=cb.querySelector('.qs-badge');
       if(qb&&cc){var v=(cc.textContent||'0').trim(); if(qb.textContent!==v)qb.textContent=v;}
     }
-    var hero=document.getElementById('qsHeroImg');
-    if(hero&&!hero.getAttribute('src')){
-      var target=document.querySelector('.product-card a[href="product.html?id=1"] img');
-      var any=target||document.querySelector('.product-card .product-visual img');
-      if(any&&any.getAttribute('src')){hero.src=any.getAttribute('src');}
-    }
+    loadHeroImage();
+    heroPrice();
+    }finally{decorating=false;}
   }
   function boot(){
     decorate();
@@ -1702,6 +1791,9 @@ html body .masthead .search-form button{height:100%!important;background:#fff!im
     }
     setTimeout(decorate,1200);
     setTimeout(decorate,3000);
+    window.addEventListener('dawly-products-updated',function(){decorate();});
+    window.addEventListener('dawly-catalog-ready',function(){decorate();});
+    setInterval(function(){loadHeroImage();heroPrice();},60000);
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});
   else boot();
@@ -1746,4 +1838,17 @@ html body>header.masthead .brand-copy .brand-tag{
 }
 </style>
 
-
+<style id="qs-hero-offer-20261210">
+#v3root .qs-price-tag del{
+  display:block;font-size:11.5px;font-weight:700;color:#8b8f94;
+  text-decoration:line-through;text-decoration-thickness:1.5px;margin-top:1px;
+}
+#v3root .qs-price-tag.has-offer{border-color:#f0c4c1;box-shadow:0 3px 12px rgba(200,16,46,.12)}
+#v3root .qs-price-tag.has-offer b{color:var(--qs-red);-webkit-text-fill-color:var(--qs-red)}
+#v3root .qs-price-tag.has-offer small{color:var(--qs-red);-webkit-text-fill-color:var(--qs-red);font-weight:800}
+@media (max-width:860px){
+  #v3root .qs-price-tag del{font-size:10.5px}
+  #v3root .qs-price-tag.has-offer small{font-size:9.5px}
+  #v3root .qs-price-tag .qs-offer-eta{display:none}
+}
+</style>
