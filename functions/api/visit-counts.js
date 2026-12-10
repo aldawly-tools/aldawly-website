@@ -1,3 +1,5 @@
+import { sendAdminPush, ensurePushState } from "../_lib/push.js";
+
 const ALLOWED_ORIGINS = new Set([
   "https://aldawly-tools.github.io",
   "https://aldawly-website.pages.dev"
@@ -29,7 +31,7 @@ function validDay(day) {
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === day;
 }
 
-export async function onRequest({ request, env }) {
+export async function onRequest({ request, env, waitUntil }) {
   if (request.method === "OPTIONS") {
     return new Response(null, { status: 204, headers: corsHeaders(request) });
   }
@@ -44,9 +46,13 @@ export async function onRequest({ request, env }) {
       return json({ error: "Invalid visit data." }, 400, request);
     }
     try {
-      await env.VISITS_DB.prepare(
+      const inserted = await env.VISITS_DB.prepare(
         "INSERT OR IGNORE INTO site_visits (visitor_id, visit_day, created_at) VALUES (?, ?, ?)"
       ).bind(visitorId, day, new Date().toISOString()).run();
+      if (inserted.meta && inserted.meta.changes > 0) {
+        const notify = notifyNewVisit(env).catch(error => console.error("Visit push failed:", error && error.message));
+        if (waitUntil) waitUntil(notify); else await notify;
+      }
       return json({ ok: true }, 201, request);
     } catch (error) {
       console.error("Could not record visit:", error);
@@ -88,4 +94,28 @@ export async function onRequest({ request, env }) {
     console.error("Could not read visit totals:", error);
     return json({ error: "تعذر تحميل أرقام الزيارات حاليًا." }, 503, request);
   }
+}
+
+/* One push per window at most, so a busy day cannot flood the admin phone.
+   The body carries how many visitors came in since the previous notification. */
+const VISIT_PUSH_WINDOW_MS = 10 * 60 * 1000;
+async function notifyNewVisit(env) {
+  if (!env.VISITS_DB) return;
+  await ensurePushState(env.VISITS_DB);
+  const now = Date.now();
+  await env.VISITS_DB.prepare(
+    "INSERT INTO push_state(key, last_sent_at, pending) VALUES('visits', 0, 1) ON CONFLICT(key) DO UPDATE SET pending = pending + 1"
+  ).run();
+  const row = await env.VISITS_DB.prepare("SELECT last_sent_at, pending FROM push_state WHERE key = 'visits'").first();
+  if (!row) return;
+  const last = Number(row.last_sent_at) || 0;
+  const pending = Math.max(1, Number(row.pending) || 0);
+  if (now - last < VISIT_PUSH_WINDOW_MS) return;
+  await env.VISITS_DB.prepare("UPDATE push_state SET last_sent_at = ?, pending = 0 WHERE key = 'visits'").bind(now).run();
+  await sendAdminPush(env, {
+    title: "👀 زوار على متجر الدولي",
+    body: pending === 1 ? "زائر جديد دخل الموقع الآن." : "دخل " + pending + " زوار جدد على الموقع في آخر ١٠ دقائق.",
+    url: "https://aldawly-website.pages.dev/admin",
+    data: { kind: "visit", count: pending }
+  });
 }

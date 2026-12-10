@@ -56,6 +56,19 @@ if (!config.projectId) {
       await setDoc(doc(db, "orders", orderNumber), payload);
       window.dispatchEvent(new CustomEvent("dawly:order-saved", {detail:{orderNumber, saved:true}}));
       console.info("Dawly order saved:", orderNumber);
+      // Tell the admin phone right away. Fire-and-forget: the order is already saved.
+      try {
+        fetch("/api/notify-order", {
+          method: "POST",
+          headers: { "content-type": "application/json", "accept": "application/json" },
+          body: JSON.stringify({
+            orderNumber,
+            customerName: payload.customerName,
+            totalText: payload.totalText
+          }),
+          keepalive: true
+        }).catch(() => {});
+      } catch (_) {}
     } catch (error) {
       console.error("Dawly order could not be saved:", error);
       window.dispatchEvent(new CustomEvent("dawly:order-saved", {detail:{orderNumber, saved:false}}));
