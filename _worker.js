@@ -989,6 +989,11 @@ const handleImportProductLink = (() => {
 const MAX_BYTES = 2000000;
 const MAX_PASTE = 3000000;
 const PASTE_BASE = "https://pasted.invalid/";
+// The keyless Google endpoint rejects a browser user agent (429), so this sends a
+// plain client user agent and reads the answer as a tool.
+const GOOGLE_UA = "curl/8.5.0";
+const GOOGLE_CHROME_BASE = "https://clients5.google.com/translate_a/t?client=dict-chrome-ex&sl=auto&tl=ar&q=";
+const GOOGLE_GTX_BASE = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=ar&dt=t&q=";
 const MAX_REDIRECTS = 5;
 const TIMEOUT_MS = 12000;
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
@@ -1935,22 +1940,147 @@ function withArabic(product, nameArabic, descriptionArabic, specsArabic) {
 async function translateText(text, env) {
   const value = String(text || "").trim();
   if (!value) return { ok: true, text: "", provider: "" };
+
   const ai = aiProvider(env);
   if (ai) {
     try {
       const translated = await translateWithAi(value, ai, env);
       if (translated) return { ok: true, text: translated, provider: ai };
     } catch (error) {
-      // fall through to the keyless translator
+      // fall through to the keyless translators
     }
   }
+
+  try {
+    const translated = await translateWithGoogle(value);
+    if (translated) return { ok: true, text: translated, provider: "google" };
+  } catch (error) {
+    // fall through to MyMemory
+  }
+
   try {
     const translated = await translateWithMyMemory(value);
     if (translated) return { ok: true, text: translated, provider: "mymemory" };
   } catch (error) {
-    return { ok: false, text: "", provider: "", error: "الترجمة غير متاحة الآن: " + (error && error.message ? error.message : "خطأ غير معروف") };
+    return { ok: false, text: "", provider: "", error: "الترجمة مش متاحة دلوقتي (جوجل وميموري رفضوا الطلب)." };
   }
-  return { ok: false, text: "", provider: "", error: "الترجمة غير متاحة الآن." };
+  return { ok: false, text: "", provider: "", error: "الترجمة مش متاحة دلوقتي." };
+}
+
+/* Keyless Google endpoint. One request per line when the text has lines, so the
+   Arabic comes back with the same number of lines as the English. */
+async function translateWithGoogle(text) {
+  const value = String(text || "").trim();
+  if (!value) return "";
+  const hasLines = value.indexOf("\n") >= 0;
+  if (value.length <= 1400) {
+    const whole = await googleTranslateOne(value);
+    if (!hasLines) return whole;
+    const inLines = value.split("\n").filter(function (line) { return line.trim(); }).length;
+    const outLines = whole.split("\n").filter(function (line) { return line.trim(); }).length;
+    if (outLines === inLines) return whole;
+  }
+  if (hasLines) {
+    const out = [];
+    const lines = value.split("\n");
+    for (let index = 0; index < lines.length; index++) {
+      const line = lines[index];
+      if (!line.trim()) { out.push(""); continue; }
+      out.push(await googleTranslateOne(line));
+      await sleep(250);
+    }
+    return out.join("\n").trim();
+  }
+  const chunks = splitForTranslation(value, 1400);
+  const parts = [];
+  for (let index = 0; index < chunks.length; index++) {
+    parts.push(await googleTranslateOne(chunks[index]));
+    await sleep(250);
+  }
+  return parts.join(" ").trim();
+}
+
+async function googleTranslateOne(chunk) {
+  const hosts = [GOOGLE_CHROME_BASE, GOOGLE_GTX_BASE];
+  let lastError = null;
+  for (let host = 0; host < hosts.length; host++) {
+    const url = hosts[host] + encodeURIComponent(chunk);
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const response = await fetch(url, {
+          headers: { "user-agent": GOOGLE_UA, "accept": "*/*" },
+          signal: timeoutSignal(12000)
+        });
+        if (response.status === 429 || response.status === 503) {
+          lastError = new Error("google " + response.status);
+          if (attempt === 0) { await sleep(1200); continue; }
+          break;
+        }
+        if (!response.ok) { lastError = new Error("google " + response.status); break; }
+        const data = await response.json();
+        const out = host === 0 ? parseChromeTranslation(data) : parseGtxTranslation(data);
+        if (!out.trim()) { lastError = new Error("google empty"); break; }
+        return out.trim();
+      } catch (error) {
+        lastError = error;
+        if (attempt === 0) { await sleep(1200); continue; }
+        break;
+      }
+    }
+  }
+  throw lastError || new Error("google failed");
+}
+
+function parseChromeTranslation(data) {
+  if (!Array.isArray(data)) return "";
+  let out = "";
+  for (let index = 0; index < data.length; index++) {
+    const item = data[index];
+    if (Array.isArray(item)) { if (typeof item[0] === "string") out += item[0]; }
+    else if (typeof item === "string") out += item;
+  }
+  return out;
+}
+
+function parseGtxTranslation(data) {
+  const segments = data && Array.isArray(data[0]) ? data[0] : [];
+  let out = "";
+  for (let index = 0; index < segments.length; index++) {
+    const part = segments[index];
+    if (Array.isArray(part) && typeof part[0] === "string") out += part[0];
+  }
+  return out;
+}
+
+function sleep(ms) {
+  return new Promise(function (resolve) { setTimeout(resolve, ms); });
+}
+
+/* Split at sentence ends, then at spaces, so each request stays short. */
+function splitForTranslation(text, max) {
+  const chunks = [];
+  let current = "";
+  const pieces = String(text).split(/(?<=[.!?;\u061B])\s+/);
+  for (let index = 0; index < pieces.length; index++) {
+    const piece = pieces[index];
+    if (!current) { current = piece; continue; }
+    if ((current + " " + piece).length <= max) { current += " " + piece; continue; }
+    chunks.push(current);
+    current = piece;
+  }
+  if (current) chunks.push(current);
+  const out = [];
+  for (let index = 0; index < chunks.length; index++) {
+    let chunk = chunks[index];
+    while (chunk.length > max) {
+      let cut = chunk.lastIndexOf(" ", max);
+      if (cut < max * 0.5) cut = max;
+      out.push(chunk.slice(0, cut).trim());
+      chunk = chunk.slice(cut).trim();
+    }
+    if (chunk) out.push(chunk);
+  }
+  return out.length ? out : [String(text)];
 }
 
 function aiProvider(env) {
