@@ -2422,6 +2422,7 @@ html body main#mainContent #categories #categoryTiles>.category-row-card .catego
 
 </style>
 
+
 <style id="dawly-brands-marquee-20261210">
 /* Homepage brand logos: moving strip (approved option 1, 2026-12-10) */
 #dyBrandBand{position:relative!important;display:block!important;width:100%!important;height:60px!important;margin:0!important;padding:0!important;overflow:hidden!important;direction:ltr!important;box-sizing:border-box!important;
@@ -2444,56 +2445,81 @@ html body main#mainContent #categories #categoryTiles>.category-row-card .catego
 </style>
 <script id="dawly-brands-marquee-20261210-js">
 (function(){
-  try{
-    if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  function logoSrc(c){
+    var im=c.querySelector('img');
+    return (im&&(im.currentSrc||im.src))||c.getAttribute('data-logo-src')||'';
+  }
+  function cardsReady(){
     var row=document.querySelector('#brandsRow');
-    if(!row) return;
-    if(document.getElementById('dyBrandBand')) return;
+    if(!row) return null;
     var cards=[].slice.call(row.querySelectorAll('.brand-card'));
-    if(cards.length<5) return;
-    var strip=document.querySelector('#brandsStrip')||row.parentNode;
-    var SPEED=26, used=[], items=[];
-    cards.forEach(function(c){
-      var img=c.querySelector('img');
-      var s=(img&&(img.currentSrc||img.src))||c.getAttribute('data-logo-src')||'';
-      if(!s) return;
-      used.push(c);
-      items.push({href:c.getAttribute('href'),label:c.getAttribute('aria-label')||'',src:s,alt:img?(img.alt||''):''});
-    });
-    if(items.length<5) return;
-    var band=document.createElement('div'); band.id='dyBrandBand';
-    var track=document.createElement('div'); track.className='dy-mq-track';
-    function mk(o){
-      var a=document.createElement('a'); a.className='dy-mq-item'; a.href=o.href||'#';
-      if(o.label) a.setAttribute('aria-label',o.label);
-      var im=document.createElement('img'); im.src=o.src; im.alt=o.alt||''; im.decoding='async';
-      a.appendChild(im); return a;
-    }
-    var k;
-    for(k=0;k<2;k++){ items.forEach(function(o){ track.appendChild(mk(o)); }); }
-    band.appendChild(track);
-    row.style.setProperty('display','none','important');
-    strip.appendChild(band);
-    function setDur(){
-      var half=track.scrollWidth/2;
-      if(!half) return;
-      track.style.animationDuration=Math.max(8,half/SPEED).toFixed(2)+'s';
-    }
-    setDur();
-    var rt;
-    window.addEventListener('resize',function(){ clearTimeout(rt); rt=setTimeout(setDur,250); });
-    window.addEventListener('load',setDur);
-    setTimeout(function(){
-      var tiles=band.querySelectorAll('.dy-mq-item img');
-      for(var i=0;i<tiles.length;i++){
-        var c=used[i%used.length]; if(!c) continue;
+    if(cards.length<5) return null;
+    var ok=0;
+    for(var i=0;i<cards.length;i++){ if(logoSrc(cards[i])) ok++; }
+    return ok>=5?cards:null;
+  }
+  function build(){
+    try{
+      if(document.getElementById('dyBrandBand')) return;
+      if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      var row=document.querySelector('#brandsRow'); if(!row) return;
+      var cards=cardsReady(); if(!cards) return;
+      var strip=document.querySelector('#brandsStrip')||row.parentNode; if(!strip) return;
+      var SPEED=26, used=[], items=[];
+      cards.forEach(function(c){
+        var s=logoSrc(c); if(!s) return;
         var im=c.querySelector('img');
-        var s=(im&&(im.currentSrc||im.src))||c.getAttribute('data-logo-src')||'';
-        if(s && tiles[i].getAttribute('src')!==s) tiles[i].src=s;
+        used.push(c);
+        items.push({href:c.getAttribute('href'),label:c.getAttribute('aria-label')||'',src:s,alt:im?(im.alt||''):''});
+      });
+      if(items.length<5) return;
+      var band=document.createElement('div'); band.id='dyBrandBand';
+      var track=document.createElement('div'); track.className='dy-mq-track';
+      function mk(o){
+        var a=document.createElement('a'); a.className='dy-mq-item'; a.href=o.href||'#';
+        if(o.label) a.setAttribute('aria-label',o.label);
+        var im=document.createElement('img'); im.src=o.src; im.alt=o.alt||''; im.decoding='async';
+        a.appendChild(im); return a;
+      }
+      for(var k=0;k<2;k++){ items.forEach(function(o){ track.appendChild(mk(o)); }); }
+      band.appendChild(track);
+      row.style.setProperty('display','none','important');
+      strip.appendChild(band);
+      function setDur(){
+        var half=track.scrollWidth/2;
+        if(!half) return;
+        track.style.animationDuration=Math.max(8,half/SPEED).toFixed(2)+'s';
       }
       setDur();
-    },2500);
-  }catch(e){}
+      var rt;
+      window.addEventListener('resize',function(){ clearTimeout(rt); rt=setTimeout(setDur,250); });
+      window.addEventListener('load',setDur);
+      setTimeout(function(){
+        var tiles=band.querySelectorAll('.dy-mq-item img');
+        for(var i=0;i<tiles.length;i++){
+          var c=used[i%used.length]; if(!c) continue;
+          var s=logoSrc(c);
+          if(s && tiles[i].getAttribute('src')!==s) tiles[i].src=s;
+        }
+        setDur();
+      },2500);
+    }catch(e){}
+  }
+  function keepRowHidden(){
+    if(!document.getElementById('dyBrandBand')) return;
+    var row=document.querySelector('#brandsRow');
+    if(row && row.style.display!=='none') row.style.setProperty('display','none','important');
+  }
+  build();
+  if(!document.getElementById('dyBrandBand')){
+    var t=null, target=document.querySelector('#brandsStrip')||document.body;
+    try{
+      var mo=new MutationObserver(function(){ clearTimeout(t); t=setTimeout(build,120); });
+      mo.observe(target,{childList:true,subtree:true});
+    }catch(e){}
+    var n=0, iv=setInterval(function(){ build(); keepRowHidden(); if(++n>80) clearInterval(iv); },250);
+  }
+  setInterval(keepRowHidden,2000);
 })();
 
 </script>
