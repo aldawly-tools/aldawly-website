@@ -1,7 +1,7 @@
 /* Store-admin web push through OneSignal.
    The REST API key lives in the Pages project environment as ONESIGNAL_REST_API_KEY.
    When it is not configured every caller stays a no-op, so the storefront never breaks. */
-const ONESIGNAL_APP_ID = "d87b624d-3b5b-46a9-aac0-ff545ae24022";
+const ONESIGNAL_APP_ID = "bebf3183-447f-44b1-8bcd-d9c67544bd72";
 const ADMIN_TAG = "store_admin";
 
 export function pushConfigured(env) {

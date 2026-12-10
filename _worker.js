@@ -605,7 +605,7 @@ function validVisitDay(day) {
 /* ---- Store-admin web push (OneSignal) ------------------------------------
    The REST API key lives in the Pages environment as ONESIGNAL_REST_API_KEY.
    With no key configured every caller below is a no-op. */
-const PUSH_APP_ID = "d87b624d-3b5b-46a9-aac0-ff545ae24022";
+const PUSH_APP_ID = "bebf3183-447f-44b1-8bcd-d9c67544bd72";
 const VISIT_PUSH_WINDOW_MS = 10 * 60 * 1000;
 
 /* The key comes from the Pages environment when it is set there, otherwise from

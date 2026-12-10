@@ -11,7 +11,7 @@ const telegramBotToken = defineSecret("TELEGRAM_BOT_TOKEN");
 const telegramChatId = defineSecret("TELEGRAM_CHAT_ID");
 
 const oneSignalRestApiKey = defineSecret("ONESIGNAL_REST_API_KEY");
-const oneSignalAppId = "d87b624d-3b5b-46a9-aac0-ff545ae24022";
+const oneSignalAppId = "bebf3183-447f-44b1-8bcd-d9c67544bd72";
 
 async function sendStorePush(title, message, url) {
   const apiKey = oneSignalRestApiKey.value();
