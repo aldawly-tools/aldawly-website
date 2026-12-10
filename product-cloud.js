@@ -35,67 +35,24 @@ if (!config.apiKey || !config.projectId) {
     const app = getApps().length ? getApps()[0] : initializeApp(config);
     const db = getFirestore(app);
     const imageCache = new Map();
-    let imageDbPromise = null;
-    function openImageCache() {
-      if (!("indexedDB" in window)) return Promise.resolve(null);
-      if (!imageDbPromise) imageDbPromise = new Promise(function(resolve) {
-        const request = indexedDB.open("dawly-product-images-v1", 1);
-        request.onupgradeneeded = function() {
-          const database = request.result;
-          if (!database.objectStoreNames.contains("images")) database.createObjectStore("images", {keyPath:"id"});
-        };
-        request.onsuccess = function() { resolve(request.result); };
-        request.onerror = function() { resolve(null); };
-      });
-      return imageDbPromise;
-    }
-    async function readSavedImage(key) {
-      const database = await openImageCache();
-      if (!database) return null;
-      return new Promise(function(resolve) {
-        try {
-          const request = database.transaction("images", "readonly").objectStore("images").get(key);
-          request.onsuccess = function() {
-            const row = request.result;
-            if (!row || Date.now() - Number(row.savedAt || 0) >= (row.missing ? 60 * 60 * 1000 : 7 * 24 * 60 * 60 * 1000)) {
-              resolve(null);
-              return;
-            }
-            resolve({url:String(row.url || ""), missing:!!row.missing});
-          };
-          request.onerror = function() { resolve(null); };
-        } catch (_) { resolve(null); }
-      });
-    }
-    async function saveImage(key, url, missing) {
-      const database = await openImageCache();
-      if (!database) return;
-      try {
-        database.transaction("images", "readwrite").objectStore("images").put({
-          id:key, url:url || "", missing:!!missing, savedAt:Date.now()
-        });
-      } catch (_) {}
-    }
-
+    // Product images are served by this site's own image route (/fb-product-image).
+    // It returns the same JPEG as one small cacheable binary response, so the browser
+    // and Cloudflare keep it, instead of a ~73 KB base64 document read from Firestore
+    // for every card on every page view.
     window.DAWLY_LOAD_PRODUCT_IMAGE = function (id) {
-      const key = String(id);
-      if (imageCache.has(key)) return imageCache.get(key);
-      const pending = (async function() {
-        const saved = await readSavedImage(key);
-        if (saved) return saved.url;
-        const snapshot = await getDoc(doc(db, "productImages", key));
-        const url = snapshot.exists() ? String(snapshot.data().data || "") : "";
-        // Cache successful images for seven days and missing/empty image records for one hour.
-        // This prevents repeated Firestore reads for products without an uploaded image.
-        saveImage(key, url, !url).catch(function() {});
-        return url;
-      })().catch(function(error) {
-        imageCache.delete(key);
-        throw error;
-      });
+      const key = String(id == null ? "" : id).trim();
+      if (!key) return Promise.resolve("");
+      const cached = imageCache.get(key);
+      if (cached) return cached;
+      const pending = Promise.resolve(location.origin + "/fb-product-image?id=" + encodeURIComponent(key));
       imageCache.set(key, pending);
       return pending;
     };
+    // The old per-image IndexedDB cache stored base64 copies of every card image.
+    // It is no longer used; drop it once so returning visitors get their storage back.
+    try {
+      if ("indexedDB" in window) indexedDB.deleteDatabase("dawly-product-images-v1");
+    } catch (_) {}
     const brandLogoMetaCache = new Map();
     window.DAWLY_LOAD_BRAND_LOGO_META = function(id) {
       const key = String(id);
