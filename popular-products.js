@@ -27,8 +27,19 @@
   }
 
   function money(amount) {
-    return "EGP " + new Intl.NumberFormat("en-US", {maximumFractionDigits: 2}).format(amount);
+    return new Intl.NumberFormat("ar-EG", {maximumFractionDigits: 2}).format(amount) + " \u062c.\u0645";
   }
+  function arabicDigits(value) {
+    return new Intl.NumberFormat("ar-EG", {maximumFractionDigits: 0, useGrouping: false}).format(Number(value) || 0);
+  }
+  function cleanSpecMarks(text) {
+    return String(text == null ? "" : text)
+      .replace(/^[\s*\u2022\u00b7\-.\u2013\u2014:]+/, "")
+      .replace(/[\s*\u00b7.\-\u2013\u2014]+$/, "")
+      .replace(/\s{2,}/g, " ")
+      .trim();
+  }
+
 
   function productPricing(item) {
     const base = parsePrice(item && item.price);
@@ -55,13 +66,13 @@
     const out = [];
     raw.split(/[\n\u2022]+/).forEach(function (line) {
       if (out.length >= 2) return;
-      const text = String(line)
+      const text = cleanSpecMarks(String(line)
         .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{2B00}-\u{2BFF}]/gu, " ")
-        .replace(/\s+/g, " ").trim();
+        .replace(/\s+/g, " ").trim());
       const cut = text.indexOf(":");
       if (cut < 2 || cut > 24) return;
-      const key = text.slice(0, cut).trim();
-      const value = text.slice(cut + 1).trim();
+      const key = cleanSpecMarks(text.slice(0, cut));
+      const value = cleanSpecMarks(text.slice(cut + 1));
       if (!key || !value || value.length > 34) return;
       out.push(key + ": " + value);
     });
@@ -88,7 +99,7 @@
   function badgeMarkup(product) {
     const pricing = productPricing(product);
     if (!pricing.percent || pricing.base === pricing.current) return '';
-    return '<span class="dy-badge">خصم ' + pricing.percent + '%</span>';
+    return '<span class="dy-badge">خصم ' + arabicDigits(pricing.percent) + '٪</span>';
   }
 
 
