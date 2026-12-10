@@ -887,8 +887,9 @@ html.dawly-add-mode .admin-brand{display:none!important}
   background:var(--px-red-soft);color:var(--px-red-ink);font-size:10.5px;font-weight:900}
 
 /* البطاقات */
-#pricingPanel .px-grid{display:grid;grid-template-columns:1fr;gap:13px;margin-top:13px;align-items:start}
-#pricingPanel .px-card{display:flex;flex-direction:column;gap:13px;background:#fff;
+#pricingPanel .px-grid{display:grid;grid-template-columns:1fr;gap:13px;margin-top:13px;align-items:start;min-width:0}
+#pricingPanel .px-grid>*{min-width:0}
+#pricingPanel .px-card{display:flex;flex-direction:column;gap:13px;background:#fff;min-width:0;
   border:1px solid var(--px-line);border-radius:16px;padding:15px;box-shadow:0 1px 2px rgba(16,24,40,.05)}
 #pricingPanel .px-card-head{display:flex;align-items:flex-start;gap:10px;padding-bottom:12px;
   border-bottom:1px solid var(--px-line2)}
@@ -902,7 +903,7 @@ html.dawly-add-mode .admin-brand{display:none!important}
 /* الحقول */
 #pricingPanel .px-form{display:grid!important;grid-template-columns:1fr!important;gap:12px!important;
   max-width:none!important;margin:0!important}
-#pricingPanel .px-form .field{max-width:none!important;margin:0!important}
+#pricingPanel .px-form .field{max-width:none!important;margin:0!important;min-width:0!important}
 #pricingPanel .px-form .field>label,#pricingPanel .px-form .field label{font-size:12.5px!important;
   font-weight:800!important;color:var(--px-ink)!important;margin:0 0 6px!important;display:block!important}
 #pricingPanel .px-form .field input,#pricingPanel .px-form .field select{height:46px!important;
@@ -931,13 +932,14 @@ html.dawly-add-mode .admin-brand{display:none!important}
 
 /* المعاينة */
 #pricingPanel .px-preview{margin:0!important;padding:12px!important;border:1px solid var(--px-line)!important;
-  border-radius:14px!important;background:var(--px-soft)!important}
+  border-radius:14px!important;background:var(--px-soft)!important;min-width:0!important;
+  width:auto!important;max-width:100%!important}
 #pricingPanel .px-preview .order-top{margin:0 0 8px!important;display:flex!important;align-items:center!important;
   justify-content:space-between!important;gap:8px!important;flex-wrap:wrap!important}
 #pricingPanel .px-preview .order-top strong{font-size:13px!important;font-weight:900!important;color:var(--px-ink)!important}
 #pricingPanel .px-preview-summary{margin:0 0 10px!important;font-size:11.5px!important;font-weight:600!important;
   color:var(--px-ink2)!important;line-height:1.75!important}
-#pricingPanel .px-table-wrap{overflow:auto;max-height:300px;border:1px solid var(--px-line);border-radius:12px;background:#fff}
+#pricingPanel .px-table-wrap{overflow:auto;max-height:300px;min-width:0;max-width:100%;border:1px solid var(--px-line);border-radius:12px;background:#fff}
 #pricingPanel .px-table{width:100%;border-collapse:collapse;min-width:400px;font-size:12.5px;text-align:right}
 #pricingPanel .px-table thead th{position:sticky;top:0;z-index:1;background:#f7f8fa!important;color:var(--px-ink2)!important;
   font-size:11px!important;font-weight:800!important;padding:9px 8px!important;white-space:nowrap;
@@ -982,7 +984,7 @@ html.dawly-add-mode .admin-brand{display:none!important}
         </div>
       </header>
       <ol class="px-steps" aria-label="خطوات العمل">
-        <li><span>١</span> اضبط النسبة والمدة</li>
+        <li><span>١</span> اضبط النسبة</li>
         <li><span>٢</span> راجع المعاينة</li>
         <li><span>٣</span> أكّد التفعيل</li>
       </ol>
