@@ -1172,7 +1172,8 @@ async function loadOrders() {
     state.ordersLogMissing = false;
     try {
       const response = await fetchWithTimeout("/api/admin/orders", { cache: "no-store", headers: { accept: "application/json", authorization: "Bearer " + await token() } }, 6000);
-      if (response.ok) {
+      const isJson = String(response.headers.get("content-type") || "").includes("json");
+      if (response.ok && isJson) {
         const payload = await response.json();
         d1 = Array.isArray(payload.items) ? payload.items : [];
       } else state.ordersLogMissing = true;
