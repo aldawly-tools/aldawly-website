@@ -123,7 +123,17 @@
   }
   // Card images get a real src at render time so the browser starts downloading
   // them with the card instead of waiting for the async image loader module.
-  function cloudImageSrc(id) { return "/fb-product-image?id=" + encodeURIComponent(String(id || "")); }
+  function cloudImageSrc(id) {
+    /* Images that ship as static files are served straight from /assets/products/, so a card
+       costs no Pages Function invocation. The index is published by product-cloud.js; until it
+       has loaded (or for an image added since the last export) the proxy is still correct. */
+    const key = String(id || "");
+    const index = window.DAWLY_STATIC_IMAGES;
+    if (key && index && typeof index.has === "function" && index.has(key)) {
+      return "/assets/products/" + encodeURIComponent(key) + ".webp";
+    }
+    return "/fb-product-image?id=" + encodeURIComponent(key);
+  }
 
   function showProductImageFallback(image) {
     if (!image || !image.parentNode) return;
@@ -669,27 +679,27 @@
     // Every brand logo lives in the site's own image store (D1, edge-cached),
     // so a logo never depends on another website being up. Uploaded by the owner.
     const logos = {
-      "bahco":"/fb-product-image?id=brand_logo_bahco",
-      "beta":"/fb-product-image?id=brand_logo_beta",
-      "bosch":"/fb-product-image?id=brand_logo_bosch",
-      "elora":"/fb-product-image?id=brand_logo_elora",
+      "bahco":"/assets/products/brand_logo_bahco.webp",
+      "beta":"/assets/products/brand_logo_beta.webp",
+      "bosch":"/assets/products/brand_logo_bosch.webp",
+      "elora":"/assets/products/brand_logo_elora.webp",
       "gesipa":"/fb-product-image?id=brand_logo_gesipa",
-      "hazet":"/fb-product-image?id=brand_logo_hazet",
-      "knipex":"/fb-product-image?id=brand_logo_knipex",
+      "hazet":"/assets/products/brand_logo_hazet.webp",
+      "knipex":"/assets/products/brand_logo_knipex.webp",
       "koken":"/fb-product-image?id=brand_logo_koken",
-      "luxtools":"/fb-product-image?id=brand_logo_luxtools",
+      "luxtools":"/assets/products/brand_logo_luxtools.webp",
       "modeco":"/fb-product-image?id=brand_logo_modeco",
-      "nes":"/fb-product-image?id=brand_logo_nes",
+      "nes":"/assets/products/brand_logo_nes.webp",
       "nissad":"/fb-product-image?id=brand_logo_nissad",
       "normex":"/fb-product-image?id=brand_logo_normex",
       "ozito":"/fb-product-image?id=brand_logo_ozito",
-      "riss":"/fb-product-image?id=brand_logo_riss",
+      "riss":"/assets/products/brand_logo_riss.webp",
       "swag":"/fb-product-image?id=brand_logo_swag",
       "tetools":"/fb-product-image?id=brand_logo_te_tools",
-      "usag":"/fb-product-image?id=brand_logo_usag",
-      "wera":"/fb-product-image?id=brand_logo_wera",
+      "usag":"/assets/products/brand_logo_usag.webp",
+      "wera":"/assets/products/brand_logo_wera.webp",
       "workpro":"/fb-product-image?id=brand_logo_workpro",
-      "wurth":"/fb-product-image?id=brand_logo_wurth"
+      "wurth":"/assets/products/brand_logo_wurth.webp"
     };
     const key = normalizeBrand(label);
     return logos[key] || "";

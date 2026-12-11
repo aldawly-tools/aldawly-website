@@ -56,6 +56,8 @@ if (!config.apiKey || !config.projectId) {
         .then(function (payload) {
           const list = payload && (Array.isArray(payload) ? payload : payload.images);
           staticImageIds = Array.isArray(list) ? new Set(list.map(String)) : null;
+          /* Published for store.js, which builds a few image URLs itself. */
+          if (staticImageIds) window.DAWLY_STATIC_IMAGES = staticImageIds;
           const logos = payload && payload.logos;
           staticLogoScales = logos && typeof logos === "object" ? logos : null;
           return staticImageIds;
