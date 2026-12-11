@@ -12210,3 +12210,24 @@ html body#v3root .masthead .main-nav .nav-link:not(.active):focus-visible,
   .masthead-grid > .brand { grid-column: 1 !important; grid-row: 1 !important; }
   .masthead-grid > .head-actions { grid-column: 2 !important; grid-row: 1 !important; }
 }
+/* Put a short contact-hours strip below the menu. Values match the live footer/store data. */
+@media (min-width: 701px) {
+  .masthead-grid { grid-template-rows: 48px 46px 24px !important; }
+  .masthead-grid > .search-form { grid-row: 2 !important; }
+  .masthead-grid > .header-contact-line { grid-column: 1 / -1 !important; grid-row: 3 !important; }
+}
+.header-contact-line {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 14px !important;
+  min-width: 0 !important;
+  color: #737b84 !important;
+  font: 700 11px/1.4 Cairo,Tahoma,Arial,sans-serif !important;
+  text-align: center !important;
+}
+.header-contact-line a { color: inherit !important; text-decoration: none !important; }
+@media (max-width: 700px) {
+ .masthead-grid { grid-template-rows: auto auto auto auto !important; }
+ .masthead-grid > .header-contact-line { grid-column: 1 / -1 !important; grid-row: 5 !important; flex-wrap: wrap !important; gap: 3px 8px !important; padding: 2px 4px 5px !important; font-size: 9px !important; }
+}
