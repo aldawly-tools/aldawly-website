@@ -244,10 +244,15 @@ a{color:inherit;text-decoration:none}
   s.appendChild(el('p','eyebrow',(p&&!p.mood&&p.brand)?esc(brandLabel(p.brand)):'الدولي للعدد'));
   s.appendChild(el('p','script',HEADLINES[i%3]));
   if(p&&p.mood){
-   s.appendChild(el('h3',null,'العدة الأصلية والمستوردة'));
-   s.appendChild(el('p','line','ماركات عالمية في طنطا، وضمان على كل قطعة'));
-   var a0=el('a','pill green');a0.href='https://wa.me/201024787222';
-   a0.appendChild(el('span','ar','←'));a0.appendChild(el('span',null,'كلّمنا على واتساب'));
+   var MOOD=[
+    {t:'العدة الأصلية والمستوردة',l:'ماركات عالمية في طنطا، وضمان على كل قطعة',b:'كلّمنا على واتساب',h:'https://wa.me/201024787222',g:true},
+    {t:'أكتر من ١٦٠ منتج في المتجر',l:'عدد يدوية وكهربائية وشنط عدة وأطقم كاملة',b:'شوف المنتجات',h:'/products.html',g:false},
+    {t:'٢١ ماركة عالمية',l:'من WÜRTH و KNIPEX لحد Bosch و Wera',b:'اتفرج على الماركات',h:'/brands',g:false}
+   ][i%3];
+   s.appendChild(el('h3',null,esc(MOOD.t)));
+   s.appendChild(el('p','line',esc(MOOD.l)));
+   var a0=el('a','pill'+(MOOD.g?' green':''));a0.href=MOOD.h;
+   a0.appendChild(el('span','ar','←'));a0.appendChild(el('span',null,esc(MOOD.b)));
    s.appendChild(a0);
    return s;
   }
@@ -285,11 +290,7 @@ a{color:inherit;text-decoration:none}
   document.getElementById('heroNext').addEventListener('click',function(){track.scrollBy({left:Math.round(track.clientWidth*.8),behavior:'smooth'});});
   Promise.all(pool.map(function(p){return statsOf(imgOf(p));})).then(function(st){
    var ranked=pool.map(function(p,i){return {p:p,w:st[i].w,l:st[i].l};}).sort(function(a,b){return (a.w-b.w)||(a.l-b.l);});
-   var photo=ranked.filter(function(o){return o.w<=0.12;}).map(function(o){return o.p;});
-   var pick=[{mood:true}];
-   for(var q=0;q<photo.length&&pick.length<3;q++)pick.push(photo[q]);
-   while(pick.length<3)pick.push({mood:true});
-   drawHero(pick);
+   drawHero([{mood:true},{mood:true},{mood:true}]);
    var ordered=ranked.map(function(o){return o.p;});
    var featIds={},featList=[];
    ordered.forEach(function(p){if(p.featured&&!featIds[String(p.id)]){featIds[String(p.id)]=1;featList.push(p);}});
