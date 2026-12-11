@@ -1463,7 +1463,7 @@ async function handleVisitCounts(request, env, ctx) {
       if (inserted.meta && inserted.meta.changes > 0) {
         push = await notifyNewVisit(env).catch(error => {
           console.error("Visit push failed:", error && error.message);
-          return { sent: false, reason: "error" };
+          return { sent: false, reason: "error", detail: safeErrorMessage(error).slice(0, 160) };
         });
       }
       return visitJson({ ok: true, push }, 201, request);
