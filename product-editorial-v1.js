@@ -40,6 +40,7 @@
     + 'body.pd-ed .cart-quickbar{display:none!important}'
     + 'body.pd-ed .dy-pd-head{grid-column:1!important;grid-row:2!important}'
     + 'body.pd-ed .product-detail-info{grid-column:1!important;grid-row:3!important}'
+    + 'body#v3root #productDetail .product-detail-layout>.product-detail-info{grid-row:3!important;grid-column:1!important}'
     + 'body.pd-ed .product-gallery-column{grid-column:2!important;grid-row:1 / span 3!important;margin:16px 0 0!important;align-self:start!important}'
     + 'body.pd-ed #detailImage{aspect-ratio:1/1!important}'
     + 'body.pd-ed .dy-pd-head .product-detail-title{font-size:38px!important}'
