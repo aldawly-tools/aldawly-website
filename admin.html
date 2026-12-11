@@ -827,6 +827,35 @@ html.dawly-add-mode .admin-brand{display:none!important}
   .bd-step{width:46px;height:46px;flex-basis:46px}
 }
 </style>
+<style id="bd-form-mobile-css">
+/* ===== إصلاح نموذج المنتج على الموبايل ===== */
+@media (max-width:640px){
+  html,body{overflow-x:hidden!important}
+  #productForm{grid-template-columns:1fr!important;gap:12px!important;padding-bottom:110px!important}
+  #productForm>.field,#productForm>.grid,#productForm>.product-form-section{grid-column:1/-1!important}
+  #productForm>.grid{grid-template-columns:1fr!important;padding:12px!important}
+  .product-form-grid{grid-template-columns:1fr!important}
+  .product-form-section{padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+  .product-form-section-head{gap:10px!important;align-items:flex-start!important}
+  .product-form-section-head h3{font-size:15.5px!important;line-height:1.45!important}
+  .dawly-compose-layout{display:block!important;grid-template-columns:none!important}
+  #productForm .brand-logo-admin-preview{min-height:90px!important;padding:12px!important}
+  #productForm .brand-logo-size-control{gap:8px}
+  #productForm .image-gallery-preview{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  #productForm .image-gallery-preview img{width:100%!important;height:auto!important}
+  /* أزرار رفع الملفات بشكل عربي بدل أزرار المتصفح */
+  .bd-file{display:flex;flex-direction:column;gap:8px;min-width:0}
+  .bd-file input[type=file]{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;
+    overflow:hidden!important;clip:rect(0 0 0 0)!important;pointer-events:none!important}
+  .bd-file-btn{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;
+    width:100%!important;min-height:48px!important;padding:12px 16px!important;border-radius:12px!important;
+    background:#d71920!important;color:#fff!important;font-family:inherit!important;font-size:14.5px!important;
+    font-weight:900!important;border:0!important;cursor:pointer!important}
+  .bd-file-btn:active{background:#b81319!important}
+  .bd-file-note{font-size:12.5px!important;font-weight:700!important;color:#5b6474!important;line-height:1.6!important}
+  .bd-file-note.is-on{color:#067647!important}
+}
+</style>
 </head>
 <body>
 
@@ -1250,7 +1279,7 @@ html.dawly-add-mode .admin-brand{display:none!important}
   --px-ink:#101828; --px-ink2:#5b6474; --px-ink3:#8b93a1;
   --px-line:#eceef2; --px-line2:#f3f5f8; --px-soft:#f8f9fb;
   --px-red:#d71920; --px-red-ink:#c4161d; --px-red-soft:#fdecec;
-  display:block!important;padding:0 0 104px!important}
+  padding:0 0 104px!important}
 #pricingPanel *{box-sizing:border-box}
 
 /* رأس القسم */
@@ -4476,6 +4505,55 @@ function bdRowHtml(product) {
       }, 250);
     }
   });
+})();
+
+/* ===== أزرار رفع عربية بدل أزرار المتصفح في نموذج المنتج ===== */
+(function () {
+  const LABELS = {
+    imageFile: ["اختيار صور المنتج", "مفيش صور مختارة"],
+    brandLogoFile: ["اختيار لوجو الشركة", "مفيش لوجو مختار"]
+  };
+  function labelFor(input) {
+    const id = input.id || "";
+    if (LABELS[id]) return LABELS[id];
+    const wrapper = input.closest("label") ? input.closest("label").textContent : "";
+    return ["اختيار ملف", "مفيش ملف مختار"].concat(wrapper ? [wrapper] : []);
+  }
+  function decorate(input) {
+    if (!input || input.dataset.bdFile === "1") return;
+    const field = input.closest(".field") || input.parentElement;
+    if (!field) return;
+    input.dataset.bdFile = "1";
+    field.classList.add("bd-file");
+    const [labelText, emptyText] = labelFor(input);
+    const button = document.createElement("label");
+    button.className = "bd-file-btn";
+    button.setAttribute("for", input.id);
+    button.textContent = labelText;
+    const note = document.createElement("small");
+    note.className = "bd-file-note";
+    note.textContent = emptyText;
+    input.insertAdjacentElement("beforebegin", button);
+    button.insertAdjacentElement("afterend", note);
+    input.addEventListener("change", function () {
+      const files = input.files ? Array.prototype.slice.call(input.files) : [];
+      if (!files.length) {
+        note.textContent = emptyText;
+        note.classList.remove("is-on");
+        return;
+      }
+      note.textContent = files.length === 1 ? "اتختار: " + files[0].name : "اتختار " + files.length + " صور";
+      note.classList.add("is-on");
+    });
+  }
+  function decorateAll() {
+    document.querySelectorAll('#productForm input[type="file"]').forEach(decorate);
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", decorateAll);
+  } else {
+    decorateAll();
+  }
 })();
 
 $("productForm").addEventListener("submit", async function (event) {
