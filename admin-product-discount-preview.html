@@ -67,6 +67,7 @@ input{font:inherit;color:inherit}
 .row.zero{border-color:#f0c4c1;box-shadow:0 0 0 3px var(--red-soft)}
 .row-main{display:flex;gap:10px;align-items:flex-start}
 .thumb{width:56px;height:56px;flex:0 0 56px;border-radius:10px;background:#f5f6f7;display:grid;place-items:center;overflow:hidden}
+.thumb.ph{color:#b6bcc5;font-size:17px;font-weight:900;letter-spacing:.02em}
 .thumb img{width:100%;height:100%;object-fit:contain;display:block}
 .info{flex:1 1 auto;min-width:0}
 .brand{font-size:9.5px;font-weight:900;color:var(--ink3);letter-spacing:.06em;text-transform:uppercase}
@@ -188,7 +189,7 @@ var PRODUCTS = [{"id": 161, "name": "أداة تجميع عالية الجودة
     var m = money(p, d);
     return '<article class="row' + (d === 0 ? ' zero' : '') + '" data-id="' + p.id + '">' +
       '<div class="row-main">' +
-        '<div class="thumb"><img src="' + esc(p.img) + '" alt="" loading="lazy"></div>' +
+        '<div class="thumb"><img src="' + esc(p.img) + '" alt=""></div>' +
         '<div class="info">' +
           '<div class="brand">' + esc(p.brand || "—") + '</div>' +
           '<p class="name">' + esc(p.name) + '</p>' +
@@ -230,6 +231,16 @@ var PRODUCTS = [{"id": 161, "name": "أداة تجميع عالية الجودة
     });
     var discCount = PRODUCTS.filter(function(p){ return state[p.id] > 0; }).length;
     $("countLine").textContent = "163 منتج في الكتالوج · " + (discCount ? "105 عليهم خصم" : "مفيش خصومات");
+    [].forEach.call(document.querySelectorAll(".thumb img"), function(img){
+      setTimeout(function(){
+        if(img.complete && img.naturalWidth > 0) return;
+        var box = img.parentNode;
+        var p = PRODUCTS.filter(function(x){ return String(x.id) === String(box.closest(".row").getAttribute("data-id")); })[0];
+        var letter = (p && (p.brand || p.name) ? String(p.brand || p.name).trim().charAt(0) : "؟");
+        box.classList.add("ph");
+        box.textContent = letter || "؟";
+      }, 2200);
+    });
   }
 
   function paint(range, d){
