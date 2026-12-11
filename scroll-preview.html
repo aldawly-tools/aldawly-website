@@ -167,6 +167,24 @@ a{color:inherit;text-decoration:none}
   document.querySelectorAll('[data-prev="'+id+'"]').forEach(function(b){b.addEventListener('click',function(){row.scrollBy({left:Math.round(row.clientWidth*.8),behavior:'smooth'});});});
   document.querySelectorAll('[data-next="'+id+'"]').forEach(function(b){b.addEventListener('click',function(){row.scrollBy({left:-Math.round(row.clientWidth*.8),behavior:'smooth'});});});
  }
+ function lumOf(url){
+  return new Promise(function(res){
+   var im=new Image();var done=false;
+   function fin(v){if(done)return;done=true;res(v);}
+   var t=setTimeout(function(){fin(160);},2200);
+   im.onload=function(){
+    try{
+     var c=document.createElement('canvas');c.width=28;c.height=28;
+     var x=c.getContext('2d');x.drawImage(im,0,0,28,28);
+     var d=x.getImageData(0,0,28,28).data,tot=0,n=0;
+     for(var k=0;k<d.length;k+=4){tot+=0.2126*d[k]+0.7152*d[k+1]+0.0722*d[k+2];n++;}
+     clearTimeout(t);fin(n?tot/n:160);
+    }catch(e){clearTimeout(t);fin(160);}
+   };
+   im.onerror=function(){clearTimeout(t);fin(200);};
+   im.src=url;
+  });
+ }
  function heroSlide(p,i){
   var s=el('div','slide');
   var shot=el('div','shot');var im=imgOf(p);
@@ -197,12 +215,21 @@ a{color:inherit;text-decoration:none}
   var ps=((data&&(data.products||data.items))||[]).filter(function(p){return p&&p.hiddenFromStore!==true;});
   var withImg=ps.filter(function(p){return imgOf(p);});
   var disc=withImg.filter(function(p){return Number(p.discountPercent||0)>0;});
-  var hero=disc.slice(0,3);if(hero.length<3)hero=hero.concat(withImg.slice(0,3-hero.length));
+  var pool=withImg.slice(0,30);
   var track=document.getElementById('heroTrack');
-  hero.forEach(function(p,i){track.appendChild(heroSlide(p,i));});
-  capsFor(track,document.getElementById('heroCaps'));
-  document.getElementById('heroPrev').addEventListener('click',function(){track.scrollBy({left:Math.round(track.clientWidth*.8),behavior:'smooth'});});
-  document.getElementById('heroNext').addEventListener('click',function(){track.scrollBy({left:-Math.round(track.clientWidth*.8),behavior:'smooth'});});
+  function drawHero(hero){
+   track.innerHTML='';
+   hero.forEach(function(p,i){track.appendChild(heroSlide(p,i));});
+   capsFor(track,document.getElementById('heroCaps'));
+  }
+  document.getElementById('heroPrev').addEventListener('click',function(){track.scrollBy({left:-Math.round(track.clientWidth*.8),behavior:'smooth'});});
+  document.getElementById('heroNext').addEventListener('click',function(){track.scrollBy({left:Math.round(track.clientWidth*.8),behavior:'smooth'});});
+  Promise.all(pool.map(function(p){return lumOf(imgOf(p));})).then(function(lums){
+   var ranked=pool.map(function(p,i){return {p:p,l:lums[i]};}).sort(function(a,b){return a.l-b.l;});
+   var pick=ranked.slice(0,3).map(function(o){return o.p;});
+   if(pick.length<3){pick=pick.concat(pool.slice(0,3-pick.length));}
+   drawHero(pick);
+  }).catch(function(){drawHero(disc.slice(0,3));});
   var counts={},first={};
   ps.forEach(function(p){var c=p.cat||'منتجات';counts[c]=(counts[c]||0)+1;if(!first[c]&&imgOf(p))first[c]=imgOf(p);});
   var cats=Object.keys(counts).sort(function(a,b){return counts[b]-counts[a];}).slice(0,10);
@@ -217,7 +244,7 @@ a{color:inherit;text-decoration:none}
   });
   var feat=ps.filter(function(p){return p.featured;}).slice(0,14);if(!feat.length)feat=withImg.slice(0,14);
   var fr=document.getElementById('featRow');feat.forEach(function(p){fr.appendChild(tile(p));});
-  var or=document.getElementById('offerRow');disc.slice(0,14).forEach(function(p){or.appendChild(tile(p));});
+  var or=document.getElementById('offerRow');var featIds={};feat.forEach(function(p){featIds[String(p.id)]=1;});disc.filter(function(p){return !featIds[String(p.id)];}).slice(0,14).forEach(function(p){or.appendChild(tile(p));});
   var br=document.getElementById('brandRow');
   BRANDS.forEach(function(b){var a=el('a','word',esc(b)+'<span>صفحة الماركة</span>');a.href='/brands/'+SLUG[b];br.appendChild(a);});
   wire('catRow','catCaps');wire('featRow','featCaps');wire('offerRow','offerCaps');
