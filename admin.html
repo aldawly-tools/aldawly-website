@@ -801,6 +801,32 @@ html.dawly-add-mode .admin-brand{display:none!important}
   opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:320px;text-align:center;line-height:1.6}
 #bdFlow .bd-toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
+<style id="bd-percent-row-css">
+/* ===== نسبة خصم لكل منتج — تحكم سريع داخل بطاقة المنتج ===== */
+.bd-row{margin-top:10px;padding-top:10px;border-top:1px dashed #e5e7eb;min-width:0}
+.bd-row-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bd-row-title{font-size:12.5px;font-weight:900;color:#101828}
+.bd-badge{display:inline-flex;align-items:center;justify-content:center;min-width:52px;padding:3px 10px;border-radius:999px;
+  background:#fdecec;color:#c4161d;font-size:12.5px;font-weight:900;border:1px solid #f7cfd1}
+.bd-badge.is-off{background:#f8f9fb;color:#8b93a1;border-color:#eceef2}
+.bd-row-line{display:flex;align-items:center;gap:8px;margin-top:9px}
+.bd-step{width:42px;height:42px;flex:0 0 42px;border-radius:13px;border:1px solid #eceef2;background:#fff;
+  color:#101828;font-size:20px;font-weight:900;line-height:1;cursor:pointer;display:grid;place-items:center;touch-action:manipulation}
+.bd-step:active{background:#fdecec;border-color:#f7cfd1;color:#c4161d}
+.bd-step[disabled]{opacity:.4}
+.bd-range{flex:1 1 auto;min-width:0;height:34px;accent-color:#d71920;background:transparent;cursor:pointer;touch-action:pan-y}
+.bd-range[disabled]{opacity:.4;cursor:default}
+.bd-pct{flex:0 0 46px;text-align:center;font-size:13px;font-weight:900;color:#101828;font-variant-numeric:tabular-nums}
+.bd-figures{margin-top:6px;font-size:12.5px;font-weight:700;color:#5b6474;line-height:1.6}
+.bd-figures b{color:#c4161d;font-weight:900}
+.bd-status{margin-top:4px;font-size:12px;font-weight:800;color:#5b6474;min-height:16px}
+.bd-status.is-saving{color:#5b6474}
+.bd-status.is-ok{color:#067647}
+.bd-status.is-error{color:#b42318}
+@media (max-width:420px){
+  .bd-step{width:46px;height:46px;flex-basis:46px}
+}
+</style>
 </head>
 <body>
 
@@ -2350,7 +2376,7 @@ function renderProducts() {
     tools = document.createElement("div");
     tools.id = "productProToolbar";
     tools.className = "product-pro-toolbar";
-    tools.innerHTML = '<div class="product-pro-filter"><label for="productCategoryFilter">القسم</label><select id="productCategoryFilter"><option value="">كل الأقسام</option></select></div><div class="product-pro-filter"><label for="productStateFilter">حالة المنتج</label><select id="productStateFilter"><option value="">كل الحالات</option><option value="available">متاح</option><option value="unavailable">غير متاح</option><option value="ask">استفسار</option><option value="hidden">مخفي من المتجر</option><option value="low">مخزون منخفض</option><option value="out">نفد المخزون</option><option value="missingImage">بدون صورة</option><option value="incomplete">بيانات ناقصة</option></select></div><div class="product-pro-filter"><label for="productSortFilter">ترتيب حسب</label><select id="productSortFilter"><option value="newest">الأحدث إضافة</option><option value="oldest">الأقدم إضافة</option><option value="name">الاسم أبجديًا</option><option value="priceAsc">السعر من الأقل</option><option value="priceDesc">السعر من الأعلى</option><option value="stock">الأقل مخزونًا</option></select></div><button class="light" id="generateMissingBarcodesBtn" type="button">توليد باركود للمنتجات الحالية</button><button class="red" id="printAllProductQrsBtn" type="button">طباعة جميع QR Codes</button>';
+    tools.innerHTML = '<div class="product-pro-filter"><label for="productCategoryFilter">القسم</label><select id="productCategoryFilter"><option value="">كل الأقسام</option></select></div><div class="product-pro-filter"><label for="productStateFilter">حالة المنتج</label><select id="productStateFilter"><option value="">كل الحالات</option><option value="available">متاح</option><option value="unavailable">غير متاح</option><option value="ask">استفسار</option><option value="hidden">مخفي من المتجر</option><option value="low">مخزون منخفض</option><option value="out">نفد المخزون</option><option value="missingImage">بدون صورة</option><option value="incomplete">بيانات ناقصة</option></select></div><div class="product-pro-filter"><label for="productSortFilter">ترتيب حسب</label><select id="productSortFilter"><option value="newest">الأحدث إضافة</option><option value="oldest">الأقدم إضافة</option><option value="name">الاسم أبجديًا</option><option value="priceAsc">السعر من الأقل</option><option value="priceDesc">السعر من الأعلى</option><option value="stock">الأقل مخزونًا</option></select></div><button class="red" id="openBulkDiscountBtn" type="button">خصم جماعي لكل المنتجات</button><button class="light" id="generateMissingBarcodesBtn" type="button">توليد باركود للمنتجات الحالية</button><button class="red" id="printAllProductQrsBtn" type="button">طباعة جميع QR Codes</button>';
     host.insertBefore(tools, list);
     ["productCategoryFilter","productStateFilter","productSortFilter"].forEach(function(id){$(id).addEventListener("change",renderProducts);});
     $("generateMissingBarcodesBtn").addEventListener("click",generateMissingProductBarcodes);
@@ -2393,7 +2419,7 @@ function renderProducts() {
     const thumb = imageUrl ? '<img src="'+escapeHtml(imageUrl)+'" alt="" loading="lazy">' : imageId ? '<img data-product-admin-image="'+escapeHtml(imageId)+'" alt="صورة '+escapeHtml(p.name||"المنتج")+'" loading="lazy">' : '<span>📦</span>';
     const missingFields = [!String(p.name||"").trim()?"اسم المنتج": "",!String(p.brand||"").trim()?"الماركة":"",!String(p.cat||"").trim()?"القسم":"",!String(p.price||"").trim()?"السعر":"",!String(p.desc||"").trim()?"الوصف":""].filter(Boolean);
     const dataWarnings = (!(imageUrl||imageId)?'<em class="product-pro-warning">بدون صورة</em>':"")+(missingFields.length?'<em class="product-pro-warning">بيانات ناقصة: '+escapeHtml(missingFields.join("، "))+'</em>':"");
-    return '<article class="product-pro-card" data-like-product-id="'+escapeHtml(p.id)+'"><div class="product-pro-thumb">'+thumb+'</div><div class="product-pro-main"><div class="product-pro-title-row"><strong>'+escapeHtml(p.name||"منتج بدون اسم")+'</strong><span class="product-pro-status '+stateClass+'">'+stateLabel+'</span></div><div class="product-pro-meta"><span>'+escapeHtml(p.brand||"بدون ماركة")+'</span><i>•</i><span>'+escapeHtml(p.cat||"بدون قسم")+'</span><i>•</i><span>كود '+escapeHtml(p.id)+'</span></div><div class="product-pro-bottom"><b>'+escapeHtml(p.price||"السعر عند الاستفسار")+'</b><span>'+escapeHtml(stockLabel)+'</span>'+(p.saleByPiece===true?'<em>متاح البيع بالقطعة</em>':"")+(p.featured?'<em>★ مميز</em>':"")+dataWarnings+'</div><div class="product-pro-barcode" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px"><span style="font-size:12px;font-weight:800">باركود: '+escapeHtml(p.barcode||makeProductBarcode(p.id))+'</span><svg data-barcode-value="'+escapeHtml(p.barcode||makeProductBarcode(p.id))+'" role="img" aria-label="باركود المنتج" style="width:155px;max-width:100%;height:44px"></svg><button class="light" type="button" data-print-barcode="'+escapeHtml(p.barcode||makeProductBarcode(p.id))+'" data-product-id="'+escapeHtml(p.id)+'" data-product-name="'+escapeHtml(p.name||"منتج الدولي")+'" data-product-url="'+escapeHtml(productQrUrl(p.id))+'" style="padding:6px 10px">طباعة الباركود + QR</button></div><div class="product-quick-edit" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px;padding-top:9px;border-top:1px solid #e5e7eb"><label style="display:flex;gap:6px;align-items:center;font-size:12px;font-weight:700">السعر <input type="text" inputmode="decimal" data-quick-price value="'+escapeHtml(p.price||"")+'" placeholder="اكتب السعر" style="width:112px;max-width:42vw;padding:7px;border:1px solid #cbd5e1;border-radius:8px"></label><label style="display:flex;gap:5px;align-items:center;font-size:12px;font-weight:700"><input type="checkbox" data-quick-sale-piece '+(p.saleByPiece===true?'checked':"")+' style="width:17px;height:17px"> متاح البيع بالقطعة</label><button class="light" type="button" data-save-product-quick="'+escapeHtml(p.id)+'" style="padding:7px 12px">حفظ السعر والبيع بالقطعة</button><small data-quick-status role="status"></small></div></div><div class="product-pro-actions"><button class="light" type="button" data-edit="'+escapeHtml(p.id)+'">تعديل</button><button class="danger" type="button" data-delete="'+escapeHtml(p.id)+'">مسح</button></div></article>';
+    return '<article class="product-pro-card" data-like-product-id="'+escapeHtml(p.id)+'"><div class="product-pro-thumb">'+thumb+'</div><div class="product-pro-main"><div class="product-pro-title-row"><strong>'+escapeHtml(p.name||"منتج بدون اسم")+'</strong><span class="product-pro-status '+stateClass+'">'+stateLabel+'</span></div><div class="product-pro-meta"><span>'+escapeHtml(p.brand||"بدون ماركة")+'</span><i>•</i><span>'+escapeHtml(p.cat||"بدون قسم")+'</span><i>•</i><span>كود '+escapeHtml(p.id)+'</span></div><div class="product-pro-bottom"><b>'+escapeHtml(p.price||"السعر عند الاستفسار")+'</b><span>'+escapeHtml(stockLabel)+'</span>'+(p.saleByPiece===true?'<em>متاح البيع بالقطعة</em>':"")+(p.featured?'<em>★ مميز</em>':"")+dataWarnings+'</div><div class="product-pro-barcode" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px"><span style="font-size:12px;font-weight:800">باركود: '+escapeHtml(p.barcode||makeProductBarcode(p.id))+'</span><svg data-barcode-value="'+escapeHtml(p.barcode||makeProductBarcode(p.id))+'" role="img" aria-label="باركود المنتج" style="width:155px;max-width:100%;height:44px"></svg><button class="light" type="button" data-print-barcode="'+escapeHtml(p.barcode||makeProductBarcode(p.id))+'" data-product-id="'+escapeHtml(p.id)+'" data-product-name="'+escapeHtml(p.name||"منتج الدولي")+'" data-product-url="'+escapeHtml(productQrUrl(p.id))+'" style="padding:6px 10px">طباعة الباركود + QR</button></div><div class="product-quick-edit" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px;padding-top:9px;border-top:1px solid #e5e7eb"><label style="display:flex;gap:6px;align-items:center;font-size:12px;font-weight:700">السعر <input type="text" inputmode="decimal" data-quick-price value="'+escapeHtml(p.price||"")+'" placeholder="اكتب السعر" style="width:112px;max-width:42vw;padding:7px;border:1px solid #cbd5e1;border-radius:8px"></label><label style="display:flex;gap:5px;align-items:center;font-size:12px;font-weight:700"><input type="checkbox" data-quick-sale-piece '+(p.saleByPiece===true?'checked':"")+' style="width:17px;height:17px"> متاح البيع بالقطعة</label><button class="light" type="button" data-save-product-quick="'+escapeHtml(p.id)+'" style="padding:7px 12px">حفظ السعر والبيع بالقطعة</button><small data-quick-status role="status"></small></div>' + bdRowHtml(p) + '</div><div class="product-pro-actions"><button class="light" type="button" data-edit="'+escapeHtml(p.id)+'">تعديل</button><button class="danger" type="button" data-delete="'+escapeHtml(p.id)+'">مسح</button></div></article>';
   }).join("") || '<div class="product-pro-empty"><strong>لا توجد منتجات مطابقة</strong><span>جرّب تغيير البحث أو الفلاتر.</span></div>';
   list.onclick = function(event){
     const button=event.target.closest("button[data-print-barcode]");
@@ -4279,6 +4305,166 @@ $("productList").addEventListener("click", async function (event) {
     saveButton.disabled = false;
   }
 });
+/* ===== نسبة خصم لكل منتج — بطاقة المنتج في إدارة المنتجات =====
+   بيستخدم نفس مسار حفظ المنتج الواحد: تحديث مستند المنتج ثم كوميت products.json
+   في المستودع (نفس اللي بيحصل في نموذج تعديل المنتج)، فالسعر بيظهر في المتجر فورًا. */
+function bdPercentOf(product) {
+  const value = Number(product && product.discountPercent);
+  return Number.isFinite(value) ? Math.max(0, Math.min(90, Math.round(value))) : 0;
+}
+function bdBasePrice(product) {
+  const value = Number(String((product && product.price) || "").replace(/[^0-9.]/g, ""));
+  return Number.isFinite(value) && value > 0 ? value : 0;
+}
+function bdMoney(value) {
+  return Math.round(value).toLocaleString("en-US") + " ج.م";
+}
+function bdRowHtml(product) {
+  const percent = bdPercentOf(product);
+  const base = bdBasePrice(product);
+  const discounted = base * (1 - percent / 100);
+  const saving = base - discounted;
+  const figures = base > 0
+    ? (percent > 0
+        ? "بعد الخصم <b>" + bdMoney(discounted) + "</b> · توفير " + bdMoney(saving)
+        : "السعر <b>" + bdMoney(base) + "</b> · مفيش خصم")
+    : "السعر «عند الاستفسار» — الخصم بيتطبق على المنتجات اللي ليها سعر";
+  const disabled = base > 0 ? "" : " disabled";
+  return '<div class="bd-row" data-bd-row="' + escapeHtml(product.id) + '">'
+    + '<div class="bd-row-head"><span class="bd-row-title">نسبة الخصم</span>'
+    + '<span class="bd-badge' + (percent > 0 ? "" : " is-off") + '" data-bd-badge>' + (percent > 0 ? percent + "%" : "بدون") + "</span></div>"
+    + '<div class="bd-row-line">'
+    + '<button class="bd-step" type="button" data-bd-step="-1" aria-label="نقص واحد بالمئة"' + disabled + ">−</button>"
+    + '<input class="bd-range" type="range" min="0" max="90" step="1" value="' + percent + '" data-bd-range aria-label="نسبة الخصم"' + disabled + ">"
+    + '<button class="bd-step" type="button" data-bd-step="1" aria-label="زوّد واحد بالمئة"' + disabled + ">+</button>"
+    + '<span class="bd-pct" data-bd-pct>' + percent + "%</span></div>"
+    + '<div class="bd-figures" data-bd-figures>' + figures + "</div>"
+    + '<div class="bd-status" data-bd-status role="status"></div></div>';
+}
+(function () {
+  const pendingTimers = new Map();
+  const busy = new Set();
+  const queued = new Map();
+  function rowOf(id) {
+    return document.querySelector('[data-bd-row="' + CSS.escape(String(id)) + '"]');
+  }
+  function paint(id, percent) {
+    const row = rowOf(id);
+    if (!row) return;
+    const product = products.find(function (item) { return String(item.id) === String(id); }) || {};
+    const base = bdBasePrice(product);
+    const discounted = base * (1 - percent / 100);
+    const badge = row.querySelector("[data-bd-badge]");
+    if (badge) {
+      badge.textContent = percent > 0 ? percent + "%" : "بدون";
+      badge.className = "bd-badge" + (percent > 0 ? "" : " is-off");
+    }
+    const pctNode = row.querySelector("[data-bd-pct]");
+    if (pctNode) pctNode.textContent = percent + "%";
+    const figures = row.querySelector("[data-bd-figures]");
+    if (figures) {
+      figures.innerHTML = base > 0
+        ? (percent > 0
+            ? "بعد الخصم <b>" + bdMoney(discounted) + "</b> · توفير " + bdMoney(base - discounted)
+            : "السعر <b>" + bdMoney(base) + "</b> · مفيش خصم")
+        : "السعر «عند الاستفسار» — الخصم بيتطبق على المنتجات اللي ليها سعر";
+    }
+  }
+  function setStatus(id, text, kind) {
+    const row = rowOf(id);
+    if (!row) return;
+    const node = row.querySelector("[data-bd-status]");
+    if (!node) return;
+    node.textContent = text || "";
+    node.className = "bd-status" + (kind ? " is-" + kind : "");
+  }
+  async function savePercent(id, percent) {
+    if (busy.has(id)) { queued.set(id, percent); return; }
+    const product = products.find(function (item) { return String(item.id) === String(id); });
+    if (!product) return;
+    const previous = bdPercentOf(product);
+    if (percent === previous) { setStatus(id, "", ""); return; }
+    busy.add(id);
+    setStatus(id, "جارٍ الحفظ…", "saving");
+    try {
+      await updateDoc(doc(db, "products", String(id)), { discountPercent: percent, updatedAt: serverTimestamp() });
+      await commitProductToRepo(Object.assign({}, product, { discountPercent: percent, _docId: String(id) }));
+      product.discountPercent = percent;
+      if (typeof saveCatalogCache === "function") saveCatalogCache();
+      paint(id, percent);
+      setStatus(id, "اتحفظ ✓ وظهر في المتجر", "ok");
+    } catch (error) {
+      /* الحفظ فشل: نرجّع المستند والواجهة للقيمة اللي المتجر شايفها فعلًا. */
+      try {
+        await updateDoc(doc(db, "products", String(id)), { discountPercent: previous, updatedAt: serverTimestamp() });
+      } catch (rollbackError) {
+        console.warn("تعذر إرجاع نسبة الخصم في قاعدة البيانات:", rollbackError);
+      }
+      const row = rowOf(id);
+      const range = row && row.querySelector("[data-bd-range]");
+      if (range) range.value = String(previous);
+      paint(id, previous);
+      setStatus(id, "تعذر الحفظ — رجعناها " + previous + "%: " + String((error && error.message) || error || "").slice(0, 140), "error");
+    } finally {
+      busy.delete(id);
+      if (queued.has(id)) {
+        const next = queued.get(id);
+        queued.delete(id);
+        savePercent(id, next);
+      }
+    }
+  }
+  document.addEventListener("input", function (event) {
+    const range = event.target.closest ? event.target.closest("[data-bd-range]") : null;
+    if (!range) return;
+    const row = range.closest("[data-bd-row]");
+    if (!row) return;
+    const id = row.dataset.bdRow;
+    const percent = Math.max(0, Math.min(90, Math.round(Number(range.value) || 0)));
+    paint(id, percent);
+    setStatus(id, "", "");
+    clearTimeout(pendingTimers.get(id));
+    pendingTimers.set(id, setTimeout(function () { savePercent(id, percent); }, 800));
+  });
+  document.addEventListener("change", function (event) {
+    const range = event.target.closest ? event.target.closest("[data-bd-range]") : null;
+    if (!range) return;
+    const row = range.closest("[data-bd-row]");
+    if (!row) return;
+    const id = row.dataset.bdRow;
+    clearTimeout(pendingTimers.get(id));
+    savePercent(id, Math.max(0, Math.min(90, Math.round(Number(range.value) || 0))));
+  });
+  document.addEventListener("click", function (event) {
+    const step = event.target.closest ? event.target.closest("[data-bd-step]") : null;
+    if (step) {
+      const row = step.closest("[data-bd-row]");
+      if (!row) return;
+      const id = row.dataset.bdRow;
+      const range = row.querySelector("[data-bd-range]");
+      if (!range) return;
+      const current = Math.round(Number(range.value) || 0);
+      const next = Math.max(0, Math.min(90, current + Number(step.dataset.bdStep)));
+      if (next === current) return;
+      range.value = String(next);
+      paint(id, next);
+      clearTimeout(pendingTimers.get(id));
+      savePercent(id, next);
+      return;
+    }
+    if (event.target.closest && event.target.closest("#openBulkDiscountBtn")) {
+      const tab = Array.prototype.slice.call(document.querySelectorAll("[data-tab]")).filter(function (button) {
+        return button.dataset.tab === "pricingPanel";
+      })[0];
+      if (tab) tab.click();
+      setTimeout(function () {
+        const flow = document.getElementById("bdFlow") || document.getElementById("pricingPanel");
+        if (flow) flow.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 250);
+    }
+  });
+})();
+
 $("productForm").addEventListener("submit", async function (event) {
   event.preventDefault();
   const editingId = String($("pid").value || "").trim();
