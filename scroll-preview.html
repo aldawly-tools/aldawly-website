@@ -211,31 +211,46 @@ a{color:inherit;text-decoration:none}
   document.querySelectorAll('[data-prev="'+id+'"]').forEach(function(b){b.addEventListener('click',function(){row.scrollBy({left:Math.round(row.clientWidth*.8),behavior:'smooth'});});});
   document.querySelectorAll('[data-next="'+id+'"]').forEach(function(b){b.addEventListener('click',function(){row.scrollBy({left:-Math.round(row.clientWidth*.8),behavior:'smooth'});});});
  }
- function lumOf(url){
+ function statsOf(url){
   return new Promise(function(res){
    var im=new Image();var done=false;
    function fin(v){if(done)return;done=true;res(v);}
-   var t=setTimeout(function(){fin(160);},2200);
+   var t=setTimeout(function(){fin({w:1,l:200});},2500);
    im.onload=function(){
     try{
-     var c=document.createElement('canvas');c.width=28;c.height=28;
-     var x=c.getContext('2d');x.drawImage(im,0,0,28,28);
-     var d=x.getImageData(0,0,28,28).data,tot=0,n=0;
-     for(var k=0;k<d.length;k+=4){tot+=0.2126*d[k]+0.7152*d[k+1]+0.0722*d[k+2];n++;}
-     clearTimeout(t);fin(n?tot/n:160);
-    }catch(e){clearTimeout(t);fin(160);}
+     var c=document.createElement('canvas');c.width=32;c.height=32;
+     var x=c.getContext('2d');x.drawImage(im,0,0,32,32);
+     var d=x.getImageData(0,0,32,32).data,tot=0,n=0,wh=0;
+     for(var k=0;k<d.length;k+=4){
+      var l=0.2126*d[k]+0.7152*d[k+1]+0.0722*d[k+2];
+      tot+=l;n++;
+      if(d[k]>238&&d[k+1]>238&&d[k+2]>238)wh++;
+     }
+     clearTimeout(t);fin({w:n?wh/n:1,l:n?tot/n:200});
+    }catch(e){clearTimeout(t);fin({w:1,l:200});}
    };
-   im.onerror=function(){clearTimeout(t);fin(200);};
+   im.onerror=function(){clearTimeout(t);fin({w:1,l:200});};
    im.src=url;
   });
  }
+ var WORKSHOP='/assets/store-hero.png';
+ var HEADLINES=['خُد العدة الصح','شغل صح من أول مرة','عدة تشتغل سنين'];
  function heroSlide(p,i){
   var s=el('div','slide');
-  var shot=el('div','shot');var im=imgOf(p);
-  if(im){var img=document.createElement('img');img.src=im;img.alt=esc(p.name);img.loading=i<2?'eager':'lazy';shot.appendChild(img);}
+  var shot=el('div','shot');
+  var src=(p&&p.mood)?WORKSHOP:imgOf(p);
+  if(src){var img=document.createElement('img');img.src=src;img.alt=(p&&p.mood)?'ورشة الدولي':esc(p.name);img.loading=i<2?'eager':'lazy';shot.appendChild(img);}
   s.appendChild(shot);
-  s.appendChild(el('p','eyebrow',p.brand?esc(brandLabel(p.brand)):'الدولي'));
-  s.appendChild(el('p','script',['خُد العدة الصح','شغل صح من أول مرة','عدة تشتغل سنين'][i%3]));
+  s.appendChild(el('p','eyebrow',(p&&!p.mood&&p.brand)?esc(brandLabel(p.brand)):'الدولي للعدد'));
+  s.appendChild(el('p','script',HEADLINES[i%3]));
+  if(p&&p.mood){
+   s.appendChild(el('h3',null,'العدة الأصلية والمستوردة'));
+   s.appendChild(el('p','line','ماركات عالمية في طنطا، وضمان على كل قطعة'));
+   var a0=el('a','pill green');a0.href='https://wa.me/201024787222';
+   a0.appendChild(el('span','ar','←'));a0.appendChild(el('span',null,'كلّمنا على واتساب'));
+   s.appendChild(a0);
+   return s;
+  }
   s.appendChild(el('h3',null,esc(shortName(p.name,64))));
   s.appendChild(el('p','line',price(p.price)+' — متوفر في فرع طنطا'));
   var a=el('a','pill');a.href='/product?id='+encodeURIComponent(p.id);
@@ -268,10 +283,12 @@ a{color:inherit;text-decoration:none}
   }
   document.getElementById('heroPrev').addEventListener('click',function(){track.scrollBy({left:-Math.round(track.clientWidth*.8),behavior:'smooth'});});
   document.getElementById('heroNext').addEventListener('click',function(){track.scrollBy({left:Math.round(track.clientWidth*.8),behavior:'smooth'});});
-  Promise.all(pool.map(function(p){return lumOf(imgOf(p));})).then(function(lums){
-   var ranked=pool.map(function(p,i){return {p:p,l:lums[i]};}).sort(function(a,b){return a.l-b.l;});
-   var pick=ranked.slice(0,3).map(function(o){return o.p;});
-   if(pick.length<3){pick=pick.concat(pool.slice(0,3-pick.length));}
+  Promise.all(pool.map(function(p){return statsOf(imgOf(p));})).then(function(st){
+   var ranked=pool.map(function(p,i){return {p:p,w:st[i].w,l:st[i].l};}).sort(function(a,b){return (a.w-b.w)||(a.l-b.l);});
+   var photo=ranked.filter(function(o){return o.w<=0.12;}).map(function(o){return o.p;});
+   var pick=[{mood:true}];
+   for(var q=0;q<photo.length&&pick.length<3;q++)pick.push(photo[q]);
+   while(pick.length<3)pick.push({mood:true});
    drawHero(pick);
    var ordered=ranked.map(function(o){return o.p;});
    var featIds={},featList=[];
