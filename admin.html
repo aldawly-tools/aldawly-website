@@ -605,7 +605,25 @@ html.dawly-add-mode .admin-brand{display:none!important}
   #visitsHero .vh-number{font-size:46px;letter-spacing:-1px}
   #visitsHero .vh-more{width:100%;justify-content:center}
 }
-</style></head>
+</style>
+<style id="admin-assistant-pill-inbar-2026-12">
+/* زر مساعد الدولي على الموبايل: أيقونة صغيرة جوّه شريط الحفظ بدل ما يعوم فوق المحتوى */
+@media (max-width:760px){
+  html.dawly-add-mode #productForm>.actions.form-actions{padding-left:58px!important}
+  html.dawly-add-mode #productForm>.actions.form-actions>#dawlyAiLauncher{
+    position:absolute!important;left:0!important;bottom:4px!important;top:auto!important;right:auto!important;
+    width:46px!important;height:46px!important;min-width:46px!important;max-width:46px!important;min-height:46px!important;
+    padding:0!important;margin:0!important;border-radius:50%!important;font-size:0!important;line-height:1!important;
+    display:grid!important;place-items:center!important;z-index:7!important;
+    background:linear-gradient(135deg,#ed202b,#a90f19)!important;color:#fff!important;
+    box-shadow:0 4px 14px #00000033!important
+  }
+  html.dawly-add-mode #productForm>.actions.form-actions>#dawlyAiLauncher::before{
+    content:"\2726";font-size:19px;font-weight:700;line-height:1;font-family:Tahoma,Arial,sans-serif
+  }
+}
+</style>
+</head>
 <body>
 
 <main class="wrap">
@@ -4748,6 +4766,26 @@ window.DawlyInitAdminAssistant = function(){
       btn.disabled=false;
     }
   });
+})();
+</script>
+
+<script id="admin-assistant-pill-inbar-js-2026-12">
+(function(){
+  function place(){
+    var btn=document.getElementById('dawlyAiLauncher');
+    if(!btn) return;
+    var bar=document.querySelector('#productForm > .actions.form-actions');
+    var inAdd=document.documentElement.classList.contains('dawly-add-mode');
+    var narrow=window.matchMedia('(max-width:760px)').matches;
+    if(bar && inAdd && narrow){
+      if(btn.parentElement!==bar) bar.insertBefore(btn, bar.firstChild);
+    }else if(btn.closest && btn.closest('#productForm')){
+      document.body.appendChild(btn);
+    }
+  }
+  setInterval(place,600);
+  window.addEventListener('resize',place);
+  window.addEventListener('orientationchange',place);
 })();
 </script>
 </body>
