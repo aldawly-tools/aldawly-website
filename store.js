@@ -658,7 +658,7 @@
     // external sites, so a brand logo can never fail because another site is slow.
     const logos = {
       "gesipa":"assets/brands/gesipa.webp",
-      "lux-tools":"assets/brands/lux-tools.webp",
+      "luxtools":"assets/brands/lux-tools.webp",
       "bahco":"/fb-product-image?id=brand_logo_bahco",
       "koken":"assets/brands/koken.webp",
       "modeco":"/fb-product-image?id=brand_logo_modeco",
@@ -669,7 +669,7 @@
       "wera":"/fb-product-image?id=brand_logo_wera",
       "wurth":"/fb-product-image?id=brand_logo_wurth",
       "hazet":"/fb-product-image?id=brand_logo_hazet",
-      "te-tools":"/fb-product-image?id=brand_logo_te_tools",
+      "tetools":"/fb-product-image?id=brand_logo_te_tools",
       "ozito":"/fb-product-image?id=brand_logo_ozito",
       "beta":"https://static.cdnlogo.com/logos/b/13/beta-tools.svg",
       "elora":"/fb-product-image?id=brand_logo_elora"
