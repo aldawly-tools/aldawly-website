@@ -1,17 +1,29 @@
 /* لوحة الإدارة — الدولي
    A second, mobile-first admin page beside /admin. It reads the catalogue from the same
    products.json the shop serves and writes through the same Firestore documents and the
-   same worker endpoints as /admin, so nothing here needs the old panel to change. */
+   same worker endpoints as /admin, so nothing here needs the old panel to change.
 
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
-import {
-  getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut,
-  setPersistence, browserLocalPersistence
-} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
-import {
-  getFirestore, initializeFirestore, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc,
-  collection, query, orderBy, limit, writeBatch, runTransaction, serverTimestamp, increment
-} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
+   Firebase is imported lazily: on a slow phone the three SDK modules from gstatic take a
+   while, and the page must paint something before they arrive. */
+
+let initializeApp, getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut,
+    setPersistence, browserLocalPersistence, getFirestore, initializeFirestore,
+    doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, collection, query, orderBy,
+    limit, writeBatch, runTransaction, serverTimestamp, increment;
+
+const FIREBASE_VERSION = "13.2.0";
+async function loadFirebase() {
+  const base = "https://www.gstatic.com/firebasejs/" + FIREBASE_VERSION + "/";
+  const [appMod, authMod, fsMod] = await Promise.all([
+    import(base + "firebase-app.js"),
+    import(base + "firebase-auth.js"),
+    import(base + "firebase-firestore.js")
+  ]);
+  ({ initializeApp } = appMod);
+  ({ getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, setPersistence, browserLocalPersistence } = authMod);
+  ({ getFirestore, initializeFirestore, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc,
+     collection, query, orderBy, limit, writeBatch, runTransaction, serverTimestamp, increment } = fsMod);
+}
 
 const ADMIN_LOGIN_EMAIL = "elgoharemahmoud@gmail.com";
 const ADMIN_EMAILS = new Set(["elgoharemahmoud@gmail.com", "ahmedelgohare90@gmail.com"]);
@@ -176,10 +188,15 @@ function onSignedIn(user) {
   loadProducts();
 }
 
-function bootAuth() {
+async function bootAuth() {
   const config = window.DAWLY_FIREBASE_CONFIG;
   if (!config || !config.apiKey) {
     $("#view").innerHTML = '<section class="wrap"><div class="err">إعدادات Firebase مش موجودة على الصفحة.</div></section>';
+    return;
+  }
+  try { await loadFirebase(); }
+  catch (error) {
+    $("#view").innerHTML = '<section class="wrap"><div class="err">تعذر تحميل خدمة الدخول. راجع الاتصال وحاول تاني.<br><button type="button" onclick="location.reload()">إعادة التحميل</button></div></section>';
     return;
   }
   app = initializeApp(config);
@@ -1204,5 +1221,10 @@ if (cached) {
   state.ready = true;
 }
 
+/* Something on screen immediately: the SDK modules are the slowest thing on this page. */
+if (!state.user) {
+  const view = $("#view");
+  if (view) view.innerHTML = '<section class="wrap">' + skeleton(6) + "</section>";
+}
 loadStaticIndex();
 bootAuth();
