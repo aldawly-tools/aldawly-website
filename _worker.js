@@ -2037,8 +2037,13 @@ async function handleProductViewCount(request, env) {
    and a deleted product stayed visible in the shop and in the sitemap. */
 async function purgeAndRebuildCatalog(env, url) {
   const cache = caches.default;
+  /* Every key the catalogue can be cached under. The public endpoint stores its copy under
+     "/api/catalog?v=3" (see the /api/catalog handler), which this list used to miss: a purge
+     cleared the other two and the shop kept serving the old catalogue from the versioned
+     entry for up to ten minutes, so a price change or a deleted product still showed. */
   const keys = [
     new Request(url.origin + "/api/catalog"),
+    new Request(url.origin + "/api/catalog?v=3"),
     new Request(SITE + "/__internal/products-catalog-v3")
   ];
   /* Clear first, then rebuild: loadProducts writes the fresh catalog back into these
