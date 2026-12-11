@@ -425,12 +425,13 @@
     const labels = {
       wurth:"WÜRTH",bosch:"BOSCH",wera:"WERA",knipex:"KNIPEX",beta:"Beta",
       dewalt:"DEWALT",gesipa:"GESIPA",bahco:"BAHCO",hazet:"HAZET",
-      koken:"KOKEN",modeco:"MODECO",luxtools:"LUX-TOOLS",riss:"RISS",elora:"ELORA"
+      koken:"KOKEN",modeco:"MODECO",luxtools:"LUX-TOOLS",riss:"RISS",elora:"ELORA",
+      nissad:"NISSAD",workpro:"WORKPRO"
     };
     return labels[normalizeBrand(name)] || cleanProductCopy(name);
   }
   // Brand landing pages exist for every brand with products; keys are normalizeBrand() values.
-  const BRAND_PAGE_SLUGS = {wurth:"wurth",knipex:"knipex",wera:"wera",bosch:"bosch",hazet:"hazet",gesipa:"gesipa",luxtools:"lux-tools",bahco:"bahco",beta:"beta",elora:"elora",koken:"koken",modeco:"modeco",nes:"nes",normex:"normex",riss:"riss",swag:"swag",usag:"usag",tetools:"te-tools",ozito:"ozito"};
+  const BRAND_PAGE_SLUGS = {wurth:"wurth",knipex:"knipex",wera:"wera",bosch:"bosch",hazet:"hazet",gesipa:"gesipa",luxtools:"lux-tools",bahco:"bahco",beta:"beta",elora:"elora",koken:"koken",modeco:"modeco",nes:"nes",normex:"normex",riss:"riss",swag:"swag",usag:"usag",tetools:"te-tools",ozito:"ozito",nissad:"nissad",workpro:"workpro"};
   function brandPageFor(label) {
     const key = normalizeBrand(label);
     return BRAND_PAGE_SLUGS[key] ? "/brands/" + BRAND_PAGE_SLUGS[key] : "";
@@ -448,7 +449,8 @@
       ["normex","Normex"],["modeco","MODECO"],["bahco","BAHCO"],
       ["hazet","HAZET"],["knipex","KNIPEX"],["bosch","BOSCH"],
       ["dewalt","DEWALT"],["makita","Makita"],["koken","KOKEN"],
-      ["wurth","WÜRTH"],["wera","WERA"],["beta","Beta"],["riss","RISS"],["elora","ELORA"]
+      ["wurth","WÜRTH"],["wera","WERA"],["beta","Beta"],["riss","RISS"],["elora","ELORA"],
+      ["nissad","NISSAD"],["workpro","WORKPRO"]
     ];
     const match = known.find(function (entry) { return searchable.includes(entry[0]); });
     return match ? match[1] : "";
