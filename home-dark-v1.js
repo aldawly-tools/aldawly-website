@@ -107,6 +107,12 @@
   + 'html body#v3root#v3root#v3root footer .footer-whatsapp-row{display:flex!important;flex-wrap:wrap!important;gap:10px!important;padding:0!important;margin:10px 0 0!important;background-color:transparent!important}'
   + 'html body#v3root#v3root#v3root footer :is(.footer-social,.footer-social a,.social-row a){background-color:rgba(255,255,255,.10)!important;color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;border-radius:12px!important}'
   + 'html body#v3root#v3root#v3root footer .container.footer-grid{background-color:transparent!important}'
+  + 'html.hdk header .cart-button,html body#v3root#v3root#v3root header .cart-button{border:0!important;background:transparent!important;box-shadow:none!important;padding:8px 6px!important;color:#eef2f6!important;-webkit-text-fill-color:#eef2f6!important;gap:8px!important}'
+  + 'html.hdk header .cart-button :is(span,strong,small,label){color:#eef2f6!important;-webkit-text-fill-color:#eef2f6!important}'
+  + 'html.hdk header .cart-button :is(.cart-count,.cart-badge,[class*="count"],[class*="badge"]){background:#d81f36!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border-radius:999px!important}'
+  + 'html.hdk header .cart-button:hover{background:rgba(255,255,255,.07)!important}'
+  + 'html.hdk #dawlyQuickMenu{bottom:160px!important;right:16px!important}'
+  + 'html.hdk #floatingHomeCart{bottom:92px!important;right:16px!important}'
   st.textContent = css;
   document.head.appendChild(st);
 
