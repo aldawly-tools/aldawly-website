@@ -113,6 +113,7 @@
   + 'html.hdk header .cart-button:hover{background:rgba(255,255,255,.07)!important}'
   + 'html.hdk #dawlyQuickMenu{bottom:160px!important;right:16px!important}'
   + 'html.hdk #floatingHomeCart{bottom:92px!important;right:16px!important}'
+  + '@media (max-width:600px){html.hdk .hdk-shot{aspect-ratio:4/3!important}html.hdk .hdk-pill{margin-top:10px!important}}'
   st.textContent = css;
   document.head.appendChild(st);
 

@@ -12341,3 +12341,4 @@ img[data-popular-image]:not([src]) {
   img[data-cloud-image]:not([src]),
   img[data-popular-image]:not([src]) { animation: none; }
 }
+html body #dawlyBotLauncher.dawly-prompt-visible .dawly-bot-prompt{color:#f4f7fa!important;-webkit-text-fill-color:#f4f7fa!important}
