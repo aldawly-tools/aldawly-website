@@ -60,7 +60,7 @@
 <script src="firebase-config.js?v=20261211-reviews-1"></script>
 <script type="module">
 import { getApps, getApp, initializeApp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
-import { addDoc, collection, doc, getDoc, getFirestore, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
+import { collection, doc, getDoc, getFirestore, serverTimestamp, setDoc } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
 
 const cfg = window.DAWLY_FIREBASE_CONFIG || {};
 const app = getApps().length ? getApp() : initializeApp(cfg);
@@ -100,13 +100,22 @@ if (!productId) {
     $("send").disabled = true;
     $("status").textContent = "جارٍ إرسال التقييم…";
     try {
-      await addDoc(collection(db, "productReviews", productId, "reviews"), {
+      /* New reviews wait for the owner: unapproved here, mirrored to pendingReviews so the
+         panel can list them. */
+      const reviewRef = doc(collection(db, "productReviews", productId, "reviews"));
+      const reviewName = $("rName").value.trim().slice(0, 40);
+      const reviewText = $("rText").value.trim().slice(0, 500);
+      await setDoc(reviewRef, {
         rating,
-        name: $("rName").value.trim().slice(0, 40),
-        text: $("rText").value.trim().slice(0, 500),
+        name: reviewName,
+        text: reviewText,
+        approved: false,
         createdAt: serverTimestamp()
       });
-      $("reviewCard").innerHTML = '<div class="done"><div class="big">⭐</div><h1 style="margin-top:10px">شكرًا لك</h1><p class="hint">تقييمك ظهر على صفحة المنتج.</p><a href="/product.html?id=' + encodeURIComponent(productId) + '">شوف صفحة المنتج</a></div>';
+      await setDoc(doc(db, "pendingReviews", String(productId) + "__" + reviewRef.id), {
+        productId: String(productId), reviewId: reviewRef.id, rating, name: reviewName, text: reviewText, createdAt: serverTimestamp()
+      }).catch(mirrorError => console.warn("Pending review mirror failed:", mirrorError));
+      $("reviewCard").innerHTML = '<div class="done"><div class="big">⭐</div><h1 style="margin-top:10px">شكرًا لك</h1><p class="hint">تقييمك وصل وسيظهر على صفحة المنتج بعد مراجعة المتجر.</p><a href="/product.html?id=' + encodeURIComponent(productId) + '">شوف صفحة المنتج</a></div>';
     } catch (e) {
       console.error(e);
       $("status").textContent = "تعذر إرسال التقييم. جرّب تاني بعد لحظات.";

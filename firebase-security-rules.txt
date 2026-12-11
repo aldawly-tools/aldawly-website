@@ -123,9 +123,35 @@ service cloud.firestore {
       allow write: if isStoreAdmin();
     }
 
+    // A customer review is written unapproved and published only when the owner approves it
+    // from /reviews-admin. Reviews created before this rule have no approved field and stay
+    // visible, which is why the site filters on "approved is false" rather than "is true".
     match /productReviews/{productId}/reviews/{reviewId} {
       allow read: if true;
-      allow create: if request.resource.data.keys().hasOnly(["rating", "name", "text", "createdAt"])
+      allow create: if request.resource.data.keys().hasOnly(["rating", "name", "text", "createdAt", "approved"])
+        && request.resource.data.rating is int
+        && request.resource.data.rating >= 1
+        && request.resource.data.rating <= 5
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 40
+        && request.resource.data.text is string
+        && request.resource.data.text.size() <= 500
+        && request.resource.data.createdAt == request.time
+        && (!request.resource.data.keys().hasAny(["approved"]) || request.resource.data.approved == false);
+      allow update, delete: if isStoreAdmin();
+    }
+
+    // Mirror of a review that is waiting for approval, so the owner's page can list what is
+    // pending with one simple query instead of a collection-group query and an index.
+    match /pendingReviews/{pendingId} {
+      allow read: if isStoreAdmin();
+      allow create: if request.resource.data.keys().hasOnly(["productId", "reviewId", "rating", "name", "text", "createdAt"])
+        && request.resource.data.productId is string
+        && request.resource.data.productId.size() > 0
+        && request.resource.data.productId.size() <= 80
+        && request.resource.data.reviewId is string
+        && request.resource.data.reviewId.size() > 0
+        && request.resource.data.reviewId.size() <= 120
         && request.resource.data.rating is int
         && request.resource.data.rating >= 1
         && request.resource.data.rating <= 5

@@ -1,6 +1,6 @@
 import { getApps, getApp, initializeApp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
 import {
-  addDoc, collection, getDocs, getFirestore, limit, orderBy, query, serverTimestamp
+  collection, doc, getDocs, getFirestore, limit, orderBy, query, serverTimestamp, setDoc
 } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
 
 (function () {
@@ -69,7 +69,9 @@ import {
   async function loadReviews() {
     try {
       const snapshot = await getDocs(query(reviewsRef, orderBy("createdAt", "desc"), limit(30)));
-      loadedReviews = snapshot.docs.map(doc => doc.data());
+      /* Only approved reviews are shown. A review with no approved field predates moderation,
+         so it stays visible; only an explicit false hides one. */
+      loadedReviews = snapshot.docs.map(item => item.data()).filter(item => item.approved !== false);
       renderReviews(loadedReviews);
     } catch (error) {
       console.warn("Reviews could not be loaded:", error);
@@ -87,13 +89,17 @@ import {
     const name = form.querySelector("#reviewName").value.trim().slice(0,40);
     const text = form.querySelector("#reviewText").value.trim().slice(0,500);
     try {
-      await addDoc(reviewsRef, {rating:selectedRating, name, text, createdAt:serverTimestamp()});
-      loadedReviews = [{rating:selectedRating, name, text, createdAt:{seconds:Date.now()/1000}}, ...loadedReviews].slice(0,30);
-      renderReviews(loadedReviews);
+      /* A new review waits for the owner. It is written unapproved, and a copy goes to
+         pendingReviews so the panel can list what needs approving without a collection-group
+         query or a new index. */
+      const reviewRef = doc(collection(db, "productReviews", String(productId), "reviews"));
+      await setDoc(reviewRef, {rating:selectedRating, name, text, approved:false, createdAt:serverTimestamp()});
+      await setDoc(doc(db, "pendingReviews", String(productId) + "__" + reviewRef.id), {productId:String(productId), reviewId:reviewRef.id, rating:selectedRating, name, text, createdAt:serverTimestamp()})
+        .catch(mirrorError => console.warn("Pending review mirror failed:", mirrorError));
       form.reset();
       selectedRating = 0;
       stars.forEach(star => { star.classList.remove("active"); star.setAttribute("aria-pressed","false"); });
-      status.textContent = "شكرًا لك، تم إرسال تقييمك.";
+      status.textContent = "شكرًا لك، تم إرسال تقييمك وسيظهر بعد مراجعة المتجر.";
     } catch (error) {
       console.error("Review submission failed:", error);
       status.textContent = "تعذر إرسال التقييم. يلزم تفعيل قواعد تقييمات العملاء في Firebase أولًا.";

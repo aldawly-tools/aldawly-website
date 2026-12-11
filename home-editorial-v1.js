@@ -380,7 +380,11 @@
       return fetch(base + encodeURIComponent(id) + '/reviews?pageSize=3&key=' + encodeURIComponent(conf.apiKey))
         .then(function (r) { return r.ok ? r.json() : { documents: [] }; })
         .then(function (j) {
-          return (j.documents || []).map(function (d) {
+          return (j.documents || []).filter(function (d) {
+            /* Only approved reviews reach the home page. A document without the approved
+               field predates moderation, so every existing review stays visible. */
+            return !(d.fields && d.fields.approved && d.fields.approved.booleanValue === false);
+          }).map(function (d) {
             var rev = parse(d);
             rev.productId = id;
             rev.productName = byId[id] || '';
