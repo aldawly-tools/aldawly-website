@@ -23,13 +23,14 @@
     "beta":"https://static.cdnlogo.com/logos/b/13/beta-tools.svg",
     "elora":"https://www.elora.de/wp-content/uploads/2021/02/elora-logo.png"
   };
+  var BRAND_LOGO_OVERRIDES={wurth:"brand_logo_wurth",knipex:"brand_logo_knipex",wera:"brand_logo_wera",elora:"brand_logo_elora",hazet:"brand_logo_hazet",bosch:"brand_logo_bosch",bahco:"brand_logo_bahco",modeco:"brand_logo_modeco",tetools:"brand_logo_te_tools",ozito:"brand_logo_ozito"};
   var canonical={"wurth":"WÜRTH","wera":"Wera","knipex":"KNIPEX","bosch":"BOSCH","dewalt":"DEWALT","milwaukee":"Milwaukee","makita":"Makita","beta":"Beta","gesipa":"GESIPA","luxtools":"LUX-TOOLS","bahco":"BAHCO","koken":"KOKEN","modeco":"MODECO","normex":"Normex","riss":"RISS","elora":"ELORA","hazet":"HAZET","gedore":"GEDORE"};
   function render(products){
     if(!Array.isArray(products))return;
     var brands=new Map();
     products.forEach(function(product){
       var raw=String(product&&product.brand||"").trim(),key=normalize(raw);
-      if(raw&&key&&!brands.has(key))brands.set(key,{name:canonical[key]||raw,imageId:String(product.brandLogoImageId||"").trim()});
+      if(raw&&key&&!brands.has(key))brands.set(key,{name:canonical[key]||raw,imageId:BRAND_LOGO_OVERRIDES[key]||String(product.brandLogoImageId||"").trim()});
     });
     /* Keep the five requested flagship brands visible even before their first catalog item is added. */
     [{key:"wurth",name:"WÜRTH"},{key:"bosch",name:"BOSCH"},{key:"knipex",name:"KNIPEX"},{key:"hazet",name:"HAZET"},{key:"gedore",name:"GEDORE"}].forEach(function(brand){

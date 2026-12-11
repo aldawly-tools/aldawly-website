@@ -492,6 +492,25 @@ async function loadBrandLogoDoc(imageId, apiKey) {
 // Brand logos used to be one Firestore document read per brand on every page
 // view. They now come from the site's own D1 store: the first request for a logo
 // copies it out of Firestore, and every later request is served from D1.
+// Owner-only upload of a brand logo into the site's own image store, so brand
+// logos load from D1 and never cost a Firestore read.
+async function handleAdminBrandLogo(request, env) {
+  const auth = await adminEmailFromRequest(request);
+  if (auth.error) return new Response(JSON.stringify({error: auth.error}), {status: auth.status || 401, headers: {"content-type":"application/json; charset=utf-8", "cache-control":"no-store"}});
+  if (request.method !== "POST") return new Response(JSON.stringify({error:"Method not allowed."}), {status:405, headers:{"content-type":"application/json; charset=utf-8"}});
+  let body;
+  try { body = await request.json(); } catch { return new Response(JSON.stringify({error:"Invalid JSON."}), {status:400, headers:{"content-type":"application/json; charset=utf-8"}}); }
+  const id = String(body.id || "").trim();
+  const dataUrl = String(body.dataUrl || "");
+  const scale = Math.max(16, Math.min(100, Number(body.scale) || 34));
+  if (!/^brand_logo_[a-z0-9_]{2,60}$/.test(id)) return new Response(JSON.stringify({error:"Invalid logo id."}), {status:400, headers:{"content-type":"application/json; charset=utf-8"}});
+  if (!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(dataUrl)) return new Response(JSON.stringify({error:"Invalid image data."}), {status:400, headers:{"content-type":"application/json; charset=utf-8"}});
+  if (dataUrl.length > 900000) return new Response(JSON.stringify({error:"Image too large."}), {status:413, headers:{"content-type":"application/json; charset=utf-8"}});
+  const saved = await saveBrandLogo(env, id, scale, dataUrl);
+  if (!saved) return new Response(JSON.stringify({error:"Could not store the logo."}), {status:503, headers:{"content-type":"application/json; charset=utf-8"}});
+  return new Response(JSON.stringify({ok:true, id, scale, bytes:Math.floor(dataUrl.length * 3 / 4)}), {status:200, headers:{"content-type":"application/json; charset=utf-8", "cache-control":"no-store"}});
+}
+
 async function handleBrandLogos(request, env) {
   const url = new URL(request.url);
   const ids = String(url.searchParams.get("ids") || "").split(",")
@@ -3109,6 +3128,7 @@ async function serveStore(request, env, ctx) {
     if (url.pathname === "/api/store-events") return handleStoreEvents(request, env);
     if (url.pathname === "/api/admin/catalog-product") return handleAdminCatalogProduct(request, env, url);
     if (url.pathname === "/api/import-product-link") return handleImportProductLink(request, env);
+    if (url.pathname === "/api/admin/brand-logo") return handleAdminBrandLogo(request, env);
     if (url.pathname === "/api/brand-logos") return handleBrandLogos(request, env);
     if (url.pathname === "/api/image-store-stats") {
       const db = await ensureProductImageStore(env);

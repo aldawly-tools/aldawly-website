@@ -1,5 +1,10 @@
 
 (function(){
+  // One logo per brand, uploaded by the owner into the site's own image store.
+  // These win over whatever image id a single product happens to carry, so every
+  // product of the brand shows the same clean logo.
+  const BRAND_LOGO_OVERRIDES={wurth:"brand_logo_wurth",knipex:"brand_logo_knipex",wera:"brand_logo_wera",elora:"brand_logo_elora",hazet:"brand_logo_hazet",bosch:"brand_logo_bosch",bahco:"brand_logo_bahco",modeco:"brand_logo_modeco",tetools:"brand_logo_te_tools",ozito:"brand_logo_ozito"};
+  function brandSlug(value){return String(value||"").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"");}
   const section = document.getElementById("brands");
   if (!section) return;
   const tiles = section.querySelector(".brands-marquee-group");
@@ -27,14 +32,6 @@
     tile.append(mark,name);tiles.appendChild(tile);return tile;
   }
   async function loadLogo(tile,brand,imageId){
-    if(key(brand)==="elora"){
-      let img=tile.querySelector(".brand-logo");
-      if(!img){img=document.createElement("img");img.className="brand-logo";img.alt="ELORA logo";img.loading="lazy";img.decoding="async";tile.insertBefore(img,tile.querySelector(".brand-name-sr"));}
-      img.src="https://www.elora.de/wp-content/uploads/2021/02/elora-logo.png";
-      tile.classList.remove("brand-text-logo");
-      const mark=tile.querySelector(".brand-text-mark");if(mark)mark.remove();
-      return;
-    }
     if(!imageId||tile.dataset.logoLoaded===imageId)return;
     tile.dataset.logoLoaded=imageId;
     try{
@@ -53,7 +50,7 @@
   async function renderBrandLogos(products){
     const brands=new Map();
     (Array.isArray(products)?products:[]).forEach(function(product){
-      const brand=String(product.brand||"").trim(),imageId=String(product.brandLogoImageId||"").trim();
+      const brand=String(product.brand||"").trim(),imageId=BRAND_LOGO_OVERRIDES[brandSlug(brand)]||String(product.brandLogoImageId||"").trim();
       if(!brand)return;const k=key(brand);
       if(!brands.has(k))brands.set(k,{brand:brand,imageId:imageId});
     });
