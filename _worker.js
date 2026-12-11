@@ -135,7 +135,10 @@ async function loadProducts(apiKey, env, options) {
       if (url) { url.searchParams.set("pageSize", "1000"); url.searchParams.set("key", apiKey); url.searchParams.set("pageToken", payload.nextPageToken); }
     }
     products.sort((a,b) => String(a.name).localeCompare(String(b.name), "ar"));
-    await writeD1Catalog(env, products);
+    /* The D1 copy is a cache, not the source of truth. If it cannot be written
+       (quota, outage), the freshly read Firestore catalog must still be served:
+       a failed cache write used to throw here and pin the shop to the old copy. */
+    await writeD1Catalog(env, products).catch(error => console.warn("D1 catalog write skipped", safeErrorMessage(error)));
     const body = JSON.stringify(products);
     await cache.put(freshKey, new Response(body, {headers:{"content-type":"application/json","cache-control":"public, max-age=300"}}));
     await cache.put(staleKey, new Response(body, {headers:{"content-type":"application/json","cache-control":"public, max-age=86400"}}));
