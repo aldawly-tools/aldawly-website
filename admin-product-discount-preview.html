@@ -67,17 +67,17 @@ input{font:inherit;color:inherit}
 .row.zero{border-color:#f0c4c1;box-shadow:0 0 0 3px var(--red-soft)}
 .row-main{display:flex;gap:10px;align-items:flex-start}
 .thumb{width:56px;height:56px;flex:0 0 56px;border-radius:10px;background:#f5f6f7;display:grid;place-items:center;overflow:hidden}
-.thumb img{max-width:100%;max-height:100%;object-fit:contain}
+.thumb img{width:100%;height:100%;object-fit:contain;display:block}
 .info{flex:1 1 auto;min-width:0}
 .brand{font-size:9.5px;font-weight:900;color:var(--ink3);letter-spacing:.06em;text-transform:uppercase}
 .name{margin:1px 0 0;font-size:12px;font-weight:700;line-height:1.55;color:var(--ink);
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.prices{display:flex;align-items:baseline;gap:7px;margin-top:4px;flex-wrap:wrap}
-.now{font-size:14.5px;font-weight:900;color:var(--ink)}
+.prices{display:flex;align-items:baseline;gap:6px;margin-top:4px;flex-wrap:wrap}
+.now{font-size:14.5px;font-weight:900;color:var(--ink);white-space:nowrap}
 .now.off{color:var(--red)}
 .now small{font-size:9.5px;font-weight:800;color:var(--ink3)}
-.old{font-size:10.5px;font-weight:700;color:var(--ink3);text-decoration:line-through;text-decoration-thickness:1.5px}
-.save{background:var(--green-soft);color:#178a49;border-radius:99px;padding:2px 7px;font-size:9.5px;font-weight:900}
+.old{font-size:10.5px;font-weight:700;color:var(--ink3);text-decoration:line-through;text-decoration-thickness:1.5px;white-space:nowrap}
+.save{background:var(--green-soft);color:#178a49;border-radius:99px;padding:2px 7px;font-size:9.5px;font-weight:900;white-space:nowrap}
 
 /* discount control */
 .ctl{display:flex;align-items:center;gap:8px;margin-top:9px}
@@ -94,7 +94,7 @@ input{font:inherit;color:inherit}
 .ctl input[type=range]::-moz-range-thumb{width:24px;height:24px;border:3px solid var(--red);border-radius:50%;background:#fff}
 .badge{flex:0 0 52px;text-align:center;font-size:12px;font-weight:900;color:var(--red-ink)}
 .badge.zero{color:var(--ink3)}
-.state{margin:6px 2px 0;font-size:10.5px;font-weight:800;min-height:14px;color:var(--ink3)}
+.state{margin:6px 2px 0;font-size:10.5px;font-weight:800;min-height:14px;color:var(--ink3);text-align:right}
 .state.saving{color:var(--red-ink)}
 .state.saved{color:#178a49}
 
@@ -119,7 +119,7 @@ input{font:inherit;color:inherit}
       <div class="top-mark">▦</div>
       <div class="top-txt">
         <h1>إدارة المنتجات</h1>
-        <p id="countLine">163 منتج · 105 عليهم خصم</p>
+        <p id="countLine">163 منتج في الكتالوج · 105 عليهم خصم</p>
       </div>
     </div>
     <div class="search">
@@ -144,7 +144,7 @@ input{font:inherit;color:inherit}
 
   <div class="list-head">
     <b id="listCount">15 منتج</b>
-    <small>اسحب النسبة على المنتج وبتتحفظ لوحدها</small>
+    <small>عيّنة للمعاينة</small>
   </div>
 
   <div id="list"></div>
@@ -223,13 +223,13 @@ var PRODUCTS = [{"id": 161, "name": "أداة تجميع عالية الجودة
     var list = visible();
     $("list").innerHTML = list.map(rowHtml).join("") ||
       '<p style="text-align:center;color:#98a2b3;font-size:12px;font-weight:700;padding:26px 0">مفيش منتج مطابق</p>';
-    $("listCount").textContent = list.length + " منتج";
+    $("listCount").textContent = "عيّنة " + list.length + " منتج";
     list.forEach(function(p){
       var r = document.querySelector('.row[data-id="' + p.id + '"] input[type=range]');
       if(r) paint(r, state[p.id]);
     });
     var discCount = PRODUCTS.filter(function(p){ return state[p.id] > 0; }).length;
-    $("countLine").textContent = PRODUCTS.length + " منتج · " + discCount + " عليهم خصم";
+    $("countLine").textContent = "163 منتج في الكتالوج · " + (discCount ? "105 عليهم خصم" : "مفيش خصومات");
   }
 
   function paint(range, d){
@@ -254,7 +254,7 @@ var PRODUCTS = [{"id": 161, "name": "أداة تجميع عالية الجودة
     badge.textContent = d > 0 ? (d + "%") : "بدون";
     badge.classList.toggle("zero", d === 0);
     var discCount = PRODUCTS.filter(function(x){ return state[x.id] > 0; }).length;
-    $("countLine").textContent = PRODUCTS.length + " منتج · " + discCount + " عليهم خصم";
+    $("countLine").textContent = "163 منتج في الكتالوج · " + (discCount ? "105 عليهم خصم" : "مفيش خصومات");
   }
 
   var timers = {};
