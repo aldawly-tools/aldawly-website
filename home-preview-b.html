@@ -1,0 +1,68 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ب — ماركات أول</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#08090c;font-family:Cairo,"Segoe UI",Tahoma,sans-serif;color:#eef2f6;-webkit-font-smoothing:antialiased}
+.app{max-width:430px;margin:0 auto;padding:0 12px 28px}
+a{text-decoration:none;color:inherit}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 2px 10px}
+.logo{font-size:22px;font-weight:900;letter-spacing:.4px}
+.logo i{display:block;width:34px;height:3px;border-radius:99px;background:#d81f36;margin-top:4px}
+.top .acts{display:flex;gap:8px}
+.ic{width:38px;height:38px;border-radius:12px;background:#14171d;border:1px solid rgba(255,255,255,.08);display:grid;place-items:center;color:#cfd6df}
+.search{display:flex;align-items:center;gap:8px;background:#14171d;border:1px solid rgba(255,255,255,.10);border-radius:14px;padding:12px 14px;color:#8b939d;font-size:13.5px;font-weight:700}
+.search span.ic2{font-size:15px}
+.trustline{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.trustline span{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;color:#b9c2cd;background:#12151a;border:1px solid rgba(255,255,255,.07);border-radius:999px;padding:5px 9px}.trustline svg{color:#4fd486}
+.h2{display:flex;align-items:baseline;justify-content:space-between;margin:20px 2px 10px}
+.h2 b{font-size:17px;font-weight:900}
+.h2 a{font-size:12px;font-weight:800;color:#ff6b7c}
+.chips{display:flex;gap:7px;flex-wrap:wrap;padding:2px 0}
+.chip{flex:0 0 auto;font-size:12px;font-weight:800;padding:8px 12px;border-radius:999px;background:#14171d;border:1px solid rgba(255,255,255,.09);color:#d5dbe3;white-space:nowrap}
+.chip.on{background:#d81f36;border-color:#d81f36;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.grid.g3{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.card{background:#12151a;border:1px solid rgba(255,255,255,.07);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.card .ph{position:relative;background:#fff;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;padding:6px}
+.card.compact .ph{aspect-ratio:4/3}
+.card .ph img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.badge{position:absolute;top:7px;inset-inline-start:7px;background:#d81f36;color:#fff;font-size:10.5px;font-weight:900;padding:3px 8px;border-radius:999px;box-shadow:0 3px 10px rgba(0,0,0,.35)}
+.cap{padding:8px 9px 10px;display:flex;flex-direction:column;gap:4px;flex:1}
+.nm{font-size:11.5px;line-height:1.5;font-weight:800;color:#e6ebf1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:34px}
+.pr{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin-top:auto}
+.pr b{font-size:13.5px;font-weight:900;color:#fff}
+.pr del{font-size:10.5px;color:#8b939d;font-weight:700;text-decoration:line-through}
+.pr.muted{font-size:11px;color:#8b939d;font-weight:800}
+.save{font-size:10.5px;font-weight:900;color:#4fd486}
+.hero{position:relative;border-radius:22px;padding:18px 16px 16px;background:linear-gradient(160deg,#22131a 0%,#14161b 55%,#101216 100%);border:1px solid rgba(216,31,54,.32);overflow:hidden}
+.hero .kick{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:900;color:#ff8a97;background:rgba(216,31,54,.16);border:1px solid rgba(216,31,54,.34);border-radius:999px;padding:5px 11px}
+.hero h1{font-size:25px;line-height:1.25;font-weight:900;margin-top:10px}
+.hero p{font-size:12.5px;line-height:1.8;color:#aab4c0;font-weight:700;margin-top:6px}
+.clock{display:flex;gap:7px;margin-top:12px;align-items:center}
+.clock .cell{flex:1;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.10);border-radius:12px;padding:7px 0;text-align:center}
+.clock .cell b{display:block;font-size:19px;font-weight:900;font-variant-numeric:tabular-nums;color:#fff}
+.clock .cell i{display:block;font-size:9.5px;color:#8b939d;font-weight:800;margin-top:2px;font-style:normal}
+.hero .thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
+.hero .thumbs div{background:#fff;border-radius:11px;aspect-ratio:1/1;display:grid;place-items:center;padding:4px}
+.hero .thumbs img{max-width:100%;max-height:100%;object-fit:contain}
+.hero .cta{display:flex;gap:8px;margin-top:12px}
+.btn{flex:1;text-align:center;padding:12px;border-radius:13px;font-size:13px;font-weight:900}
+.btn.red{background:#d81f36;color:#fff}
+.btn.ghost{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);color:#eef2f6}
+.btile{background:linear-gradient(160deg,#171b21,#101216);border:1px solid rgba(255,255,255,.09);border-radius:18px;padding:14px 12px;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.btile b{font-size:15px;font-weight:900;letter-spacing:.3px}
+.btile small{font-size:10.5px;color:#9aa4b1;font-weight:800}
+.btile em{font-style:normal;font-size:10.5px;font-weight:900;color:#ff8b98;background:rgba(216,31,54,.14);border:1px solid rgba(216,31,54,.3);border-radius:999px;padding:3px 8px;margin-top:6px}
+.strip{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.svc{background:#12151a;border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:12px 8px;text-align:center}
+.svc b{display:block;font-size:11.5px;font-weight:900;margin-top:6px}
+.svc small{display:block;font-size:9.5px;color:#8b939d;font-weight:700;margin-top:2px}
+.svc span{display:inline-flex;color:#ff8a97}
+.offbar{display:flex;align-items:center;gap:8px;background:rgba(31,170,83,.10);border:1px solid rgba(31,170,83,.28);border-radius:14px;padding:10px 12px;margin-top:10px;font-size:11.5px;font-weight:800;color:#8fe0ae}
+.band{background:linear-gradient(160deg,#141a17,#101216);border:1px solid rgba(31,170,83,.22);border-radius:20px;padding:16px 14px;margin-top:18px}
+.band h3{font-size:16px;font-weight:900}
+.band p{font-size:11.5px;color:#9aa4b1;font-weight:700;margin-top:3px}
+.foot{margin-top:22px;text-align:center;font-size:10.5px;color:#6f7885;font-weight:700}
+</style></head><body><div class="app"><div class="top"><div class="logo">الدولي<i></i></div><div class="acts"><span class="ic"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20.5 20.5 16.5 16.5"/></svg></span><span class="ic"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.6 11h10.8L21 7H6"/><circle cx="9.5" cy="19" r="1.6"/><circle cx="17" cy="19" r="1.6"/></svg></span></div></div><div class="search"><span class="ic2"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20.5 20.5 16.5 16.5"/></svg></span><span>دوّر على عدة، ماركة، أو رقم صنف…</span></div><div class="h2"><b>تسوق حسب الماركة</b><a>٢٣ ماركة ›</a></div><div class="grid"><a class="btile" href="#"><b>WÜRTH</b><small>١٣٠ منتج في المخزن</small><em>عليها خصم</em></a><a class="btile" href="#"><b>HAZET</b><small>٤ منتج في المخزن</small><em>عليها خصم</em></a><a class="btile" href="#"><b>KNIPEX</b><small>٣ منتج في المخزن</small><em>عليها خصم</em></a><a class="btile" href="#"><b>BOSCH</b><small>٢ منتج في المخزن</small></a><a class="btile" href="#"><b>MODECO</b><small>١ منتج في المخزن</small></a><a class="btile" href="#"><b>RISS</b><small>١ منتج في المخزن</small></a></div><div class="offbar"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s4.2 4 4.2 8.2a4.2 4.2 0 0 1-8.4 0c0-1.6.7-2.8.7-2.8S5 10.6 5 14a7 7 0 0 0 14 0C19 7.6 12 3 12 3z"/></svg> خصم ١٠٪ على مختارات WÜRTH — لحد آخر الأسبوع</div><div class="h2"><b>مختارات الدولي</b><a>كل المنتجات ›</a></div><div class="grid"><a class="card" href="#"><div class="ph"><span class="badge">خصم ١٠٪</span><img src="https://aldawly-website.pages.dev/fb-product-image?id=94_1795150558796_0" alt="" loading="eager"></div><div class="cap"><div class="nm">ماكينة تشطيب وتجليخ لحامات Würth KNS 9-150-E الألمانية</div><div class="pr"><b>٩٬٤٠٥ ج.م</b><del>١٠٬٤٥٠ ج.م</del></div></div></a><a class="card" href="#"><div class="ph"><span class="badge">خصم ١٠٪</span><img src="https://aldawly-website.pages.dev/fb-product-image?id=8_1794698661096_0" alt="" loading="eager"></div><div class="cap"><div class="nm">كماشة برشمة صواميل LUX-TOOLS – قوة ودقة في شغلك!</div><div class="pr"><b>٢٬٤٧٥ ج.م</b><del>٢٬٧٥٠ ج.م</del></div></div></a><a class="card" href="#"><div class="ph"><span class="badge">خصم ١٠٪</span><img src="https://aldawly-website.pages.dev/fb-product-image?id=79_1795147802726_0" alt="" loading="eager"></div><div class="cap"><div class="nm">Vacuum Lifter Würth – حمولة 8 كجم</div><div class="pr"><b>٨٢١٫٧ ج.م</b><del>٩١٣ ج.م</del></div></div></a><a class="card" href="#"><div class="ph"><span class="badge">خصم ١٠٪</span><img src="https://aldawly-website.pages.dev/fb-product-image?id=41_1794908951324_0" alt="" loading="eager"></div><div class="cap"><div class="nm">يد سستيم عزم نص بوصه  wurth german</div><div class="pr"><b>١٩٬٨٠٠ ج.م</b><del>٢٢٬٠٠٠ ج.م</del></div></div></a><a class="card" href="#"><div class="ph"><span class="badge">خصم ١٠٪</span><img src="https://aldawly-website.pages.dev/fb-product-image?id=3_1794687883704_0" alt="" loading="eager"></div><div class="cap"><div class="nm">طقم فك فيش السيارات  WÜRTH الأصلي  Germany</div><div class="pr"><b>١٤٬٨٥٠ ج.م</b><del>١٦٬٥٠٠ ج.م</del></div></div></a><a class="card" href="#"><div class="ph"><span class="badge">خصم ١٠٪</span><img src="https://aldawly-website.pages.dev/fb-product-image?id=22_1794700250395_0" alt="" loading="eager"></div><div class="cap"><div class="nm">بنسة قص كابلات VDE احترافية مصممة تعيش معاك وتديك أفضل أداء في كل مرة</div><div class="pr"><b>٢٬٩٧٠ ج.م</b><del>٣٬٣٠٠ ج.م</del></div></div></a><a class="card" href="#"><div class="ph"><span class="badge">خصم ١٠٪</span><img src="https://aldawly-website.pages.dev/fb-product-image?id=19_1794699901612_0" alt="" loading="eager"></div><div class="cap"><div class="nm">مقص الزوايا الاحترافي هو الحل الأمثل للحصول على زوايا دقيقة وتشطيب احترافي في ثوانٍ.</div><div class="pr"><b>٢٬٤٧٥ ج.م</b><del>٢٬٧٥٠ ج.م</del></div></div></a><a class="card" href="#"><div class="ph"><span class="badge">خصم ١٠٪</span><img src="https://aldawly-website.pages.dev/fb-product-image?id=119_1796419538960_0" alt="" loading="eager"></div><div class="cap"><div class="nm">مفتاح عزم احترافي Würth 1/2 بوصة | دقة ألماني</div><div class="pr"><b>١٢٬٨٧٠ ج.م</b><del>١٤٬٣٠٠ ج.م</del></div></div></a></div><div class="h2"><b>الأقسام</b><a>كل الأقسام ›</a></div><div class="chips"><span class="chip">عدد يدوية · ٣٩</span><span class="chip">مفاتيح وأدوات ربط · ٢٠</span><span class="chip">بنس وقواطع وكماشات · ١٧</span><span class="chip">ملحقات العدد · ١٦</span><span class="chip">بنط وريش تخريم · ١٤</span><span class="chip">تجهيزات ومستلزمات الورش · ١١</span><span class="chip">مفكات وأدوات شد · ١٠</span><span class="chip">أجهزة قياس متنوعة · ٩</span><span class="chip">عدد هوائية أخرى · ٦</span><span class="chip">أجهزة القياس الكهربائية · ٤</span></div><div class="strip"><div class="svc"><span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7h11v9H2z"/><path d="M13 10h4l3.5 3.5V16H13"/><circle cx="6" cy="18" r="1.7"/><circle cx="17" cy="18" r="1.7"/></svg></span><b>توصيل</b><small>لكل المحافظات</small></div><div class="svc"><span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2 19 6v6c0 4.2-3 7.3-7 8.8-4-1.5-7-4.6-7-8.8V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg></span><b>ضمان</b><small>أصلي ١٠٠٪</small></div><div class="svc"><span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="3"/></svg></span><b>دفع</b><small>عند الاستلام</small></div></div><div class="foot">الدولي — العدد الأصلية والمستوردة</div></div></body></html>
