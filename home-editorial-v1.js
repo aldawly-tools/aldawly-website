@@ -98,7 +98,7 @@
     + 'html.hdk .ed-tile .ed-wa{display:block!important;text-align:center!important;margin-top:8px!important;border-radius:10px!important;padding:9px 8px!important;background:#1faa53!important;color:#fff!important;-webkit-text-fill-color:#fff!important;font-size:11.5px!important;font-weight:900!important;text-decoration:none!important}'
     + 'html body#v3root#v3root .masthead{padding:6px 0 0!important}'
     + 'html body#v3root#v3root .masthead .masthead-grid{gap:6px!important}'
-    + 'html body#v3root#v3root .masthead .nav-row{min-height:38px!important;gap:2px!important}'
+    + 'html body#v3root#v3root .masthead .nav-row{min-height:38px!important;gap:2px!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important}html body#v3root#v3root .masthead .nav-row::-webkit-scrollbar{display:none}html body#v3root#v3root .masthead .nav-link{white-space:nowrap!important;flex:0 0 auto!important}html body#v3root#v3root .masthead .main-nav{min-height:0!important;padding:0!important}'
     + 'html body#v3root#v3root .masthead .nav-link{font-size:11.5px!important;padding:5px 7px!important;gap:4px!important}'
     + 'html body#v3root#v3root .masthead .nav-link svg{width:14px!important;height:14px!important}'
     + 'html body#v3root#v3root .masthead .search-form input{height:38px!important;font-size:13px!important}'
