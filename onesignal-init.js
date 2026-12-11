@@ -33,6 +33,25 @@
           }
         });
         window.__oneSignalInstance = OneSignal;
+        // The dashboard's automatic slide-down prompt wins inside the SDK, so if it
+        // still gets inserted, take it away before it can be seen: it is an English
+        // "subscribe" bar that drops in at the top of the page by itself on a visit.
+        // Subscribing still works from the ?push=1 bar and from the admin panel.
+        if (window.MutationObserver) {
+          new MutationObserver(function (records) {
+            for (var i = 0; i < records.length; i++) {
+              var added = records[i].addedNodes;
+              for (var j = 0; j < added.length; j++) {
+                var node = added[j];
+                if (!node || node.nodeType !== 1) continue;
+                var bar = node.id === "onesignal-slidedown-container"
+                  ? node
+                  : (node.querySelector ? node.querySelector("#onesignal-slidedown-container") : null);
+                if (bar && bar.parentNode) bar.parentNode.removeChild(bar);
+              }
+            }
+          }).observe(document.documentElement, { childList: true, subtree: true });
+        }
       } catch (error) {
         window.__oneSignalLoadError = error && error.message ? error.message : String(error);
         console.error("OneSignal initialization failed:", error);
