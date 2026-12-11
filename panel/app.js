@@ -641,9 +641,8 @@ async function saveEditor(setStatus) {
     const stored = Object.assign({}, product, { _docId: String(id), updatedAt: new Date().toISOString() });
     state.products = state.products.filter(item => idOf(item) !== String(id)).concat([stored])
       .sort((a, b) => String(a.name).localeCompare(String(b.name), "ar"));
-    if (editor.files.length) {
-      state.staticIds = new Set([...state.staticIds, ...uploadedIds]);
-    }
+    /* Images uploaded here live in Firestore, not as static files, so they must NOT be
+       added to the static index: that would point the card at a .webp that does not exist. */
     state.editor = null;
     render();
     toast(previous ? "تم تحديث المنتج ونشره" : "تمت إضافة المنتج ونشره", "ok");
