@@ -37,10 +37,10 @@ a{color:inherit}
 .hero .actions{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:26px}
 .slides{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:4px}
 .slides::-webkit-scrollbar{display:none}
-.slide{position:relative;flex:0 0 82%;max-width:420px;scroll-snap-align:center;border-radius:20px;overflow:hidden;aspect-ratio:4/3;background:#1d2027;border:1px solid var(--line);text-decoration:none}
-.slide img{width:100%;height:100%;object-fit:cover}
-.slide .cap{position:absolute;inset:auto 0 0;padding:12px 14px;background:linear-gradient(0deg,rgba(9,10,13,.92),rgba(9,10,13,0));font-weight:800;font-size:13px}
-.slide .cap b{display:block;color:#ff8a9b;font-size:11px;letter-spacing:.5px;margin-bottom:3px}
+.slide{position:relative;flex:0 0 82%;max-width:420px;scroll-snap-align:center;border-radius:20px;overflow:hidden;aspect-ratio:4/3;background:#f5f6f8;border:1px solid var(--line);text-decoration:none}
+.slide img{width:100%;height:100%;object-fit:contain;padding:6px}
+.slide .cap{position:absolute;inset:auto 0 0;padding:26px 14px 12px;background:linear-gradient(0deg,#fff 55%,rgba(255,255,255,0));font-weight:800;font-size:13px;color:#15171c}
+.slide .cap b{display:block;color:var(--red);font-size:11px;letter-spacing:.5px;margin-bottom:3px}
 .dots{display:flex;gap:7px;justify-content:center;align-items:center;margin:12px 0 0}
 .dot{width:7px;height:7px;border-radius:99px;background:rgba(255,255,255,.30);transition:.2s}
 .dot.on{width:22px;background:#fff}
@@ -164,6 +164,8 @@ a{color:inherit}
 (function(){
  var IMG='/fb-product-image?id=';
  var BRANDS=[['WÜRTH','wurth'],['KNIPEX','knipex'],['WERA','wera'],['BOSCH','bosch'],['HAZET','hazet'],['GESIPA','gesipa'],['LUX-TOOLS','luxtools'],['BAHCO','bahco'],['Beta','beta'],['ELORA','elora'],['KOKEN','koken'],['MODECO','modeco'],['Nes','nes'],['Normex','normex'],['RISS','riss'],['Swag','swag'],['Usag','usag'],['T&E TOOLS','te_tools'],['Ozito','ozito'],['NISSAD','nissad'],['WORKPRO','workpro']];
+ var LABELS={'wurth':'WÜRTH','knipex':'KNIPEX','wera':'WERA','bosch':'BOSCH','hazet':'HAZET','elora':'ELORA','gesipa':'GESIPA','bahco':'BAHCO','modeco':'MODECO','koken':'KOKEN','normex':'NORMEX','riss':'RISS','nes':'Nes','swag':'Swag','usag':'Usag','beta':'Beta','luxtools':'LUX-TOOLS','tetools':'T&E TOOLS','ozito':'Ozito','nissad':'NISSAD','workpro':'WORKPRO'};
+ function brandLabel(v){var k=String(v||'').toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'');return LABELS[k]||String(v||'');}
  function money(v){var n=Number(String(v==null?'':v).replace(/[^\d.]/g,''));if(!n||isNaN(n))return 'السعر عند الاستفسار';return n.toLocaleString('en-US')+' ج.م';}
  function imgOf(p){var id=(p&&p.imageId)||'';if(!id&&p&&p.imageIds){if(Array.isArray(p.imageIds))id=p.imageIds[0]||'';else{var m=String(p.imageIds).match(/[A-Za-z0-9_]+/);if(m)id=m[0];}}return id?IMG+encodeURIComponent(id):'';}
  function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e;}
@@ -177,7 +179,7 @@ a{color:inherit}
   if(off>0)thumb.appendChild(el('span','off','خصم '+off+'%'));
   a.appendChild(thumb);
   var bd=el('div','bd');
-  if(p.brand)bd.appendChild(el('span','brand',esc(p.brand)));
+  if(p.brand)bd.appendChild(el('span','brand',esc(brandLabel(p.brand))));
   bd.appendChild(el('span','nm',esc(p.name)));
   bd.appendChild(el('span','pr',money(p.price)));
   a.appendChild(bd);return a;
@@ -229,7 +231,7 @@ a{color:inherit}
   heroPick.forEach(function(p){
    var a=el('a','slide');a.href='/product?id='+encodeURIComponent(p.id);
    var i=document.createElement('img');i.src=imgOf(p);i.loading='lazy';i.alt=esc(p.name);a.appendChild(i);
-   a.appendChild(el('div','cap','<b>'+(p.brand?esc(p.brand):'الدولي')+'</b>'+esc(p.name)+' — '+money(p.price)));
+   a.appendChild(el('div','cap','<b>'+(p.brand?esc(brandLabel(p.brand)):'الدولي')+'</b>'+esc(p.name)+' — '+money(p.price)));
    slides.appendChild(a);
   });
   dots(slides,document.getElementById('heroDots'));
