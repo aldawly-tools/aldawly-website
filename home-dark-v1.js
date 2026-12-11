@@ -137,7 +137,7 @@
   }
   function tick() {
     try { buildHero(); } catch (e) {}
-    try { paintText(); } catch (e) {}
+    if (tries < 10) { try { paintText(); } catch (e) {} }
     ['featuredProductsGrid', 'homeOffersGrid', 'newArrivalsGrid', 'categoryTiles', 'popularProductsGrid'].forEach(function (id) {
       var el = document.getElementById(id);
       if (el && !el.dataset.hdkWired) wireRow(el);
@@ -145,10 +145,10 @@
   }
   ready(tick);
   var tries = 0;
-  var iv = setInterval(function () { tick(); if (++tries > 90) clearInterval(iv); }, 400);
+  var iv = setInterval(function () {
+    tick();
+    if (++tries > 14) clearInterval(iv);
+  }, 600);
   document.addEventListener('DOMContentLoaded', tick);
   window.addEventListener('load', tick);
-  try {
-    new MutationObserver(tick).observe(document.documentElement, { childList: true, subtree: true });
-  } catch (e) {}
 })();
