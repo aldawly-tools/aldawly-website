@@ -287,7 +287,7 @@ function render(products) {
     '<script type="application/ld+json">' + safeSchema + '</script></head><body><header class="head"><div class="wrap"><h1>كتالوج الدولي للعدد الأصلية والمستوردة</h1><p>المصدر الرسمي لمعلومات المتجر: المنتجات والأسعار والماركات والعنوان والمواعيد وأرقام الطلبات.</p></div></header>' +
     '<main class="wrap"><p class="status">عدد المنتجات المعروضة: ' + rows.length + ' — آخر تحديث: ' + esc(dateLabelLatin(now)) + ' بتوقيت القاهرة.</p>' +
     factsHtml + faqSection +
-    '<h2>المنتجات</h2>' + body + '<p><a href="' + SITE + '/offers">العروض الحالية</a> · <a href="' + SITE + '/products">كل المنتجات</a> · <a href="' + SITE + '/brands/">كل الماركات</a></p></main></body></html>';
+    '<h2>المنتجات</h2>' + body + '<p><a href="' + SITE + '/products">كل المنتجات</a> · <a href="' + SITE + '/brands/">كل الماركات</a></p></main></body></html>';
 }
 
 
@@ -676,7 +676,7 @@ body{margin:0;font-family:Cairo,Tahoma,Arial,sans-serif;background:#f4f6f8;color
 <body>
 <header class="nf-head"><div class="nf-wrap">
 <a class="nf-brand" href="/"><b>الدولي</b><small>العدد الأصلية والمستوردة</small></a>
-<nav class="nf-nav"><a href="/">الرئيسية</a><a href="/products.html">المنتجات</a><a href="/offers.html">العروض</a><a href="/advisor.html">الدعم الفني</a></nav>
+<nav class="nf-nav"><a href="/">الرئيسية</a><a href="/products.html">المنتجات</a><a href="/advisor.html">الدعم الفني</a></nav>
 </div></header>
 <main class="nf-main"><div class="nf-card">
 <div class="nf-icon" aria-hidden="true">🔧</div>
@@ -900,7 +900,6 @@ function buildProductSitemap(products) {
   const fixed = [
     SITE + "/",
     SITE + "/products.html",
-    SITE + "/offers",
     SITE + "/assistant",
     SITE + "/brands",
     SITE + "/brands/wurth",
@@ -3090,7 +3089,6 @@ async function serveStore(request, env, ctx) {
       return handleProductImage(request, env, imageId);
     }
     if (url.pathname === "/product") return handleProductPage(request, env);
-    if (url.pathname === "/offers-share") return handleOffersShare(request, env);
     if (url.pathname === "/sitemap.xml") {
       try {
         const xml = await renderProductSitemap(env.FIRESTORE_API_KEY || FIREBASE_WEB_API_KEY, env);

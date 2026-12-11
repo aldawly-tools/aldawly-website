@@ -1,0 +1,3 @@
+# The offers page was removed on the store owner's request; keep old links working.
+/offers        /products.html   301
+/offers.html   /products.html   301
