@@ -4378,25 +4378,41 @@ function bdRowHtml(product) {
     node.textContent = text || "";
     node.className = "bd-status" + (kind ? " is-" + kind : "");
   }
+  function windowState(product) {
+    const hasWindow = !!(product && product.bulkDiscountStartsAt && product.bulkDiscountEndsAt);
+    if (!hasWindow) return "none";
+    const start = Date.parse(product.bulkDiscountStartsAt);
+    const end = Date.parse(product.bulkDiscountEndsAt);
+    const now = Date.now();
+    if (!Number.isFinite(start) || !Number.isFinite(end) || now < start || now >= end) return "blocks";
+    return "active";
+  }
   async function savePercent(id, percent) {
     if (busy.has(id)) { queued.set(id, percent); return; }
     const product = products.find(function (item) { return String(item.id) === String(id); });
     if (!product) return;
     const previous = bdPercentOf(product);
     if (percent === previous) { setStatus(id, "", ""); return; }
+    /* نافذة عرض منتهية أو لسه ما بدأتش بتلغي الخصم في المتجر، فلو بيظبط نسبة دلوقتي
+       بنشيل النافذة عشان النسبة تظهر فعلاً — وإلا السلايدر هيبان كأنه مش شغال. */
+    const clearWindow = percent > 0 && windowState(product) === "blocks";
+    const restore = { discountPercent: product.discountPercent, bulkDiscountStartsAt: product.bulkDiscountStartsAt, bulkDiscountEndsAt: product.bulkDiscountEndsAt };
+    const fields = { discountPercent: percent };
+    if (clearWindow) { fields.bulkDiscountStartsAt = null; fields.bulkDiscountEndsAt = null; }
     busy.add(id);
     setStatus(id, "جارٍ الحفظ…", "saving");
     try {
-      await updateDoc(doc(db, "products", String(id)), { discountPercent: percent, updatedAt: serverTimestamp() });
-      await commitProductToRepo(Object.assign({}, product, { discountPercent: percent, _docId: String(id) }));
+      await updateDoc(doc(db, "products", String(id)), Object.assign({}, fields, { updatedAt: serverTimestamp() }));
+      await commitProductToRepo(Object.assign({}, product, fields, { _docId: String(id) }));
       product.discountPercent = percent;
+      if (clearWindow) { product.bulkDiscountStartsAt = null; product.bulkDiscountEndsAt = null; }
       if (typeof saveCatalogCache === "function") saveCatalogCache();
       paint(id, percent);
-      setStatus(id, "اتحفظ ✓ وظهر في المتجر", "ok");
+      setStatus(id, clearWindow ? "اتحفظ ✓ — الخصم شغال من دلوقتي" : "اتحفظ ✓ وظهر في المتجر", "ok");
     } catch (error) {
       /* الحفظ فشل: نرجّع المستند والواجهة للقيمة اللي المتجر شايفها فعلًا. */
       try {
-        await updateDoc(doc(db, "products", String(id)), { discountPercent: previous, updatedAt: serverTimestamp() });
+        await updateDoc(doc(db, "products", String(id)), Object.assign({}, restore, { updatedAt: serverTimestamp() }));
       } catch (rollbackError) {
         console.warn("تعذر إرجاع نسبة الخصم في قاعدة البيانات:", rollbackError);
       }
