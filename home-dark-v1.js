@@ -114,6 +114,7 @@
   + 'html.hdk #dawlyQuickMenu{bottom:160px!important;right:16px!important}'
   + 'html.hdk #floatingHomeCart{bottom:92px!important;right:16px!important}'
   + '@media (max-width:600px){html.hdk .hdk-shot{aspect-ratio:4/3!important}html.hdk .hdk-pill{margin-top:10px!important}}'
+  + '@media (max-width:380px){html.hdk .hdk-hero{padding:6px 0 4px!important}html.hdk .hdk-shot{aspect-ratio:4/2.4!important}html.hdk .hdk-in{padding:8px 16px 0!important}html.hdk .hdk-script{font-size:38px!important}html.hdk .hdk-line{font-size:12.5px!important;line-height:1.7!important;margin-top:4px!important}html.hdk .hdk-pill{padding:13px 18px!important;margin-top:8px!important}}'
   st.textContent = css;
   document.head.appendChild(st);
 
