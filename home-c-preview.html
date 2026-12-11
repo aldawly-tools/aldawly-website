@@ -2736,6 +2736,16 @@ html body#v3root#v3root#v3root main[data-page="home"] #dyHomeC .dyof-grid{grid-t
 html body#v3root#v3root#v3root main[data-page="home"] #dyHomeC .dych-h1{font-size:31px!important}
 html body#v3root#v3root#v3root main[data-page="home"] #dyHomeC .dych-hero{padding:24px 26px 22px!important}
 }
+html body#v3root#v3root#v3root main[data-page="home"] #dyHomeC .dych-copy{display:block!important}
+@media(min-width:900px){
+html body#v3root#v3root#v3root main[data-page="home"] #dyHomeC .dych-hero{display:grid!important;grid-template-columns:minmax(0,1fr) 460px!important;gap:26px!important;align-items:center!important;padding:28px 32px!important}
+html body#v3root#v3root#v3root main[data-page="home"] #dyHomeC .dych-copy{min-width:0!important}
+html body#v3root#v3root#v3root main[data-page="home"] #dyHomeC .dych-thumbs{grid-template-columns:repeat(2,minmax(0,1fr))!important;margin-top:0!important;gap:8px!important}
+html body#v3root#v3root#v3root main[data-page="home"] #dyHomeC .dych-clock{max-width:520px!important}
+html body#v3root#v3root#v3root main[data-page="home"] #dyHomeC .dych-cta{max-width:520px!important}
+html body#v3root#v3root#v3root main[data-page="home"] #dyHomeC .dych-sub{max-width:520px!important}
+html body#v3root#v3root#v3root main[data-page="home"] #dyHomeC .dych-btn{flex:0 1 auto!important;padding:12px 22px!important}
+}
 
 </style>
 <script id="dawly-home-c-20261212-js">
@@ -2846,6 +2856,7 @@ html body#v3root#v3root#v3root main[data-page="home"] #dyHomeC .dych-hero{paddin
     sec.setAttribute('aria-label', 'عرض الأسبوع وأقوى العروض');
     sec.innerHTML =
       '<div class="dych-hero">'
+      + '<div class="dych-copy">'
       + '<span class="dych-kick"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s4.2 4 4.2 8.2a4.2 4.2 0 0 1-8.4 0c0-1.6.7-2.8.7-2.8S5 10.6 5 14a7 7 0 0 0 14 0C19 7.6 12 3 12 3z"/></svg> عرض الأسبوع</span>'
       + '<h2 class="dych-h1">خصم ' + ar(pct) + '٪ على<br>مختارات من العدة</h2>'
       + '<p class="dych-sub">عدد أصلية بضمان الأصالة · دفع عند الاستلام · شحن لكل المحافظات</p>'
@@ -2855,6 +2866,7 @@ html body#v3root#v3root#v3root main[data-page="home"] #dyHomeC .dych-hero{paddin
       + '<div class="dych-cell"><b id="dyCdM">—</b><i>دقيقة</i></div>'
       + '<div class="dych-cell"><b id="dyCdS">—</b><i>ثانية</i></div>'
       + '</div>'
+      + '</div>'
       + '<div class="dych-thumbs">' + picks.map(function (p) {
           return '<a href="product.html?id=' + encodeURIComponent(String(p.id)) + '"><img src="' + esc(imgOf(p)) + '" alt="' + esc(p.name) + '" loading="eager" decoding="async"></a>';
         }).join('') + '</div>'
@@ -2862,7 +2874,7 @@ html body#v3root#v3root#v3root main[data-page="home"] #dyHomeC .dych-hero{paddin
       + '<a class="dych-btn dych-red" href="#dyHomeOffers">شوف العروض</a>'
       + '<a class="dych-btn dych-ghost" href="products.html">كل المنتجات</a>'
       + '<a class="dych-btn dych-wa" href="' + WA + encodeURIComponent('عايز أستفيد من عرض ' + ar(pct) + '٪ على العدة') + '" target="_blank" rel="noopener">واتساب</a>'
-      + '</div></div>'
+      + '</div>'
       + '<div class="dyof-head" id="dyHomeOffers"><b>أقوى العروض</b><a href="products.html">كل المنتجات ›</a></div>'
       + '<div class="dyof-grid" id="dyOfGrid">' + picks.map(tile).join('') + '</div>';
     wrap.insertBefore(sec, wrap.firstChild);
