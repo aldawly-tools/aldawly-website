@@ -789,7 +789,6 @@
       const exactCodes = [item.barcode, item.barCode, item.ean, item.ean13, item.gtin, item.upc, item.sku, item.code, item.partNumber]
         .filter(function(value){ return value != null && String(value).trim() !== ""; })
         .map(function(value){ return normalizeSearchText(value).replace(/\s/g, ""); });
-      const nameWords = searchable.split(" ").filter(Boolean);
       const searchMatch = scannedBarcode
         ? exactCodes.includes(normalizeSearchText(scannedBarcode).replace(/\s/g, ""))
         : (!terms.length || terms.every(function (term) {
