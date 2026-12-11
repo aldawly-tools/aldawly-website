@@ -478,3 +478,6 @@ html,body{max-width:100%;overflow-x:hidden}
 .logo-box img{max-width:88%;max-height:80%;object-fit:contain}
 .logo-side{display:flex;flex-direction:column;gap:6px;min-width:0}
 .logo-side .btn{align-self:flex-start}
+
+/* the note about the site order log sitting above the list */
+.olog { display: block; margin: 0 2px 12px; padding: 10px 12px; border-radius: 12px; background: #fff8e6; border: 1px solid #f0e2b8; color: #7a5a12; font-size: 13px; line-height: 1.7; }
