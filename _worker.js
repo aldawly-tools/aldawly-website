@@ -1192,7 +1192,13 @@ async function sendAdminPushOnce(env, opts) {
 }
 
 async function ensurePushState(env) {
-  await env.VISITS_DB.prepare("CREATE TABLE IF NOT EXISTS push_state (key TEXT PRIMARY KEY, last_sent_at INTEGER NOT NULL DEFAULT 0, pending INTEGER NOT NULL DEFAULT 0)").run();
+  /* The table is created once and then only written to. Creating it on every call costs a
+     DDL write, and a D1 quota error there used to abort the whole visit push. */
+  try {
+    await env.VISITS_DB.prepare("CREATE TABLE IF NOT EXISTS push_state (key TEXT PRIMARY KEY, last_sent_at INTEGER NOT NULL DEFAULT 0, pending INTEGER NOT NULL DEFAULT 0)").run();
+  } catch (error) {
+    console.warn("push_state create skipped:", safeErrorMessage(error).slice(0, 120));
+  }
 }
 
 /* One visit notification per window at most, carrying the count since the last one,
@@ -1201,15 +1207,27 @@ async function notifyNewVisit(env) {
   if (!env.VISITS_DB) return;
   await ensurePushState(env);
   const now = Date.now();
-  await env.VISITS_DB.prepare(
-    "INSERT INTO push_state(key, last_sent_at, pending) VALUES('visits', 0, 1) ON CONFLICT(key) DO UPDATE SET pending = pending + 1"
-  ).run();
-  const row = await env.VISITS_DB.prepare("SELECT last_sent_at, pending FROM push_state WHERE key = 'visits'").first();
-  if (!row) return;
-  const last = Number(row.last_sent_at) || 0;
-  const pending = Math.max(1, Number(row.pending) || 0);
-  if (now - last < VISIT_PUSH_WINDOW_MS) return;
-  await env.VISITS_DB.prepare("UPDATE push_state SET last_sent_at = ?, pending = 0 WHERE key = 'visits'").bind(now).run();
+  let row = null;
+  try {
+    await env.VISITS_DB.prepare(
+      "INSERT INTO push_state(key, last_sent_at, pending) VALUES('visits', 0, 1) ON CONFLICT(key) DO UPDATE SET pending = pending + 1"
+    ).run();
+    row = await env.VISITS_DB.prepare("SELECT last_sent_at, pending FROM push_state WHERE key = 'visits'").first();
+  } catch (error) {
+    /* The counter's own storage is rate limiting only. If it cannot be written the visit
+       notification still goes out, because a missing alert is worse than a late one. */
+    console.warn("Visit push state unavailable:", safeErrorMessage(error).slice(0, 120));
+  }
+  const last = row ? (Number(row.last_sent_at) || 0) : 0;
+  const pending = row ? Math.max(1, Number(row.pending) || 0) : 1;
+  if (row && now - last < VISIT_PUSH_WINDOW_MS) return;
+  if (row) {
+    try {
+      await env.VISITS_DB.prepare("UPDATE push_state SET last_sent_at = ?, pending = 0 WHERE key = 'visits'").bind(now).run();
+    } catch (error) {
+      console.warn("Visit push state update skipped:", safeErrorMessage(error).slice(0, 120));
+    }
+  }
   return await sendAdminPush(env, {
     title: "\u{1F440} زوار على متجر الدولي",
     body: pending === 1 ? "زائر جديد دخل الموقع الآن." : "دخل " + pending + " زوار جدد على الموقع في آخر ١٠ دقائق.",
