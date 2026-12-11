@@ -393,6 +393,32 @@
   function normalizeBrand(name) {
     return normalizeSearchText(name).replace(/\s/g, "");
   }
+  function searchWordDistance(a, b, limit) {
+    if (Math.abs(a.length - b.length) > limit) return limit + 1;
+    let previous = Array.from({length: b.length + 1}, function (_, i) { return i; });
+    for (let i = 1; i <= a.length; i++) {
+      const current = [i];
+      let rowMin = i;
+      for (let j = 1; j <= b.length; j++) {
+        current[j] = Math.min(current[j - 1] + 1, previous[j] + 1,
+          previous[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        rowMin = Math.min(rowMin, current[j]);
+      }
+      if (rowMin > limit) return limit + 1;
+      previous = current;
+    }
+    return previous[b.length];
+  }
+  function brandSearchMatches(term, brand) {
+    if (!term || !brand) return false;
+    const words = normalizeSearchText(brand).split(" ").filter(Boolean);
+    if (words.some(function (word) { return word.startsWith(term) || term.startsWith(word); })) return true;
+    if (term.length < 3) return false;
+    const limit = term.length >= 8 ? 2 : 1;
+    return words.some(function (word) {
+      return Math.abs(word.length - term.length) <= limit && searchWordDistance(term, word, limit) <= limit;
+    });
+  }
   function displayBrand(name) {
     const labels = {
       wurth:"WÜRTH",bosch:"BOSCH",wera:"WERA",knipex:"KNIPEX",beta:"Beta",
@@ -754,9 +780,10 @@
       const brandMatch = !activeBrand || normalizeBrand(brand) === normalizeBrand(activeBrand);
       let searchable = productSearchCache.get(item);
       if (searchable === undefined) {
-        // Keep ordinary text search tightly scoped to the product name.
-        // Brand, description and specifications must not pull unrelated products into results.
-        searchable = normalizeSearchText(item.name || "");
+        searchable = {
+          nameWords: normalizeSearchText(item.name || "").split(" ").filter(Boolean),
+          brand: productBrand(item) || item.brand || item.brandName || item.manufacturer || ""
+        };
         productSearchCache.set(item, searchable);
       }
       const exactCodes = [item.barcode, item.barCode, item.ean, item.ean13, item.gtin, item.upc, item.sku, item.code, item.partNumber]
@@ -766,9 +793,9 @@
       const searchMatch = scannedBarcode
         ? exactCodes.includes(normalizeSearchText(scannedBarcode).replace(/\s/g, ""))
         : (!terms.length || terms.every(function (term) {
-            return nameWords.some(function (word) {
+            return searchable.nameWords.some(function (word) {
               return word.startsWith(term) || term.startsWith(word);
-            });
+            }) || brandSearchMatches(term, searchable.brand);
           }));
       return categoryMatch && brandMatch && searchMatch;
     });
