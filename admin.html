@@ -3965,12 +3965,8 @@ if (!readyConfig()) {
     // sign in again every few minutes. Local persistence keeps the refresh token on
     // the device: the session survives restarts and renews itself as he uses it.
     await setPersistence(auth, browserLocalPersistence);
-    // Renew on return to the tab, so an open admin page never drifts into a stale token.
-    document.addEventListener("visibilitychange", function () {
-      if (document.visibilityState === "visible" && auth && auth.currentUser) {
-        auth.currentUser.getIdToken(true).catch(function () {});
-      }
-    });
+    // No forced token refresh here on purpose: two open tabs forcing a refresh at
+    // the same time can invalidate each other's rotated token and sign him out.
     onAuthStateChanged(auth, async function (user) {
       if (!user) {
         document.getElementById("dawlyAiLauncher")?.remove();
