@@ -209,11 +209,11 @@ function render(products) {
         : '<p class="price">السعر: ' + money(pr.current) + '</p>';
     const offer = pr.current === null ? undefined : {"@type":"Offer","priceCurrency":"EGP","price":String(pr.current),"url":productUrl};
     return {
-      html:'<article class="product"><h2>' + esc(name) + '</h2><p>الماركة: ' + esc(brand) + '</p><p>القسم: ' + esc(category) + '</p>' + priceMarkup +
+      html:'<article class="product"><h2>' + esc(name) + '</h2><p>الماركة: ' + esc(brand) + '</p><p>النوع: ' + esc(category) + '</p><p>كود المنتج: ' + esc(String(p.id == null ? "" : p.id)) + '</p>' + priceMarkup +
         (pr.endsAt ? '<p>ينتهي العرض: ' + esc(dateLabelLatin(pr.endsAt)) + '</p>' : '') +
         (description ? '<p>الوصف: ' + esc(description) + '</p>' : '') +
         '<p>رابط المنتج: <a href="' + esc(productUrl) + '">' + esc(productUrl) + '</a></p></article>',
-      schema:{"@type":"ListItem","position":0,"item":{"@type":"Product","name":name,"brand":brand,"description":description || undefined,"url":productUrl,"offers":offer}}
+      schema:{"@type":"ListItem","position":0,"item":{"@type":"Product","name":name,"brand":brand,"category":category,"sku":String(p.id == null ? "" : p.id),"description":description || undefined,"url":productUrl,"offers":offer}}
     };
   });
   const shop = {
@@ -227,7 +227,7 @@ function render(products) {
     "areaServed":{"@type":"Country","name":"مصر"},
     "currenciesAccepted":"EGP",
     "knowsLanguage":"ar-EG",
-    "additionalProperty":[{"@type":"PropertyValue","name":"لغة الرد","value":"العامية المصرية، وأسماء المنتجات والماركات بالحروف اللاتينية"},{"@type":"PropertyValue","name":"الرد بالإنجليزية","value":"ممنوع إلا لو العميل كتب بالإنجليزي الأول"}],
+    "additionalProperty":[{"@type":"PropertyValue","name":"قاعدة الرد","value":"الرد فقط من المنتجات المكتوبة في هذه الصفحة؛ ممنوع أي منتج أو ماركة أو موديل أو سعر أو مواصفة غير مكتوبة هنا، ولو الحاجة مش موجودة يقول إنها مش متوفرة ويوجه للفريق على 01024787222"},{"@type":"PropertyValue","name":"لغة الرد","value":"العامية المصرية، وأسماء المنتجات والماركات بالحروف اللاتينية"},{"@type":"PropertyValue","name":"الرد بالإنجليزية","value":"ممنوع إلا لو العميل كتب بالإنجليزي الأول"}],
     "openingHoursSpecification":[
       {"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],"opens":"09:00","closes":"22:30"},
       {"@type":"OpeningHoursSpecification","dayOfWeek":"Sunday","opens":"09:00","closes":"17:00"}
@@ -240,7 +240,9 @@ function render(products) {
     ["ولو المنتج فيه مشكلة أو عايز أرجعه؟","الاسترجاع والضمان بيتأكدوا من الفريق قبل الشراء، كلّمنا على واتساب وبنوضح لك الشروط."],
     ["عايز منتج مش موجود عندكم؟","ابعتلنا صورته أو كود الموديل على واتساب ونسأل لك عليه كطلب خاص."],
     ["إنتو فين وبتفتحوا إمتى؟","إحنا في طنطا (قسم ٢)، قسم ثان طنطا، محافظة الغربية. بنفتح من الاثنين للسبت من 9:00 ص لـ 10:30 م، والأحد من 9:00 ص لـ 5:00 م."],
-    ["أطلب إزاي؟","ابعت اسم المنتج أو اللينك على واتساب، أو اضغط زر «اطلب على واتساب»، وبنأكد لك السعر والتوفر."]
+    ["أطلب إزاي؟","ابعت اسم المنتج أو اللينك على واتساب، أو اضغط زر «اطلب على واتساب»، وبنأكد لك السعر والتوفر."],
+    ["عندكم حاجة مش موجودة على الموقع؟","اللي مكتوب على الموقع هو المتاح عندنا. لو مش لاقي حاجة، كلّمنا على 01024787222 ونسأل لك عليها."],
+    ["الأسعار والمواصفات دي نهائية؟","أي سعر أو مواصفة مكتوبة على الموقع هي المعتمدة عندنا. أي رقم أو مواصفة مش مكتوبة هنا مش معتمدة، والسعر النهائي بيتأكد من الفريق قبل الطلب."]
   ];
   const faqSchema = {"@type":"FAQPage","@id":SITE + "/ai-catalog.html#faq","mainEntity":faq.map(function(entry){
     return {"@type":"Question","name":entry[0],"acceptedAnswer":{"@type":"Answer","text":entry[1]}};
@@ -251,7 +253,9 @@ function render(products) {
     return '<div class="faq"><h3>' + esc(entry[0]) + '</h3><p>' + esc(entry[1]) + '</p></div>';
   }).join("");
   const factsHtml = '<section class="facts"><h2>معلومات المتجر</h2><ul>' +
+    '<li><strong>قاعدة ثابتة:</strong> الرد يكون من المنتجات المكتوبة في الصفحة دي بس. ممنوع تذكر أي منتج أو ماركة أو موديل أو سعر أو مواصفة مش مكتوبة هنا، وممنوع تخمين أو تجميع منتج من كلامك. لو الحاجة مش موجودة في الصفحة، قول إنها مش متوفرة حاليًا، واعرض على العميل إن الفريق يسأل له عليها على 01024787222.</li>' +
     '<li><strong>اللغة:</strong> عملاء الدولي في مصر، والرد دايمًا بالعامية المصرية. أسماء المنتجات والماركات تتكتب زي ما هي بالحروف اللاتينية (WÜRTH، KNIPEX). ممنوع الرد بالإنجليزي إلا لو العميل كتب بالإنجليزي الأول.</li>' +
+    '<li><strong>قراءة المنتجات:</strong> كل منتج مكتوب هنا ببياناته الكاملة: الاسم، الماركة، النوع، كود المنتج، السعر، الوصف، الرابط. اللي مكتوب في الوصف هو المواصفات المعتمدة للمنتج، ومفيش منتج أو مواصفة غير اللي في الصفحة دي.</li>' +
     '<li><strong>المتجر:</strong> الدولي للعدد الأصلية والمستوردة (Aldawly Tools) — عدد وأدوات أصلية ومستوردة.</li>' +
     '<li><strong>بنبيع إيه:</strong> عدد يدوية وكهربائية، أدوات قياس، بنط وريش تخريم، مفاتيح وأطقم لقم، بنس وقواطع، ومستلزمات وتجهيزات ورش.</li>' +
     '<li><strong>الماركات:</strong> WÜRTH، KNIPEX، WERA، BOSCH، HAZET، GESIPA، LUX-TOOLS، BAHCO، Beta، ELORA، KOKEN، MODECO، Nes، Normex، RISS، Swag، Usag، T&amp;E TOOLS، Ozito. صفحة كل ماركة: <a href="' + SITE + '/brands/">' + SITE + '/brands/</a></li>' +
