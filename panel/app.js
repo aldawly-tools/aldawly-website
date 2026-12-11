@@ -206,6 +206,21 @@ async function loadStaticIndex() {
   } catch (_) { /* images fall back to the worker proxy */ }
 }
 
+const CACHE_KEY = "aldawly_panel_catalog_v1";
+
+function readCache() {
+  try {
+    const raw = localStorage.getItem(CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || !Array.isArray(parsed.products) || !parsed.products.length) return null;
+    return parsed;
+  } catch (_) { return null; }
+}
+function writeCache(products) {
+  try { localStorage.setItem(CACHE_KEY, JSON.stringify({ savedAt: Date.now(), products })); } catch (_) {}
+}
+
 async function loadProducts() {
   setSync("busy");
   try {
@@ -215,6 +230,7 @@ async function loadProducts() {
     if (!Array.isArray(list)) throw new Error("bad payload");
     state.products = list.filter(item => item && String(item.name || "").trim());
     state.error = null;
+    writeCache(state.products);
     setSync("ok");
   } catch (error) {
     state.error = error && error.message ? error.message : "تعذر التحميل";
@@ -1178,6 +1194,15 @@ $("#refreshBtn")?.addEventListener("click", async event => {
 $("#signOutBtn")?.addEventListener("click", () => signOut(auth));
 
 /* ---------------- boot ---------------- */
+
+/* Paint the last catalogue we saw straight away: on a slow phone products.json can take
+   twenty seconds, and the owner should not stare at a skeleton when a copy exists. The
+   fresh file replaces it as soon as it arrives. */
+const cached = readCache();
+if (cached) {
+  state.products = cached.products;
+  state.ready = true;
+}
 
 loadStaticIndex();
 bootAuth();
