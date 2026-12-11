@@ -1890,7 +1890,74 @@ items.forEach(function(item,index){
  else{qr.textContent="تعذر تحميل مولّد QR Code.";}
 });
 if(!items.length)host.textContent="لا توجد منتجات للطباعة.";
-${closeScript}</body></html>`;
+${closeScript}
+<div id="askReviewModal" class="ask-review-modal" hidden>
+  <div class="ask-review-box" role="dialog" aria-modal="true" aria-labelledby="askReviewTitle">
+    <div class="ask-review-head">
+      <h3 id="askReviewTitle">رسالة طلب التقييم</h3>
+      <button type="button" class="light" id="askReviewClose" aria-label="إغلاق">✕</button>
+    </div>
+    <p class="muted" id="askReviewMeta" style="margin:0 0 10px;font-size:13px"></p>
+    <textarea id="askReviewText" rows="9" readonly style="width:100%;border:1px solid #e6e9ee;border-radius:10px;padding:12px;font:14px Tahoma,Arial;line-height:1.9;background:#fbfcfd"></textarea>
+    <p class="muted" style="font-size:12px;margin:8px 0 0">لا يتبعت أي حاجة من هنا لوحدها. اضغط «نسخ الرسالة» وابعت من واتسابك، أو افتح واتساب بالرسالة جاهزة وراجعها قبل الإرسال.</p>
+    <div class="ask-review-actions">
+      <button type="button" class="light" id="askReviewCopy">نسخ الرسالة</button>
+      <a class="red" id="askReviewWa" href="#" target="_blank" rel="noopener">افتح واتساب بالرسالة</a>
+    </div>
+    <p class="status" id="askReviewStatus" aria-live="polite"></p>
+  </div>
+</div>
+<style>
+.ask-review-modal{position:fixed;inset:0;background:rgba(15,17,19,.55);display:flex;align-items:center;justify-content:center;padding:18px;z-index:9999}
+.ask-review-modal[hidden]{display:none}
+.ask-review-box{background:#fff;border-radius:16px;padding:18px;max-width:560px;width:100%;max-height:88vh;overflow:auto;box-shadow:0 18px 50px rgba(0,0,0,.25)}
+.ask-review-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.ask-review-head h3{margin:0;font-size:17px}
+.ask-review-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.ask-review-actions .red,.ask-review-actions .light{border-radius:10px;padding:11px 16px;font-weight:800;text-decoration:none;display:inline-block}
+.ask-review-actions .red{background:#d71920;color:#fff;border:0}
+.ask-review-actions .light{background:#f1f3f6;color:#0f1113;border:1px solid #e6e9ee}
+</style>
+<script>
+(function(){
+  var modal=document.getElementById("askReviewModal");
+  if(!modal)return;
+  var textEl=document.getElementById("askReviewText");
+  var metaEl=document.getElementById("askReviewMeta");
+  var waEl=document.getElementById("askReviewWa");
+  var statusEl=document.getElementById("askReviewStatus");
+  var SITE="https://aldawly-website.pages.dev";
+  function digits(raw){var n=String(raw||"").replace(/[^0-9]/g,"");if(n.indexOf("00")===0)n=n.slice(2);if(n.charAt(0)==="0")n="2"+n;return n;}
+  function buildMessage(order,phone,products){
+    var firstProduct=(products||"").split(",").filter(Boolean)[0]||"";
+    var link=SITE+"/review?product="+encodeURIComponent(firstProduct)+"&order="+encodeURIComponent(order);
+    return "أهلاً يا فندم 👋 شكرًا لشرائك من الدولي.\n"
+      +"لو المنتج عجبك، ممكن تكتب لنا تقييم سريع من اللينك ده (دقيقة واحدة) ويساعد عملاء تانيين يختاروا صح:\n"
+      +link+"\n"
+      +"ولو في أي مشكلة في المنتج، ابعتلنا هنا وهنحلها فورًا.";
+  }
+  document.addEventListener("click",function(event){
+    var btn=event.target.closest("[data-ask-review]");
+    if(!btn)return;
+    var order=btn.getAttribute("data-order")||"";
+    var phone=btn.getAttribute("data-phone")||"";
+    var products=btn.getAttribute("data-products")||"";
+    var message=buildMessage(order,phone,products);
+    textEl.value=message;
+    metaEl.textContent="العميل: "+phone+" · الطلب: "+order+(products?" · المنتج: "+products.split(",")[0]:"");
+    waEl.href="https://wa.me/"+digits(phone)+"?text="+encodeURIComponent(message);
+    statusEl.textContent="";
+    modal.hidden=false;
+  });
+  document.getElementById("askReviewClose").addEventListener("click",function(){modal.hidden=true;});
+  modal.addEventListener("click",function(e){if(e.target===modal)modal.hidden=true;});
+  document.getElementById("askReviewCopy").addEventListener("click",async function(){
+    try{await navigator.clipboard.writeText(textEl.value);statusEl.textContent="تم نسخ الرسالة.";}
+    catch(e){textEl.select();document.execCommand("copy");statusEl.textContent="تم نسخ الرسالة.";}
+  });
+})();
+</script>
+</body></html>`;
  popup.document.open();popup.document.write(html);popup.document.close();
 }
  
@@ -2751,7 +2818,7 @@ function renderOrders(){
    return '<div class="order-product-row"><div class="order-product-thumb">'+thumb+'</div><div class="order-product-info"><strong>'+escapeHtml(i.name||"منتج")+'</strong><small>الكمية: '+Number(i.qty||0)+(i.unitPrice?' · سعر الوحدة: '+escapeHtml(i.unitPrice):"")+(i.lineTotal||i.total?' · إجمالي الصنف: '+escapeHtml(i.lineTotal||i.total):"")+'</small></div></div>';
   }).join("");
   const options=Object.keys(orderStatusLabels).map(k=>'<option value="'+k+'"'+(o.status===k?" selected":"")+'>'+orderStatusLabels[k]+'</option>').join("");
-  return '<article class="order-card"><div class="order-top"><strong>طلب '+escapeHtml(o.orderNumber||o.id)+'</strong><span class="pill">'+escapeHtml(orderStatusLabels[o.status]||"جديد")+'</span></div>'+(o.whatsappStatus?'<small class="muted">'+escapeHtml(orderWhatsappLabels[o.whatsappStatus]||"حالة واتساب غير معروفة")+'</small>':"")+'<p><b>العميل:</b> '+escapeHtml(o.customerName||"")+' · <b>الهاتف:</b> <a href="tel:'+escapeHtml(o.customerPhone||"")+'">'+escapeHtml(o.customerPhone||"")+'</a></p><p><b>العنوان:</b> '+escapeHtml(o.customerAddress||"")+'</p><div class="order-products-list"><b>المنتجات المطلوبة</b>'+(itemRows||'<p class="muted">لا توجد تفاصيل منتجات مسجلة.</p>')+'</div><p><b>الإجمالي:</b> '+escapeHtml(o.totalText||"يحدد عند التأكيد")+'</p>'+(o.notes?'<p><b>ملاحظات:</b> '+escapeHtml(o.notes)+'</p>':"")+'<small class="muted">'+escapeHtml(orderDate(o.createdAt))+'</small><div class="order-actions"><select data-order-status="'+escapeHtml(o.id)+'">'+options+'</select><a class="link light" href="https://wa.me/'+encodeURIComponent((function(){const n=String(o.customerPhone||"").replace(/[^0-9]/g,"");return n.startsWith("0")?"2"+n:n;})())+'" target="_blank" rel="noopener">مراسلة العميل</a><button class="light" type="button" data-copy-order="'+escapeHtml(o.id)+'">نسخ تفاصيل الطلب</button><button class="light" type="button" data-order-image-share="'+escapeHtml(o.id)+'">صورة تأكيد واتساب</button><button class="red" type="button" data-delete-order="'+escapeHtml(o.id)+'">حذف الطلب</button><button class="red" type="button" data-print-order="'+escapeHtml(o.id)+'">طباعة A4</button></div></article>';
+  return '<article class="order-card"><div class="order-top"><strong>طلب '+escapeHtml(o.orderNumber||o.id)+'</strong><span class="pill">'+escapeHtml(orderStatusLabels[o.status]||"جديد")+'</span></div>'+(o.whatsappStatus?'<small class="muted">'+escapeHtml(orderWhatsappLabels[o.whatsappStatus]||"حالة واتساب غير معروفة")+'</small>':"")+'<p><b>العميل:</b> '+escapeHtml(o.customerName||"")+' · <b>الهاتف:</b> <a href="tel:'+escapeHtml(o.customerPhone||"")+'">'+escapeHtml(o.customerPhone||"")+'</a></p><p><b>العنوان:</b> '+escapeHtml(o.customerAddress||"")+'</p><div class="order-products-list"><b>المنتجات المطلوبة</b>'+(itemRows||'<p class="muted">لا توجد تفاصيل منتجات مسجلة.</p>')+'</div><p><b>الإجمالي:</b> '+escapeHtml(o.totalText||"يحدد عند التأكيد")+'</p>'+(o.notes?'<p><b>ملاحظات:</b> '+escapeHtml(o.notes)+'</p>':"")+'<small class="muted">'+escapeHtml(orderDate(o.createdAt))+'</small><div class="order-actions"><select data-order-status="'+escapeHtml(o.id)+'">'+options+'</select><a class="link light" href="https://wa.me/'+encodeURIComponent((function(){const n=String(o.customerPhone||"").replace(/[^0-9]/g,"");return n.startsWith("0")?"2"+n:n;})())+'" target="_blank" rel="noopener">مراسلة العميل</a>((o.status==="delivered"||o.status==="confirmed")?'<button class="light" type="button" data-ask-review="'+escapeHtml(o.id)+'" data-phone="'+escapeHtml(o.customerPhone||"")+'" data-order="'+escapeHtml(o.orderNumber||o.id)+'" data-products="'+escapeHtml((Array.isArray(o.items)?o.items:[]).map(function(it){return it.id||it.productId||"";}).filter(Boolean).join(","))+'">اطلب تقييم</button>':"")<button class="light" type="button" data-copy-order="'+escapeHtml(o.id)+'">نسخ تفاصيل الطلب</button><button class="light" type="button" data-order-image-share="'+escapeHtml(o.id)+'">صورة تأكيد واتساب</button><button class="red" type="button" data-delete-order="'+escapeHtml(o.id)+'">حذف الطلب</button><button class="red" type="button" data-print-order="'+escapeHtml(o.id)+'">طباعة A4</button></div></article>';
  }).join("")||'<p class="muted">لا توجد طلبات في هذا التصنيف.</p>';
  $("ordersList").querySelectorAll("img[data-order-image]").forEach(function(image){
   const imageId=image.dataset.orderImage;

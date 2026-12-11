@@ -322,3 +322,112 @@
   window.addEventListener('dawly-catalog-ready', function () { setTimeout(pump, 300); });
   setTimeout(pump, 1500);
 })();
+
+/* Real customer reviews strip: reads the existing productReviews/{id}/reviews collection.
+   Nothing is shown until at least one real review exists. */
+(function () {
+  if (window.__edReviewsStrip) return;
+  window.__edReviewsStrip = true;
+  var tries = 0;
+  var timer = setInterval(function () {
+    var tiles = document.querySelectorAll('.ed-tile');
+    if (!tiles.length) { if (++tries > 40) clearInterval(timer); return; }
+    clearInterval(timer);
+    render(tiles);
+  }, 400);
+
+  function cfg() { return window.DAWLY_FIREBASE_CONFIG || {}; }
+
+  function collect(tiles) {
+    var byId = {};
+    [].slice.call(tiles).forEach(function (tile) {
+      var link = tile.querySelector('a[href*="id="]');
+      var m = link ? String(link.getAttribute('href')).match(/[?&]id=([^&]+)/) : null;
+      if (!m) return;
+      var id = decodeURIComponent(m[1]);
+      var nm = tile.querySelector('.ed-nm');
+      byId[id] = nm ? nm.textContent.trim() : '';
+    });
+    return byId;
+  }
+
+  function parse(doc) {
+    var f = (doc && doc.fields) || {};
+    var rating = f.rating && (f.rating.integerValue || f.rating.doubleValue);
+    return {
+      rating: Number(rating || 0),
+      name: (f.name && f.name.stringValue) || '',
+      text: (f.text && f.text.stringValue) || '',
+      at: (f.createdAt && f.createdAt.timestampValue) || ''
+    };
+  }
+
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function render(tiles) {
+    var conf = cfg();
+    if (!conf.apiKey || !conf.projectId) return;
+    var byId = collect(tiles);
+    var ids = Object.keys(byId).slice(0, 12);
+    if (!ids.length) return;
+    var base = 'https://firestore.googleapis.com/v1/projects/' + conf.projectId +
+      '/databases/(default)/documents/productReviews/';
+    var jobs = ids.map(function (id) {
+      return fetch(base + encodeURIComponent(id) + '/reviews?pageSize=3&key=' + encodeURIComponent(conf.apiKey))
+        .then(function (r) { return r.ok ? r.json() : { documents: [] }; })
+        .then(function (j) {
+          return (j.documents || []).map(function (d) {
+            var rev = parse(d);
+            rev.productId = id;
+            rev.productName = byId[id] || '';
+            return rev;
+          });
+        })
+        .catch(function () { return []; });
+    });
+    Promise.all(jobs).then(function (groups) {
+      var all = [].concat.apply([], groups).filter(function (r) { return r.rating > 0; });
+      if (!all.length) return;
+      all.sort(function (a, b) { return String(b.at).localeCompare(String(a.at)); });
+      var top = all.slice(0, 3);
+      var wrap = document.querySelector('.ed-wrap');
+      if (!wrap || document.getElementById('edReviewsStrip')) return;
+      var section = document.createElement('section');
+      section.className = 'ed-reviews';
+      section.id = 'edReviewsStrip';
+      section.innerHTML = '<div class="ed-reviews-head"><h2>تقييمات العملاء</h2><span>آراء حقيقية من عملاء اشتروا من الدولي</span></div>' +
+        '<div class="ed-reviews-list">' + top.map(function (r) {
+          var stars = '★★★★★'.slice(0, Math.max(1, Math.min(5, r.rating))) + '☆☆☆☆☆'.slice(0, 5 - Math.max(1, Math.min(5, r.rating)));
+          return '<article class="ed-review"><div class="ed-review-stars" aria-label="' + r.rating + ' من 5">' + stars + '</div>' +
+            (r.text ? '<p>' + esc(r.text) + '</p>' : '') +
+            '<footer><strong>' + esc(r.name || 'عميل') + '</strong>' +
+            (r.productId ? '<a href="product.html?id=' + encodeURIComponent(r.productId) + '">' + esc(r.productName) + '</a>' : '') +
+            '</footer></article>';
+        }).join('') + '</div>';
+      var foot = wrap.querySelector('.ed-foot');
+      if (foot) wrap.insertBefore(section, foot); else wrap.appendChild(section);
+      if (!document.getElementById('edReviewsCss')) {
+        var st = document.createElement('style');
+        st.id = 'edReviewsCss';
+        st.textContent = [
+          'html.hdk .ed-reviews{margin:26px 0 10px;padding:18px 16px;border:1px solid rgba(255,255,255,.09);border-radius:18px;background:rgba(255,255,255,.03)}',
+          'html.hdk .ed-reviews-head{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}',
+          'html.hdk .ed-reviews-head h2{margin:0;font-size:19px;color:#eef2f6!important;-webkit-text-fill-color:#eef2f6!important}',
+          'html.hdk .ed-reviews-head span{font-size:12.5px;color:#9aa3ad!important;-webkit-text-fill-color:#9aa3ad!important}',
+          'html.hdk .ed-reviews-list{display:grid;gap:10px}',
+          '@media(min-width:760px){html.hdk .ed-reviews-list{grid-template-columns:repeat(3,minmax(0,1fr))}}',
+          'html.hdk .ed-review{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:12px}',
+          'html.hdk .ed-review-stars{color:#f5a623!important;-webkit-text-fill-color:#f5a623!important;font-size:15px;letter-spacing:2px;direction:ltr;text-align:start}',
+          'html.hdk .ed-review p{margin:8px 0;font-size:13px;line-height:1.8;color:#e6eaee!important;-webkit-text-fill-color:#e6eaee!important}',
+          'html.hdk .ed-review footer{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#9aa3ad!important;-webkit-text-fill-color:#9aa3ad!important}',
+          'html.hdk .ed-review footer a{color:#ff8a94!important;-webkit-text-fill-color:#ff8a94!important;text-decoration:none;font-weight:800}'
+        ].join('');
+        document.head.appendChild(st);
+      }
+    }).catch(function () {});
+  }
+})();

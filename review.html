@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>قيّم تجربتك — الدولي</title>
+<meta name="robots" content="noindex">
+<style>
+  :root{--red:#d71920;--ink:#0f1113;--mut:#6b737b;--line:#e6e9ee}
+  *{box-sizing:border-box}
+  body{margin:0;background:#f6f7f9;color:var(--ink);font-family:Tahoma,Arial,sans-serif}
+  .wrap{max-width:560px;margin:0 auto;padding:18px 16px 60px}
+  header{background:#fff;border-bottom:1px solid var(--line)}
+  header .wrap{padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+  header a{color:var(--red);font-weight:800;text-decoration:none;font-size:13px}
+  header strong{font-size:17px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:16px}
+  h1{font-size:19px;margin:0 0 6px}
+  .prod{display:flex;gap:12px;align-items:center;margin-bottom:14px}
+  .prod img{width:74px;height:74px;object-fit:contain;border:1px solid var(--line);border-radius:12px;background:#fff}
+  .prod .nm{font-weight:800;font-size:14px;line-height:1.6}
+  .prod small{color:var(--mut)}
+  .stars{display:flex;gap:8px;justify-content:center;margin:10px 0 4px;direction:ltr}
+  .star{font-size:34px;line-height:1;background:none;border:0;cursor:pointer;color:#d6dbe2;padding:0}
+  .star.on{color:#f5a623}
+  label{display:block;font-weight:800;font-size:13px;margin:14px 0 6px}
+  input,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;font:inherit;background:#fbfcfd}
+  textarea{min-height:96px;resize:vertical}
+  .send{margin-top:16px;width:100%;border:0;border-radius:12px;background:var(--red);color:#fff;font:800 15px Tahoma,Arial;padding:14px;cursor:pointer}
+  .send:disabled{opacity:.5;cursor:default}
+  .status{margin:12px 0 0;font-size:13px;color:var(--mut);text-align:center;min-height:18px}
+  .done{text-align:center;padding:8px 0}
+  .done .big{font-size:44px;line-height:1}
+  .done a{display:inline-block;margin-top:12px;color:var(--red);font-weight:800;text-decoration:none}
+  .hint{font-size:12px;color:var(--mut);margin:8px 0 0;text-align:center}
+</style>
+</head>
+<body>
+<header><div class="wrap"><strong>الدولي للعدد</strong><a href="/">الرجوع للمتجر</a></div></header>
+<main class="wrap">
+  <section class="card" id="reviewCard">
+    <h1>قيّم تجربتك مع المنتج</h1>
+    <p class="hint" style="text-align:start;margin:0 0 14px">رأيك يساعد عملاء تانيين يختاروا صح.</p>
+    <div class="prod" id="prodBox"></div>
+    <div class="stars" id="stars" role="radiogroup" aria-label="عدد النجوم">
+      <button class="star" type="button" data-rating="1" aria-label="نجمة واحدة">★</button>
+      <button class="star" type="button" data-rating="2" aria-label="نجمتان">★</button>
+      <button class="star" type="button" data-rating="3" aria-label="3 نجوم">★</button>
+      <button class="star" type="button" data-rating="4" aria-label="4 نجوم">★</button>
+      <button class="star" type="button" data-rating="5" aria-label="5 نجوم">★</button>
+    </div>
+    <label for="rName">اسمك (اختياري)</label>
+    <input id="rName" maxlength="40" placeholder="مثال: أحمد م.">
+    <label for="rText">تعليقك (اختياري)</label>
+    <textarea id="rText" maxlength="500" placeholder="إيه اللي عجبك في المنتج؟"></textarea>
+    <button class="send" id="send" type="button" disabled>إرسال التقييم</button>
+    <p class="status" id="status" aria-live="polite">اختر عدد النجوم الأول.</p>
+  </section>
+</main>
+<script src="firebase-config.js?v=20261211-reviews-1"></script>
+<script type="module">
+import { getApps, getApp, initializeApp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
+import { addDoc, collection, doc, getDoc, getFirestore, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
+
+const cfg = window.DAWLY_FIREBASE_CONFIG || {};
+const app = getApps().length ? getApp() : initializeApp(cfg);
+const db = getFirestore(app);
+const params = new URLSearchParams(location.search);
+const productId = (params.get("product") || "").trim();
+const orderNumber = (params.get("order") || "").trim();
+
+const $ = id => document.getElementById(id);
+const stars = [...document.querySelectorAll("#stars .star")];
+let rating = 0;
+
+if (!productId) {
+  $("reviewCard").innerHTML = '<h1>الرابط ناقص</h1><p class="hint" style="text-align:start">افتح الرابط اللي وصلك في رسالة واتساب عشان تعرف المنتج اللي هتقيّمه.</p><a class="done" href="/">الرجوع للمتجر</a>';
+} else {
+  (async () => {
+    try {
+      const snap = await getDoc(doc(db, "products", productId));
+      const p = snap.exists() ? snap.data() : null;
+      const imageId = p && (p.imageId || (Array.isArray(p.imageIds) && p.imageIds[0]));
+      $("prodBox").innerHTML = (imageId ? '<img src="/fb-product-image?id=' + encodeURIComponent(imageId) + '" alt="">' : "") +
+        '<div><div class="nm">' + (p ? String(p.name || "المنتج") : "المنتج") + '</div><small>' + (orderNumber ? "طلب " + orderNumber : "") + '</small></div>';
+    } catch (e) {
+      $("prodBox").innerHTML = '<div><div class="nm">المنتج</div></div>';
+    }
+  })();
+
+  stars.forEach(btn => btn.addEventListener("click", () => {
+    rating = Number(btn.dataset.rating);
+    stars.forEach(s => s.classList.toggle("on", Number(s.dataset.rating) <= rating));
+    $("send").disabled = false;
+    $("status").textContent = "";
+  }));
+
+  $("send").addEventListener("click", async () => {
+    if (!rating) return;
+    $("send").disabled = true;
+    $("status").textContent = "جارٍ إرسال التقييم…";
+    try {
+      await addDoc(collection(db, "productReviews", productId, "reviews"), {
+        rating,
+        name: $("rName").value.trim().slice(0, 40),
+        text: $("rText").value.trim().slice(0, 500),
+        createdAt: serverTimestamp()
+      });
+      $("reviewCard").innerHTML = '<div class="done"><div class="big">⭐</div><h1 style="margin-top:10px">شكرًا لك</h1><p class="hint">تقييمك ظهر على صفحة المنتج.</p><a href="/product.html?id=' + encodeURIComponent(productId) + '">شوف صفحة المنتج</a></div>';
+    } catch (e) {
+      console.error(e);
+      $("status").textContent = "تعذر إرسال التقييم. جرّب تاني بعد لحظات.";
+      $("send").disabled = false;
+    }
+  });
+}
+</script>
+</body>
+</html>
