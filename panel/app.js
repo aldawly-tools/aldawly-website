@@ -209,6 +209,9 @@ async function bootAuth() {
      who is signed in. Registering the listener first made Firebase answer "nobody" and the login
      form appeared for ten seconds on a slow phone even though he was signed in. */
   try { await setPersistence(auth, browserLocalPersistence); } catch (_) {}
+  /* authStateReady resolves once Firebase has finished restoring the saved session, so the
+     answer below is the real one instead of "nobody yet". */
+  try { await auth.authStateReady(); } catch (_) {}
   let remembered = false;
   try { remembered = localStorage.getItem(AUTH_HINT_KEY) === "1"; } catch (_) {}
   if (remembered) $("#view").innerHTML = '<section class="wrap">' + skeleton(6) + "</section>";
@@ -223,7 +226,7 @@ async function bootAuth() {
         if (state.user) return;
         try { localStorage.removeItem(AUTH_HINT_KEY); } catch (_) {}
         renderLogin();
-      }, remembered ? 6000 : 1200);
+      }, 1200);
       return;
     }
     onSignedIn(user);
