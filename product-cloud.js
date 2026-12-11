@@ -84,6 +84,24 @@ if (!config.apiKey || !config.projectId) {
         }
       }
     }
+    /* Late renders: the home page's strips insert their tiles after the index has arrived, so
+       an <img> can appear still pointing at the proxy. Watching for inserted nodes repoints
+       them as they land, which covers every script that builds its own URLs. Setting src only
+       touches an attribute, so it cannot retrigger this observer. */
+    let adoptScheduled = false;
+    function scheduleAdopt() {
+      if (adoptScheduled) return;
+      adoptScheduled = true;
+      setTimeout(function () { adoptScheduled = false; adoptStaticImages(); }, 150);
+    }
+    function watchForLateImages() {
+      if (typeof MutationObserver !== "function" || typeof document === "undefined" || !document.body) return;
+      try {
+        new MutationObserver(scheduleAdopt).observe(document.body, {childList: true, subtree: true});
+      } catch (error) {
+        console.warn("static image watcher unavailable:", error);
+      }
+    }
     window.DAWLY_LOAD_PRODUCT_IMAGE = function (id) {
       const key = String(id == null ? "" : id).trim();
       if (!key) return Promise.resolve("");
@@ -154,7 +172,7 @@ if (!config.apiKey || !config.projectId) {
     window.dispatchEvent(new Event("dawly-product-image-loader-ready"));
     /* Start the index immediately rather than on the first image: the home page and store.js
        build URLs of their own, and they can only use the static paths once it is here. */
-    loadStaticImageIndex().then(function () { adoptStaticImages(); });
+    loadStaticImageIndex().then(function () { adoptStaticImages(); watchForLateImages(); });
 
     // Reuse a recent catalog between page visits instead of opening a full
     // real-time listener (which rereads every product on every page load).
