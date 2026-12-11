@@ -56,8 +56,8 @@ if (!config.apiKey || !config.projectId) {
         .then(function (payload) {
           const list = payload && (Array.isArray(payload) ? payload : payload.images);
           staticImageIds = Array.isArray(list) ? new Set(list.map(String)) : null;
-          /* Published for store.js, which builds a few image URLs itself. */
-          if (staticImageIds) window.DAWLY_STATIC_IMAGES = staticImageIds;
+          /* Published for store.js and index.html, which build some image URLs themselves. */
+          if (staticImageIds) { window.DAWLY_STATIC_IMAGES = staticImageIds; adoptStaticImages(); }
           const logos = payload && payload.logos;
           staticLogoScales = logos && typeof logos === "object" ? logos : null;
           return staticImageIds;
@@ -68,6 +68,21 @@ if (!config.apiKey || !config.projectId) {
           return null;
         });
       return staticImageIndexPromise;
+    }
+    /* Any <img> that a page script already pointed at the proxy for an image we do have a
+       static file for is repointed here. That covers the home page's own tiles and anything
+       else that builds URLs itself, without touching those scripts' render order. */
+    function adoptStaticImages() {
+      if (!staticImageIds || typeof document === "undefined") return;
+      const nodes = document.querySelectorAll('img[src*="/fb-product-image?id="]');
+      for (let index = 0; index < nodes.length; index++) {
+        const node = nodes[index];
+        let imageId = "";
+        try { imageId = new URL(node.src, location.href).searchParams.get("id") || ""; } catch (_) { imageId = ""; }
+        if (imageId && staticImageIds.has(imageId)) {
+          node.src = STATIC_IMAGE_BASE + encodeURIComponent(imageId) + ".webp";
+        }
+      }
     }
     window.DAWLY_LOAD_PRODUCT_IMAGE = function (id) {
       const key = String(id == null ? "" : id).trim();
@@ -137,6 +152,9 @@ if (!config.apiKey || !config.projectId) {
     };
     // Notify product pages that the asynchronous image loader is now available.
     window.dispatchEvent(new Event("dawly-product-image-loader-ready"));
+    /* Start the index immediately rather than on the first image: the home page and store.js
+       build URLs of their own, and they can only use the static paths once it is here. */
+    loadStaticImageIndex().then(function () { adoptStaticImages(); });
 
     // Reuse a recent catalog between page visits instead of opening a full
     // real-time listener (which rereads every product on every page load).

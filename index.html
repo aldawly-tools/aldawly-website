@@ -2623,7 +2623,15 @@ html body#v3root#v3root main[data-page="home"] #dawly-home-new-20261211 .dynew-t
   function imgOf(p) {
     if (p && p.image) return String(p.image);
     var id = p && (p.imageId || (Array.isArray(p.imageIds) ? p.imageIds.filter(Boolean)[0] : ''));
-    return id ? '/fb-product-image?id=' + encodeURIComponent(String(id)) : '';
+    if (!id) return '';
+    /* Images that ship as static files are served from /assets/products/, so a home-page tile
+       costs no Pages Function invocation. product-cloud.js publishes that index on window;
+       until it has loaded, or for an image added since the last export, the proxy still works. */
+    var index = window.DAWLY_STATIC_IMAGES;
+    if (index && typeof index.has === 'function' && index.has(String(id))) {
+      return '/assets/products/' + encodeURIComponent(String(id)) + '.webp';
+    }
+    return '/fb-product-image?id=' + encodeURIComponent(String(id));
   }
   function ts(v) {
     if (v == null) return 0;
@@ -2796,7 +2804,15 @@ html.hdk #v3root .qs-features small{display:block!important;font-size:11.5px!imp
   function imgOf(p) {
     if (p && p.image) return String(p.image);
     var id = p && (p.imageId || (Array.isArray(p.imageIds) ? p.imageIds.filter(Boolean)[0] : ''));
-    return id ? '/fb-product-image?id=' + encodeURIComponent(String(id)) : '';
+    if (!id) return '';
+    /* Images that ship as static files are served from /assets/products/, so a home-page tile
+       costs no Pages Function invocation. product-cloud.js publishes that index on window;
+       until it has loaded, or for an image added since the last export, the proxy still works. */
+    var index = window.DAWLY_STATIC_IMAGES;
+    if (index && typeof index.has === 'function' && index.has(String(id))) {
+      return '/assets/products/' + encodeURIComponent(String(id)) + '.webp';
+    }
+    return '/fb-product-image?id=' + encodeURIComponent(String(id));
   }
   function pricing(p) {
     var base = num(p && p.price), now = Date.now();
