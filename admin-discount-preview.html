@@ -82,17 +82,17 @@ input{font:inherit;color:inherit}
   display:inline-flex;align-items:center;gap:5px;background:var(--red-soft);color:var(--red-ink);
   font-size:10.5px;font-weight:900;border-radius:99px;padding:4px 10px;margin-bottom:9px;
 }
-h2.sh{margin:0;font-size:18px;font-weight:900;line-height:1.4}
-p.sd{margin:5px 0 0;font-size:12.5px;font-weight:600;color:var(--ink2);line-height:1.75}
+h2.sh{margin:0;font-size:17px;font-weight:900;line-height:1.4}
+p.sd{margin:4px 0 0;font-size:12px;font-weight:600;color:var(--ink2);line-height:1.75}
 
 /* ---------- cards ---------- */
-.pane{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow-sm);padding:15px;margin-top:12px}
+.pane{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow-sm);padding:13px;margin-top:11px}
 .pane-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
 .pane-head h3{margin:0;font-size:13px;font-weight:900}
 .pane-head small{font-size:10.5px;font-weight:700;color:var(--ink3)}
 
 /* ---------- percent control ---------- */
-.pct-wrap{display:flex;align-items:center;justify-content:center;gap:14px;padding:6px 0 2px}
+.pct-wrap{display:flex;align-items:center;justify-content:center;gap:14px;padding:2px 0 0}
 .pct-btn{
   width:46px;height:46px;flex:0 0 46px;border-radius:14px;border:1px solid var(--line);
   background:#fff;color:var(--ink);font-size:22px;font-weight:800;line-height:1;
@@ -100,13 +100,13 @@ p.sd{margin:5px 0 0;font-size:12.5px;font-weight:600;color:var(--ink2);line-heig
 }
 .pct-btn:active{background:var(--line2)}
 .pct-mid{text-align:center;min-width:120px}
-.pct-mid b{display:inline-block;font-size:50px;font-weight:900;line-height:1;color:var(--red);letter-spacing:-.02em}
+.pct-mid b{display:inline-block;font-size:46px;font-weight:900;line-height:1;color:var(--red);letter-spacing:-.02em}
 .pct-mid b.empty{color:#c3c9d1;font-size:44px}
 .pct-mid i{font-style:normal;font-size:22px;font-weight:900;color:var(--red);margin-inline-start:2px}
 .pct-mid i.empty{display:none}
 .pct-mid small{display:block;font-size:10.5px;font-weight:700;color:var(--ink3);margin-top:4px}
 input[type=range]{
-  -webkit-appearance:none;appearance:none;width:100%;height:34px;background:transparent;margin:6px 0 0;
+  -webkit-appearance:none;appearance:none;width:100%;height:30px;background:transparent;margin:2px 0 0;
 }
 input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:99px;background:linear-gradient(to left,var(--red) var(--fill,0%),#e4e7ec var(--fill,0%))}
 input[type=range]::-webkit-slider-thumb{
@@ -115,7 +115,7 @@ input[type=range]::-webkit-slider-thumb{
 }
 input[type=range]::-moz-range-track{height:6px;border-radius:99px;background:#e4e7ec}
 input[type=range]::-moz-range-thumb{width:22px;height:22px;border:3px solid var(--red);border-radius:50%;background:#fff}
-.chips{display:flex;gap:7px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+.chips{display:flex;gap:7px;overflow-x:auto;padding:8px 0 0;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chip{
   flex:0 0 auto;height:32px;padding:0 13px;border-radius:99px;border:1px solid var(--line);
@@ -124,17 +124,17 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border:3px solid var(
 .chip.on{background:var(--red);border-color:var(--red);color:#fff}
 
 /* ---------- live product card ---------- */
-.live-label{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:800;color:var(--ink2);margin:0 0 8px}
+.live-label{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:800;color:var(--ink2);margin:0 0 7px}
 .live-label::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px var(--green-soft)}
 .pcard{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
-.pcard-media{position:relative;background:#f5f6f7;height:148px;display:grid;place-items:center;padding:10px}
-.pcard-media img{max-width:100%;max-height:128px;object-fit:contain;display:block}
+.pcard-media{position:relative;background:#f5f6f7;height:104px;display:grid;place-items:center;padding:8px}
+.pcard-media img{max-width:100%;max-height:88px;object-fit:contain;display:block}
 .pcard-off{
   position:absolute;top:9px;inset-inline-start:9px;background:var(--red);color:#fff;
   border-radius:7px;padding:4px 9px;font-size:11px;font-weight:900;line-height:1.2;
   box-shadow:0 4px 10px -4px rgba(215,25,32,.8);
 }
-.pcard-body{padding:10px 11px 12px}
+.pcard-body{padding:9px 11px 10px}
 .pcard-brand{font-size:10px;font-weight:900;color:var(--ink3);letter-spacing:.06em;text-transform:uppercase}
 .pcard-name{margin:3px 0 0;font-size:12.5px;font-weight:700;line-height:1.6;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .pcard-price{display:flex;align-items:baseline;gap:8px;margin-top:8px;flex-wrap:wrap}
@@ -283,7 +283,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border:3px solid var(
   <section class="step" data-step="1">
     <div class="step-tag">الخطوة 1 من 3</div>
     <h2 class="sh">حدّد نسبة الخصم</h2>
-    <p class="sd">هنقص نفس النسبة من كل منتج ليه سعر. السعر الأصلي بيفضل زي ما هو ومش بيتغيّر.</p>
+    <p class="sd">هنقص نفس النسبة من كل منتج ليه سعر، والسعر الأصلي مش بيتغيّر.</p>
 
     <div class="pane">
       <div class="pct-wrap">
@@ -324,7 +324,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border:3px solid var(
           </div>
         </div>
       </div>
-      <p class="live-note">ده منتج حقيقي من الكتالوج (سعره 2,640 ج.م) — بيتغيّر قدامك وانت بتغيّر النسبة.</p>
+      <p class="live-note">منتج حقيقي من الكتالوج (2,640 ج.م) — بيتغيّر وانت بتغيّر النسبة.</p>
     </div>
   </section>
 
