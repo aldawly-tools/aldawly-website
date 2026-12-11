@@ -119,8 +119,25 @@
     setTimeout(paint, 600); setTimeout(paint, 1800);
   }
 
+  function paintText() {
+    var main = document.querySelector('main[data-page="home"]');
+    if (!main) return;
+    main.querySelectorAll('h1,h2,h3,h4,h5,strong,b,.section-title,.product-title').forEach(function (el) {
+      if (el.dataset.hdkT === '1') return;
+      if (el.closest('button,.product-discount,.hdk-pill')) return;
+      el.style.setProperty('color', '#ffffff', 'important');
+      el.dataset.hdkT = '1';
+    });
+    main.querySelectorAll('p,span,small,em,del,dt,dd,li,label').forEach(function (el) {
+      if (el.dataset.hdkT === '1') return;
+      if (el.closest('button,.product-discount,.hdk-pill')) return;
+      el.style.setProperty('color', '#9aa2ad', 'important');
+      el.dataset.hdkT = '1';
+    });
+  }
   function tick() {
     try { buildHero(); } catch (e) {}
+    try { paintText(); } catch (e) {}
     ['featuredProductsGrid', 'homeOffersGrid', 'newArrivalsGrid', 'categoryTiles', 'popularProductsGrid'].forEach(function (id) {
       var el = document.getElementById(id);
       if (el && !el.dataset.hdkWired) wireRow(el);
