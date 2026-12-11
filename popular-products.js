@@ -184,17 +184,54 @@
         '</div></div></article>';
     }).join("");
 
-    if (typeof window.DAWLY_LOAD_PRODUCT_IMAGE === "function") {
-      host.querySelectorAll("[data-popular-image]").forEach(function (img) {
-        window.DAWLY_LOAD_PRODUCT_IMAGE(img.dataset.popularImage).then(function (url) {
-          if (url && img.isConnected) img.src = url;
-        }).catch(function () {});
-      });
-    }
+    fillPopularImages(host);
     watchCart();
     syncCartButtons();
     section.hidden = false;
   }
+
+  // The image loader is a module that can arrive after this shelf is painted, and a
+  // first-visit image request can fail on a cold cache. Keep retrying both cases so
+  // the "most viewed" cards never sit there blank.
+  function fillPopularImages(host) {
+    if (!host) return;
+    host.querySelectorAll("[data-popular-image]").forEach(function (img) {
+      if (img.getAttribute("src")) return;
+      const id = img.dataset.popularImage;
+      if (!id) return;
+      const attempts = Number(img.dataset.popularAttempts || 0);
+      if (!img.dataset.popularErrorBound) {
+        img.dataset.popularErrorBound = "1";
+        img.addEventListener("error", function () {
+          if (!img.isConnected) return;
+          const tries = Number(img.dataset.popularAttempts || 0);
+          if (tries >= 3) return;
+          img.dataset.popularAttempts = String(tries + 1);
+          img.removeAttribute("src");
+          window.setTimeout(function () { fillPopularImages(host); }, 800 * (tries + 1));
+        });
+      }
+      if (typeof window.DAWLY_LOAD_PRODUCT_IMAGE !== "function") {
+        if (attempts >= 8) return;
+        img.dataset.popularAttempts = String(attempts + 1);
+        window.setTimeout(function () { fillPopularImages(host); }, 400 * (attempts + 1));
+        return;
+      }
+      window.DAWLY_LOAD_PRODUCT_IMAGE(id).then(function (url) {
+        if (!url || !img.isConnected) return;
+        img.dataset.popularAttempts = "0";
+        img.src = url + (attempts ? ((url.indexOf("?") >= 0 ? "&" : "?") + "r=" + attempts) : "");
+      }).catch(function () {
+        if (attempts >= 3) return;
+        img.dataset.popularAttempts = String(attempts + 1);
+        window.setTimeout(function () { fillPopularImages(host); }, 800 * (attempts + 1));
+      });
+    });
+  }
+
+  window.addEventListener("dawly-product-image-loader-ready", function () {
+    fillPopularImages(document.getElementById("popularProductsGrid"));
+  });
 
   async function load() {
     const requestId = ++latestRequest;
@@ -217,6 +254,14 @@
   window.addEventListener("dawly-catalog-ready", function () {
     if (Array.isArray(window.DAWLY_PRODUCTS) && window.DAWLY_PRODUCTS.length) catalog = window.DAWLY_PRODUCTS;
     load();
+  });
+
+  window.addEventListener("load", function () {
+    [1500, 5000].forEach(function (delay) {
+      window.setTimeout(function () {
+        fillPopularImages(document.getElementById("popularProductsGrid"));
+      }, delay);
+    });
   });
 
   if (catalog.length) load();

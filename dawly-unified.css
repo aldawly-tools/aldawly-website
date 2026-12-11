@@ -12322,3 +12322,22 @@ html body#v3root .masthead .main-nav .nav-link:not(.active):focus-visible,
  html body#v3root#v3root .masthead .masthead-grid>.search-form,.masthead .masthead-grid>.search-form{grid-area:search!important;grid-column:1/-1!important;grid-row:auto!important;width:100%!important}
  html body#v3root#v3root .masthead .masthead-grid>.main-nav,.masthead .masthead-grid>.main-nav{grid-area:nav!important;grid-column:1/-1!important;grid-row:auto!important}
 }
+
+/* ---- product card images: keep the box and show a soft shimmer while the image
+   route answers, so a first visit never looks like an empty catalogue ---- */
+img[data-cloud-image]:not([src]),
+img[data-popular-image]:not([src]) {
+  background-color: #eef1f4;
+  background-image: linear-gradient(100deg, #eef1f4 20%, #f8fafc 42%, #eef1f4 64%);
+  background-size: 200% 100%;
+  background-repeat: no-repeat;
+  animation: dawlyImageShimmer 1.5s linear infinite;
+}
+@keyframes dawlyImageShimmer {
+  from { background-position: 120% 0; }
+  to { background-position: -120% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  img[data-cloud-image]:not([src]),
+  img[data-popular-image]:not([src]) { animation: none; }
+}

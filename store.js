@@ -129,16 +129,29 @@
     image.parentNode.replaceChild(placeholder, image);
   }
 
+  // A blank card is usually a slow or failed image-route response, not a missing product:
+  // retry the same image a few times before falling back to the placeholder.
+  function retryCloudImage(image) {
+    if (!image || !image.isConnected || !image.dataset.cloudImage) return;
+    const attempts = Number(image.dataset.cloudAttempts || 0);
+    if (attempts >= 3) { showProductImageFallback(image); return; }
+    image.dataset.cloudAttempts = String(attempts + 1);
+    image.removeAttribute("src");
+    window.setTimeout(function () {
+      if (!image.isConnected) return;
+      if (typeof window.DAWLY_LOAD_PRODUCT_IMAGE !== "function") { retryCloudImage(image); return; }
+      window.DAWLY_LOAD_PRODUCT_IMAGE(image.dataset.cloudImage).then(function (url) {
+        if (!url || !image.isConnected) return;
+        image.src = url + (url.indexOf("?") >= 0 ? "&" : "?") + "r=" + (attempts + 1);
+      }).catch(function () { retryCloudImage(image); });
+    }, 700 * (attempts + 1));
+  }
+
   document.addEventListener("error", function (event) {
     const image = event.target;
     if (!image || image.tagName !== "IMG") return;
-    if (image.closest("#newArrivalsGrid, #featuredProductsGrid") && image.dataset.cloudImage &&
-        image.dataset.cloudRetried !== "1" && typeof window.DAWLY_LOAD_PRODUCT_IMAGE === "function") {
-      image.dataset.cloudRetried = "1";
-      window.DAWLY_LOAD_PRODUCT_IMAGE(image.dataset.cloudImage).then(function(url){
-        if (url && image.isConnected) image.src = url;
-        else if (image.isConnected) showProductImageFallback(image);
-      }).catch(function(){ if(image.isConnected) showProductImageFallback(image); });
+    if (image.dataset.cloudImage && typeof window.DAWLY_LOAD_PRODUCT_IMAGE === "function") {
+      retryCloudImage(image);
       return;
     }
     if (image.closest(".product-grid, .home-products-shelf, .quick-view-image")) showProductImageFallback(image);
@@ -148,18 +161,22 @@
     const images = document.querySelectorAll("#productGrid img[data-cloud-image], #homeOffersGrid img[data-cloud-image], #featuredProductsGrid img[data-cloud-image], #newArrivalsGrid img[data-cloud-image], #quickViewModal img[data-cloud-image]");
     if (!images.length || typeof window.DAWLY_LOAD_PRODUCT_IMAGE !== "function") return;
     function loadImage(image) {
-      // The storage loader may finish initializing after the catalog markup.
-      // Leave the image pending; dawly-catalog-ready will retry the observer.
-      if (typeof window.DAWLY_LOAD_PRODUCT_IMAGE !== "function") return;
+      // The image loader is a module and can finish initializing after the cards
+      // are already in the DOM; dawly-product-image-loader-ready and the timed
+      // sweeps below retry this observer once it is there.
+      if (typeof window.DAWLY_LOAD_PRODUCT_IMAGE !== "function") { retryCloudImage(image); return; }
       window.DAWLY_LOAD_PRODUCT_IMAGE(image.dataset.cloudImage).then(function (url) {
         if (url && image.isConnected) {
+          image.dataset.cloudAttempts = "0";
           image.src = url;
           document.querySelectorAll('img[data-cloud-image]').forEach(function(peer){
             if(peer !== image && peer.dataset.cloudImage === image.dataset.cloudImage && peer.isConnected) peer.src = url;
           });
-        } else if (image.isConnected) showProductImageFallback(image);
+        } else if (image.isConnected) {
+          retryCloudImage(image);
+        }
       }).catch(function () {
-        if (image.isConnected) showProductImageFallback(image);
+        if (image.isConnected) retryCloudImage(image);
       });
     }
     // Use the shared observer so off-screen shelf images do not download yet.
@@ -469,7 +486,7 @@
     };
     if (step === "whatsapp" && steps.whatsapp) {
       const link = document.getElementById("orderWhatsappLink");
-      if (!link || !link.getAttribute("href") || link.getAttribute("href") === "#") step = "details";
+      if (!link || link.dataset.orderReady !== "1") step = "details";
     }
     Object.keys(steps).forEach(function(key) { if (steps[key]) steps[key].hidden = key !== step; });
     const progress = cartDrawer && cartDrawer.querySelector(".order-progress");
@@ -479,7 +496,7 @@
       node.classList.toggle("is-complete", index < activeIndex);
       if (index === activeIndex) node.setAttribute("aria-current", "step");
       else node.removeAttribute("aria-current");
-      const available = index !== 2 || !!(steps.whatsapp && document.getElementById("orderWhatsappLink") && document.getElementById("orderWhatsappLink").getAttribute("href") && document.getElementById("orderWhatsappLink").getAttribute("href") !== "#");
+      const available = index !== 2 || !!(steps.whatsapp && document.getElementById("orderWhatsappLink") && document.getElementById("orderWhatsappLink").dataset.orderReady === "1");
       node.disabled = !available;
       node.setAttribute("aria-disabled", String(!available));
     });
@@ -729,7 +746,10 @@
     const terms = normalizeSearchText(query).split(" ").filter(Boolean);
     const filtered = products.filter(function (item) {
       if (item.hiddenFromStore === true) return false;
-      const categoryMatch = activeCategory === "الكل" || item.cat === activeCategory || categoryGroupOf(item) === activeCategory;
+      // A typed search always covers the whole store; the chosen category only narrows browsing.
+      const categoryMatch = terms.length
+        ? true
+        : (activeCategory === "الكل" || item.cat === activeCategory || categoryGroupOf(item) === activeCategory);
       const brand = productBrand(item) || "بدون ماركة";
       const brandMatch = !activeBrand || normalizeBrand(brand) === normalizeBrand(activeBrand);
       let searchable = productSearchCache.get(item);
@@ -1005,6 +1025,15 @@
     observeCloudImages();
   });
 
+  window.addEventListener("dawly-product-image-loader-ready", function () {
+    observeCloudImages();
+  });
+  window.addEventListener("load", function () {
+    [1200, 4000, 9000].forEach(function (delay) {
+      window.setTimeout(function () { observeCloudImages(); }, delay);
+    });
+  });
+
   window.addEventListener("dawly-products-updated", function (event) {
     if (!Array.isArray(event.detail)) return;
     products = event.detail;
@@ -1093,6 +1122,11 @@
   if (searchForm && searchInput) searchForm.addEventListener("submit", function (event) {
     event.preventDefault();
     query = document.getElementById("searchInput").value;
+    if (query.trim() && (activeCategory !== "الكل" || activeBrand)) {
+      activeCategory = "الكل";
+      activeBrand = "";
+      drawBrandFilters();
+    }
     visibleProductCount = pageSize;
     renderProducts();
     document.getElementById("products").scrollIntoView({behavior:"smooth"});
@@ -1100,6 +1134,11 @@
   if (searchInput) searchInput.addEventListener("input", function (event) {
     scannedBarcode = "";
     query = event.target.value;
+    if (query.trim() && (activeCategory !== "الكل" || activeBrand)) {
+      activeCategory = "الكل";
+      activeBrand = "";
+      drawBrandFilters();
+    }
     visibleProductCount = pageSize;
     renderProducts();
   });
@@ -1807,6 +1846,8 @@
     field.addEventListener("input", function() {
       if (!pendingOrder) return;
       pendingOrder = null;
+      const staleLink = document.getElementById("orderWhatsappLink");
+      if (staleLink) staleLink.dataset.orderReady = "0";
       checkout.textContent = "تجهيز الطلب وفتحه على واتساب";
       checkout.dataset.orderPrepared = "false";
       const followup = document.getElementById("paymentFollowup");
@@ -1839,6 +1880,7 @@
     const summary = document.getElementById("checkoutWhatsappSummary");
     if (link) {
       link.href = order.url;
+      link.dataset.orderReady = "1";
       link.textContent = "فتح واتساب وإرسال الطلب رقم " + order.number;
     }
     let nextPartIndex = 1;
@@ -1907,6 +1949,14 @@
   document.addEventListener("keydown", function (event) {
     if (event.key === "Escape") { setDrawer(false); setMobileMenu(false); setFloatingContact(false); }
   });
+  const searchParam = new URLSearchParams(window.location.search).get("q");
+  if (searchParam && searchParam.trim()) {
+    query = searchParam;
+    activeCategory = "الكل";
+    activeBrand = "";
+    const searchBox = document.getElementById("searchInput");
+    if (searchBox) searchBox.value = searchParam;
+  }
   drawCategories();
   renderBrandAvailability();
   renderCartAndProductCards();

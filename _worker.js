@@ -341,10 +341,59 @@ function renderProductPage(template, product, socialImage) {
   html = html.replace("</head>", '<meta name="robots" content="index,follow,max-image-preview:large"><script id="dawlyProductStructuredData" type="application/ld+json">' + JSON.stringify(schema).replace(/</g, "\\u003c") + "</script></head>");
   return html;
 }
+function productNotFoundResponse() {
+  const html = `<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,follow">
+<title>المنتج غير موجود | الدولي للعدد</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Cairo,Tahoma,Arial,sans-serif;background:#f4f6f8;color:#20252b;min-height:100vh;display:flex;flex-direction:column}
+.nf-head{background:#fff;border-bottom:1px solid #e6e9ed}
+.nf-wrap{width:min(1040px,calc(100% - 24px));margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 0}
+.nf-brand{display:flex;flex-direction:column;line-height:1.25;text-decoration:none;color:#c8101e}
+.nf-brand b{font-size:21px;font-weight:900}
+.nf-brand small{font-size:11px;color:#6b747e;font-weight:700}
+.nf-nav{display:flex;gap:4px;flex-wrap:wrap}
+.nf-nav a{padding:8px 10px;border-radius:9px;color:#20252b;font-size:13px;font-weight:800;text-decoration:none}
+.nf-nav a:hover{background:#f4f6f8}
+.nf-main{flex:1 1 auto;display:flex;align-items:center;justify-content:center;padding:28px 14px}
+.nf-card{width:min(520px,100%);background:#fff;border:1px solid #e6e9ed;border-radius:18px;padding:30px 22px;text-align:center;box-shadow:0 14px 34px rgba(16,24,40,.07)}
+.nf-icon{font-size:40px;line-height:1}
+.nf-card h1{margin:12px 0 8px;font-size:22px;font-weight:900}
+.nf-card p{margin:0 0 18px;color:#5f6873;font-size:14px;line-height:1.9}
+.nf-actions{display:flex;gap:9px;justify-content:center;flex-wrap:wrap}
+.nf-btn{display:inline-block;padding:12px 18px;border-radius:11px;font-size:14px;font-weight:900;text-decoration:none;background:#c8101e;color:#fff}
+.nf-btn-wa{background:#168b4b}
+.nf-foot{text-align:center;padding:14px;color:#8a929b;font-size:12px;font-weight:700}
+</style></head>
+<body>
+<header class="nf-head"><div class="nf-wrap">
+<a class="nf-brand" href="/"><b>الدولي</b><small>العدد الأصلية والمستوردة</small></a>
+<nav class="nf-nav"><a href="/">الرئيسية</a><a href="/products.html">المنتجات</a><a href="/offers.html">العروض</a><a href="/advisor.html">الدعم الفني</a></nav>
+</div></header>
+<main class="nf-main"><div class="nf-card">
+<div class="nf-icon" aria-hidden="true">🔧</div>
+<h1>المنتج ده مش موجود</h1>
+<p>يمكن الرابط قديم أو المنتج اتشال من المتجر. تصفح باقي المنتجات، أو اسألنا على واتساب وهنساعدك تلاقي البديل.</p>
+<div class="nf-actions"><a class="nf-btn" href="/products.html">تصفح كل المنتجات</a><a class="nf-btn nf-btn-wa" href="https://wa.me/201024787222" target="_blank" rel="noopener">اسألنا على واتساب</a></div>
+</div></main>
+<footer class="nf-foot">الدولي للعدد الأصلية والمستوردة — طنطا، الغربية</footer>
+</body></html>`;
+  return new Response(html, {status:404, headers:{
+    "content-type":"text/html; charset=utf-8",
+    "cache-control":"no-store",
+    "x-robots-tag":"noindex"
+  }});
+}
+
 async function handleProductPage(request, env) {
   const url = new URL(request.url);
   const id = url.searchParams.get("id");
-  if (!id || id.length > 120) return new Response("Product not found", {status:404, headers:{"content-type":"text/plain; charset=utf-8","x-robots-tag":"noindex"}});
+  if (!id || id.length > 120) return productNotFoundResponse();
   const cache = caches.default;
   const cacheKey = new Request(url.origin + url.pathname + "?id=" + encodeURIComponent(id), {method:"GET"});
   const cached = await cache.match(cacheKey);
@@ -352,7 +401,7 @@ async function handleProductPage(request, env) {
   try {
     const products = await loadProducts(env.FIRESTORE_API_KEY || FIREBASE_WEB_API_KEY, env);
     const product = products.find(item => String(item.id) === String(id));
-    if (!product) return new Response("Product not found", {status:404, headers:{"content-type":"text/plain; charset=utf-8","x-robots-tag":"noindex"}});
+    if (!product) return productNotFoundResponse();
     const assetUrl = new URL("/product.html", url.origin);
     assetUrl.searchParams.set("id", id);
     const assetResponse = await env.ASSETS.fetch(new Request(assetUrl.toString(), {method:"GET", headers:request.headers}));
