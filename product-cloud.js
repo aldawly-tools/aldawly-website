@@ -47,6 +47,7 @@ if (!config.apiKey || !config.projectId) {
     const STATIC_IMAGE_BASE = "/assets/products/";
     const STATIC_IMAGE_INDEX = "/assets/products/index.json";
     let staticImageIds = null;
+    let staticLogoScales = null;
     let staticImageIndexPromise = null;
     function loadStaticImageIndex() {
       if (staticImageIndexPromise) return staticImageIndexPromise;
@@ -55,6 +56,8 @@ if (!config.apiKey || !config.projectId) {
         .then(function (payload) {
           const list = payload && (Array.isArray(payload) ? payload : payload.images);
           staticImageIds = Array.isArray(list) ? new Set(list.map(String)) : null;
+          const logos = payload && payload.logos;
+          staticLogoScales = logos && typeof logos === "object" ? logos : null;
           return staticImageIds;
         })
         .catch(function (error) {
@@ -110,12 +113,22 @@ if (!config.apiKey || !config.projectId) {
       if (!key) return Promise.resolve(null);
       const cached = brandLogoMetaCache.get(key);
       if (cached) return cached;
-      const pending = new Promise(function(resolve) {
-        if (!brandLogoBatch) {
-          brandLogoBatch = new Map();
-          setTimeout(flushBrandLogoBatch, 0);
+      /* A logo that has a static file needs no request at all: the manifest already carries
+         its scale, so the batched /api/brand-logos call is only for a logo added since the
+         last export. That batch was one Pages Function invocation per page view. */
+      const pending = loadStaticImageIndex().then(function(ids) {
+        if (ids && ids.has(key)) {
+          const scale = staticLogoScales && staticLogoScales[key];
+          return {url: location.origin + STATIC_IMAGE_BASE + encodeURIComponent(key) + ".webp",
+                  scale: Math.max(16, Math.min(100, Number(scale) || 34))};
         }
-        brandLogoBatch.set(key, resolve);
+        return new Promise(function(resolve) {
+          if (!brandLogoBatch) {
+            brandLogoBatch = new Map();
+            setTimeout(flushBrandLogoBatch, 0);
+          }
+          brandLogoBatch.set(key, resolve);
+        });
       });
       brandLogoMetaCache.set(key, pending);
       return pending;
