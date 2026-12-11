@@ -72,7 +72,13 @@
     main = document.querySelector('main[data-page="home"]');
     if (!main) return false;
     indexCatalog();
-    var all = cards();
+    var seen = {}, all = [];
+    cards().forEach(function (c) {
+      var k = c.id || '';
+      if (k && seen[k]) { var p = c.parentNode; if (p) p.removeChild(c); return; }
+      if (k) seen[k] = 1;
+      all.push(c);
+    });
     if (all.length < 4) return false;
     collectLogos();
     var groups = {}, order = [], display = {};
