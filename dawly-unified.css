@@ -12231,3 +12231,36 @@ html body#v3root .masthead .main-nav .nav-link:not(.active):focus-visible,
  .masthead-grid { grid-template-rows: auto auto auto auto !important; }
  .masthead-grid > .header-contact-line { grid-column: 1 / -1 !important; grid-row: 5 !important; flex-wrap: wrap !important; gap: 3px 8px !important; padding: 2px 4px 5px !important; font-size: 9px !important; }
 }
+
+/* Keyboard- and touch-friendly brand dropdown attached to the header's sections control. */
+.masthead .main-nav { position: relative !important; }
+.masthead .main-nav .category-menu-toggle { border: 0 !important; font: inherit !important; cursor: pointer !important; }
+.masthead .main-nav .header-brands-menu {
+  position: absolute !important;
+  z-index: 11000 !important;
+  top: calc(100% + 2px) !important;
+  inset-inline-start: 50% !important;
+  transform: translateX(50%) !important;
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(90px, 1fr)) !important;
+  gap: 5px !important;
+  width: min(420px, calc(100vw - 24px)) !important;
+  padding: 10px !important;
+  border: 1px solid #e2e7eb !important;
+  border-radius: 12px !important;
+  background: #fff !important;
+  box-shadow: 0 12px 30px rgba(20,30,40,.18) !important;
+}
+.masthead .main-nav .header-brands-menu[hidden] { display: none !important; }
+.masthead .main-nav .header-brands-menu a {
+  display: flex !important; align-items: center !important; justify-content: center !important;
+  min-height: 38px !important; padding: 4px 7px !important;
+  border: 1px solid #e8edf1 !important; border-radius: 8px !important;
+  color: #26313c !important; background: #fff !important;
+  font: 800 12px/1.3 Arial,Cairo,sans-serif !important;
+}
+.masthead .main-nav .header-brands-menu a:hover,
+.masthead .main-nav .header-brands-menu a:focus-visible { border-color: #c8101e !important; color: #c8101e !important; background: #fff7f7 !important; }
+@media(max-width:700px){
+ .masthead .main-nav .header-brands-menu{position:absolute!important;top:100%!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;width:min(350px,calc(100vw - 24px))!important}
+}
