@@ -37,12 +37,42 @@ if (!config.apiKey || !config.projectId) {
     // It returns the same JPEG as one small cacheable binary response, so the browser
     // and Cloudflare keep it, instead of a ~73 KB base64 document read from Firestore
     // for every card on every page view.
+    // Product images and brand logos ship as static files under /assets/products/<id>.webp,
+    // so a catalogue view costs no Pages Function invocation for them. The proxy call this
+    // replaces was one invocation per image per view (about 193 per view) and that is what
+    // exhausted the free daily allowance on 11 Dec. assets/products/index.json lists the ids
+    // that really have a static file: it is read once per session and cached, so an image is
+    // one URL with no probing and no wasted requests, and anything not listed (a newly
+    // uploaded image) still goes through the proxy.
+    const STATIC_IMAGE_BASE = "/assets/products/";
+    const STATIC_IMAGE_INDEX = "/assets/products/index.json";
+    let staticImageIds = null;
+    let staticImageIndexPromise = null;
+    function loadStaticImageIndex() {
+      if (staticImageIndexPromise) return staticImageIndexPromise;
+      staticImageIndexPromise = fetch(STATIC_IMAGE_INDEX, {cache:"force-cache", headers:{"accept":"application/json"}})
+        .then(function (response) { return response.ok ? response.json() : null; })
+        .then(function (payload) {
+          const list = payload && (Array.isArray(payload) ? payload : payload.images);
+          staticImageIds = Array.isArray(list) ? new Set(list.map(String)) : null;
+          return staticImageIds;
+        })
+        .catch(function (error) {
+          console.warn("static image index unavailable, using the image proxy:", error);
+          staticImageIds = null;
+          return null;
+        });
+      return staticImageIndexPromise;
+    }
     window.DAWLY_LOAD_PRODUCT_IMAGE = function (id) {
       const key = String(id == null ? "" : id).trim();
       if (!key) return Promise.resolve("");
       const cached = imageCache.get(key);
       if (cached) return cached;
-      const pending = Promise.resolve(location.origin + "/fb-product-image?id=" + encodeURIComponent(key));
+      const pending = loadStaticImageIndex().then(function (ids) {
+        if (ids && ids.has(key)) return location.origin + STATIC_IMAGE_BASE + encodeURIComponent(key) + ".webp";
+        return location.origin + "/fb-product-image?id=" + encodeURIComponent(key);
+      });
       imageCache.set(key, pending);
       return pending;
     };
@@ -101,12 +131,31 @@ if (!config.apiKey || !config.projectId) {
     let catalogVersion = null;
     async function refreshCatalog() {
       try {
-        const response = await fetch("/api/catalog", {
-          cache:"no-store",
-          headers:{"accept":"application/json"}
-        });
-        if (!response.ok) throw new Error("Catalog API returned " + response.status);
-        const payload = await response.json();
+        /* products.json is a static file committed with the site: reading it costs no Pages
+           Function invocation and does not depend on the worker running at all. /api/catalog
+           stays as the fallback for the case where the file is missing or unreadable. */
+        let payload = null;
+        try {
+          const staticResponse = await fetch("/products.json", {
+            cache:"no-store",
+            headers:{"accept":"application/json"}
+          });
+          if (staticResponse.ok) {
+            const parsed = await staticResponse.json();
+            const list = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.products) ? parsed.products : null);
+            if (list && list.length) payload = {products:list, version:0};
+          }
+        } catch (staticError) {
+          console.warn("products.json unreadable, falling back to /api/catalog:", staticError);
+        }
+        if (!payload) {
+          const response = await fetch("/api/catalog", {
+            cache:"no-store",
+            headers:{"accept":"application/json"}
+          });
+          if (!response.ok) throw new Error("Catalog API returned " + response.status);
+          payload = await response.json();
+        }
         if (!payload || !Array.isArray(payload.products)) throw new Error("Catalog API returned invalid data");
         const products = payload.products.map(function (item) {
           return Object.assign({}, item, {_docId:item._docId || String(item.id)});
