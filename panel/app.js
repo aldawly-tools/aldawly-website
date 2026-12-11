@@ -25,6 +25,7 @@ async function loadFirebase() {
      collection, query, orderBy, limit, writeBatch, runTransaction, serverTimestamp, increment } = fsMod);
 }
 
+const AUTH_HINT_KEY = "aldawly_panel_auth_v1";
 const ADMIN_LOGIN_EMAIL = "elgoharemahmoud@gmail.com";
 const ADMIN_EMAILS = new Set(["elgoharemahmoud@gmail.com", "ahmedelgohare90@gmail.com"]);
 
@@ -181,6 +182,7 @@ function onSignedIn(user) {
     renderLogin("الحساب ده مش من حسابات الإدارة.");
     return;
   }
+  try { localStorage.setItem(AUTH_HINT_KEY, "1"); } catch (_) {}
   const name = String(user.email || "").split("@")[0];
   const avatar = $("#avatar");
   if (avatar) avatar.textContent = name.slice(0, 1).toUpperCase();
@@ -203,17 +205,25 @@ async function bootAuth() {
   auth = getAuth(app);
   try { db = initializeFirestore(app, { experimentalForceLongPolling: true }); }
   catch (_) { db = getFirestore(app); }
-  setPersistence(auth, browserLocalPersistence).catch(() => {});
-  /* Firebase reports "no user" for a moment while it restores the saved session, which on a
-     slow phone showed the login form for several seconds even though he was signed in. Wait a
-     beat before showing it; a real session cancels the timer. */
+  /* The saved session lives in local storage, so wait for that to be switched on before asking
+     who is signed in. Registering the listener first made Firebase answer "nobody" and the login
+     form appeared for ten seconds on a slow phone even though he was signed in. */
+  try { await setPersistence(auth, browserLocalPersistence); } catch (_) {}
+  let remembered = false;
+  try { remembered = localStorage.getItem(AUTH_HINT_KEY) === "1"; } catch (_) {}
+  if (remembered) $("#view").innerHTML = '<section class="wrap">' + skeleton(6) + "</section>";
   let loginTimer = null;
   onAuthStateChanged(auth, user => {
     state.authReady = true;
     clearTimeout(loginTimer);
     if (!user) {
       state.user = null;
-      loginTimer = setTimeout(() => { if (!state.user) renderLogin(); }, 1600);
+      /* A remembered session still gets a few seconds: the restore can trail the first answer. */
+      loginTimer = setTimeout(() => {
+        if (state.user) return;
+        try { localStorage.removeItem(AUTH_HINT_KEY); } catch (_) {}
+        renderLogin();
+      }, remembered ? 6000 : 1200);
       return;
     }
     onSignedIn(user);
@@ -1542,7 +1552,7 @@ $("#refreshBtn")?.addEventListener("click", async event => {
   setTimeout(() => button.classList.remove("spin"), 400);
 });
 
-$("#signOutBtn")?.addEventListener("click", () => { if (auth) signOut(auth); });
+$("#signOutBtn")?.addEventListener("click", () => { try { localStorage.removeItem(AUTH_HINT_KEY); } catch (_) {} if (auth) signOut(auth); });
 
 /* ---------------- boot ---------------- */
 
