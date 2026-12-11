@@ -52,7 +52,7 @@
   }
 })();
 </script>
- <script src="site-routing.js?v=cart-no-transfer-20261115-2"></script>
+ <script src="site-routing.js?v=20261211-noinstall-1"></script>
 
 <style id="brand-filter-logo-style">
 .brand-filter-option-name{display:inline-flex!important;align-items:center!important;gap:9px!important;min-width:0!important}
@@ -195,7 +195,7 @@
   </div>
  </div>
 <div class="dawly-visits-badge" style="display:flex;justify-content:center;width:100%;flex:1 1 100%;padding:3px 12px 9px;font-family:'Cairo',Tahoma,Arial,sans-serif"><span style="display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 12px;border-radius:999px;background:#fff6f6;border:1px solid #f1d2d5;color:#a90f1e;font-size:12px;font-weight:800;line-height:1;box-shadow:0 1px 2px rgba(16,24,40,.05)"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6.2 10-6.2S22 12 22 12s-3.6 6.2-10 6.2S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6"/></svg><b data-dawly-visits-count style="font-size:13px;min-width:2.7em;text-align:center;display:inline-block">…</b><span>زيارة للموقع</span></span></div>
-<script src="visits-badge.js?v=20261211-2" defer></script>
+<script src="visits-badge.js?v=20261211-3" defer></script>
 </header>
 
 <script id="dawly-active-top-navigation">
@@ -358,7 +358,7 @@
 <script src="firebase-config.js?v=live-refresh-20261114-1"></script>
 <script type="module" src="traffic-analytics.js?v=chatgpt-source-20261118-2"></script>
 <script type="module" src="conversion-analytics.js?v=admin-exclusion-20261118-1"></script>
-<script src="onesignal-init.js?v=live-refresh-20261114-1"></script>
+<script src="onesignal-init.js?v=20261211-noprompt-1"></script>
 <script src="store.js?v=20261209-imageids-array-fix-1"></script>
 <script type="module" src="customer-orders.js?v=20261201-1"></script>
 <script src="product-scroll-experience.js?v=20261121-1" defer></script>
@@ -433,29 +433,6 @@ var dock=document.querySelector('.dawly-app-dock');if(dock){var lastY=window.scr
 var categories=document.getElementById('dawlyDockCategories');if(categories)categories.addEventListener('click',function(){var opener=document.getElementById('openMobileMenu');if(opener)opener.click();});var dockCart=document.getElementById('dawlyDockCart');if(dockCart)dockCart.addEventListener('click',function(){var opener=document.getElementById('openCart');if(opener)opener.click();});function syncDockCart(){var source=document.getElementById('cartCount'),target=document.getElementById('dawlyDockCartCount');if(source&&target)target.textContent=source.textContent||'0';}syncDockCart();var count=document.getElementById('cartCount');if(count&&window.MutationObserver)new MutationObserver(syncDockCart).observe(count,{childList:true,characterData:true,subtree:true});})();
 
 /* dawly-dock-scroll-behavior */
-</script>
-<script id="remove-old-install-banner">
-(function(){
- function removeInstallBanner(){
-  var nodes=document.querySelectorAll('body *');
-  nodes.forEach(function(el){
-   if(el.children.length>3)return;
-   var t=(el.innerText||el.textContent||'').replace(/\\s+/g,' ').trim();
-   if(!t||t.length>90||!/(تثبيت تطبيق الدولي|تثبيت التطبيق|ثبّت التطبيق)/.test(t))return;
-   var target=el;
-   for(var i=0;i<4&&target.parentElement&&target.parentElement!==document.body;i++){
-    var p=target.parentElement,st=getComputedStyle(p);
-    if(st.position==='fixed'||p.id.toLowerCase().includes('install')||p.className.toString().toLowerCase().includes('install')){target=p;break;}
-    if((p.innerText||'').trim().length>120)break;
-    target=p;
-   }
-   target.style.setProperty('display','none','important');
-   target.setAttribute('aria-hidden','true');
-  });
- }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',removeInstallBanner,{once:true});else removeInstallBanner();
- new MutationObserver(removeInstallBanner).observe(document.documentElement,{childList:true,subtree:true});
-})();
 </script>
 <script id="qs-cart-badge-sync">
 (function(){

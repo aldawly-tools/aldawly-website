@@ -19,7 +19,18 @@
           // at the app's default scope (/), where the storefront worker lives. It then
           // finds no registration of its own and subscription creation dies silently.
           serviceWorkerOverrideForTypical: true,
-          notifyButton: { enable: false }
+          notifyButton: { enable: false },
+          // Never ask for notifications by itself: the dashboard's automatic
+          // slide-down prompt used to drop in at the top of the page on its own,
+          // in English, a few seconds after every visit. Opting in is now only
+          // ever the result of a click (the ?push=1 bar or the admin panel).
+          autoPrompt: false,
+          promptOptions: {
+            slidedown: { prompts: [{ type: "push", autoPrompt: false, enabled: false }] },
+            native: { enabled: false, autoPrompt: false },
+            fullscreen: { enabled: false },
+            customlink: { enabled: false }
+          }
         });
         window.__oneSignalInstance = OneSignal;
       } catch (error) {
