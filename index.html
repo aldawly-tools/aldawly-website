@@ -707,6 +707,15 @@ main > #categories{order:0!important}
  html body#v3root#v3root .masthead .masthead-grid>.main-nav,.masthead .masthead-grid>.main-nav{grid-column:1/-1!important;grid-row:3!important}
 }
 </style>
+<style id="dawly-home-first-paint-20261212">
+/* First-paint guard: the direction-C home hides the old bands with a block that sits near the
+   end of this document, so on a slow connection the old "تسوق حسب القسم" strip and the old
+   product bands painted first and were swapped a few seconds later. These two rules are
+   identical to the ones in dawly-home-c-20261212 and apply before any body markup, so nothing
+   old paints. The full styling block stays where it is. */
+html body#v3root#v3root#v3root main[data-page="home"] .ed-wrap > .ed-strip{display:none!important}
+html body#v3root#v3root#v3root main[data-page="home"] .ed-wrap > section.ed-band:not(#dyHomeC):not(.dyc-band):not(.dynew-band){display:none!important}
+</style>
 </head>
 
 <body class="v3" id="v3root">
