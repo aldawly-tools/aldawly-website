@@ -369,6 +369,20 @@ function editorScreen() {
       (isNew ? "" : '<button class="danger-text" type="button" id="deleteProduct">حذف</button>') +
     "</div>" +
 
+    '<div class="card-block import-card"><h2>جيب بيانات المنتج من اللينك</h2>' +
+      '<p class="hint">افتح صفحة المنتج في المتصفح، اضغط Ctrl+A بعدين Ctrl+C، والصقها تحت. أو حط اللينك على طول لو الصفحة بتفتح.</p>' +
+      '<label class="flabel" for="impUrl">رابط المنتج</label>' +
+      '<input class="finput ltr" id="impUrl" dir="ltr" inputmode="url" autocomplete="off" placeholder="https://..." value="' + esc(editor.url || "") + '">' +
+      '<label class="flabel" for="impPaste">أو الصق صفحة المنتج</label>' +
+      '<textarea class="finput" id="impPaste" rows="3" placeholder="الصق هنا بالـ Ctrl+V"></textarea>' +
+      '<button class="btn ghost wide" id="importBtn" type="button">هات البيانات</button>' +
+      '<p class="status" id="importStatus"></p>' +
+      (editor.imported.length ? '<div class="imp-imgs">' + editor.imported.map((src, index) =>
+        '<button type="button" class="imp-img' + (editor.imageUrl === src ? " picked" : "") + '" data-imp-img="' + index + '"><img src="' + esc(src) + '" alt="" loading="lazy"></button>').join("") + "</div>" : "") +
+      (editor.original ? '<button class="linkbtn" type="button" id="showOriginal">شوف النص الأصلي قبل الترجمة</button>' +
+        '<pre class="orig hidden" id="originalBox">' + esc(editor.original) + "</pre>" : "") +
+    "</div>" +
+
     '<div class="card-block"><h2>الصور</h2>' +
       '<div class="thumbs">' + thumbs + newThumbs +
         '<label class="thumb add"><input id="imageInput" type="file" accept="image/*" multiple hidden><span>+</span><small>إضافة صور</small></label>' +
@@ -420,7 +434,11 @@ function openEditor(product) {
     product: product ? Object.assign({}, product) : {},
     images: product ? Array.from(new Set([...(Array.isArray(product.imageIds) ? product.imageIds : []), ...(product.imageId ? [product.imageId] : [])].map(String))).filter(Boolean) : [],
     files: [],
-    previewUrls: []
+    previewUrls: [],
+    imageUrl: product ? String(product.image || "") : "",
+    imported: [],
+    pastedHtml: "",
+    original: null
   };
   render();
   window.scrollTo({ top: 0 });
@@ -471,6 +489,31 @@ function wireEditor() {
     const preview = $("#pricePreview");
     if (preview) preview.innerHTML = previewHtml(priceOf({ price: $("#ePrice").value, discountPercent: Number(discount?.value) || 0 }));
   });
+
+  const importStatus = $("#importStatus");
+  const setImportStatus = (text, kind) => {
+    if (!importStatus) return;
+    importStatus.textContent = text || "";
+    importStatus.className = "status" + (kind ? " " + kind : "");
+  };
+  const pasteField = $("#impPaste");
+  pasteField?.addEventListener("paste", event => {
+    try {
+      const data = event.clipboardData || window.clipboardData;
+      const html = data && data.getData ? data.getData("text/html") : "";
+      if (html && html.length > 200) editor.pastedHtml = html;
+    } catch (_) {}
+  });
+  pasteField?.addEventListener("input", () => { if (!String(pasteField.value || "").trim()) editor.pastedHtml = ""; });
+  $("#impUrl")?.addEventListener("input", event => { editor.url = event.target.value; });
+  $("#importBtn")?.addEventListener("click", () => runImport(setImportStatus));
+  $("#showOriginal")?.addEventListener("click", () => $("#originalBox")?.classList.toggle("hidden"));
+  $$("[data-imp-img]").forEach(button => button.addEventListener("click", () => {
+    const index = Number(button.dataset.impImg);
+    editor.imageUrl = editor.imported[index] || "";
+    $$("[data-imp-img]").forEach(item => item.classList.toggle("picked", item === button));
+    setImportStatus("الصورة دي هتكون الصورة الرئيسية للمنتج.", "ok");
+  }));
 
   $("#saveProduct")?.addEventListener("click", () => saveEditor(setStatus));
   $("#deleteProduct")?.addEventListener("click", () => removeProduct(editor.id, setStatus));
@@ -570,6 +613,100 @@ async function markCatalogChanged(skipPurge) {
   return "";
 }
 
+/* Same job the old panel does: read a product page and prefill what it publishes.
+   Nothing is saved here; the owner reviews every field and presses save himself. */
+function captureForm() {
+  const editor = state.editor;
+  if (!editor) return;
+  const product = editor.product || (editor.product = {});
+  product.name = String($("#eName").value || "");
+  product.brand = String($("#eBrand").value || "");
+  product.cat = String($("#eCat").value || "");
+  product.price = String($("#ePrice").value || "");
+  product.stock = String($("#eStock").value || "");
+  product.desc = String($("#eDesc").value || "");
+  product.specs = String($("#eSpecs").value || "");
+  product.discountPercent = Number($("#eDiscount").value) || 0;
+  product.hiddenFromStore = !$("#eVisible").checked;
+  product.featured = $("#eFeatured").checked;
+}
+
+function tidyDescription(raw) {
+  return String(raw || "")
+    .replace(/\r/g, "")
+    .split("\n")
+    .map(line => line.replace(/\s+/g, " ").trim())
+    .map(line => (/^[•\-*·]\s*/.test(line) ? "* " + line.replace(/^[•\-*·]\s*/, "") : line))
+    .filter(Boolean)
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
+async function runImport(setStatus) {
+  const editor = state.editor;
+  if (!editor || state.busy) return;
+  captureForm();
+  const url = String($("#impUrl")?.value || "").trim();
+  const pasted = String($("#impPaste")?.value || "").trim();
+  let body = null;
+  if (pasted.length >= 40) {
+    body = editor.pastedHtml && editor.pastedHtml.length > 200 ? { html: editor.pastedHtml, text: pasted } : { text: pasted };
+    if (url) body.url = url;
+  } else if (url) {
+    body = { url };
+  } else {
+    setStatus("حط لينك المنتج، أو افتح صفحة المنتج واعمل Ctrl+A ثم Ctrl+C والصقها هنا.", "err");
+    return;
+  }
+  state.busy = true;
+  const button = $("#importBtn");
+  if (button) button.disabled = true;
+  setStatus(body.html ? "جارٍ قراءة الصفحة الملصوقة…" : body.text ? "جارٍ قراءة النص الملصوق…" : "جارٍ فتح اللينك وجلب البيانات…");
+  try {
+    const response = await fetch("/api/import-product-link", {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: "Bearer " + await token() },
+      body: JSON.stringify(body)
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.ok) throw new Error(data.error || "تعذر جلب بيانات المنتج.");
+    const imported = data.product || {};
+    const product = editor.product;
+    const filled = [];
+    if (!String(product.name || "").trim() && (imported.nameArabic || imported.name)) { product.name = imported.nameArabic || imported.name; filled.push("الاسم"); }
+    if (!String(product.brand || "").trim() && imported.brand) { product.brand = imported.brand; filled.push("الماركة"); }
+    if (!String(product.price || "").trim() && imported.price) { product.price = String(imported.price); filled.push("السعر"); }
+    const description = imported.descriptionArabic || imported.description || "";
+    if (description && !String(product.desc || "").trim()) { product.desc = tidyDescription(description); filled.push("الوصف"); }
+    const specs = (imported.specsArabic && imported.specsArabic.length ? imported.specsArabic : imported.specs) || [];
+    if (specs.length && !String(product.specs || "").trim()) {
+      product.specs = specs.map(item => String(item.label || "مواصفة") + ": " + String(item.value || "")).join("\n");
+      filled.push("المواصفات");
+    }
+    if (Array.isArray(imported.images) && imported.images.length) {
+      editor.imported = imported.images.slice(0, 8);
+      if (!editor.imageUrl) editor.imageUrl = editor.imported[0];
+      filled.push("الصور");
+    }
+    editor.original = [imported.name, imported.description].filter(Boolean).join("\n\n");
+    editor.url = url;
+    render();
+    const node = $("#importStatus");
+    const parts = [];
+    parts.push(filled.length ? "تم جلب: " + filled.join(" و") + ". راجع كل خانة قبل الحفظ." : "الصفحة اتقرأت بس مفيش بيانات جديدة تتضاف للخانات الفاضية.");
+    if (data.translation && data.translation.ok === false) parts.push("الترجمة مش متاحة دلوقتي، فالنص الأصلي اتحط زي ما هو.");
+    if (!imported.price) parts.push("السعر مش منشور على الصفحة.");
+    if (node) { node.textContent = parts.join(" "); node.className = "status ok"; }
+  } catch (error) {
+    setStatus(error && error.message ? error.message : "تعذر جلب البيانات.", "err");
+  } finally {
+    state.busy = false;
+    const node = $("#importBtn");
+    if (node) node.disabled = false;
+  }
+}
+
 async function saveEditor(setStatus) {
   const editor = state.editor;
   if (!editor || state.busy) return;
@@ -589,7 +726,7 @@ async function saveEditor(setStatus) {
   try {
     let id = editor.id ? Number(editor.id) : await allocateProductId();
     let imageIds = editor.images.slice();
-    let image = String(previous && previous.image || "").trim();
+    let image = String(editor.imageUrl !== undefined && editor.imageUrl !== null ? editor.imageUrl : (previous && previous.image) || "").trim();
     if (editor.files.length) {
       for (let index = 0; index < editor.files.length; index++) {
         const imageId = String(id) + "_" + Date.now() + "_" + index;

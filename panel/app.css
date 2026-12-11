@@ -427,3 +427,15 @@ html,body{max-width:100%;overflow-x:hidden}
 }
 .rules-note b{display:block;font-size:13.5px;margin-bottom:6px;color:#4a3000}
 .rules-note ol{margin:8px 0 0;padding-inline-start:18px}
+
+/* ---------- product importer ---------- */
+.finput.ltr{direction:ltr;text-align:left}
+.import-card{border-color:#f0d9da;background:linear-gradient(180deg,#fffafa,#fff)}
+.import-card h2{color:var(--red)}
+.imp-imgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;margin-top:12px}
+.imp-img{padding:0;border:2px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;height:64px}
+.imp-img img{width:100%;height:100%;object-fit:contain}
+.imp-img.picked{border-color:var(--red);box-shadow:0 0 0 2px var(--red-soft)}
+.linkbtn{display:inline-block;margin-top:10px;color:var(--red);font-size:12px;font-weight:800;text-decoration:underline}
+.orig{margin:8px 0 0;padding:10px;background:var(--stage);border-radius:10px;font-size:11.5px;line-height:1.6;white-space:pre-wrap;max-height:180px;overflow:auto;direction:ltr;text-align:left}
+.orig.hidden{display:none}
