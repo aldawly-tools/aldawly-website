@@ -72,6 +72,7 @@
   + 'html.hdk #categoryTiles{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;gap:10px!important;padding:4px 18px 10px!important}'
   + 'html.hdk #categoryTiles>*{flex:0 0 auto!important;position:static!important;width:auto!important}'
   ;
+  css += 'html.hdk,html.hdk body,html.hdk main{-webkit-text-fill-color:inherit}html.hdk body{color:#e7ecf2}';
   var st = document.createElement('style');
   st.textContent = css;
   document.head.appendChild(st);
@@ -130,12 +131,14 @@
       if (el.dataset.hdkT === '1') return;
       if (el.closest('button,.product-discount,.hdk-pill')) return;
       el.style.setProperty('color', '#ffffff', 'important');
+      el.style.setProperty('-webkit-text-fill-color', '#ffffff', 'important');
       el.dataset.hdkT = '1';
     });
     main.querySelectorAll('p,span,small,em,del,dt,dd,li,label').forEach(function (el) {
       if (el.dataset.hdkT === '1') return;
       if (el.closest('button,.product-discount,.hdk-pill')) return;
       el.style.setProperty('color', '#9aa2ad', 'important');
+      el.style.setProperty('-webkit-text-fill-color', '#9aa2ad', 'important');
       el.dataset.hdkT = '1';
     });
   }
