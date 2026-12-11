@@ -110,37 +110,46 @@
       if (img.naturalWidth > 0 && img.naturalHeight > 0) ratio[src] = img.naturalWidth / img.naturalHeight;
     });
   }
+  var white = {};
+  function score(src) {
+    return fetch(src, { cache: 'force-cache' }).then(function (r) { return r.blob(); }).then(function (b) {
+      return createImageBitmap(b);
+    }).then(function (bmp) {
+      if (!ratio[src] && bmp.width && bmp.height) ratio[src] = bmp.width / bmp.height;
+      var c = document.createElement('canvas');
+      c.width = 24; c.height = 24;
+      var g = c.getContext('2d');
+      g.drawImage(bmp, 0, 0, 24, 24);
+      var d = g.getImageData(0, 0, 24, 24).data, lit = 0, tot = 0;
+      for (var i = 0; i < d.length; i += 4) {
+        tot++;
+        if (d[i] > 232 && d[i + 1] > 232 && d[i + 2] > 232) lit++;
+      }
+      if (tot) white[src] = lit / tot;
+    }).catch(function () {});
+  }
   function measure(list) {
-    var jobs = list.map(function (src) {
-      return new Promise(function (resolve) {
-        if (ratio[src] != null) { resolve(); return; }
-        var im = new Image();
-        var done = false;
-        function finish() { if (done) return; done = true; if (im.naturalWidth > 0) ratio[src] = im.naturalWidth / im.naturalHeight; resolve(); }
-        im.onload = finish;
-        im.onerror = finish;
-        im.src = src;
-        setTimeout(finish, 4500);
-      });
-    });
-    return Promise.all(jobs);
+    return Promise.all(list.map(function (src) {
+      return score(src).then(function () { return null; });
+    }));
   }
   function squareish(r) { return r != null && r >= 0.85 && r <= 1.2; }
   function pickFive(pool) {
     var picks = [], seen = {};
-    pool.forEach(function (p) {
-      if (picks.length >= 5) return;
-      var k = String(p.id);
-      if (seen[k] || used[k]) return;
-      if (!squareish(knownRatio(imgOf(p)))) return;
-      seen[k] = 1; picks.push(p);
-    });
-    pool.forEach(function (p) {
-      if (picks.length >= 5) return;
-      var k = String(p.id);
-      if (seen[k] || used[k]) return;
-      seen[k] = 1; picks.push(p);
-    });
+    function take(p) { seen[String(p.id)] = 1; picks.push(p); }
+    function pass(test) {
+      pool.forEach(function (p) {
+        if (picks.length >= 5) return;
+        var k = String(p.id);
+        if (seen[k] || used[k]) return;
+        var src = imgOf(p);
+        if (!test(src)) return;
+        take(p);
+      });
+    }
+    pass(function (src) { return squareish(knownRatio(src)) && (white[src] == null || white[src] >= 0.45); });
+    pass(function (src) { return white[src] == null || white[src] >= 0.45; });
+    pass(function () { return true; });
     picks.forEach(function (p) { used[String(p.id)] = 1; });
     return picks;
   }
@@ -235,7 +244,7 @@
     if (!cfgs.length) return false;
     var toMeasure = [], seenSrc = {};
     cfgs.forEach(function (c) {
-      c.pool.slice(0, 10).forEach(function (p) {
+      c.pool.slice(0, 14).forEach(function (p) {
         var src = imgOf(p);
         if (!seenSrc[src]) { seenSrc[src] = 1; toMeasure.push(src); }
       });
