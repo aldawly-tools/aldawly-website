@@ -44,11 +44,7 @@
   st.textContent = css;
   document.head.appendChild(st);
 
-  function ready(fn) {
-    if (document.readyState !== 'loading') fn();
-    else document.addEventListener('DOMContentLoaded', fn);
-  }
-
+  function ready(fn) { fn(); }
   function buildHero() {
     var main = document.querySelector('main[data-page="home"]');
     if (!main || main.querySelector('.hdk-hero')) return;
@@ -95,16 +91,19 @@
     setTimeout(paint, 600); setTimeout(paint, 1800);
   }
 
-  ready(function () {
-    buildHero();
-    var ids = ['featuredProductsGrid', 'homeOffersGrid', 'newArrivalsGrid', 'categoryTiles', 'popularProductsGrid'];
-    ids.forEach(function (id) {
+  function tick() {
+    try { buildHero(); } catch (e) {}
+    ['featuredProductsGrid', 'homeOffersGrid', 'newArrivalsGrid', 'categoryTiles', 'popularProductsGrid'].forEach(function (id) {
       var el = document.getElementById(id);
-      if (el) wireRow(el);
+      if (el && !el.dataset.hdkWired) wireRow(el);
     });
-    var mo = new MutationObserver(function () {
-      ids.forEach(function (id) { var el = document.getElementById(id); if (el && !el.dataset.hdkWired) wireRow(el); });
-    });
-    mo.observe(document.body, { childList: true, subtree: true });
-  });
+  }
+  ready(tick);
+  var tries = 0;
+  var iv = setInterval(function () { tick(); if (++tries > 90) clearInterval(iv); }, 400);
+  document.addEventListener('DOMContentLoaded', tick);
+  window.addEventListener('load', tick);
+  try {
+    new MutationObserver(tick).observe(document.documentElement, { childList: true, subtree: true });
+  } catch (e) {}
 })();
