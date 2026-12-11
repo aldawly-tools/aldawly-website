@@ -12179,3 +12179,34 @@ html body#v3root .masthead .main-nav .nav-link:not(.active):focus-visible,
 @media (prefers-reduced-motion: reduce) {
   .masthead .main-nav .nav-link::after { transition: none !important; }
 }
+
+/* Header layout: brand at the right, spread menu centered, existing WhatsApp action to the left. */
+@media (min-width: 701px) {
+  html body#v3root .masthead-grid,
+  .masthead-grid {
+    display: grid !important;
+    grid-template-columns: minmax(205px, 250px) minmax(0, 1fr) auto !important;
+    grid-template-rows: 48px 48px !important;
+    align-items: center !important;
+    column-gap: 14px !important;
+    row-gap: 3px !important;
+    padding-block: 8px !important;
+  }
+  html body#v3root .masthead-grid > .brand,
+  .masthead-grid > .brand { grid-column: 1 !important; grid-row: 1 !important; justify-self: start !important; }
+  html body#v3root .masthead-grid > .main-nav,
+  .masthead-grid > .main-nav { grid-column: 2 !important; grid-row: 1 !important; width: 100% !important; border: 0 !important; box-shadow: none !important; background: transparent !important; }
+  html body#v3root .masthead-grid > .main-nav .nav-row,
+  .masthead-grid > .main-nav .nav-row { width: 100% !important; min-height: 48px !important; padding-inline: 0 !important; }
+  html body#v3root .masthead-grid > .head-actions,
+  .masthead-grid > .head-actions { grid-column: 3 !important; grid-row: 1 !important; justify-self: end !important; }
+  html body#v3root .masthead-grid > .search-form,
+  .masthead-grid > .search-form { grid-column: 1 / -1 !important; grid-row: 2 !important; justify-self: center !important; width: min(100%, 760px) !important; }
+}
+@media (max-width: 700px) {
+  .masthead-grid { display: grid !important; grid-template-columns: minmax(0,1fr) auto !important; }
+  .masthead-grid > .main-nav { grid-column: 1 / -1 !important; grid-row: 3 !important; }
+  .masthead-grid > .search-form { grid-column: 1 / -1 !important; grid-row: 2 !important; }
+  .masthead-grid > .brand { grid-column: 1 !important; grid-row: 1 !important; }
+  .masthead-grid > .head-actions { grid-column: 2 !important; grid-row: 1 !important; }
+}
