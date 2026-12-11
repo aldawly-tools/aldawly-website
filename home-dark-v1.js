@@ -69,7 +69,8 @@
   + N + 'footer,' + N + 'footer *{background-color:transparent!important}'
   ;
   css += ''
-  + 'html.hdk #categoryTiles{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;gap:10px!important;padding:4px 18px 10px!important}'
+  + 'html.hdk #categoryTiles{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;gap:10px!important;margin:0!important;padding:4px 16px 10px!important;scroll-snap-type:x mandatory}'
+  + 'html.hdk #categoryTiles>*{scroll-snap-align:start}'
   + 'html.hdk #categoryTiles>*{flex:0 0 auto!important;position:static!important;width:auto!important}'
   ;
   css += 'html.hdk,html.hdk body,html.hdk main{-webkit-text-fill-color:inherit}html.hdk body{color:#e7ecf2}';
