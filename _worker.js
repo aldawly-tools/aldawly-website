@@ -758,9 +758,24 @@ function buildProductSitemap(products) {
     SITE + "/ai-catalog.html",
     SITE + "/offers",
     SITE + "/assistant",
+    SITE + "/brands",
     SITE + "/brands/wurth",
     SITE + "/brands/knipex",
-    SITE + "/brands/wera"
+    SITE + "/brands/wera",
+    SITE + "/brands/bosch",
+    SITE + "/brands/hazet",
+    SITE + "/brands/gesipa",
+    SITE + "/brands/lux-tools",
+    SITE + "/brands/bahco",
+    SITE + "/brands/beta",
+    SITE + "/brands/elora",
+    SITE + "/brands/koken",
+    SITE + "/brands/modeco",
+    SITE + "/brands/nes",
+    SITE + "/brands/normex",
+    SITE + "/brands/riss",
+    SITE + "/brands/swag",
+    SITE + "/brands/usag"
   ];
   const urls = fixed.map(loc => "<url><loc>" + xmlEsc(loc) + "</loc></url>");
   for (const product of products) {

@@ -17,8 +17,9 @@
   }
   function makeTile(brand){
     const tile=document.createElement("a");tile.className="brand-word brand-tile brand-text-logo";
-    var brandKey=String(brand||"").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g,"");
-    tile.href=((brandKey==="wurth"||brandKey==="knipex"||brandKey==="wera")?"/brands/"+brandKey:"")||("products.html?brand="+encodeURIComponent(brand)+"#productGrid");
+    var BRAND_PAGE_SLUGS={wurth:"wurth",knipex:"knipex",wera:"wera",bosch:"bosch",hazet:"hazet",gesipa:"gesipa",luxtools:"lux-tools",bahco:"bahco",beta:"beta",elora:"elora",koken:"koken",modeco:"modeco",nes:"nes",normex:"normex",riss:"riss",swag:"swag",usag:"usag"};
+    var brandKey=String(brand||"").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"");
+    tile.href=(BRAND_PAGE_SLUGS[brandKey]?"/brands/"+BRAND_PAGE_SLUGS[brandKey]:"")||("products.html?brand="+encodeURIComponent(brand)+"#productGrid");
     tile.dataset.brandTarget=tile.href;tile.setAttribute("aria-label","منتجات "+brand);
     const img=document.createElement("img");img.className="brand-logo";img.alt=brand+" logo";img.loading="lazy";img.decoding="async";
     const mark=document.createElement("span");mark.className="brand-text-mark";mark.textContent=brand;

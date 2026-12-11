@@ -429,9 +429,11 @@
     };
     return labels[normalizeBrand(name)] || cleanProductCopy(name);
   }
+  // Brand landing pages exist for every brand with products; keys are normalizeBrand() values.
+  const BRAND_PAGE_SLUGS = {wurth:"wurth",knipex:"knipex",wera:"wera",bosch:"bosch",hazet:"hazet",gesipa:"gesipa",luxtools:"lux-tools",bahco:"bahco",beta:"beta",elora:"elora",koken:"koken",modeco:"modeco",nes:"nes",normex:"normex",riss:"riss",swag:"swag",usag:"usag"};
   function brandPageFor(label) {
-    const key = normalizeBrand(label).normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-    return (key === "wurth" || key === "knipex" || key === "wera") ? "/brands/" + key : "";
+    const key = normalizeBrand(label);
+    return BRAND_PAGE_SLUGS[key] ? "/brands/" + BRAND_PAGE_SLUGS[key] : "";
   }
   function productBrand(item) {
     const explicit = item.brand || item.brandName || item.manufacturer;
@@ -734,7 +736,10 @@
         const logoMarkup = logo
           ? '<img class="brand-filter-logo" src="' + escapeHtml(logo) + '" alt="" width="180" height="72" loading="lazy" decoding="async" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'brand-filter-monogram\',textContent:\'' + escapeHtml(brandMonogram(label)) + '\'}))">'
           : '<span class="brand-filter-monogram" aria-hidden="true">' + escapeHtml(brandMonogram(label)) + '</span>';
-        return '<button class="brand-filter-option' + (selected ? ' active' : '') + '" type="button" data-brand-filter="' + escapeHtml(label) + '" aria-pressed="' + selected + '"><span class="brand-filter-option-name">' + logoMarkup + '<span>' + escapeHtml(label) + '</span></span><span class="brand-filter-count">' + count + '</span></button>';
+        const brandButton = '<button class="brand-filter-option' + (selected ? ' active' : '') + '" type="button" data-brand-filter="' + escapeHtml(label) + '" aria-pressed="' + selected + '"><span class="brand-filter-option-name">' + logoMarkup + '<span>' + escapeHtml(label) + '</span></span><span class="brand-filter-count">' + count + '</span></button>';
+        const brandHref = brandPageFor(label);
+        if (!brandHref) return brandButton;
+        return '<div class="brand-filter-row">' + brandButton + '<a class="brand-filter-page-link" href="' + brandHref + '" aria-label="صفحة ماركة ' + escapeHtml(label) + '" title="صفحة ماركة ' + escapeHtml(label) + '">↗</a></div>';
       }).join("") || '<p class="brand-filter-empty">لا توجد ماركات بهذا الاسم.</p>';
   }
 
@@ -742,7 +747,7 @@
   listingControls.className = "product-listing-controls";
   listingControls.innerHTML = '<p class="product-results-count" aria-live="polite"></p>' +
     '<div class="catalog-scroll-sentinel" data-catalog-scroll-sentinel aria-hidden="true"></div>';
-  grid.insertAdjacentElement("afterend", listingControls);
+  if (grid) grid.insertAdjacentElement("afterend", listingControls);
   const resultsCount = listingControls.querySelector(".product-results-count");
   const scrollSentinel = listingControls.querySelector("[data-catalog-scroll-sentinel]");
   let hasMoreProducts = false;
@@ -865,7 +870,7 @@
       ? 'لا توجد منتجات مسجلة لماركة ' + escapeHtml(activeBrand) + ' حاليًا.'
       : "لا توجد منتجات مطابقة.";
     const shown = filtered.slice(0, visibleProductCount);
-    grid.innerHTML = shown.map(function (item, index) {
+    if (grid) grid.innerHTML = shown.map(function (item, index) {
       // The first visible product is the likely LCP candidate on the home page.
       const imagePriority = isHomePage && index === 0
         ? 'loading="eager" fetchpriority="high"'

@@ -1,0 +1,1292 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#171717">
+<meta name="description" content="كل ماركات العدد المتوفرة في متجر الدولي للعدد في صفحة واحدة: WÜRTH، KNIPEX، BOSCH، HAZET وماركات تانية، مع عدد منتجات كل ماركة ورابط صفحتها.">
+<link rel="canonical" href="https://aldawly-website.pages.dev/brands">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ar_EG">
+<meta property="og:site_name" content="الدولي — العدد الأصلية والمستوردة">
+<meta property="og:title" content="ماركات الدولي للعدد">
+<meta property="og:description" content="كل ماركات العدد المتوفرة في متجر الدولي للعدد في صفحة واحدة: WÜRTH، KNIPEX، BOSCH، HAZET وماركات تانية، مع عدد منتجات كل ماركة ورابط صفحتها.">
+<meta property="og:url" content="https://aldawly-website.pages.dev/brands">
+<meta property="og:image" content="https://aldawly-website.pages.dev/assets/store-hero.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>الماركات | كل ماركات الدولي للعدد</title>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="dawly-unified.css?v=20261211-image-shimmer-1">
+<link rel="stylesheet" href="customer-account.css?v=20261201-1">
+
+ <link rel="stylesheet" href="assistant-widget.css?v=20261209-no-audio-images-1">
+ <link rel="stylesheet" href="floating-actions.css?v=assistant-visible-20261118-3">
+
+<link rel="manifest" href="manifest.webmanifest?v=png-real-20261113">
+<link rel="icon" href="assets/app-icon.svg" type="image/svg+xml">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+<script>
+/* Immediately remove old offline workers and caches so visitors get the current storefront. */
+(function () {
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.getRegistrations().then(function (registrations) {
+      return Promise.all(registrations.filter(function (registration) {
+        return new URL(registration.scope).pathname.indexOf("/aldawly-website/") !== -1;
+      }).map(function (registration) { return registration.unregister(); }));
+    }).catch(function (error) { console.warn("Service worker cleanup:", error); });
+  }
+  if ("caches" in window) {
+    caches.keys().then(function (keys) {
+      return Promise.all(keys.filter(function (key) {
+        return key.indexOf("aldawly-tools-") === 0;
+      }).map(function (key) { return caches.delete(key); }));
+    }).catch(function (error) { console.warn("Cache cleanup:", error); });
+  }
+})();
+</script>
+ <script src="site-routing.js?v=20261211-noinstall-1"></script>
+
+<style id="brand-filter-logo-style">
+.brand-filter-option-name{display:inline-flex!important;align-items:center!important;gap:9px!important;min-width:0!important}
+.brand-filter-logo,.brand-filter-monogram{width:46px!important;height:30px!important;box-sizing:border-box!important;flex:0 0 46px!important;padding:3px 5px!important;border:1px solid #e5e9ed!important;border-radius:6px!important;background:#fff!important}
+.brand-filter-logo{object-fit:contain!important}
+.brand-filter-monogram{display:inline-grid!important;place-items:center!important;color:#30363d!important;font:900 14px/1 Arial,sans-serif!important;letter-spacing:-.4px}
+.brand-filter-option.active .brand-filter-monogram{border-color:#e9b7ba!important;color:#a90d16!important;background:#fff!important}
+.brand-filter-list{
+ display:flex!important;flex-direction:column!important;gap:5px!important;
+ max-height:min(62vh,560px)!important;min-height:180px!important;
+ overflow-y:auto!important;overflow-x:hidden!important;
+ -webkit-overflow-scrolling:touch!important;overscroll-behavior-y:contain!important;
+ touch-action:pan-y!important;scrollbar-width:thin!important;
+ scrollbar-color:#c4cbd2 #f3f4f6!important;padding:2px 5px 12px 2px!important
+}
+.brand-filter-list::-webkit-scrollbar{width:8px!important;display:block!important}
+.brand-filter-list::-webkit-scrollbar-track{background:#f3f4f6!important;border-radius:8px!important}
+.brand-filter-list::-webkit-scrollbar-thumb{background:#c4cbd2!important;border-radius:8px!important}
+@media(max-width:760px){
+ .brand-filter-panel{padding:12px!important}
+ .brand-filter-list{max-height:min(58vh,480px)!important;min-height:180px!important}
+ .brand-filter-option{display:flex!important;align-items:center!important;justify-content:space-between!important;width:100%!important;min-height:43px!important;flex:0 0 auto!important;gap:9px!important;padding:6px 9px!important;border:1px solid transparent!important;border-radius:8px!important}
+ .brand-filter-option-name{gap:8px!important}
+ .brand-filter-logo,.brand-filter-monogram{width:48px!important;height:32px!important;flex-basis:48px!important;padding:3px 5px!important}
+ .brand-filter-option-name>span:last-child{font-size:13px!important;font-weight:750!important}
+ .brand-filter-count{min-width:24px!important;height:22px!important}
+}
+</style>
+
+
+<style id="compact-brand-filter-mobile-20261118">
+/* Compact brand selector: keep the product catalog closer on mobile. */
+.brand-filter-panel{
+  align-self:start!important;
+  height:auto!important;
+  max-height:none!important;
+  min-height:0!important;
+}
+.brand-filter-list{
+  flex:0 1 auto!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:300px!important;
+  gap:3px!important;
+  padding:2px 4px 8px 2px!important;
+}
+.brand-filter-option{
+  min-height:38px!important;
+  padding:4px 8px!important;
+}
+@media(max-width:760px){
+  .brand-filter-panel{
+    padding:10px!important;
+    border-radius:15px!important;
+  }
+  .brand-filter-heading{margin-bottom:8px!important}
+  .brand-filter-search{margin-bottom:9px!important}
+  .brand-filter-search input{min-height:44px!important}
+  .brand-filter-list{
+    max-height:220px!important;
+    min-height:0!important;
+    gap:2px!important;
+    padding:2px 3px 6px 2px!important;
+  }
+  .brand-filter-option{
+    min-height:35px!important;
+    padding:3px 7px!important;
+    border-radius:7px!important;
+  }
+  .brand-filter-logo,.brand-filter-monogram{
+    width:40px!important;height:27px!important;flex-basis:40px!important;
+    padding:2px 4px!important;
+  }
+  .brand-filter-option-name>span:last-child{font-size:12px!important}
+}
+</style>
+
+<style>
+/* Ensure the offers destination is directly reachable from the mobile drawer */
+.mobile-menu-main-links .mobile-offers-link{color:#c8101e!important;font-weight:900}
+.mobile-menu-main-links .mobile-offers-link .red-mark{color:#c8101e!important;margin-left:7px}
+</style>
+ 
+<link rel="stylesheet" href="mobile-optimization.css?v=20261203-1">
+
+
+
+
+
+<style id="header-final-layout">
+@media(min-width:701px){
+ html body#v3root#v3root .masthead .masthead-grid,html body#v3root .masthead .masthead-grid,.masthead .masthead-grid{
+  display:grid!important;grid-template-columns:minmax(205px,250px) minmax(0,1fr) minmax(220px,330px)!important;grid-template-rows:48px 46px!important;align-items:center!important;column-gap:14px!important;row-gap:3px!important;padding-block:8px!important;
+ }
+ html body#v3root#v3root .masthead .masthead-grid>.brand,.masthead .masthead-grid>.brand{grid-column:1!important;grid-row:1!important;justify-self:start!important}
+ html body#v3root#v3root .masthead .masthead-grid>.main-nav,.masthead .masthead-grid>.main-nav{grid-column:2!important;grid-row:1!important;width:100%!important;min-width:0!important}
+ html body#v3root#v3root .masthead .masthead-grid>.head-actions,.masthead .masthead-grid>.head-actions{grid-column:3!important;grid-row:1!important;justify-self:end!important;min-width:0!important}
+ html body#v3root#v3root .masthead .masthead-grid>.search-form,.masthead .masthead-grid>.search-form{grid-column:1/-1!important;grid-row:2!important;justify-self:center!important;width:min(100%,760px)!important}
+ html body#v3root#v3root .masthead .masthead-grid>.main-nav .nav-row,.masthead .masthead-grid>.main-nav .nav-row{width:100%!important;min-height:48px!important;padding-inline:0!important}
+}
+@media(max-width:700px){
+ html body#v3root#v3root .masthead .masthead-grid,.masthead .masthead-grid{grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:auto auto auto!important}
+ html body#v3root#v3root .masthead .masthead-grid>.brand,.masthead .masthead-grid>.brand{grid-column:1!important;grid-row:1!important}
+ html body#v3root#v3root .masthead .masthead-grid>.head-actions,.masthead .masthead-grid>.head-actions{grid-column:2!important;grid-row:1!important}
+ html body#v3root#v3root .masthead .masthead-grid>.search-form,.masthead .masthead-grid>.search-form{grid-column:1/-1!important;grid-row:2!important}
+ html body#v3root#v3root .masthead .masthead-grid>.main-nav,.masthead .masthead-grid>.main-nav{grid-column:1/-1!important;grid-row:3!important}
+}
+</style>
+<style id="brand-page-css">
+/* brand landing page */
+.brand-hero{margin:0 0 22px;border-radius:22px;padding:clamp(18px,2.4vw,30px);background:linear-gradient(135deg,#ffffff 0%,#fff8f9 55%,#ffeef1 100%);border:1px solid rgba(200,16,46,.14);box-shadow:0 16px 36px rgba(23,25,29,.07)}
+.brand-hero-crumb{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 14px;font:600 13px/1.6 'Cairo',Arial,sans-serif;color:#6b7280}
+.brand-hero-crumb a{color:#c8102e;text-decoration:none}
+.brand-hero-crumb a:hover{text-decoration:underline}
+.brand-hero-head{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.brand-hero-logo{height:64px;width:auto;max-width:220px;object-fit:contain;background:#fff;border:1px solid rgba(23,25,29,.08);border-radius:16px;padding:10px 16px}
+.brand-hero-title{margin:0;font:900 clamp(24px,3vw,36px)/1.3 'Cairo',Arial,sans-serif;color:#17191d}
+.brand-hero-sub{margin:6px 0 0;font:600 14px/1.8 'Cairo',Arial,sans-serif;color:#6b7280}
+.brand-hero-intro{margin:16px 0 0;max-width:72ch;font:500 15px/1.95 'Cairo',Arial,sans-serif;color:#33383e}
+.brand-hero-note{margin:14px 0 0;padding:12px 16px;border:1px dashed rgba(200,16,46,.32);border-radius:14px;background:#fff;font:600 14px/1.85 'Cairo',Arial,sans-serif;color:#33383e}
+.brand-hero-facts{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 0;padding:0;list-style:none}
+.brand-hero-facts li{display:inline-flex;align-items:baseline;gap:8px;padding:9px 15px;border:1px solid rgba(23,25,29,.08);border-radius:999px;background:#fff;font:700 13px/1 'Cairo',Arial,sans-serif;color:#17191d}
+.brand-hero-facts li b{font-size:15px;color:#c8102e}
+.brand-hero-facts li span{font-weight:600;color:#6b7280}
+.brand-hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 0}
+.brand-hero-secondary{display:inline-flex;align-items:center;justify-content:center;padding:12px 18px;border:1px solid rgba(200,16,46,.28);border-radius:999px;background:#fff;color:#c8102e;font:800 14px/1 'Cairo',Arial,sans-serif;text-decoration:none}
+.brand-hero-secondary:hover{background:#fff4f6}
+.brand-others{margin:26px 0 0;padding:20px;border:1px solid rgba(23,25,29,.08);border-radius:20px;background:#fff}
+.brand-others h2{margin:0 0 14px;font:900 18px/1.4 'Cairo',Arial,sans-serif;color:#17191d}
+.brand-others-list{display:flex;flex-wrap:wrap;gap:10px}
+.brand-others-list a{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border:1px solid rgba(23,25,29,.1);border-radius:999px;background:#fafafa;color:#17191d;font:800 13px/1 'Cairo',Arial,sans-serif;text-decoration:none}
+.brand-others-list a span{font-weight:600;color:#6b7280}
+.brand-others-list a:hover{border-color:#c8102e;color:#c8102e}
+#v3root .catalog-filters.brand-page-filters{display:block !important;gap:0 !important;margin:0 !important}
+@media(max-width:700px){
+ .brand-hero{border-radius:18px;padding:16px}
+ .brand-hero-logo{height:46px;padding:8px 12px}
+ .brand-hero-intro{font-size:14px;line-height:1.9}
+ .brand-others{padding:16px;border-radius:16px}
+}
+</style>
+<script type="application/ld+json">{
+ "@context": "https://schema.org",
+ "@type": "CollectionPage",
+ "name": "ماركات الدولي للعدد",
+ "description": "كل ماركات العدد المتوفرة في متجر الدولي للعدد في صفحة واحدة: WÜRTH، KNIPEX، BOSCH، HAZET وماركات تانية، مع عدد منتجات كل ماركة ورابط صفحتها.",
+ "url": "https://aldawly-website.pages.dev/brands",
+ "inLanguage": "ar-EG",
+ "isPartOf": {
+  "@type": "WebSite",
+  "name": "الدولي للعدد الأصلية والمستوردة",
+  "url": "https://aldawly-website.pages.dev/"
+ },
+ "breadcrumb": {
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+   {"@type": "ListItem", "position": 1, "name": "الرئيسية", "item": "https://aldawly-website.pages.dev/"},
+   {"@type": "ListItem", "position": 2, "name": "الماركات", "item": "https://aldawly-website.pages.dev/brands"}
+  ]
+ }
+}</script>
+<style id="brands-index-style">
+.brands-index-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin:24px 0 0}
+.brands-index-tile{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid rgba(23,25,29,.09);border-radius:18px;background:#fff;text-decoration:none;color:#17191d;transition:border-color .15s ease,box-shadow .15s ease}
+.brands-index-tile:hover{border-color:#c8102e;box-shadow:0 8px 20px rgba(200,16,46,.08)}
+.brands-index-logo{height:42px;width:auto;max-width:96px;object-fit:contain;flex:0 0 auto}
+.brands-index-monogram{display:flex;align-items:center;justify-content:center;height:42px;min-width:58px;padding:0 10px;border-radius:12px;background:#fff5f5;color:#c8102e;font:800 14px/1 Cairo,Arial,sans-serif;flex:0 0 auto}
+.brands-index-text{display:flex;flex-direction:column;gap:5px;min-width:0}
+.brands-index-name{font:800 15px/1.3 Cairo,Arial,sans-serif}
+.brands-index-count{font:600 12.5px/1.3 Cairo,Arial,sans-serif;color:#6b7280}
+@media(max-width:560px){.brands-index-grid{grid-template-columns:1fr 1fr;gap:10px}.brands-index-tile{padding:11px 12px;gap:9px;border-radius:14px}.brands-index-logo{height:32px;max-width:62px}.brands-index-monogram{height:32px;min-width:44px;font-size:12px}.brands-index-name{font-size:12.5px}.brands-index-count{font-size:11.5px}}
+</style>
+</head>
+<body class="v3" id="v3root">
+<header class="masthead">
+ <div class="container masthead-grid">
+  <a class="brand" href="index.html" aria-label="الدولي - الرئيسية">
+   <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64" role="img"><path d="M7 27 32 7l25 20v27H7z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/><path d="M18 29a14 14 0 0 1 28 0v7H18zM14 36h36M32 15v8M24 18v6M40 18v6" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="m23 48 6 6 13-13" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+   <span class="brand-copy"><span class="brand-name">الدولي</span><span class="brand-tag">للعدد الأصلية والمستوردة</span></span>
+  </a>
+  <form class="search-form" id="searchForm" role="search">
+   <input id="searchInput" type="search" placeholder="ابحث باسم الأداة أو الماركة أو رقم الصنف" aria-label="ابحث عن المنتجات">
+   <button type="submit" aria-label="بحث"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button>
+  </form>
+  <script id="remove-discontinued-search-camera">
+  (function(){
+    function removeCameraButton(){
+      var form=document.getElementById('searchForm');
+      if(!form)return;
+      form.querySelectorAll('button:not([type="submit"]):not(.dawly-search-suggestion):not(.dawly-voice-search),[data-image-search],.image-search-trigger').forEach(function(el){el.remove();});
+    }
+    removeCameraButton();
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',removeCameraButton,{once:true});
+    if(window.MutationObserver){
+      var form=document.getElementById('searchForm');
+      if(form)new MutationObserver(removeCameraButton).observe(form,{childList:true,subtree:true});
+      new MutationObserver(removeCameraButton).observe(document.documentElement,{childList:true,subtree:true});
+    }
+  })();
+  </script>
+  <nav class="main-nav" aria-label="القائمة الرئيسية"><div class="container nav-row">
+ <a class="nav-link active" href="index.html"><svg viewBox="0 0 24 24"><path d="m3 11 9-8 9 8M5 10v10h14V10M9 20v-6h6v6"/></svg>الرئيسية</a>
+ <a class="nav-link" href="/brands"><svg viewBox="0 0 24 24"><path d="M20 10 12 18 4 10V4h6z"/><circle cx="8" cy="8" r="1"/></svg>الماركات</a>
+ <a class="nav-link" href="products.html"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>المنتجات</a>
+ <a class="nav-link" href="offers.html"><span class="red-mark">٪</span>العروض</a>
+ <button class="nav-link category-menu-toggle" id="headerBrandsToggle" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="headerBrandsMenu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16M8 4l-4 2 4 2M16 10l4 2-4 2"/></svg>الأقسام</button>
+
+ <a class="nav-link" href="advisor.html"><svg viewBox="0 0 24 24"><path d="M4 13v-2a8 8 0 0 1 16 0v2M4 13h3v6H5a2 2 0 0 1-2-2v-2a2 2 0 0 1 1-2ZM20 13h-3v6h2a2 2 0 0 0 2-2v-2a2 2 0 0 0-1-2Z"/></svg>الدعم الفني</a>
+ <a class="nav-link" href="#contact">تواصل معنا</a>
+ <a class="nav-link" href="#about">عن الدولي</a>
+</div><div class="header-brands-menu header-category-menu" id="headerBrandsMenu" hidden aria-label="أقسام المتجر">
+ <a href="products.html?category=%D8%A3%D8%AF%D9%88%D8%A7%D8%AA%20%D9%82%D9%8A%D8%A7%D8%B3#productGrid">أدوات القياس</a><a href="products.html?category=%D8%A7%D9%84%D8%B9%D8%AF%D8%AF%20%D8%A7%D9%84%D9%83%D9%87%D8%B1%D8%A8%D8%A7%D8%A6%D9%8A%D8%A9#productGrid">العدد الكهربائية</a><a href="products.html?category=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%D8%A9%20%D8%A7%D9%84%D9%85%D9%87%D9%86%D9%8A%D8%A9#productGrid">السلامة المهنية</a><a href="products.html?category=%D8%A7%D9%84%D8%B9%D8%AF%D8%AF%20%D8%A7%D9%84%D9%8A%D8%AF%D9%88%D9%8A%D8%A9#productGrid">العدد اليدوية</a><a href="products.html?category=%D8%A7%D9%84%D8%B9%D8%AF%D8%AF%20%D8%A7%D9%84%D9%87%D9%88%D8%A7%D8%A6%D9%8A%D8%A9#productGrid">العدد الهوائية</a><a href="products.html?category=%D9%85%D8%B3%D8%AA%D9%84%D8%B2%D9%85%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B9%D8%AF%D8%AF%20%D9%88%D8%A7%D9%84%D9%88%D8%B1%D8%B4#productGrid">مستلزمات العدد والورش</a>
+ </div></nav>
+
+    <div class="head-actions">
+     <button class="v2-menu-btn" type="button" aria-label="فتح قائمة الأقسام" onclick="var b=document.getElementById('openMobileMenu');if(b)b.click();return false;"><span class="v2-menu-bars" aria-hidden="true"></span></button>
+     <button class="mobile-menu-trigger" id="openMobileMenu" type="button" aria-label="فتح قائمة الأقسام" aria-controls="mobileMenuDrawer" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>الأقسام</span></button>
+   
+
+
+   <a class="head-action qs-wa" href="https://wa.me/201024787222" target="_blank" rel="noopener" aria-label="اطلب على واتساب"><svg viewBox="0 0 24 24"><path d="M12 3a8 8 0 0 0-8 8v2M20 13v-2a8 8 0 0 0-8-8M4 13h3v6H5a2 2 0 0 1-2-2v-2a2 2 0 0 1 1-2ZM20 13h-3v6h2a2 2 0 0 0 2-2v-2a2 2 0 0 0-1-2Z"/></svg><span>اطلب على واتساب</span></a>
+   <button class="cart-button" id="openCart" type="button" aria-label="فتح سلة المشتريات">
+    <span class="cart-icon"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.6L21 8H6M10 21a1 1 0 1 0 0-2 1 1 0 0 0 0 2ZM18 21a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z"/></svg><span class="cart-count" id="cartCount">0</span></span>
+    <span>سلة المشتريات</span>
+   </button>
+  </div>
+ </div>
+
+<div class="dawly-visits-badge" style="display:flex;justify-content:center;width:100%;flex:0 0 auto;box-sizing:border-box;padding:3px 12px 9px;font-family:'Cairo',Tahoma,Arial,sans-serif"><span style="display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 12px;border-radius:999px;background:#fff6f6;border:1px solid #f1d2d5;color:#a90f1e;font-size:12px;font-weight:800;line-height:1;box-shadow:0 1px 2px rgba(16,24,40,.05)"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6.2 10-6.2S22 12 22 12s-3.6 6.2-10 6.2S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6"/></svg><b data-dawly-visits-count style="font-size:13px;min-width:2.7em;text-align:center;display:inline-block">…</b><span>زيارة للموقع</span></span></div>
+<script>/* paint the cached visits number before the first frame */try{var _dv=localStorage.getItem("dawly_visits_last");var _ds=document.querySelectorAll("[data-dawly-visits-count]");for(var _di=0;_di<_ds.length;_di++){_ds[_di].textContent=(_dv&&/^[0-9]+$/.test(_dv))?Number(_dv).toLocaleString("en-US"):"";}}catch(_de){}</script><script src="visits-badge.js?v=20261211-3" defer></script>
+</header>
+<script id="header-brands-dropdown">
+(function(){
+ var nav=document.querySelector('.main-nav'),button=document.getElementById('headerBrandsToggle'),menu=document.getElementById('headerBrandsMenu');
+ if(!nav||!button||!menu)return;
+ function close(){menu.hidden=true;button.setAttribute('aria-expanded','false');}
+ function toggle(){var open=menu.hidden;menu.hidden=!open;button.setAttribute('aria-expanded',String(open));}
+ button.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();toggle();});
+ document.addEventListener('click',function(e){if(!nav.contains(e.target))close();});
+ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!menu.hidden){close();button.focus();}});
+ menu.addEventListener('click',function(e){if(e.target.closest('a'))close();});
+})();
+</script>
+
+<script id="dawly-active-top-navigation">
+(function(){
+ var nav=document.querySelector('.main-nav');if(!nav)return;
+ var links=Array.from(nav.querySelectorAll('.nav-link')).filter(function(item){return !item.classList.contains('category-menu-toggle');});
+ function activate(link){links.forEach(function(item){var on=item===link;item.classList.toggle('active',on);if(on)item.setAttribute('aria-current','page');else item.removeAttribute('aria-current');});}
+ function resolve(){var path=location.pathname.split('/').pop()||'index.html';var hash=location.hash;
+  var link=links.find(function(a){var href=a.getAttribute('href')||'';return hash&&href===hash;});
+  if(!link){link=links.find(function(a){return (a.getAttribute('href')||'').split('?')[0]===path;});}
+  if(!link&&path==='advisor.html')link=links.find(function(a){return (a.getAttribute('href')||'').indexOf('advisor.html')>=0;});
+  if(!link)link=links.find(function(a){return (a.getAttribute('href')||'').indexOf('index.html')>=0;});
+  if(link)activate(link);
+ }
+ links.forEach(function(link){link.addEventListener('click',function(){activate(link);});});
+ window.addEventListener('hashchange',resolve);window.addEventListener('pageshow',resolve);resolve();
+})();
+</script>
+
+<div class="mobile-menu-overlay" id="mobileMenuOverlay"></div>
+<aside class="mobile-menu-drawer" id="mobileMenuDrawer" aria-label="قائمة أقسام المتجر" aria-modal="true" role="dialog" aria-hidden="true">
+ <button class="mobile-menu-close" id="closeMobileMenu" type="button" aria-label="إغلاق القائمة">×</button>
+ <div class="mobile-menu-home-label">القائمة الرئيسية</div>
+ <nav class="mobile-menu-main-links" aria-label="روابط المتجر">
+  <a href="index.html">الرئيسية</a>
+  <a href="offers.html" class="mobile-offers-link"><span class="red-mark">٪</span> العروض</a>
+  <a href="favorites.html">المفضلة</a>
+ </nav>
+ <div class="mobile-menu-browse-label">تصفح التصنيفات</div>
+ <a class="mobile-menu-brand-row" href="/brands">الماركات</a>
+ <div class="mobile-menu-categories" id="mobileMenuCategories"></div>
+</aside>
+
+<main>
+<section class="section" id="brandsIndex"><div class="container">
+ <p class="brand-hero-crumb"><a href="/">الرئيسية</a><span aria-hidden="true">‹</span><strong>الماركات</strong></p>
+ <h1 class="brand-hero-title">ماركات الدولي</h1>
+ <p class="brand-hero-sub">كل ماركة عندنا في المتجر وعدد منتجاتها المتوفرة حاليًا. اختار الماركة تشوف صفحتها بمنتجاتها وأقسامها.</p>
+ <div class="brands-index-grid">
+<a class="brands-index-tile" href="/brands/wurth" data-brand-slug="wurth"><img class="brands-index-logo" src="https://upload.wikimedia.org/wikipedia/commons/c/c3/Wuerth_Logo_2024.svg" alt="شعار WÜRTH" loading="lazy" decoding="async"><span class="brands-index-text"><span class="brands-index-name">WÜRTH</span><span class="brands-index-count">…</span></span></a>
+<a class="brands-index-tile" href="/brands/knipex" data-brand-slug="knipex"><img class="brands-index-logo" src="https://upload.wikimedia.org/wikipedia/commons/e/e3/Knipex_logo.svg" alt="شعار KNIPEX" loading="lazy" decoding="async"><span class="brands-index-text"><span class="brands-index-name">KNIPEX</span><span class="brands-index-count">…</span></span></a>
+<a class="brands-index-tile" href="/brands/wera" data-brand-slug="wera"><img class="brands-index-logo" src="https://upload.wikimedia.org/wikipedia/commons/e/ec/Wera_schwarz_Logo_ohne_Effekt_4C.svg" alt="شعار WERA" loading="lazy" decoding="async"><span class="brands-index-text"><span class="brands-index-name">WERA</span><span class="brands-index-count">…</span></span></a>
+<a class="brands-index-tile" href="/brands/bosch" data-brand-slug="bosch"><img class="brands-index-logo" src="https://upload.wikimedia.org/wikipedia/commons/1/16/Bosch-logo.svg" alt="شعار BOSCH" loading="lazy" decoding="async"><span class="brands-index-text"><span class="brands-index-name">BOSCH</span><span class="brands-index-count">…</span></span></a>
+<a class="brands-index-tile" href="/brands/hazet" data-brand-slug="hazet"><span class="brands-index-monogram" aria-hidden="true">HAZET</span><span class="brands-index-text"><span class="brands-index-name">HAZET</span><span class="brands-index-count">…</span></span></a>
+<a class="brands-index-tile" href="/brands/gesipa" data-brand-slug="gesipa"><img class="brands-index-logo" src="assets/brands/gesipa.webp" alt="شعار GESIPA" loading="lazy" decoding="async"><span class="brands-index-text"><span class="brands-index-name">GESIPA</span><span class="brands-index-count">…</span></span></a>
+<a class="brands-index-tile" href="/brands/lux-tools" data-brand-slug="lux-tools"><img class="brands-index-logo" src="assets/brands/lux-tools.webp" alt="شعار LUX-TOOLS" loading="lazy" decoding="async"><span class="brands-index-text"><span class="brands-index-name">LUX-TOOLS</span><span class="brands-index-count">…</span></span></a>
+<a class="brands-index-tile" href="/brands/bahco" data-brand-slug="bahco"><img class="brands-index-logo" src="assets/brands/bahco.webp" alt="شعار BAHCO" loading="lazy" decoding="async"><span class="brands-index-text"><span class="brands-index-name">BAHCO</span><span class="brands-index-count">…</span></span></a>
+<a class="brands-index-tile" href="/brands/beta" data-brand-slug="beta"><img class="brands-index-logo" src="https://static.cdnlogo.com/logos/b/13/beta-tools.svg" alt="شعار Beta" loading="lazy" decoding="async"><span class="brands-index-text"><span class="brands-index-name">Beta</span><span class="brands-index-count">…</span></span></a>
+<a class="brands-index-tile" href="/brands/elora" data-brand-slug="elora"><img class="brands-index-logo" src="https://www.elora.de/wp-content/uploads/2021/02/elora-logo.png" alt="شعار ELORA" loading="lazy" decoding="async"><span class="brands-index-text"><span class="brands-index-name">ELORA</span><span class="brands-index-count">…</span></span></a>
+<a class="brands-index-tile" href="/brands/koken" data-brand-slug="koken"><img class="brands-index-logo" src="assets/brands/koken.webp" alt="شعار KOKEN" loading="lazy" decoding="async"><span class="brands-index-text"><span class="brands-index-name">KOKEN</span><span class="brands-index-count">…</span></span></a>
+<a class="brands-index-tile" href="/brands/modeco" data-brand-slug="modeco"><img class="brands-index-logo" src="assets/brands/modeco.webp" alt="شعار MODECO" loading="lazy" decoding="async"><span class="brands-index-text"><span class="brands-index-name">MODECO</span><span class="brands-index-count">…</span></span></a>
+<a class="brands-index-tile" href="/brands/nes" data-brand-slug="nes"><span class="brands-index-monogram" aria-hidden="true">Nes</span><span class="brands-index-text"><span class="brands-index-name">Nes</span><span class="brands-index-count">…</span></span></a>
+<a class="brands-index-tile" href="/brands/normex" data-brand-slug="normex"><img class="brands-index-logo" src="assets/brands/normex.webp" alt="شعار Normex" loading="lazy" decoding="async"><span class="brands-index-text"><span class="brands-index-name">Normex</span><span class="brands-index-count">…</span></span></a>
+<a class="brands-index-tile" href="/brands/riss" data-brand-slug="riss"><img class="brands-index-logo" src="assets/brands/riss.webp" alt="شعار RISS" loading="lazy" decoding="async"><span class="brands-index-text"><span class="brands-index-name">RISS</span><span class="brands-index-count">…</span></span></a>
+<a class="brands-index-tile" href="/brands/swag" data-brand-slug="swag"><span class="brands-index-monogram" aria-hidden="true">Swag</span><span class="brands-index-text"><span class="brands-index-name">Swag</span><span class="brands-index-count">…</span></span></a>
+<a class="brands-index-tile" href="/brands/usag" data-brand-slug="usag"><span class="brands-index-monogram" aria-hidden="true">Usag</span><span class="brands-index-text"><span class="brands-index-name">Usag</span><span class="brands-index-count">…</span></span></a>
+ </div>
+ <div class="disclaimer">تنبيه: المنتجات والأسعار والتوفر يتم تأكيدها من المتجر عند التواصل. المعلومات الظاهرة تعتمد على بيانات المنتجات الحالية.</div>
+</div></section>
+<span id="brands" aria-hidden="true"></span>
+</main>
+<script>
+(function(){
+ var SLUG={"wurth": "wurth", "knipex": "knipex", "wera": "wera", "bosch": "bosch", "hazet": "hazet", "gesipa": "gesipa", "luxtools": "lux-tools", "bahco": "bahco", "beta": "beta", "elora": "elora", "koken": "koken", "modeco": "modeco", "nes": "nes", "normex": "normex", "riss": "riss", "swag": "swag", "usag": "usag"};
+ var LABELS={wurth:'WÜRTH',bosch:'BOSCH',wera:'WERA',knipex:'KNIPEX',beta:'Beta',dewalt:'DEWALT',gesipa:'GESIPA',bahco:'BAHCO',hazet:'HAZET',koken:'KOKEN',modeco:'MODECO',luxtools:'LUX-TOOLS',riss:'RISS',elora:'ELORA'};
+ var KNOWN=[['luxtools','LUX-TOOLS'],['milwaukee','Milwaukee'],['gesipa','GESIPA'],['normex','Normex'],['modeco','MODECO'],['bahco','BAHCO'],['hazet','HAZET'],['knipex','KNIPEX'],['bosch','BOSCH'],['dewalt','DEWALT'],['makita','Makita'],['koken','KOKEN'],['wurth','WÜRTH'],['wera','WERA'],['beta','Beta'],['riss','RISS'],['elora','ELORA']];
+ function nb(v){return String(v==null?'':v).toLocaleLowerCase('ar').normalize('NFD')
+  .replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه')
+  .replace(/[٠-٩]/g,function(d){return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d));})
+  .replace(/[^\p{L}\p{N}]+/gu,' ').trim().replace(/\s+/g,'');}
+ function disp(name){return LABELS[nb(name)]||String(name||'').trim();}
+ function brandOf(item){
+  var ex=item&&(item.brand||item.brandName||item.manufacturer);
+  if(ex&&String(ex).trim())return disp(ex);
+  var hay=nb([item&&item.name,item&&item.desc,item&&item.specs,item&&item.sku,item&&item.code,item&&item.model,item&&item.partNumber].filter(Boolean).join(' '));
+  for(var i=0;i<KNOWN.length;i++){if(hay.indexOf(KNOWN[i][0])!==-1)return KNOWN[i][1];}
+  return '';
+ }
+ fetch('/api/catalog',{credentials:'same-origin'}).then(function(r){return r.json();}).then(function(data){
+  var list=(data&&(data.products||data.items))||[];
+  var counts={};
+  list.forEach(function(item){
+   if(item&&item.hiddenFromStore===true)return;
+   var b=brandOf(item); if(!b)return;
+   var slug=SLUG[nb(b)]; if(!slug)return;
+   counts[slug]=(counts[slug]||0)+1;
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-brand-slug]'),function(tile){
+   var n=counts[tile.getAttribute('data-brand-slug')]||0;
+   var out=tile.querySelector('.brands-index-count');
+   if(out)out.textContent=n?n+' منتج':'مفيش منتجات مسجلة حاليًا';
+  });
+ }).catch(function(){});
+})();
+</script>
+<footer class="footer" id="contact"><div class="container footer-grid footer-smart-grid">
+ <div class="footer-brand"><h3>الدولي — العدد الأصلية والمستوردة</h3></div>
+ <div class="footer-accordion-cell"><details class="footer-accordion"><summary>اتصل بنا</summary><div class="footer-accordion-content"><p>خدمة العملاء: <a href="tel:+201024787222" dir="ltr">01024787222</a></p><p>خدمة العملاء: <a href="tel:+201002878301" dir="ltr">01002878301</a></p></div></details></div>
+ <div class="footer-accordion-cell"><details class="footer-accordion"><summary>العنوان ومواعيد العمل</summary><div class="footer-accordion-content"><p>طنطا (قسم 2)، قسم ثان طنطا، محافظة الغربية 6635024</p><p>الاثنين إلى السبت: 9:00 ص – 10:30 م<br>الأحد: 9:00 ص – 5:00 م</p><p><a href="https://www.google.com/maps/search/?api=1&query=%D8%A7%D9%84%D8%AF%D9%88%D9%84%D9%89+%D9%84%D9%84%D8%B9%D8%AF%D8%AF+%D8%A7%D9%84%D8%A7%D8%B5%D9%84%D9%8A%D9%87+%D9%88%D8%A7%D9%84%D9%85%D8%B3%D8%AA%D9%88%D8%B1%D8%AF%D8%A9+%D8%B7%D9%86%D8%B7%D8%A7" target="_blank" rel="noopener noreferrer">الموقع على خرائط جوجل</a></p></div></details></div>
+ <div class="footer-accordion-cell"><details class="footer-accordion"><summary>روابط سريعة</summary><div class="footer-accordion-content footer-links"><a href="products.html">المنتجات</a><a href="advisor.html">مساعد اختيار العدد</a><a href="/brands">الماركات</a></div></details></div>
+ <div class="footer-accordion-cell"><details class="footer-accordion"><summary>تابعنا على فيسبوك</summary><div class="footer-accordion-content"><a href="https://www.facebook.com/wurth.tools" target="_blank" rel="noopener noreferrer">صفحة الدولي على فيسبوك</a></div></details></div>
+ <div class="footer-whatsapp-row"><a class="button-primary" href="https://wa.me/201024787222" target="_blank" rel="noopener">واتساب 01024787222</a><a class="button-primary" href="https://wa.me/201002878301" target="_blank" rel="noopener">واتساب 01002878301</a></div>
+</div></footer>
+<script>
+(function(){
+ const groups=document.querySelectorAll(".footer-accordion");
+ const mobile=window.matchMedia("(max-width:700px)");
+ function setFooterMode(){groups.forEach(group=>{if(mobile.matches)group.removeAttribute("open");else group.setAttribute("open","");});}
+ setFooterMode();
+ if(mobile.addEventListener)mobile.addEventListener("change",setFooterMode);else mobile.addListener(setFooterMode);
+})();
+</script>
+<div class="floating-contact-widget" id="floatingContactWidget">
+ <div class="floating-contact-panel" id="floatingContactPanel" hidden aria-label="أرقام التواصل">
+  <div class="floating-contact-heading"><strong>تواصل مع الدولي</strong><span>اختر الاتصال أو واتساب</span></div>
+  <div class="floating-contact-row">
+   <div class="floating-contact-number"><strong>01024787222</strong><small>خدمة العملاء</small></div>
+   <a class="floating-contact-action call" href="tel:+201024787222" aria-label="اتصال على 01024787222">اتصال</a>
+   <a class="floating-contact-action wa" href="https://wa.me/201024787222" target="_blank" rel="noopener" aria-label="واتساب 01024787222">واتساب</a>
+  </div>
+  <div class="floating-contact-row">
+   <div class="floating-contact-number"><strong>01002878301</strong><small>خدمة العملاء</small></div>
+   <a class="floating-contact-action call" href="tel:+201002878301" aria-label="اتصال على 01002878301">اتصال</a>
+   <a class="floating-contact-action wa" href="https://wa.me/201002878301" target="_blank" rel="noopener" aria-label="واتساب 01002878301">واتساب</a>
+  </div>
+ </div>
+ <button class="floating-contact-toggle" id="floatingContactToggle" type="button" aria-label="عرض أرقام الاتصال والواتساب" aria-expanded="false">
+  <svg class="contact-toggle-phone" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a8 8 0 0 0-8 8v2M20 13v-2a8 8 0 0 0-8-8M4 13h3v6H5a2 2 0 0 1-2-2v-2a2 2 0 0 1 1-2ZM20 13h-3v6h2a2 2 0 0 0 2-2v-2a2 2 0 0 0-1-2Z"/></svg>
+  <svg class="contact-toggle-close" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+  <span class="floating-contact-label">تواصل معنا</span>
+ </button>
+</div>
+<button class="floating-home-cart" id="floatingHomeCart" type="button" data-open-cart aria-label="فتح سلة المشتريات" title="سلة المشتريات">
+ <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.6L21 8H6M10 21a1 1 0 1 0 0-2 1 1 0 0 0 0 2ZM18 21a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z"/></svg>
+ <span class="floating-home-cart-count" id="floatingHomeCartCount">0</span>
+</button>
+<div class="cart-overlay" id="cartOverlay"></div>
+<div class="cart-quickbar" id="cartQuickbar" hidden><div class="cart-quickbar-copy"><strong>طلبك جاهز للمراجعة</strong><span id="cartQuickbarSummary">0 منتجات</span></div><button type="button" id="cartQuickbarOpen">متابعة الطلب ←</button></div>
+<aside class="cart-drawer" id="cartDrawer" aria-label="سلة المشتريات" aria-modal="true" role="dialog">
+ <div class="drawer-head"><div class="order-drawer-title"><span class="order-eyebrow">الدولي للعدد الأصلية والمستوردة</span><h2>طلبك من الدولي</h2><p>راجع المنتجات وأرسل طلبك مباشرة لفريقنا</p></div><button class="drawer-close" type="button" id="closeCart">إغلاق ✕</button></div>
+ <div class="cart-scroll-area">
+ <div id="cartReviewStep">
+ <div class="order-progress" aria-label="خطوات الطلب"><span class="is-active"><b>1</b> مراجعة المنتجات</span><i></i><span><b>2</b> بيانات التوصيل</span><i></i><span><b>3</b> واتساب</span></div>
+ <div class="order-section-heading"><div><h3>منتجات طلبك</h3><p>يمكنك تعديل الكمية أو حذف أي منتج قبل الإرسال</p></div><span class="order-secure-mark">طلب مباشر</span></div>
+ <div class="cart-items" id="cartItems"></div>
+ <div class="cart-total" id="cartTotal" aria-live="polite"></div>
+ <button class="button-primary" type="button" id="continueCheckout">متابعة وإدخال البيانات ←</button>
+ </div>
+ <section class="checkout-details-step" id="checkoutDetailsStep" hidden aria-label="بيانات إتمام الطلب">
+  <div class="checkout-step-heading"><button type="button" id="backToCartReview">← رجوع للمنتجات</button><span>الخطوة الثانية من ٢</span></div>
+ <div class="checkout-fields" aria-label="اختيار مسؤول الطلب">
+  <h3>اختار المسؤول أولاً</h3>
+  <label for="orderAdminChoice">إرسال الطلب إلى <span>*</span></label>
+  <select id="orderAdminChoice" required>
+   <option value="">اختار المسؤول المناسب</option>
+   <option value="201002878301">المسؤول الأول · 01002878301</option>
+   <option value="201024787222">المسؤول الثاني · 01024787222</option>
+  </select>
+ </div>
+ <div class="checkout-fields" aria-label="بيانات العميل">
+  <div class="checkout-fields-heading"><span class="checkout-fields-icon">02</span><div><h3>بيانات التوصيل</h3><p>اكتب بياناتك ليتمكن فريقنا من تأكيد الطلب</p></div></div>
+  <label for="customerName">الاسم بالكامل <span>*</span></label>
+  <input id="customerName" type="text" autocomplete="name" maxlength="80" placeholder="اكتب اسمك" required>
+  <label for="customerPhone">رقم الهاتف <span>*</span></label>
+  <input id="customerPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="18" placeholder="مثال: 01012345678" required>
+  <label for="customerAddress">العنوان بالتفصيل <span>*</span></label>
+  <textarea id="customerAddress" autocomplete="street-address" maxlength="300" rows="2" placeholder="المحافظة - المدينة - الشارع - أقرب علامة مميزة" required></textarea>
+ </div>
+<div class="checkout-action-note"><span>✓</span> لن يتم تحصيل أي مبلغ من خلال هذه الخطوة</div>
+   <button class="button-primary checkout" type="button" id="checkout">تجهيز الطلب وفتحه على واتساب</button>
+ </section>
+ <section id="checkoutWhatsappStep" class="checkout-step checkout-whatsapp-step" hidden>
+  <div class="whatsapp-ready-icon" aria-hidden="true">✓</div>
+  <h3>طلبك جاهز للإرسال</h3>
+  <p id="checkoutWhatsappSummary">تم تجهيز تفاصيل الطلب. افتح واتساب واضغط إرسال لتأكيد الطلب مع المتجر.</p>
+  <a class="payment-proof" id="orderWhatsappLink" href="https://wa.me/201024787222" data-order-ready="0" target="_blank" rel="noopener noreferrer">فتح رسالة الطلب على واتساب</a>
+  <p class="checkout-hint">الطلب لا يُعتبر مرسلاً إلا بعد الضغط على زر إرسال داخل واتساب.</p>
+  <button class="checkout-back-button" type="button" data-checkout-step="review">العودة إلى المنتجات</button>
+ </section>
+</div>
+</aside>
+<script src="products.js?v=live-refresh-20261114-1"></script>
+<script src="firebase-config.js?v=live-refresh-20261114-1"></script>
+<script type="module" src="traffic-analytics.js?v=chatgpt-source-20261118-2"></script>
+<script type="module" src="conversion-analytics.js?v=admin-exclusion-20261118-1"></script>
+<script src="onesignal-init.js?v=20261211-noprompt-2"></script>
+<script src="store.js?v=20261211-brand-pages-2"></script>
+<script type="module" src="customer-orders.js?v=20261201-1"></script>
+<script src="product-scroll-experience.js?v=20261121-1" defer></script>
+<script>
+(function(){
+ var params=new URLSearchParams(window.location.search);
+ var brand=(params.get('brand')||'').trim();
+ if(!brand)return;
+ var known={
+  'wurth':{name:'WÜRTH',logo:'https://upload.wikimedia.org/wikipedia/commons/c/c3/Wuerth_Logo_2024.svg'},
+  'bosch':{name:'BOSCH',logo:'https://upload.wikimedia.org/wikipedia/commons/1/16/Bosch-logo.svg'},
+  'wera':{name:'WERA',logo:'https://upload.wikimedia.org/wikipedia/commons/e/ec/Wera_schwarz_Logo_ohne_Effekt_4C.svg'},
+  'knipex':{name:'KNIPEX',logo:'https://upload.wikimedia.org/wikipedia/commons/e/e3/Knipex_logo.svg'},
+  'beta':{name:'BETA',logo:'https://static.cdnlogo.com/logos/b/13/beta-tools.svg'},
+  'dewalt':{name:'DEWALT',logo:'https://upload.wikimedia.org/wikipedia/commons/8/89/DeWalt_Logo.svg'},
+  'milwaukee':{name:'MILWAUKEE',logo:'https://upload.wikimedia.org/wikipedia/commons/d/de/Milwaukee_Logo.svg'},
+  'makita':{name:'MAKITA',logo:'https://upload.wikimedia.org/wikipedia/commons/7/71/Makita_Logo.svg'},
+  'elora':{name:'ELORA',logo:'https://www.elora.de/wp-content/uploads/2021/02/elora-logo.png'}
+ };
+ var item=known[brand.toLowerCase()]||{name:brand.toUpperCase(),logo:''};
+ var banner=document.getElementById('activeBrandBanner');
+ var title=document.getElementById('activeBrandBannerTitle');
+ var logo=document.getElementById('activeBrandBannerLogo');
+ if(!banner||!title||!logo)return;
+ title.textContent='منتجات '+item.name;
+ if(item.logo){logo.src=item.logo;logo.alt='شعار '+item.name;logo.hidden=false;}
+ else{logo.removeAttribute('src');logo.alt='';logo.hidden=true;}
+ banner.classList.add('is-visible');
+})();
+</script>
+
+<script src="smart-search.js?v=20261210-searchfix-1"></script>
+<script src="voice-search.js?v=voice-mic-preflight-20261211-1" defer></script>
+<script src="share-product.js?v=share-whitespace-fix-20261117-1"></script>
+<script src="image-zoom.js?v=product-card-navigation-20261116-1"></script>
+<script type="module" src="product-cloud.js?v=brand-logos-d1-20261211-1"></script>
+<script src="recently-viewed.js?v=1"></script>
+<script src="assistant-widget.js?v=20261209-no-audio-images-1"></script>
+<script src="floating-actions.js?v=quick-menu-20261118-1"></script>
+<script type="module" src="visitor-counter.js?v=all-pages-dedup-20261118-2"></script>
+
+
+
+
+
+
+
+
+
+
+
+<script src="firebase-config.js?v=20261122-likes"></script>
+
+<script src="favorites.js?v=20261122-1" defer></script>
+
+
+
+
+
+<script type="module" src="product-inline-piece.js?v=20261206-2"></script>
+<nav class="dawly-app-dock" aria-label="التنقل السريع">
+ <a href="index.html" aria-label="الرئيسية"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7M5 9v12h14V9M9 21v-7h6v7"/></svg><span>الرئيسية</span></a>
+ <button type="button" id="dawlyDockCategories" aria-label="الأقسام"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>الأقسام</span></button>
+ <a class="is-active" href="products.html" aria-label="المنتجات"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>المنتجات</span></a>
+ <button type="button" id="dawlyDockCart" aria-label="سلة المشتريات"><span class="dock-cart-icon"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.6L21 8H6M10 21a1 1 0 1 0 0-2 1 1 0 0 0 0 2ZM18 21a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z"/></svg><span class="dock-count" id="dawlyDockCartCount">0</span></span><span>السلة</span></button>
+ <a href="advisor.html" aria-label="المساعد الفني"><svg viewBox="0 0 24 24"><path d="M4 13v-2a8 8 0 0 1 16 0v2M4 13h3v6H5a2 2 0 0 1-2-2v-2a2 2 0 0 1 1-2ZM20 13h-3v6h2a2 2 0 0 0 2-2v-2a2 2 0 0 1-1-2Z"/></svg><span>المساعد</span></a>
+</nav>
+<script id="dawly-app-dock-actions">
+(function(){
+if(!window.matchMedia('(max-width: 700px)').matches)return;
+var dock=document.querySelector('.dawly-app-dock');if(dock){var lastY=window.scrollY||0;var ticking=false;function updateDock(){var y=window.scrollY||0;var delta=y-lastY;if(y<45){dock.classList.remove('dawly-dock-hidden');}else if(delta>7){dock.classList.add('dawly-dock-hidden');}else if(delta< -7){dock.classList.remove('dawly-dock-hidden');}lastY=y;ticking=false;}window.addEventListener('scroll',function(){if(!ticking){ticking=true;window.requestAnimationFrame(updateDock);}},{passive:true});}
+var categories=document.getElementById('dawlyDockCategories');if(categories)categories.addEventListener('click',function(){var opener=document.getElementById('openMobileMenu');if(opener)opener.click();});var dockCart=document.getElementById('dawlyDockCart');if(dockCart)dockCart.addEventListener('click',function(){var opener=document.getElementById('openCart');if(opener)opener.click();});function syncDockCart(){var source=document.getElementById('cartCount'),target=document.getElementById('dawlyDockCartCount');if(source&&target)target.textContent=source.textContent||'0';}syncDockCart();var count=document.getElementById('cartCount');if(count&&window.MutationObserver)new MutationObserver(syncDockCart).observe(count,{childList:true,characterData:true,subtree:true});})();
+
+/* dawly-dock-scroll-behavior */
+</script>
+<script id="qs-cart-badge-sync">
+(function(){
+  function sync(){
+    var cc=document.getElementById('cartCount');
+    var cb=document.querySelector('.masthead .cart-button');
+    if(!cb)return;
+    if(!cb.querySelector('.qs-glyph')){
+      var g=document.createElement('span');g.className='qs-glyph';g.setAttribute('aria-hidden','true');
+      g.innerHTML='<svg viewBox="0 0 24 24"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.6L21 8H6"/><circle cx="10" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/></svg>';
+      cb.appendChild(g);
+    }
+    if(!cb.querySelector('.qs-badge')){
+      var b=document.createElement('span');b.className='qs-badge';b.textContent='0';cb.appendChild(b);
+    }
+    var badge=cb.querySelector('.qs-badge');
+    if(badge){
+      var v=cc?((cc.textContent||'0').trim()||'0'):'0';
+      if(badge.textContent!==v)badge.textContent=v;
+      cb.setAttribute('data-count',v);
+    }
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',sync,{once:true});else sync();
+  var cc=document.getElementById('cartCount');
+  if(cc&&window.MutationObserver)new MutationObserver(sync).observe(cc,{childList:true,characterData:true,subtree:true});
+  setTimeout(sync,1500);setTimeout(sync,3500);
+})();
+</script>
+<script id="qs-card-image-fallback">
+(function(){
+  /* Safety net only: if a card image is still without a src after the page settles,
+     ask the site's own image route again (edge-cached) instead of reading Firestore
+     straight from the browser. Failed attempts are retried, not marked as done. */
+  function sweep(){
+    if(typeof window.DAWLY_LOAD_PRODUCT_IMAGE!=="function")return;
+    var imgs=document.querySelectorAll("#productGrid img[data-cloud-image]:not([src]), #recentlyViewedProducts img[data-cloud-image]:not([src])");
+    [].forEach.call(imgs,function(img){
+      var id=img.dataset.cloudImage;
+      if(!id)return;
+      var tries=Number(img.dataset.qsRetries||0);
+      if(tries>2)return;
+      img.dataset.qsRetries=String(tries+1);
+      window.DAWLY_LOAD_PRODUCT_IMAGE(id).then(function(url){
+        if(url&&img.isConnected&&!img.getAttribute("src"))img.src=url;
+      }).catch(function(){});
+    });
+  }
+  window.addEventListener("dawly-product-image-loader-ready",sweep);
+  window.addEventListener("load",function(){
+    setTimeout(sweep,1500);
+    setTimeout(sweep,5000);
+    window.addEventListener("dawly-products-updated",function(){setTimeout(sweep,800);});
+  });
+  document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")sweep();});
+})();
+</script>
+<script id="qs-brand-toggle">
+(function(){
+  var panel=document.querySelector(".brand-filter-panel");
+  if(!panel||panel.querySelector(".qs-brand-toggle"))return;
+  var btn=document.createElement("button");
+  btn.type="button";
+  btn.className="qs-brand-toggle";
+  btn.setAttribute("aria-expanded","false");
+  btn.innerHTML='<span>الماركات</span><b></b><i aria-hidden="true">⌄</i>';
+  panel.insertBefore(btn,panel.firstChild);
+  var list=panel.querySelector(".brand-filter-list");
+  function brandCount(){
+    if(!list)return 0;
+    var n=0,opts=list.querySelectorAll(".brand-filter-option");
+    for(var i=0;i<opts.length;i++){var v=opts[i].getAttribute("data-brand-filter");if(v&&v!=="الكل")n++;}
+    return n;
+  }
+  function sync(){
+    var b=btn.querySelector("b");if(!b)return;
+    var act=list?list.querySelector(".brand-filter-option.active"):null;
+    var val=act?act.getAttribute("data-brand-filter"):"";
+    if(val&&val!=="الكل"){
+      b.textContent=val;
+    }else{
+      var n=brandCount();
+      b.textContent=n?(n+" ماركة"):"كل الماركات";
+    }
+  }
+  btn.addEventListener("click",function(){
+    var open=panel.classList.toggle("qs-open");
+    btn.setAttribute("aria-expanded",open?"true":"false");
+  });
+  sync();
+  if(list){
+    list.addEventListener("click",function(){setTimeout(sync,30);});
+    if(window.MutationObserver)new MutationObserver(sync).observe(list,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
+  }
+})();
+</script>
+  <link rel="stylesheet" href="quick-shop.css">
+  <style id="quick-shop-catalog">
+/* ==========================================================================
+   quick-shop-catalog.css — the products page in the "quick shop" direction.
+   Loaded only by products.html, right after quick-shop.css.
+   Every rule is scoped to #v3root, so nothing else on the site changes.
+   ========================================================================== */
+
+/* ---------- page head -------------------------------------------------- */
+#v3root #products{padding-top:24px !important}
+#v3root #products .section-heading{margin:0 0 18px !important}
+#v3root #products .section-title{
+  margin:0 !important;font-size:26px !important;line-height:1.3 !important;
+  font-weight:900 !important;color:var(--qs-ink) !important;
+  -webkit-text-fill-color:var(--qs-ink) !important;letter-spacing:-.005em !important;
+}
+#v3root #products .section-subtitle{
+  margin:6px 0 0 !important;font-size:12.5px !important;line-height:1.7 !important;
+  font-weight:500 !important;color:var(--qs-ink-3) !important;
+  -webkit-text-fill-color:var(--qs-ink-3) !important;
+}
+
+/* ---------- active brand banner: only when a brand is chosen ----------- */
+#v3root .active-brand-banner{display:none !important}
+#v3root .active-brand-banner:has(#activeBrandBannerTitle:not(:empty)){
+  display:flex !important;align-items:center !important;justify-content:space-between !important;
+  gap:14px !important;margin:0 0 16px !important;padding:12px 16px !important;
+  border:1px solid var(--qs-line) !important;border-radius:4px !important;
+  background:var(--qs-panel) !important;box-shadow:none !important;
+}
+#v3root .active-brand-banner-copy{display:flex !important;align-items:center !important;gap:12px !important}
+#v3root .active-brand-banner-logo{height:26px !important;width:auto !important;object-fit:contain !important;border:0 !important;background:none !important}
+#v3root .active-brand-banner h2{font-size:14px !important;font-weight:900 !important;color:var(--qs-ink) !important;margin:0 !important;-webkit-text-fill-color:var(--qs-ink) !important}
+#v3root .active-brand-banner p{font-size:11.5px !important;color:var(--qs-ink-3) !important;margin:2px 0 0 !important}
+#v3root .active-brand-banner-reset{
+  flex:0 0 auto;background:#fff !important;border:1px solid var(--qs-line) !important;
+  border-radius:3px !important;padding:8px 13px !important;font-size:12px !important;
+  font-weight:700 !important;color:var(--qs-ink) !important;-webkit-text-fill-color:var(--qs-ink) !important;
+  text-decoration:none !important;box-shadow:none !important;
+}
+
+/* ---------- filter layout ---------------------------------------------- */
+#v3root .catalog-filters{
+  display:grid !important;grid-template-columns:252px minmax(0,1fr) !important;
+  gap:26px !important;align-items:start !important;margin:0 !important;
+}
+#v3root .catalog-results{min-width:0 !important}
+
+/* brand panel */
+#v3root .brand-filter-panel{
+  position:sticky !important;top:16px !important;margin:0 !important;
+  border:1px solid var(--qs-line) !important;border-radius:4px !important;
+  background:#fff !important;box-shadow:none !important;padding:16px !important;
+}
+#v3root .brand-filter-heading{display:block !important;margin:0 0 12px !important;padding:0 !important;border:0 !important;background:none !important}
+#v3root .brand-filter-heading h3{
+  margin:0 !important;font-size:13px !important;font-weight:900 !important;
+  color:var(--qs-ink) !important;-webkit-text-fill-color:var(--qs-ink) !important;letter-spacing:0 !important;
+}
+#v3root #brandFilterSummary{
+  display:block !important;margin-top:3px !important;font-size:11.5px !important;
+  font-weight:600 !important;color:var(--qs-ink-3) !important;-webkit-text-fill-color:var(--qs-ink-3) !important;
+}
+#v3root .brand-filter-search{
+  display:flex !important;align-items:center !important;gap:8px !important;
+  height:38px !important;margin:0 0 10px !important;padding:0 10px !important;
+  border:1px solid var(--qs-line) !important;border-radius:3px !important;
+  background:var(--qs-panel) !important;box-shadow:none !important;
+}
+#v3root .brand-filter-search input{
+  flex:1 1 auto !important;height:100% !important;border:0 !important;background:transparent !important;
+  font-size:12.5px !important;color:var(--qs-ink) !important;-webkit-text-fill-color:var(--qs-ink) !important;
+  outline:none !important;padding:0 !important;
+}
+#v3root .brand-filter-search input::placeholder{color:var(--qs-ink-3) !important;-webkit-text-fill-color:var(--qs-ink-3) !important}
+#v3root .brand-filter-search span[aria-hidden]{color:var(--qs-ink-3) !important;font-size:14px !important}
+#v3root .brand-filter-list{
+  display:flex !important;flex-direction:column !important;gap:2px !important;
+  max-height:min(58vh,520px) !important;min-height:0 !important;
+  overflow-y:auto !important;overflow-x:hidden !important;padding:0 2px 2px 0 !important;
+  scrollbar-width:thin !important;scrollbar-color:#cfd5da #fff !important;
+}
+#v3root .brand-filter-option{
+  display:flex !important;align-items:center !important;justify-content:space-between !important;
+  gap:8px !important;width:100% !important;min-height:0 !important;margin:0 !important;
+  padding:7px 9px !important;border:1px solid transparent !important;border-radius:3px !important;
+  background:#fff !important;box-shadow:none !important;text-align:start !important;
+  font-size:12.5px !important;font-weight:600 !important;line-height:1.5 !important;
+  color:var(--qs-ink-2) !important;-webkit-text-fill-color:var(--qs-ink-2) !important;
+  cursor:pointer;
+}
+#v3root .brand-filter-option:hover{background:var(--qs-panel) !important;color:var(--qs-ink) !important}
+#v3root .brand-filter-option.active,
+#v3root .brand-filter-option[aria-pressed="true"]{
+  background:var(--qs-ink) !important;border-color:var(--qs-ink) !important;
+  color:#fff !important;-webkit-text-fill-color:#fff !important;font-weight:800 !important;
+}
+#v3root .brand-filter-option-name{display:inline-flex !important;align-items:center !important;gap:8px !important;min-width:0 !important}
+#v3root .brand-filter-count{
+  flex:0 0 auto;min-width:0 !important;padding:0 !important;border:0 !important;
+  background:none !important;font-size:11px !important;font-weight:700 !important;
+  color:var(--qs-ink-3) !important;-webkit-text-fill-color:var(--qs-ink-3) !important;
+}
+#v3root .brand-filter-option.active .brand-filter-count{color:#fff !important;-webkit-text-fill-color:#fff !important;opacity:.65 !important}
+
+/* ---------- category chips --------------------------------------------- */
+#v3root .category-filter-heading{
+  display:flex !important;align-items:center !important;justify-content:space-between !important;
+  gap:12px !important;margin:0 0 10px !important;padding:0 !important;border:0 !important;background:none !important;
+}
+#v3root .category-filter-heading h3{
+  margin:0 !important;font-size:13px !important;font-weight:900 !important;
+  color:var(--qs-ink) !important;-webkit-text-fill-color:var(--qs-ink) !important;
+}
+#v3root .category-filter-hint{
+  margin-inline-start:6px !important;font-size:11.5px !important;font-weight:600 !important;
+  color:var(--qs-ink-3) !important;-webkit-text-fill-color:var(--qs-ink-3) !important;
+}
+#v3root .filter-reset{
+  background:#fff !important;border:1px solid var(--qs-line) !important;border-radius:3px !important;
+  padding:7px 12px !important;font-size:12px !important;font-weight:700 !important;
+  color:var(--qs-ink) !important;-webkit-text-fill-color:var(--qs-ink) !important;box-shadow:none !important;
+}
+#v3root #filterBar{
+  display:flex !important;flex-wrap:wrap !important;gap:8px !important;
+  margin:0 0 14px !important;padding:0 !important;border:0 !important;background:none !important;
+}
+#v3root #filterBar .filter-count{
+  margin-inline-start:5px !important;padding:0 !important;border:0 !important;
+  background:none !important;font-size:11px !important;font-weight:700 !important;
+  color:inherit !important;-webkit-text-fill-color:inherit !important;opacity:.55 !important;
+}
+
+/* ---------- toolbar ----------------------------------------------------- */
+#v3root .product-toolbar{
+  display:flex !important;align-items:center !important;justify-content:space-between !important;
+  gap:14px !important;margin:0 0 16px !important;padding:0 0 12px !important;
+  border:0 !important;border-bottom:1px solid var(--qs-line-2) !important;
+  background:none !important;border-radius:0 !important;box-shadow:none !important;
+}
+#v3root .product-toolbar-note{
+  font-size:12px !important;font-weight:600 !important;color:var(--qs-ink-3) !important;
+  -webkit-text-fill-color:var(--qs-ink-3) !important;
+}
+#v3root .product-sort-control{
+  display:inline-flex !important;align-items:center !important;gap:8px !important;
+  font-size:12px !important;font-weight:600 !important;color:var(--qs-ink-2) !important;
+  -webkit-text-fill-color:var(--qs-ink-2) !important;
+}
+#v3root #productSort{
+  height:38px !important;padding:0 10px !important;border:1px solid var(--qs-line) !important;
+  border-radius:3px !important;background:#fff !important;box-shadow:none !important;
+  font-size:12.5px !important;font-weight:700 !important;
+  color:var(--qs-ink) !important;-webkit-text-fill-color:var(--qs-ink) !important;
+}
+
+/* ---------- grid -------------------------------------------------------- */
+#v3root #productGrid{grid-template-columns:repeat(4,minmax(0,1fr)) !important;gap:16px !important}
+/* the card carries the same shape as the homepage shelf: image, brand,
+   name, status, price, one action button. Long catalogue copy stays on the
+   product page itself. */
+#v3root #productGrid .product-description{display:none !important}
+#v3root #productGrid .product-card .product-info{gap:5px !important}
+#v3root #productGrid .product-card .card-cart-actions{margin-top:auto !important;padding-top:10px !important}
+#v3root #productGrid .product-card .product-card-status{margin:0 !important}
+
+/* ---------- disclaimer -------------------------------------------------- */
+#v3root .disclaimer{
+  margin:26px 0 0 !important;padding:14px 0 0 !important;
+  border:0 !important;border-top:1px solid var(--qs-line-2) !important;
+  border-radius:0 !important;background:none !important;box-shadow:none !important;
+  font-size:11.5px !important;line-height:1.9 !important;
+  color:var(--qs-ink-3) !important;-webkit-text-fill-color:var(--qs-ink-3) !important;
+}
+
+/* ---------- brand wordmark strip --------------------------------------- */
+#v3root .brands-strip{
+  display:flex !important;flex-wrap:wrap !important;align-items:center !important;
+  justify-content:space-between !important;gap:18px !important;
+  margin:0 !important;padding:20px 0 !important;
+  border:0 !important;border-top:1px solid var(--qs-line) !important;
+  border-bottom:1px solid var(--qs-line) !important;
+  border-radius:0 !important;background:none !important;box-shadow:none !important;
+}
+#v3root .brands-strip .brand-word{
+  padding:0 !important;border:0 !important;border-radius:0 !important;background:none !important;
+  box-shadow:none !important;text-decoration:none !important;
+  font-family:'Inter',sans-serif !important;font-size:14px !important;font-weight:800 !important;
+  letter-spacing:.08em !important;color:#aeb5bc !important;-webkit-text-fill-color:#aeb5bc !important;
+  white-space:nowrap !important;
+}
+
+/* ---------- about box --------------------------------------------------- */
+#v3root #about .about-box{
+  border:1px solid var(--qs-line) !important;border-radius:4px !important;
+  background:#fff !important;box-shadow:none !important;padding:20px 22px !important;
+  font-size:13.5px !important;line-height:1.95 !important;
+  color:var(--qs-ink-2) !important;-webkit-text-fill-color:var(--qs-ink-2) !important;
+}
+#v3root #about .section-title{font-size:20px !important}
+
+/* ---------- footer whatsapp buttons ------------------------------------ */
+#v3root footer .footer-whatsapp-row{display:flex !important;flex-wrap:wrap !important;gap:10px !important}
+#v3root footer .footer-whatsapp-row .button-primary{
+  background:var(--qs-green) !important;border:0 !important;border-radius:3px !important;
+  padding:11px 16px !important;font-size:12.5px !important;font-weight:700 !important;
+  color:#fff !important;-webkit-text-fill-color:#fff !important;box-shadow:none !important;
+}
+
+/* ---------- tablets ----------------------------------------------------- */
+@media (max-width:1100px){
+  #v3root #productGrid{grid-template-columns:repeat(3,minmax(0,1fr)) !important}
+  #v3root .catalog-filters{grid-template-columns:220px minmax(0,1fr) !important;gap:20px !important}
+}
+
+/* ---------- phones ------------------------------------------------------ */
+@media (max-width:860px){
+  #v3root #products{padding-top:18px !important}
+  #v3root #products .section-heading{margin:0 0 14px !important}
+  #v3root #products .section-title{font-size:20px !important}
+  #v3root #products .section-subtitle{font-size:11.5px !important;margin-top:4px !important}
+
+  #v3root .catalog-filters{grid-template-columns:1fr !important;gap:12px !important}
+  #v3root .brand-filter-panel{position:static !important;top:auto !important;padding:12px !important}
+  #v3root .brand-filter-heading{margin:0 0 8px !important}
+  #v3root .brand-filter-list{
+    max-height:188px !important;min-height:0 !important;gap:1px !important;
+    padding:0 2px 2px 0 !important;
+  }
+  #v3root .brand-filter-option{padding:6px 8px !important;font-size:12px !important}
+
+  #v3root .category-filter-heading{margin:0 0 8px !important}
+  #v3root .category-filter-hint{display:none !important}
+  #v3root #filterBar{gap:7px !important;margin:0 0 12px !important}
+
+  #v3root .product-toolbar{
+    flex-wrap:wrap !important;gap:8px !important;margin:0 0 12px !important;padding:0 0 10px !important;
+  }
+  #v3root .product-toolbar-note{font-size:11.5px !important}
+  #v3root #productSort{height:34px !important;font-size:12px !important}
+
+  #v3root #productGrid{grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:10px !important}
+
+  #v3root .disclaimer{font-size:11px !important;line-height:1.85 !important;margin-top:18px !important}
+
+  #v3root .brands-strip{gap:10px 18px !important;padding:16px 0 !important}
+  #v3root .brands-strip .brand-word{font-size:12.5px !important}
+
+  #v3root #about .about-box{padding:16px !important;font-size:12.5px !important;line-height:1.9 !important}
+}
+
+/* ==========================================================================
+   Card surface + section rhythm.
+   The catalogue's older visual patches are gone from the page, but
+   dawly-unified.css still carries id-level !important rules for these
+   elements, so the block below uses a double-id scope to win cleanly.
+   ========================================================================== */
+
+/* sections stack in source order (the old theme used flex order) */
+#v3root#v3root main{display:block !important}
+#v3root#v3root .section-title::before,
+#v3root#v3root .section-title::after{content:none !important;display:none !important}
+#v3root#v3root .section-heading::before,
+#v3root#v3root .section-heading::after{content:none !important;display:none !important}
+
+#v3root#v3root #productGrid{grid-template-columns:repeat(4,minmax(0,1fr)) !important;gap:16px !important}
+#v3root#v3root .product-card{
+  background:#fff !important;border:1px solid var(--qs-line) !important;border-radius:4px !important;
+  box-shadow:none !important;transform:none !important;overflow:hidden !important;
+}
+#v3root#v3root .product-card:hover{
+  border-color:#cfd5da !important;box-shadow:none !important;transform:none !important;
+}
+#v3root#v3root .product-card .product-visual{
+  background:var(--qs-panel) !important;padding:16px !important;aspect-ratio:1/1 !important;
+  border:0 !important;box-shadow:none !important;
+}
+#v3root#v3root .product-card .product-visual img{
+  width:100% !important;height:100% !important;object-fit:contain !important;
+  opacity:1 !important;transform:none !important;border-radius:0 !important;
+}
+#v3root#v3root .product-card .product-info{
+  padding:14px 14px 16px !important;gap:5px !important;opacity:1 !important;transform:none !important;
+}
+#v3root#v3root .product-card .product-category{
+  background:none !important;border:0 !important;border-radius:0 !important;padding:0 !important;
+  font-family:'Inter',sans-serif !important;font-size:9.5px !important;letter-spacing:.14em !important;
+  text-transform:uppercase !important;font-weight:700 !important;
+  color:var(--qs-ink-3) !important;-webkit-text-fill-color:var(--qs-ink-3) !important;
+}
+#v3root#v3root .product-card .product-name,
+#v3root#v3root .product-card .product-name-link{
+  font-size:13.5px !important;font-weight:700 !important;line-height:1.55 !important;
+  color:var(--qs-ink) !important;-webkit-text-fill-color:var(--qs-ink) !important;
+  text-decoration:none !important;margin:0 !important;
+}
+#v3root#v3root .product-card .product-card-status{
+  margin:0 !important;padding:0 !important;background:none !important;border:0 !important;
+}
+#v3root#v3root .product-card .stock-status{
+  font-size:11px !important;font-weight:700 !important;
+  color:var(--qs-green-dark) !important;-webkit-text-fill-color:var(--qs-green-dark) !important;
+  background:none !important;border:0 !important;padding:0 !important;
+}
+#v3root#v3root .product-card .product-price{
+  display:flex !important;align-items:baseline !important;gap:7px !important;flex-wrap:wrap !important;
+  margin:2px 0 0 !important;padding:0 !important;min-height:0 !important;
+  background:none !important;border:0 !important;box-shadow:none !important;
+  font-size:15px !important;font-weight:900 !important;letter-spacing:0 !important;
+  color:var(--qs-ink) !important;-webkit-text-fill-color:var(--qs-ink) !important;
+  text-shadow:none !important;text-transform:none !important;
+}
+#v3root#v3root .product-card .product-price strong{
+  font-size:15px !important;font-weight:900 !important;
+  color:var(--qs-ink) !important;-webkit-text-fill-color:var(--qs-ink) !important;
+}
+#v3root#v3root .product-card .product-price del{
+  font-size:11.5px !important;font-weight:600 !important;
+  color:var(--qs-ink-3) !important;-webkit-text-fill-color:var(--qs-ink-3) !important;
+}
+#v3root#v3root .product-card .product-price .product-discount{
+  font-size:10.5px !important;font-style:normal !important;font-weight:800 !important;
+  color:var(--qs-red) !important;-webkit-text-fill-color:var(--qs-red) !important;
+  background:#fdeceb !important;border:0 !important;border-radius:20px !important;
+  padding:2px 8px !important;
+}
+#v3root#v3root .product-card .product-price.price-on-request{
+  display:block !important;margin:8px 0 0 !important;padding:0 !important;
+  font-size:13px !important;font-weight:600 !important;line-height:1.6 !important;
+  color:#6B7280 !important;-webkit-text-fill-color:#6B7280 !important;
+  background:transparent !important;border:0 !important;border-radius:0 !important;
+  box-shadow:none !important;min-height:0 !important;width:auto !important;
+  letter-spacing:0 !important;text-transform:none !important;white-space:normal !important;
+}
+#v3root#v3root .product-card .product-price.price-on-request::before,
+#v3root#v3root .product-card .product-price.price-on-request::after{content:none !important;display:none !important}
+#v3root#v3root .product-card .product-add-cart-prominent,
+#v3root#v3root .product-card .home-shelf-add{
+  background:#F8FAFC !important;background-image:none !important;
+  border:1px solid #E2E5EA !important;border-radius:3px !important;box-shadow:none !important;
+  color:#1F2937 !important;-webkit-text-fill-color:#1F2937 !important;
+  font-size:13px !important;font-weight:600 !important;min-height:40px !important;
+  padding:9px 10px !important;margin-top:auto !important;transform:none !important;
+}
+#v3root#v3root .product-card .product-add-cart-prominent *,
+#v3root#v3root .product-card .home-shelf-add *{
+  color:#1F2937 !important;-webkit-text-fill-color:#1F2937 !important;background:none !important;
+}
+#v3root#v3root .product-card .product-add-cart-prominent:hover,
+#v3root#v3root .product-card .home-shelf-add:hover{
+  background:#F1F5F9 !important;border-color:#CBD5E1 !important;
+}
+#v3root#v3root .product-card .add-cart-icon{display:none !important}
+#v3root#v3root .product-card .product-offer-countdown,
+#v3root#v3root .product-card .product-card-countdown,
+#v3root#v3root .product-card .offer-countdown-units{display:none !important}
+#v3root#v3root .product-card .product-card-tools{display:none !important}
+#v3root#v3root .product-card .card-cart-actions{margin-top:auto !important;padding-top:10px !important}
+#v3root#v3root #productGrid .product-description{display:none !important}
+
+@media (max-width:1100px){
+  #v3root#v3root #productGrid{grid-template-columns:repeat(3,minmax(0,1fr)) !important}
+}
+@media (max-width:860px){
+  #v3root#v3root #productGrid{grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:10px !important}
+  #v3root#v3root .product-card .product-info{padding:10px 10px 12px !important;gap:4px !important}
+  #v3root#v3root .product-card .product-name,
+  #v3root#v3root .product-card .product-name-link{font-size:11.5px !important;line-height:1.5 !important}
+  #v3root#v3root .product-card .product-price,
+  #v3root#v3root .product-card .product-price strong{font-size:13px !important}
+  #v3root#v3root .product-card .product-add-cart-prominent,
+  #v3root#v3root .product-card .home-shelf-add{font-size:12px !important;min-height:36px !important}
+}
+
+/* ==========================================================================
+   Small utilities the catalogue relied on from the old theme
+   ========================================================================== */
+#v3root#v3root .sr-only{
+  position:absolute !important;width:1px !important;height:1px !important;
+  padding:0 !important;margin:-1px !important;overflow:hidden !important;
+  clip:rect(0 0 0 0) !important;white-space:nowrap !important;border:0 !important;
+}
+#v3root#v3root .brand-filter-panel{color:var(--qs-ink) !important}
+#v3root#v3root .brand-filter-option{
+  height:auto !important;min-height:34px !important;line-height:1.5 !important;
+}
+#v3root#v3root .brand-filter-option span{line-height:1.5 !important}
+#v3root#v3root .brand-filter-option-name span{font-size:12.5px !important;line-height:1.5 !important}
+#v3root#v3root .brand-filter-option-name{gap:8px !important}
+
+/* cards: square image, single price line, quiet status */
+#v3root#v3root .product-card .product-visual{min-height:0 !important}
+#v3root#v3root .product-card .product-price-note{display:none !important}
+#v3root#v3root .product-card .product-card-status{
+  font-size:11px !important;line-height:1.6 !important;min-height:0 !important;
+  color:var(--qs-green-dark) !important;-webkit-text-fill-color:var(--qs-green-dark) !important;
+}
+#v3root#v3root .product-card .product-card-status *{
+  color:var(--qs-green-dark) !important;-webkit-text-fill-color:var(--qs-green-dark) !important;
+  background:none !important;border:0 !important;padding:0 !important;
+}
+#v3root#v3root .product-card .product-price{align-items:center !important}
+
+/* the header keeps the homepage's mobile shape: no hamburger in the row */
+#v3root#v3root .head-actions .mobile-menu-trigger{display:none !important}
+#v3root#v3root .head-actions .v2-menu-btn{display:none !important}
+
+/* ---------- final pass: status text, one-line price, brand rows --------- */
+#v3root#v3root .product-card .stock-status,
+#v3root#v3root .product-card .product-card-status,
+#v3root#v3root .product-card .product-card-status span{
+  background:none !important;background-image:none !important;
+  border:0 !important;border-radius:0 !important;box-shadow:none !important;
+  padding:0 !important;margin:0 !important;
+  font-size:11px !important;font-weight:700 !important;line-height:1.7 !important;
+  color:var(--qs-green-dark) !important;-webkit-text-fill-color:var(--qs-green-dark) !important;
+  min-height:0 !important;
+}
+#v3root#v3root .product-card .stock-status::before,
+#v3root#v3root .product-card .stock-status::after{content:none !important;display:none !important}
+
+#v3root#v3root .product-card .product-price{gap:6px !important;flex-wrap:wrap !important}
+#v3root#v3root .product-card .product-price del{font-size:11px !important}
+#v3root#v3root .product-card .product-price .product-discount{
+  font-size:10px !important;padding:1px 6px !important;
+}
+#v3root#v3root .product-card .product-price-note{display:none !important}
+
+/* brand rows: logo box scaled to the row, no overlap */
+#v3root#v3root .brand-filter-list{gap:3px !important}
+#v3root#v3root .brand-filter-option{min-height:40px !important;padding:5px 8px !important}
+#v3root#v3root .brand-filter-logo,
+#v3root#v3root .brand-filter-monogram{
+  width:36px !important;height:24px !important;flex:0 0 36px !important;
+  padding:2px 3px !important;border-radius:4px !important;
+}
+#v3root#v3root .brand-filter-option-name span:last-child{font-size:12.5px !important;font-weight:600 !important}
+#v3root#v3root .brand-filter-option.active .brand-filter-option-name span:last-child{font-weight:800 !important}
+
+@media (max-width:860px){
+  #v3root#v3root .brand-filter-option{min-height:34px !important;padding:4px 7px !important}
+  #v3root#v3root .brand-filter-logo,
+  #v3root#v3root .brand-filter-monogram{width:30px !important;height:20px !important;flex:0 0 30px !important}
+}
+
+/* price line: current price, old price and the discount chip on one row */
+#v3root#v3root .product-card .product-price{
+  flex-wrap:nowrap !important;gap:5px !important;overflow:hidden !important;
+}
+#v3root#v3root .product-card .product-price strong{font-size:14px !important;white-space:nowrap !important}
+#v3root#v3root .product-card .product-price del{font-size:10.5px !important;white-space:nowrap !important}
+#v3root#v3root .product-card .product-price .product-discount{
+  font-size:9.5px !important;padding:1px 5px !important;white-space:nowrap !important;flex:0 0 auto !important;
+}
+
+/* info column: stack from the top, action button pinned to the bottom */
+#v3root#v3root .product-card .product-info{justify-content:flex-start !important}
+#v3root#v3root .product-card .product-price{margin:2px 0 0 !important;flex:0 0 auto !important}
+#v3root#v3root .product-card .card-cart-actions{margin-top:auto !important}
+#v3root#v3root .brand-filter-search .sr-only{
+  clip-path:inset(50%) !important;position:absolute !important;
+  width:1px !important;height:1px !important;overflow:hidden !important;
+}
+
+/* nav: one clean active state, no legacy underline */
+#v3root#v3root .masthead .main-nav .nav-link{
+  text-decoration:none !important;border:0 !important;box-shadow:none !important;
+  background:none !important;
+}
+#v3root#v3root .masthead .main-nav .nav-link::before,
+#v3root#v3root .masthead .main-nav .nav-link::after{content:none !important;display:none !important}
+#v3root#v3root .masthead .main-nav .nav-link.active{
+  color:var(--qs-ink) !important;-webkit-text-fill-color:var(--qs-ink) !important;
+  font-weight:800 !important;
+}
+
+/* mobile: the dock owns the bottom of the page, so the duplicate floating
+   cart and quick-menu buttons step aside (the assistant button lifts above it) */
+@media (max-width:700px){
+  #v3root .dawly-mini-cart-launcher,
+  #v3root .dawly-quick-menu-slot{display:none !important}
+  #v3root .floating-contact-widget{bottom:84px !important}
+}
+
+/* brand search: placeholder does the work, drop the decorative glyph */
+#v3root#v3root .brand-filter-search > span[aria-hidden]{display:none !important}
+
+@media (max-width:860px){
+  #v3root#v3root .product-card .product-price{
+    flex-wrap:wrap !important;gap:4px !important;overflow:visible !important;
+  }
+  #v3root#v3root .product-card .product-price strong{font-size:13px !important}
+  #v3root#v3root .product-card .product-price del{font-size:10px !important}
+  #v3root#v3root .product-card .product-price .product-discount{font-size:9px !important;padding:1px 5px !important}
+}
+
+/* ---------- mobile: brand filter as a closed accordion with a count ------ */
+#v3root .qs-brand-toggle{display:none}
+@media (max-width:860px){
+  #v3root#v3root .brand-filter-panel{padding:0 !important;overflow:hidden !important}
+  #v3root#v3root .brand-filter-panel .brand-filter-heading{display:none !important}
+  #v3root#v3root .qs-brand-toggle{
+    display:flex !important;align-items:center !important;justify-content:space-between !important;
+    gap:10px !important;width:100% !important;padding:14px 14px !important;
+    background:#fff !important;border:0 !important;cursor:pointer;
+    font-family:inherit !important;font-size:13.5px !important;font-weight:800 !important;
+    color:var(--qs-ink) !important;-webkit-text-fill-color:var(--qs-ink) !important;
+  }
+  #v3root#v3root .qs-brand-toggle b{
+    font-weight:600 !important;font-size:11.5px !important;
+    color:var(--qs-ink-3) !important;-webkit-text-fill-color:var(--qs-ink-3) !important;
+    margin-inline-start:auto !important;
+  }
+  #v3root#v3root .qs-brand-toggle i{
+    font-style:normal !important;font-size:15px !important;line-height:1 !important;
+    color:var(--qs-ink-3) !important;transition:transform .15s ease;
+  }
+  #v3root#v3root .brand-filter-panel.qs-open .qs-brand-toggle i{transform:rotate(180deg)}
+  #v3root#v3root .brand-filter-panel:not(.qs-open) .brand-filter-search,
+  #v3root#v3root .brand-filter-panel:not(.qs-open) .brand-filter-list{display:none !important}
+  #v3root#v3root .brand-filter-panel.qs-open{padding:0 0 12px !important}
+  #v3root#v3root .brand-filter-panel.qs-open .brand-filter-search{margin:0 12px 8px !important}
+  #v3root#v3root .brand-filter-panel.qs-open .brand-filter-list{margin:0 12px !important;max-height:220px !important}
+}
+
+</style>
+<style id="brand-cards-20261211">
+/* Brand cards: tidy logo + product-count cards for the catalog brand filter */
+#v3root#v3root .brand-filter-panel{background:#fff!important;border:1px solid #e6e9ee!important;border-radius:16px!important;padding:14px!important;box-shadow:0 6px 20px rgba(17,24,32,.05)!important}
+#v3root#v3root .brand-filter-heading{align-items:flex-start!important;margin:0 0 10px!important}
+#v3root#v3root .brand-filter-heading h3{font-size:16px!important;font-weight:900!important;color:#17191c!important;margin:0!important;line-height:1.3!important}
+#v3root#v3root .brand-filter-heading #brandFilterSummary{display:inline-block!important;margin-top:6px!important;padding:2px 9px!important;border-radius:999px!important;background:#fdeff1!important;color:#b3121f!important;font-size:11px!important;font-weight:800!important;line-height:1.7!important}
+#v3root#v3root .brand-filter-search{display:flex!important;flex-direction:row!important;align-items:center!important;gap:8px!important;height:44px!important;min-height:44px!important;margin:0 0 11px!important;padding:0 13px!important;background:#f7f8fa!important;border:1px solid #e2e6ea!important;border-radius:999px!important;box-shadow:none!important;overflow:hidden!important;direction:rtl!important;box-sizing:border-box!important}
+#v3root#v3root .brand-filter-search>span[aria-hidden]{display:flex!important;align-items:center!important;justify-content:center!important;flex:0 0 18px!important;width:18px!important;height:18px!important;font-size:20px!important;line-height:1!important;color:#8d97a2!important}
+#v3root#v3root .brand-filter-search input{display:block!important;flex:1 1 0!important;width:0!important;min-width:0!important;height:100%!important;padding:0!important;margin:0!important;border:0!important;background:transparent!important;box-shadow:none!important;font-family:inherit!important;font-size:13px!important;font-weight:700!important;color:#202832!important;-webkit-text-fill-color:#202832!important;text-align:right!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#v3root#v3root .brand-filter-search input::placeholder{color:#98a1ab!important;-webkit-text-fill-color:#98a1ab!important;font-size:13px!important;font-weight:600!important;opacity:1!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#v3root#v3root .brand-filter-list{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;margin:0!important;padding:0!important;max-height:none!important;min-height:0!important;height:auto!important;overflow:visible!important;touch-action:auto!important;align-items:stretch!important}
+#v3root#v3root .brand-filter-option{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:7px!important;width:100%!important;height:100%!important;min-height:0!important;padding:10px 8px!important;margin:0!important;background:#fff!important;border:1px solid #e6e9ee!important;border-radius:14px!important;box-shadow:0 1px 2px rgba(17,24,32,.05)!important;text-align:center!important;transform:none!important;transition:border-color .15s ease,box-shadow .15s ease,transform .15s ease!important}
+#v3root#v3root .brand-filter-option:hover{background:#fff!important;border-color:#f2b9c0!important;box-shadow:0 6px 16px rgba(200,16,46,.10)!important;transform:translateY(-1px)!important}
+#v3root#v3root .brand-filter-option.active{background:#fff5f6!important;border-color:#c8102e!important;box-shadow:0 6px 16px rgba(200,16,46,.16)!important}
+#v3root#v3root .brand-filter-option-name{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:7px!important;width:100%!important;min-width:0!important;color:#202832!important;font-weight:800!important}
+#v3root#v3root .brand-filter-logo,#v3root#v3root .brand-filter-monogram{width:100%!important;max-width:108px!important;height:40px!important;flex:0 0 40px!important;padding:4px 8px!important;border:0!important;border-radius:10px!important;background:#f5f6f8!important;box-sizing:border-box!important}
+#v3root#v3root .brand-filter-logo{object-fit:contain!important}
+#v3root#v3root .brand-filter-monogram{display:inline-grid!important;place-items:center!important;background:#fdeff1!important;color:#b3121f!important;font:900 15px/1 Arial,sans-serif!important;letter-spacing:.5px!important}
+#v3root#v3root .brand-filter-option-name>span:last-child{font-size:11.5px!important;font-weight:800!important;line-height:1.35!important;color:#202832!important;max-width:100%!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#v3root#v3root .brand-filter-option.active .brand-filter-option-name>span:last-child{color:#a90d16!important}
+#v3root#v3root .brand-filter-count{display:inline-flex!important;align-items:center!important;justify-content:center!important;min-width:0!important;height:auto!important;padding:1px 9px!important;border-radius:999px!important;background:#f1f3f6!important;color:#5b6570!important;font-size:10.5px!important;font-weight:800!important;line-height:1.7!important;font-variant-numeric:tabular-nums!important}
+#v3root#v3root .brand-filter-option.active .brand-filter-count{background:#c8102e!important;color:#fff!important}
+#v3root#v3root .brand-filter-option[data-brand-filter="الكل"]{grid-column:1/-1!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;padding:11px 14px!important;background:#fbfbfc!important}
+#v3root#v3root .brand-filter-option[data-brand-filter="الكل"]>span:first-child{font-size:12.5px!important;font-weight:800!important;color:#202832!important;-webkit-text-fill-color:#202832!important}
+#v3root#v3root .brand-filter-option[data-brand-filter="الكل"].active{background:#fff5f6!important}
+#v3root#v3root .brand-filter-option[data-brand-filter="الكل"].active>span:first-child{color:#a90d16!important;-webkit-text-fill-color:#a90d16!important}
+@media(min-width:861px){
+#v3root#v3root .brand-filter-list{max-height:min(58vh,520px)!important;overflow-y:auto!important;overflow-x:hidden!important;padding-inline-end:3px!important;scrollbar-width:thin!important}
+#v3root#v3root .brand-filter-list::-webkit-scrollbar{width:6px!important;display:block!important}
+#v3root#v3root .brand-filter-list::-webkit-scrollbar-thumb{background:#d5dae0!important;border-radius:6px!important}
+}
+@media(max-width:860px){
+#v3root#v3root .brand-filter-panel{padding:0!important;border-radius:16px!important;overflow:hidden!important}
+#v3root#v3root .qs-brand-toggle{padding:14px!important;font-size:13.5px!important}
+#v3root#v3root .qs-brand-toggle b{padding:2px 10px!important;border-radius:999px!important;background:#fdeff1!important;color:#b3121f!important;font-size:11px!important;font-weight:800!important}
+#v3root#v3root .brand-filter-panel.qs-open{padding:0 0 12px!important}
+#v3root#v3root .brand-filter-panel.qs-open .brand-filter-search{margin:2px 12px 11px!important}
+#v3root#v3root .brand-filter-panel.qs-open .brand-filter-list{margin:0!important;padding:0 12px!important;max-height:none!important;overflow:visible!important}
+#v3root#v3root .brand-filter-empty{margin:10px 2px!important}
+#v3root#v3root .brand-filter-list:focus-visible{outline:2px solid rgba(200,16,46,.35)!important;outline-offset:5px!important;border-radius:16px!important}
+}
+</style>
+<style id="brand-wall-20261211">
+/* Brand wall: logo tiles with the product count, instead of the card grid. */
+/* Idea 2 — brand wall: borderless logo tiles with hairline dividers. */
+#v3root#v3root .brand-filter-panel{background:#fff!important;border:1px solid #e6e9ee!important;border-radius:16px!important;padding:14px!important;box-shadow:0 6px 20px rgba(17,24,32,.05)!important}
+#v3root#v3root .brand-filter-heading{align-items:flex-start!important;margin:0 0 10px!important}
+#v3root#v3root .brand-filter-heading h3{font-size:16px!important;font-weight:900!important;color:#17191c!important;margin:0!important;line-height:1.3!important}
+#v3root#v3root .brand-filter-heading #brandFilterSummary{display:inline-block!important;margin-top:6px!important;padding:2px 9px!important;border-radius:999px!important;background:#fdeff1!important;color:#b3121f!important;font-size:11px!important;font-weight:800!important;line-height:1.7!important}
+#v3root#v3root .brand-filter-search{display:flex!important;flex-direction:row!important;align-items:center!important;gap:8px!important;height:42px!important;min-height:42px!important;margin:0 0 6px!important;padding:0 13px!important;background:#f7f8fa!important;border:1px solid #e2e6ea!important;border-radius:999px!important;box-shadow:none!important;overflow:hidden!important;direction:rtl!important;box-sizing:border-box!important}
+#v3root#v3root .brand-filter-search>span[aria-hidden]{display:flex!important;align-items:center!important;justify-content:center!important;flex:0 0 18px!important;width:18px!important;height:18px!important;font-size:20px!important;line-height:1!important;color:#8d97a2!important}
+#v3root#v3root .brand-filter-search input{display:block!important;flex:1 1 0!important;width:0!important;min-width:0!important;height:100%!important;padding:0!important;margin:0!important;border:0!important;background:transparent!important;box-shadow:none!important;font-family:inherit!important;font-size:13px!important;font-weight:700!important;color:#202832!important;-webkit-text-fill-color:#202832!important;text-align:right!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#v3root#v3root .brand-filter-search input::placeholder{color:#98a1ab!important;-webkit-text-fill-color:#98a1ab!important;font-size:13px!important;font-weight:600!important;opacity:1!important}
+#v3root#v3root .brand-filter-list{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:0!important;margin:0!important;padding:0!important;max-height:none!important;min-height:0!important;height:auto!important;overflow:visible!important;border-top:1px solid #eef1f4!important}
+@media(min-width:861px){
+#v3root#v3root .brand-filter-list{max-height:min(78vh,880px)!important;overflow-y:auto!important;overflow-x:hidden!important;padding-inline-end:2px!important;scrollbar-width:thin!important}
+#v3root#v3root .brand-filter-list::-webkit-scrollbar{width:6px!important;display:block!important}
+#v3root#v3root .brand-filter-list::-webkit-scrollbar-thumb{background:#d8dde3!important;border-radius:6px!important}
+}
+#v3root#v3root .brand-filter-option{position:relative!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:6px!important;width:100%!important;height:auto!important;min-height:0!important;padding:10px 8px 8px!important;margin:0!important;background:transparent!important;border:0!important;border-bottom:1px solid #f2f4f7!important;border-radius:0!important;box-shadow:none!important;transform:none!important;transition:background .15s ease!important}
+#v3root#v3root .brand-filter-option:hover{background:#fffafb!important}
+#v3root#v3root .brand-filter-option:hover .brand-filter-option-name>span:last-child{color:#a90d16!important}
+#v3root#v3root .brand-filter-option.active{background:#fff6f7!important;box-shadow:inset 0 0 0 1px #f3c3c9!important}
+#v3root#v3root .brand-filter-option-name{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:7px!important;width:100%!important;min-width:0!important}
+#v3root#v3root .brand-filter-logo,#v3root#v3root .brand-filter-monogram{width:100%!important;max-width:96px!important;height:40px!important;flex:0 0 40px!important;padding:5px 7px!important;border:0!important;border-radius:11px!important;background:#f7f8fa!important;box-sizing:border-box!important}
+#v3root#v3root .brand-filter-logo{object-fit:contain!important}
+#v3root#v3root .brand-filter-monogram{display:inline-grid!important;place-items:center!important;width:40px!important;max-width:40px!important;height:40px!important;flex:0 0 40px!important;border-radius:50%!important;background:#f4f6f8!important;color:#7d8792!important;font:900 13px/1 Arial,sans-serif!important;letter-spacing:.3px!important}
+#v3root#v3root .brand-filter-option-name>span:last-child{font-size:12px!important;font-weight:750!important;line-height:1.3!important;color:#3d4752!important;white-space:nowrap!important;max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#v3root#v3root .brand-filter-option.active .brand-filter-option-name>span:last-child{color:#a90d16!important;font-weight:800!important}
+#v3root#v3root .brand-filter-count{position:absolute!important;top:9px!important;inset-inline-start:9px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;min-width:0!important;height:18px!important;padding:0 6px!important;border-radius:999px!important;background:#fff!important;border:1px solid #e7eaee!important;color:#7b858f!important;font-size:10px!important;font-weight:800!important;line-height:1!important;font-variant-numeric:tabular-nums!important}
+#v3root#v3root .brand-filter-option.active .brand-filter-count{background:#c8102e!important;color:#fff!important}
+#v3root#v3root .brand-filter-option[data-brand-filter="الكل"]{grid-column:1/-1!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;padding:13px 4px!important;border-bottom:1px solid #e9edf1!important}
+#v3root#v3root .brand-filter-option[data-brand-filter="الكل"]>span:first-child{font-size:13px!important;font-weight:800!important;color:#202832!important;-webkit-text-fill-color:#202832!important}
+#v3root#v3root .brand-filter-option[data-brand-filter="الكل"] .brand-filter-count{position:static!important;background:#fdeff1!important;color:#b3121f!important;height:20px!important;padding:0 9px!important;font-size:10.5px!important}
+#v3root#v3root .brand-filter-option[data-brand-filter="الكل"].active .brand-filter-count{background:#c8102e!important;color:#fff!important}
+#v3root#v3root .brand-filter-option:nth-last-child(1),#v3root#v3root .brand-filter-option:nth-last-child(2){border-bottom:0!important}
+@media(max-width:860px){
+#v3root#v3root .brand-filter-panel{padding:0!important;border-radius:16px!important;overflow:hidden!important}
+#v3root#v3root .qs-brand-toggle{padding:14px!important;font-size:13.5px!important}
+#v3root#v3root .qs-brand-toggle b{padding:2px 10px!important;border-radius:999px!important;background:#fdeff1!important;color:#b3121f!important;font-size:11px!important;font-weight:800!important}
+#v3root#v3root .brand-filter-panel.qs-open{padding:0 0 10px!important}
+#v3root#v3root .brand-filter-panel.qs-open .brand-filter-search{margin:2px 12px 6px!important}
+#v3root#v3root .brand-filter-panel.qs-open .brand-filter-list{margin:0 12px!important;grid-template-columns:repeat(3,minmax(0,1fr))!important}
+#v3root#v3root .brand-filter-option[data-brand-filter="الكل"]{margin:0 -12px!important;padding:13px 16px!important}
+#v3root#v3root .brand-filter-list:focus-visible{outline:2px solid rgba(200,16,46,.35)!important;outline-offset:5px!important;border-radius:16px!important}
+}
+
+/* keyboard focus on the brand list: keep a visible ring, on-brand red */
+#v3root#v3root .brand-filter-list:focus,#v3root#v3root .brand-filter-list:focus-visible{outline:2px solid rgba(200,16,46,.35)!important;outline-offset:3px!important;border-radius:14px!important}
+</style>
+
+<script id="brand-page-count">
+(function(){
+  function paint(text){
+    var m=String(text||"").match(/\u0645\u0646\s*([\d\u0660-\u0669]+)/);
+    var total=m?m[1]:null;
+    var el=document.querySelector("[data-brand-count]");
+    if(el&&total)el.textContent=total;
+  }
+  function watch(){
+    var node=document.querySelector(".product-results-count");
+    if(!node)return;
+    paint(node.textContent);
+    if(window.MutationObserver)new MutationObserver(function(){paint(node.textContent);}).observe(node,{childList:true,characterData:true,subtree:true});
+  }
+  window.addEventListener("dawly-products-updated",function(){setTimeout(watch,120);});
+  window.addEventListener("dawly-catalog-ready",function(){setTimeout(watch,120);});
+  document.addEventListener("DOMContentLoaded",function(){setTimeout(watch,600);});
+})();
+</script>
+</body></html>
+
+
