@@ -712,8 +712,7 @@ html.dawly-add-mode .admin-brand{display:none!important}
       })();
       </script>
             <div class="admin-welcome"><div><span class="admin-eyebrow">لوحة التحكم</span><h2>أهلاً بك في إدارة المتجر 👋</h2><p>تابع منتجاتك وطلبات العملاء وكل نشاط المتجر من مكان واحد.</p></div><a class="link light" href="index.html">فتح المتجر ↗</a></div>
-      <article class="overview-panel" id="stockNotificationCard" style="margin:0 0 18px;border:1px solid #f0dfe0"><div class="overview-panel-head"><div><h4>🔔 تنبيهات المخزون على الموبايل</h4><small>إشعار عند نفاد منتج أو وصوله للحد الأدنى أثناء فتح لوحة الإدارة</small></div><span class="overview-chip" id="stockNotificationState">غير مفعّلة</span></div><p class="muted" style="margin:8px 0 12px">التنبيهات مجانية. اسمح للمتصفح بإرسال الإشعارات، واترك لوحة الإدارة مفتوحة لاستقبال التنبيه عند تغيّر المخزون.</p><div class="actions"><button type="button" class="red" id="enableStockNotifications">تفعيل إشعارات الموبايل</button><button type="button" class="light" id="testStockNotification">إرسال إشعار تجريبي</button></div><p class="status" id="stockNotificationStatus" aria-live="polite" style="margin-top:10px"></p></article>
-      <section class="overview-section" aria-label="ملخص أداء المتجر">
+      <article class="overview-panel" id="stockNotificationCard" style="margin:0 0 18px;border:1px solid #f0dfe0"><div class="overview-panel-head"><div><h4>🔔 تنبيهات المخزون على الموبايل</h4><small>إشعار عند نفاد منتج أو وصوله للحد الأدنى أثناء فتح لوحة الإدارة</small></div><span class="overview-chip" id="stockNotificationState">غير مفعّلة</span></div><p class="muted" style="margin:8px 0 12px">التنبيهات مجانية. اسمح للمتصفح بإرسال الإشعارات، واترك لوحة الإدارة مفتوحة لاستقبال التنبيه عند تغيّر المخزون.</p><div class="actions"><button type="button" class="red" id="enableStockNotifications">تفعيل إشعارات الموبايل</button><button type="button" class="light" id="testStockNotification">إرسال إشعار تجريبي</button></div><p class="status" id="stockNotificationStatus" aria-live="polite" style="margin-top:10px"></p></article><article class="overview-panel" id="pushNotificationCard" style="margin:0 0 18px;border:1px solid #f0dfe0"><div class="overview-panel-head"><div><h4>📣 إشعارات الزوار والطلبات</h4><small>إشعار على موبايلك عند أي زيارة جديدة أو طلب جديد، حتى لو الصفحة مقفولة</small></div><span class="overview-chip" id="pushNotificationState">جارٍ الفحص…</span></div><p class="muted" style="margin:8px 0 12px" id="pushNotificationHint">هذه الإشعارات بتوصل على الهاتف المسجّل فقط. لو مكتوب «غير مفعّلة» اضغط الرابط وسجّل الهاتف مرة واحدة.</p><div class="actions"><a class="light" href="/push-optin" style="display:inline-block;text-decoration:none;padding:10px 16px;border-radius:10px" id="pushOptInLink">تفعيل على هذا الهاتف</a></div><p class="status" id="pushNotificationStatus" aria-live="polite" style="margin-top:10px"></p></article>      <section class="overview-section" aria-label="ملخص أداء المتجر">
         <div class="overview-heading"><div><span class="admin-eyebrow">نظرة سريعة</span><h3>أداء المتجر</h3></div><button type="button" class="light" id="overviewRefresh">تحديث البيانات</button></div>
         <div class="overview-metrics">
           <article class="overview-metric"><span>مبيعات الشهر</span><strong id="homeMonthSales">—</strong><small>الطلبات المؤكدة والمشحونة والمسلّمة</small></article>
@@ -2277,6 +2276,47 @@ function notifyInventoryChanges(){
  try{localStorage.setItem(STOCK_NOTICE_SNAPSHOT_KEY,JSON.stringify(current));}catch(_){}
  if("Notification" in window&&Notification.permission==="granted")notices.forEach(function(n){showStockNotice(n.title,n.body,"dawly-stock-"+n.tag).catch(function(err){console.warn("Stock notification failed",err);});});
 }
+/* The chip used to read "غير مفعّلة" on every reload even when the phone had already
+   allowed notifications, so the admin card looked off while it was working. */
+function syncStockNotificationState(){
+ const chip=$("stockNotificationState");
+ const button=$("enableStockNotifications");
+ const statusEl=$("stockNotificationStatus");
+ if(!("Notification" in window)){if(chip)chip.textContent="المتصفح لا يدعمها";return;}
+ if(Notification.permission==="granted"){
+  if(chip){chip.textContent="مفعّلة";chip.style.background="#e9f8ef";chip.style.color="#14663a";}
+  if(button)button.textContent="إرسال إشعار تجريبي";
+  if(statusEl&&!statusEl.textContent)statusEl.textContent="الإشعارات مفعّلة على هذا الجهاز.";
+  getStockNoticeRegistration().catch(function(error){console.warn("Stock notification worker:",error);});
+  return;
+ }
+ if(chip){chip.textContent=Notification.permission==="denied"?"محظورة من المتصفح":"غير مفعّلة";chip.style.background="";chip.style.color="";}
+ if(button)button.textContent="تفعيل إشعارات الموبايل";
+}
+syncStockNotificationState();
+/* The visitor/order notifications arrive by web push, so the only thing that can be
+   checked from the page is whether this device holds a push subscription and whether
+   the server still has a key to send with. */
+async function syncPushNotificationState(){
+ const chip=$("pushNotificationState");
+ const statusEl=$("pushNotificationStatus");
+ if(!chip)return;
+ let subscribed=false;
+ try{
+  const registrations=await navigator.serviceWorker.getRegistrations();
+  const pushRegistration=registrations.filter(function(registration){return String(registration.scope).indexOf("/push/")!==-1;})[0];
+  if(pushRegistration&&pushRegistration.pushManager)subscribed=!!(await pushRegistration.pushManager.getSubscription());
+ }catch(error){console.warn("Push state:",error);}
+ chip.textContent=subscribed?"مفعّلة":"غير مفعّلة";
+ chip.style.background=subscribed?"#e9f8ef":"";
+ chip.style.color=subscribed?"#14663a":"";
+ try{
+  const response=await fetch("/api/admin/onesignal-key",{cache:"no-store"});
+  const data=await response.json().catch(function(){return {};});
+  if(statusEl&&data&&data.configured===false)statusEl.textContent="مفتاح الإرسال غير محفوظ على السيرفر: الإشعارات مش هتوصل لحد ما يتحفظ من /push-key.";
+ }catch(error){}
+}
+syncPushNotificationState();
 const stockNoticeButton=$("enableStockNotifications");
 if(stockNoticeButton)stockNoticeButton.addEventListener("click",async function(){
  const statusEl=$("stockNotificationStatus");stockNoticeButton.disabled=true;
@@ -2285,7 +2325,7 @@ if(stockNoticeButton)stockNoticeButton.addEventListener("click",async function()
   const permission=await Notification.requestPermission();
   if(permission!=="granted")throw new Error(permission==="denied"?"تم رفض الإشعارات من إعدادات المتصفح.":"لم يتم السماح بالإشعارات.");
   await getStockNoticeRegistration();
-  $("stockNotificationState").textContent="مفعّلة";
+  syncStockNotificationState();
   statusEl.textContent="تم تفعيل الإشعارات على هذا الجهاز. اترك لوحة الإدارة مفتوحة لمراقبة تغيّرات المخزون.";
   await showStockNotice("تم تفعيل تنبيهات الدولي","سننبهك عند نفاد منتج أو وصوله لحد المخزون.","dawly-stock-test");
  }catch(error){statusEl.textContent=error.message||"تعذر تفعيل الإشعارات.";}

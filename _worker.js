@@ -1104,7 +1104,32 @@ async function resolvePushKey(env) {
   }
 }
 
+/* Every server-side push attempt is written down, so "the notification did not arrive"
+   can be answered from the record instead of guessed at. */
+async function logPushAttempt(env, stage, message) {
+  if (!env || !env.VISITS_DB) return;
+  try {
+    await env.VISITS_DB.prepare("CREATE TABLE IF NOT EXISTS push_logs (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER NOT NULL, stage TEXT, message TEXT, ua TEXT)").run();
+    await env.VISITS_DB.prepare("INSERT INTO push_logs(ts, stage, message, ua) VALUES(?,?,?,?)")
+      .bind(Date.now(), String(stage).slice(0, 60), String(message).slice(0, 300), "server").run();
+  } catch (_) {}
+}
+
 async function sendAdminPush(env, opts) {
+  const result = await sendAdminPushOnce(env, opts);
+  await logPushAttempt(env, "push-send", JSON.stringify({
+    kind: (opts && opts.data && opts.data.kind) || "admin",
+    title: (opts && opts.title) || "",
+    sent: !!result.sent,
+    reason: result.reason || null,
+    id: result.id || null,
+    recipients: result.recipients === undefined ? null : result.recipients,
+    status: result.status || null
+  }));
+  return result;
+}
+
+async function sendAdminPushOnce(env, opts) {
   const apiKey = await resolvePushKey(env);
   if (!apiKey) return { sent: false, reason: "push-not-configured" };
   const payload = {
