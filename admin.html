@@ -951,7 +951,7 @@ html.dawly-add-mode .admin-brand{display:none!important}
 <option>معدات الوقاية الشخصية</option><option>ملابس وأحذية السلامة</option>
 </optgroup>
 <optgroup label="تصنيفات قديمة (تحتاج مراجعة)">
-<option>عدد يدوية</option><option>عدد كهربائية</option><option>مستلزمات الورش</option><option>قياس</option>
+<option>عدد يدوية متنوعة</option><option>عدد يدوية</option><option>عدد كهربائية</option><option>مستلزمات الورش</option><option>قياس</option>
 </optgroup>
 </select><small id="categoryAutoHint" class="muted" aria-live="polite">اختر القسم الفرعي داخل المجموعة الرئيسية. يقترح النظام التصنيف تلقائيًا من اسم المنتج ومواصفاته؛ ويمكنك تغييره يدويًا.</small></div>
             <div class="field"><label for="icon">رمز بديل</label><input id="icon" value="🔧"></div>
@@ -1497,7 +1497,7 @@ function inferDawlyCategory(p){
  const confidence=(strongName&&a.score>=10&&gap>=5)||(a.score>=16&&gap>=7)?"مرتفعة":a.score>=7&&gap>=3?"متوسطة":"ضعيفة";
  return {cat:a.cat,group:a.group,confidence,score:Math.round(a.score),reason:a.matched.slice(0,5).join("، ")+" ("+a.matchedFields.join("، ")+")"+(gap<3?" — توجد احتمالات متقاربة":"")};
 }
-function categoryGroupFor(cat){const rule=DAWLY_CATEGORY_RULES.find(r=>r.cat===cat);return rule?rule.group:({"قياس":"أدوات القياس","عدد يدوية":"العدد اليدوية","عدد كهربائية":"العدد الكهربائية","مستلزمات الورش":"مستلزمات العدد والورش"}[cat]||"");}
+function categoryGroupFor(cat){const rule=DAWLY_CATEGORY_RULES.find(r=>r.cat===cat);return rule?rule.group:({"قياس":"أدوات القياس","عدد يدوية":"العدد اليدوية","عدد يدوية متنوعة":"العدد اليدوية","عدد كهربائية":"العدد الكهربائية","مستلزمات الورش":"مستلزمات العدد والورش"}[cat]||"");}
 function syncCategoryGroupFromSubcategory(){
  const group=$("catGroup"),sub=$("cat");if(!group||!sub)return;
  const opt=sub.options[sub.selectedIndex],legacy=opt&&opt.parentElement&&opt.parentElement.label==="تصنيفات قديمة (تحتاج مراجعة)";
