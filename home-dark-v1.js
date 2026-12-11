@@ -75,6 +75,16 @@
   ;
   css += 'html.hdk,html.hdk body,html.hdk main{-webkit-text-fill-color:inherit}html.hdk body{color:#e7ecf2}';
   var st = document.createElement('style');
+  + 'html.hdk .masthead .brand .lw1-name{color:#fff!important;-webkit-text-fill-color:#fff!important}'
+  + 'html.hdk .masthead .brand .lw1-desc{color:#9aa2ad!important;-webkit-text-fill-color:#9aa2ad!important}'
+  + 'html.hdk .masthead .brand .lw1-rule{background:#d81f36!important}'
+  + 'html.hdk main[data-page="home"] a.text-link{border:0!important;background:transparent!important;box-shadow:none!important;padding:0!important;color:#fff!important;-webkit-text-fill-color:#fff!important;text-decoration:none!important;font-weight:800!important}'
+  + 'html.hdk main[data-page="home"] :is(.dy-brands,.v2-brands,.dawly-showcase-brands){display:flex!important;gap:12px!important;overflow-x:auto!important;padding:4px 16px 10px!important;margin:0 auto!important;max-width:1240px!important}'
+  + 'html.hdk main[data-page="home"] :is(.dy-brands,.v2-brands,.dawly-showcase-brands)>*{flex:0 0 auto!important;width:104px!important;height:62px!important;border:0!important;border-radius:16px!important;background:#f5f6f8!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:8px!important;box-shadow:none!important}'
+  + 'html.hdk main[data-page="home"] :is(.dy-brands,.v2-brands,.dawly-showcase-brands) img{max-height:34px!important;max-width:88px!important;width:auto!important;height:auto!important;object-fit:contain!important;border-radius:0!important}'
+  + 'html.hdk .floating-home-cart{bottom:92px!important;right:16px!important}'
+  + 'html.hdk .floating-contact-widget{bottom:22px!important;right:16px!important}'
+  + '@media (min-width:1024px){html.hdk .hdk-shot{max-width:1120px;margin:0 auto}html.hdk .hdk-shot img{width:100%;height:auto;max-height:520px;object-fit:cover}html.hdk .hdk-in{text-align:center;max-width:1120px;margin:0 auto}html.hdk .masthead .masthead-grid{max-width:1180px;margin:0 auto}html.hdk .main-nav .nav-row{max-width:1180px;margin:0 auto}html.hdk .hdk-row>*{flex:0 0 23%;max-width:280px}}'
   st.textContent = css;
   document.head.appendChild(st);
 
