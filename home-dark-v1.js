@@ -164,7 +164,7 @@
         var n = el.childNodes[j];
         if (n.nodeType === 3 && n.textContent.trim()) { txt = true; break; }
       }
-      if (!txt) continue;
+      if (!txt) { el.dataset.hdkC = '-'; continue; }
       var col = _bgDark(el) ? '#eef2f6' : '#12171c';
       if (el.dataset.hdkC === col) continue;
       el.style.setProperty('color', col, 'important');
@@ -187,8 +187,9 @@
   ready(tick);
   var iv = setInterval(function () {
     tick();
-    if (++tries > 40) clearInterval(iv);
-  }, 600);
+    var m = document.querySelector('main[data-page="home"]');
+    if (m && m.querySelector('*:not([data-hdk-c])')) { try { paintText(); } catch (e) {} }
+  }, 1200);
   document.addEventListener('DOMContentLoaded', tick);
   window.addEventListener('load', tick);
 })();
