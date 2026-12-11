@@ -83,6 +83,13 @@ function dateLabelLatin(ms) {
    catalogue. One row per rebuild makes the catalogue ~300x cheaper, so analytics traffic
    can no longer starve it. */
 const D1_CATALOG_MAX_BYTES = 800000;
+/* How long the D1 copy is trusted on an ordinary read. It used to be five minutes, so the
+   site re-read the whole products collection from Firestore whenever the edge copy expired:
+   that is what exhausted the project's free daily read quota twice (9 Dec and tonight) and
+   left the shop serving a frozen catalogue. An hour means at most 24 collection reads a day
+   instead of ~288. An admin change never waits for it: the purge and the product-save
+   endpoint call loadProducts with force, which skips both the D1 copy and the edge copy. */
+const D1_CATALOG_TRUST_MS = 60 * 60 * 1000;
 let d1CatalogSchemaReady = false;
 async function ensureD1Catalog(env) {
   if (!env || !env.DB) return false;
@@ -123,7 +130,7 @@ async function loadProducts(apiKey, env, options) {
      tell a live Firestore read from a fallback instead of guessing from the product count. */
   const report = options && options.report;
   const d1 = force ? null : await readD1Catalog(env).catch(error => { console.warn("D1 catalog read failed", safeErrorMessage(error)); return null; });
-  if (d1 && Date.now() - d1.syncedAt < 5 * 60 * 1000) { if (report) report.source = "d1"; return d1.products; }
+  if (d1 && Date.now() - d1.syncedAt < D1_CATALOG_TRUST_MS) { if (report) report.source = "d1"; return d1.products; }
   const cache = caches.default;
   const freshKey = new Request(SITE + "/__internal/products-catalog-v3");
   const staleKey = new Request(SITE + "/__internal/products-catalog-stale-v2");
@@ -131,7 +138,7 @@ async function loadProducts(apiKey, env, options) {
   if (fresh) {
     const products = await fresh.json();
     if (report) report.source = "edge-cache";
-    if (!d1 || Date.now() - d1.syncedAt >= 5 * 60 * 1000) await writeD1Catalog(env, products).catch(error => console.warn("D1 catalog refresh failed", safeErrorMessage(error)));
+    if (!d1 || Date.now() - d1.syncedAt >= D1_CATALOG_TRUST_MS) await writeD1Catalog(env, products).catch(error => console.warn("D1 catalog refresh failed", safeErrorMessage(error)));
     return products;
   }
   const stale = await cache.match(staleKey);
@@ -3517,12 +3524,14 @@ async function serveStore(request, env, ctx) {
       if (cached) return cached;
 
       try {
-        const products = await loadProducts(env.FIRESTORE_API_KEY || FIREBASE_WEB_API_KEY, env);
+        const sourceReport = {};
+        const products = await loadProducts(env.FIRESTORE_API_KEY || FIREBASE_WEB_API_KEY, env, {report:sourceReport});
         const payload = {products, updatedAt:Date.now()};
         const response = new Response(JSON.stringify(payload), {status:200, headers:{
           "content-type":"application/json; charset=utf-8",
           "cache-control":"public, max-age=30, s-maxage=600, stale-while-revalidate=3600",
-          "x-content-type-options":"nosniff"
+          "x-content-type-options":"nosniff",
+          "x-catalog-source": String(sourceReport.source || "unknown")
         }});
         await cache.put(cacheKey, response.clone());
         const staleResponse = new Response(JSON.stringify(payload), {status:200, headers:{
