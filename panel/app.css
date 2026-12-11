@@ -481,3 +481,43 @@ html,body{max-width:100%;overflow-x:hidden}
 
 /* the note about the site order log sitting above the list */
 .olog { display: block; margin: 0 2px 12px; padding: 10px 12px; border-radius: 12px; background: #fff8e6; border: 1px solid #f0e2b8; color: #7a5a12; font-size: 13px; line-height: 1.7; }
+
+/* ---------------- A4 sheet for the customer ---------------- */
+.print-overlay { position: fixed; inset: 0; z-index: 300; overflow: auto; padding: 14px; background: #e6e7ec; }
+.sheet-tools { display: flex; gap: 8px; align-items: center; max-width: 794px; margin: 0 auto 12px; font-size: 12px; color: #4a4f57; font-weight: 700; }
+.sheet-tools span { margin-inline-start: auto; }
+.sheet { width: 794px; min-height: 1123px; margin: 0 auto; padding: 44px 46px 38px; background: #fff; color: #14171c; direction: rtl; font-size: 14px; line-height: 1.7; box-shadow: 0 8px 30px rgba(0,0,0,.14); }
+.sheet-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding-bottom: 16px; border-bottom: 3px solid #c8102e; }
+.sheet-brand { display: flex; flex-direction: column; }
+.sheet-mark { font-size: 30px; font-weight: 900; color: #c8102e; letter-spacing: -.5px; }
+.sheet-brand small { font-size: 12px; color: #5a6068; font-weight: 700; }
+.sheet-meta { display: flex; flex-direction: column; align-items: flex-end; font-size: 12.5px; color: #3d434b; }
+.sheet-meta b { font-size: 15px; color: #14171c; margin-bottom: 2px; }
+.sheet-customer { display: flex; flex-wrap: wrap; gap: 10px 26px; padding: 16px 0; }
+.sheet-customer div { display: flex; flex-direction: column; min-width: 150px; }
+.sheet-customer .wide { flex: 1 1 100%; }
+.sheet-customer small { font-size: 11px; color: #6a7078; font-weight: 700; }
+.sheet-customer b { font-size: 13.5px; }
+.sheet-table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+.sheet-table th { background: #f4f5f7; font-size: 12px; text-align: right; padding: 8px 10px; border-bottom: 1.5px solid #d8dbe0; color: #33383f; }
+.sheet-table td { font-size: 13px; padding: 8px 10px; border-bottom: 1px solid #ebedf0; vertical-align: top; }
+.sheet-table th:nth-child(1), .sheet-table td:nth-child(1) { width: 34px; color: #6a7078; }
+.sheet-table th:nth-child(3), .sheet-table td:nth-child(3) { width: 62px; }
+.sheet-table th:nth-child(4), .sheet-table td:nth-child(4), .sheet-table th:nth-child(5), .sheet-table td:nth-child(5) { width: 104px; }
+.sheet-table tr { break-inside: avoid; }
+.sheet-total { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; padding: 12px 14px; border-radius: 10px; background: #fdf2f3; border: 1px solid #f3d3d7; }
+.sheet-total span { font-size: 13px; font-weight: 700; color: #5a2027; }
+.sheet-total b { font-size: 19px; color: #c8102e; }
+.sheet-thanks { margin-top: 20px; padding: 14px 16px; border-radius: 10px; background: #f7f8fa; }
+.sheet-thanks b { font-size: 14.5px; }
+.sheet-thanks p { margin: 6px 0 0; font-size: 12.5px; color: #3d434b; }
+.sheet-foot { margin-top: 18px; font-size: 11px; color: #6a7078; border-top: 1px solid #ebedf0; padding-top: 10px; }
+.sheet.dense { font-size: 12px; }
+.sheet.dense .sheet-table td { padding: 5px 10px; font-size: 12px; }
+@media print {
+  body.sheet-open > *:not(.print-overlay) { display: none !important; }
+  body.sheet-open .print-overlay { position: static; inset: auto; padding: 0; background: #fff; overflow: visible; }
+  body.sheet-open .sheet-tools { display: none !important; }
+  body.sheet-open .sheet { width: auto; min-height: 0; margin: 0; padding: 0; box-shadow: none; }
+  @page { size: A4; margin: 12mm; }
+}

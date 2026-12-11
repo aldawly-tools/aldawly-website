@@ -1208,6 +1208,7 @@ function orderCard(order) {
     '<div class="oactions">' +
       (order.d1Only ? '<span class="hint">طلب من الموقع، لسه مش متزامن</span>' :
         '<select class="finput ostatus" data-order-status="' + esc(order.id) + '">' + options + "</select>") +
+      '<button class="btn ghost small" type="button" data-print-order="' + esc(order.id) + '">اطبع للعميل</button>' +
       (wa ? '<a class="btn ghost small" href="' + esc(wa) + '" target="_blank" rel="noopener">واتساب</a>' : "") +
       '<button class="btn ghost small danger-text" type="button" data-delete-order="' + esc(order.id) + '">حذف</button>' +
     "</div></article>";
@@ -1229,6 +1230,65 @@ function ordersScreen() {
     '<div class="chips">' + chips + "</div>" +
     (state.ordersLogMissing ? '<p class="hint olog">سجل طلبات الموقع مش متاح دلوقتي، فالقائمة دي من قاعدة البيانات بس. الطلبات اللي جاية من الموقع هتظهر أول ما الخدمة ترجع.</p>' : "") +
     '<div class="olist">' + body + "</div></section>";
+}
+
+/* ---------------- A4 sheet for the customer ---------------- */
+
+function itemPrice(item) {
+  const raw = item && (item.price != null ? item.price : (item.unitPrice != null ? item.unitPrice : item.priceText));
+  const value = Number(String(raw == null ? "" : raw).replace(/[^0-9.]/g, ""));
+  return isFinite(value) && value > 0 ? value : null;
+}
+
+function sheetHtml(order) {
+  const items = Array.isArray(order.items) ? order.items : [];
+  const rows = items.map((item, index) => {
+    const price = itemPrice(item);
+    const qty = Number(item.qty || 1);
+    return "<tr><td>" + (index + 1) + "</td><td>" + esc(item.name || ("منتج " + (item.id || ""))) + "</td><td>" + esc(qty) +
+      "</td><td>" + (price != null ? money(price) : "—") + "</td><td>" + (price != null ? money(price * qty) : "—") + "</td></tr>";
+  }).join("");
+  const total = items.reduce((sum, item) => { const price = itemPrice(item); return sum + (price != null ? price * Number(item.qty || 1) : 0); }, 0);
+  const totalText = order.totalText || (total ? money(total) : "يحدد عند التأكيد");
+  const phone = String(order.customerPhone || "").replace(/[^0-9]/g, "");
+  return '<div class="sheet-tools"><button class="btn primary" type="button" id="doPrint">اطبع</button><button class="btn ghost" type="button" id="closeSheet">إغلاق</button><span>معاينة الورقة زي ما هتطلع على A4</span></div>' +
+    '<article class="sheet' + (items.length > 12 ? " dense" : "") + '" dir="rtl">' +
+      '<header class="sheet-head">' +
+        '<div class="sheet-brand"><span class="sheet-mark">الدولي</span><small>أدوات ألمانية أصلية · طنطا</small></div>' +
+        '<div class="sheet-meta"><b>ملخص طلب</b><span>رقم الطلب: ' + esc(order.orderNumber || order.id) + "</span><span>التاريخ: " + esc(dateText(order.createdAt)) + "</span></div>" +
+      "</header>" +
+      '<section class="sheet-customer">' +
+        '<div><small>العميل</small><b>' + esc(order.customerName || "بدون اسم") + "</b></div>" +
+        '<div><small>الهاتف</small><b>' + (phone || "—") + "</b></div>" +
+        (order.customerAddress ? '<div class="wide"><small>العنوان</small><b>' + esc(order.customerAddress) + "</b></div>" : "") +
+      "</section>" +
+      '<table class="sheet-table"><thead><tr><th>#</th><th>المنتج</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th></tr></thead><tbody>' +
+        (rows || '<tr><td colspan="5">مفيش أصناف مسجلة على الطلب.</td></tr>') +
+      "</tbody></table>" +
+      '<div class="sheet-total"><span>الإجمالي</span><b>' + esc(totalText) + "</b></div>" +
+      '<section class="sheet-thanks"><b>شكرًا لثقتك في الدولي.</b>' +
+        "<p>طلبك وصلنا، وهنراجعه ونكلمك لتأكيد التفاصيل والتوصيل. لو محتاج أي مساعدة في التركيب أو الاستخدام، إحنا موجودين.</p></section>" +
+      '<footer class="sheet-foot">الأسعار بالجنيه المصري.</footer>' +
+    "</article>";
+}
+
+function openSheet(order) {
+  closeSheet();
+  const overlay = document.createElement("div");
+  overlay.className = "print-overlay";
+  overlay.id = "printOverlay";
+  overlay.innerHTML = sheetHtml(order);
+  document.body.appendChild(overlay);
+  document.body.classList.add("sheet-open");
+  $("#doPrint").addEventListener("click", () => window.print());
+  $("#closeSheet").addEventListener("click", closeSheet);
+  overlay.addEventListener("click", event => { if (event.target === overlay) closeSheet(); });
+}
+
+function closeSheet() {
+  const overlay = $("#printOverlay");
+  if (overlay) overlay.remove();
+  document.body.classList.remove("sheet-open");
 }
 
 /* ---------------- order actions ---------------- */
@@ -1542,6 +1602,12 @@ $("#view").addEventListener("click", event => {
     state.editor.files.splice(index, 1);
     state.editor.previewUrls.splice(index, 1);
     render();
+    return;
+  }
+  const printOrderButton = target.closest("[data-print-order]");
+  if (printOrderButton) {
+    const order = state.orders.find(item => String(item.id) === printOrderButton.dataset.printOrder);
+    if (order) openSheet(order);
     return;
   }
   const deleteOrderButton = target.closest("[data-delete-order]");
