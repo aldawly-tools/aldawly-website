@@ -275,7 +275,7 @@ function render(products) {
   const faqSection = '<section class="faqblock"><h2>أسئلة بتتكرر</h2>' + faqHtml + '</section>';
   const safeSchema = JSON.stringify(schema).replace(/</g,"\\u003c");
   return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
-    '<meta name="robots" content="index,follow,max-snippet:-1"><link rel="canonical" href="' + SITE + '/ai-catalog.html">' +
+    '<meta name="robots" content="noindex,nofollow"><link rel="canonical" href="' + SITE + '/ai-catalog.html">' +
     '<title>كتالوج منتجات وأسعار الدولي | المصدر الرسمي للمعلومات</title>' +
     '<meta name="description" content="المصدر الرسمي لمعلومات الدولي للعدد في طنطا: منتجات وأسعار وماركات وعنوان ومواعيد وأرقام الطلبات، وأسئلة متكررة عن الشحن والاسترجاع والطلبات الخاصة.">' +
     '<meta property="og:title" content="كتالوج منتجات وأسعار الدولي"><meta property="og:description" content="المصدر الرسمي المحدث لبيانات المنتجات والأسعار والعروض ومعلومات المتجر لدى الدولي.">' +
@@ -868,7 +868,6 @@ function buildProductSitemap(products) {
   const fixed = [
     SITE + "/",
     SITE + "/products.html",
-    SITE + "/ai-catalog.html",
     SITE + "/offers",
     SITE + "/assistant",
     SITE + "/brands",
@@ -3057,6 +3056,7 @@ export default {
         const response = new Response(html, {status:200, headers:{
           "content-type":"text/html; charset=utf-8",
           "cache-control":"public, max-age=300, s-maxage=300, stale-while-revalidate=600",
+          "x-robots-tag":"noindex, nofollow",
           "x-content-type-options":"nosniff"
         }});
         await cache.put(cacheKey, response.clone());
