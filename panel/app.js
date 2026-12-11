@@ -204,9 +204,18 @@ async function bootAuth() {
   try { db = initializeFirestore(app, { experimentalForceLongPolling: true }); }
   catch (_) { db = getFirestore(app); }
   setPersistence(auth, browserLocalPersistence).catch(() => {});
+  /* Firebase reports "no user" for a moment while it restores the saved session, which on a
+     slow phone showed the login form for several seconds even though he was signed in. Wait a
+     beat before showing it; a real session cancels the timer. */
+  let loginTimer = null;
   onAuthStateChanged(auth, user => {
     state.authReady = true;
-    if (!user) { state.user = null; renderLogin(); return; }
+    clearTimeout(loginTimer);
+    if (!user) {
+      state.user = null;
+      loginTimer = setTimeout(() => { if (!state.user) renderLogin(); }, 1600);
+      return;
+    }
     onSignedIn(user);
   });
 }
