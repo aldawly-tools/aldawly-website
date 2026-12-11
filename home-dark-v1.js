@@ -91,6 +91,8 @@
   + 'html.hdk footer a{color:#e9eff6!important;-webkit-text-fill-color:#e9eff6!important;text-decoration:none!important}'
   + 'html.hdk footer a:active,html.hdk footer a:hover{color:#ffffff!important}'
   + 'html.hdk footer a[href*="wa.me"],html.hdk .footer-whatsapp-row a,html.hdk .footer-whatsapp-row span{background:#1f8a4c!important;color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;border-radius:999px!important;padding:10px 16px!important;display:inline-block!important;font-weight:900!important}'
+  + 'html.hdk footer :is(.footer-whatsapp-row,.footer-whatsapp-row *){background:#1f8a4c!important;color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;border:0!important;border-radius:999px!important}'
+  + 'html.hdk footer .footer-whatsapp-row{gap:10px!important;padding:10px 14px!important;display:inline-flex!important;margin:8px 0 0!important}'
   + 'html.hdk footer section:empty,html.hdk footer div:empty{display:none!important}'
   + 'html.hdk .floating-home-cart{border:0!important;background:transparent!important;box-shadow:none!important;outline:0!important}'
   + 'html.hdk .floating-home-cart svg{color:#e9eff6!important;fill:none!important;stroke:#e9eff6!important}'
