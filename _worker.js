@@ -73,32 +73,49 @@ function dateLabelLatin(ms) {
   const meridiem = /^p/i.test(String(part("dayPeriod"))) ? "م" : "ص";
   return part("day") + "/" + part("month") + "/" + part("year") + "، " + hour + ":" + part("minute") + " " + meridiem;
 }
+/* The D1 copy of the catalogue is one row holding the whole JSON document.
+   It used to be one row per product under a generation key: every refresh inserted all
+   163 products, rewrote the sync state and deleted the previous generation, so one
+   rebuild cost about 327 row writes. Rebuilds run whenever the copy is five minutes old,
+   which is up to ~94k of D1's 100k free daily row writes for the catalogue alone, and the
+   analytics tables (one row per page view, visit, product view, traffic source and store
+   event) share that same budget. Tonight that budget ran out and pinned the shop to an old
+   catalogue. One row per rebuild makes the catalogue ~300x cheaper, so analytics traffic
+   can no longer starve it. */
+const D1_CATALOG_MAX_BYTES = 800000;
+let d1CatalogSchemaReady = false;
 async function ensureD1Catalog(env) {
   if (!env || !env.DB) return false;
-  await env.DB.exec("CREATE TABLE IF NOT EXISTS catalog_products (product_id TEXT NOT NULL, generation TEXT NOT NULL, data_json TEXT NOT NULL, PRIMARY KEY (product_id, generation)); CREATE INDEX IF NOT EXISTS idx_catalog_products_generation ON catalog_products(generation); CREATE TABLE IF NOT EXISTS catalog_sync_state (id TEXT PRIMARY KEY, generation TEXT NOT NULL, synced_at INTEGER NOT NULL, product_count INTEGER NOT NULL);");
+  if (d1CatalogSchemaReady) return true;
+  await env.DB.exec("CREATE TABLE IF NOT EXISTS catalog_blob (id TEXT PRIMARY KEY, synced_at INTEGER NOT NULL, product_count INTEGER NOT NULL, data_json TEXT NOT NULL);");
+  d1CatalogSchemaReady = true;
   return true;
 }
 async function readD1Catalog(env) {
-  if (!await ensureD1Catalog(env)) return null;
-  const state = await env.DB.prepare("SELECT generation, synced_at, product_count FROM catalog_sync_state WHERE id = 'main'").first();
-  if (!state) return null;
-  const rows = await env.DB.prepare("SELECT data_json FROM catalog_products WHERE generation = ? ORDER BY product_id").bind(state.generation).all();
-  const products = (rows.results || []).map(row => { try { return JSON.parse(row.data_json); } catch (_) { return null; } }).filter(Boolean);
-  if (products.length !== Number(state.product_count)) return null;
-  return {products, syncedAt:Number(state.synced_at) || 0};
+  try {
+    if (!await ensureD1Catalog(env)) return null;
+    const row = await env.DB.prepare("SELECT synced_at, product_count, data_json FROM catalog_blob WHERE id = 'main'").first();
+    if (!row || !row.data_json) return null;
+    const products = JSON.parse(String(row.data_json));
+    if (!Array.isArray(products) || products.length !== Number(row.product_count)) return null;
+    return {products, syncedAt:Number(row.synced_at) || 0};
+  } catch (error) {
+    console.warn("D1 catalog read failed", safeErrorMessage(error));
+    return null;
+  }
 }
 async function writeD1Catalog(env, products) {
-  if (!await ensureD1Catalog(env)) return;
-  const generation = Date.now().toString() + "-" + crypto.randomUUID();
-  const statements = [];
-  for (const product of products) {
-    const id = String(product && (product._docId || product.id) || "").trim();
-    if (!id) continue;
-    statements.push(env.DB.prepare("INSERT INTO catalog_products (product_id, generation, data_json) VALUES (?, ?, ?) ON CONFLICT(product_id, generation) DO UPDATE SET data_json = excluded.data_json").bind(id, generation, JSON.stringify(product)));
+  if (!await ensureD1Catalog(env)) return false;
+  if (!Array.isArray(products) || !products.length) return false;
+  const body = JSON.stringify(products);
+  /* D1 caps a row at 1 MB. Past this the cache is simply skipped: the shop still serves
+     the edge copy and Firestore, it just stops having a D1 fallback. */
+  if (body.length > D1_CATALOG_MAX_BYTES) {
+    console.warn("D1 catalog skipped: catalogue is " + body.length + " bytes, over the " + D1_CATALOG_MAX_BYTES + " byte cache limit");
+    return false;
   }
-  for (let i = 0; i < statements.length; i += 100) await env.DB.batch(statements.slice(i, i + 100));
-  await env.DB.prepare("INSERT INTO catalog_sync_state (id, generation, synced_at, product_count) VALUES ('main', ?, ?, ?) ON CONFLICT(id) DO UPDATE SET generation = excluded.generation, synced_at = excluded.synced_at, product_count = excluded.product_count").bind(generation, Date.now(), statements.length).run();
-  await env.DB.prepare("DELETE FROM catalog_products WHERE generation != ?").bind(generation).run();
+  await env.DB.prepare("INSERT INTO catalog_blob (id, synced_at, product_count, data_json) VALUES ('main', ?, ?, ?) ON CONFLICT(id) DO UPDATE SET synced_at = excluded.synced_at, product_count = excluded.product_count, data_json = excluded.data_json").bind(Date.now(), products.length, body).run();
+  return true;
 }
 async function loadProducts(apiKey, env, options) {
   const force = !!(options && options.force);
@@ -1824,7 +1841,14 @@ async function purgeAndRebuildCatalog(env, url) {
     rebuildError = safeErrorMessage(error);
     console.warn("Catalog rebuild failed", rebuildError);
   }
-  return {cleared: cleared.filter(Boolean).length, catalogCount, rebuildError};
+  /* Report the state of the D1 fast copy too: if it could not be written (quota), the
+     owner should be able to see that from the panel instead of guessing. */
+  let d1 = {cached:false, products:0, syncedAt:0};
+  try {
+    const cached = await readD1Catalog(env);
+    if (cached) d1 = {cached:true, products:cached.products.length, syncedAt:cached.syncedAt};
+  } catch (_) {}
+  return {cleared: cleared.filter(Boolean).length, catalogCount, rebuildError, d1};
 }
 
 /* POST /api/admin/catalog-purge - owner only. Called by the admin panel after any
