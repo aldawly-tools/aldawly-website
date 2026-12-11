@@ -1652,6 +1652,7 @@ async function purgeCatalogCache() {
     });
     const payload = await response.json().catch(function(){return {};});
     if (!response.ok || !payload.ok) throw new Error(payload.error || ("HTTP " + response.status));
+    if (payload.fileError) return " تنبيه: تم الحفظ، لكن تعذرت مزامنة الكتالوج مع ملف المتجر: " + payload.fileError;
     if (payload.rebuildError) return " تنبيه: تم مسح نسخة الكاش، لكن تعذر إعادة بناء الكتالوج الآن؛ سيُبنى مع أول طلب.";
     return "";
   } catch (error) {
@@ -1659,8 +1660,30 @@ async function purgeCatalogCache() {
     return " تنبيه: تم الحفظ، لكن تحديث كتالوج المتجر تأخر؛ حدّث الصفحة بعد قليل.";
   }
 }
-async function markCatalogChanged() {
+/* The shop is served from products.json in the repository, so a saved product has to become a
+   commit, not only a Firestore document. The worker makes the commit; this reports it. A
+   failure is thrown on purpose, so a save that did not reach the shop shows an error instead
+   of looking saved. */
+async function commitProductToRepo(product) {
+  if (!auth || !auth.currentUser) throw new Error("انتهت جلسة الإدارة؛ سجّل الدخول من جديد ثم أعد الحفظ.");
+  const token = await auth.currentUser.getIdToken();
+  const payload = Object.assign({}, product);
+  /* serverTimestamp() is a Firestore marker, not a value: the file needs a real stamp. */
+  payload.updatedAt = new Date().toISOString();
+  const response = await fetch("/api/admin/catalog-product", {
+    method:"POST",
+    headers:{"content-type":"application/json","authorization":"Bearer " + token},
+    body:JSON.stringify({product:payload})
+  });
+  const result = await response.json().catch(function(){return {};});
+  if (!response.ok || !result.ok) throw new Error("تم حفظ المنتج في قاعدة البيانات، لكن تعذر نشره في المتجر: " + (result.error || ("HTTP " + response.status)));
+  return result;
+}
+async function markCatalogChanged(options) {
   await setDoc(doc(db, "storeMeta", "catalog"), {initialized:true, updatedAt:serverTimestamp(), version:increment(1)}, {merge:true});
+  /* A single product save already committed the file and rebuilt the catalogue inside the
+     worker's save endpoint, so it passes skipPurge and only the metadata is bumped here. */
+  if (options && options.skipPurge) return "";
   return purgeCatalogCache();
 }
 /* New product ids are allocated inside a transaction against a counter document.
@@ -4413,8 +4436,10 @@ $("productForm").addEventListener("submit", async function (event) {
     };
     await setDoc(doc(db, "products", String(id)), product);
     productSaved = true;
-    // Clear the edge copy of the catalogue so the saved product is live on the next request.
-    let catalogSyncWarning = await markCatalogChanged();
+    /* The shop reads products.json from the repository, so the save is committed there too. */
+    await commitProductToRepo(Object.assign({}, product, {_docId:String(id)}));
+    // The save endpoint already committed the file and rebuilt the catalogue; only metadata here.
+    let catalogSyncWarning = await markCatalogChanged({skipPurge:true});
     if (imageChanged && previousImageIds.length) {
       const obsoleteIds = previousImageIds.filter(function (oldId) { return !imageIds.includes(oldId); });
       if (obsoleteIds.length) {
