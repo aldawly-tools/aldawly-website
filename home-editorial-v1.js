@@ -46,6 +46,25 @@
   }
   function brandKey(p) { return norm(brandOf(p)).replace(/[^A-Z0-9\u0600-\u06FF]/g, ''); }
 
+  var brandAlt = {};
+  function collectBrandNames() {
+    A(document.querySelectorAll('img[alt]')).forEach(function (img) {
+      var a = String(img.getAttribute('alt') || '').trim();
+      if (!a || a.length > 24) return;
+      var k = norm(a).replace(/[^A-Z0-9\u0600-\u06FF]/g, '');
+      if (k && !brandAlt[k]) brandAlt[k] = a;
+    });
+  }
+  function prettyBrand(raw, key) {
+    if (brandAlt[key]) return brandAlt[key];
+    var t = String(raw || '').trim();
+    if (!t) return '';
+    if (/^[\x20-\x7E]+$/.test(t)) {
+      t = t.toUpperCase().replace(/WUERTH|WURTH/g, 'W\u00dcRTH');
+    }
+    return t;
+  }
+
   var css = ''
     + 'html.hdk main[data-page="home"] > *:not(.hdk-hero):not(.ed-wrap){display:none!important}'
     + 'html.hdk .ed-wrap{max-width:1240px!important;margin:0 auto!important;padding:6px 16px 130px!important}'
@@ -123,6 +142,7 @@
     if (!main || all.length < 20) return false;
     if (document.querySelector('.ed-wrap')) return true;
 
+    collectBrandNames();
     var blocks = [];
 
     // 1) live offers
@@ -160,7 +180,7 @@
     order.sort(function (a, b) { return counts[b].length - counts[a].length; });
     if (order.length && counts[order[0]].length >= 4) {
       var top = order[0];
-      var bname = display[top];
+      var bname = prettyBrand(display[top], top);
       blocks.push({ kick: 'أكبر ماركة عندنا', title: 'عدة ' + bname + ' الألمانية', sub: ar(counts[top].length) + ' منتج من ' + bname + ' في المخزن', picks: take(counts[top], 4) });
     }
 
@@ -189,7 +209,25 @@
     wrap.className = 'ed-wrap';
     blocks.forEach(function (b) { wrap.appendChild(band(b)); });
     main.appendChild(wrap);
+    hideOthers();
+    if (!observerOn) {
+      observerOn = true;
+      try {
+        new MutationObserver(hideOthers).observe(main, { childList: true });
+      } catch (e) {}
+    }
     return true;
+  }
+
+  var observerOn = false;
+  function hideOthers() {
+    var main = document.querySelector('main[data-page="home"]');
+    if (!main) return;
+    A(main.children).forEach(function (c) {
+      if (!c || !c.classList) return;
+      if (c.classList.contains('hdk-hero') || c.classList.contains('ed-wrap')) return;
+      c.style.setProperty('display', 'none', 'important');
+    });
   }
 
   var tries = 0;
