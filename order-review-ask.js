@@ -13,7 +13,7 @@
   if (window.__dawlyReviewAsk) return;
   window.__dawlyReviewAsk = true;
 
-  var GOOGLE_REVIEW_URL = "https://g.page/r/CXFISXC0TyN5EBM/review";
+  var GOOGLE_REVIEW_URL = "https://search.google.com/local/writereview?placeid=ChIJDYvc2P7J9xQRcUhJcLRPI3k&source=g.page.m.nd._&laa=nmx-reviews-dialog";
   var DISMISS_KEY = "dawly_review_ask_dismissed";
   var confirmedOrder = "";
   var shown = false;

@@ -61,7 +61,7 @@
     <p class="status" id="status" aria-live="polite">اختر عدد النجوم الأول.</p>
     <div class="google-ask">
       <p>وكمان لو حابب، رأيك عن الدولي على جوجل بيساعد ناس تانية تلاقينا.</p>
-      <a href="https://g.page/r/CXFISXC0TyN5EBM/review" target="_blank" rel="noopener noreferrer">قيّمنا على جوجل</a>
+      <a href="https://search.google.com/local/writereview?placeid=ChIJDYvc2P7J9xQRcUhJcLRPI3k&amp;source=g.page.m.nd._&amp;laa=nmx-reviews-dialog" target="_blank" rel="noopener noreferrer">قيّمنا على جوجل</a>
     </div>
   </section>
 </main>
@@ -124,7 +124,7 @@ if (!productId) {
         productId: String(productId), reviewId: reviewRef.id, rating, name: reviewName, text: reviewText, createdAt: serverTimestamp()
       }).catch(mirrorError => console.warn("Pending review mirror failed:", mirrorError));
       $("reviewCard").innerHTML = '<div class="done"><div class="big">⭐</div><h1 style="margin-top:10px">شكرًا لك</h1><p class="hint">تقييمك وصل وسيظهر على صفحة المنتج بعد مراجعة المتجر.</p><a href="/product.html?id=' + encodeURIComponent(productId) + '">شوف صفحة المنتج</a>'
-        + '<div class="google-ask" style="margin-top:18px"><p>وبكده ساعدتنا مرة. لو تحب تساعدنا أكتر، قيّمنا على جوجل كمان، دقيقة واحدة.</p><a href="https://g.page/r/CXFISXC0TyN5EBM/review" target="_blank" rel="noopener noreferrer">قيّمنا على جوجل</a></div></div>';
+        + '<div class="google-ask" style="margin-top:18px"><p>وبكده ساعدتنا مرة. لو تحب تساعدنا أكتر، قيّمنا على جوجل كمان، دقيقة واحدة.</p><a href="https://search.google.com/local/writereview?placeid=ChIJDYvc2P7J9xQRcUhJcLRPI3k&amp;source=g.page.m.nd._&amp;laa=nmx-reviews-dialog" target="_blank" rel="noopener noreferrer">قيّمنا على جوجل</a></div></div>';
     } catch (e) {
       console.error(e);
       $("status").textContent = "تعذر إرسال التقييم. جرّب تاني بعد لحظات.";
