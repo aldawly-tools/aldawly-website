@@ -1,11 +1,13 @@
 /* الدولي - البحث الصوتي في الهيدر.
-   نسخة 2026-12-10: الأعطال بقت تظهر على الشاشة تحت خانة البحث، ولغة الاستماع
-   بتنزل من ar-EG لـ ar لـ en-US لو المتصفح مش بيدعمها، وكود الخطأ بيتسجل
-   وبيتعرض. الشكل والمكان واختيار أقرب نتيجة من الكتالوج وتنضيف الجملة ومنع
-   الإرسال التلقائي زي ما هما. */
+   نسخة 2026-12-11: قبل ما نبدأ التسجيل بنطلب الميكروفون بـ getUserMedia، عشان
+   المتصفح يسأل على الإذن فعلاً ويفتح الجهاز، وبعدها بنبدأ التسجيل. ولو مفيش
+   ميكروفون أو الإذن مرفوض أو الجهاز مشغول، بنقول السبب الحقيقي بدل رسالة واحدة
+   عامة. الأعطال بتظهر على الشاشة تحت خانة البحث، ولغة الاستماع بتنزل من ar-EG
+   لـ ar لـ en-US لو المتصفح مش بيدعمها. */
 (function () {
   "use strict";
-  try{console.info("[dawly-voice] build 2026-12-10 (on-screen errors + language fallback)");}catch(e){}
+  var BUILD="2026-12-11 mic-preflight";
+  try{console.info("[dawly-voice] build "+BUILD);}catch(e){}
   var input=document.getElementById("searchInput");
   var form=document.getElementById("searchForm");
   if(!input||!form||form.querySelector(".dawly-voice-search"))return;
@@ -81,9 +83,24 @@
   svg.style.cssText="width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round";
 
   var recognition=null,listening=false,finalText="",errorSeen=false;
+  var starting=false,retriedAudio=false,stream=null;
   var startWatch=null,resultWatch=null;
 
   function clearWatches(){clearTimeout(startWatch);clearTimeout(resultWatch);startWatch=null;resultWatch=null;}
+
+  function stopStream(){
+    if(!stream)return;
+    try{stream.getTracks().forEach(function(track){try{track.stop();}catch(e){}});}catch(e){}
+    stream=null;
+  }
+
+  function note(code,stage,extra){
+    var info={code:code,stage:stage,at:new Date().toISOString()};
+    if(extra){for(var k in extra){if(Object.prototype.hasOwnProperty.call(extra,k))info[k]=extra[k];}}
+    try{window.__dawlyVoiceLastError=info;}catch(e){}
+    try{console.error("[dawly-voice] "+stage+" error="+code);}catch(e){}
+    return info;
+  }
 
   // لو المتصفح مداش إشارة إنه بدأ التسجيل: بنقول للمستخدم بدل ما يقف يتفرج على زرار ساكت.
   function armStartWatch(){
@@ -144,6 +161,56 @@
     showStatus("المتصفح ده مش بيدعم البحث الصوتي. جرّب Chrome، أو استخدم ميكروفون الكيبورد اللي في الموبايل.","error","unsupported",0);
   }
 
+  /* ---------- فحص الميكروفون قبل التسجيل ----------
+     أهم جزء: من غير getUserMedia المتصفح مابيسألش على إذن الميكروفون
+     في حالة كتير، والتسجيل بيرجع خطأ audio-capture اللي معناه "مش قادر
+     أفتح الميكروفون"، فالمستخدم بيتقاله غلط إن مفيش ميكروفون في الجهاز. */
+  function describeMicError(err){
+    var name=(err&&err.name)||"unknown";
+    if(name==="NotFoundError"||name==="DevicesNotFoundError"||name==="OverconstrainedError"){
+      return {ok:false,code:"no-mic",message:"مفيش ميكروفون متصل بالجهاز. وصّل ميكروفون (أو هيدفون) وجرب تاني، أو استخدم ميكروفون الكيبورد."};
+    }
+    if(name==="NotAllowedError"||name==="PermissionDeniedError"||name==="SecurityError"){
+      return {ok:false,code:"mic-blocked",message:"المتصفح مش مسموح له بالميكروفون. اضغط على علامة القفل جنب عنوان الموقع، وخلي الميكروفون «سماح»، وجرب تاني."};
+    }
+    if(name==="NotReadableError"||name==="TrackStartError"||name==="AbortError"){
+      return {ok:false,code:"mic-busy",message:"الميكروفون مشغول في برنامج تاني. اقفل أي برنامج بيستخدمه (زووم، تيمز، تسجيل) وجرب تاني."};
+    }
+    return {ok:false,code:name,message:"تعذر الوصول للميكروفون ("+name+"). اتأكد إن الميكروفون متوصل وشغال في إعدادات الجهاز، وجرب تاني."};
+  }
+
+  function micPreflight(){
+    if(!window.isSecureContext){
+      return Promise.resolve({ok:false,code:"insecure",message:"البحث الصوتي محتاج الصفحة تتفتح بـ HTTPS. افتح الموقع من اللينك الرسمي وجرب تاني."});
+    }
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+      // متصفح قديم: نسيب SpeechRecognition يجرب بنفسه زي الأول.
+      return Promise.resolve({ok:true,legacy:true});
+    }
+    var permission=Promise.resolve(null);
+    try{
+      if(navigator.permissions&&navigator.permissions.query){
+        permission=navigator.permissions.query({name:"microphone"}).catch(function(){return null;});
+      }
+    }catch(e){}
+    return permission.then(function(status){
+      if(status&&status.state==="denied"){
+        return {ok:false,code:"mic-blocked",message:"الميكروفون مقفول للموقع ده في المتصفح. اضغط على علامة القفل جنب العنوان، وخلي الميكروفون «سماح»، وجرب تاني."};
+      }
+      return navigator.mediaDevices.getUserMedia({audio:true}).then(function(s){
+        stream=s;
+        var tracks=s.getAudioTracks?s.getAudioTracks():[];
+        if(!tracks.length){
+          stopStream();
+          return {ok:false,code:"no-mic",message:"مفيش ميكروفون متصل بالجهاز. وصّل ميكروفون (أو هيدفون) وجرب تاني، أو استخدم ميكروفون الكيبورد."};
+        }
+        // بنسيب الجهاز للتسجيل نفسه بدل ما يفضل مفتوح في الاتنين.
+        stopStream();
+        return {ok:true};
+      }).catch(function(err){return describeMicError(err);});
+    });
+  }
+
   function cleanVoiceQuery(value){
     return String(value||"")
       .replace(/(?:من فضلك|لو سمحت|عاوز|عايزة|عايز|عاوزة|محتاج|محتاجة|هاتلي|هات|وريني|ابحث عن|دورلي على|دور على|عايز اشوف|عاوز اشوف)/g," ")
@@ -170,31 +237,60 @@
     return best;
   }
 
-  function startListening(){
-    if(!recognition)return;
+  function onStart(){
+    starting=false;
+    finalText="";
     errorSeen=false;
-    recognition.lang=LANGS[langIndex];
-    armStartWatch();
-    try{
-      input.focus();
-      recognition.start();
-    }catch(e){
-      clearWatches();
-      if(e&&e.name==="InvalidStateError")return;
-      state(false,"");
-      showStatus("تعذر بدء التسجيل. استنى لحظة وجرب تاني.","error",(e&&e.name)||"start-failed");
+    clearTimeout(startWatch);
+    armResultWatch();
+    state(true,"جاري الاستماع… اضغط لإيقاف التسجيل");
+    if(LANGS[langIndex]!=="ar-EG"){
+      showStatus("الاستماع شغال بـ"+LANG_NAMES[LANGS[langIndex]]+" ("+LANGS[langIndex]+") لأن "+LANG_NAMES["ar-EG"]+" مش مدعوم في المتصفح ده.","info",LANGS[langIndex],9000);
     }
+  }
+
+  function onResult(event){
+    var interim="";
+    for(var i=event.resultIndex;i<event.results.length;i++){
+      var result=event.results[i],candidates=[];
+      for(var a=0;a<result.length;a++){
+        candidates.push({text:result[a].transcript||"",confidence:Number(result[a].confidence)||0,index:a});
+      }
+      candidates.sort(function(x,y){
+        var scoreX=catalogMatchScore(x.text),scoreY=catalogMatchScore(y.text);
+        if(scoreX!==scoreY)return scoreY-scoreX;
+        return y.confidence-x.confidence;
+      });
+      var phrase=candidates.length?candidates[0].text:"";
+      phrase=cleanVoiceQuery(phrase);
+      if(result.isFinal)finalText+=(phrase||"")+" ";
+      else interim+=phrase;
+    }
+    var value=cleanVoiceQuery(finalText+interim).trim();
+    if(value){input.value=value;input.dispatchEvent(new Event("input",{bubbles:true}));}
+  }
+
+  function onEnd(){
+    starting=false;
+    clearWatches();
+    stopStream();
+    var hadText=!!input.value.trim();
+    var lang=LANGS[langIndex];
+    state(false,hadText?"تم تحويل كلامك إلى نص. اختر اقتراحًا أو اضغط زر البحث.":"انتهى الاستماع. اضغط على الميكروفون للمحاولة مجددًا.");
+    if(!errorSeen&&hadText){
+      showStatus("تم تحويل كلامك إلى نص"+(lang!=="ar-EG"?" ("+lang+")":"")+". اختار اقتراح أو اضغط بحث.","ok",null,6000);
+    }
+    // من غير إرسال تلقائي: المستخدم يفضل عند خانة البحث عشان الاقتراحات تفضل ظاهرة.
   }
 
   function handleError(event){
     var code=(event&&event.error)||"unknown";
     var detail=(event&&event.message)||"";
     errorSeen=true;
+    starting=false;
     clearWatches();
-    try{
-      console.error("[dawly-voice] error="+code+" lang="+LANGS[langIndex]+(detail?" message="+detail:""));
-    }catch(e){}
-    window.__dawlyVoiceLastError={code:code,message:detail,lang:LANGS[langIndex],at:new Date().toISOString()};
+    stopStream();
+    note(code,"recognition",{message:detail,lang:LANGS[langIndex]});
     state(false,"");
 
     if(code==="aborted")return;
@@ -203,14 +299,24 @@
       var failed=LANGS[langIndex];
       langIndex++;
       showStatus("المتصفح مش بيدعم "+LANG_NAMES[failed]+". بجرب "+LANG_NAMES[LANGS[langIndex]]+"…","info",code,7000);
-      setTimeout(startListening,400);
+      setTimeout(function(){startListening(true);},400);
+      return;
+    }
+
+    // audio-capture معناها إن التسجيل نفسه مش قادر يفتح الميكروفون، وده بيحصل
+    // مرة واحدة كده في Chrome على الديسكتوب. بنجرب محاولة تانية بميكروفون
+    // مفتوح ومثبت قبل ما نقول للمستخدم إن فيه مشكلة.
+    if(code==="audio-capture"&&!retriedAudio){
+      retriedAudio=true;
+      showStatus("الميكروفون مافتحش من أول مرة. بجرب تاني…","info",code,7000);
+      setTimeout(function(){startListening(true);},500);
       return;
     }
 
     var messages={
       "not-allowed":"المتصفح مش مسموح له بالميكروفون. من علامة القفل جنب العنوان اختار السماح للميكروفون وجرب تاني.",
       "service-not-allowed":"خدمة الصوت مقفولة في المتصفح ده. جرّب Chrome، أو استخدم ميكروفون الكيبورد.",
-      "audio-capture":"مفيش ميكروفون متاح. وصّل ميكروفون أو جرّب من الموبايل.",
+      "audio-capture":"الميكروفون مش راضي يفتح. اتأكد إنه متوصل وشغال، وإن تطبيقات سطح المكتب مسموح لها بالميكروفون في إعدادات ويندوز، واقفل أي برنامج تاني بيستخدمه، وجرب تاني.",
       "no-speech":"ماسمعتش صوت. اضغط الميكروفون تاني واتكلم بعد ما يبدأ.",
       "network":"خدمة تحويل الصوت مش عارفة توصل للسيرفر. اتأكد من النت، واقفل مانع الإعلانات أو الـVPN، وجرب تاني.",
       "language-not-supported":"المتصفح ده مش بيدعم البحث الصوتي بالعربي. جرّب Chrome، أو استخدم ميكروفون الكيبورد.",
@@ -219,65 +325,72 @@
     showStatus(messages[code]||"تعذر تشغيل البحث الصوتي. جرب تاني بعد شوية.","error",code);
   }
 
-  if(!SpeechRecognition){unsupported();}
-  else{
+  function beginRecognition(){
+    clearWatches();
+    if(recognition){try{recognition.abort();}catch(e){}}
     recognition=new SpeechRecognition();
     recognition.continuous=false;
     recognition.interimResults=true;
     recognition.maxAlternatives=3;
-
-    recognition.onstart=function(){
-      finalText="";
-      errorSeen=false;
-      clearTimeout(startWatch);
-      armResultWatch();
-      state(true,"جاري الاستماع… اضغط لإيقاف التسجيل");
-      if(LANGS[langIndex]!=="ar-EG"){
-        showStatus("الاستماع شغال بـ"+LANG_NAMES[LANGS[langIndex]]+" ("+LANGS[langIndex]+") لأن "+LANG_NAMES["ar-EG"]+" مش مدعوم في المتصفح ده.","info",LANGS[langIndex],9000);
-      }
-    };
-
-    recognition.onresult=function(event){
-      var interim="";
-      for(var i=event.resultIndex;i<event.results.length;i++){
-        var result=event.results[i],candidates=[];
-        for(var a=0;a<result.length;a++){
-          candidates.push({text:result[a].transcript||"",confidence:Number(result[a].confidence)||0,index:a});
-        }
-        candidates.sort(function(x,y){
-          var scoreX=catalogMatchScore(x.text),scoreY=catalogMatchScore(y.text);
-          if(scoreX!==scoreY)return scoreY-scoreX;
-          return y.confidence-x.confidence;
-        });
-        var phrase=candidates.length?candidates[0].text:"";
-        phrase=cleanVoiceQuery(phrase);
-        if(result.isFinal)finalText+=(phrase||"")+" ";
-        else interim+=phrase;
-      }
-      var value=cleanVoiceQuery(finalText+interim).trim();
-      if(value){input.value=value;input.dispatchEvent(new Event("input",{bubbles:true}));}
-    };
-
+    recognition.lang=LANGS[langIndex];
+    recognition.onstart=onStart;
+    recognition.onresult=onResult;
     recognition.onerror=handleError;
-
-    recognition.onend=function(){
+    recognition.onend=onEnd;
+    armStartWatch();
+    try{
+      input.focus();
+      recognition.start();
+    }catch(e){
+      starting=false;
       clearWatches();
-      var hadText=!!input.value.trim();
-      var lang=LANGS[langIndex];
-      state(false,hadText?"تم تحويل كلامك إلى نص. اختر اقتراحًا أو اضغط زر البحث.":"انتهى الاستماع. اضغط على الميكروفون للمحاولة مجددًا.");
-      if(!errorSeen&&hadText){
-        showStatus("تم تحويل كلامك إلى نص"+(lang!=="ar-EG"?" ("+lang+")":"")+". اختار اقتراح أو اضغط بحث.","ok",null,6000);
-      }
-      // من غير إرسال تلقائي: المستخدم يفضل عند خانة البحث عشان الاقتراحات تفضل ظاهرة.
-    };
+      if(e&&e.name==="InvalidStateError")return;
+      state(false,"");
+      showStatus("تعذر بدء التسجيل. استنى لحظة وجرب تاني.","error",(e&&e.name)||"start-failed");
+    }
+  }
 
+  function startListening(isRetry){
+    if(starting||listening)return;
+    if(!isRetry)retriedAudio=false;
+    starting=true;
+    errorSeen=false;
+    if(!isRetry)clearWatches();
+    showStatus("بجهز الميكروفون…","info","mic-check",4000);
+    micPreflight().then(function(result){
+      if(!result.ok){
+        starting=false;
+        clearWatches();
+        errorSeen=true;
+        note(result.code,"preflight");
+        showStatus(result.message,"error",result.code);
+        return;
+      }
+      // مساحة صغيرة عشان الجهاز يتحرر للتسجيل.
+      setTimeout(function(){
+        try{beginRecognition();}catch(e){
+          starting=false;
+          showStatus("تعذر بدء التسجيل. استنى لحظة وجرب تاني.","error",(e&&e.name)||"start-failed");
+        }
+      },result.legacy?0:150);
+    }).catch(function(err){
+      starting=false;
+      var info=describeMicError(err);
+      errorSeen=true;
+      note(info.code,"preflight");
+      showStatus(info.message,"error",info.code);
+    });
+  }
+
+  if(!SpeechRecognition){unsupported();}
+  else{
     button.addEventListener("click",function(){
       if(listening){try{recognition.stop();}catch(e){}return;}
       if(navigator.onLine===false){
         showStatus("مفيش نت دلوقتي. البحث الصوتي في المتصفح محتاج اتصال بالإنترنت.","error","offline");
         return;
       }
-      startListening();
+      startListening(false);
     });
   }
 
