@@ -1548,8 +1548,9 @@ async function handleAdminOrders(request, env) {
   if (request.method !== "GET") return visitJson({ error: "Method not allowed" }, 405, request);
   const auth = await adminEmailFromRequest(request);
   if (auth.error) return visitJson({ error: auth.error }, auth.status || 401, request);
-  const db = await ensureOrderTable(env).catch(() => null);
-  if (!db) return visitJson({ error: "Storage unavailable." }, 503, request);
+  let tableError = null;
+  const db = await ensureOrderTable(env).catch(error => { tableError = safeErrorMessage(error); return null; });
+  if (!db) return visitJson({ error: "Storage unavailable.", detail: tableError }, 503, request);
   try {
     const result = await db.prepare("SELECT order_number, created_at, payload FROM web_orders ORDER BY created_at DESC LIMIT 200").all();
     const items = (result.results || []).map(row => {
@@ -1993,9 +1994,13 @@ async function purgeAndRebuildCatalog(env, url) {
   ));
   let catalogCount = null;
   let rebuildError = null;
+  let d1WriteError = null;
   try {
     const products = await loadProducts(env.FIRESTORE_API_KEY || FIREBASE_WEB_API_KEY, env, {force:true});
     catalogCount = Array.isArray(products) ? products.length : null;
+    /* loadProducts writes the D1 copy itself but swallows a failure. Retry it here so the
+       owner-only response can say why the fast copy is stale instead of hiding it. */
+    try { await writeD1Catalog(env, products); } catch (writeError) { d1WriteError = safeErrorMessage(writeError); }
   } catch (error) {
     rebuildError = safeErrorMessage(error);
     console.warn("Catalog rebuild failed", rebuildError);
@@ -2007,7 +2012,7 @@ async function purgeAndRebuildCatalog(env, url) {
     const cached = await readD1Catalog(env);
     if (cached) d1 = {cached:true, products:cached.products.length, syncedAt:cached.syncedAt};
   } catch (_) {}
-  return {cleared: cleared.filter(Boolean).length, catalogCount, rebuildError, d1};
+  return {cleared: cleared.filter(Boolean).length, catalogCount, rebuildError, d1, d1WriteError};
 }
 
 /* POST /api/admin/catalog-purge - owner only. Called by the admin panel after any
