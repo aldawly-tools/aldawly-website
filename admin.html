@@ -695,7 +695,7 @@ html.dawly-add-mode .admin-brand{display:none!important}
 #bdFlow .bd-live-label::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--bd-green);box-shadow:0 0 0 3px var(--bd-green-soft)}
 #bdFlow .bd-card{border:1px solid var(--bd-line);border-radius:12px;overflow:hidden;background:#fff}
 #bdFlow .bd-card-media{position:relative;background:#f5f6f7;height:104px;display:grid;place-items:center;padding:8px}
-#bdFlow .bd-card-media img{max-width:100%;max-height:88px;object-fit:contain;display:block}
+#bdFlow .bd-card-media img{width:100%;height:88px;object-fit:contain;display:block}
 #bdFlow .bd-card-off{position:absolute;top:9px;inset-inline-start:9px;background:var(--bd-red);color:#fff;
   border-radius:7px;padding:4px 9px;font-size:11px;font-weight:900;line-height:1.2;box-shadow:0 4px 10px -4px rgba(215,25,32,.8)}
 #bdFlow .bd-card-body{padding:9px 11px 10px}
@@ -4755,7 +4755,9 @@ window.DawlyInitAdminAssistant = function(){
     var s = S.sample || FALLBACK;
     var img = $("bdCardImg"), now = $("bdCardNow"), old = $("bdCardOld"),
         save = $("bdCardSave"), badge = $("bdCardOff");
-    if(img && img.getAttribute("src") !== s.img){ img.setAttribute("src", s.img); }
+    if(img && (img.getAttribute("src") !== s.img || (img.complete === false && !img.naturalWidth))){
+      img.setAttribute("src", s.img);
+    }
     img.alt = s.name;
     $("bdCardBrand").textContent = s.brand || "";
     $("bdCardName").textContent = s.name;
