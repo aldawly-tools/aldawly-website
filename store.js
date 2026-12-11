@@ -869,6 +869,19 @@
     const emptyMessage = activeBrand
       ? 'لا توجد منتجات مسجلة لماركة ' + escapeHtml(activeBrand) + ' حاليًا.'
       : "لا توجد منتجات مطابقة.";
+    // Brand pages: an empty grid is a sync state, not a dead end. Show it as
+    // intentional, keep the WhatsApp route open, and never leave a bare grid.
+    const emptyBrandLabel = activeBrand ? displayBrand(activeBrand) : "";
+    const emptyMarkup = activeBrand
+      ? '<div class="brand-empty-state" style="grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;padding:38px 22px;border:1px dashed rgba(200,16,46,.32);border-radius:20px;background:#fff">'
+        + '<span aria-hidden="true" style="font-size:30px;line-height:1">🛠️</span>'
+        + '<h3 style="margin:0;font:900 19px/1.6 Cairo,Arial,sans-serif;color:#17191d">منتجات ' + escapeHtml(emptyBrandLabel) + ' بتتحدّث دلوقتي</h3>'
+        + '<p style="margin:0;max-width:54ch;font:600 14.5px/1.9 Cairo,Arial,sans-serif;color:#4b5563">قائمة منتجات ' + escapeHtml(emptyBrandLabel) + ' بتتزامن مع المتجر حاليًا وبتظهر هنا أول ما تخلص. لو مستعجل على حاجة من ' + escapeHtml(emptyBrandLabel) + '، كلّمنا على واتساب ونسأل لك عليها.</p>'
+        + '<div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center">'
+        + '<a class="button-primary" href="https://wa.me/201024787222?text=' + encodeURIComponent("أنا عايز أستفسر عن منتجات " + emptyBrandLabel) + '" target="_blank" rel="noopener">اسأل عن ' + escapeHtml(emptyBrandLabel) + ' على واتساب</a>'
+        + '<a class="brand-hero-secondary" href="products.html">كل المنتجات</a>'
+        + '</div></div>'
+      : '<p class="empty-cart">' + emptyMessage + '</p>';
     const shown = filtered.slice(0, visibleProductCount);
     if (grid) grid.innerHTML = shown.map(function (item, index) {
       // The first visible product is the likely LCP candidate on the home page.
@@ -917,7 +930,7 @@
         '</div>' +
         '<div class="product-card-tools" aria-label="إجراءات المنتج"><button class="quick-view-trigger" type="button" data-quick-view="' + escapeHtml(item.id) + '" aria-label="معاينة سريعة" title="معاينة سريعة">◉</button><button class="share-product-button" type="button" data-share-product="' + escapeHtml(item.id) + '" aria-label="مشاركة المنتج" title="مشاركة المنتج">↗</button></div>' +
         '</div></article>';
-    }).join("") || '<p class="empty-cart">' + emptyMessage + '</p>';
+    }).join("") || emptyMarkup;
     observeCloudImages();
     if (offersSection && offersGrid) {
       const activeOffers = products.filter(function(item) {
