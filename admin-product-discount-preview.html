@@ -95,7 +95,7 @@ input{font:inherit;color:inherit}
 .ctl input[type=range]::-moz-range-thumb{width:24px;height:24px;border:3px solid var(--red);border-radius:50%;background:#fff}
 .badge{flex:0 0 52px;text-align:center;font-size:12px;font-weight:900;color:var(--red-ink)}
 .badge.zero{color:var(--ink3)}
-.state{display:flex;justify-content:flex-start;margin:6px 2px 0;font-size:10.5px;font-weight:800;min-height:14px;color:var(--ink3);text-align:right}
+.state{display:block;margin:5px 0 0;font-size:10.5px;font-weight:800;min-height:14px;color:var(--ink3);text-align:right}
 .state.saving{color:var(--red-ink)}
 .state.saved{color:#178a49}
 
@@ -198,6 +198,7 @@ var PRODUCTS = [{"id": 161, "name": "أداة تجميع عالية الجودة
             '<s class="old' + (d>0?'':' hidden') + '">' + m.old + '</s>' +
             '<span class="save' + (d>0?'':' hidden') + '">' + m.save + '</span>' +
           '</div>' +
+          '<div class="state" data-state="' + p.id + '"></div>' +
         '</div>' +
       '</div>' +
       '<div class="ctl">' +
@@ -206,7 +207,6 @@ var PRODUCTS = [{"id": 161, "name": "أداة تجميع عالية الجودة
         '<button class="step" type="button" data-d="1" aria-label="زوّد 1%">+</button>' +
         '<span class="badge' + (d===0?' zero':'') + '">' + (d>0 ? d + "%" : "بدون") + '</span>' +
       '</div>' +
-      '<div class="state" data-state="' + p.id + '"></div>' +
     '</article>';
   }
 
