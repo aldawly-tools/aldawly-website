@@ -32,9 +32,18 @@ const money=n=>"EGP "+new Intl.NumberFormat("en-US",{maximumFractionDigits:2}).f
 function pricing(p){const base=parsePrice(p.price),now=Date.now(),bs=p.bulkDiscountStartsAt?Date.parse(p.bulkDiscountStartsAt):NaN,be=p.bulkDiscountEndsAt?Date.parse(p.bulkDiscountEndsAt):NaN,hasBulk=!!(p.bulkDiscountStartsAt&&p.bulkDiscountEndsAt),bulkOff=hasBulk&&(!Number.isFinite(bs)||now<bs||!Number.isFinite(be)||now>=be),timer=p.offerTimerEnabled===true,oe=timer?Date.parse(p.offerEndsAt||""):NaN,offerOff=timer&&(!Number.isFinite(oe)||oe<=now),pct=(bulkOff||offerOff)?0:Math.max(0,Math.min(90,Number(p.discountPercent)||0)),end=hasBulk&&!bulkOff?be:(Number.isFinite(oe)&&!offerOff?oe:NaN);return{base,current:base===null?null:(pct?Math.round(base*(1-pct/100)*100)/100:base),pct,end:Number.isFinite(end)?end:0}}
 function formatDate(ms){return new Intl.DateTimeFormat("ar-EG",{dateStyle:"medium",timeStyle:"short",timeZone:"Africa/Cairo"}).format(new Date(ms))}
 try{
- const response=await fetch("/api/catalog",{headers:{"accept":"application/json"},cache:"no-store"});
- if(!response.ok)throw new Error("Catalog API returned "+response.status);
- const payload=await response.json();
+ /* products.json is the committed catalogue: static and compressed, so this page no longer
+    downloads a 216 KB octet-stream. /api/catalog stays as the fallback. */
+ let payload=null;
+ try{
+  const staticResponse=await fetch("/products.json",{headers:{"accept":"application/json"},cache:"no-store"});
+  if(staticResponse.ok)payload=await staticResponse.json();
+ }catch(staticError){payload=null;}
+ if(!payload){
+  const response=await fetch("/api/catalog",{headers:{"accept":"application/json"},cache:"no-store"});
+  if(!response.ok)throw new Error("Catalog API returned "+response.status);
+  payload=await response.json();
+ }
  const source=Array.isArray(payload)?payload:payload&&Array.isArray(payload.products)?payload.products:null;
  if(!source)throw new Error("Catalog API response has no products array");
  const products=source.map(p=>({...p,id:p.id??p._docId})).sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"ar"));

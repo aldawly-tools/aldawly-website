@@ -374,7 +374,18 @@
   for(var i=0;i<KNOWN.length;i++){if(hay.indexOf(KNOWN[i][0])!==-1)return KNOWN[i][1];}
   return '';
  }
- fetch('/api/catalog',{credentials:'same-origin'}).then(function(r){return r.json();}).then(function(data){
+ /* products.json is the committed catalogue: a static, compressed file with no Function
+    invocation. /api/catalog stays as the fallback if it is ever missing. */
+ function catalogFetch(){
+  return fetch('/products.json',{credentials:'same-origin',cache:'no-store'})
+   .then(function(r){return r.ok?r.json():null;})
+   .then(function(d){
+    if(d&&(Array.isArray(d)||Array.isArray(d.products)||Array.isArray(d.items)))return d;
+    return fetch('/api/catalog',{credentials:'same-origin'}).then(function(r){return r.json();});
+   })
+   .catch(function(){return fetch('/api/catalog',{credentials:'same-origin'}).then(function(r){return r.json();});});
+ }
+ catalogFetch().then(function(data){
   var list=(data&&(data.products||data.items))||[];
   var counts={};
   list.forEach(function(item){

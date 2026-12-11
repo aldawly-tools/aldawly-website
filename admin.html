@@ -2601,12 +2601,15 @@ async function loadProducts(force) {
       try {
         // Prefer Cloudflare's shared D1/cache catalog so opening the admin panel
         // does not read every product document from Firestore.
+        /* products.json is the committed catalogue: static and compressed, so the panel no
+           longer downloads a 216 KB octet-stream. The Firestore fallback below is unchanged. */
         const response = await Promise.race([
-          fetch("/api/catalog", {cache:"no-store", headers:{"accept":"application/json"}}),
+          fetch("/products.json", {cache:"no-store", headers:{"accept":"application/json"}}),
           timeout
         ]);
-        if (!response.ok) throw new Error("Catalog API returned " + response.status);
-        catalogPayload = await response.json();
+        if (!response.ok) throw new Error("products.json returned " + response.status);
+        const staticPayload = await response.json();
+        catalogPayload = Array.isArray(staticPayload) ? {products:staticPayload} : staticPayload;
         if (!catalogPayload || !Array.isArray(catalogPayload.products)) {
           throw new Error("Catalog API returned invalid data");
         }
