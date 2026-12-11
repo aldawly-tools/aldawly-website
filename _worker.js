@@ -273,23 +273,100 @@ async function loadProductImageData(imageId, apiKey) {
   const fields = objectValue(doc.fields || {});
   return String(fields.data || fields.image || "");
 }
-async function handleProductImage(request, env, imageId) {
-  if (!imageId || imageId.length > 120) {
-    return new Response("Image not found", {status:404, headers:{"content-type":"text/plain; charset=utf-8","x-robots-tag":"noindex"}});
+function productImageMissing() {
+  return new Response("Image not found", {status:404, headers:{"content-type":"text/plain; charset=utf-8","x-robots-tag":"noindex","cache-control":"no-store"}});
+}
+// Product images are kept in D1 so the storefront never has to read them from
+// Firestore. Firestore's free-tier daily reads run out regularly; when that
+// happens every image that is not in the edge cache used to turn into a 404
+// (and a deploy clears the edge cache, so a quota outage emptied the shop).
+// D1 is the durable copy: read it first, and write to it whenever an image is
+// fetched successfully from Firestore or from the edge cache.
+let productImageStoreReady = false;
+function imageStoreDb(env) {
+  return (env && (env.DB || env.VISITS_DB)) || null;
+}
+async function ensureProductImageStore(env) {
+  const db = imageStoreDb(env);
+  if (!db) return null;
+  if (productImageStoreReady) return db;
+  try {
+    await db.prepare("CREATE TABLE IF NOT EXISTS product_images (image_id TEXT PRIMARY KEY, mime TEXT NOT NULL, data TEXT NOT NULL, bytes INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL)").run();
+    productImageStoreReady = true;
+    return db;
+  } catch (error) {
+    console.warn("Product image store unavailable", safeErrorMessage(error));
+    return null;
   }
+}
+async function readProductImageStore(env, imageId) {
+  const db = await ensureProductImageStore(env);
+  if (!db) return null;
+  try {
+    const row = await db.prepare("SELECT mime, data FROM product_images WHERE image_id = ?").bind(imageId).first();
+    if (!row || !row.data) return null;
+    return {mime:String(row.mime || "image/jpeg"), data:String(row.data)};
+  } catch (error) {
+    return null;
+  }
+}
+async function writeProductImageStore(env, imageId, mime, base64) {
+  if (!base64 || base64.length > 2000000) return false;
+  const db = await ensureProductImageStore(env);
+  if (!db) return false;
+  try {
+    await db.prepare("INSERT INTO product_images (image_id, mime, data, bytes, updated_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT(image_id) DO UPDATE SET mime = excluded.mime, data = excluded.data, bytes = excluded.bytes, updated_at = excluded.updated_at")
+      .bind(imageId, String(mime || "image/jpeg"), base64, Math.floor(base64.length * 3 / 4), Date.now()).run();
+    return true;
+  } catch (error) {
+    console.warn("Product image store write failed", safeErrorMessage(error));
+    return false;
+  }
+}
+function bufferToBase64(buffer) {
+  const bytes = new Uint8Array(buffer);
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    binary += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  }
+  return btoa(binary);
+}
+async function handleProductImage(request, env, imageId) {
+  if (!imageId || imageId.length > 120) return productImageMissing();
   const url = new URL(request.url);
+  // ?store=1 asks the route to also copy whatever it can serve into the D1
+  // store. Used to backfill images that only exist in the edge cache.
+  const backfill = url.searchParams.get("store") === "1";
   const cache = caches.default;
   const cacheKey = new Request(url.origin + "/img/" + encodeURIComponent(imageId), {method:"GET"});
   const cached = await cache.match(cacheKey);
-  if (cached) return cached;
+  if (cached) {
+    if (backfill) {
+      try {
+        const bytes = await cached.clone().arrayBuffer();
+        await writeProductImageStore(env, imageId, cached.headers.get("content-type") || "image/jpeg", bufferToBase64(bytes));
+      } catch (_) {}
+    }
+    return cached;
+  }
+  const stored = await readProductImageStore(env, imageId);
+  if (stored) {
+    const response = imageDataResponse("data:" + stored.mime + ";base64," + stored.data);
+    if (response.status === 200) await cache.put(cacheKey, response.clone());
+    return response;
+  }
   try {
     const data = await loadProductImageData(imageId, env.FIRESTORE_API_KEY || FIREBASE_WEB_API_KEY);
     const response = imageDataResponse(data);
-    if (response.status === 200) await cache.put(cacheKey, response.clone());
+    if (response.status === 200) {
+      await cache.put(cacheKey, response.clone());
+      const match = String(data).match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,/i);
+      if (match) await writeProductImageStore(env, imageId, match[1].toLowerCase(), String(data).slice(match[0].length).replace(/\s/g, ""));
+    }
     return response;
   } catch (error) {
     console.error("Product image route failed", {name:error && error.name || "Error", message:safeErrorMessage(error)});
-    return new Response("Image not found", {status:404, headers:{"content-type":"text/plain; charset=utf-8","x-robots-tag":"noindex"}});
+    return productImageMissing();
   }
 }
 function replaceMeta(html, selector, attribute, content) {
@@ -2702,6 +2779,16 @@ export default {
     if (url.pathname === "/api/store-events") return handleStoreEvents(request, env);
     if (url.pathname === "/api/admin/catalog-product") return handleAdminCatalogProduct(request, env, url);
     if (url.pathname === "/api/import-product-link") return handleImportProductLink(request, env);
+    if (url.pathname === "/api/image-store-stats") {
+      const db = await ensureProductImageStore(env);
+      if (!db) return new Response(JSON.stringify({ok:false, error:"store unavailable"}), {status:503, headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});
+      try {
+        const row = await db.prepare("SELECT COUNT(*) AS count, COALESCE(SUM(bytes), 0) AS bytes, MAX(updated_at) AS updated_at FROM product_images").first();
+        return new Response(JSON.stringify({ok:true, count:Number(row && row.count) || 0, bytes:Number(row && row.bytes) || 0, updatedAt:Number(row && row.updated_at) || 0}), {status:200, headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});
+      } catch (error) {
+        return new Response(JSON.stringify({ok:false, error:safeErrorMessage(error)}), {status:500, headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});
+      }
+    }
     if (url.pathname === "/api/catalog") {
       const cacheKey = new Request(url.origin + url.pathname, {method:"GET"});
       const staleKey = new Request(url.origin + url.pathname + "?__catalog_stale=1", {method:"GET"});
