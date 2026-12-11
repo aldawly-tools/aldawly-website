@@ -41,6 +41,19 @@
   + 'html.hdk footer :is(a,span,strong,p){color:#9aa2ad!important}'
   + 'html.hdk header.masthead{background:#0b0c0e!important}' + 'html.hdk .search-form,html.hdk .dawly-search-enhanced{background:#15171c!important;border-color:rgba(255,255,255,.12)!important}' + 'html.hdk .search-form input,html.hdk #searchInput{color:#f3f5f8!important;background:transparent!important}' + 'html.hdk .dawly-app-dock{background:rgba(11,12,14,.96)!important;border-top:1px solid rgba(255,255,255,.08)!important}' + 'html.hdk .dawly-app-dock :is(a,span,button,div){color:#c3cad4!important}'
     ;
+  var P = 'html body#v3root#v3root ';
+  css += ''
+  + P + 'header.masthead,' + P + 'header.masthead *,' + P + '.masthead-grid,' + P + '.main-nav,' + P + '.nav-row{background-color:transparent!important;background-image:none!important}'
+  + P + '.search-form,' + P + '.dawly-search-enhanced{background:#15171c!important;border:1px solid rgba(255,255,255,.12)!important}'
+  + P + 'main[data-page="home"] section,' + P + 'main[data-page="home"] .container,' + P + 'main[data-page="home"] div,' + P + 'main[data-page="home"] article,' + P + 'main[data-page="home"] button{background-color:transparent!important;background-image:none!important;box-shadow:none!important}'
+  + P + 'main[data-page="home"] :is(h1,h2,h3,h4,strong,b){color:#fff!important}'
+  + P + 'main[data-page="home"] :is(p,span,small,li,em,del,dt,dd,label){color:#c3cad4!important}'
+  + P + 'main[data-page="home"] .product-discount,' + P + 'main[data-page="home"] .discount-badge{background:#d81f36!important;color:#fff!important}'
+  + P + 'main[data-page="home"] .button-primary,' + P + 'main[data-page="home"] article button{background:#d81f36!important;color:#fff!important;border-radius:999px!important}'
+  + P + 'main[data-page="home"] :is(article,.product-card){border:0!important;box-shadow:none!important;border-radius:0!important}'
+  + P + '.dawly-app-dock{background:rgba(11,12,14,.97)!important;border-top:1px solid rgba(255,255,255,.08)!important}'
+  + P + 'footer{background:#0b0c0e!important}'
+  ;
   var st = document.createElement('style');
   st.textContent = css;
   document.head.appendChild(st);
