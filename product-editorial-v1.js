@@ -4,7 +4,7 @@
   var css = ''
     + 'body.pd-ed #productDetail{max-width:1240px!important;margin:0 auto!important;padding:0 14px 40px!important}'
     + 'body.pd-ed #productDetail article.product-detail-layout{display:block!important;max-width:1180px!important;margin:0 auto!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}'
-    + 'body.pd-ed .pe-kick{display:inline-flex!important;align-items:center!important;gap:8px!important;margin:16px 0 0!important;padding:7px 14px!important;border-radius:999px!important;background:rgba(215,25,32,.09)!important;border:1px solid rgba(215,25,32,.22)!important;color:#c8172c!important;-webkit-text-fill-color:#c8172c!important;font-size:12px!important;font-weight:900!important}'
+    + 'body.pd-ed .pe-kick{display:inline-flex!important;align-self:flex-start!important;width:auto!important;max-width:max-content!important;align-items:center!important;gap:8px!important;margin:16px 0 0!important;padding:7px 14px!important;border-radius:999px!important;background:rgba(215,25,32,.09)!important;border:1px solid rgba(215,25,32,.22)!important;color:#c8172c!important;-webkit-text-fill-color:#c8172c!important;font-size:12px!important;font-weight:900!important}'
     + 'body.pd-ed .dy-pd-head{padding:0!important;max-width:none!important;margin:0!important}'
     + 'body.pd-ed .dy-pd-head .product-detail-title{font-size:30px!important;line-height:1.2!important;font-weight:900!important;color:#0f1113!important;margin:12px 0 0!important}'
     + 'body.pd-ed .dy-pd-head .product-detail-category{font-size:12px!important;color:#6b737b!important}'
@@ -53,7 +53,7 @@
 
   function kick(art, info) {
     if (art.querySelector('.pe-kick')) return;
-    var cat = info.querySelector('.product-detail-category');
+    var cat = art.querySelector('.product-detail-category') || info.querySelector('.product-detail-category');
     var text = cat ? String(cat.textContent || '').trim() : '';
     var el = document.createElement('div');
     el.className = 'pe-kick';
