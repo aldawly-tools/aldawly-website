@@ -1304,8 +1304,32 @@ function refreshBrandOptions(source) {
 let productsLoaded = false;
 let productsLoadPromise = null;
 const CATALOG_CACHE_KEY = "aldawly_catalog_cache_v1";
+/* Any catalogue change has to clear the edge copy of /api/catalog, not just bump
+   storeMeta: the worker serves its cached copy for up to ten minutes, so a deleted
+   product kept showing in the shop (and in the sitemap) long after it was gone, and a
+   price change looked unsaved. Only a single product save used to do this. Returns a
+   warning to show the owner, or "" when everything went through. */
+async function purgeCatalogCache() {
+  try {
+    if (!auth || !auth.currentUser) return " تنبيه: لم يتم تحديث كتالوج المتجر لأن جلسة الإدارة منتهية؛ سجّل الدخول من جديد.";
+    const token = await auth.currentUser.getIdToken();
+    const response = await fetch("/api/admin/catalog-purge", {
+      method:"POST",
+      headers:{"content-type":"application/json","authorization":"Bearer " + token},
+      body:"{}"
+    });
+    const payload = await response.json().catch(function(){return {};});
+    if (!response.ok || !payload.ok) throw new Error(payload.error || ("HTTP " + response.status));
+    if (payload.rebuildError) return " تنبيه: تم مسح نسخة الكاش، لكن تعذر إعادة بناء الكتالوج الآن؛ سيُبنى مع أول طلب.";
+    return "";
+  } catch (error) {
+    console.error("Catalog cache purge failed:", error);
+    return " تنبيه: تم الحفظ، لكن تحديث كتالوج المتجر تأخر؛ حدّث الصفحة بعد قليل.";
+  }
+}
 async function markCatalogChanged() {
   await setDoc(doc(db, "storeMeta", "catalog"), {initialized:true, updatedAt:serverTimestamp(), version:increment(1)}, {merge:true});
+  return purgeCatalogCache();
 }
 /* New product ids are allocated inside a transaction against a counter document.
    The old max(id)+1 was computed from /api/catalog, which is edge-cached, so a stale
@@ -3252,7 +3276,7 @@ async function importProducts(file){
  if(!confirm("سيتم استيراد "+records.length+" منتجًا: "+adds+" إضافة جديدة و"+updates+" تحديثًا للمنتجات الموجودة. لن يتم حذف منتجات. هل تريد المتابعة؟"))return;
  $("excelStatus").textContent="جارٍ استيراد المنتجات…";
  for(let i=0;i<records.length;i+=400){const batch=writeBatch(db);records.slice(i,i+400).forEach(p=>batch.set(doc(db,"products",String(p.id)),p));if(i+400>=records.length)batch.set(doc(db,"storeMeta","catalog"),{initialized:true,updatedAt:serverTimestamp(),version:increment(1)},{merge:true});await batch.commit();}
- await loadProducts(true);$("excelStatus").textContent="تم الاستيراد بنجاح: "+adds+" منتج جديد و"+updates+" تحديث. الصور الحالية محفوظة.";
+ await loadProducts(true);const importWarning=await purgeCatalogCache();$("excelStatus").textContent="تم الاستيراد بنجاح: "+adds+" منتج جديد و"+updates+" تحديث. الصور الحالية محفوظة."+importWarning;
 }
 function readFileAsDataUrl(file) {
   return new Promise(function (resolve, reject) {
@@ -3389,13 +3413,13 @@ async function deleteProduct(id) {
       batch.delete(doc(db, "productImages", imageId));
     });
     await batch.commit();
-    await markCatalogChanged();
+    const deleteWarning = await markCatalogChanged();
     products = products.filter(function (item) { return String(item.id) !== String(id); });
     productsLoaded = true;
     refreshBrandOptions();
     saveCatalogCache();
     renderProducts();
-    message(saveStatus, "تم حذف المنتج وصوره المحفوظة بنجاح.");
+    message(saveStatus, "تم حذف المنتج وصوره المحفوظة بنجاح." + deleteWarning);
   } catch (error) {
     console.error("Product delete failed:", error);
     const detail = error && error.code ? error.code + " — " : "";
@@ -3996,23 +4020,8 @@ $("productForm").addEventListener("submit", async function (event) {
     };
     await setDoc(doc(db, "products", String(id)), product);
     productSaved = true;
-    // Update the Cloudflare D1 catalog immediately after the Firestore write.
-    // This keeps duplicate checks current without another full products read.
-    let catalogSyncWarning = "";
-    try {
-      const adminToken = await auth.currentUser.getIdToken();
-      const syncResponse = await fetch("/api/admin/catalog-product", {
-        method:"POST",
-        headers:{"content-type":"application/json","authorization":"Bearer " + adminToken},
-        body:JSON.stringify({product:Object.assign({}, product, {_docId:String(id)})})
-      });
-      const syncPayload = await syncResponse.json().catch(function(){return {};});
-      if (!syncResponse.ok || !syncPayload.ok) throw new Error(syncPayload.error || "Catalog sync failed");
-    } catch (catalogSyncError) {
-      console.error("Cloudflare catalog sync failed after product save:", catalogSyncError);
-      catalogSyncWarning = " تنبيه: تم حفظ المنتج، لكن تحديث كتالوج Cloudflare تأخر؛ أعد تحميل لوحة الإدارة بعد قليل.";
-    }
-    await markCatalogChanged();
+    // Clear the edge copy of the catalogue so the saved product is live on the next request.
+    let catalogSyncWarning = await markCatalogChanged();
     if (imageChanged && previousImageIds.length) {
       const obsoleteIds = previousImageIds.filter(function (oldId) { return !imageIds.includes(oldId); });
       if (obsoleteIds.length) {

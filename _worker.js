@@ -1796,6 +1796,53 @@ async function handleProductViewCount(request, env) {
 
 
 
+/* Clears the edge copy of the catalogue and rebuilds it from Firestore.
+   Shared by the product-save endpoint and by the purge endpoint the admin panel calls
+   after a delete, a bulk price change, a CSV import or a category rename: those used to
+   bump storeMeta only, so /api/catalog kept serving the old copy for up to ten minutes
+   and a deleted product stayed visible in the shop and in the sitemap. */
+async function purgeAndRebuildCatalog(env, url) {
+  const cache = caches.default;
+  const keys = [
+    new Request(url.origin + "/api/catalog"),
+    new Request(SITE + "/__internal/products-catalog-v3")
+  ];
+  /* Clear first, then rebuild: loadProducts writes the fresh catalog back into these
+     same keys, so deleting afterwards would throw the rebuild away. */
+  const cleared = await Promise.all(keys.map(key =>
+    cache.delete(key).then(() => true).catch(error => {
+      console.warn("Catalog cache clear failed", safeErrorMessage(error));
+      return false;
+    })
+  ));
+  let catalogCount = null;
+  let rebuildError = null;
+  try {
+    const products = await loadProducts(env.FIRESTORE_API_KEY || FIREBASE_WEB_API_KEY, env, {force:true});
+    catalogCount = Array.isArray(products) ? products.length : null;
+  } catch (error) {
+    rebuildError = safeErrorMessage(error);
+    console.warn("Catalog rebuild failed", rebuildError);
+  }
+  return {cleared: cleared.filter(Boolean).length, catalogCount, rebuildError};
+}
+
+/* POST /api/admin/catalog-purge - owner only. Called by the admin panel after any
+   catalogue change that is not a single product save. */
+async function handleAdminCatalogPurge(request, env, url) {
+  const json = (data, status=200) => new Response(JSON.stringify(data), {status, headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});
+  if (request.method !== "POST") return json({error:"Method not allowed"},405);
+  const auth = await adminEmailFromRequest(request);
+  if (auth.error) return json({error: auth.error}, auth.status || 401);
+  try {
+    const result = await purgeAndRebuildCatalog(env, url);
+    return json(Object.assign({ok:true}, result), 200);
+  } catch (error) {
+    console.error("Admin catalog purge failed", safeErrorMessage(error));
+    return json({error:"تعذر تحديث كتالوج المتجر."}, 503);
+  }
+}
+
 async function handleAdminCatalogProduct(request, env, url) {
   const json = (data, status=200) => new Response(JSON.stringify(data), {status, headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});
   if (request.method !== "POST") return json({error:"Method not allowed"},405);
@@ -1828,33 +1875,11 @@ async function handleAdminCatalogProduct(request, env, url) {
     /* A saved product has to reach the shop, and a deleted one has to leave it.
        Upserting a single row into the D1 copy did neither: deleted products stayed
        in the served catalog, and any failure here returned 503 and left the old
-       catalog in place after every save. Now the endpoint only marks the D1 copy
-       stale and clears the cache keys, so the next /api/catalog request rebuilds
-       the whole catalog from Firestore. Each step is guarded: a purge that cannot
-       finish still answers, and the caller sees what happened. */
-    /* Clear first, then rebuild: loadProducts writes the fresh catalog back into
-       these same keys, so deleting afterwards would throw the rebuild away. */
-    const cache = caches.default;
-    const keys = [
-      new Request(url.origin + "/api/catalog"),
-      new Request(SITE + "/__internal/products-catalog-v3")
-    ];
-    const cleared = await Promise.all(keys.map(key =>
-      cache.delete(key).then(() => true).catch(error => {
-        console.warn("Catalog cache clear failed", safeErrorMessage(error));
-        return false;
-      })
-    ));
-    let catalogCount = null;
-    let rebuildError = null;
-    try {
-      const products = await loadProducts(env.FIRESTORE_API_KEY || FIREBASE_WEB_API_KEY, env, {force:true});
-      catalogCount = Array.isArray(products) ? products.length : null;
-    } catch (error) {
-      rebuildError = safeErrorMessage(error);
-      console.warn("Catalog rebuild after product save failed", rebuildError);
-    }
-    return json({ok:true, productId:id, catalogCount, cleared:cleared.filter(Boolean).length, rebuildError},200);
+       catalog in place after every save. Now the endpoint clears the cache keys and
+       rebuilds from Firestore through the shared helper, so each step is guarded and
+       the caller sees what happened. */
+    const result = await purgeAndRebuildCatalog(env, url);
+    return json({ok:true, productId:id, catalogCount:result.catalogCount, cleared:result.cleared, rebuildError:result.rebuildError},200);
   } catch (error) {
     console.error("Admin catalog sync failed", safeErrorMessage(error));
     return json({error:"تم حفظ المنتج، لكن تعذر تحديث نسخة الكتالوج السريعة."},503);
@@ -3206,6 +3231,7 @@ async function serveStore(request, env, ctx) {
     if (url.pathname === "/api/traffic-source") return handleTrafficSource(request, env);
     if (url.pathname === "/api/store-events") return handleStoreEvents(request, env);
     if (url.pathname === "/api/admin/catalog-product") return handleAdminCatalogProduct(request, env, url);
+    if (url.pathname === "/api/admin/catalog-purge") return handleAdminCatalogPurge(request, env, url);
     if (url.pathname === "/api/import-product-link") return handleImportProductLink(request, env);
     if (url.pathname === "/api/admin/brand-logo") return handleAdminBrandLogo(request, env);
     if (url.pathname === "/api/brand-logos") return handleBrandLogos(request, env);
