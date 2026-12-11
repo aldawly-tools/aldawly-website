@@ -430,7 +430,7 @@
     return labels[normalizeBrand(name)] || cleanProductCopy(name);
   }
   // Brand landing pages exist for every brand with products; keys are normalizeBrand() values.
-  const BRAND_PAGE_SLUGS = {wurth:"wurth",knipex:"knipex",wera:"wera",bosch:"bosch",hazet:"hazet",gesipa:"gesipa",luxtools:"lux-tools",bahco:"bahco",beta:"beta",elora:"elora",koken:"koken",modeco:"modeco",nes:"nes",normex:"normex",riss:"riss",swag:"swag",usag:"usag"};
+  const BRAND_PAGE_SLUGS = {wurth:"wurth",knipex:"knipex",wera:"wera",bosch:"bosch",hazet:"hazet",gesipa:"gesipa",luxtools:"lux-tools",bahco:"bahco",beta:"beta",elora:"elora",koken:"koken",modeco:"modeco",nes:"nes",normex:"normex",riss:"riss",swag:"swag",usag:"usag",tetools:"te-tools",ozito:"ozito"};
   function brandPageFor(label) {
     const key = normalizeBrand(label);
     return BRAND_PAGE_SLUGS[key] ? "/brands/" + BRAND_PAGE_SLUGS[key] : "";

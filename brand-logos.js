@@ -17,7 +17,7 @@
   }
   function makeTile(brand){
     const tile=document.createElement("a");tile.className="brand-word brand-tile brand-text-logo";
-    var BRAND_PAGE_SLUGS={wurth:"wurth",knipex:"knipex",wera:"wera",bosch:"bosch",hazet:"hazet",gesipa:"gesipa",luxtools:"lux-tools",bahco:"bahco",beta:"beta",elora:"elora",koken:"koken",modeco:"modeco",nes:"nes",normex:"normex",riss:"riss",swag:"swag",usag:"usag"};
+    var BRAND_PAGE_SLUGS={wurth:"wurth",knipex:"knipex",wera:"wera",bosch:"bosch",hazet:"hazet",gesipa:"gesipa",luxtools:"lux-tools",bahco:"bahco",beta:"beta",elora:"elora",koken:"koken",modeco:"modeco",nes:"nes",normex:"normex",riss:"riss",swag:"swag",usag:"usag",tetools:"te-tools",ozito:"ozito"};
     var brandKey=String(brand||"").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"");
     tile.href=(BRAND_PAGE_SLUGS[brandKey]?"/brands/"+BRAND_PAGE_SLUGS[brandKey]:"")||("products.html?brand="+encodeURIComponent(brand)+"#productGrid");
     tile.dataset.brandTarget=tile.href;tile.setAttribute("aria-label","منتجات "+brand);

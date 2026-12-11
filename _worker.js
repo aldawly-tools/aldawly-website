@@ -775,7 +775,9 @@ function buildProductSitemap(products) {
     SITE + "/brands/normex",
     SITE + "/brands/riss",
     SITE + "/brands/swag",
-    SITE + "/brands/usag"
+    SITE + "/brands/usag",
+    SITE + "/brands/te-tools",
+    SITE + "/brands/ozito"
   ];
   const urls = fixed.map(loc => "<url><loc>" + xmlEsc(loc) + "</loc></url>");
   for (const product of products) {
