@@ -16,7 +16,11 @@
     var b = it.brand || it.brandName || it.manufacturer || it.brand_name || '';
     return String(b).trim();
   }
-  function norm(s) { return String(s || '').replace(/[\u064B-\u065F\u0670]/g, '').replace(/[أإآ]/g, 'ا').replace(/\s+/g, ' ').trim().toUpperCase(); }
+  function norm(s) {
+    var t = String(s || '');
+    try { t = t.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); } catch (e) {}
+    return t.replace(/[\u064B-\u065F\u0670]/g, '').replace(/[أإآ]/g, 'ا').replace(/\s+/g, ' ').trim().toUpperCase();
+  }
   var altNames = {};
   function prettyName(b) {
     var k = norm(b).replace(/[^A-Z0-9\u0600-\u06FF]/g, '');
