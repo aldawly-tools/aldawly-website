@@ -85,6 +85,17 @@
   + 'html.hdk .floating-home-cart{bottom:92px!important;right:16px!important}'
   + 'html.hdk .floating-contact-widget{bottom:22px!important;right:16px!important}'
   + '@media (min-width:1024px){html.hdk .hdk-shot{max-width:1120px;margin:0 auto}html.hdk .hdk-shot img{width:100%;height:auto;max-height:520px;object-fit:cover}html.hdk .hdk-in{text-align:center;max-width:1120px;margin:0 auto}html.hdk .masthead .masthead-grid{max-width:1180px;margin:0 auto}html.hdk .main-nav .nav-row{max-width:1180px;margin:0 auto}html.hdk .hdk-row>*{flex:0 0 23%;max-width:280px}}'
+  + 'html.hdk footer,html.hdk .site-footer{background:#0b0c0e!important;margin-top:0!important;padding-top:20px!important;padding-bottom:110px!important}'
+  + 'html.hdk footer :is(h1,h2,h3,h4,strong,b,summary){color:#ffffff!important;-webkit-text-fill-color:#ffffff!important}'
+  + 'html.hdk footer :is(p,span,small,li,dd,dt,label,div){color:#c3ccd6!important;-webkit-text-fill-color:#c3ccd6!important}'
+  + 'html.hdk footer a{color:#e9eff6!important;-webkit-text-fill-color:#e9eff6!important;text-decoration:none!important}'
+  + 'html.hdk footer a:active,html.hdk footer a:hover{color:#ffffff!important}'
+  + 'html.hdk footer a[href*="wa.me"],html.hdk .footer-whatsapp-row a,html.hdk .footer-whatsapp-row span{background:#1f8a4c!important;color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;border-radius:999px!important;padding:10px 16px!important;display:inline-block!important;font-weight:900!important}'
+  + 'html.hdk footer section:empty,html.hdk footer div:empty{display:none!important}'
+  + 'html.hdk .floating-home-cart{border:0!important;background:transparent!important;box-shadow:none!important;outline:0!important}'
+  + 'html.hdk .floating-home-cart svg{color:#e9eff6!important;fill:none!important;stroke:#e9eff6!important}'
+  + 'html.hdk .hdk-hero{padding-bottom:110px!important}'
+  + 'html.hdk main[data-page="home"]{padding-bottom:110px!important}'
   st.textContent = css;
   document.head.appendChild(st);
 
@@ -152,7 +163,7 @@
     return true;
   }
   function paintText() {
-    var main = document.querySelector('main[data-page="home"]');
+    var main = document.body;
     if (!main) return;
     var els = main.querySelectorAll('*');
     for (var i = 0; i < els.length; i++) {
@@ -187,8 +198,7 @@
   ready(tick);
   var iv = setInterval(function () {
     tick();
-    var m = document.querySelector('main[data-page="home"]');
-    if (m && m.querySelector('*:not([data-hdk-c])')) { try { paintText(); } catch (e) {} }
+    if (document.body.querySelector('*:not([data-hdk-c])')) { try { paintText(); } catch (e) {} }
   }, 1200);
   document.addEventListener('DOMContentLoaded', tick);
   window.addEventListener('load', tick);
