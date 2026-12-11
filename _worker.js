@@ -1090,6 +1090,7 @@ function validVisitDay(day) {
    With no key configured every caller below is a no-op. */
 const PUSH_APP_ID = "d87b624d-3b5b-46a9-aac0-ff545ae24022";
 const VISIT_PUSH_WINDOW_MS = 10 * 60 * 1000;
+let lastVisitPushAt = 0;
 
 /* The key comes from the Pages environment when it is set there, otherwise from
    the one-time setup stored in D1 by /api/admin/onesignal-key. */
@@ -1221,6 +1222,12 @@ async function notifyNewVisit(env) {
   const last = row ? (Number(row.last_sent_at) || 0) : 0;
   const pending = row ? Math.max(1, Number(row.pending) || 0) : 1;
   if (row && now - last < VISIT_PUSH_WINDOW_MS) return;
+  if (!row) {
+    /* Without the table there is no shared clock, so this isolate keeps its own window.
+       It is approximate, but it stops a burst of visits from becoming a burst of pushes. */
+    if (now - lastVisitPushAt < VISIT_PUSH_WINDOW_MS) return;
+    lastVisitPushAt = now;
+  }
   if (row) {
     try {
       await env.VISITS_DB.prepare("UPDATE push_state SET last_sent_at = ?, pending = 0 WHERE key = 'visits'").bind(now).run();
