@@ -1257,7 +1257,7 @@ html.dawly-add-mode .admin-brand{display:none!important}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
 import { getAuth, GoogleAuthProvider, EmailAuthProvider, onAuthStateChanged, signInWithRedirect, signInWithEmailAndPassword, linkWithCredential, signOut, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
-import { collection, deleteDoc, doc, getDoc, getDocs, getFirestore, initializeFirestore, setDoc, serverTimestamp, writeBatch, query, orderBy, updateDoc, runTransaction, where, increment } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
+import { collection, deleteDoc, doc, getDoc, getDocs, getFirestore, initializeFirestore, setDoc, serverTimestamp, writeBatch, query, orderBy, limit, updateDoc, runTransaction, where, increment } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
 
 const $ = function (id) { return document.getElementById(id); };
 const ids = ["dashboardPanel", "productPanel", "catalogPanel", "brandsPanel", "pricingPanel", "ordersPanel", "postPanel", "analyticsPanel", "inventoryPanel"];
@@ -1306,6 +1306,38 @@ let productsLoadPromise = null;
 const CATALOG_CACHE_KEY = "aldawly_catalog_cache_v1";
 async function markCatalogChanged() {
   await setDoc(doc(db, "storeMeta", "catalog"), {initialized:true, updatedAt:serverTimestamp(), version:increment(1)}, {merge:true});
+}
+/* New product ids are allocated inside a transaction against a counter document.
+   The old max(id)+1 was computed from /api/catalog, which is edge-cached, so a stale
+   copy could hand out an id that already existed and setDoc then overwrote that
+   product's name, price and images without any warning. */
+async function allocateProductId() {
+  const counterRef = doc(db, "storeMeta", "productIdCounter");
+  /* The seed read happens outside the transaction: a web transaction can only read
+     document references, not queries. It is only used the first time, to start the
+     counter above the highest id actually stored in Firestore. If two admins race on a
+     missing counter, both write it and Firestore retries one, which then continues from
+     the stored value, so no id is handed out twice. */
+  let seed = 0;
+  try {
+    const top = await getDocs(query(collection(db, "products"), orderBy("id", "desc"), limit(1)));
+    const topDoc = top && top.docs && top.docs[0];
+    seed = topDoc ? Math.max(0, Number(topDoc.data().id) || 0) : 0;
+  } catch (seedError) {
+    console.warn("Could not read the highest product id; using the stored counter only:", seedError);
+  }
+  return runTransaction(db, async function (transaction) {
+    const counterSnap = await transaction.get(counterRef);
+    const stored = counterSnap.exists() ? Math.max(0, Number(counterSnap.data().value) || 0) : 0;
+    let candidate = Math.max(stored, seed) + 1;
+    for (let guard = 0; guard < 50; guard++) {
+      const taken = await transaction.get(doc(db, "products", String(candidate)));
+      if (!taken.exists()) break;
+      candidate++;
+    }
+    transaction.set(counterRef, {value: candidate, updatedAt: serverTimestamp()}, {merge: true});
+    return candidate;
+  });
 }
 function saveCatalogCache() {
   try { localStorage.setItem(CATALOG_CACHE_KEY, JSON.stringify({savedAt:Date.now(), products:products})); }
@@ -3871,7 +3903,19 @@ $("productForm").addEventListener("submit", async function (event) {
     $("name").focus();
     return;
   }
-  const id = previous ? Number(previous.id) : Math.max(0, ...latestProducts.map(function (item) { return Number(item.id) || 0; })) + 1;
+  let id;
+  if (previous) {
+    id = Number(previous.id);
+  } else {
+    try {
+      id = await allocateProductId();
+    } catch (idError) {
+      $("saveBtn").disabled = false;
+      message(saveStatus, "تعذر تخصيص رقم جديد للمنتج من قاعدة البيانات؛ لم يتم الحفظ. حاول مرة أخرى.");
+      console.error("Product id allocation failed:", idError);
+      return;
+    }
+  }
   const files = selectedImageFiles.slice();
   if (files.length + (imageRemoved ? 0 : existingImageIds.length) > 8) { message(saveStatus, "الحد الأقصى 8 صور للمنتج. امسح الصور القديمة أولًا إذا أردت استبدالها."); return; }
   let image = $("imageUrl").value.trim();
