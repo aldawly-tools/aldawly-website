@@ -12210,28 +12210,6 @@ html body#v3root .masthead .main-nav .nav-link:not(.active):focus-visible,
   .masthead-grid > .brand { grid-column: 1 !important; grid-row: 1 !important; }
   .masthead-grid > .head-actions { grid-column: 2 !important; grid-row: 1 !important; }
 }
-/* Put a short contact-hours strip below the menu. Values match the live footer/store data. */
-@media (min-width: 701px) {
-  .masthead-grid { grid-template-rows: 48px 46px 24px !important; }
-  .masthead-grid > .search-form { grid-row: 2 !important; }
-  .masthead-grid > .header-contact-line { grid-column: 1 / -1 !important; grid-row: 3 !important; }
-}
-.header-contact-line {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 14px !important;
-  min-width: 0 !important;
-  color: #737b84 !important;
-  font: 700 11px/1.4 Cairo,Tahoma,Arial,sans-serif !important;
-  text-align: center !important;
-}
-.header-contact-line a { color: inherit !important; text-decoration: none !important; }
-@media (max-width: 700px) {
- .masthead-grid { grid-template-rows: auto auto auto auto !important; }
- .masthead-grid > .header-contact-line { grid-column: 1 / -1 !important; grid-row: 5 !important; flex-wrap: wrap !important; gap: 3px 8px !important; padding: 2px 4px 5px !important; font-size: 9px !important; }
-}
-
 /* Keyboard- and touch-friendly brand dropdown attached to the header's sections control. */
 .masthead .main-nav { position: relative !important; }
 .masthead .main-nav .category-menu-toggle { border: 0 !important; font: inherit !important; cursor: pointer !important; }
@@ -12271,7 +12249,7 @@ html body#v3root .masthead .main-nav .nav-link:not(.active):focus-visible,
  body#v3root#v3root .masthead-grid,
  .masthead-grid {
    grid-template-columns: minmax(205px,250px) minmax(0,1fr) auto !important;
-   grid-template-rows: 48px 46px 24px !important;
+   grid-template-rows: 48px 46px !important;
    align-items: center !important;
    column-gap: 14px !important;
    row-gap: 3px !important;
@@ -12289,9 +12267,6 @@ html body#v3root .masthead .main-nav .nav-link:not(.active):focus-visible,
  html body#v3root#v3root .masthead-grid > .search-form,
  body#v3root#v3root .masthead-grid > .search-form,
  .masthead-grid > .search-form { grid-column: 1 / -1 !important; grid-row: 2 !important; justify-self: center !important; width: min(100%,760px) !important; }
- html body#v3root#v3root .masthead-grid > .header-contact-line,
- body#v3root#v3root .masthead-grid > .header-contact-line,
- .masthead-grid > .header-contact-line { grid-column: 1 / -1 !important; grid-row: 3 !important; }
  html body#v3root#v3root .masthead-grid > .main-nav .nav-row,
  body#v3root#v3root .masthead-grid > .main-nav .nav-row,
  .masthead-grid > .main-nav .nav-row { width: 100% !important; min-height: 48px !important; padding-inline: 0 !important; }
@@ -12299,7 +12274,7 @@ html body#v3root .masthead .main-nav .nav-link:not(.active):focus-visible,
 @media (max-width: 700px) {
  html body#v3root#v3root .masthead-grid,
  body#v3root#v3root .masthead-grid,
- .masthead-grid { grid-template-columns: minmax(0,1fr) auto !important; grid-template-rows: auto auto auto auto auto !important; }
+ .masthead-grid { grid-template-columns: minmax(0,1fr) auto !important; grid-template-rows: auto auto auto !important; }
  html body#v3root#v3root .masthead-grid > .brand,
  body#v3root#v3root .masthead-grid > .brand,
  .masthead-grid > .brand { grid-column: 1 !important; grid-row: 1 !important; }
@@ -12312,9 +12287,6 @@ html body#v3root .masthead .main-nav .nav-link:not(.active):focus-visible,
  html body#v3root#v3root .masthead-grid > .main-nav,
  body#v3root#v3root .masthead-grid > .main-nav,
  .masthead-grid > .main-nav { grid-column: 1 / -1 !important; grid-row: 3 !important; }
- html body#v3root#v3root .masthead-grid > .header-contact-line,
- body#v3root#v3root .masthead-grid > .header-contact-line,
- .masthead-grid > .header-contact-line { grid-column: 1 / -1 !important; grid-row: 4 !important; }
 }
 /* Highest-priority header layout override, after legacy theme layers. */
 @media(min-width:701px){
@@ -12323,7 +12295,7 @@ html body#v3root .masthead .main-nav .nav-link:not(.active):focus-visible,
  body#v3root#v3root .masthead .masthead-grid,
  .masthead .masthead-grid{
   display:grid!important;grid-template-columns:minmax(205px,250px) minmax(0,1fr) minmax(220px,330px)!important;
-  grid-template-rows:48px 46px 24px!important;align-items:center!important;column-gap:14px!important;row-gap:3px!important;padding-block:8px!important;
+  grid-template-rows:48px 46px!important;align-items:center!important;column-gap:14px!important;row-gap:3px!important;padding-block:8px!important;
  }
  html body#v3root#v3root .masthead .masthead-grid>.brand,
  .masthead .masthead-grid>.brand{grid-column:1!important;grid-row:1!important;justify-self:start!important}
@@ -12333,24 +12305,15 @@ html body#v3root .masthead .main-nav .nav-link:not(.active):focus-visible,
  .masthead .masthead-grid>.head-actions{grid-column:3!important;grid-row:1!important;justify-self:end!important;min-width:0!important}
  html body#v3root#v3root .masthead .masthead-grid>.search-form,
  .masthead .masthead-grid>.search-form{grid-column:1/-1!important;grid-row:2!important;justify-self:center!important;width:min(100%,760px)!important}
- html body#v3root#v3root .masthead .masthead-grid>.header-contact-line,
- .masthead .masthead-grid>.header-contact-line{grid-column:1/-1!important;grid-row:3!important}
  html body#v3root#v3root .masthead .masthead-grid>.main-nav .nav-row,
  .masthead .masthead-grid>.main-nav .nav-row{width:100%!important;min-height:48px!important;padding-inline:0!important}
 }
-@media(min-width:701px){.masthead .masthead-grid{grid-template-rows:48px 46px!important}}
-@media(max-width:700px){.masthead .masthead-grid{grid-template-rows:auto auto auto!important}}
-.masthead>.header-contact-line{position:relative!important;inset:auto!important;width:100%!important;min-height:24px!important;margin:0!important;padding:3px 12px!important}
-@media(min-width:701px){.masthead .masthead-grid{grid-template-rows:48px 46px!important}}
-@media(max-width:700px){.masthead .masthead-grid{grid-template-rows:auto auto auto!important}}
-.masthead>.header-contact-line{display:flex!important;position:relative!important;inset:auto!important;width:100%!important;min-height:24px!important;margin:0!important;padding:3px 12px 6px!important;align-items:center!important;justify-content:center!important}
+
 @media(max-width:700px){
  html body#v3root#v3root .masthead .masthead-grid,
- .masthead .masthead-grid{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:auto auto auto auto!important;grid-template-areas:"brand actions" "search search" "nav nav" "contact contact"!important;align-items:center!important;row-gap:8px!important}
+ .masthead .masthead-grid{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:auto auto auto!important;grid-template-areas:"brand actions" "search search" "nav nav"!important;align-items:center!important;row-gap:8px!important}
  html body#v3root#v3root .masthead .masthead-grid>.brand,.masthead .masthead-grid>.brand{grid-area:brand!important;grid-column:auto!important;grid-row:auto!important;justify-self:start!important}
  html body#v3root#v3root .masthead .masthead-grid>.head-actions,.masthead .masthead-grid>.head-actions{grid-area:actions!important;grid-column:auto!important;grid-row:auto!important;justify-self:end!important}
  html body#v3root#v3root .masthead .masthead-grid>.search-form,.masthead .masthead-grid>.search-form{grid-area:search!important;grid-column:1/-1!important;grid-row:auto!important;width:100%!important}
  html body#v3root#v3root .masthead .masthead-grid>.main-nav,.masthead .masthead-grid>.main-nav{grid-area:nav!important;grid-column:1/-1!important;grid-row:auto!important}
- html body#v3root#v3root .masthead .masthead-grid>.header-contact-line,.masthead .masthead-grid>.header-contact-line{grid-area:contact!important;grid-column:1/-1!important;grid-row:auto!important;display:flex!important;position:static!important;width:100%!important;min-height:24px!important;margin:0!important;padding:4px 8px!important;align-items:center!important;justify-content:center!important;gap:8px!important;font-size:10px!important}
 }
-@media(max-width:700px){html body#v3root#v3root .masthead .masthead-grid{display:grid!important;grid-template-rows:auto auto auto auto!important;grid-template-areas:"brand actions" "search search" "nav nav" "contact contact"!important}}
