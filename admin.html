@@ -2664,7 +2664,20 @@ $("undoBulkDiscountBtn").addEventListener("click",async function(){
  try{
   const snap=await getDoc(ref);if(!snap.exists()||snap.data().status!=="completed"||snap.data().undoneAt)throw Error("لا توجد عملية خصم مكتملة قابلة للتراجع.");
   const restore=[];let skipped=0;
-  for(const c of snap.data().changes||[]){const pr=doc(db,"products",String(c.id)),cur=await getDoc(pr);if(!cur.exists()||Number(cur.data().discountPercent||0)!==Number(c.newPercent)||String(cur.data().bulkDiscountStartsAt||"")!==String(snap.data().startsAt||"")||String(cur.data().bulkDiscountEndsAt||"")!==String(snap.data().endsAt||"")){skipped++;continue;}restore.push({ref:pr,value:c.oldPercent,startsAt:c.oldStartsAt||null,endsAt:c.oldEndsAt||null,timerEnabled:c.oldTimerEnabled===true,offerEndsAt:c.oldOfferEndsAt||null});}
+  for(const c of snap.data().changes||[]){
+   const pr=doc(db,"products",String(c.id)),cur=await getDoc(pr);
+   if(!cur.exists()){skipped++;continue;}
+   const data=cur.data();
+   /* Skip a product whose percentage was changed by hand after the operation. */
+   if(Number(data.discountPercent||0)!==Number(c.newPercent)){skipped++;continue;}
+   /* The offer window may have been extended after the operation without the percentage
+      being touched (that is what happened here: the end date moved two days out, so the old
+      exact-timestamp check skipped every product and the undo did nothing). A product that
+      still carries a bulk window is still under this operation's offer; one whose window was
+      cleared by hand is left alone. */
+   if(snap.data().scope!=="clear"&&!data.bulkDiscountStartsAt&&!data.bulkDiscountEndsAt){skipped++;continue;}
+   restore.push({ref:pr,value:c.oldPercent,startsAt:c.oldStartsAt||null,endsAt:c.oldEndsAt||null,timerEnabled:c.oldTimerEnabled===true,offerEndsAt:c.oldOfferEndsAt||null});
+  }
   for(let i=0;i<restore.length;i+=400){const batch=writeBatch(db);restore.slice(i,i+400).forEach(x=>batch.update(x.ref,{discountPercent:x.value,bulkDiscountStartsAt:x.startsAt,bulkDiscountEndsAt:x.endsAt,offerTimerEnabled:x.timerEnabled,offerEndsAt:x.offerEndsAt,updatedAt:serverTimestamp()}));await batch.commit();}
   if(restore.length)await markCatalogChanged();
   await updateDoc(ref,{undoneAt:serverTimestamp(),undoRestored:restore.length,undoSkipped:skipped});await loadProducts(true);
