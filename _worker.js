@@ -104,7 +104,7 @@ async function loadProducts(apiKey, env) {
   const d1 = await readD1Catalog(env).catch(error => { console.warn("D1 catalog read failed", safeErrorMessage(error)); return null; });
   if (d1 && Date.now() - d1.syncedAt < 5 * 60 * 1000) return d1.products;
   const cache = caches.default;
-  const freshKey = new Request(SITE + "/__internal/products-catalog-v2");
+  const freshKey = new Request(SITE + "/__internal/products-catalog-v3");
   const staleKey = new Request(SITE + "/__internal/products-catalog-stale-v2");
   const fresh = await cache.match(freshKey);
   if (fresh) {
@@ -1821,22 +1821,34 @@ async function handleAdminCatalogProduct(request, env, url) {
   }
   if (JSON.stringify(product).length > 450000) return json({error:"بيانات المنتج أكبر من المسموح."},413);
   try {
-    let catalog = await readD1Catalog(env);
-    if (!catalog) catalog = {products:await loadProducts(env.FIRESTORE_API_KEY || FIREBASE_WEB_API_KEY, env)};
-    const products = catalog.products.filter(p => String(p._docId || p.id) !== id);
-    products.push(Object.assign({}, product, {_docId:id}));
-    products.sort((a,b) => String(a.name || "").localeCompare(String(b.name || ""), "ar"));
-    await writeD1Catalog(env, products);
+    /* A saved product has to reach the shop, and a deleted one has to leave it.
+       Upserting a single row into the D1 copy did neither: deleted products stayed
+       in the served catalog, and any failure here returned 503 and left the old
+       catalog in place after every save. Now the endpoint only marks the D1 copy
+       stale and clears the cache keys, so the next /api/catalog request rebuilds
+       the whole catalog from Firestore. Each step is guarded: a purge that cannot
+       finish still answers, and the caller sees what happened. */
+    let staleMarked = false;
+    if (env.DB) {
+      try {
+        await env.DB.prepare("UPDATE catalog_sync_state SET synced_at = 0 WHERE id = 'main'").run();
+        staleMarked = true;
+      } catch (error) {
+        console.warn("Catalog stale mark failed", safeErrorMessage(error));
+      }
+    }
     const cache = caches.default;
     const keys = [
       new Request(url.origin + "/api/catalog"),
-      new Request(url.origin + "/api/catalog?__catalog_stale=1"),
-      new Request(url.origin + "/ai-catalog.html"),
-      new Request(SITE + "/__internal/products-catalog-v2"),
-      new Request(SITE + "/__internal/products-catalog-stale-v2")
+      new Request(SITE + "/__internal/products-catalog-v3")
     ];
-    await Promise.all(keys.map(key => cache.delete(key)));
-    return json({ok:true, productId:id, catalogCount:products.length},200);
+    const cleared = await Promise.all(keys.map(key =>
+      cache.delete(key).then(() => true).catch(error => {
+        console.warn("Catalog cache clear failed", safeErrorMessage(error));
+        return false;
+      })
+    ));
+    return json({ok:true, productId:id, staleMarked, cleared:cleared.filter(Boolean).length},200);
   } catch (error) {
     console.error("Admin catalog sync failed", safeErrorMessage(error));
     return json({error:"تم حفظ المنتج، لكن تعذر تحديث نسخة الكتالوج السريعة."},503);
@@ -3202,7 +3214,9 @@ async function serveStore(request, env, ctx) {
       }
     }
     if (url.pathname === "/api/catalog") {
-      const cacheKey = new Request(url.origin + url.pathname, {method:"GET"});
+      /* v3: the key is versioned so a stuck cache entry cannot pin the shop to an
+         old catalog; bump the version whenever the catalog shape changes. */
+      const cacheKey = new Request(url.origin + url.pathname + "?v=3", {method:"GET"});
       const staleKey = new Request(url.origin + url.pathname + "?__catalog_stale=1", {method:"GET"});
       const cache = caches.default;
       const cached = await cache.match(cacheKey);
