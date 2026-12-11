@@ -12082,3 +12082,100 @@ html body main#mainContent #categories #categoryTiles>.category-row-card.all:foc
 .detail-image-thumb{border-radius:10px!important}.detail-image-thumb.active{border-color:var(--dawly-red)!important}
 @media(max-width:760px){.product-card,.home-shelf-card,.home-offer-card{border-radius:12px!important}.product-card .product-info,.home-shelf-card .product-info,.home-offer-card .product-info{padding:9px!important;gap:6px!important}.product-card .product-name,.home-shelf-card .product-name,.home-offer-card .product-name{font-size:12px!important;line-height:1.5!important}.product-card .product-price strong,.home-shelf-card .product-price strong,.home-offer-card .product-price strong{font-size:16px!important}.product-detail-layout{padding:12px!important;gap:14px!important;border-radius:15px!important}.product-detail-image{border-radius:13px!important}}
 @media(prefers-reduced-motion:reduce){.product-card,.home-shelf-card,.home-offer-card,.product-card img,.home-shelf-card img{transition:none!important}}
+
+/* Header navigation: distribute every link across desktop width; keep the mobile row compact and readable. */
+@media (min-width: 701px) {
+  html body#v3root .masthead .main-nav .nav-row,
+  .masthead .main-nav .nav-row {
+    width: min(96%, 1480px) !important;
+    display: flex !important;
+    justify-content: space-between !important;
+    gap: 4px !important;
+    overflow: visible !important;
+    padding-inline: 12px !important;
+  }
+  html body#v3root .masthead .main-nav .nav-link,
+  .masthead .main-nav .nav-link {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    justify-content: center !important;
+    padding-inline: 5px !important;
+    white-space: nowrap !important;
+  }
+}
+html body#v3root .masthead .main-nav .nav-link:not(.active),
+.masthead .main-nav .nav-link:not(.active) {
+  position: relative !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  margin-block: 0 !important;
+}
+html body#v3root .masthead .main-nav .nav-link:not(.active)::after,
+.masthead .main-nav .nav-link:not(.active)::after {
+  content: "" !important;
+  position: absolute !important;
+  inset-inline: 9px !important;
+  bottom: 0 !important;
+  height: 3px !important;
+  border-radius: 3px 3px 0 0 !important;
+  background: #c8101e !important;
+  transform: scaleX(0) !important;
+  transform-origin: center !important;
+  transition: transform .18s ease !important;
+}
+html body#v3root#v3root .masthead .main-nav .nav-link:hover::after,
+html body#v3root#v3root .masthead .main-nav .nav-link:focus-visible::after,
+.masthead .main-nav .nav-link:hover::after,
+.masthead .main-nav .nav-link:focus-visible::after {
+  transform: scaleX(1) !important;
+}
+html body#v3root .masthead .main-nav .nav-link:not(.active):hover,
+html body#v3root .masthead .main-nav .nav-link:not(.active):focus-visible,
+.masthead .main-nav .nav-link:not(.active):hover,
+.masthead .main-nav .nav-link:not(.active):focus-visible {
+  color: #c8101e !important;
+}
+@media (max-width: 700px) {
+  html body#v3root .masthead .main-nav,
+  .masthead .main-nav { display: block !important; }
+  html body#v3root .masthead .main-nav .nav-row,
+  .masthead .main-nav .nav-row {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    width: 100% !important;
+    min-height: 0 !important;
+    gap: 2px 4px !important;
+    padding: 4px 8px !important;
+    overflow: visible !important;
+  }
+  html body#v3root .masthead .main-nav .nav-link,
+  .masthead .main-nav .nav-link {
+    box-sizing: border-box !important;
+    min-width: 0 !important;
+    min-height: 38px !important;
+    justify-content: center !important;
+    gap: 4px !important;
+    margin: 0 !important;
+    padding: 4px 2px !important;
+    font-size: clamp(10px, 2.8vw, 12px) !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+  }
+  html body#v3root .masthead .main-nav .nav-link svg,
+  .masthead .main-nav .nav-link svg { width: 15px !important; height: 15px !important; }
+  html body#v3root .masthead .main-nav .nav-link.active,
+  .masthead .main-nav .nav-link.active {
+    background: transparent !important;
+    color: #c8101e !important;
+    border-radius: 0 !important;
+    box-shadow: inset 0 -3px 0 #c8101e !important;
+    margin: 0 !important;
+    padding-inline: 2px !important;
+  }
+  html body#v3root#v3root .masthead .main-nav .nav-link:not(.active)::after,
+.masthead .main-nav .nav-link:not(.active)::after { inset-inline: 3px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .masthead .main-nav .nav-link::after { transition: none !important; }
+}
