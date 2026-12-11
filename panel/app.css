@@ -410,8 +410,8 @@ textarea.finput{resize:vertical;line-height:1.5}
 @media (min-width:760px){
   .metrics{grid-template-columns:repeat(4,1fr)}
   .olist{grid-template-columns:1fr 1fr}
-  .fab{inset-inline-end:auto;inset-inline-start:50%;transform:translateX(-50%)}
-  .fab:active{transform:translateX(-50%) scale(.96)}
+  .fab{inset-inline-end:24px;bottom:24px;inset-inline-start:auto;transform:none}
+  .fab:active{transform:scale(.96)}
   .toast{inset-inline:auto;left:50%;transform:translate(-50%,12px)}
   .toast.show{transform:translate(-50%,0)}
 }
