@@ -165,10 +165,15 @@ const BRAND_DISPLAY = {
   "ozito": "Ozito", "gedore": "GEDORE"
 };
 function brandLabel(raw) {
-  const cleaned = plainText(raw).replace(/\s+/g, " ").trim();
-  if (!cleaned) return "غير محددة";
-  const key = cleaned.toLowerCase().replace(/^[(\[]+|[)\]]+$/g, "").trim();
-  return BRAND_DISPLAY[key] || BRAND_DISPLAY[cleaned.toLowerCase()] || cleaned;
+  // One record has a whole description pasted into its brand field, so only the
+  // first line is read as the brand, and anything still long is treated as unset.
+  const first = (plainText(raw).split("\n")[0] || "").replace(/\s+/g, " ").trim();
+  if (!first) return "غير محددة";
+  const key = first.toLowerCase().replace(/^[(\[]+|[)\]]+$/g, "").trim();
+  if (BRAND_DISPLAY[key]) return BRAND_DISPLAY[key];
+  const head = key.split(" ")[0];
+  if (BRAND_DISPLAY[head]) return BRAND_DISPLAY[head];
+  return first.length > 40 ? "غير محددة" : first;
 }
 function render(products) {
   const now = Date.now();
