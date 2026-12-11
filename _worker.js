@@ -100,13 +100,14 @@ async function writeD1Catalog(env, products) {
   await env.DB.prepare("INSERT INTO catalog_sync_state (id, generation, synced_at, product_count) VALUES ('main', ?, ?, ?) ON CONFLICT(id) DO UPDATE SET generation = excluded.generation, synced_at = excluded.synced_at, product_count = excluded.product_count").bind(generation, Date.now(), statements.length).run();
   await env.DB.prepare("DELETE FROM catalog_products WHERE generation != ?").bind(generation).run();
 }
-async function loadProducts(apiKey, env) {
-  const d1 = await readD1Catalog(env).catch(error => { console.warn("D1 catalog read failed", safeErrorMessage(error)); return null; });
+async function loadProducts(apiKey, env, options) {
+  const force = !!(options && options.force);
+  const d1 = force ? null : await readD1Catalog(env).catch(error => { console.warn("D1 catalog read failed", safeErrorMessage(error)); return null; });
   if (d1 && Date.now() - d1.syncedAt < 5 * 60 * 1000) return d1.products;
   const cache = caches.default;
   const freshKey = new Request(SITE + "/__internal/products-catalog-v3");
   const staleKey = new Request(SITE + "/__internal/products-catalog-stale-v2");
-  const fresh = await cache.match(freshKey);
+  const fresh = force ? null : await cache.match(freshKey);
   if (fresh) {
     const products = await fresh.json();
     if (!d1 || Date.now() - d1.syncedAt >= 5 * 60 * 1000) await writeD1Catalog(env, products).catch(error => console.warn("D1 catalog refresh failed", safeErrorMessage(error)));
@@ -1828,15 +1829,8 @@ async function handleAdminCatalogProduct(request, env, url) {
        stale and clears the cache keys, so the next /api/catalog request rebuilds
        the whole catalog from Firestore. Each step is guarded: a purge that cannot
        finish still answers, and the caller sees what happened. */
-    let staleMarked = false;
-    if (env.DB) {
-      try {
-        await env.DB.prepare("UPDATE catalog_sync_state SET synced_at = 0 WHERE id = 'main'").run();
-        staleMarked = true;
-      } catch (error) {
-        console.warn("Catalog stale mark failed", safeErrorMessage(error));
-      }
-    }
+    /* Clear first, then rebuild: loadProducts writes the fresh catalog back into
+       these same keys, so deleting afterwards would throw the rebuild away. */
     const cache = caches.default;
     const keys = [
       new Request(url.origin + "/api/catalog"),
@@ -1848,7 +1842,16 @@ async function handleAdminCatalogProduct(request, env, url) {
         return false;
       })
     ));
-    return json({ok:true, productId:id, staleMarked, cleared:cleared.filter(Boolean).length},200);
+    let catalogCount = null;
+    let rebuildError = null;
+    try {
+      const products = await loadProducts(env.FIRESTORE_API_KEY || FIREBASE_WEB_API_KEY, env, {force:true});
+      catalogCount = Array.isArray(products) ? products.length : null;
+    } catch (error) {
+      rebuildError = safeErrorMessage(error);
+      console.warn("Catalog rebuild after product save failed", rebuildError);
+    }
+    return json({ok:true, productId:id, catalogCount, cleared:cleared.filter(Boolean).length, rebuildError},200);
   } catch (error) {
     console.error("Admin catalog sync failed", safeErrorMessage(error));
     return json({error:"تم حفظ المنتج، لكن تعذر تحديث نسخة الكتالوج السريعة."},503);
