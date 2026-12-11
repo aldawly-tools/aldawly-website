@@ -121,6 +121,9 @@
     }
     return "";
   }
+  // Card images get a real src at render time so the browser starts downloading
+  // them with the card instead of waiting for the async image loader module.
+  function cloudImageSrc(id) { return "/fb-product-image?id=" + encodeURIComponent(String(id || "")); }
 
   function showProductImageFallback(image) {
     if (!image || !image.parentNode) return;
@@ -167,6 +170,10 @@
       // are already in the DOM; dawly-product-image-loader-ready and the timed
       // sweeps below retry this observer once it is there.
       if (typeof window.DAWLY_LOAD_PRODUCT_IMAGE !== "function") { retryCloudImage(image); return; }
+      // Collapsed or hidden sections report a zero-size box at 0,0, which the
+      // observer counts as intersecting. Skip those and pick them up when they
+      // get a layout box (the timed sweeps and the scroll handler re-observe).
+      if (!image.getClientRects().length) { image.dataset.cloudObserved = "0"; return; }
       window.DAWLY_LOAD_PRODUCT_IMAGE(image.dataset.cloudImage).then(function (url) {
         if (url && image.isConnected) {
           image.dataset.cloudAttempts = "0";
@@ -374,7 +381,7 @@
     const value = normalizeSearchText(name);
     if (/كهرب|power|شنيور|صاروخ|منشار/.test(value)) return 'https://i5.walmartimages.com/asr/b846b5a5-0ff3-4b10-9017-d234aa05dc2a.abbc77afaed3fa74c2519f1151a3e0fb.jpeg';
     if (/قياس|measurement|اختبار|كهرباء/.test(value)) return 'https://raw.githubusercontent.com/aldawly-tools/aldawly-website/main/assets/categories/measurement.svg';
-    if (/تخزين|شنط|صندوق|حفظ|ورش/.test(value)) return 'https://interbosch.nl/cdn/shop/collections/Impressie_foto_Gereedschapskarren_kopie.webp?v=1766153113&width=1296';
+    if (/تخزين|شنط|صندوق|حفظ|ورش/.test(value)) return 'https://interbosch.nl/cdn/shop/collections/Impressie_foto_Gereedschapskarren_kopie.webp?v=1766153113&width=400';
     if (/مفك|ربط|بت|لقم|كماش|زراديه|قط|قص|يدوي/.test(value)) return 'https://cdn.askul.co.jp/img/product/3L1/EP86599_3L1.jpg';
     return 'https://www.homebase.co.uk/assets/bWFzdGVyfGltYWdlc3wyMzM1MDF8aW1hZ2UvanBlZ3xoYzEvaGZiLzkzNDA4MDM2NzgyMzgvMDU0MTY2Nl8yLmpwZ3xhOTE3ZjhjZGNiYzYzNWY2NTgzYWU3YjIxODYzM2M5ZjhiOWMzNTBiOTI3ZTQ2YzY1ZDdkNDBmMTI3NzM2OWVh/0541666-2.jpg';
   }
@@ -551,13 +558,16 @@
   function renderHomeShelves() {
     function card(item, index) {
       const imagePriority = isHomePage && index === 0 ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
+      // Only the first cards in a shelf start downloading with the page; the rest
+      // wait until the row is actually in view (see observeCloudImages).
+      const eagerImage = index < 4 ? 'src="' + escapeHtml(cloudImageSrc(getProductImageId(item))) + '" ' : '';
       const name = cleanProductName(item.name);
       const url = "product.html?id=" + encodeURIComponent(String(item.id));
       const rissFallback = normalizeBrand(productBrand(item)) === "riss" ? "assets/brands/riss.webp" : "";
       const image = item.image
         ? '<img src="' + escapeHtml(item.image) + '"' + (getProductImageId(item) ? ' data-cloud-image="' + escapeHtml(getProductImageId(item)) + '"' : '') + ' alt="' + escapeHtml(name) + '" width="300" height="300" '+imagePriority+' decoding="async" draggable="false">'
         : getProductImageId(item)
-          ? '<img data-cloud-image="' + escapeHtml(getProductImageId(item)) + '" alt="' + escapeHtml(name) + '" width="300" height="300" '+imagePriority+' decoding="async" draggable="false">'
+          ? '<img ' + eagerImage + 'data-cloud-image="' + escapeHtml(getProductImageId(item)) + '" alt="' + escapeHtml(name) + '" width="300" height="300" '+imagePriority+' decoding="async" draggable="false">'
           : rissFallback
             ? '<img src="' + rissFallback + '" alt="RISS German Technology" width="300" height="300" '+imagePriority+' decoding="async" draggable="false" class="brand-product-fallback">'
             : '<span class="product-placeholder" aria-hidden="true">' + escapeHtml(item.icon || "🔧") + '</span>';
@@ -905,6 +915,7 @@
       const imagePriority = isHomePage && index === 0
         ? 'loading="eager" fetchpriority="high"'
         : (isHomePage && index === 1 ? 'loading="eager"' : 'loading="lazy"');
+      const eagerImage = index < 4 ? 'src="' + escapeHtml(cloudImageSrc(getProductImageId(item))) + '" ' : '';
       const name = cleanProductName(item.name);
       const description = cleanProductCopy(item.desc || "");
       const descriptionMarkup = isHomePage ? "" : '<p class="product-description">' + escapeHtml(description) + '</p>';
@@ -912,7 +923,7 @@
       const visual = item.image
         ? '<img src="' + escapeHtml(item.image) + '" alt="' + escapeHtml(name) + '" width="300" height="300" '+imagePriority+' decoding="async" draggable="false">'
         : getProductImageId(item)
-          ? '<img data-cloud-image="' + escapeHtml(getProductImageId(item)) + '" alt="' + escapeHtml(name) + '" width="300" height="300" '+imagePriority+' decoding="async">'
+          ? '<img ' + eagerImage + 'data-cloud-image="' + escapeHtml(getProductImageId(item)) + '" alt="' + escapeHtml(name) + '" width="300" height="300" '+imagePriority+' decoding="async">'
           : rissFallback
             ? '<img src="' + rissFallback + '" alt="RISS German Technology" width="300" height="300" '+imagePriority+' decoding="async" draggable="false" class="brand-product-fallback">'
             : '<span class="product-placeholder" aria-hidden="true">' + escapeHtml(item.icon || "🔧") + '</span>';
@@ -964,7 +975,7 @@
         const visual = item.image
           ? '<img src="' + escapeHtml(item.image) + '" alt="' + escapeHtml(name) + '" width="300" height="300" loading="lazy" decoding="async">'
           : getProductImageId(item)
-            ? '<img data-cloud-image="' + escapeHtml(getProductImageId(item)) + '" alt="' + escapeHtml(name) + '" width="300" height="300" loading="lazy">'
+            ? '<img src="' + escapeHtml(cloudImageSrc(getProductImageId(item))) + '" data-cloud-image="' + escapeHtml(getProductImageId(item)) + '" alt="' + escapeHtml(name) + '" width="300" height="300" loading="lazy">'
             : '<span class="product-placeholder" aria-hidden="true">' + escapeHtml(item.icon || "🔧") + '</span>';
         const timer = pricing.endsAt ? '<div class="product-offer-countdown home-offer-countdown" data-offer-end="' + pricing.endsAt + '"><div class="offer-countdown-heading"><span>⏳ ينتهي العرض خلال</span><b>عرض محدود</b></div><div class="offer-countdown-units"><span><strong data-time-unit="days">00</strong><small>يوم</small></span><span><strong data-time-unit="hours">00</strong><small>ساعة</small></span><span><strong data-time-unit="minutes">00</strong><small>دقيقة</small></span><span><strong data-time-unit="seconds">00</strong><small>ثانية</small></span></div></div>' : '';
         return '<article class="product-card home-offer-card"><a class="product-visual product-open-link" href="' + detailUrl + '">' + visual + '<em class="product-discount">خصم ' + arabicDigits(pricing.percent) + '٪</em></a><div class="product-info"><span class="product-category">' + escapeHtml(displayBrand(productBrand(item)) || item.cat || "منتجات") + '</span><h3 class="product-name"><a class="product-name-link" href="' + detailUrl + '">' + escapeHtml(name) + '</a></h3><span class="product-price"><strong>' + escapeHtml(money(pricing.current)) + '</strong><del>' + escapeHtml(money(pricing.base)) + '</del></span>' + timer + '<a class="button-primary home-offer-cta" href="' + detailUrl + '">اكتشف العرض الآن ←</a></div></article>';
@@ -1042,7 +1053,7 @@
       const cartImage = item.image
         ? '<img src="' + escapeHtml(item.image) + '" alt="" width="80" height="80" loading="lazy" decoding="async">'
         : getProductImageId(item)
-          ? '<img data-cart-image="' + escapeHtml(getProductImageId(item)) + '" alt="" width="80" height="80" loading="lazy" decoding="async">'
+          ? '<img src="' + escapeHtml(cloudImageSrc(getProductImageId(item))) + '" data-cart-image="' + escapeHtml(getProductImageId(item)) + '" alt="" width="80" height="80" loading="lazy" decoding="async">'
           : '<span aria-hidden="true">🔧</span>';
       return '<div class="cart-row"><div class="cart-product-main"><div class="cart-product-thumb">' + cartImage + '</div><div class="cart-product-copy"><strong>' + escapeHtml(cleanProductName(item.name)) + '</strong>' + cartDetails + cartPriceHtml + lineTotal +
         '<div class="quantity"><button type="button" data-qty="' + escapeHtml(item.id) + '" data-delta="-1" aria-label="تقليل الكمية">−</button><span>' + line.qty + '</span><button type="button" data-qty="' + escapeHtml(item.id) + '" data-delta="1" aria-label="زيادة الكمية">+</button></div></div></div>' +
@@ -1108,6 +1119,16 @@
     });
   });
 
+  let cloudResweepTimer = 0;
+  function scheduleCloudResweep() {
+    if (cloudResweepTimer) return;
+    cloudResweepTimer = window.setTimeout(function () {
+      cloudResweepTimer = 0;
+      observeCloudImages();
+    }, 250);
+  }
+  window.addEventListener("scroll", scheduleCloudResweep, {passive:true});
+  window.addEventListener("resize", scheduleCloudResweep, {passive:true});
   window.addEventListener("dawly-products-updated", function (event) {
     if (!Array.isArray(event.detail)) return;
     products = event.detail;
@@ -1307,7 +1328,7 @@
       const image = item.image
         ? '<img src="' + escapeHtml(item.image) + '" alt="' + escapeHtml(name) + '" width="300" height="300">'
         : getProductImageId(item)
-          ? '<img data-cloud-image="' + escapeHtml(getProductImageId(item)) + '" alt="' + escapeHtml(name) + '" width="300" height="300">'
+          ? '<img src="' + escapeHtml(cloudImageSrc(getProductImageId(item))) + '" data-cloud-image="' + escapeHtml(getProductImageId(item)) + '" alt="' + escapeHtml(name) + '" width="300" height="300">'
           : '<div class="quick-view-placeholder">🔧</div>';
       const brand = displayBrand(productBrand(item) || item.brand || "");
       const specs = cleanProductCopy(item.specs || "");

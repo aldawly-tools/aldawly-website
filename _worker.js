@@ -3213,7 +3213,7 @@ async function serveStore(request, env, ctx) {
         const payload = {products, updatedAt:Date.now()};
         const response = new Response(JSON.stringify(payload), {status:200, headers:{
           "content-type":"application/json; charset=utf-8",
-          "cache-control":"public, max-age=30, s-maxage=60, stale-while-revalidate=120",
+          "cache-control":"public, max-age=30, s-maxage=600, stale-while-revalidate=3600",
           "x-content-type-options":"nosniff"
         }});
         await cache.put(cacheKey, response.clone());

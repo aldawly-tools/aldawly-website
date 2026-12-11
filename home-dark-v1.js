@@ -124,7 +124,7 @@
     if (!main || main.querySelector('.hdk-hero')) return;
     var hero = document.createElement('section');
     hero.className = 'hdk-hero';
-    hero.innerHTML = '<div class="hdk-shot"><img src="/assets/store-hero.png" alt="ورشة الدولي" loading="eager"></div>'
+    hero.innerHTML = '<div class="hdk-shot"><img src="/assets/store-hero-sm.webp" alt="ورشة الدولي" width="1200" height="675" loading="eager" fetchpriority="high" decoding="async"></div>'
       + '<div class="hdk-in"><p class="hdk-eye">الدولي للعدد</p>'
       + '<p class="hdk-script">خُد العدة الصح</p>'
       + '<h2 class="hdk-title">العدة الأصلية والمستوردة</h2>'
