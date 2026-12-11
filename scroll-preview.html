@@ -35,7 +35,7 @@ a{color:inherit;text-decoration:none}
 .slide .shot:after{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 45%,rgba(11,12,14,0) 55%,rgba(11,12,14,.45) 100%),linear-gradient(180deg,rgba(11,12,14,.35) 0%,rgba(11,12,14,0) 26%,rgba(11,12,14,0) 62%,rgba(11,12,14,.7) 100%)}
 .eyebrow{font-size:11.5px;font-weight:800;letter-spacing:.6px;color:#c9cfd8;text-transform:uppercase;margin:0}
 .script{font-family:'Rakkas','Aref Ruqaa',serif;font-size:clamp(44px,13vw,74px);line-height:1.08;padding-block:6px 2px;margin:-4px 0 0;transform:skewX(-6deg);color:#fff;letter-spacing:-1px}
-.slide h3{margin:2px 0 0;font-size:clamp(19px,5.4vw,24px);font-weight:900;letter-spacing:-.3px;line-height:1.35}
+.slide h3{margin:2px 0 0;font-size:clamp(19px,5.4vw,24px);font-weight:900;letter-spacing:-.3px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .slide p.line{margin:0;color:var(--muted);font-size:13.5px;line-height:1.75;max-width:44ch}
 .pill{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:16px 20px;border-radius:999px;background:var(--red);color:#fff;font-weight:900;font-size:15px;letter-spacing:.2px}
 .pill .ar{font-size:16px;line-height:1}
@@ -143,6 +143,19 @@ a{color:inherit;text-decoration:none}
  function price(v){var n=Number(String(v==null?'':v).replace(/[^\d.]/g,''));return (!n||isNaN(n))?'السعر عند الاستفسار':n.toLocaleString('en-US')+' ج.م';}
  function imgOf(p){var id=(p&&p.imageId)||'';if(!id&&p&&p.imageIds){if(Array.isArray(p.imageIds))id=p.imageIds[0]||'';else{var m=String(p.imageIds).match(/[A-Za-z0-9_]+/);if(m)id=m[0];}}return id?IMG+encodeURIComponent(id):'';}
  function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;}
+ function cleanName(v){
+  var t=String(v==null?'':'');
+  try{t=t.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}\u{1F1E6}-\u{1F1FF}]/gu,' ');}catch(e){}
+  t=t.replace(/@everyone/gi,' ').replace(/[*#_~|]+/g,' ').replace(/\s+/g,' ').trim();
+  t=t.replace(/^[\s\-–—.,:؛]+/,'').replace(/[\s\-–—.,:؛]+$/,'');
+  return t;
+ }
+ function shortName(v,max){
+  var t=cleanName(v);max=max||70;
+  if(t.length<=max)return t;
+  var cut=t.slice(0,max);var sp=cut.lastIndexOf(' ');
+  return (sp>max*0.55?cut.slice(0,sp):cut)+'…';
+ }
  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
  function capsFor(row,capsEl){
   if(!capsEl)return;
@@ -192,8 +205,8 @@ a{color:inherit;text-decoration:none}
   s.appendChild(shot);
   s.appendChild(el('p','eyebrow',p.brand?esc(brandLabel(p.brand)):'الدولي'));
   s.appendChild(el('p','script',['خُد العدة الصح','شغل صح من أول مرة','عدة تشتغل سنين'][i%3]));
-  s.appendChild(el('h3',null,esc(p.name)));
-  s.appendChild(el('p','line',price(p.price)+' — اطلبها على واتساب أو افتح صفحتها.'));
+  s.appendChild(el('h3',null,esc(shortName(p.name,64))));
+  s.appendChild(el('p','line',(p.brand?esc(brandLabel(p.brand))+' · ':'')+price(p.price)+' — متوفر في فرع طنطا، واطلبه على واتساب.'));
   var a=el('a','pill');a.href='/product?id='+encodeURIComponent(p.id);
   a.appendChild(el('span','ar','←'));a.appendChild(el('span',null,'شوف المنتج'));
   s.appendChild(a);
@@ -207,7 +220,7 @@ a{color:inherit;text-decoration:none}
   var off=Number(p.discountPercent||0);
   if(off>0)ph.appendChild(el('span','badge','خصم '+off+'%'));
   a.appendChild(ph);
-  a.appendChild(el('div','tt',esc(p.name)));
+  a.appendChild(el('div','tt',esc(cleanName(p.name))));
   a.appendChild(el('div','ln',(p.brand?'<small>'+esc(brandLabel(p.brand))+' · </small>':'')+price(p.price)));
   return a;
  }
