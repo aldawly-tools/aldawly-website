@@ -654,23 +654,25 @@
     syncCategorySelection();
   }
   function brandLogoForFilter(label) {
+    // Logos come from the site's own image store (D1, edge-cached) instead of
+    // external sites, so a brand logo can never fail because another site is slow.
     const logos = {
       "gesipa":"assets/brands/gesipa.webp",
-    "lux-tools":"assets/brands/lux-tools.webp",
-      "bahco":"assets/brands/bahco.webp",
+      "lux-tools":"assets/brands/lux-tools.webp",
+      "bahco":"/fb-product-image?id=brand_logo_bahco",
       "koken":"assets/brands/koken.webp",
-      "modeco":"assets/brands/modeco.webp",
+      "modeco":"/fb-product-image?id=brand_logo_modeco",
       "normex":"assets/brands/normex.webp",
       "riss":"assets/brands/riss.webp",
-      "bosch":"https://upload.wikimedia.org/wikipedia/commons/1/16/Bosch-logo.svg",
-      "knipex":"https://upload.wikimedia.org/wikipedia/commons/e/e3/Knipex_logo.svg",
-      "wera":"https://upload.wikimedia.org/wikipedia/commons/e/ec/Wera_schwarz_Logo_ohne_Effekt_4C.svg",
-      "wurth":"https://upload.wikimedia.org/wikipedia/commons/c/c3/Wuerth_Logo_2024.svg",
-      "dewalt":"https://upload.wikimedia.org/wikipedia/commons/8/89/DeWalt_Logo.svg",
-      "milwaukee":"https://upload.wikimedia.org/wikipedia/commons/d/de/Milwaukee_Logo.svg",
-      "makita":"https://upload.wikimedia.org/wikipedia/commons/7/71/Makita_Logo.svg",
+      "bosch":"/fb-product-image?id=brand_logo_bosch",
+      "knipex":"/fb-product-image?id=brand_logo_knipex",
+      "wera":"/fb-product-image?id=brand_logo_wera",
+      "wurth":"/fb-product-image?id=brand_logo_wurth",
+      "hazet":"/fb-product-image?id=brand_logo_hazet",
+      "te-tools":"/fb-product-image?id=brand_logo_te_tools",
+      "ozito":"/fb-product-image?id=brand_logo_ozito",
       "beta":"https://static.cdnlogo.com/logos/b/13/beta-tools.svg",
-      "elora":"https://www.elora.de/wp-content/uploads/2021/02/elora-logo.png"
+      "elora":"/fb-product-image?id=brand_logo_elora"
     };
     const key = normalizeBrand(label);
     return logos[key] || "";
