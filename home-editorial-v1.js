@@ -66,8 +66,8 @@
   }
 
   var css = ''
-    + 'html.hdk main[data-page="home"] > *:not(.hdk-hero):not(.ed-wrap){display:none!important}'
-    + 'html.hdk .ed-wrap{max-width:1240px!important;margin:0 auto!important;padding:6px 16px 130px!important}'
+    + 'html.hdk main[data-page="home"] > *:not(.ed-wrap){display:none!important}'
+    + 'html.hdk .ed-wrap{max-width:1240px!important;margin:0 auto!important;padding:18px 16px 130px!important}'
     + 'html.hdk .ed-band{position:relative!important;border-radius:26px!important;background:linear-gradient(165deg,#1b1e25 0%,#121419 100%)!important;border:1px solid rgba(255,255,255,.08)!important;padding:24px 18px 20px!important;margin:0 0 24px!important;overflow:hidden!important}'
     + 'html.hdk .ed-top{display:grid!important;grid-template-columns:1fr!important;gap:18px!important;align-items:center!important}'
     + 'html.hdk .ed-kick{display:inline-flex!important;align-items:center!important;gap:8px!important;padding:7px 14px!important;border-radius:999px!important;background:rgba(216,31,54,.16)!important;border:1px solid rgba(216,31,54,.34)!important;color:#ff6b7c!important;font-size:12px!important;font-weight:900!important;letter-spacing:.2px!important;-webkit-text-fill-color:#ff6b7c!important}'
@@ -98,17 +98,51 @@
       return p && p.hiddenFromStore !== true && imgOf(p) && String(p.name || '').trim();
     });
   }
-  function take(list, n) {
-    var out = [], rest = [];
-    list.forEach(function (p) {
-      var k = String(p.id);
-      if (out.length < n && !used[k]) { used[k] = 1; out.push(p); }
-      else rest.push(p);
+  var ratio = {};
+  function knownRatio(src) {
+    if (ratio[src] != null) return ratio[src];
+    return null;
+  }
+  function harvestRatios() {
+    A(document.images).forEach(function (img) {
+      var src = img.getAttribute('src') || '';
+      if (!src || ratio[src] != null) return;
+      if (img.naturalWidth > 0 && img.naturalHeight > 0) ratio[src] = img.naturalWidth / img.naturalHeight;
     });
-    if (out.length < n) {
-      rest.forEach(function (p) { if (out.length < n && out.indexOf(p) < 0) out.push(p); });
-    }
-    return out;
+  }
+  function measure(list) {
+    var jobs = list.map(function (src) {
+      return new Promise(function (resolve) {
+        if (ratio[src] != null) { resolve(); return; }
+        var im = new Image();
+        var done = false;
+        function finish() { if (done) return; done = true; if (im.naturalWidth > 0) ratio[src] = im.naturalWidth / im.naturalHeight; resolve(); }
+        im.onload = finish;
+        im.onerror = finish;
+        im.src = src;
+        setTimeout(finish, 4500);
+      });
+    });
+    return Promise.all(jobs);
+  }
+  function squareish(r) { return r != null && r >= 0.85 && r <= 1.2; }
+  function pickFive(pool) {
+    var picks = [], seen = {};
+    pool.forEach(function (p) {
+      if (picks.length >= 5) return;
+      var k = String(p.id);
+      if (seen[k] || used[k]) return;
+      if (!squareish(knownRatio(imgOf(p)))) return;
+      seen[k] = 1; picks.push(p);
+    });
+    pool.forEach(function (p) {
+      if (picks.length >= 5) return;
+      var k = String(p.id);
+      if (seen[k] || used[k]) return;
+      seen[k] = 1; picks.push(p);
+    });
+    picks.forEach(function (p) { used[String(p.id)] = 1; });
+    return picks;
   }
   function tile(p) {
     var pr = pricing(p);
@@ -123,53 +157,43 @@
   }
   function band(cfg) {
     var lead = cfg.picks[0];
+    var tiles = cfg.picks.slice(1, 5);
     var sec = document.createElement('section');
     sec.className = 'ed-band';
-    var line = cfg.picks.map(tile).join('');
     sec.innerHTML = '<div class="ed-top"><div class="ed-copy">'
       + '<span class="ed-kick">' + cfg.kick + '</span>'
       + '<h2 class="ed-title">' + cfg.title + '</h2>'
       + '<p class="ed-sub">' + cfg.sub + '</p>'
       + '</div><div class="ed-lead"><img src="' + imgOf(lead) + '" alt="" loading="lazy" decoding="async"></div></div>'
-      + '<div class="ed-line">' + line + '</div>'
+      + '<div class="ed-line">' + tiles.map(tile).join('') + '</div>'
       + (cfg.all ? '<div class="ed-foot"><a class="ed-all" href="products.html">كل المنتجات ←</a></div>' : '');
     return sec;
   }
 
-  function build() {
-    var main = document.querySelector('main[data-page="home"]');
+  function candidates() {
     var all = eligible();
-    if (!main || all.length < 20) return false;
-    if (document.querySelector('.ed-wrap')) return true;
+    var list = [];
 
-    collectBrandNames();
-    var blocks = [];
-
-    // 1) live offers
     var offers = all.filter(function (p) { return pricing(p).pct > 0; })
       .sort(function (a, b) { return pricing(b).pct - pricing(a).pct; });
-    if (offers.length >= 4) {
-      var opicks = take(offers, 4);
-      var maxPct = Math.max.apply(null, opicks.map(function (p) { return pricing(p).pct; }));
-      var ends = opicks.map(function (p) { return pricing(p).end; }).filter(function (t) { return t > 0; });
+    if (offers.length >= 5) {
+      var maxPct = Math.max.apply(null, offers.slice(0, 12).map(function (p) { return pricing(p).pct; }));
+      var ends = offers.slice(0, 12).map(function (p) { return pricing(p).end; }).filter(function (t) { return t > 0; });
       var sub = 'لفترة محدودة على مختارات من العدة';
       if (ends.length) {
-        var endDate = new Date(Math.max.apply(null, ends));
         try {
-          sub = 'ينتهي العرض ' + new Intl.DateTimeFormat('ar-EG', { day: 'numeric', month: 'long', timeZone: 'Africa/Cairo' }).format(endDate);
+          sub = 'ينتهي العرض ' + new Intl.DateTimeFormat('ar-EG', { day: 'numeric', month: 'long', timeZone: 'Africa/Cairo' }).format(new Date(Math.max.apply(null, ends)));
         } catch (e) {}
       }
-      blocks.push({ kick: 'عرض الأسبوع', title: 'خصم ' + ar(maxPct) + '٪ على مختارات', sub: sub, picks: opicks });
+      list.push({ kick: 'عرض الأسبوع', title: 'خصم ' + ar(maxPct) + '٪ على مختارات', sub: sub, pool: offers });
     }
 
-    // 2) featured
     var feat = all.filter(function (p) { return p.featured === true || p.isFeatured === true || p.weeklyPick === true; })
       .sort(function (a, b) { return (Number(a.featuredOrder) || 0) - (Number(b.featuredOrder) || 0) || Number(b.id || 0) - Number(a.id || 0); });
-    if (feat.length >= 4) {
-      blocks.push({ kick: 'مختارات الداولي', title: 'العدة اللي بنرشحها لك', sub: 'منتجات بنعرف إنها بتشتغل مع الورشة يوم بيوم', picks: take(feat, 4) });
+    if (feat.length >= 5) {
+      list.push({ kick: 'مختارات الداولي', title: 'العدة اللي بنرشحها لك', sub: 'منتجات بنعرف إنها بتشتغل مع الورشة يوم بيوم', pool: feat });
     }
 
-    // 3) biggest brand
     var counts = {}, order = [], display = {};
     all.forEach(function (p) {
       var k = brandKey(p);
@@ -178,14 +202,13 @@
       counts[k].push(p);
     });
     order.sort(function (a, b) { return counts[b].length - counts[a].length; });
-    if (order.length && counts[order[0]].length >= 4) {
+    if (order.length && counts[order[0]].length >= 5) {
       var top = order[0];
       var bname = prettyBrand(display[top], top);
-      blocks.push({ kick: 'أكبر ماركة عندنا', title: 'عدة ' + bname + ' الألمانية', sub: ar(counts[top].length) + ' منتج من ' + bname + ' في المخزن', picks: take(counts[top], 4) });
+      list.push({ kick: 'أكبر ماركة عندنا', title: 'عدة ' + bname + ' الألمانية', sub: ar(counts[top].length) + ' منتج من ' + bname + ' في المخزن', pool: counts[top] });
     }
 
-    // 4) category
-    var cats = {}, corder = [], cdisplay = {};
+    var cats = {}, corder = [];
     all.forEach(function (p) {
       var c = String(p.catGroup || p.cat || '').trim();
       if (!c) return;
@@ -194,28 +217,50 @@
     });
     corder.sort(function (a, b) { return cats[b].length - cats[a].length; });
     for (var i = 0; i < corder.length; i++) {
-      var cname = corder[i];
-      if (cats[cname].length < 4) continue;
-      var cpicks = take(cats[cname], 4);
-      if (cpicks.length < 4) continue;
-      blocks.push({ kick: 'قسم', title: cname, sub: 'أدوات مختارة من القسم', picks: cpicks, all: true });
+      if (cats[corder[i]].length < 5) continue;
+      list.push({ kick: 'قسم', title: corder[i], sub: 'أدوات مختارة من القسم', pool: cats[corder[i]], all: true });
       break;
     }
+    return list;
+  }
 
-    if (!blocks.length) return false;
-    if (!blocks[blocks.length - 1].all) blocks[blocks.length - 1].all = true;
-
-    var wrap = document.createElement('div');
-    wrap.className = 'ed-wrap';
-    blocks.forEach(function (b) { wrap.appendChild(band(b)); });
-    main.appendChild(wrap);
-    hideOthers();
-    if (!observerOn) {
-      observerOn = true;
-      try {
-        new MutationObserver(hideOthers).observe(main, { childList: true });
-      } catch (e) {}
-    }
+  var built = false;
+  function build() {
+    if (built) return true;
+    var main = document.querySelector('main[data-page="home"]');
+    if (!main || eligible().length < 20) return false;
+    collectBrandNames();
+    harvestRatios();
+    var cfgs = candidates();
+    if (!cfgs.length) return false;
+    var toMeasure = [], seenSrc = {};
+    cfgs.forEach(function (c) {
+      c.pool.slice(0, 10).forEach(function (p) {
+        var src = imgOf(p);
+        if (!seenSrc[src]) { seenSrc[src] = 1; toMeasure.push(src); }
+      });
+    });
+    built = true;
+    measure(toMeasure).then(function () {
+      var blocks = [];
+      cfgs.forEach(function (c) {
+        var picks = pickFive(c.pool);
+        if (picks.length < 5) return;
+        c.picks = picks;
+        blocks.push(c);
+      });
+      if (!blocks.length) return;
+      if (!blocks[blocks.length - 1].all) blocks[blocks.length - 1].all = true;
+      var wrap = document.createElement('div');
+      wrap.className = 'ed-wrap';
+      blocks.forEach(function (b) { wrap.appendChild(band(b)); });
+      main.appendChild(wrap);
+      hideOthers();
+      if (!observerOn) {
+        observerOn = true;
+        try { new MutationObserver(hideOthers).observe(main, { childList: true }); } catch (e) {}
+      }
+    });
     return true;
   }
 
@@ -225,7 +270,7 @@
     if (!main) return;
     A(main.children).forEach(function (c) {
       if (!c || !c.classList) return;
-      if (c.classList.contains('hdk-hero') || c.classList.contains('ed-wrap')) return;
+      if (c.classList.contains('ed-wrap')) return;
       c.style.setProperty('display', 'none', 'important');
     });
   }
