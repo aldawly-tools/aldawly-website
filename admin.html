@@ -2081,9 +2081,9 @@ async function loadAnalytics(force){
   // Cloudflare already supplies all-time and today totals; avoid a duplicate Firestore count request.
   const [visitRangeResponse,sourceRangeResponse,productViewResponse,eventRangeResponse]=await Promise.all([
    fetch("/api/visit-counts?from="+encodeURIComponent(monthStart)+"&to="+encodeURIComponent(today),{cache:"no-store",headers:visitHeaders}),
-   fetch("/api/traffic-source?from="+encodeURIComponent(monthStart)+"&to="+encodeURIComponent(today),{cache:"no-store",headers:{"accept":"application/json"}}),
+   fetch("/api/traffic-source?from="+encodeURIComponent(monthStart)+"&to="+encodeURIComponent(today),{cache:"no-store",headers:visitHeaders}),
    fetch("/api/product-view-count?from="+encodeURIComponent(monthStart)+"&to="+encodeURIComponent(today),{cache:"no-store",headers:{"accept":"application/json"}}),
-   fetch("/api/store-events?from="+encodeURIComponent(monthStart)+"&to="+encodeURIComponent(today),{cache:"no-store",headers:{"accept":"application/json"}})
+   fetch("/api/store-events?from="+encodeURIComponent(monthStart)+"&to="+encodeURIComponent(today),{cache:"no-store",headers:visitHeaders})
   ]);
   if(!visitRangeResponse.ok)throw new Error("تعذر تحميل سجل الزيارات: "+visitRangeResponse.status);
   if(!sourceRangeResponse.ok)throw new Error("تعذر تحميل مصادر الزيارات: "+sourceRangeResponse.status);

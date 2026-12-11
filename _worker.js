@@ -1629,6 +1629,11 @@ async function handleTrafficSource(request, env) {
     await ensureAnalyticsTables(env);
 
     if (request.method === "POST") {
+      /* Same-origin plus a dedupe key: one row per browser per Cairo day, so this cannot be
+         used to spend the shared D1 row-write budget the catalogue cache depends on. */
+      const origin = request.headers.get("Origin") || "";
+      const self = new URL(request.url).origin;
+      if (origin && origin !== self) return visitJson({ error: "Forbidden" }, 403, request);
       let body;
       try { body = await request.json(); }
       catch { return visitJson({ error: "Invalid JSON." }, 400, request); }
@@ -1651,6 +1656,9 @@ async function handleTrafficSource(request, env) {
       });
     }
 
+    /* Traffic sources are the shop's own numbers: owner only. */
+    const owner = await adminEmailFromRequest(request);
+    if (owner.error) return visitJson({ error: owner.error }, owner.status || 401, request);
     const range = analyticsDateRange(new URL(request.url).searchParams);
     if (!range) return visitJson({ error: "Invalid date range." }, 400, request);
     const result = await env.VISITS_DB.prepare(
@@ -1679,6 +1687,14 @@ async function handleStoreEvents(request, env) {
     await ensureAnalyticsTables(env);
 
     if (request.method === "POST") {
+      /* This endpoint is anonymous by design, but it used to take unlimited inserts with a
+         fresh random id: any script could spend the whole daily D1 row-write budget here and
+         starve the catalogue cache, which is what pinned the shop tonight. The same-origin
+         check stops another site's page from posting, and the caps keep one visitor and one
+         day bounded so the budget always has room for the catalogue. */
+      const origin = request.headers.get("Origin") || "";
+      const self = new URL(request.url).origin;
+      if (origin && origin !== self) return visitJson({ error: "Forbidden" }, 403, request);
       let body;
       try { body = await request.json(); }
       catch { return visitJson({ error: "Invalid JSON." }, 400, request); }
@@ -1687,6 +1703,14 @@ async function handleStoreEvents(request, env) {
       const day = String(body.day || "");
       if (!STORE_EVENT_TYPES.has(eventType) || !/^[A-Za-z0-9-]{16,80}$/.test(visitorId) || !validVisitDay(day)) {
         return visitJson({ error: "Invalid store event data." }, 400, request);
+      }
+      const visitorRows = await env.VISITS_DB.prepare("SELECT COUNT(*) AS count FROM store_events WHERE visitor_id = ? AND visit_day = ?").bind(visitorId, day).first();
+      if (Number(visitorRows && visitorRows.count) >= 40) {
+        return visitJson({ error: "Too many events from this visitor today." }, 429, request);
+      }
+      const dayRows = await env.VISITS_DB.prepare("SELECT COUNT(*) AS count FROM store_events WHERE visit_day = ?").bind(day).first();
+      if (Number(dayRows && dayRows.count) >= 3000) {
+        return visitJson({ error: "Daily event budget reached." }, 429, request);
       }
       const productId = String(body.productId || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 80);
       const productName = String(body.productName || "").slice(0, 180);
@@ -1708,6 +1732,10 @@ async function handleStoreEvents(request, env) {
       });
     }
 
+    /* Add-to-cart and WhatsApp-order counts per product are the shop's own numbers:
+       owner only, the same check handleAdminVisits uses. */
+    const owner = await adminEmailFromRequest(request);
+    if (owner.error) return visitJson({ error: owner.error }, owner.status || 401, request);
     const range = analyticsDateRange(new URL(request.url).searchParams);
     if (!range) return visitJson({ error: "Invalid date range." }, 400, request);
     const result = await env.VISITS_DB.prepare(
@@ -1740,6 +1768,11 @@ async function handleProductViewCount(request, env) {
     ).run();
 
     if (request.method === "POST") {
+      /* One row per browser, product and Cairo day, plus same-origin, so this cannot be
+         used to spend the shared D1 row-write budget the catalogue cache depends on. */
+      const origin = request.headers.get("Origin") || "";
+      const self = new URL(request.url).origin;
+      if (origin && origin !== self) return visitJson({ error: "Forbidden" }, 403, request);
       let body;
       try { body = await request.json(); }
       catch { return visitJson({ error: "Invalid JSON." }, 400, request); }
