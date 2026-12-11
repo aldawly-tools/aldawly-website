@@ -215,7 +215,7 @@ a{color:inherit;text-decoration:none}
   s.appendChild(el('p','eyebrow',p.brand?esc(brandLabel(p.brand)):'الدولي'));
   s.appendChild(el('p','script',['خُد العدة الصح','شغل صح من أول مرة','عدة تشتغل سنين'][i%3]));
   s.appendChild(el('h3',null,esc(shortName(p.name,64))));
-  s.appendChild(el('p','line',(p.brand?esc(brandLabel(p.brand))+' · ':'')+price(p.price)+' — متوفر في فرع طنطا، واطلبه على واتساب.'));
+  s.appendChild(el('p','line',price(p.price)+' — متوفر في فرع طنطا'));
   var a=el('a','pill');a.href='/product?id='+encodeURIComponent(p.id);
   a.appendChild(el('span','ar','←'));a.appendChild(el('span',null,'شوف المنتج'));
   s.appendChild(a);
@@ -251,6 +251,17 @@ a{color:inherit;text-decoration:none}
    var pick=ranked.slice(0,3).map(function(o){return o.p;});
    if(pick.length<3){pick=pick.concat(pool.slice(0,3-pick.length));}
    drawHero(pick);
+   var ordered=ranked.map(function(o){return o.p;});
+   var featIds={},featList=[];
+   ordered.forEach(function(p){if(p.featured&&!featIds[String(p.id)]){featIds[String(p.id)]=1;featList.push(p);}});
+   ordered.forEach(function(p){if(featList.length<14&&!featIds[String(p.id)]){featIds[String(p.id)]=1;featList.push(p);}});
+   var fr=document.getElementById('featRow');fr.innerHTML='';featList.slice(0,14).forEach(function(p){fr.appendChild(tile(p));});
+   var or=document.getElementById('offerRow');or.innerHTML='';
+   var offs=ordered.filter(function(p){return Number(p.discountPercent||0)>0&&!featIds[String(p.id)];});
+   if(!offs.length)offs=disc.filter(function(p){return !featIds[String(p.id)];});
+   if(!offs.length)offs=disc;
+   offs.slice(0,14).forEach(function(p){or.appendChild(tile(p));});
+   wire('catRow','catCaps');wire('featRow','featCaps');wire('offerRow','offerCaps');
   }).catch(function(){drawHero(disc.slice(0,3));});
   var counts={},first={};
   ps.forEach(function(p){var c=p.cat||'منتجات';counts[c]=(counts[c]||0)+1;if(!first[c]&&imgOf(p))first[c]=imgOf(p);});
@@ -264,12 +275,8 @@ a{color:inherit;text-decoration:none}
    a.appendChild(el('div','ln',counts[c]+' منتج'));
    catRow.appendChild(a);
   });
-  var feat=ps.filter(function(p){return p.featured;}).slice(0,14);if(!feat.length)feat=withImg.slice(0,14);
-  var fr=document.getElementById('featRow');feat.forEach(function(p){fr.appendChild(tile(p));});
-  var or=document.getElementById('offerRow');var featIds={};feat.forEach(function(p){featIds[String(p.id)]=1;});disc.filter(function(p){return !featIds[String(p.id)];}).slice(0,14).forEach(function(p){or.appendChild(tile(p));});
   var br=document.getElementById('brandRow');
   BRANDS.forEach(function(b){var a=el('a','word',esc(b)+'<span>صفحة الماركة</span>');a.href='/brands/'+SLUG[b];br.appendChild(a);});
-  wire('catRow','catCaps');wire('featRow','featCaps');wire('offerRow','offerCaps');
  }
  fetch('/api/catalog',{credentials:'same-origin'}).then(function(r){return r.json();}).then(fill).catch(function(e){console.warn('catalog failed',e);});
 })();
