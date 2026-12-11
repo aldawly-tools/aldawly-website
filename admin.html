@@ -623,6 +623,184 @@ html.dawly-add-mode .admin-brand{display:none!important}
   }
 }
 </style>
+<style id="bd-discount-flow-css">
+/* ===== الخصم الجماعي — تدفق خطوة بخطوة ===== */
+#bdFlow{
+  --bd-ink:#101828; --bd-ink2:#5b6474; --bd-ink3:#98a2b3;
+  --bd-line:#eceef2; --bd-line2:#f3f5f8;
+  --bd-red:#d71920; --bd-red-ink:#c4161d; --bd-red-soft:#fdecec;
+  --bd-green:#1f9d55; --bd-green-soft:#eaf7ef;
+  margin-top:4px;
+}
+#bdFlow .bd-legacy{display:none!important}
+#bdFlow .hidden{display:none!important}
+#bdFlow .bd-rail{display:flex;align-items:center;gap:6px;margin:2px 0 12px}
+#bdFlow .bd-rail i{flex:1 1 0;height:4px;border-radius:99px;background:#e4e7ec;transition:background .25s}
+#bdFlow .bd-rail i.on{background:var(--bd-red)}
+#bdFlow .bd-rail i.done{background:#f3a3a6}
+
+/* undo strip */
+#bdFlow .bd-undo{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--bd-line);
+  border-radius:13px;padding:9px 11px;box-shadow:0 1px 2px rgba(16,24,40,.05);margin-bottom:12px}
+#bdFlow .bd-undo-ico{width:30px;height:30px;flex:0 0 30px;border-radius:9px;background:var(--bd-line2);
+  display:grid;place-items:center;font-size:15px;color:var(--bd-ink2)}
+#bdFlow .bd-undo-txt{flex:1 1 auto;min-width:0}
+#bdFlow .bd-undo-txt b{display:block;font-size:11.5px;font-weight:800;line-height:1.5;color:var(--bd-ink)}
+#bdFlow .bd-undo-txt small{display:block;font-size:10.5px;font-weight:600;color:var(--bd-ink3);line-height:1.5;margin-top:1px}
+#bdFlow .bd-undo-btn{flex:0 0 auto;height:34px;padding:0 14px;border-radius:9px;border:1px solid #f0c4c1;
+  background:#fff;color:var(--bd-red-ink);font-size:12px;font-weight:900;cursor:pointer}
+#bdFlow .bd-undo-btn[disabled]{border-color:var(--bd-line);color:var(--bd-ink3);background:var(--bd-line2);cursor:default}
+
+/* step head */
+#bdFlow .bd-tag{display:inline-flex;align-items:center;background:var(--bd-red-soft);color:var(--bd-red-ink);
+  font-size:10.5px;font-weight:900;border-radius:99px;padding:4px 10px;margin-bottom:8px}
+#bdFlow .bd-h{margin:0;font-size:17px;font-weight:900;line-height:1.4;color:var(--bd-ink)}
+#bdFlow .bd-h.bd-center{text-align:center}
+#bdFlow .bd-p{margin:4px 0 0;font-size:12px;font-weight:600;color:var(--bd-ink2);line-height:1.75}
+#bdFlow .bd-p.bd-center{text-align:center}
+#bdFlow .bd-pane{background:#fff;border:1px solid var(--bd-line);border-radius:16px;
+  box-shadow:0 1px 2px rgba(16,24,40,.05);padding:13px;margin-top:11px}
+
+/* percent */
+#bdFlow .bd-pct-row{display:flex;align-items:center;justify-content:center;gap:14px}
+#bdFlow .bd-pct-btn{width:46px;height:46px;flex:0 0 46px;border-radius:14px;border:1px solid var(--bd-line);
+  background:#fff;color:var(--bd-ink);font-size:22px;font-weight:800;line-height:1;display:grid;place-items:center;cursor:pointer}
+#bdFlow .bd-pct-btn:active{background:var(--bd-line2)}
+#bdFlow .bd-pct-mid{text-align:center;min-width:120px}
+#bdFlow .bd-pct-mid b{display:inline-block;font-size:46px;font-weight:900;line-height:1;color:var(--bd-red);letter-spacing:-.02em}
+#bdFlow .bd-pct-mid b.bd-empty{color:#c3c9d1;font-size:44px}
+#bdFlow .bd-pct-mid i{font-style:normal;font-size:20px;font-weight:900;color:var(--bd-red);margin-inline-start:2px}
+#bdFlow .bd-pct-mid i.bd-empty{display:none}
+#bdFlow .bd-pct-mid small{display:block;font-size:10.5px;font-weight:700;color:var(--bd-ink3);margin-top:4px}
+#bdFlow input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:30px;background:transparent;margin:2px 0 0}
+#bdFlow input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:99px;
+  background:linear-gradient(to left,var(--bd-red) var(--bd-fill,0%),#e4e7ec var(--bd-fill,0%))}
+#bdFlow input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;
+  background:#fff;border:3px solid var(--bd-red);margin-top:-10px;box-shadow:0 2px 6px rgba(16,24,40,.2)}
+#bdFlow input[type=range]::-moz-range-track{height:6px;border-radius:99px;background:#e4e7ec}
+#bdFlow input[type=range]::-moz-range-thumb{width:22px;height:22px;border:3px solid var(--bd-red);border-radius:50%;background:#fff}
+#bdFlow .bd-chips{display:flex;gap:7px;overflow-x:auto;padding:8px 0 0;scrollbar-width:none}
+#bdFlow .bd-chips::-webkit-scrollbar{display:none}
+#bdFlow .bd-chip{flex:0 0 auto;height:32px;padding:0 13px;border-radius:99px;border:1px solid var(--bd-line);
+  background:#fff;color:var(--bd-ink2);font-size:12px;font-weight:800;cursor:pointer}
+#bdFlow .bd-chip.on{background:var(--bd-red);border-color:var(--bd-red);color:#fff}
+#bdFlow .bd-link{display:block;margin:10px auto 0;background:none;border:0;color:var(--bd-ink2);
+  font-size:11px;font-weight:800;text-decoration:underline;cursor:pointer;padding:4px}
+#bdFlow .bd-clearmode{margin:8px 0 0;background:var(--bd-red-soft);color:var(--bd-red-ink);
+  border-radius:10px;padding:9px 11px;font-size:11.5px;font-weight:800;line-height:1.7}
+#bdFlow .bd-pct-off{opacity:.4;pointer-events:none}
+
+/* live card */
+#bdFlow .bd-live-label{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:800;color:var(--bd-ink2);margin:0 0 7px}
+#bdFlow .bd-live-label::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--bd-green);box-shadow:0 0 0 3px var(--bd-green-soft)}
+#bdFlow .bd-card{border:1px solid var(--bd-line);border-radius:12px;overflow:hidden;background:#fff}
+#bdFlow .bd-card-media{position:relative;background:#f5f6f7;height:104px;display:grid;place-items:center;padding:8px}
+#bdFlow .bd-card-media img{max-width:100%;max-height:88px;object-fit:contain;display:block}
+#bdFlow .bd-card-off{position:absolute;top:9px;inset-inline-start:9px;background:var(--bd-red);color:#fff;
+  border-radius:7px;padding:4px 9px;font-size:11px;font-weight:900;line-height:1.2;box-shadow:0 4px 10px -4px rgba(215,25,32,.8)}
+#bdFlow .bd-card-body{padding:9px 11px 10px}
+#bdFlow .bd-card-brand{font-size:10px;font-weight:900;color:var(--bd-ink3);letter-spacing:.06em;text-transform:uppercase}
+#bdFlow .bd-card-name{margin:3px 0 0;font-size:12.5px;font-weight:700;line-height:1.6;color:var(--bd-ink);
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#bdFlow .bd-card-price{display:flex;align-items:baseline;gap:8px;margin-top:8px;flex-wrap:wrap}
+#bdFlow .bd-card-now{font-size:19px;font-weight:900;color:var(--bd-ink);line-height:1.1}
+#bdFlow .bd-card-now.off{color:var(--bd-red)}
+#bdFlow .bd-card-now span{font-size:10.5px;font-weight:800;color:var(--bd-ink3)}
+#bdFlow .bd-card-old{font-size:11.5px;font-weight:700;color:var(--bd-ink3);text-decoration:line-through;text-decoration-thickness:1.5px}
+#bdFlow .bd-card-save{display:inline-flex;align-items:center;background:var(--bd-green-soft);color:#178a49;
+  border-radius:99px;padding:3px 9px;font-size:10.5px;font-weight:900}
+#bdFlow .bd-live-note{margin:8px 0 0;font-size:10.5px;font-weight:600;color:var(--bd-ink3);line-height:1.6}
+
+/* timing */
+#bdFlow .bd-grp{margin-top:14px}
+#bdFlow .bd-grp:first-child{margin-top:2px}
+#bdFlow .bd-grp-t{display:block;font-size:11.5px;font-weight:900;color:var(--bd-ink2);margin-bottom:7px}
+#bdFlow .bd-seg{display:flex;gap:6px;background:var(--bd-line2);border-radius:12px;padding:4px}
+#bdFlow .bd-seg button{flex:1 1 0;height:38px;border:0;border-radius:9px;background:transparent;color:var(--bd-ink2);
+  font-size:12px;font-weight:800;cursor:pointer}
+#bdFlow .bd-seg button.on{background:#fff;color:var(--bd-ink);box-shadow:0 1px 2px rgba(16,24,40,.05)}
+#bdFlow .bd-pills{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#bdFlow .bd-pills button{height:38px;padding:0 13px;border-radius:10px;border:1px solid var(--bd-line);
+  background:#fff;color:var(--bd-ink2);font-size:12px;font-weight:800;cursor:pointer}
+#bdFlow .bd-pills button.on{border-color:var(--bd-red);background:var(--bd-red-soft);color:var(--bd-red-ink)}
+#bdFlow .bd-dt{margin-top:10px}
+#bdFlow .bd-dt label{display:block;font-size:10.5px;font-weight:800;color:var(--bd-ink3);margin-bottom:5px}
+#bdFlow .bd-dt input{width:100%;height:44px;border:1px solid var(--bd-line);border-radius:11px;background:#fff;
+  padding:0 12px;font-size:13px;font-weight:700;color:var(--bd-ink);font-family:inherit}
+#bdFlow .bd-sent{margin-top:12px;background:var(--bd-line2);border-radius:11px;padding:10px 12px;
+  font-size:11.5px;font-weight:700;color:var(--bd-ink2);line-height:1.7}
+#bdFlow .bd-sent b{color:var(--bd-ink);font-weight:900}
+#bdFlow .bd-err{margin:10px 0 0;font-size:11.5px;font-weight:800;color:var(--bd-red-ink);line-height:1.6}
+#bdFlow .bd-loading{margin:4px 0;font-size:12px;font-weight:700;color:var(--bd-ink2)}
+#bdFlow .bd-retry{display:block;margin:10px auto 0;height:40px;padding:0 18px;border-radius:11px;
+  border:1px solid var(--bd-line);background:#fff;color:var(--bd-ink);font-size:12.5px;font-weight:900;cursor:pointer}
+
+/* review */
+#bdFlow .bd-srows{border:1px solid var(--bd-line);border-radius:12px;overflow:hidden}
+#bdFlow .bd-srow{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:11px 12px;border-top:1px solid var(--bd-line2)}
+#bdFlow .bd-srow:first-child{border-top:0}
+#bdFlow .bd-srow span{font-size:11.5px;font-weight:700;color:var(--bd-ink3);flex:0 0 auto}
+#bdFlow .bd-srow b{font-size:12.5px;font-weight:900;text-align:end;line-height:1.6;color:var(--bd-ink)}
+#bdFlow .bd-srow b small{display:block;font-size:10.5px;font-weight:700;color:var(--bd-ink3);margin-top:1px}
+#bdFlow .bd-mtable{margin-top:12px;border:1px solid var(--bd-line);border-radius:12px;overflow:hidden}
+#bdFlow .bd-mh{display:flex;justify-content:space-between;padding:8px 12px;background:var(--bd-line2);
+  font-size:10px;font-weight:900;color:var(--bd-ink3)}
+#bdFlow .bd-mrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-top:1px solid var(--bd-line2)}
+#bdFlow .bd-mrow i{font-style:normal;font-size:11.5px;font-weight:700;color:var(--bd-ink);flex:1 1 auto;min-width:0;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#bdFlow .bd-mrow s{font-size:10.5px;font-weight:700;color:var(--bd-ink3);flex:0 0 auto}
+#bdFlow .bd-mrow b{font-size:11.5px;font-weight:900;color:var(--bd-red-ink);flex:0 0 auto;min-width:66px;text-align:end}
+#bdFlow .bd-undo-note{display:flex;gap:9px;margin-top:12px;background:var(--bd-green-soft);border-radius:12px;padding:11px 12px}
+#bdFlow .bd-undo-note em{font-style:normal;font-size:14px;line-height:1.2;color:#178a49}
+#bdFlow .bd-undo-note p{margin:0;font-size:11px;font-weight:700;color:#14663a;line-height:1.7}
+
+/* confirm */
+#bdFlow .bd-cf{background:#1a0c0d;border-radius:16px;padding:16px;margin-top:11px;color:#fff}
+#bdFlow .bd-cf-top{display:flex;align-items:center;gap:10px}
+#bdFlow .bd-cf-ico{width:34px;height:34px;flex:0 0 34px;border-radius:10px;background:rgba(255,255,255,.1);
+  display:grid;place-items:center;font-size:16px}
+#bdFlow .bd-cf-top b{display:block;font-size:13.5px;font-weight:900;line-height:1.4;color:#fff}
+#bdFlow .bd-cf-top small{display:block;font-size:11px;font-weight:600;color:#c8bfc0;line-height:1.6;margin-top:2px}
+#bdFlow .bd-cf-big{display:flex;align-items:baseline;gap:7px;margin:14px 0 4px;flex-wrap:wrap}
+#bdFlow .bd-cf-big b{font-size:40px;font-weight:900;line-height:1;letter-spacing:-.02em;color:#fff}
+#bdFlow .bd-cf-big span{font-size:12px;font-weight:800;color:#c8bfc0}
+#bdFlow .bd-cf-line{font-size:11.5px;font-weight:700;color:#e6dedf;line-height:1.7}
+#bdFlow .bd-cf-line u{text-decoration:none;color:#ff8f92;font-weight:900}
+#bdFlow .bd-hold{position:relative;width:100%;height:54px;margin-top:15px;border:0;border-radius:13px;overflow:hidden;
+  background:var(--bd-red);color:#fff;font-size:14px;font-weight:900;letter-spacing:.01em;cursor:pointer;
+  -webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:none}
+#bdFlow .bd-hold .bd-fill{position:absolute;inset:0;background:rgba(0,0,0,.28);width:0%;pointer-events:none;transition:width .08s linear}
+#bdFlow .bd-hold .bd-lb{position:relative;display:flex;align-items:center;justify-content:center;gap:8px}
+#bdFlow .bd-hold .bd-lb em{font-style:normal;font-size:15px}
+#bdFlow .bd-hold.hinting{animation:bdShake .35s}
+@keyframes bdShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+#bdFlow .bd-cf-hint{margin:8px 0 0;font-size:10.5px;font-weight:700;color:#b9aeb0;text-align:center;line-height:1.6}
+#bdFlow .bd-cf-hint.bad{color:#ff8f92}
+
+/* done */
+#bdFlow .bd-ok{background:#fff;border:1px solid var(--bd-line);border-radius:16px;box-shadow:0 1px 2px rgba(16,24,40,.05);
+  padding:22px 16px;margin-top:11px}
+#bdFlow .bd-ok-mark{width:64px;height:64px;border-radius:50%;background:var(--bd-green-soft);color:var(--bd-green);
+  display:grid;place-items:center;font-size:30px;margin:0 auto 12px}
+#bdFlow .bd-ok .bd-srows{margin-top:14px}
+#bdFlow .bd-ok-actions{display:flex;gap:8px;margin-top:14px}
+#bdFlow .bd-ok-actions button{flex:1 1 0;height:46px;border-radius:12px;font-size:12.5px;font-weight:900;cursor:pointer}
+#bdFlow .bd-ok-g{border:1px solid #f0c4c1;background:#fff;color:var(--bd-red-ink)}
+#bdFlow .bd-ok-n{border:0;background:var(--bd-line2);color:var(--bd-ink)}
+
+/* actions */
+#bdFlow .bd-actions{position:sticky;bottom:0;z-index:5;display:flex;gap:9px;margin-top:14px;
+  padding:10px 0 2px;background:linear-gradient(to top,#fff 60%,rgba(255,255,255,.85))}
+#bdFlow .bd-actions button{height:50px;border-radius:13px;font-size:13.5px;font-weight:900;border:0;flex:1 1 0;cursor:pointer}
+#bdFlow .bd-back{border:1px solid var(--bd-line)!important;background:#fff;color:var(--bd-ink2);flex:0 0 96px}
+#bdFlow .bd-next{background:var(--bd-red);color:#fff;box-shadow:0 10px 24px -14px rgba(215,25,32,.9)}
+#bdFlow .bd-next[disabled]{background:#e4e7ec;color:#98a2b3;box-shadow:none;cursor:default}
+#bdFlow .bd-next.go{background:#101828}
+#bdFlow .bd-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,14px);z-index:9998;background:#101828;color:#fff;
+  border-radius:11px;padding:10px 15px;font-size:11.5px;font-weight:800;box-shadow:0 14px 30px -14px rgba(16,24,40,.7);
+  opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:320px;text-align:center;line-height:1.6}
+#bdFlow .bd-toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
 </head>
 <body>
 
@@ -1198,7 +1376,7 @@ html.dawly-add-mode .admin-brand{display:none!important}
             <small class="muted">التراجع يخص آخر عملية جماعية فقط، ويتخطى أي منتج تغير سعره يدويًا بعدها.</small>
           </div>
         </article>
-        <article class="px-card">
+                <article class="px-card">
           <div class="px-card-head">
             <span class="px-card-step" aria-hidden="true">٢</span>
             <div>
@@ -1206,27 +1384,181 @@ html.dawly-add-mode .admin-brand{display:none!important}
               <p class="muted">يظهر السعر القديم مشطوبًا والسعر بعد الخصم. السعر الأساسي لا يتغير.</p>
             </div>
           </div>
-          <div class="px-form product-control-grid">
-            <div class="field"><label for="bulkDiscountPercent">نسبة الخصم (%)</label><input id="bulkDiscountPercent" type="number" min="1" max="90" step="1" value="10" inputmode="numeric"><small>من 1% إلى 90%.</small></div>
-            <div class="field"><label for="bulkDiscountScope">تطبيق على</label><select id="bulkDiscountScope"><option value="all">كل المنتجات المسعّرة</option><option value="clear">إزالة الخصومات الحالية</option></select></div>
-          </div>
-          <div class="px-form product-control-grid" id="bulkDiscountScheduleFields">
-            <div class="field"><label for="bulkDiscountStartsAt">يبدأ العرض (اختياري)</label><input id="bulkDiscountStartsAt" type="datetime-local"><small>اتركه فارغًا ليبدأ فورًا.</small></div>
-            <div class="field"><label for="bulkDiscountEndsAt">ينتهي العرض (اختياري)</label><input id="bulkDiscountEndsAt" type="datetime-local"><small>اتركه فارغًا ليظل العرض مستمرًا حتى إزالته يدويًا.</small></div>
-          </div>
-          <div class="px-actions actions">
-            <button class="light" id="previewBulkDiscountBtn" type="button">1) معاينة العرض</button>
-            <button class="red" id="applyBulkDiscountBtn" type="button" disabled>2) تأكيد وتفعيل العرض</button>
-          </div>
-          <p class="status" id="bulkDiscountStatus" aria-live="polite"></p>
-          <div id="bulkDiscountPreview" class="hidden px-preview">
-            <div class="order-top"><strong>مراجعة العرض قبل التفعيل</strong><span class="pill" id="bulkDiscountCount"></span></div>
-            <div class="muted px-preview-summary" id="bulkDiscountSummary"></div>
-            <div class="px-table-wrap"><table class="px-table"><thead><tr><th>المنتج</th><th>السعر الأصلي</th><th>بعد الخصم</th><th>الخصم</th></tr></thead><tbody id="bulkDiscountPreviewRows"></tbody></table></div>
-          </div>
-          <div class="px-card-foot">
-            <button class="light" id="undoBulkDiscountBtn" type="button">تراجع عن آخر خصم جماعي</button>
-            <small class="muted">العرض ينعكس على بطاقات المنتجات والتفاصيل والسلة، مع الاحتفاظ بالسعر الأصلي.</small>
+
+          <div class="bd-flow" id="bdFlow">
+            <div class="bd-rail" id="bdRail" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
+
+            <div class="bd-undo" id="bdUndoBox">
+              <div class="bd-undo-ico" aria-hidden="true">↺</div>
+              <div class="bd-undo-txt">
+                <b id="bdUndoTitle">مفيش خصم جماعي قبل كده</b>
+                <small id="bdUndoSub">أول ما تفعّل خصم هيتسجل هنا، وترجعه بضغطة</small>
+              </div>
+              <button class="bd-undo-btn" id="bdUndoBtn" type="button" disabled>تراجع</button>
+            </div>
+
+            <section class="bd-step" data-bd="1">
+              <div class="bd-tag">الخطوة 1 من 3</div>
+              <h4 class="bd-h">حدّد نسبة الخصم</h4>
+              <p class="bd-p" id="bdLead1">هنقص نفس النسبة من كل منتج ليه سعر، والسعر الأصلي مش بيتغيّر.</p>
+              <div class="bd-pane">
+                <div class="bd-pct" id="bdPctBox">
+                  <div class="bd-pct-row">
+                    <button class="bd-pct-btn" type="button" data-bd-delta="-1" aria-label="أنقص 1%">−</button>
+                    <div class="bd-pct-mid">
+                      <b id="bdPctOut" class="bd-empty">%</b><i id="bdPctSign" class="bd-empty">%</i>
+                      <small id="bdPctHint">اسحب أو اختار نسبة</small>
+                    </div>
+                    <button class="bd-pct-btn" type="button" data-bd-delta="1" aria-label="زوّد 1%">+</button>
+                  </div>
+                  <input type="range" id="bdRange" min="1" max="90" step="1" value="1" aria-label="نسبة الخصم">
+                  <div class="bd-chips" id="bdChips">
+                    <button class="bd-chip" type="button" data-bd-pct="5">5%</button>
+                    <button class="bd-chip" type="button" data-bd-pct="10">10%</button>
+                    <button class="bd-chip" type="button" data-bd-pct="15">15%</button>
+                    <button class="bd-chip" type="button" data-bd-pct="20">20%</button>
+                    <button class="bd-chip" type="button" data-bd-pct="25">25%</button>
+                    <button class="bd-chip" type="button" data-bd-pct="30">30%</button>
+                    <button class="bd-chip" type="button" data-bd-pct="40">40%</button>
+                    <button class="bd-chip" type="button" data-bd-pct="50">50%</button>
+                  </div>
+                </div>
+                <button class="bd-link" id="bdClearMode" type="button">أو امسح كل الخصومات الحالية</button>
+                <p class="bd-clearmode hidden" id="bdClearNote">هيتمسح الخصم من كل منتج عليه خصم، والأسعار ترجع لأصلها.</p>
+              </div>
+              <div class="bd-pane">
+                <div class="bd-live-label">شكل المنتج في المتجر بعد الخصم</div>
+                <div class="bd-card">
+                  <div class="bd-card-media">
+                    <img id="bdCardImg" alt="">
+                    <span class="bd-card-off hidden" id="bdCardOff">خصم 15%</span>
+                  </div>
+                  <div class="bd-card-body">
+                    <div class="bd-card-brand" id="bdCardBrand">WÜRTH</div>
+                    <p class="bd-card-name" id="bdCardName">—</p>
+                    <div class="bd-card-price">
+                      <span class="bd-card-now" id="bdCardNow">—</span>
+                      <s class="bd-card-old hidden" id="bdCardOld"></s>
+                      <span class="bd-card-save hidden" id="bdCardSave"></span>
+                    </div>
+                  </div>
+                </div>
+                <p class="bd-live-note" id="bdCardNote"></p>
+              </div>
+            </section>
+
+            <section class="bd-step hidden" data-bd="2">
+              <div class="bd-tag">الخطوة 2 من 3</div>
+              <h4 class="bd-h">امتى يبدأ وامتى يخلص؟</h4>
+              <p class="bd-p">الاتنين اختياريين. لو سبتهم فاضيين، العرض يبدأ فورًا ويفضل شغال لحد ما تلغيه بنفسك.</p>
+              <div class="bd-pane">
+                <div class="bd-grp">
+                  <span class="bd-grp-t">البداية</span>
+                  <div class="bd-seg" id="bdSegStart">
+                    <button class="on" type="button" data-bd-v="now">يبدأ فورًا</button>
+                    <button type="button" data-bd-v="date">في تاريخ محدد</button>
+                  </div>
+                  <div class="bd-dt hidden" id="bdStartDt">
+                    <label for="bdStartInput">موعد البداية</label>
+                    <input type="datetime-local" id="bdStartInput">
+                  </div>
+                </div>
+                <div class="bd-grp">
+                  <span class="bd-grp-t">النهاية</span>
+                  <div class="bd-pills" id="bdPillsEnd">
+                    <button class="on" type="button" data-bd-v="none">من غير نهاية</button>
+                    <button type="button" data-bd-v="week">بعد أسبوع</button>
+                    <button type="button" data-bd-v="month">بعد شهر</button>
+                    <button type="button" data-bd-v="date">تاريخ محدد</button>
+                  </div>
+                  <div class="bd-dt hidden" id="bdEndDt">
+                    <label for="bdEndInput">موعد النهاية</label>
+                    <input type="datetime-local" id="bdEndInput">
+                  </div>
+                </div>
+                <div class="bd-sent" id="bdSent"></div>
+                <p class="bd-err hidden" id="bdTimeErr"></p>
+              </div>
+            </section>
+
+            <section class="bd-step hidden" data-bd="3">
+              <div class="bd-tag">الخطوة 3 من 3</div>
+              <h4 class="bd-h">راجع قبل ما يتفعّل</h4>
+              <p class="bd-p">دي كل حاجة هتحصل. لسه مفيش أي تغيير في المتجر لحد ما تأكد في الخطوة اللي بعدها.</p>
+              <div class="bd-pane">
+                <p class="bd-loading" id="bdLoading">بنحسب المنتجات اللي هتتأثر…</p>
+                <div class="bd-srows hidden" id="bdSumRows"></div>
+                <div class="bd-mtable hidden" id="bdMTable">
+                  <div class="bd-mh"><span>منتج</span><span>كان / بقى</span></div>
+                  <div id="bdMRows"></div>
+                </div>
+                <div class="bd-undo-note hidden" id="bdUndoNote">
+                  <em>↺</em>
+                  <p>لو غلطت، زرار «تراجع» اللي فوق بيرجّع كل الأسعار زي ما كانت بضغطة واحدة.</p>
+                </div>
+                <p class="bd-err hidden" id="bdReviewErr"></p>
+                <button class="bd-retry hidden" id="bdRetry" type="button">حاول تاني</button>
+              </div>
+            </section>
+
+            <section class="bd-step hidden" data-bd="4">
+              <div class="bd-tag">التأكيد</div>
+              <h4 class="bd-h">دي آخر خطوة</h4>
+              <p class="bd-p">الخصم هيتطبق على كل المنتجات اللي في الملخص. اضغط مطوّلًا على الزرار عشان تأكد.</p>
+              <div class="bd-cf">
+                <div class="bd-cf-top">
+                  <div class="bd-cf-ico" aria-hidden="true">⚠</div>
+                  <div>
+                    <b>هيتطبق على <span id="bdCfCount">0</span> منتج</b>
+                    <small>مش منتج واحد — كل الكتالوج المسعّر</small>
+                  </div>
+                </div>
+                <div class="bd-cf-big"><b id="bdCfPct">—</b><span id="bdCfWhen">—</span></div>
+                <div class="bd-cf-line">السعر الأساسي مش هيتغيّر، و<u>تقدر ترجع بضغطة</u> من زرار التراجع فوق.</div>
+                <button class="bd-hold" id="bdHold" type="button">
+                  <span class="bd-fill" id="bdHoldFill"></span>
+                  <span class="bd-lb"><em>🔒</em><span id="bdHoldLb">اضغط مطوّلًا ٢ ثانية</span></span>
+                </button>
+                <p class="bd-cf-hint" id="bdHoldHint">الضغط العادي مش هيعمل حاجة</p>
+                <p class="bd-err hidden" id="bdApplyErr"></p>
+              </div>
+            </section>
+
+            <section class="bd-step hidden" data-bd="ok">
+              <div class="bd-ok">
+                <div class="bd-ok-mark" aria-hidden="true">✓</div>
+                <h4 class="bd-h bd-center">الخصم اتفعّل</h4>
+                <p class="bd-p bd-center" id="bdOkLine"></p>
+                <div class="bd-srows" id="bdOkRows"></div>
+                <div class="bd-ok-actions">
+                  <button class="bd-ok-g" id="bdOkUndo" type="button">تراجع فورًا</button>
+                  <button class="bd-ok-n" id="bdOkNew" type="button">خصم جديد</button>
+                </div>
+              </div>
+            </section>
+
+            <div class="bd-actions" id="bdActions">
+              <button class="bd-back hidden" id="bdBack" type="button">السابق</button>
+              <button class="bd-next" id="bdNext" type="button" disabled>التالي: المدة</button>
+            </div>
+
+            <div class="bd-legacy" hidden aria-hidden="true">
+              <input id="bulkDiscountPercent" type="number" min="1" max="90" step="1" value="10" inputmode="numeric">
+              <select id="bulkDiscountScope"><option value="all">كل المنتجات المسعّرة</option><option value="clear">إزالة الخصومات الحالية</option></select>
+              <div id="bulkDiscountScheduleFields">
+                <input id="bulkDiscountStartsAt" type="datetime-local">
+                <input id="bulkDiscountEndsAt" type="datetime-local">
+              </div>
+              <button class="light" id="previewBulkDiscountBtn" type="button">1) معاينة العرض</button>
+              <button class="red" id="applyBulkDiscountBtn" type="button" disabled>2) تأكيد وتفعيل العرض</button>
+              <p class="status" id="bulkDiscountStatus" aria-live="polite"></p>
+              <div id="bulkDiscountPreview" class="hidden px-preview">
+                <div class="order-top"><strong>مراجعة العرض قبل التفعيل</strong><span class="pill" id="bulkDiscountCount"></span></div>
+                <div class="muted px-preview-summary" id="bulkDiscountSummary"></div>
+                <div class="px-table-wrap"><table class="px-table"><thead><tr><th>المنتج</th><th>السعر الأصلي</th><th>بعد الخصم</th><th>الخصم</th></tr></thead><tbody id="bulkDiscountPreviewRows"></tbody></table></div>
+              </div>
+              <button class="light" id="undoBulkDiscountBtn" type="button">تراجع عن آخر خصم جماعي</button>
+            </div>
           </div>
         </article>
       </div>
@@ -4348,6 +4680,577 @@ window.DawlyInitAdminAssistant = function(){
     finally{send.disabled=false;send.textContent="إرسال";input.focus();}
   });
 };;
+
+/* ================== الخصم الجماعي — تدفق خطوة بخطوة ================== */
+(function(){
+  var F = document.getElementById("bdFlow");
+  if(!F) return;
+  var $ = function(id){ return document.getElementById(id); };
+  var elPct = $("bulkDiscountPercent"), elScope = $("bulkDiscountScope"),
+      elStart = $("bulkDiscountStartsAt"), elEnd = $("bulkDiscountEndsAt"),
+      elStatus = $("bulkDiscountStatus"), elPreview = $("previewBulkDiscountBtn"),
+      elApply = $("applyBulkDiscountBtn"), elUndoLegacy = $("undoBulkDiscountBtn");
+  if(!elPct || !elScope || !elStatus || !elPreview || !elApply || !elUndoLegacy) return;
+
+  var S = {step:1, mode:"discount", startMode:"now", endMode:"none", pct:null,
+           snap:null, sample:null, busy:false};
+
+  function fmt(n){ return new Intl.NumberFormat("en-US",{maximumFractionDigits:2}).format(Math.round(n*100)/100); }
+  function pad(n){ return String(n).padStart(2,"0"); }
+  function dtValue(d){ return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+"T"+pad(d.getHours())+":"+pad(d.getMinutes()); }
+  function fmtDate(v){
+    var d = (v instanceof Date) ? v : new Date(v);
+    if(!isFinite(d.getTime())) return "";
+    return d.toLocaleDateString("ar-EG-u-nu-latn",{day:"numeric",month:"long"}) + " · " +
+           d.toLocaleTimeString("ar-EG-u-nu-latn",{hour:"numeric",minute:"2-digit"});
+  }
+  function num(v){ var p = parseBulkPrice(v); return p ? p.number : null; }
+  function after(days){ var d = new Date(); d.setDate(d.getDate()+days); return d; }
+  function esc(v){
+    if(typeof escapeHtml === "function") return escapeHtml(String(v==null?"":v));
+    return String(v==null?"":v).replace(/[&<>"']/g,function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+
+  /* ---------- toast ---------- */
+  var toastEl = null, toastTimer = null;
+  function toast(msg){
+    if(!toastEl){ toastEl = document.createElement("div"); toastEl.className = "bd-toast"; F.appendChild(toastEl); }
+    toastEl.textContent = msg || "";
+    toastEl.classList.add("on");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove("on"); }, 3000);
+  }
+
+  /* ---------- live example product ---------- */
+  function productImage(p){
+    var direct = String(p.image || p.imageUrl || "").trim();
+    if(/^(https?:|data:)/i.test(direct)) return direct;
+    var id = String((Array.isArray(p.imageIds) && p.imageIds.find(Boolean)) || p.imageId || "").trim();
+    return id ? "/fb-product-image?id=" + encodeURIComponent(id) : "";
+  }
+  var FALLBACK = {name:"يد سيتيم 1/4 بوصه من شركه wurth الالمانيه", brand:"WÜRTH", price:2640,
+                  img:"/fb-product-image?id=107_1795285142464_0"};
+  function pickSample(){
+    var list = (typeof products !== "undefined" && Array.isArray(products)) ? products : [];
+    var best = null;
+    for(var i=0;i<list.length;i++){
+      var p = list[i], n = num(p.price);
+      if(!n || n<=0) continue;
+      var img = productImage(p);
+      if(!img) continue;
+      if(String(p.id) === "107"){ best = p; break; }
+      if(!best) best = p;
+    }
+    if(best){
+      S.sample = {name:String(best.name||"منتج"), brand:String(best.brand||"").toUpperCase(),
+                  price:num(best.price), img:productImage(best)};
+    } else if(!S.sample){
+      S.sample = {name:FALLBACK.name, brand:FALLBACK.brand, price:FALLBACK.price, img:FALLBACK.img};
+    }
+  }
+
+  function renderCard(){
+    var s = S.sample || FALLBACK;
+    var img = $("bdCardImg"), now = $("bdCardNow"), old = $("bdCardOld"),
+        save = $("bdCardSave"), badge = $("bdCardOff");
+    if(img && img.getAttribute("src") !== s.img){ img.setAttribute("src", s.img); }
+    img.alt = s.name;
+    $("bdCardBrand").textContent = s.brand || "";
+    $("bdCardName").textContent = s.name;
+    $("bdCardNote").textContent = "منتج حقيقي من الكتالوج (" + fmt(s.price) + " ج.م) — بيتغيّر وانت بتغيّر النسبة.";
+    if(S.pct == null || S.mode === "clear"){
+      now.innerHTML = fmt(s.price) + " <span>ج.م</span>";
+      now.classList.remove("off");
+      old.classList.add("hidden"); save.classList.add("hidden"); badge.classList.add("hidden");
+    } else {
+      var np = Math.round(s.price*(1-S.pct/100)*100)/100;
+      var sv = Math.round((s.price-np)*100)/100;
+      now.innerHTML = fmt(np) + " <span>ج.م</span>";
+      now.classList.add("off");
+      old.textContent = fmt(s.price) + " ج.م";
+      old.classList.remove("hidden");
+      save.textContent = "توفير " + fmt(sv) + " ج.م";
+      save.classList.remove("hidden");
+      badge.textContent = "خصم " + S.pct + "%";
+      badge.classList.remove("hidden");
+    }
+  }
+
+  /* ---------- step 1: percent ---------- */
+  function setPct(v){
+    if(v === null || v === "" || isNaN(Number(v))) S.pct = null;
+    else S.pct = Math.max(1, Math.min(90, Math.round(Number(v))));
+    var out = $("bdPctOut"), sign = $("bdPctSign");
+    if(S.pct === null){
+      out.textContent = "%"; out.classList.add("bd-empty");
+      sign.classList.add("bd-empty");
+      $("bdPctHint").textContent = "اسحب أو اختار نسبة";
+    } else {
+      out.textContent = String(S.pct); out.classList.remove("bd-empty");
+      sign.classList.remove("bd-empty");
+      $("bdPctHint").textContent = "الخصم هيتطبق على كل منتج مسعّر";
+    }
+    var r = $("bdRange");
+    r.value = String(S.pct === null ? 1 : S.pct);
+    r.style.setProperty("--bd-fill", S.pct === null ? "0%" : ((S.pct-1)/89*100).toFixed(1)+"%");
+    [].forEach.call($("bdChips").children, function(c){
+      c.classList.toggle("on", S.pct !== null && Number(c.getAttribute("data-bd-pct")) === S.pct);
+    });
+    renderCard(); syncLegacy(); syncFooter();
+  }
+
+  $("bdRange").addEventListener("input", function(){ setPct(this.value); });
+  [].forEach.call(F.querySelectorAll("[data-bd-delta]"), function(b){
+    b.addEventListener("click", function(){
+      if(S.mode === "clear") return;
+      setPct((S.pct === null ? 0 : S.pct) + Number(b.getAttribute("data-bd-delta")));
+    });
+  });
+  [].forEach.call($("bdChips").children, function(c){
+    c.addEventListener("click", function(){
+      if(S.mode === "clear") return;
+      setPct(Number(c.getAttribute("data-bd-pct")));
+    });
+  });
+
+  function setMode(mode){
+    S.mode = mode;
+    var clear = mode === "clear";
+    $("bdPctBox").classList.toggle("bd-pct-off", clear);
+    $("bdClearNote").classList.toggle("hidden", !clear);
+    $("bdClearMode").textContent = clear ? "رجوع لخصم بنسبة" : "أو امسح كل الخصومات الحالية";
+    $("bdLead1").textContent = clear
+      ? "هيتمسح الخصم من كل منتج عليه خصم، والأسعار ترجع لأصلها."
+      : "هنقص نفس النسبة من كل منتج ليه سعر، والسعر الأصلي مش بيتغيّر.";
+    renderCard(); syncLegacy(); syncFooter();
+  }
+  $("bdClearMode").addEventListener("click", function(){
+    setMode(S.mode === "clear" ? "discount" : "clear");
+  });
+
+  /* ---------- step 2: timing ---------- */
+  function startDate(){
+    if(S.startMode === "now") return new Date();
+    return $("bdStartInput").value ? new Date($("bdStartInput").value) : null;
+  }
+  function endDate(){
+    if(S.endMode === "none") return null;
+    if(S.endMode === "week") return after(7);
+    if(S.endMode === "month") return after(30);
+    return $("bdEndInput").value ? new Date($("bdEndInput").value) : null;
+  }
+  function timeError(){
+    if(S.mode === "clear") return "";
+    if(S.startMode === "date" && !$("bdStartInput").value) return "اختار موعد البداية الأول.";
+    if(S.endMode === "date" && !$("bdEndInput").value) return "اختار موعد النهاية الأول.";
+    var a = startDate(), b = endDate();
+    if(a && b && b.getTime() <= a.getTime()) return "موعد النهاية لازم يكون بعد البداية.";
+    return "";
+  }
+  function startLabel(short){
+    if(S.mode === "clear") return "فورًا";
+    if(S.startMode === "now") return short ? "فورًا" : "يبدأ فورًا";
+    var d = startDate();
+    return d ? (short ? "" : "يبدأ ") + fmtDate(d) : "موعد البداية لسه فاضي";
+  }
+  function endLabel(short){
+    if(S.mode === "clear") return "من غير تاريخ";
+    if(S.endMode === "none") return "من غير نهاية";
+    if(S.endMode === "week") return short ? "بعد أسبوع" : "ينتهي بعد أسبوع (" + fmtDate(after(7)) + ")";
+    if(S.endMode === "month") return short ? "بعد شهر" : "ينتهي بعد شهر (" + fmtDate(after(30)) + ")";
+    var d = endDate();
+    return d ? (short ? "" : "ينتهي ") + fmtDate(d) : "موعد النهاية لسه فاضي";
+  }
+  function renderTime(){
+    var err = timeError();
+    $("bdSent").innerHTML = (S.mode === "clear")
+      ? "هيتمسح الخصم من كل المنتجات اللي عليها خصم، <b>فورًا</b>."
+      : "العرض <b>" + startLabel(false) + "</b>، و<b>" + endLabel(false) + "</b>.";
+    var e = $("bdTimeErr");
+    if(err){ e.textContent = err; e.classList.remove("hidden"); }
+    else e.classList.add("hidden");
+    syncLegacy(); syncFooter();
+  }
+  $("bdSegStart").addEventListener("click", function(ev){
+    var b = ev.target.closest("button"); if(!b) return;
+    S.startMode = b.getAttribute("data-bd-v");
+    [].forEach.call(this.children, function(x){ x.classList.toggle("on", x === b); });
+    $("bdStartDt").classList.toggle("hidden", S.startMode !== "date");
+    renderTime();
+  });
+  $("bdPillsEnd").addEventListener("click", function(ev){
+    var b = ev.target.closest("button"); if(!b) return;
+    S.endMode = b.getAttribute("data-bd-v");
+    [].forEach.call(this.children, function(x){ x.classList.toggle("on", x === b); });
+    $("bdEndDt").classList.toggle("hidden", S.endMode !== "date");
+    renderTime();
+  });
+  $("bdStartInput").addEventListener("change", renderTime);
+  $("bdEndInput").addEventListener("change", renderTime);
+
+  /* ---------- keep the existing handlers fed ---------- */
+  function syncLegacy(){
+    elPct.value = (S.pct == null) ? "" : String(S.pct);
+    var scope = (S.mode === "clear") ? "clear" : "all";
+    if(elScope.value !== scope){
+      elScope.value = scope;
+      try{ elScope.dispatchEvent(new Event("change")); }catch(e){}
+    }
+    elStart.value = (S.mode === "clear" || S.startMode !== "date") ? "" : ($("bdStartInput").value || "");
+    var e = (S.mode === "clear" || S.endMode === "none") ? null : endDate();
+    elEnd.value = e ? dtValue(e) : "";
+  }
+
+  /* ---------- run the existing preview / apply / undo ---------- */
+  function waitForStatus(){
+    return new Promise(function(resolve){
+      var t0 = Date.now();
+      var iv = setInterval(function(){
+        var txt = (elStatus.textContent || "").trim();
+        if(txt){ clearInterval(iv); resolve(txt); return; }
+        if(Date.now() - t0 > 30000){ clearInterval(iv); resolve(""); }
+      }, 180);
+    });
+  }
+  function runPreview(){
+    syncLegacy();
+    elStatus.textContent = "";
+    elPreview.click();
+    return waitForStatus().then(function(txt){
+      var data = (typeof bulkDiscountPreviewData !== "undefined") ? bulkDiscountPreviewData : null;
+      var ok = !!(data && Array.isArray(data.changes) && data.changes.length);
+      return {ok:ok, message:txt, data:data};
+    });
+  }
+  function runApply(){
+    if(elApply.disabled) return Promise.resolve({ok:false, message:"مفيش معاينة جاهزة. ارجع للمراجعة الأول."});
+    elStatus.textContent = "";
+    var original = window.confirm;
+    window.confirm = function(){ return true; };
+    try{ elApply.click(); } finally { window.confirm = original; }
+    return waitForStatus().then(function(txt){
+      return {ok: txt.indexOf("تم") === 0, message:txt};
+    });
+  }
+  function runUndo(){
+    elStatus.textContent = "";
+    var original = window.confirm;
+    window.confirm = function(){ return true; };
+    try{ elUndoLegacy.click(); } finally { window.confirm = original; }
+    return waitForStatus().then(function(txt){
+      return {ok: txt.indexOf("تم التراجع") === 0, message:txt};
+    });
+  }
+
+  /* ---------- step 3: review ---------- */
+  function row(label, value, small){
+    return '<div class="bd-srow"><span>' + esc(label) + '</span><b>' + esc(value) +
+      (small ? '<small>' + esc(small) + '</small>' : '') + '</b></div>';
+  }
+  function renderReview(){
+    var d = S.snap;
+    if(!d) return;
+    var ch = Array.isArray(d.changes) ? d.changes : [];
+    var skipped = Number(d.skipped) || 0;
+    var afters = ch.map(function(c){ return num(c.after); }).filter(function(n){ return n !== null; });
+    var befores = ch.map(function(c){ return num(c.price); }).filter(function(n){ return n !== null; });
+    var minA = afters.length ? Math.min.apply(null, afters) : null;
+    var maxA = afters.length ? Math.max.apply(null, afters) : null;
+    var minB = befores.length ? Math.min.apply(null, befores) : null;
+    var maxB = befores.length ? Math.max.apply(null, befores) : null;
+    var rangeSmall = (minB !== null) ? ("قبل: من " + fmt(minB) + " إلى " + fmt(maxB) + " ج.م") : "";
+    var html = "";
+    if(d.scope === "clear"){
+      html += row("الخصم", "هيتمسح من " + ch.length + " منتج", "والأسعار ترجع لأصلها");
+      html += row("المنتجات", ch.length + " منتج", skipped ? (skipped + " منتج مالوش خصم") : "");
+      if(minA !== null) html += row("الأسعار بعد المسح", "من " + fmt(minA) + " إلى " + fmt(maxA) + " ج.م", rangeSmall);
+      html += row("التوقيت", "فورًا", "مفيش تاريخ بداية أو نهاية");
+    } else {
+      html += row("الخصم", d.percent + "%", "على كل منتج مسعّر");
+      html += row("المنتجات", ch.length + " منتج", skipped ? (skipped + " منتج بلا سعر رقمي هيتخطّى") : "");
+      if(minA !== null) html += row("الأسعار بعد الخصم", "من " + fmt(minA) + " إلى " + fmt(maxA) + " ج.م", rangeSmall);
+      html += row("البداية", startLabel(false), S.startMode === "now" ? "من غير ما تعمل حاجة" : "");
+      html += row("النهاية", endLabel(false), S.endMode === "none" ? "لحد ما تلغيه بنفسك" : "");
+    }
+    html += row("لو غلطت", "تراجع بضغطة", "زرار التراجع فوق بيرجّع الأسعار زي ما كانت");
+    $("bdSumRows").innerHTML = html;
+    $("bdMRows").innerHTML = ch.slice(0,3).map(function(c){
+      var a = num(c.after), b = num(c.price);
+      return '<div class="bd-mrow"><i>' + esc(c.name) + '</i><s>' + (b !== null ? fmt(b) : "—") +
+             '</s><b>' + (a !== null ? fmt(a) + " ج.م" : "—") + '</b></div>';
+    }).join("");
+    $("bdSumRows").classList.remove("hidden");
+    $("bdMTable").classList.toggle("hidden", !ch.length);
+    $("bdUndoNote").classList.remove("hidden");
+    $("bdLoading").classList.add("hidden");
+    $("bdReviewErr").classList.add("hidden");
+    $("bdRetry").classList.add("hidden");
+  }
+  function reviewFailed(message){
+    $("bdLoading").classList.add("hidden");
+    $("bdSumRows").classList.add("hidden");
+    $("bdMTable").classList.add("hidden");
+    $("bdUndoNote").classList.add("hidden");
+    var e = $("bdReviewErr");
+    e.textContent = message || "تعذر حساب المعاينة. جرّب تاني.";
+    e.classList.remove("hidden");
+    $("bdRetry").classList.remove("hidden");
+    syncFooter();
+  }
+  function enterReview(){
+    S.snap = null;
+    $("bdLoading").classList.remove("hidden");
+    $("bdSumRows").classList.add("hidden");
+    $("bdMTable").classList.add("hidden");
+    $("bdUndoNote").classList.add("hidden");
+    $("bdReviewErr").classList.add("hidden");
+    $("bdRetry").classList.add("hidden");
+    syncFooter();
+    runPreview().then(function(res){
+      if(!res.ok){ reviewFailed(res.message); return; }
+      S.snap = res.data;
+      renderReview();
+      syncFooter();
+    });
+  }
+  $("bdRetry").addEventListener("click", enterReview);
+
+  /* ---------- step 4: confirm ---------- */
+  function prepareConfirm(){
+    var d = S.snap || {};
+    var count = Array.isArray(d.changes) ? d.changes.length : 0;
+    $("bdCfCount").textContent = String(count);
+    $("bdCfPct").textContent = (d.scope === "clear") ? "مسح" : ((d.percent || S.pct || "—") + "%");
+    $("bdCfWhen").textContent = (d.scope === "clear") ? "فورًا · من غير تاريخ" : (startLabel(true) + " · " + endLabel(true));
+    $("bdApplyErr").classList.add("hidden");
+    holdDone = false;
+    holdReset(false);
+    $("bdHoldHint").textContent = "الضغط العادي مش هيعمل حاجة";
+  }
+
+  var HOLD_MS = 2000, holdStart = 0, holdTimer = null, holdDone = false;
+  function holdReset(bad){
+    clearInterval(holdTimer); holdTimer = null; holdStart = 0;
+    $("bdHoldFill").style.width = "0%";
+    $("bdHoldLb").textContent = "اضغط مطوّلًا ٢ ثانية";
+    if(bad){
+      var hint = $("bdHoldHint");
+      hint.textContent = "لسه ما اتأكدش — لازم تفضل ضاغط لحد الآخر";
+      hint.classList.add("bad");
+      var b = $("bdHold");
+      b.classList.add("hinting");
+      setTimeout(function(){ b.classList.remove("hinting"); }, 380);
+    }
+  }
+  function holdBegin(ev){
+    if(holdDone || S.busy) return;
+    ev.preventDefault();
+    holdStart = Date.now();
+    $("bdHoldLb").textContent = "كمّل ضغط…";
+    $("bdHoldHint").textContent = "سيب إيدك دلوقتي ومالوش لازمة";
+    $("bdHoldHint").classList.remove("bad");
+    clearInterval(holdTimer);
+    holdTimer = setInterval(function(){
+      var p = Math.min(1, (Date.now()-holdStart)/HOLD_MS);
+      $("bdHoldFill").style.width = (p*100).toFixed(1) + "%";
+      if(p >= 1){ clearInterval(holdTimer); holdTimer = null; applyNow(); }
+    }, 24);
+  }
+  function holdEnd(){
+    if(holdDone || !holdStart) return;
+    clearInterval(holdTimer); holdTimer = null;
+    if((Date.now()-holdStart) < HOLD_MS - 40) holdReset(true);
+  }
+  var hb = $("bdHold");
+  hb.addEventListener("pointerdown", holdBegin);
+  hb.addEventListener("pointerup", holdEnd);
+  hb.addEventListener("pointercancel", holdEnd);
+  hb.addEventListener("pointerleave", holdEnd);
+
+  function applyNow(){
+    if(S.busy || !S.snap) return;
+    var snap = S.snap;
+    S.busy = true;
+    holdDone = true;
+    $("bdHoldLb").textContent = "بنأكد…";
+    $("bdApplyErr").classList.add("hidden");
+    runApply().then(function(res){
+      S.busy = false;
+      if(!res.ok){
+        holdDone = false;
+        holdReset(false);
+        $("bdHoldHint").textContent = "الضغط العادي مش هيعمل حاجة";
+        var e = $("bdApplyErr");
+        e.textContent = res.message || "تعذر التفعيل. جرّب تاني.";
+        e.classList.remove("hidden");
+        return;
+      }
+      $("bdHoldFill").style.width = "100%";
+      $("bdHoldLb").textContent = "تم التأكيد";
+      showDone(snap, res.message);
+      refreshUndo();
+    });
+  }
+
+  function showDone(snap, message){
+    var ch = Array.isArray(snap.changes) ? snap.changes : [];
+    var afters = ch.map(function(c){ return num(c.after); }).filter(function(n){ return n !== null; });
+    var minA = afters.length ? Math.min.apply(null, afters) : null;
+    var maxA = afters.length ? Math.max.apply(null, afters) : null;
+    var befores = ch.map(function(c){ return num(c.price); }).filter(function(n){ return n !== null; });
+    var minB = befores.length ? Math.min.apply(null, befores) : null;
+    var maxB = befores.length ? Math.max.apply(null, befores) : null;
+    $("bdOkLine").textContent = (snap.scope === "clear")
+      ? ("اتمسح الخصم من " + ch.length + " منتج")
+      : ("خصم " + snap.percent + "% على " + ch.length + " منتج");
+    var rows = "";
+    if(snap.scope === "clear"){
+      rows += row("التوقيت", "فورًا", "");
+    } else {
+      rows += row("البداية", snap.startsAt ? fmtDate(snap.startsAt) : "فورًا", "");
+      rows += row("النهاية", snap.endsAt ? fmtDate(snap.endsAt) : "من غير نهاية", "");
+    }
+    if(minA !== null) rows += row("أرخص منتج بقى", fmt(minA) + " ج.م", minB !== null ? ("كان " + fmt(minB) + " ج.م") : "");
+    if(maxA !== null) rows += row("أغلى منتج بقى", fmt(maxA) + " ج.م", maxB !== null ? ("كان " + fmt(maxB) + " ج.م") : "");
+    $("bdOkRows").innerHTML = rows;
+    go("ok");
+    if(message) toast(message);
+  }
+
+  /* ---------- undo strip ---------- */
+  function renderUndo(state){
+    var box = $("bdUndoBox"), btn = $("bdUndoBtn");
+    if(state && state.pending){
+      $("bdUndoTitle").textContent = "آخر عملية خصم ما كملتش";
+      $("bdUndoSub").textContent = "راجع الأسعار، ولو اتغيّرت اضغط تراجع";
+      btn.disabled = false;
+    } else if(state){
+      $("bdUndoTitle").textContent = state.clear
+        ? ("مسح الخصومات من " + state.count + " منتج")
+        : ("خصم " + state.pct + "% على " + state.count + " منتج");
+      $("bdUndoSub").textContent = (state.at ? ("اتعمل " + fmtDate(state.at) + " · ") : "") + "بضغطة واحدة يرجّع الأسعار";
+      btn.disabled = false;
+    } else {
+      $("bdUndoTitle").textContent = "مفيش خصم جماعي قبل كده";
+      $("bdUndoSub").textContent = "أول ما تفعّل خصم هيتسجل هنا، وترجعه بضغطة";
+      btn.disabled = true;
+    }
+  }
+  function refreshUndo(){
+    try{
+      if(typeof auth === "undefined" || !auth || !auth.currentUser) return;
+      getDoc(doc(db, "storeMeta", "bulkDiscountHistory")).then(function(snap){
+        if(!snap.exists()){ renderUndo(null); return; }
+        var d = snap.data() || {};
+        if(d.status === "completed" && !d.undoneAt){
+          renderUndo({pct:Number(d.percent) || 0,
+                      count:(Array.isArray(d.changes) ? d.changes.length : 0),
+                      at:(d.completedAt && d.completedAt.toDate) ? d.completedAt.toDate() : null,
+                      clear:d.scope === "clear"});
+        } else if(d.status === "applying"){
+          renderUndo({pending:true});
+        } else {
+          renderUndo(null);
+        }
+      }).catch(function(){});
+    }catch(e){}
+  }
+  function undoNow(){
+    if(S.busy) return;
+    S.busy = true;
+    $("bdUndoBtn").disabled = true;
+    runUndo().then(function(res){
+      S.busy = false;
+      refreshUndo();
+      toast(res.message || (res.ok ? "تم التراجع" : "تعذر التراجع."));
+      if(res.ok){ resetAll(false); }
+      else { $("bdUndoBtn").disabled = false; }
+    });
+  }
+  $("bdUndoBtn").addEventListener("click", undoNow);
+  $("bdOkUndo").addEventListener("click", undoNow);
+  $("bdOkNew").addEventListener("click", function(){ resetAll(true); });
+
+  /* ---------- navigation ---------- */
+  function resetAll(clearPct){
+    if(clearPct) S.pct = null;
+    S.mode = "discount"; S.startMode = "now"; S.endMode = "none"; S.snap = null;
+    $("bdStartInput").value = ""; $("bdEndInput").value = "";
+    [].forEach.call($("bdSegStart").children, function(x){ x.classList.toggle("on", x.getAttribute("data-bd-v") === "now"); });
+    [].forEach.call($("bdPillsEnd").children, function(x){ x.classList.toggle("on", x.getAttribute("data-bd-v") === "none"); });
+    $("bdStartDt").classList.add("hidden");
+    $("bdEndDt").classList.add("hidden");
+    holdDone = false; holdReset(false);
+    setMode("discount");
+    setPct(S.pct);
+    renderTime();
+    pickSample(); renderCard();
+    go(1);
+  }
+  function syncFooter(){
+    var next = $("bdNext"), back = $("bdBack");
+    back.classList.toggle("hidden", S.step === 1 || S.step === "ok");
+    next.classList.remove("hidden");
+    next.className = "bd-next";
+    if(S.step === 1){
+      next.textContent = "التالي: المدة";
+      next.disabled = (S.mode === "clear") ? false : (S.pct === null);
+    } else if(S.step === 2){
+      next.textContent = "التالي: المراجعة";
+      next.disabled = !!timeError();
+    } else if(S.step === 3){
+      next.textContent = "كمّل للتأكيد";
+      next.className = "bd-next go";
+      next.disabled = !S.snap;
+    } else if(S.step === 4){
+      next.classList.add("hidden");
+      back.textContent = "رجوع";
+    }
+  }
+  function go(step){
+    S.step = step;
+    [].forEach.call(F.querySelectorAll(".bd-step"), function(s){
+      s.classList.toggle("hidden", s.getAttribute("data-bd") !== String(step));
+    });
+    var rail = $("bdRail").children;
+    var idx = (step === 1) ? 1 : (step === 2) ? 2 : 3;
+    for(var i=0;i<rail.length;i++){
+      rail[i].className = (i < idx-1) ? "done" : (i === idx-1 ? "on" : "");
+    }
+    if(step === 1){ pickSample(); renderCard(); renderTime(); }
+    if(step === 2){ renderTime(); }
+    if(step === 3){ enterReview(); }
+    if(step === 4){ prepareConfirm(); }
+    syncFooter();
+  }
+  $("bdNext").addEventListener("click", function(){
+    if(S.step === 1 && (S.mode === "clear" || S.pct !== null)) go(2);
+    else if(S.step === 2 && !timeError()) go(3);
+    else if(S.step === 3 && S.snap) go(4);
+  });
+  $("bdBack").addEventListener("click", function(){
+    if(S.step === 2) go(1);
+    else if(S.step === 3) go(2);
+    else if(S.step === 4) go(3);
+  });
+
+  /* ---------- boot ---------- */
+  pickSample(); renderCard(); setPct(null); renderTime(); go(1); renderUndo(null);
+  var panel = document.getElementById("pricingPanel");
+  if(panel){
+    var wasHidden = panel.classList.contains("hidden");
+    new MutationObserver(function(){
+      var hidden = panel.classList.contains("hidden");
+      if(wasHidden && !hidden){ pickSample(); renderCard(); refreshUndo(); }
+      wasHidden = hidden;
+    }).observe(panel, {attributes:true, attributeFilter:["class"]});
+  }
+  if(typeof onAuthStateChanged === "function" && typeof auth !== "undefined"){
+    onAuthStateChanged(auth, function(user){ if(user) refreshUndo(); });
+  }
+})();
 
 </script>
 
