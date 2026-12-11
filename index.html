@@ -2489,6 +2489,83 @@ html body main#mainContent #categories #categoryTiles>.category-row-card .catego
 })();
 
 </script>
+
+<style id="dawly-home-cats-20261211">
+html body#v3root#v3root#v3root main[data-page="home"] #dawly-home-cats-20261211 .dyc-head{display:block!important}
+html body#v3root#v3root#v3root main[data-page="home"] #dawly-home-cats-20261211 .dyc-title{font-size:22px!important;line-height:1.25!important;margin:10px 0 0!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body#v3root#v3root#v3root main[data-page="home"] #dawly-home-cats-20261211 .dyc-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;margin-top:14px!important}
+html body#v3root#v3root#v3root main[data-page="home"] #dawly-home-cats-20261211 .dyc-t{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:7px!important;min-height:44px!important;padding:9px 11px!important;border-radius:13px!important;background:rgba(255,255,255,.055)!important;border:1px solid rgba(255,255,255,.10)!important;text-decoration:none!important;-webkit-tap-highlight-color:transparent}
+html body#v3root#v3root#v3root main[data-page="home"] #dawly-home-cats-20261211 .dyc-t:active{transform:translateY(1px)!important}
+html body#v3root#v3root#v3root main[data-page="home"] #dawly-home-cats-20261211 .dyc-n{font-size:11.5px!important;font-weight:900!important;line-height:1.4!important;color:#eef2f6!important;-webkit-text-fill-color:#eef2f6!important}
+html body#v3root#v3root#v3root main[data-page="home"] #dawly-home-cats-20261211 .dyc-c{flex:0 0 auto!important;min-width:23px!important;text-align:center!important;padding:2px 6px!important;border-radius:999px!important;background:rgba(216,31,54,.18)!important;border:1px solid rgba(216,31,54,.34)!important;color:#ff8a97!important;-webkit-text-fill-color:#ff8a97!important;font-size:10.5px!important;font-weight:900!important;line-height:1.5!important}
+@media (min-width:760px){
+ html body#v3root#v3root#v3root main[data-page="home"] #dawly-home-cats-20261211 .dyc-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:9px!important}
+ html body#v3root#v3root#v3root main[data-page="home"] #dawly-home-cats-20261211 .dyc-title{font-size:26px!important}
+ html body#v3root#v3root#v3root main[data-page="home"] #dawly-home-cats-20261211 .dyc-t{min-height:50px!important;padding:12px 14px!important}
+ html body#v3root#v3root#v3root main[data-page="home"] #dawly-home-cats-20261211 .dyc-n{font-size:13px!important}
+}
+@media (min-width:1100px){
+ html body#v3root#v3root#v3root main[data-page="home"] #dawly-home-cats-20261211 .dyc-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+}
+
+</style>
+<script id="dawly-home-cats-20261211-js">
+(function () {
+  var ID = 'dawly-home-cats-20261211';
+  function catalog() { return Array.isArray(window.DAWLY_PRODUCTS) ? window.DAWLY_PRODUCTS : []; }
+  function ar(n) { try { return new Intl.NumberFormat('ar-EG').format(n); } catch (e) { return String(n); } }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+  function cats() {
+    var counts = {}, order = [];
+    catalog().forEach(function (p) {
+      if (!p || p.hiddenFromStore === true) return;
+      var c = String(p.cat || '').trim();
+      if (!c) return;
+      if (!counts[c]) { counts[c] = 0; order.push(c); }
+      counts[c]++;
+    });
+    order.sort(function (a, b) { return counts[b] - counts[a] || a.localeCompare(b, 'ar'); });
+    return order.map(function (c) { return { name: c, count: counts[c] }; });
+  }
+  function build() {
+    var wrap = document.querySelector('.ed-wrap');
+    if (!wrap) return false;
+    if (wrap.querySelector('#' + ID)) return true;
+    var list = cats();
+    if (list.length < 2) return false;
+    var sec = document.createElement('section');
+    sec.className = 'ed-band dyc-band';
+    sec.id = ID;
+    sec.setAttribute('aria-label', 'كل الأقسام');
+    var head = '<div class="dyc-head"><span class="ed-kick">كل الأقسام</span>'
+      + '<h2 class="ed-title dyc-title">تسوق حسب القسم</h2>'
+      + '<p class="ed-sub">' + ar(list.length) + ' قسم في المخزن — اضغط على القسم تشوف منتجاته</p></div>';
+    var tiles = list.map(function (c) {
+      var href = 'products.html?category=' + encodeURIComponent(c.name) + '#productGrid';
+      return '<a class="dyc-t" href="' + href + '" aria-label="' + esc(c.name) + ' — ' + ar(c.count) + ' منتج">'
+        + '<span class="dyc-n">' + esc(c.name) + '</span>'
+        + '<span class="dyc-c">' + ar(c.count) + '</span></a>';
+    }).join('');
+    sec.innerHTML = head + '<div class="dyc-grid">' + tiles + '</div>';
+    var kids = wrap.children;
+    if (kids.length >= 3) wrap.insertBefore(sec, kids[2]);
+    else wrap.appendChild(sec);
+    return true;
+  }
+  var tries = 0;
+  var timer = setInterval(function () {
+    tries++;
+    if (build() || tries > 160) clearInterval(timer);
+  }, 250);
+  try {
+    var main = document.querySelector('main[data-page="home"]');
+    if (main && window.MutationObserver) {
+      new MutationObserver(function () { setTimeout(build, 80); }).observe(main, { childList: true, subtree: true });
+    }
+  } catch (e) {}
+})();
+
+</script>
 </body></html>
 
 
