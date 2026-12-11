@@ -1207,7 +1207,7 @@ $("#refreshBtn")?.addEventListener("click", async event => {
   setTimeout(() => button.classList.remove("spin"), 400);
 });
 
-$("#signOutBtn")?.addEventListener("click", () => signOut(auth));
+$("#signOutBtn")?.addEventListener("click", () => { if (auth) signOut(auth); });
 
 /* ---------------- boot ---------------- */
 
