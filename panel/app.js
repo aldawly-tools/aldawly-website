@@ -400,6 +400,22 @@ function editorScreen() {
         "</select></div>" +
       "</div></div>" +
 
+    '<div class="card-block logo-card"><h2>لوجو الماركة</h2>' +
+      '<p class="hint">اللوجو بيتحفظ للماركة نفسها، فكل منتجاتها بتاخده. أفضل نتيجة بصورة بخلفية شفافة PNG.</p>' +
+      '<div class="logo-row">' +
+        '<div class="logo-box"><img id="logoPreview" alt="" src="' + esc(logoPreviewSrc(product.brand)) + '" onerror="this.style.display=\'none\'"></div>' +
+        '<div class="logo-side">' +
+          '<label class="btn ghost small" for="logoInput">اختر صورة اللوجو</label>' +
+          '<input id="logoInput" type="file" accept="image/png,image/webp,image/jpeg" hidden>' +
+          '<small class="hint" id="logoHint">' + (logoPreviewSrc(product.brand) ? "فيه لوجو محفوظ للماركة دي." : "مفيش لوجو محفوظ للماركة دي لسه.") + "</small>" +
+        "</div>" +
+      "</div>" +
+      '<label class="flabel" for="logoScale">حجم اللوجو في الشريط: <b id="logoScaleValue">34</b> px</label>' +
+      '<input class="range" id="logoScale" type="range" min="16" max="100" step="1" value="34">' +
+      '<button class="btn ghost wide" id="saveLogo" type="button">حفظ اللوجو</button>' +
+      '<p class="status" id="logoStatus"></p>' +
+    "</div>" +
+
     '<div class="card-block"><h2>السعر</h2>' +
       '<div class="grid2">' +
         '<div><label class="flabel" for="ePrice">السعر (ج.م)</label><input class="finput" id="ePrice" inputmode="numeric" value="' + esc(product.price && digits(product.price) ? String(digits(product.price)) : "") + '" placeholder="اتركه فاضي = عند الاستفسار"></div>' +
@@ -493,6 +509,50 @@ function updatePreview() {
       : (editor.files && editor.files.length ? editor.previewUrls[0] : PLACEHOLDER));
     if (imageNode.getAttribute("src") !== source) imageNode.src = source;
   }
+}
+
+/* Brand logos live per brand, not per product: the id is brand_logo_<slug> and the shop
+   resolves the brands without a static file through /fb-product-image?id=<that id>. */
+const STATIC_LOGO_BRANDS = new Set(["bahco", "beta", "bosch", "elora", "hazet", "knipex", "luxtools", "nes", "riss", "usag", "wera", "wurth", "knipx"]);
+function brandSlug(brand) {
+  return String(brand || "").trim().toLowerCase()
+    .normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 40);
+}
+function logoIdFor(brand) {
+  const slug = brandSlug(brand);
+  return slug ? "brand_logo_" + slug : "";
+}
+function logoPreviewSrc(brand) {
+  const id = logoIdFor(brand);
+  if (!id) return "";
+  const slug = brandSlug(brand);
+  if (STATIC_LOGO_BRANDS.has(slug)) return "/assets/products/" + id + ".webp";
+  return "/fb-product-image?id=" + encodeURIComponent(id);
+}
+
+function compressLogo(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const image = new Image();
+      image.onload = () => {
+        const max = 400;
+        const scale = Math.min(1, max / Math.max(image.naturalWidth, image.naturalHeight));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+        const context = canvas.getContext("2d");
+        context.clearRect(0, 0, canvas.width, canvas.height);
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL("image/png"));
+      };
+      image.onerror = () => reject(new Error("صيغة الصورة غير مدعومة."));
+      image.src = reader.result;
+    };
+    reader.onerror = () => reject(new Error("تعذر قراءة الصورة."));
+    reader.readAsDataURL(file);
+  });
 }
 
 function previewHtml(preview) {
@@ -595,6 +655,53 @@ function wireEditor() {
       node.addEventListener("change", updatePreview);
     });
   updatePreview();
+
+  const logoStatus = $("#logoStatus");
+  const setLogoStatus = (text, kind) => { if (logoStatus) { logoStatus.textContent = text || ""; logoStatus.className = "status" + (kind ? " " + kind : ""); } };
+  let logoData = "";
+  $("#logoScale")?.addEventListener("input", event => {
+    const value = $("#logoScaleValue");
+    if (value) value.textContent = event.target.value;
+  });
+  $("#logoInput")?.addEventListener("change", async event => {
+    const file = (event.target.files || [])[0];
+    if (!file) return;
+    try {
+      logoData = await compressLogo(file);
+      const preview = $("#logoPreview");
+      if (preview) { preview.src = logoData; preview.style.display = ""; }
+      setLogoStatus("الصورة جاهزة. اضغط حفظ اللوجو.");
+    } catch (error) {
+      setLogoStatus(error && error.message ? error.message : "تعذر قراءة الصورة.", "err");
+    }
+  });
+  $("#saveLogo")?.addEventListener("click", async () => {
+    const brand = String($("#eBrand")?.value || "").trim();
+    const id = logoIdFor(brand);
+    if (!brand || !id) { setLogoStatus("اكتب اسم الماركة بالإنجليزي الأول.", "err"); return; }
+    if (!logoData) { setLogoStatus("اختار صورة اللوجو الأول.", "err"); return; }
+    const scale = Number($("#logoScale")?.value) || 34;
+    const button = $("#saveLogo");
+    if (button) button.disabled = true;
+    setLogoStatus("جارٍ حفظ اللوجو…");
+    try {
+      const response = await fetch("/api/admin/brand-logo", {
+        method: "POST",
+        headers: { "content-type": "application/json", authorization: "Bearer " + await token() },
+        body: JSON.stringify({ id, dataUrl: logoData, scale })
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || !result.ok) throw new Error(result.error || ("HTTP " + response.status));
+      state.editor.product.brandLogoImageId = id;
+      const hint = $("#logoHint");
+      if (hint) hint.textContent = "تم حفظ اللوجو للماركة " + brand + ".";
+      setLogoStatus("تم حفظ اللوجو. هيظهر في شريط الماركات وفي صفحة المنتج بعد نشر المنتج.", "ok");
+    } catch (error) {
+      setLogoStatus("تعذر حفظ اللوجو: " + (error && error.message ? error.message : "خطأ غير معروف"), "err");
+    } finally {
+      if (button) button.disabled = false;
+    }
+  });
 
   $("#saveProduct")?.addEventListener("click", () => saveEditor(setStatus));
   $("#deleteProduct")?.addEventListener("click", () => removeProduct(editor.id, setStatus));
@@ -828,7 +935,7 @@ async function saveEditor(setStatus) {
       barcode: previous && String(previous.barcode || "").trim() ? String(previous.barcode).trim() : makeBarcode(id),
       name,
       brand,
-      brandLogoImageId: previous && previous.brandLogoImageId ? previous.brandLogoImageId : null,
+      brandLogoImageId: editor.product.brandLogoImageId || (previous && previous.brandLogoImageId) || logoIdFor(brand) || null,
       cat,
       catGroup: categoryGroupFor(cat),
       desc: String($("#eDesc").value || "").trim(),

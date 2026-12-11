@@ -467,3 +467,14 @@ html,body{max-width:100%;overflow-x:hidden}
   .preview-col{order:0;position:sticky;top:82px}
   .pv-imgwrap{height:220px}
 }
+
+/* ---------- brand logo ---------- */
+.logo-row{display:flex;align-items:center;gap:12px;margin:10px 0 4px}
+.logo-box{
+  width:96px;height:72px;border-radius:12px;border:1px solid var(--line);background:
+  repeating-conic-gradient(#f4f3f0 0% 25%, #ffffff 0% 50%) 50% / 14px 14px;
+  display:grid;place-items:center;overflow:hidden;flex:none;
+}
+.logo-box img{max-width:88%;max-height:80%;object-fit:contain}
+.logo-side{display:flex;flex-direction:column;gap:6px;min-width:0}
+.logo-side .btn{align-self:flex-start}
