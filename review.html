@@ -32,7 +32,11 @@
   .done{text-align:center;padding:8px 0}
   .done .big{font-size:44px;line-height:1}
   .done a{display:inline-block;margin-top:12px;color:var(--red);font-weight:800;text-decoration:none}
+  .google-ask a,.done .google-ask a{display:block;margin:0;padding:12px;border:1px solid var(--red);border-radius:10px;color:var(--red);font-weight:800;font-size:14px;text-decoration:none}
   .hint{font-size:12px;color:var(--mut);margin:8px 0 0;text-align:center}
+  .google-ask{margin:18px 0 0;padding:14px;border:1px solid var(--line);border-radius:12px;background:#fbfcfd;text-align:center}
+  .google-ask p{margin:0 0 10px;font-size:13px;line-height:1.8;color:var(--mut)}
+  .google-ask a{display:block;padding:12px;border:1px solid var(--red);border-radius:10px;color:var(--red);font-weight:800;font-size:14px;text-decoration:none}
 </style>
 </head>
 <body>
@@ -55,6 +59,10 @@
     <textarea id="rText" maxlength="500" placeholder="إيه اللي عجبك في المنتج؟"></textarea>
     <button class="send" id="send" type="button" disabled>إرسال التقييم</button>
     <p class="status" id="status" aria-live="polite">اختر عدد النجوم الأول.</p>
+    <div class="google-ask">
+      <p>وكمان لو حابب، رأيك عن الدولي على جوجل بيساعد ناس تانية تلاقينا.</p>
+      <a href="https://g.page/r/CXFISXC0TyN5EBM/review" target="_blank" rel="noopener noreferrer">قيّمنا على جوجل</a>
+    </div>
   </section>
 </main>
 <script src="firebase-config.js?v=1b44a628"></script>
@@ -115,7 +123,8 @@ if (!productId) {
       await setDoc(doc(db, "pendingReviews", String(productId) + "__" + reviewRef.id), {
         productId: String(productId), reviewId: reviewRef.id, rating, name: reviewName, text: reviewText, createdAt: serverTimestamp()
       }).catch(mirrorError => console.warn("Pending review mirror failed:", mirrorError));
-      $("reviewCard").innerHTML = '<div class="done"><div class="big">⭐</div><h1 style="margin-top:10px">شكرًا لك</h1><p class="hint">تقييمك وصل وسيظهر على صفحة المنتج بعد مراجعة المتجر.</p><a href="/product.html?id=' + encodeURIComponent(productId) + '">شوف صفحة المنتج</a></div>';
+      $("reviewCard").innerHTML = '<div class="done"><div class="big">⭐</div><h1 style="margin-top:10px">شكرًا لك</h1><p class="hint">تقييمك وصل وسيظهر على صفحة المنتج بعد مراجعة المتجر.</p><a href="/product.html?id=' + encodeURIComponent(productId) + '">شوف صفحة المنتج</a>'
+        + '<div class="google-ask" style="margin-top:18px"><p>وبكده ساعدتنا مرة. لو تحب تساعدنا أكتر، قيّمنا على جوجل كمان، دقيقة واحدة.</p><a href="https://g.page/r/CXFISXC0TyN5EBM/review" target="_blank" rel="noopener noreferrer">قيّمنا على جوجل</a></div></div>';
     } catch (e) {
       console.error(e);
       $("status").textContent = "تعذر إرسال التقييم. جرّب تاني بعد لحظات.";

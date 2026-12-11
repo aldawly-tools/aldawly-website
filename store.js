@@ -2081,6 +2081,10 @@
       if (saved) {
         cart = [];
         renderCartAndProductCards();
+        /* The order is recorded: order-review-ask.js may now offer a Google review. */
+        try {
+          window.dispatchEvent(new CustomEvent("dawly:order-confirmed", {detail:{orderNumber:order.number}}));
+        } catch (confirmEventError) { console.warn("تعذر إبلاغ صفحة التقييم:", confirmEventError); }
         return;
       }
       if (summary) {
