@@ -141,6 +141,35 @@ async function loadProducts(apiKey, env) {
     throw error;
   }
 }
+// The AI catalog is read by assistants and by people on a phone, so decorative
+// emoji, flags, variation selectors and bidi controls are stripped: they carry no
+// meaning in the text and they show up as empty boxes on some readers.
+const AI_STRIP_RE = /[\u{1F000}-\u{1FAFF}\u{1F1E6}-\u{1F1FF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE00}-\u{FE0F}\u{200B}-\u{200F}\u{202A}-\u{202E}\u{2060}-\u{206F}\u{FEFF}\u{FFFD}]/gu;
+function plainText(value) {
+  return String(value == null ? "" : value)
+    .replace(AI_STRIP_RE, "")
+    .replace(/\r\n?/g, "\n")
+    .split("\n")
+    .map(line => line.replace(/[ \t\u00a0]{2,}/g, " ").trim())
+    .filter((line, index, all) => line !== "" || (index > 0 && all[index - 1] !== ""))
+    .join("\n")
+    .trim();
+}
+const BRAND_DISPLAY = {
+  "wurth": "WÜRTH", "würth": "WÜRTH", "wurth germany": "WÜRTH", "würth germany": "WÜRTH",
+  "knipex": "KNIPEX", "wera": "WERA", "bosch": "BOSCH", "hazet": "HAZET",
+  "gesipa": "GESIPA", "lux tools": "LUX-TOOLS", "lux-tools": "LUX-TOOLS", "bahtco": "BAHCO",
+  "bahco": "BAHCO", "beta": "Beta", "elora": "ELORA", "koken": "KOKEN", "modeco": "MODECO",
+  "nes": "Nes", "nes.": "Nes", "normex": "Normex", "riss": "RISS", "swag": "Swag",
+  "usag": "Usag", "t&e tools": "T&E TOOLS", "t&e": "T&E TOOLS", "te tools": "T&E TOOLS",
+  "ozito": "Ozito", "gedore": "GEDORE"
+};
+function brandLabel(raw) {
+  const cleaned = plainText(raw).replace(/\s+/g, " ").trim();
+  if (!cleaned) return "غير محددة";
+  const key = cleaned.toLowerCase().replace(/^[(\[]+|[)\]]+$/g, "").trim();
+  return BRAND_DISPLAY[key] || BRAND_DISPLAY[cleaned.toLowerCase()] || cleaned;
+}
 function render(products) {
   const now = Date.now();
   // The AI catalog is the page an assistant reads instead of the storefront, so it
@@ -154,8 +183,10 @@ function render(products) {
   });
   const rows = listed.map(p => {
     const pr = pricing(p, now);
-    const brand = p.brand || p.brandName || p.manufacturer || "غير محددة";
-    const category = p.cat || p.category || "عدد وأدوات";
+    const brand = brandLabel(p.brand || p.brandName || p.manufacturer);
+    const name = plainText(p.name);
+    const description = plainText(p.desc);
+    const category = plainText(p.cat || p.category) || "عدد وأدوات";
     const productUrl = SITE + "/product?id=" + encodeURIComponent(p.id);
     const priceMarkup = pr.percent
       ? '<p>السعر قبل الخصم: <del>' + money(pr.base) + '</del></p><p>نسبة الخصم: ' + pr.percent + '%</p><p class="price">السعر بعد الخصم: ' + money(pr.current) + '</p>'
@@ -164,11 +195,11 @@ function render(products) {
         : '<p class="price">السعر: ' + money(pr.current) + '</p>';
     const offer = pr.current === null ? undefined : {"@type":"Offer","priceCurrency":"EGP","price":String(pr.current),"url":productUrl};
     return {
-      html:'<article class="product"><h2>' + esc(p.name) + '</h2><p>الماركة: ' + esc(brand) + '</p><p>القسم: ' + esc(category) + '</p>' + priceMarkup +
+      html:'<article class="product"><h2>' + esc(name) + '</h2><p>الماركة: ' + esc(brand) + '</p><p>القسم: ' + esc(category) + '</p>' + priceMarkup +
         (pr.endsAt ? '<p>ينتهي العرض: ' + esc(dateLabel(pr.endsAt)) + '</p>' : '') +
-        (p.desc ? '<p>الوصف: ' + esc(p.desc) + '</p>' : '') +
+        (description ? '<p>الوصف: ' + esc(description) + '</p>' : '') +
         '<p>رابط المنتج: <a href="' + esc(productUrl) + '">' + esc(productUrl) + '</a></p></article>',
-      schema:{"@type":"ListItem","position":0,"item":{"@type":"Product","name":p.name,"brand":brand,"description":p.desc || undefined,"url":productUrl,"offers":offer}}
+      schema:{"@type":"ListItem","position":0,"item":{"@type":"Product","name":name,"brand":brand,"description":description || undefined,"url":productUrl,"offers":offer}}
     };
   });
   const shop = {
