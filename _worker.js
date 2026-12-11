@@ -323,6 +323,87 @@ async function writeProductImageStore(env, imageId, mime, base64) {
     return false;
   }
 }
+let brandLogoStoreReady = false;
+async function ensureBrandLogoStore(env) {
+  const db = imageStoreDb(env);
+  if (!db) return null;
+  if (brandLogoStoreReady) return db;
+  try {
+    await db.prepare("CREATE TABLE IF NOT EXISTS brand_logos (image_id TEXT PRIMARY KEY, scale INTEGER NOT NULL, updated_at INTEGER NOT NULL)").run();
+    brandLogoStoreReady = true;
+    return db;
+  } catch (error) {
+    console.warn("Brand logo store unavailable", safeErrorMessage(error));
+    return null;
+  }
+}
+async function readBrandLogoScales(env, ids) {
+  const db = await ensureBrandLogoStore(env);
+  const found = new Map();
+  if (!db || !ids.length) return found;
+  try {
+    const placeholders = ids.map(() => "?").join(",");
+    const rows = await db.prepare("SELECT image_id, scale FROM brand_logos WHERE image_id IN (" + placeholders + ")").bind(...ids).all();
+    for (const row of rows.results || []) found.set(String(row.image_id), Number(row.scale) || 34);
+  } catch (error) {
+    console.warn("Brand logo store read failed", safeErrorMessage(error));
+  }
+  return found;
+}
+async function saveBrandLogo(env, imageId, scale, data) {
+  const match = String(data || "").match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,/i);
+  if (!match) return false;
+  await writeProductImageStore(env, imageId, match[1].toLowerCase(), String(data).slice(match[0].length).replace(/\s/g, ""));
+  const db = await ensureBrandLogoStore(env);
+  if (!db) return false;
+  try {
+    await db.prepare("INSERT INTO brand_logos (image_id, scale, updated_at) VALUES (?, ?, ?) ON CONFLICT(image_id) DO UPDATE SET scale = excluded.scale, updated_at = excluded.updated_at")
+      .bind(imageId, Math.max(16, Math.min(100, Number(scale) || 34)), Date.now()).run();
+    return true;
+  } catch (error) {
+    console.warn("Brand logo store write failed", safeErrorMessage(error));
+    return false;
+  }
+}
+async function loadBrandLogoDoc(imageId, apiKey) {
+  const endpoint = "https://firestore.googleapis.com/v1/projects/" + PROJECT_ID +
+    "/databases/(default)/documents/productImages/" + encodeURIComponent(imageId) + "?key=" + apiKey;
+  const response = await fetch(endpoint, {headers:{accept:"application/json"}});
+  if (!response.ok) return null;
+  const doc = await response.json();
+  const fields = objectValue(doc.fields || {});
+  return {data:String(fields.data || fields.image || ""), scale:Math.max(16, Math.min(100, Number(fields.scale) || 34))};
+}
+// Brand logos used to be one Firestore document read per brand on every page
+// view. They now come from the site's own D1 store: the first request for a logo
+// copies it out of Firestore, and every later request is served from D1.
+async function handleBrandLogos(request, env) {
+  const url = new URL(request.url);
+  const ids = String(url.searchParams.get("ids") || "").split(",")
+    .map(id => id.trim()).filter(id => id && id.length <= 120).slice(0, 40);
+  const logos = {};
+  const known = await readBrandLogoScales(env, ids);
+  const missing = [];
+  for (const id of ids) {
+    if (known.has(id)) logos[id] = {url:"/fb-product-image?id=" + encodeURIComponent(id), scale:known.get(id)};
+    else missing.push(id);
+  }
+  for (const id of missing) {
+    try {
+      const doc = await loadBrandLogoDoc(id, env.FIRESTORE_API_KEY || FIREBASE_WEB_API_KEY);
+      if (!doc || !doc.data) continue;
+      if (!await saveBrandLogo(env, id, doc.scale, doc.data)) continue;
+      logos[id] = {url:"/fb-product-image?id=" + encodeURIComponent(id), scale:doc.scale};
+    } catch (error) {
+      console.warn("Brand logo fetch failed", safeErrorMessage(error));
+    }
+  }
+  return new Response(JSON.stringify({logos}), {status:200, headers:{
+    "content-type":"application/json; charset=utf-8",
+    "cache-control":"public, max-age=60, s-maxage=120",
+    "x-content-type-options":"nosniff"
+  }});
+}
 function bufferToBase64(buffer) {
   const bytes = new Uint8Array(buffer);
   let binary = "";
@@ -2779,6 +2860,7 @@ export default {
     if (url.pathname === "/api/store-events") return handleStoreEvents(request, env);
     if (url.pathname === "/api/admin/catalog-product") return handleAdminCatalogProduct(request, env, url);
     if (url.pathname === "/api/import-product-link") return handleImportProductLink(request, env);
+    if (url.pathname === "/api/brand-logos") return handleBrandLogos(request, env);
     if (url.pathname === "/api/image-store-stats") {
       const db = await ensureProductImageStore(env);
       if (!db) return new Response(JSON.stringify({ok:false, error:"store unavailable"}), {status:503, headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});

@@ -1,5 +1,4 @@
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
-import { doc, getDoc, getFirestore } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
 
 const config = window.DAWLY_FIREBASE_CONFIG || {};
 const CACHE_KEY = "aldawly_catalog_cache_v1";
@@ -33,7 +32,6 @@ if (!config.apiKey || !config.projectId) {
 } else {
   try {
     const app = getApps().length ? getApps()[0] : initializeApp(config);
-    const db = getFirestore(app);
     const imageCache = new Map();
     // Product images are served by this site's own image route (/fb-product-image).
     // It returns the same JPEG as one small cacheable binary response, so the browser
@@ -53,17 +51,41 @@ if (!config.apiKey || !config.projectId) {
     try {
       if ("indexedDB" in window) indexedDB.deleteDatabase("dawly-product-images-v1");
     } catch (_) {}
+    // Brand logos live in the site's own D1 store. One batched request per page
+    // view replaces one Firestore document read per brand, which was the biggest
+    // remaining per-visitor Firestore cost.
     const brandLogoMetaCache = new Map();
+    let brandLogoBatch = null;
+    function flushBrandLogoBatch() {
+      const batch = brandLogoBatch;
+      brandLogoBatch = null;
+      if (!batch || !batch.size) return;
+      const ids = Array.from(batch.keys());
+      function settle(logos) {
+        ids.forEach(function(id) {
+          const resolve = batch.get(id);
+          if (!resolve) return;
+          const meta = logos && logos[id];
+          if (meta && meta.url) resolve({url:String(meta.url), scale:Math.max(16, Math.min(100, Number(meta.scale) || 34))});
+          else { brandLogoMetaCache.delete(id); resolve(null); }
+        });
+      }
+      fetch("/api/brand-logos?ids=" + encodeURIComponent(ids.join(",")), {headers:{accept:"application/json"}})
+        .then(function(response) { return response.ok ? response.json() : null; })
+        .then(function(payload) { settle(payload && payload.logos); })
+        .catch(function() { settle(null); });
+    }
     window.DAWLY_LOAD_BRAND_LOGO_META = function(id) {
-      const key = String(id);
-      if (brandLogoMetaCache.has(key)) return brandLogoMetaCache.get(key);
-      const pending = getDoc(doc(db, "productImages", key)).then(function(snapshot) {
-        if (!snapshot.exists()) return null;
-        const data = snapshot.data() || {};
-        return {url:String(data.data || ""),scale:Math.max(16,Math.min(100,Number(data.scale) || 34))};
-      }).catch(function(error) {
-        brandLogoMetaCache.delete(key);
-        throw error;
+      const key = String(id == null ? "" : id).trim();
+      if (!key) return Promise.resolve(null);
+      const cached = brandLogoMetaCache.get(key);
+      if (cached) return cached;
+      const pending = new Promise(function(resolve) {
+        if (!brandLogoBatch) {
+          brandLogoBatch = new Map();
+          setTimeout(flushBrandLogoBatch, 0);
+        }
+        brandLogoBatch.set(key, resolve);
       });
       brandLogoMetaCache.set(key, pending);
       return pending;
