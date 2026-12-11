@@ -39,6 +39,7 @@
   + 'html.hdk main[data-page="home"] section{padding:40px 0 20px}'
   + 'html.hdk #dyHero,html.hdk #dyGallery,html.hdk #dyDeep,html.hdk #popularProductsSection,html.hdk #recentlyViewedSection,html.hdk .site-visitor-counter{display:none!important}'
   + 'html.hdk footer :is(a,span,strong,p){color:#9aa2ad!important}'
+  + 'html.hdk header.masthead{background:#0b0c0e!important}' + 'html.hdk .search-form,html.hdk .dawly-search-enhanced{background:#15171c!important;border-color:rgba(255,255,255,.12)!important}' + 'html.hdk .search-form input,html.hdk #searchInput{color:#f3f5f8!important;background:transparent!important}' + 'html.hdk .dawly-app-dock{background:rgba(11,12,14,.96)!important;border-top:1px solid rgba(255,255,255,.08)!important}' + 'html.hdk .dawly-app-dock :is(a,span,button,div){color:#c3cad4!important}'
     ;
   var st = document.createElement('style');
   st.textContent = css;
