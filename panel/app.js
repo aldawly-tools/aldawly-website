@@ -369,6 +369,7 @@ function editorScreen() {
       (isNew ? "" : '<button class="danger-text" type="button" id="deleteProduct">حذف</button>') +
     "</div>" +
 
+    '<div class="editor-cols"><aside class="preview-col">' + previewCard(product, editor) + "</aside><div class=\"form-col\">" +
     '<div class="card-block import-card"><h2>جيب بيانات المنتج من اللينك</h2>' +
       '<p class="hint">افتح صفحة المنتج في المتصفح، اضغط Ctrl+A بعدين Ctrl+C، والصقها تحت. أو حط اللينك على طول لو الصفحة بتفتح.</p>' +
       '<label class="flabel" for="impUrl">رابط المنتج</label>' +
@@ -415,14 +416,85 @@ function editorScreen() {
       '<textarea class="finput" id="eSpecs" rows="3" placeholder="كل مواصفة في سطر">' + esc(product.specs || "") + "</textarea></div>" +
 
     '<div class="card-block"><h2>الظهور</h2>' +
+      '<label class="flabel" for="eAvailability">حالة التوفر</label>' +
+      '<select class="finput" id="eAvailability">' +
+        '<option value="available"' + ((product.availability || "available") === "available" ? " selected" : "") + ">متاح</option>" +
+        '<option value="unavailable"' + (product.availability === "unavailable" ? " selected" : "") + ">غير متاح</option>" +
+        '<option value="preorder"' + (product.availability === "preorder" ? " selected" : "") + ">تحت الطلب</option>" +
+      "</select>" +
       '<label class="switch"><input type="checkbox" id="eVisible"' + (product.hiddenFromStore ? "" : " checked") + '><span></span><b>ظاهر في المتجر</b></label>' +
       '<label class="switch"><input type="checkbox" id="eFeatured"' + (product.featured ? " checked" : "") + '><span></span><b>منتج مميز</b></label>' +
     "</div>" +
 
     '<div class="editor-actions"><button class="btn primary wide" id="saveProduct" type="button">' + (isNew ? "إضافة المنتج" : "حفظ التعديلات") + "</button></div>" +
     '<p class="status" id="editorStatus"></p>' +
+    "</div></div>" +
   "</section>";
 }
+/* The live preview: the same fields the customer sees on the product page, filled from the
+   form as he types, so a wrong price or a missing category shows up before he saves. */
+function previewCard(product, editor) {
+  const image = editor.imageUrl ? editor.imageUrl
+    : (editor.images && editor.images.length ? imageFor({ imageIds: [editor.images[0]], imageId: editor.images[0] })
+    : PLACEHOLDER);
+  return '<div class="pv-card">' +
+    '<div class="pv-head"><span>معاينة مباشرة</span><small>زي ما العميل هيشوفها</small></div>' +
+    '<div class="pv-body">' +
+      '<div class="pv-imgwrap"><img id="pvImage" src="' + esc(image) + '" alt="" onerror="this.src=\'' + PLACEHOLDER + '\'"></div>' +
+      '<div class="pv-brand" id="pvBrand"></div>' +
+      '<h3 class="pv-name" id="pvName"></h3>' +
+      '<div class="pv-price" id="pvPrice"></div>' +
+      '<div class="pv-tags"><span class="tag" id="pvCat"></span><span class="tag" id="pvAvail"></span></div>' +
+      '<p class="pv-desc" id="pvDesc"></p>' +
+      '<ul class="pv-specs" id="pvSpecs"></ul>' +
+    "</div></div>";
+}
+
+const AVAIL_LABELS = { available: "متاح", unavailable: "غير متاح", preorder: "تحت الطلب" };
+
+function updatePreview() {
+  if (!state.editor) return;
+  const name = String($("#eName")?.value || "").trim();
+  const brand = String($("#eBrand")?.value || "").trim();
+  const cat = String($("#eCat")?.value || "").trim();
+  const priceText = String($("#ePrice")?.value || "").trim();
+  const percent = Number($("#eDiscount")?.value) || 0;
+  const availability = String($("#eAvailability")?.value || "available");
+  const desc = String($("#eDesc")?.value || "").trim();
+  const specs = String($("#eSpecs")?.value || "").trim();
+
+  const nameNode = $("#pvName");
+  if (nameNode) nameNode.textContent = name || "اسم المنتج";
+  const brandNode = $("#pvBrand");
+  if (brandNode) { brandNode.textContent = brand; brandNode.style.display = brand ? "" : "none"; }
+  const priceNode = $("#pvPrice");
+  if (priceNode) priceNode.innerHTML = previewHtml(priceOf({ price: priceText, discountPercent: percent }));
+  const catNode = $("#pvCat");
+  if (catNode) { catNode.textContent = cat; catNode.style.display = cat ? "" : "none"; }
+  const availNode = $("#pvAvail");
+  if (availNode) availNode.textContent = AVAIL_LABELS[availability] || "متاح";
+  const descNode = $("#pvDesc");
+  if (descNode) descNode.textContent = desc ? desc.slice(0, 180) + (desc.length > 180 ? "…" : "") : "";
+  const specsNode = $("#pvSpecs");
+  if (specsNode) {
+    const lines = specs.split("\n").map(line => line.trim()).filter(Boolean).slice(0, 4);
+    specsNode.innerHTML = lines.map(line => {
+      const parts = line.split(":");
+      const label = parts.length > 1 ? parts[0].trim() : "";
+      const value = parts.length > 1 ? parts.slice(1).join(":").trim() : line;
+      return "<li>" + (label ? "<b>" + esc(label) + "</b> " : "") + esc(value) + "</li>";
+    }).join("");
+  }
+  const imageNode = $("#pvImage");
+  if (imageNode) {
+    const editor = state.editor;
+    const source = editor.imageUrl ? editor.imageUrl
+      : (editor.images && editor.images.length ? imageFor({ imageIds: [editor.images[0]], imageId: editor.images[0] })
+      : (editor.files && editor.files.length ? editor.previewUrls[0] : PLACEHOLDER));
+    if (imageNode.getAttribute("src") !== source) imageNode.src = source;
+  }
+}
+
 function previewHtml(preview) {
   if (preview.kind === "inquiry") return '<span class="pprice inq">السعر عند الاستفسار</span>';
   if (preview.kind === "sale") return '<span class="pprice">' + money(preview.after) + '<small>ج.م</small></span><span class="pold">' + money(preview.base) + '</span><span class="poff">-' + preview.percent + '%</span>';
@@ -514,6 +586,15 @@ function wireEditor() {
     $$("[data-imp-img]").forEach(item => item.classList.toggle("picked", item === button));
     setImportStatus("الصورة دي هتكون الصورة الرئيسية للمنتج.", "ok");
   }));
+
+  ["#eName", "#eBrand", "#eCat", "#ePrice", "#eStock", "#eDesc", "#eSpecs", "#eDiscount", "#eAvailability", "#eVisible", "#eFeatured"]
+    .forEach(selector => {
+      const node = $(selector);
+      if (!node) return;
+      node.addEventListener("input", updatePreview);
+      node.addEventListener("change", updatePreview);
+    });
+  updatePreview();
 
   $("#saveProduct")?.addEventListener("click", () => saveEditor(setStatus));
   $("#deleteProduct")?.addEventListener("click", () => removeProduct(editor.id, setStatus));
@@ -629,6 +710,7 @@ function captureForm() {
   product.discountPercent = Number($("#eDiscount").value) || 0;
   product.hiddenFromStore = !$("#eVisible").checked;
   product.featured = $("#eFeatured").checked;
+  product.availability = String($("#eAvailability").value || "available");
 }
 
 function tidyDescription(raw) {
@@ -760,7 +842,7 @@ async function saveEditor(setStatus) {
       offerEndsAt: previous && previous.offerEndsAt ? previous.offerEndsAt : "",
       icon: previous && previous.icon ? previous.icon : "🔧",
       featured: $("#eFeatured").checked,
-      availability: previous && previous.availability ? previous.availability : "available",
+      availability: String($("#eAvailability").value || "available"),
       hiddenFromStore: !$("#eVisible").checked,
       featuredOrder: previous && previous.featuredOrder ? previous.featuredOrder : 0,
       image,
