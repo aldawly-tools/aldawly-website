@@ -1,4 +1,5 @@
 const PROJECT_ID = "wurth-29a1b";
+// Route-bundle marker: 2026-12-11T22:54Z (forces a fresh Pages worker build).
 const SITE = "https://aldawly-website.pages.dev";
 // This is the public Firebase Web API key already used by the storefront.
 // It is not a secret; the Firestore Security Rules remain responsible for access.
