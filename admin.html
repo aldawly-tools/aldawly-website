@@ -665,16 +665,25 @@ html.dawly-add-mode .admin-brand{display:none!important}
           try{return new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());}
           catch(e){return new Date().toISOString().slice(0,10);}
         }
-        fetch("/api/visit-counts?day="+encodeURIComponent(cairoDay()),{cache:"no-store",headers:{accept:"application/json"}})
-          .then(function(response){if(!response.ok)throw new Error(String(response.status));return response.json();})
-          .then(function(data){
-            if(totalEl)totalEl.textContent=fmt(data&&data.total);
-            if(statusEl)statusEl.textContent="آخر تحديث "+new Date().toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"});
-          })
-          .catch(function(error){
-            console.warn("Visits hero load failed:",error);
-            if(statusEl)statusEl.textContent="تعذر التحديث";
+        function tokenPromise(){try{return window.DawlyGetToken?window.DawlyGetToken():Promise.resolve("");}catch(e){return Promise.resolve("");}}
+        function loadHero(attempt){
+          tokenPromise().then(function(token){
+            if(!token&&attempt<20){setTimeout(function(){loadHero(attempt+1);},300);return;}
+            var headers={accept:"application/json"};
+            if(token)headers.Authorization="Bearer "+token;
+            return fetch("/api/visit-counts?day="+encodeURIComponent(cairoDay()),{cache:"no-store",headers:headers})
+              .then(function(response){if(!response.ok)throw new Error(String(response.status));return response.json();})
+              .then(function(data){
+                if(totalEl)totalEl.textContent=fmt(data&&data.total);
+                if(statusEl)statusEl.textContent="آخر تحديث "+new Date().toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"});
+              })
+              .catch(function(error){
+                console.warn("Visits hero load failed:",error);
+                if(statusEl)statusEl.textContent="سجّل الدخول لعرض الأرقام";
+              });
           });
+        }
+        loadHero(0);
         root.addEventListener("click",function(event){
           var trigger=event.target.closest("[data-visits-open-analytics]");
           if(!trigger)return;
@@ -737,6 +746,97 @@ html.dawly-add-mode .admin-brand{display:none!important}
         <div class="analytics-card"><span>طلبات مجهزة لواتساب — آخر 30 يومًا</span><strong id="analyticsWhatsappOrders">—</strong><small>تم فتح تجهيز الطلب على واتساب، وليس تأكيد الإرسال</small></div>
         <div class="analytics-card"><span>معدل الانتقال لواتساب</span><strong id="analyticsConversionRate">—</strong><small>من زيارات آخر 30 يومًا</small></div>
       </div>
+      <h3 style="margin:22px 0 10px">زيارات الصفحات — تُحسب على السيرفر</h3>
+      <p class="muted" style="margin:0 0 12px">كل فتحة صفحة تُحسب على الخادم، من غير كوكيز ومن غير تخزين عنوان IP. الأرقام دي بتظهر لك إنت بس.</p>
+      <p class="status" id="pvStatus" aria-live="polite">جارٍ تحميل أرقام الزيارات…</p>
+      <div class="analytics-grid">
+        <div class="analytics-card"><span>مشاهدات اليوم</span><strong id="pvTodayViews">—</strong><small id="pvTodayVisits">زائر فريد: —</small></div>
+        <div class="analytics-card"><span>مشاهدات أمس</span><strong id="pvYesterdayViews">—</strong><small id="pvYesterdayVisits">زائر فريد: —</small></div>
+        <div class="analytics-card"><span>آخر 7 أيام</span><strong id="pv7Views">—</strong><small id="pv7Visits">زائر فريد: —</small></div>
+        <div class="analytics-card"><span>آخر 30 يومًا</span><strong id="pv30Views">—</strong><small id="pv30Visits">زائر فريد: —</small></div>
+        <div class="analytics-card"><span>الإجمالي من البداية</span><strong id="pvAllViews">—</strong><small id="pvAllVisits">زائر فريد: —</small></div>
+      </div>
+      <h4 style="margin:18px 0 8px">أكتر 10 صفحات — آخر 30 يومًا</h4>
+      <div id="pvTopPages" class="muted">—</div>
+      <h4 style="margin:18px 0 8px">آخر 14 يومًا</h4>
+      <div id="pvDailyChart" class="analytics-chart" aria-label="مشاهدات آخر 14 يومًا">—</div>
+      <script id="dawly-pageviews">
+      (function(){
+        var panel=document.getElementById("analyticsPanel");
+        if(!panel)return;
+        var loaded=false;
+        function num(value){try{return Number(value||0).toLocaleString("ar-EG");}catch(e){return String(value||0);}}
+        function tokenPromise(){try{return window.DawlyGetToken?window.DawlyGetToken():Promise.resolve("");}catch(e){return Promise.resolve("");}}
+        function render(data){
+          var stats=data.stats||{};
+          var pairs=[["pvTodayViews","pvTodayVisits",stats.today],["pvYesterdayViews","pvYesterdayVisits",stats.yesterday],["pv7Views","pv7Visits",stats.last7],["pv30Views","pv30Visits",stats.last30],["pvAllViews","pvAllVisits",stats.allTime]];
+          pairs.forEach(function(pair){
+            var views=document.getElementById(pair[0]), visitors=document.getElementById(pair[1]);
+            if(views)views.textContent=num(pair[2]&&pair[2].pageviews);
+            if(visitors)visitors.textContent="زائر فريد: "+num(pair[2]&&pair[2].visits);
+          });
+          var top=document.getElementById("pvTopPages");
+          if(top){
+            var rows=Array.isArray(data.topPages)?data.topPages:[];
+            if(!rows.length){top.textContent="لسه مفيش زيارات مسجلة.";}
+            else{
+              top.innerHTML="";
+              rows.forEach(function(row,index){
+                var line=document.createElement("div");
+                line.style.cssText="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #eef0f2;font-size:13px";
+                var name=document.createElement("span");
+                name.style.cssText="direction:ltr;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap";
+                name.textContent=(index+1)+". "+row.path;
+                var value=document.createElement("b");
+                value.textContent=num(row.pageviews)+" مشاهدة · "+num(row.visits)+" زائر";
+                line.appendChild(name);line.appendChild(value);top.appendChild(line);
+              });
+            }
+          }
+          var chart=document.getElementById("pvDailyChart");
+          if(chart){
+            var days=Array.isArray(data.daily)?data.daily:[];
+            var max=days.reduce(function(m,d){return Math.max(m,Number(d.pageviews)||0);},0)||1;
+            chart.innerHTML="";
+            chart.style.cssText="display:flex;align-items:flex-end;gap:6px;height:150px;padding:10px;background:#fff;border:1px solid #eef0f2;border-radius:12px";
+            days.forEach(function(day){
+              var col=document.createElement("div");
+              col.style.cssText="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;height:100%";
+              var bar=document.createElement("div");
+              var height=Math.max(3,Math.round((Number(day.pageviews)||0)/max*100));
+              bar.style.cssText="width:100%;border-radius:6px 6px 0 0;background:linear-gradient(180deg,#c81020,#e8455a);height:"+height+"%";
+              bar.title=day.day+": "+day.pageviews+" مشاهدة، "+day.visits+" زائر";
+              var label=document.createElement("small");
+              label.style.cssText="font-size:9px;color:#6b747e;direction:ltr";
+              label.textContent=String(day.day||"").slice(5);
+              col.appendChild(bar);col.appendChild(label);chart.appendChild(col);
+            });
+          }
+          var status=document.getElementById("pvStatus");
+          if(status)status.textContent="آخر تحديث "+new Date().toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"});
+        }
+        function load(){
+          tokenPromise().then(function(token){
+            if(!token){var status=document.getElementById("pvStatus");if(status)status.textContent="سجّل الدخول لعرض أرقام الزيارات.";return;}
+            fetch("/api/admin/visits",{cache:"no-store",headers:{accept:"application/json",Authorization:"Bearer "+token}})
+              .then(function(response){if(!response.ok)throw new Error(String(response.status));return response.json();})
+              .then(render)
+              .catch(function(error){console.warn("Pageviews load failed:",error);var status=document.getElementById("pvStatus");if(status)status.textContent="تعذر تحميل أرقام الزيارات.";});
+          });
+        }
+        function ensure(){
+          if(loaded)return;
+          if(panel.classList.contains("hidden"))return;
+          loaded=true;
+          load();
+        }
+        var observer=new MutationObserver(ensure);
+        observer.observe(panel,{attributes:true,attributeFilter:["class"]});
+        ensure();
+        var refresh=document.getElementById("refreshAnalyticsBtn");
+        if(refresh)refresh.addEventListener("click",function(){loaded=true;load();});
+      })();
+      </script>
       <h3 style="margin:18px 0 10px">حركة الزيارات — آخر 7 أيام</h3>
       <div class="analytics-chart" id="analyticsChart" aria-label="رسم بياني للزيارات اليومية"></div>
       <h3 style="margin:20px 0 10px">توزيع المصادر — آخر 30 يومًا</h3>
@@ -1899,12 +1999,14 @@ async function loadAnalytics(force){
   const today=egyptDayKey(new Date());
   const shiftDay=(base,offset)=>{const d=new Date(base+"T12:00:00");d.setDate(d.getDate()+offset);return egyptDayKey(d);};
   const monthStart=shiftDay(today,-29);
-  const liveVisitResponse=await fetch("/api/visit-counts?day="+encodeURIComponent(today),{cache:"no-store",headers:{"accept":"application/json"}});
+  const visitHeaders={"accept":"application/json"};
+  try{ if(auth&&auth.currentUser) visitHeaders.Authorization="Bearer "+await auth.currentUser.getIdToken(); }catch(error){}
+  const liveVisitResponse=await fetch("/api/visit-counts?day="+encodeURIComponent(today),{cache:"no-store",headers:visitHeaders});
   if(!liveVisitResponse.ok)throw new Error("تعذر قراءة عداد الزيارات الفعلي: "+liveVisitResponse.status);
   const liveVisitCounts=await liveVisitResponse.json();
   // Cloudflare already supplies all-time and today totals; avoid a duplicate Firestore count request.
   const [visitRangeResponse,sourceRangeResponse,productViewResponse,eventRangeResponse]=await Promise.all([
-   fetch("/api/visit-counts?from="+encodeURIComponent(monthStart)+"&to="+encodeURIComponent(today),{cache:"no-store",headers:{"accept":"application/json"}}),
+   fetch("/api/visit-counts?from="+encodeURIComponent(monthStart)+"&to="+encodeURIComponent(today),{cache:"no-store",headers:visitHeaders}),
    fetch("/api/traffic-source?from="+encodeURIComponent(monthStart)+"&to="+encodeURIComponent(today),{cache:"no-store",headers:{"accept":"application/json"}}),
    fetch("/api/product-view-count?from="+encodeURIComponent(monthStart)+"&to="+encodeURIComponent(today),{cache:"no-store",headers:{"accept":"application/json"}}),
    fetch("/api/store-events?from="+encodeURIComponent(monthStart)+"&to="+encodeURIComponent(today),{cache:"no-store",headers:{"accept":"application/json"}})

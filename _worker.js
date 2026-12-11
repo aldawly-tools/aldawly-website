@@ -936,6 +936,117 @@ function visitJson(data, status, request) {
   });
 }
 
+// ---- Server-side pageview counting (owner-only reporting) -------------------
+// Counted in the worker, not with a browser script and not with cookies. No IP
+// address is stored: a visitor is a salted SHA-256 of IP + user agent that is
+// re-keyed every Cairo day, so it cannot be traced back or followed across days.
+const PAGEVIEW_BOT_RE = /(bot|crawl|spider|slurp|facebookexternalhit|meta-externalagent|whatsapp|telegram|googlebot|adsbot|yandex|baidu|semrush|ahrefs|mj12|dotbot|petalbot|bytespider|gptbot|chatgpt|claude|perplexity|ccbot|applebot|headless|lighthouse|pingdom|uptime|monitor|preview)/i;
+const PAGEVIEW_SKIP_RE = /\.(css|js|mjs|json|xml|txt|png|jpe?g|webp|avif|gif|svg|ico|woff2?|ttf|otf|mp4|webm|pdf|zip|map)$/i;
+
+function cairoDayKey(date) {
+  const parts = new Intl.DateTimeFormat("en-GB", {timeZone:"Africa/Cairo", year:"numeric", month:"2-digit", day:"2-digit"}).formatToParts(date || new Date());
+  const part = type => (parts.find(item => item.type === type) || {}).value || "";
+  return part("year") + "-" + part("month") + "-" + part("day");
+}
+
+function pageviewPathKey(pathname) {
+  const path = String(pathname || "/");
+  return (path.length > 120 ? path.slice(0, 120) : path) || "/";
+}
+
+async function pageviewVisitorKey(day, request, env) {
+  const salt = String((env && env.VISIT_SALT) || "aldawly-pageviews") + "|" + day;
+  const material = salt + "|" + (request.headers.get("cf-connecting-ip") || "") + "|" + (request.headers.get("user-agent") || "");
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(material));
+  return Array.from(new Uint8Array(digest)).slice(0, 8).map(byte => byte.toString(16).padStart(2, "0")).join("");
+}
+
+async function ensurePageviewTable(env) {
+  const db = env && env.VISITS_DB;
+  if (!db) return null;
+  await db.prepare("CREATE TABLE IF NOT EXISTS site_pageviews (day TEXT NOT NULL, path TEXT NOT NULL, visitor TEXT NOT NULL, views INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL, PRIMARY KEY (day, path, visitor))").run();
+  return db;
+}
+
+// Fire-and-forget: the page response never waits for this write.
+function recordPageview(request, env, ctx, url, response) {
+  try {
+    if (!env || !env.VISITS_DB) return;
+    if (request.method !== "GET") return;
+    const path = url.pathname;
+    if (path === "/admin" || path.indexOf("/admin/") === 0 || path === "/admin.html") return;
+    if (path.indexOf("/api/") === 0) return;
+    if (PAGEVIEW_SKIP_RE.test(path)) return;
+    const type = String(response.headers.get("content-type") || "");
+    if (type.indexOf("text/html") === -1) return;
+    if (response.status !== 200) return;
+    if (PAGEVIEW_BOT_RE.test(String(request.headers.get("user-agent") || ""))) return;
+    const task = (async () => {
+      const day = cairoDayKey(new Date());
+      const visitor = await pageviewVisitorKey(day, request, env);
+      const db = await ensurePageviewTable(env);
+      if (!db) return;
+      await db.prepare(
+        "INSERT INTO site_pageviews (day, path, visitor, views, updated_at) VALUES (?, ?, ?, 1, ?) ON CONFLICT(day, path, visitor) DO UPDATE SET views = views + 1, updated_at = excluded.updated_at"
+      ).bind(day, pageviewPathKey(path), visitor, Date.now()).run();
+    })();
+    if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(task.catch(error => console.error("Pageview write failed:", error && error.message)));
+    else task.catch(error => console.error("Pageview write failed:", error && error.message));
+  } catch (error) {
+    console.error("Pageview skipped:", error && error.message);
+  }
+}
+
+// GET /api/admin/visits — owner only. Nothing here is exposed to visitors.
+async function handleAdminVisits(request, env) {
+  const auth = await adminEmailFromRequest(request);
+  if (auth.error) {
+    return new Response(JSON.stringify({error: auth.error}), {status: auth.status || 401, headers: {"content-type":"application/json; charset=utf-8", "cache-control":"no-store"}});
+  }
+  const db = env && env.VISITS_DB;
+  if (!db) return new Response(JSON.stringify({error:"Storage unavailable."}), {status:503, headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});
+  const json = payload => new Response(JSON.stringify(payload), {status:200, headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});
+  try {
+    await ensurePageviewTable(env);
+    const today = cairoDayKey(new Date());
+    const shift = offset => { const d = new Date(today + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + offset); return d.toISOString().slice(0, 10); };
+    const yesterday = shift(-1);
+    const from7 = shift(-6);
+    const from14 = shift(-13);
+    const from30 = shift(-29);
+    const stat = async (fromDay, toDay) => {
+      const row = await db.prepare("SELECT COALESCE(SUM(views),0) AS views, COUNT(DISTINCT visitor) AS visitors FROM site_pageviews WHERE day >= ? AND day <= ?").bind(fromDay, toDay).first();
+      return {pageviews: Number(row && row.views) || 0, visits: Number(row && row.visitors) || 0};
+    };
+    const [day, yday, week, month, all, top, daily] = await Promise.all([
+      stat(today, today),
+      stat(yesterday, yesterday),
+      stat(from7, today),
+      stat(from30, today),
+      stat("0000-01-01", "9999-12-31"),
+      db.prepare("SELECT path, SUM(views) AS views, COUNT(DISTINCT visitor) AS visitors FROM site_pageviews WHERE day >= ? AND day <= ? GROUP BY path ORDER BY views DESC LIMIT 10").bind(from30, today).all(),
+      db.prepare("SELECT day, SUM(views) AS views, COUNT(DISTINCT visitor) AS visitors FROM site_pageviews WHERE day >= ? AND day <= ? GROUP BY day ORDER BY day").bind(from14, today).all()
+    ]);
+    const byDay = new Map();
+    for (const row of (daily.results || [])) byDay.set(String(row.day), {pageviews: Number(row.views) || 0, visits: Number(row.visitors) || 0});
+    const series = [];
+    for (let i = 13; i >= 0; i--) {
+      const key = shift(-i);
+      const found = byDay.get(key) || {pageviews:0, visits:0};
+      series.push({day:key, pageviews:found.pageviews, visits:found.visits});
+    }
+    return json({
+      today, yesterday, from7, from30,
+      stats: {today: day, yesterday: yday, last7: week, last30: month, allTime: all},
+      topPages: (top.results || []).map(row => ({path:String(row.path), pageviews:Number(row.views)||0, visits:Number(row.visitors)||0})),
+      daily: series
+    });
+  } catch (error) {
+    console.error("Admin visits failed:", error && error.message);
+    return new Response(JSON.stringify({error:"تعذر تحميل الزيارات حاليًا."}), {status:503, headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});
+  }
+}
+
 function validVisitDay(day) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return false;
   const date = new Date(day + "T00:00:00Z");
@@ -1312,6 +1423,10 @@ async function handleVisitCounts(request, env, ctx) {
       headers: { ...visitCorsHeaders(request), allow: "GET, POST, OPTIONS" }
     });
   }
+
+  // Traffic numbers are for the owner only: a GET without a signed-in admin session is refused.
+  const owner = await adminEmailFromRequest(request);
+  if (owner.error) return visitJson({ error: owner.error }, owner.status || 401, request);
 
   const params = new URL(request.url).searchParams;
   const day = params.get("day") || "";
@@ -2920,8 +3035,7 @@ function json(body, status) {
   };
 })();
 
-export default {
-  async fetch(request, env, ctx) {
+async function serveStore(request, env, ctx) {
     const url = new URL(request.url);
     if (url.pathname.startsWith("/go/")) {
       let id = "";
@@ -2986,6 +3100,7 @@ export default {
         }});
       }
     }
+    if (url.pathname === "/api/admin/visits") return handleAdminVisits(request, env);
     if (url.pathname === "/api/visit-counts") return handleVisitCounts(request, env, ctx);
     if (url.pathname === "/api/notify-order") return handleNotifyOrder(request, env, ctx);
     if (url.pathname === "/api/admin/onesignal-key") return handleOneSignalKey(request, env);
@@ -3086,5 +3201,14 @@ export default {
       }
     }
     return env.ASSETS.fetch(request);
+}
+
+export default {
+  async fetch(request, env, ctx) {
+    const response = await serveStore(request, env, ctx);
+    // Counting never delays the page: the write runs after the response is on its way.
+    recordPageview(request, env, ctx, new URL(request.url), response);
+    return response;
   }
 };
+
