@@ -843,7 +843,7 @@ main > #categories{order:0!important}
 <script id="dawly-active-top-navigation">
 (function(){
  var nav=document.querySelector('.main-nav');if(!nav)return;
- var links=Array.from(nav.querySelectorAll('.nav-link'));
+ var links=Array.from(nav.querySelectorAll('.nav-link')).filter(function(item){return !item.classList.contains('category-menu-toggle');});
  function activate(link){links.forEach(function(item){var on=item===link;item.classList.toggle('active',on);if(on)item.setAttribute('aria-current','page');else item.removeAttribute('aria-current');});}
  function resolve(){var path=location.pathname.split('/').pop()||'index.html';var hash=location.hash;
   var link=links.find(function(a){var href=a.getAttribute('href')||'';return hash&&href===hash;});
