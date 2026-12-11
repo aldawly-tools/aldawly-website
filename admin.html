@@ -809,12 +809,12 @@ html.dawly-add-mode .admin-brand{display:none!important}
 .bd-badge{display:inline-flex;align-items:center;justify-content:center;min-width:52px;padding:3px 10px;border-radius:999px;
   background:#fdecec;color:#c4161d;font-size:12.5px;font-weight:900;border:1px solid #f7cfd1}
 .bd-badge.is-off{background:#f8f9fb;color:#8b93a1;border-color:#eceef2}
-.bd-row-line{display:flex;align-items:center;gap:8px;margin-top:9px}
+.bd-row-line{display:flex;align-items:center;gap:8px;margin-top:9px;direction:ltr}
 .bd-step{width:42px;height:42px;flex:0 0 42px;border-radius:13px;border:1px solid #eceef2;background:#fff;
   color:#101828;font-size:20px;font-weight:900;line-height:1;cursor:pointer;display:grid;place-items:center;touch-action:manipulation}
 .bd-step:active{background:#fdecec;border-color:#f7cfd1;color:#c4161d}
 .bd-step[disabled]{opacity:.4}
-.bd-range{flex:1 1 auto;min-width:0;height:34px;accent-color:#d71920;background:transparent;cursor:pointer;touch-action:pan-y}
+.bd-range{flex:1 1 auto;min-width:0;height:34px;accent-color:#d71920;background:transparent;cursor:pointer;touch-action:pan-y;direction:ltr}
 .bd-range[disabled]{opacity:.4;cursor:default}
 .bd-pct{flex:0 0 46px;text-align:center;font-size:13px;font-weight:900;color:#101828;font-variant-numeric:tabular-nums}
 .bd-figures{margin-top:6px;font-size:12.5px;font-weight:700;color:#5b6474;line-height:1.6}
@@ -4336,8 +4336,7 @@ function bdRowHtml(product) {
     + '<div class="bd-row-line">'
     + '<button class="bd-step" type="button" data-bd-step="-1" aria-label="نقص واحد بالمئة"' + disabled + ">−</button>"
     + '<input class="bd-range" type="range" min="0" max="90" step="1" value="' + percent + '" data-bd-range aria-label="نسبة الخصم"' + disabled + ">"
-    + '<button class="bd-step" type="button" data-bd-step="1" aria-label="زوّد واحد بالمئة"' + disabled + ">+</button>"
-    + '<span class="bd-pct" data-bd-pct>' + percent + "%</span></div>"
+    + '<button class="bd-step" type="button" data-bd-step="1" aria-label="زوّد واحد بالمئة"' + disabled + ">+</button></div>"
     + '<div class="bd-figures" data-bd-figures>' + figures + "</div>"
     + '<div class="bd-status" data-bd-status role="status"></div></div>';
 }
@@ -4359,8 +4358,6 @@ function bdRowHtml(product) {
       badge.textContent = percent > 0 ? percent + "%" : "بدون";
       badge.className = "bd-badge" + (percent > 0 ? "" : " is-off");
     }
-    const pctNode = row.querySelector("[data-bd-pct]");
-    if (pctNode) pctNode.textContent = percent + "%";
     const figures = row.querySelector("[data-bd-figures]");
     if (figures) {
       figures.innerHTML = base > 0
