@@ -872,7 +872,15 @@
     // Brand pages: an empty grid is a sync state, not a dead end. Show it as
     // intentional, keep the WhatsApp route open, and never leave a bare grid.
     const emptyBrandLabel = activeBrand ? displayBrand(activeBrand) : "";
-    const emptyMarkup = activeBrand
+    // Only a brand with no products at all is "syncing"; a brand with products that
+    // do not match the current category or search is a normal empty result.
+    const brandHasProducts = !activeBrand || products.some(function (item) {
+      if (item.hiddenFromStore === true) return false;
+      return normalizeBrand(productBrand(item) || "بدون ماركة") === normalizeBrand(activeBrand);
+    });
+    const emptyMarkup = activeBrand && brandHasProducts
+      ? '<p class="empty-cart">لا توجد منتجات مطابقة في ' + escapeHtml(emptyBrandLabel) + ' للاختيار الحالي.</p>'
+      : activeBrand
       ? '<div class="brand-empty-state" style="grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;padding:38px 22px;border:1px dashed rgba(200,16,46,.32);border-radius:20px;background:#fff">'
         + '<span aria-hidden="true" style="font-size:30px;line-height:1">🛠️</span>'
         + '<h3 style="margin:0;font:900 19px/1.6 Cairo,Arial,sans-serif;color:#17191d">منتجات ' + escapeHtml(emptyBrandLabel) + ' بتتحدّث دلوقتي</h3>'
