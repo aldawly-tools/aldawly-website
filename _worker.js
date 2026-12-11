@@ -274,7 +274,7 @@ function render(products) {
     '.facts,.faqblock{background:#fff;border:1px solid #e1e5e9;border-radius:12px;padding:16px;margin:12px 0;line-height:1.9}.facts h2,.faqblock h2{margin:0 0 10px;font-size:19px}.facts ul{margin:0;padding-inline-start:20px}.facts li{margin:0 0 7px}.faq{border-top:1px solid #eef1f4;padding:10px 0}.faq:first-of-type{border-top:0}.faq h3{margin:0 0 4px;font-size:16px}.faq p{margin:0;color:#3b434b}' +
     '</style>' +
     '<script type="application/ld+json">' + safeSchema + '</script></head><body><header class="head"><div class="wrap"><h1>كتالوج الدولي للعدد الأصلية والمستوردة</h1><p>المصدر الرسمي لمعلومات المتجر: المنتجات والأسعار والماركات والعنوان والمواعيد وأرقام الطلبات.</p></div></header>' +
-    '<main class="wrap"><p class="status">عدد المنتجات المعروضة: ' + rows.length + ' — آخر تحديث: ' + esc(dateLabel(now)) + ' بتوقيت القاهرة.</p>' +
+    '<main class="wrap"><p class="status">عدد المنتجات المعروضة: ' + rows.length + ' — آخر تحديث: ' + esc(dateLabelLatin(now)) + ' بتوقيت القاهرة.</p>' +
     factsHtml + faqSection +
     '<h2>المنتجات</h2>' + body + '<p><a href="' + SITE + '/offers">العروض الحالية</a> · <a href="' + SITE + '/products">كل المنتجات</a> · <a href="' + SITE + '/brands/">كل الماركات</a></p></main></body></html>';
 }
