@@ -4,7 +4,7 @@
   root.classList.add('hdk');
   var css = ''
   + 'html.hdk{background:#0b0c0e!important}'
-  + 'html.hdk body{background:#0b0c0e!important;color:#e8ecf2!important}'
+  + 'html.hdk body#v3root,html.hdk body.v3,html.hdk body{background:#0b0c0e!important;background-image:none!important;color:#e8ecf2!important}'
   + 'html.hdk body,html.hdk main[data-page="home"],html.hdk main[data-page="home"]>section,html.hdk main[data-page="home"] .container,html.hdk footer{background:transparent!important}'
   + 'html.hdk .masthead,html.hdk .masthead-grid,html.hdk .mobile-menu-drawer{background:#0b0c0e!important;border-color:rgba(255,255,255,.09)!important}'
   + 'html.hdk .masthead :is(a,button,span,strong,div){color:#e8ecf2!important}'
