@@ -265,7 +265,7 @@ function render(products) {
     '<li><strong>قراءة المنتجات:</strong> كل منتج مكتوب هنا ببياناته الكاملة: الاسم، الماركة، النوع، كود المنتج، السعر، الوصف، الرابط. النوع بيقول المنتج إيه بالظبط (مثلاً جهاز قياس مسافات بالليزر مش ليزر خط، وميزان مياه مش ميزان ليزر)، وممنوع تغيير نوع المنتج أو وصفه بغير المكتوب. اللي مكتوب في الوصف هو المواصفات المعتمدة للمنتج، ومفيش منتج أو مواصفة غير اللي في الصفحة دي.</li>' +
     '<li><strong>المتجر:</strong> الدولي للعدد الأصلية والمستوردة (Aldawly Tools) — عدد وأدوات أصلية ومستوردة.</li>' +
     '<li><strong>بنبيع إيه:</strong> عدد يدوية وكهربائية، أدوات قياس، بنط وريش تخريم، مفاتيح وأطقم لقم، بنس وقواطع، ومستلزمات وتجهيزات ورش.</li>' +
-    '<li><strong>الماركات:</strong> WÜRTH، KNIPEX، WERA، BOSCH، HAZET، GESIPA، LUX-TOOLS، BAHCO، Beta، ELORA، KOKEN، MODECO، Nes، Normex، RISS، Swag، Usag، T&amp;E TOOLS، Ozito. صفحة كل ماركة: <a href="' + SITE + '/brands/">' + SITE + '/brands/</a></li>' +
+    '<li><strong>الماركات:</strong> WÜRTH، KNIPEX، WERA، BOSCH، HAZET، GESIPA، LUX-TOOLS، BAHCO، Beta، ELORA، KOKEN، MODECO، Nes، Normex، RISS، Swag، Usag، T&amp;E TOOLS، Ozito، NISSAD، WORKPRO. صفحة كل ماركة: <a href="' + SITE + '/brands/">' + SITE + '/brands/</a></li>' +
     '<li><strong>العنوان:</strong> طنطا (قسم ٢)، قسم ثان طنطا، محافظة الغربية 6635024 — مصر.</li>' +
     '<li><strong>مواعيد العمل:</strong> الاثنين إلى السبت 9:00 ص – 10:30 م، والأحد 9:00 ص – 5:00 م.</li>' +
     '<li><strong>أرقام الطلبات:</strong> 01024787222 و 01002878301 — واتساب على نفس الرقمين.</li>' +
@@ -910,7 +910,9 @@ function buildProductSitemap(products) {
     SITE + "/brands/swag",
     SITE + "/brands/usag",
     SITE + "/brands/te-tools",
-    SITE + "/brands/ozito"
+    SITE + "/brands/ozito",
+    SITE + "/brands/nissad",
+    SITE + "/brands/workpro"
   ];
   const urls = fixed.map(loc => "<url><loc>" + xmlEsc(loc) + "</loc></url>");
   for (const product of products) {
