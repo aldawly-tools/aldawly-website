@@ -54,6 +54,20 @@
   + P + '.dawly-app-dock{background:rgba(11,12,14,.97)!important;border-top:1px solid rgba(255,255,255,.08)!important}'
   + P + 'footer{background:#0b0c0e!important}'
   ;
+  var N = 'html body#v3root#v3root#v3root ';
+  css += ''
+  + N + 'main[data-page="home"] *{background-color:transparent!important;background-image:none!important;box-shadow:none!important;color:#dfe4ea!important}'
+  + N + 'main[data-page="home"] :is(h1,h2,h3,h4,h5,strong,b,.section-title,.product-title){color:#ffffff!important}'
+  + N + 'main[data-page="home"] :is(.section-subtitle,p,small,em){color:#9aa2ad!important}'
+  + N + 'main[data-page="home"] .product-discount,' + N + 'main[data-page="home"] .discount-badge{background:#d81f36!important;color:#fff!important}'
+  + N + 'main[data-page="home"] :is(.button-primary,article button,.quick-shop,.add-to-cart){background:#d81f36!important;color:#fff!important;border-radius:999px!important}'
+  + N + '.hdk-pill{background:#128a4b!important;color:#fff!important}'
+  + N + '.hdk-shot{background:#16181d!important}'
+  + N + 'header.masthead,' + N + 'header.masthead *{background-color:transparent!important;background-image:none!important}'
+  + N + '.search-form,' + N + '.dawly-search-enhanced{background:#15171c!important}'
+  + N + '.dawly-app-dock{background:rgba(11,12,14,.97)!important}'
+  + N + 'footer,' + N + 'footer *{background-color:transparent!important}'
+  ;
   var st = document.createElement('style');
   st.textContent = css;
   document.head.appendChild(st);
