@@ -68,6 +68,10 @@
   + N + '.dawly-app-dock{background:rgba(11,12,14,.97)!important}'
   + N + 'footer,' + N + 'footer *{background-color:transparent!important}'
   ;
+  css += ''
+  + 'html.hdk #categoryTiles{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;gap:10px!important;padding:4px 18px 10px!important}'
+  + 'html.hdk #categoryTiles>*{flex:0 0 auto!important;position:static!important;width:auto!important}'
+  ;
   var st = document.createElement('style');
   st.textContent = css;
   document.head.appendChild(st);
@@ -135,6 +139,7 @@
       el.dataset.hdkT = '1';
     });
   }
+  var tries = 0;
   function tick() {
     try { buildHero(); } catch (e) {}
     if (tries < 10) { try { paintText(); } catch (e) {} }
@@ -142,9 +147,11 @@
       var el = document.getElementById(id);
       if (el && !el.dataset.hdkWired) wireRow(el);
     });
+    document.querySelectorAll('main[data-page="home"] .product-grid, main[data-page="home"] [id$="Grid"]').forEach(function (g) {
+      if (g && !g.dataset.hdkWired && g.children.length > 1) wireRow(g);
+    });
   }
   ready(tick);
-  var tries = 0;
   var iv = setInterval(function () {
     tick();
     if (++tries > 14) clearInterval(iv);
