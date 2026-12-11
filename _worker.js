@@ -73,23 +73,37 @@ function dateLabelLatin(ms) {
   const meridiem = /^p/i.test(String(part("dayPeriod"))) ? "م" : "ص";
   return part("day") + "/" + part("month") + "/" + part("year") + "، " + hour + ":" + part("minute") + " " + meridiem;
 }
-/* The D1 copy of the catalogue is one row holding the whole JSON document.
-   It used to be one row per product under a generation key: every refresh inserted all
-   163 products, rewrote the sync state and deleted the previous generation, so one
-   rebuild cost about 327 row writes. Rebuilds run whenever the copy is five minutes old,
-   which is up to ~94k of D1's 100k free daily row writes for the catalogue alone, and the
-   analytics tables (one row per page view, visit, product view, traffic source and store
-   event) share that same budget. Tonight that budget ran out and pinned the shop to an old
-   catalogue. One row per rebuild makes the catalogue ~300x cheaper, so analytics traffic
-   can no longer starve it. */
+/* The catalogue now lives in products.json next to this worker, committed to the repository,
+   so the shop serves it from its own deploy instead of Firestore. Firestore's free daily read
+   quota ran out twice (9 Dec and tonight) and left the shop on a frozen catalogue; a file in
+   the repo has no quota to exhaust. D1 stays in front of it as a fast copy.
+
+   The D1 copy is one row holding the whole JSON document. It used to be one row per product
+   under a generation key: every refresh inserted all 163 products, rewrote the sync state and
+   deleted the previous generation, so one rebuild cost about 327 row writes. Rebuilds run
+   whenever the copy is an hour old, which is up to ~94k of D1's 100k free daily row writes for
+   the catalogue alone, and the analytics tables (one row per page view, visit, product view,
+   traffic source and store event) share that same budget. One row per rebuild makes the
+   catalogue ~300x cheaper, so analytics traffic can no longer starve it. */
+const CATALOG_REPO_PATH = "/products.json";
 const D1_CATALOG_MAX_BYTES = 800000;
-/* How long the D1 copy is trusted on an ordinary read. It used to be five minutes, so the
-   site re-read the whole products collection from Firestore whenever the edge copy expired:
-   that is what exhausted the project's free daily read quota twice (9 Dec and tonight) and
-   left the shop serving a frozen catalogue. An hour means at most 24 collection reads a day
-   instead of ~288. An admin change never waits for it: the purge and the product-save
-   endpoint call loadProducts with force, which skips both the D1 copy and the edge copy. */
+/* The row that holds the cached catalogue. The id is versioned so a copy written by the
+   Firestore-era worker is never served by this one: the first request after the switch finds
+   no row under this id and reads products.json instead. */
+const D1_CATALOG_ID = "repo-v1";
+/* How long the D1 copy is trusted on an ordinary read. An hour means the repo file is parsed
+   at most ~24 times a day instead of on every request. An admin change never waits for it:
+   the purge and the product-save endpoint call loadProducts with force, which skips both the
+   D1 copy and the edge copy. */
 const D1_CATALOG_TRUST_MS = 60 * 60 * 1000;
+/* Every key the catalogue can be cached under. The versions are bumped when the shape of the
+   catalogue changes, so a stuck entry under an old version cannot pin the shop to an old
+   catalogue. */
+const CATALOG_FRESH_KEY = "/__internal/products-catalog-v4";
+const CATALOG_STALE_KEY = "/__internal/products-catalog-stale-v3";
+const CATALOG_PUBLIC_KEY = "/api/catalog";
+const CATALOG_PUBLIC_VERSION_KEY = "/api/catalog?v=4";
+const CATALOG_PUBLIC_STALE_KEY = "/api/catalog?__catalog_stale=1";
 let d1CatalogSchemaReady = false;
 async function ensureD1Catalog(env) {
   if (!env || !env.DB) return false;
@@ -101,7 +115,7 @@ async function ensureD1Catalog(env) {
 async function readD1Catalog(env) {
   try {
     if (!await ensureD1Catalog(env)) return null;
-    const row = await env.DB.prepare("SELECT synced_at, product_count, data_json FROM catalog_blob WHERE id = 'main'").first();
+    const row = await env.DB.prepare("SELECT synced_at, product_count, data_json FROM catalog_blob WHERE id = ?").bind(D1_CATALOG_ID).first();
     if (!row || !row.data_json) return null;
     const products = JSON.parse(String(row.data_json));
     if (!Array.isArray(products) || products.length !== Number(row.product_count)) return null;
@@ -116,24 +130,51 @@ async function writeD1Catalog(env, products) {
   if (!Array.isArray(products) || !products.length) return false;
   const body = JSON.stringify(products);
   /* D1 caps a row at 1 MB. Past this the cache is simply skipped: the shop still serves
-     the edge copy and Firestore, it just stops having a D1 fallback. */
+     products.json, it just stops having a D1 fallback. */
   if (body.length > D1_CATALOG_MAX_BYTES) {
     console.warn("D1 catalog skipped: catalogue is " + body.length + " bytes, over the " + D1_CATALOG_MAX_BYTES + " byte cache limit");
     return false;
   }
-  await env.DB.prepare("INSERT INTO catalog_blob (id, synced_at, product_count, data_json) VALUES ('main', ?, ?, ?) ON CONFLICT(id) DO UPDATE SET synced_at = excluded.synced_at, product_count = excluded.product_count, data_json = excluded.data_json").bind(Date.now(), products.length, body).run();
+  await env.DB.prepare("INSERT INTO catalog_blob (id, synced_at, product_count, data_json) VALUES (?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET synced_at = excluded.synced_at, product_count = excluded.product_count, data_json = excluded.data_json").bind(D1_CATALOG_ID, Date.now(), products.length, body).run();
   return true;
 }
+/* Reads the catalogue file that ships with the site. Pages serves products.json as a plain
+   asset, and env.ASSETS is the in-worker path to it, so this costs no subrequest and touches
+   no other service. The plain fetch is a fallback for the case where the binding is missing:
+   /products.json is not listed in _routes.json, so Pages answers that URL with the asset
+   itself and this worker is not re-entered. */
+async function readRepoCatalog(env, origin) {
+  const target = new URL(CATALOG_REPO_PATH, origin || SITE).toString();
+  let response = null;
+  if (env && env.ASSETS && typeof env.ASSETS.fetch === "function") {
+    response = await env.ASSETS.fetch(new Request(target, {method:"GET"}));
+  }
+  if (!response || !response.ok) {
+    response = await fetch(target, {headers:{"accept":"application/json"}, cf:{cacheTtl:60, cacheEverything:true}});
+  }
+  if (!response.ok) throw new Error("products.json returned " + response.status);
+  const payload = await response.json();
+  const list = Array.isArray(payload) ? payload : (payload && Array.isArray(payload.products) ? payload.products : null);
+  if (!list || !list.length) throw new Error("products.json holds no products");
+  /* A catalogue without names is a broken file, not an empty shop: throw so the caller can
+     fall back to the D1 copy or the stale copy instead of serving nothing. */
+  const products = list.filter(item => item && typeof item === "object" && String(item.name || "").trim());
+  if (!products.length) throw new Error("products.json holds no named products");
+  products.sort((a,b) => String(a.name).localeCompare(String(b.name), "ar"));
+  return products;
+}
 async function loadProducts(apiKey, env, options) {
+  /* apiKey stays in the signature so every call site keeps working, but the catalogue no
+     longer comes from Firestore and the value is unused. */
   const force = !!(options && options.force);
   /* options.report is filled in with where the catalogue actually came from, so a caller can
-     tell a live Firestore read from a fallback instead of guessing from the product count. */
+     tell a fresh repo read from a cache instead of guessing from the product count. */
   const report = options && options.report;
   const d1 = force ? null : await readD1Catalog(env).catch(error => { console.warn("D1 catalog read failed", safeErrorMessage(error)); return null; });
   if (d1 && Date.now() - d1.syncedAt < D1_CATALOG_TRUST_MS) { if (report) report.source = "d1"; return d1.products; }
   const cache = caches.default;
-  const freshKey = new Request(SITE + "/__internal/products-catalog-v3");
-  const staleKey = new Request(SITE + "/__internal/products-catalog-stale-v2");
+  const freshKey = new Request(SITE + CATALOG_FRESH_KEY);
+  const staleKey = new Request(SITE + CATALOG_STALE_KEY);
   const fresh = force ? null : await cache.match(freshKey);
   if (fresh) {
     const products = await fresh.json();
@@ -143,40 +184,21 @@ async function loadProducts(apiKey, env, options) {
   }
   const stale = await cache.match(staleKey);
   try {
-    if (!apiKey) throw new Error("Missing FIRESTORE_API_KEY secret");
-    let url = new URL("https://firestore.googleapis.com/v1/projects/" + PROJECT_ID + "/databases/(default)/documents/products");
-    url.searchParams.set("pageSize", "1000");
-    url.searchParams.set("key", apiKey);
-    const products = [];
-    for (let page = 0; page < 10 && url; page++) {
-      const response = await fetch(url.toString(), {headers:{"Accept":"application/json","Origin":SITE,"Referer":SITE + "/"}, cf:{cacheTtl:300, cacheEverything:true}});
-      if (!response.ok) throw new Error("Firestore returned " + response.status);
-      const payload = await response.json();
-      for (const doc of payload.documents || []) {
-        const p = objectValue(doc.fields || {});
-        const docId = String(doc.name || "").split("/").pop();
-        p.id = p.id == null || p.id === "" ? docId : p.id;
-        p._docId = docId;
-        if (p.name) products.push(p);
-      }
-      url = payload.nextPageToken ? new URL("https://firestore.googleapis.com/v1/projects/" + PROJECT_ID + "/databases/(default)/documents/products") : null;
-      if (url) { url.searchParams.set("pageSize", "1000"); url.searchParams.set("key", apiKey); url.searchParams.set("pageToken", payload.nextPageToken); }
-    }
-    products.sort((a,b) => String(a.name).localeCompare(String(b.name), "ar"));
-    /* The D1 copy is a cache, not the source of truth. If it cannot be written
-       (quota, outage), the freshly read Firestore catalog must still be served:
-       a failed cache write used to throw here and pin the shop to the old copy. */
+    const products = await readRepoCatalog(env);
+    /* The D1 copy is a cache, not the source of truth. If it cannot be written (quota,
+       outage), the fresh catalogue must still be served: a failed cache write used to throw
+       here and pin the shop to the old copy. */
     await writeD1Catalog(env, products).catch(error => console.warn("D1 catalog write skipped", safeErrorMessage(error)));
     const body = JSON.stringify(products);
     await cache.put(freshKey, new Response(body, {headers:{"content-type":"application/json","cache-control":"public, max-age=300"}}));
     await cache.put(staleKey, new Response(body, {headers:{"content-type":"application/json","cache-control":"public, max-age=86400"}}));
-    if (report) report.source = "firestore";
+    if (report) report.source = "repo";
     return products;
   } catch (error) {
     if (report) report.error = safeErrorMessage(error);
-    if (d1) { console.warn("Firestore catalog request failed; serving D1 catalog", safeErrorMessage(error)); if (report) report.source = "d1-fallback"; return d1.products; }
+    if (d1) { console.warn("products.json read failed; serving D1 catalog", safeErrorMessage(error)); if (report) report.source = "d1-fallback"; return d1.products; }
     if (stale) {
-      console.warn("Firestore catalog request failed; serving stale catalog", safeErrorMessage(error));
+      console.warn("products.json read failed; serving stale catalog", safeErrorMessage(error));
       if (report) report.source = "stale-fallback";
       const products = await stale.json();
       await writeD1Catalog(env, products).catch(writeError => console.warn("D1 stale catalog seed failed", safeErrorMessage(writeError)));
@@ -2044,7 +2066,7 @@ async function handleProductViewCount(request, env) {
 
 
 
-/* Clears the edge copy of the catalogue and rebuilds it from Firestore.
+/* Clears the edge copy of the catalogue and rebuilds it from products.json.
    Shared by the product-save endpoint and by the purge endpoint the admin panel calls
    after a delete, a bulk price change, a CSV import or a category rename: those used to
    bump storeMeta only, so /api/catalog kept serving the old copy for up to ten minutes
@@ -2052,13 +2074,14 @@ async function handleProductViewCount(request, env) {
 async function purgeAndRebuildCatalog(env, url) {
   const cache = caches.default;
   /* Every key the catalogue can be cached under. The public endpoint stores its copy under
-     "/api/catalog?v=3" (see the /api/catalog handler), which this list used to miss: a purge
-     cleared the other two and the shop kept serving the old catalogue from the versioned
-     entry for up to ten minutes, so a price change or a deleted product still showed. */
+     the versioned key below (see the /api/catalog handler), which this list used to miss: a
+     purge cleared the others and the shop kept serving the old catalogue from the versioned
+     entry, so a price change or a deleted product still showed. */
   const keys = [
-    new Request(url.origin + "/api/catalog"),
-    new Request(url.origin + "/api/catalog?v=3"),
-    new Request(SITE + "/__internal/products-catalog-v3")
+    new Request(url.origin + CATALOG_PUBLIC_KEY),
+    new Request(url.origin + CATALOG_PUBLIC_VERSION_KEY),
+    new Request(url.origin + CATALOG_PUBLIC_STALE_KEY),
+    new Request(SITE + CATALOG_FRESH_KEY)
   ];
   /* Clear first, then rebuild: loadProducts writes the fresh catalog back into these
      same keys, so deleting afterwards would throw the rebuild away. */
@@ -3515,10 +3538,10 @@ async function serveStore(request, env, ctx) {
       }
     }
     if (url.pathname === "/api/catalog") {
-      /* v3: the key is versioned so a stuck cache entry cannot pin the shop to an
-         old catalog; bump the version whenever the catalog shape changes. */
-      const cacheKey = new Request(url.origin + url.pathname + "?v=3", {method:"GET"});
-      const staleKey = new Request(url.origin + url.pathname + "?__catalog_stale=1", {method:"GET"});
+      /* The keys are versioned so a stuck cache entry cannot pin the shop to an old
+         catalog; bump the version whenever the catalog shape changes. */
+      const cacheKey = new Request(url.origin + CATALOG_PUBLIC_VERSION_KEY, {method:"GET"});
+      const staleKey = new Request(url.origin + CATALOG_PUBLIC_STALE_KEY, {method:"GET"});
       const cache = caches.default;
       const cached = await cache.match(cacheKey);
       if (cached) return cached;
