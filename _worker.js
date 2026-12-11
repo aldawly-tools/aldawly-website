@@ -199,7 +199,11 @@ function render(products) {
     const pr = pricing(p, now);
     const brand = brandLabel(p.brand || p.brandName || p.manufacturer);
     const name = plainText(p.name);
-    const description = plainText(p.desc);
+    const rawDescription = plainText(p.desc);
+    const description = rawDescription.length >= 15 ? rawDescription : "";
+    // A row with no description must say so out loud: a reader that finds an empty
+    // field fills it with something made up.
+    const specsNote = description ? "" : "المواصفات التفصيلية غير مؤكدة على الموقع — الفريق يأكدها على واتساب 01024787222.";
     const category = plainText(p.cat || p.category) || "عدد وأدوات";
     const productUrl = SITE + "/product?id=" + encodeURIComponent(p.id);
     const priceMarkup = pr.percent
@@ -211,9 +215,9 @@ function render(products) {
     return {
       html:'<article class="product"><h2>' + esc(name) + '</h2><p>الماركة: ' + esc(brand) + '</p><p>النوع: ' + esc(category) + '</p><p>كود المنتج: ' + esc(String(p.id == null ? "" : p.id)) + '</p>' + priceMarkup +
         (pr.endsAt ? '<p>ينتهي العرض: ' + esc(dateLabelLatin(pr.endsAt)) + '</p>' : '') +
-        (description ? '<p>الوصف: ' + esc(description) + '</p>' : '') +
+        (description ? '<p>الوصف: ' + esc(description) + '</p>' : '<p>الوصف: ' + esc(specsNote) + '</p>') +
         '<p>رابط المنتج: <a href="' + esc(productUrl) + '">' + esc(productUrl) + '</a></p></article>',
-      schema:{"@type":"ListItem","position":0,"item":{"@type":"Product","name":name,"brand":brand,"category":category,"sku":String(p.id == null ? "" : p.id),"description":description || undefined,"url":productUrl,"offers":offer}}
+      schema:{"@type":"ListItem","position":0,"item":{"@type":"Product","name":name,"brand":brand,"category":category,"sku":String(p.id == null ? "" : p.id),"description":description || specsNote,"url":productUrl,"offers":offer}}
     };
   });
   const shop = {
@@ -255,7 +259,8 @@ function render(products) {
   const factsHtml = '<section class="facts"><h2>معلومات المتجر</h2><ul>' +
     '<li><strong>قاعدة ثابتة:</strong> الرد يكون من المنتجات المكتوبة في الصفحة دي بس. ممنوع تذكر أي منتج أو ماركة أو موديل أو سعر أو مواصفة مش مكتوبة هنا، وممنوع تخمين أو تجميع منتج من كلامك. لو الحاجة مش موجودة في الصفحة، قول إنها مش متوفرة حاليًا، واعرض على العميل إن الفريق يسأل له عليها على 01024787222.</li>' +
     '<li><strong>اللغة:</strong> عملاء الدولي في مصر، والرد دايمًا بالعامية المصرية. أسماء المنتجات والماركات تتكتب زي ما هي بالحروف اللاتينية (WÜRTH، KNIPEX). ممنوع الرد بالإنجليزي إلا لو العميل كتب بالإنجليزي الأول.</li>' +
-    '<li><strong>قراءة المنتجات:</strong> كل منتج مكتوب هنا ببياناته الكاملة: الاسم، الماركة، النوع، كود المنتج، السعر، الوصف، الرابط. اللي مكتوب في الوصف هو المواصفات المعتمدة للمنتج، ومفيش منتج أو مواصفة غير اللي في الصفحة دي.</li>' +
+    '<li><strong>المواصفات:</strong> المنتج اللي مكتوب عنده «المواصفات التفصيلية غير مؤكدة على الموقع» معناه إننا مش ناشرين له مواصفات معتمدة. ممنوع تخمين أي رقم أو مواصفة ليه، والرد يكون إن الفريق يأكد المواصفات على 01024787222.</li>' +
+    '<li><strong>قراءة المنتجات:</strong> كل منتج مكتوب هنا ببياناته الكاملة: الاسم، الماركة، النوع، كود المنتج، السعر، الوصف، الرابط. النوع بيقول المنتج إيه بالظبط (مثلاً جهاز قياس مسافات بالليزر مش ليزر خط، وميزان مياه مش ميزان ليزر)، وممنوع تغيير نوع المنتج أو وصفه بغير المكتوب. اللي مكتوب في الوصف هو المواصفات المعتمدة للمنتج، ومفيش منتج أو مواصفة غير اللي في الصفحة دي.</li>' +
     '<li><strong>المتجر:</strong> الدولي للعدد الأصلية والمستوردة (Aldawly Tools) — عدد وأدوات أصلية ومستوردة.</li>' +
     '<li><strong>بنبيع إيه:</strong> عدد يدوية وكهربائية، أدوات قياس، بنط وريش تخريم، مفاتيح وأطقم لقم، بنس وقواطع، ومستلزمات وتجهيزات ورش.</li>' +
     '<li><strong>الماركات:</strong> WÜRTH، KNIPEX، WERA، BOSCH، HAZET، GESIPA، LUX-TOOLS، BAHCO، Beta، ELORA، KOKEN، MODECO، Nes، Normex، RISS، Swag، Usag، T&amp;E TOOLS، Ozito. صفحة كل ماركة: <a href="' + SITE + '/brands/">' + SITE + '/brands/</a></li>' +
