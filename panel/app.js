@@ -135,6 +135,14 @@ async function token() {
   return auth.currentUser.getIdToken();
 }
 
+/* A dead or slow endpoint should not leave a screen stuck on skeleton cards. */
+function fetchWithTimeout(url, options, ms) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), ms || 8000);
+  return fetch(url, Object.assign({}, options, { signal: controller.signal }))
+    .finally(() => clearTimeout(timer));
+}
+
 function renderLogin(messageText, busy) {
   $("#view").innerHTML = '<section class="wrap login-wrap">' +
     '<div class="login-card">' +
@@ -1150,9 +1158,19 @@ async function loadOrders() {
   try {
     const snapshot = await getDocs(query(collection(db, "orders"), orderBy("createdAt", "desc"), limit(200)));
     const firestoreOrders = snapshot.docs.map(item => Object.assign({ id: item.id }, item.data()));
+    const sortOrders = list => list.sort((a, b) => {
+      const at = a.createdAt && a.createdAt.seconds ? a.createdAt.seconds * 1000 : new Date(a.createdAt || 0).getTime();
+      const bt = b.createdAt && b.createdAt.seconds ? b.createdAt.seconds * 1000 : new Date(b.createdAt || 0).getTime();
+      return (bt || 0) - (at || 0);
+    });
+    /* The orders that live in the database alone are enough to show the screen; the site's own
+       order log is slower and only adds rows, so it must not hold the list back. */
+    state.orders = sortOrders(firestoreOrders.slice());
+    state.ordersReady = true;
+    render();
     let d1 = [];
     try {
-      const response = await fetch("/api/admin/orders", { cache: "no-store", headers: { accept: "application/json", authorization: "Bearer " + await token() } });
+      const response = await fetchWithTimeout("/api/admin/orders", { cache: "no-store", headers: { accept: "application/json", authorization: "Bearer " + await token() } }, 6000);
       if (response.ok) {
         const payload = await response.json();
         d1 = Array.isArray(payload.items) ? payload.items : [];
@@ -1161,11 +1179,7 @@ async function loadOrders() {
     const seen = new Set(firestoreOrders.map(order => String(order.orderNumber || "")));
     const extras = d1.filter(order => !seen.has(String(order.orderNumber || "")))
       .map(order => Object.assign({}, order, { id: "d1-" + order.orderNumber, d1Only: true }));
-    state.orders = firestoreOrders.concat(extras).sort((a, b) => {
-      const at = a.createdAt && a.createdAt.seconds ? a.createdAt.seconds * 1000 : new Date(a.createdAt || 0).getTime();
-      const bt = b.createdAt && b.createdAt.seconds ? b.createdAt.seconds * 1000 : new Date(b.createdAt || 0).getTime();
-      return (bt || 0) - (at || 0);
-    });
+    state.orders = sortOrders(firestoreOrders.concat(extras));
   } catch (error) {
     state.ordersError = error && error.message ? error.message : "تعذر تحميل الطلبات";
   } finally {
@@ -1375,15 +1389,15 @@ async function loadNumbers() {
   state.numbersError = null;
   try {
     const headers = { accept: "application/json", authorization: "Bearer " + await token() };
-    const visitsResponse = await fetch("/api/admin/visits", { cache: "no-store", headers });
+    const visitsResponse = await fetchWithTimeout("/api/admin/visits", { cache: "no-store", headers }, 9000);
     if (!visitsResponse.ok) throw new Error("HTTP " + visitsResponse.status);
     const visits = await visitsResponse.json();
     const today = visits.today || new Date().toISOString().slice(0, 10);
     const from = shiftDay(today, -29);
     const [sourcesResponse, viewsResponse, eventsResponse] = await Promise.all([
-      fetch("/api/traffic-source?from=" + from + "&to=" + today, { cache: "no-store", headers }),
-      fetch("/api/product-view-count?from=" + from + "&to=" + today, { cache: "no-store", headers: { accept: "application/json" } }),
-      fetch("/api/store-events?from=" + from + "&to=" + today, { cache: "no-store", headers })
+      fetchWithTimeout("/api/traffic-source?from=" + from + "&to=" + today, { cache: "no-store", headers }, 8000),
+      fetchWithTimeout("/api/product-view-count?from=" + from + "&to=" + today, { cache: "no-store", headers: { accept: "application/json" } }, 8000),
+      fetchWithTimeout("/api/store-events?from=" + from + "&to=" + today, { cache: "no-store", headers }, 8000)
     ]);
     const sources = sourcesResponse.ok ? await sourcesResponse.json() : { items: [] };
     const views = viewsResponse.ok ? await viewsResponse.json() : { items: [] };
@@ -1401,7 +1415,7 @@ const SOURCE_LABELS = { facebook: "فيسبوك", google: "جوجل", whatsapp: 
 
 function numbersScreen() {
   if (!state.numbersReady) return '<section class="wrap"><div class="screen-head"><h1>الأرقام</h1></div>' + skeleton(4) + "</section>";
-  if (state.numbersError) return '<section class="wrap"><div class="screen-head"><h1>الأرقام</h1></div><div class="err">تعذر تحميل الأرقام (' + esc(state.numbersError) + ').<br><button type="button" id="retryNumbers">حاول تاني</button></div></section>';
+  if (state.numbersError) return '<section class="wrap"><div class="screen-head"><h1>الأرقام</h1></div><div class="err"><b>الأرقام مش راجعة دلوقتي.</b><br>خدمة العدّ اللي بتقرا منها اللوحة القديمة مش بترد حاليًا، فمفيش أرقام أعرضها. البيانات نفسها مش ضايعة، وهترجع تظهر لوحدها أول ما الخدمة ترجع.<br><button type="button" id="retryNumbers">حاول تاني</button></div></section>';
   const data = state.numbers || {};
   const visits = data.visits || {};
   const stats = visits.stats || {};
