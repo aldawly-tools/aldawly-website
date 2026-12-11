@@ -751,6 +751,7 @@ async function applyDiscount(setStatus, clear) {
     render();
     toast(clear ? "تمت إزالة الخصومات" : "تم تفعيل الخصم على " + targets.length + " منتج", "ok");
   } catch (error) {
+    try { await updateDoc(doc(db, "storeMeta", "bulkDiscountHistory"), { status: "failed", failedAt: serverTimestamp(), error: String(error && error.message || error).slice(0, 200) }); } catch (_) {}
     setStatus("تعذر إكمال العملية: " + (error && error.message ? error.message : "خطأ غير معروف"), "err");
   } finally {
     state.busy = false;
@@ -924,7 +925,9 @@ async function loadReviews() {
     const snapshot = await getDocs(query(collection(db, "pendingReviews"), orderBy("createdAt", "desc"), limit(60)));
     state.reviews = snapshot.docs.map(item => Object.assign({ pendingId: item.id }, item.data()));
   } catch (error) {
-    state.reviewsError = error && error.message ? error.message : "تعذر تحميل التقييمات";
+    const code = error && error.code ? String(error.code) : "";
+    state.reviewsError = /permission|insufficient/i.test(code + " " + (error && error.message || "")) ? "rules"
+      : (error && error.message ? error.message : "تعذر تحميل التقييمات");
   } finally {
     state.reviewsReady = true;
     render();
@@ -950,6 +953,10 @@ function reviewCard(review) {
 function reviewsScreen() {
   let body;
   if (!state.reviewsReady) body = skeleton(3);
+  else if (state.reviewsError === "rules") body = '<div class="rules-note"><b>التقييمات المستنية مش مسموح تقراها لسه</b>' +
+      "قواعد Firebase المنشورة مش فيها صلاحية قراءة التقييمات المستنية، فالصفحة مش شايفاها. القواعد الجاهزة موجودة في ملف <code>firebase-security-rules.txt</code> في المستودع بس لسه متنشرتش." +
+      "<ol><li>افتح Firebase Console ← Firestore ← Rules</li><li>الصق محتوى الملف</li><li>اضغط Publish</li></ol>" +
+      "بعد النشر، التقييمات هتظهر هنا وهتقدر تنشرها أو تحذفها.</div>";
   else if (state.reviewsError) body = '<div class="err">تعذر تحميل التقييمات (' + esc(state.reviewsError) + ').<br><button type="button" id="retryReviews">حاول تاني</button></div>';
   else if (!state.reviews.length) body = '<div class="empty"><b>مفيش تقييمات مستنية</b>أي تقييم جديد من عميل هيقف هنا لحد ما توافق عليه.</div>';
   else body = state.reviews.map(reviewCard).join("");
