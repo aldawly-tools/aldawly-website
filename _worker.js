@@ -543,6 +543,63 @@ async function handleAdminBrandLogo(request, env) {
   return new Response(JSON.stringify({ok:true, id, scale, bytes:Math.floor(dataUrl.length * 3 / 4)}), {status:200, headers:{"content-type":"application/json; charset=utf-8", "cache-control":"no-store"}});
 }
 
+/* ---------------- /api/product-likes ----------------
+   This handler lived in functions/api/product-likes.js, and Cloudflare Pages ignores the
+   whole functions/ directory once _worker.js exists (advanced mode), so every product card
+   on every page asked /api/product-likes, got a 404, and showed a heart with a dash: 163
+   failed requests on the products page and on the admin list, and 163 console warnings.
+   The table and behaviour are the same as that file. */
+let likesTableReady = false;
+async function ensureLikesTable(env) {
+  if (!env || !env.DB) return null;
+  if (!likesTableReady) {
+    await env.DB.prepare("CREATE TABLE IF NOT EXISTS product_likes (product_id TEXT NOT NULL, visitor_id TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (product_id, visitor_id))").run();
+    likesTableReady = true;
+  }
+  return env.DB;
+}
+async function handleProductLikes(request, env) {
+  const json = (data, status=200) => new Response(JSON.stringify(data), {status, headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});
+  const url = new URL(request.url);
+  const origin = request.headers.get("Origin");
+  if (origin) {
+    try { if (new URL(origin).origin !== url.origin) return json({error:"Forbidden"}, 403); } catch (_) { return json({error:"Forbidden"}, 403); }
+  }
+  const validId = value => /^[a-zA-Z0-9_-]{1,80}$/.test(String(value || ""));
+  const validVisitor = value => /^[a-zA-Z0-9_-]{16,100}$/.test(String(value || ""));
+  const db = await ensureLikesTable(env).catch(error => { console.error("Likes table unavailable", error && error.message); return null; });
+  if (!db) return json({error:"Likes database is unavailable"}, 503);
+  const counts = async (productId, visitorId) => {
+    const [count, mine] = await Promise.all([
+      db.prepare("SELECT COUNT(*) AS total FROM product_likes WHERE product_id = ?").bind(productId).first(),
+      db.prepare("SELECT 1 AS liked FROM product_likes WHERE product_id = ? AND visitor_id = ?").bind(productId, visitorId).first()
+    ]);
+    return {productId, total:Number(count && count.total) || 0, liked:!!mine};
+  };
+  try {
+    if (request.method === "GET") {
+      const productId = url.searchParams.get("productId") || "";
+      const visitorId = url.searchParams.get("visitorId") || "";
+      if (!validId(productId) || !validVisitor(visitorId)) return json({error:"Invalid product or visitor id"}, 400);
+      return json(await counts(productId, visitorId));
+    }
+    if (request.method === "POST") {
+      let body;
+      try { body = await request.json(); } catch (_) { return json({error:"Invalid JSON"}, 400); }
+      const productId = String(body.productId || "");
+      const visitorId = String(body.visitorId || "");
+      if (!validId(productId) || !validVisitor(visitorId) || typeof body.liked !== "boolean") return json({error:"Invalid request"}, 400);
+      if (body.liked) await db.prepare("INSERT OR IGNORE INTO product_likes (product_id, visitor_id, created_at) VALUES (?, ?, ?)").bind(productId, visitorId, Date.now()).run();
+      else await db.prepare("DELETE FROM product_likes WHERE product_id = ? AND visitor_id = ?").bind(productId, visitorId).run();
+      return json(await counts(productId, visitorId));
+    }
+    return json({error:"Method not allowed"}, 405);
+  } catch (error) {
+    console.error("Product likes API failed", error && error.message || error);
+    return json({error:"تعذر تحميل أو تحديث الإعجابات."}, 500);
+  }
+}
+
 async function handleBrandLogos(request, env) {
   const url = new URL(request.url);
   const ids = String(url.searchParams.get("ids") || "").split(",")
@@ -3426,6 +3483,7 @@ async function serveStore(request, env, ctx) {
     if (url.pathname === "/api/import-product-link") return handleImportProductLink(request, env);
     if (url.pathname === "/api/admin/brand-logo") return handleAdminBrandLogo(request, env);
     if (url.pathname === "/api/brand-logos") return handleBrandLogos(request, env);
+    if (url.pathname === "/api/product-likes") return handleProductLikes(request, env);
     if (url.pathname === "/api/image-store-stats") {
       const db = await ensureProductImageStore(env);
       if (!db) return new Response(JSON.stringify({ok:false, error:"store unavailable"}), {status:503, headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});
