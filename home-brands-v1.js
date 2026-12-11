@@ -17,18 +17,28 @@
     return String(b).trim();
   }
   function norm(s) { return String(s || '').replace(/[\u064B-\u065F\u0670]/g, '').replace(/[أإآ]/g, 'ا').replace(/\s+/g, ' ').trim().toUpperCase(); }
+  var altNames = {};
+  function prettyName(b) {
+    var k = norm(b).replace(/[^A-Z0-9\u0600-\u06FF]/g, '');
+    return altNames[k] || String(b).trim();
+  }
   var logos = {};
   function collectLogos() {
     document.querySelectorAll('.dy-brands img,.v2-brands img,.dawly-showcase-brands img,img[alt]').forEach(function (img) {
       var a = norm(img.getAttribute('alt'));
       var src = img.getAttribute('src');
-      if (a && src && src.indexOf('data:') !== 0 && !logos[a]) logos[a] = src;
+      if (a && src && src.indexOf('data:') !== 0) {
+        var k = a.replace(/[^A-Z0-9\u0600-\u06FF]/g, '');
+        if (!logos[k]) logos[k] = src;
+        if (!altNames[k]) altNames[k] = img.getAttribute('alt').trim();
+      }
     });
   }
   function section(title, brandKey) {
     var s = document.createElement('section');
     s.className = 'hb-sec';
-    var logo = logos[norm(brandKey)];
+    var lk = norm(brandKey).replace(/[^A-Z0-9\u0600-\u06FF]/g, '');
+    var logo = logos[lk];
     s.innerHTML = '<div class="hb-head">' + (logo ? '<img class="hb-logo" src="' + logo + '" alt="">' : '') +
       '<h2 class="hb-title">' + title + '</h2><span class="hb-count"></span></div>' +
       '<div class="hb-row"></div>';
@@ -52,19 +62,23 @@
   st.textContent = css;
   document.head.appendChild(st);
 
+  var built = false;
   function build() {
+    if (built) return true;
     main = document.querySelector('main[data-page="home"]');
     if (!main) return false;
     indexCatalog();
     var all = cards();
     if (all.length < 4) return false;
     collectLogos();
-    var groups = {}, order = [];
+    var groups = {}, order = [], display = {};
     all.forEach(function (c) {
       var b = brandOf(c);
       if (!b) return;
-      if (!groups[b]) { groups[b] = []; order.push(b); }
-      groups[b].push(c);
+      var k = norm(b).replace(/[^A-Z0-9\u0600-\u06FF]/g, '');
+      if (!k) return;
+      if (!groups[k]) { groups[k] = []; order.push(k); display[k] = prettyName(b); }
+      groups[k].push(c);
     });
     if (!order.length) return false;
     order.sort(function (a, b) { return groups[b].length - groups[a].length; });
@@ -74,7 +88,7 @@
     });
     var frag = document.createDocumentFragment();
     order.forEach(function (b) {
-      var sec = section(b, b);
+      var sec = section(display[b], display[b]);
       var row = sec.querySelector('.hb-row');
       sec.querySelector('.hb-count').textContent = groups[b].length + ' منتج';
       groups[b].forEach(function (c) { row.appendChild(c); });
@@ -85,19 +99,22 @@
     wrap.innerHTML = '<a class="hb-all" href="products.html">كل المنتجات ←</a>';
     frag.appendChild(wrap);
     main.appendChild(frag);
+    built = true;
     return true;
   }
 
+  var stall = 0, lastCount = 0;
   function pump(n) {
-    if (build()) return;
-    if (n <= 0) return;
+    if (built) return;
     var have = cards().length, target = catalog().length;
-    if (target && have >= target) { build(); return; }
+    var enough = target ? have >= target : have >= 60;
+    if (have > lastCount) { lastCount = have; stall = 0; } else { stall++; }
+    if (enough || stall >= 5 || n <= 0) { build(); return; }
     window.scrollTo(0, document.body.scrollHeight);
-    setTimeout(function () { pump(n - 1); }, 450);
+    setTimeout(function () { pump(n - 1); }, 500);
   }
 
-  window.addEventListener('dawly-catalog-ready', function () { indexCatalog(); setTimeout(function () { pump(24); }, 600); });
-  document.addEventListener('DOMContentLoaded', function () { setTimeout(function () { pump(24); }, 800); });
+  window.addEventListener('dawly-catalog-ready', function () { indexCatalog(); setTimeout(function () { pump(34); }, 600); });
+  document.addEventListener('DOMContentLoaded', function () { setTimeout(function () { pump(34); }, 800); });
   setTimeout(function () { pump(6); }, 3500);
 })();
