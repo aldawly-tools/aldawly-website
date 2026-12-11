@@ -596,25 +596,30 @@ html.dawly-add-mode .admin-brand{display:none!important}
 #visitsHero .vh-total{flex:0 0 auto;min-width:132px}
 #visitsHero .vh-total>span{display:block;font-size:11.5px;font-weight:800;color:rgba(255,255,255,.86)}
 #visitsHero .vh-total>strong{display:block;font-size:42px;line-height:1.02;font-weight:900;letter-spacing:-1.2px;color:#fff;
-  font-variant-numeric:tabular-nums}
+  text-align:start;font-variant-numeric:tabular-nums}
 #visitsHero .vh-total>small{display:block;margin-top:5px;font-size:10.5px;font-weight:600;color:rgba(255,255,255,.72);line-height:1.5}
 #visitsHero .vh-grid{flex:1 1 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;min-width:0}
 #visitsHero .vh-cell{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.16);border-radius:12px;
   padding:8px 9px;min-width:0}
 #visitsHero .vh-cell>span{display:block;font-size:10.5px;font-weight:800;color:rgba(255,255,255,.84);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#visitsHero .vh-cell>strong{display:block;margin-top:4px;font-size:18px;font-weight:900;color:#fff;font-variant-numeric:tabular-nums}
+#visitsHero .vh-cell>strong{display:block;margin-top:4px;font-size:18px;font-weight:900;color:#fff;text-align:start;font-variant-numeric:tabular-nums}
 #visitsHero .vh-more{display:inline-flex;align-items:center;gap:6px;margin-top:13px;padding:6px 12px;border-radius:999px;
   background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.2);color:#fff;font-size:11.5px;font-weight:800;
   text-decoration:none;cursor:pointer;position:relative;z-index:1}
 #visitsHero .vh-more:hover{background:rgba(255,255,255,.26)}
 @media(max-width:900px){
-  #visitsHero{padding:14px 14px 12px;border-radius:16px}
-  #visitsHero .vh-body{flex-direction:column;align-items:stretch;gap:11px}
+  #visitsHero{padding:13px 13px 12px;border-radius:16px}
+  #visitsHero .vh-body{flex-direction:column;align-items:stretch;gap:9px}
   #visitsHero .vh-total{min-width:0}
-  #visitsHero .vh-total>strong{font-size:36px}
-  #visitsHero .vh-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  #visitsHero .vh-cell>strong{font-size:16px}
+  #visitsHero .vh-total>strong{font-size:34px;letter-spacing:-.6px}
+  #visitsHero .vh-total>small{margin-top:3px;font-size:10px}
+  #visitsHero .vh-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  #visitsHero .vh-cell{padding:7px 7px;border-radius:10px}
+  #visitsHero .vh-cell>span{font-size:9.5px}
+  #visitsHero .vh-cell>strong{margin-top:3px;font-size:15px}
+  #visitsHero .vh-opt{display:none}
+  #visitsHero .vh-more{width:100%;justify-content:center;margin-top:10px;padding:7px 12px}
 }
 </style></head>
 <body>
@@ -672,7 +677,7 @@ html.dawly-add-mode .admin-brand{display:none!important}
             <div class="vh-cell"><span>أمس</span><strong id="visitsHeroYesterday">—</strong></div>
             <div class="vh-cell"><span>آخر 7 أيام</span><strong id="visitsHeroWeek">—</strong></div>
             <div class="vh-cell"><span>آخر 30 يومًا</span><strong id="visitsHeroMonth">—</strong></div>
-            <div class="vh-cell"><span>زوار فريدون (30 يومًا)</span><strong id="visitsHeroUnique">—</strong></div>
+            <div class="vh-cell"><span>زوار فريدون<span class="vh-opt"> (30 يومًا)</span></span><strong id="visitsHeroUnique">—</strong></div>
           </div>
         </div>
         <button type="button" class="vh-more" data-visits-open-analytics>التفاصيل الكاملة ←</button>
