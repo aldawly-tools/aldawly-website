@@ -2677,7 +2677,7 @@ html body#v3root#v3root main[data-page="home"] #dawly-home-new-20261211 .dynew-t
     sec.setAttribute('aria-label', 'وصل حديثًا');
     sec.innerHTML = '<div class="dynew-head"><span class="ed-kick">وصل حديثًا</span>'
       + '<h2 class="ed-title dynew-title">أحدث ما وصل للمخزن</h2>'
-      + '<p class="ed-sub">أحدث المنتجات اللي ليها سعر ظاهر في الكتالوج</p></div>'
+      + '<p class="ed-sub">عدد وأدوات أصلية — اضغط على المنتج تشوف تفاصيله</p></div>'
       + '<div class="dynew-grid">' + list.map(tile).join('') + '</div>';
     wrap.appendChild(sec);
     return true;
@@ -2696,6 +2696,7 @@ html body#v3root#v3root main[data-page="home"] #dawly-home-new-20261211 .dynew-t
 })();
 
 </script>
+
 
 <style id="dawly-home-c-20261212">
 html body#v3root#v3root#v3root main[data-page="home"] .ed-wrap > .ed-strip{display:none!important}
@@ -2747,6 +2748,26 @@ html body#v3root#v3root#v3root main[data-page="home"] #dyHomeC .dych-sub{max-wid
 html body#v3root#v3root#v3root main[data-page="home"] #dyHomeC .dych-btn{flex:0 1 auto!important;padding:12px 22px!important}
 }
 
+/* --- fix 1: page must end at the footer (dock clearance was applied twice) --- */
+html.hdk body#v3root#v3root#v3root{padding-bottom:76px!important}
+html.hdk #v3root footer .footer-smart-grid{padding-bottom:0!important}
+html.hdk #v3root footer.footer{padding-bottom:10px!important}
+/* --- fix 2: compact trust strip: one row of three, small icon each --- */
+html.hdk #v3root .qs-features{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important;margin:14px 0 0!important;padding:0!important;max-width:none!important;width:auto!important}
+html.hdk #v3root .qs-features > div{flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;text-align:center!important;gap:3px!important;padding:9px 6px!important;border-radius:12px!important;background:rgba(255,255,255,.045)!important;border:1px solid rgba(255,255,255,.09)!important;min-height:0!important}
+html.hdk #v3root .qs-features > div::before{content:''!important;display:block!important;width:19px!important;height:19px!important;margin:0 0 1px!important;background-repeat:no-repeat!important;background-size:contain!important;background-position:center!important}
+html.hdk #v3root .qs-features > div:nth-child(1)::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ff8a97' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l7 3v6c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9V6z'/%3E%3Cpath d='M9 12l2 2 4-4'/%3E%3C/svg%3E")!important}
+html.hdk #v3root .qs-features > div:nth-child(2)::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ff8a97' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 14v-2a8 8 0 0 1 16 0v2'/%3E%3Cpath d='M4 14h2.6a1.4 1.4 0 0 1 1.4 1.4v2.2A1.4 1.4 0 0 1 6.6 19H6a2 2 0 0 1-2-2z'/%3E%3Cpath d='M20 14h-2.6a1.4 1.4 0 0 0-1.4 1.4v2.2A1.4 1.4 0 0 0 17.4 19H18a2 2 0 0 0 2-2z'/%3E%3C/svg%3E")!important}
+html.hdk #v3root .qs-features > div:nth-child(3)::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ff8a97' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7.5h10.5V16H3z'/%3E%3Cpath d='M13.5 10.5H18l3 3V16h-7.5z'/%3E%3Ccircle cx='7' cy='17.8' r='1.5'/%3E%3Ccircle cx='17.4' cy='17.8' r='1.5'/%3E%3C/svg%3E")!important}
+html.hdk #v3root .qs-features b{font-size:10.5px!important;line-height:1.4!important;font-weight:900!important;color:#e9eef4!important;-webkit-text-fill-color:#e9eef4!important}
+html.hdk #v3root .qs-features small{display:none!important}
+@media(min-width:900px){
+html.hdk #v3root .qs-features > div{padding:14px 12px!important;gap:5px!important}
+html.hdk #v3root .qs-features > div::before{width:23px!important;height:23px!important}
+html.hdk #v3root .qs-features b{font-size:13px!important}
+html.hdk #v3root .qs-features small{display:block!important;font-size:11.5px!important;color:#9aa4b0!important;-webkit-text-fill-color:#9aa4b0!important}
+}
+
 </style>
 <script id="dawly-home-c-20261212-js">
 (function () {
@@ -2796,6 +2817,20 @@ html body#v3root#v3root#v3root main[data-page="home"] #dyHomeC .dych-btn{flex:0 
       return (pb.base * pb.pct) - (pa.base * pa.pct);
     });
     return list.slice(0, 4);
+  }
+  var WHITE = {'1':1,'3':1,'4':1,'41':1,'48':1,'72':1,'81':1,'84':1,'87':1,'99':1,'121':1};
+  function thumbPicks(picks) {
+    var now = Date.now();
+    var w = catalog().filter(function (p) {
+      if (!p || p.hiddenFromStore === true) return false;
+      var pr = pricing(p);
+      return pr.pct > 0 && pr.base !== null && pr.end > now && !!imgOf(p) && WHITE[String(p.id)] === 1;
+    });
+    w.sort(function (a, b) {
+      var pa = pricing(a), pb = pricing(b);
+      return (pb.base * pb.pct) - (pa.base * pa.pct);
+    });
+    return w.length >= 4 ? w.slice(0, 4) : picks;
   }
   function maxEnd(picks) {
     var end = 0;
@@ -2867,7 +2902,7 @@ html body#v3root#v3root#v3root main[data-page="home"] #dyHomeC .dych-btn{flex:0 
       + '<div class="dych-cell"><b id="dyCdS">—</b><i>ثانية</i></div>'
       + '</div>'
       + '</div>'
-      + '<div class="dych-thumbs">' + picks.map(function (p) {
+      + '<div class="dych-thumbs">' + thumbPicks(picks).map(function (p) {
           return '<a href="product.html?id=' + encodeURIComponent(String(p.id)) + '"><img src="' + esc(imgOf(p)) + '" alt="' + esc(p.name) + '" loading="eager" decoding="async"></a>';
         }).join('') + '</div>'
       + '<div class="dych-cta">'
