@@ -582,44 +582,28 @@ html.dawly-add-mode .admin-brand{display:none!important}
 </style>
 <style id="dawly-visits-hero-style">
 /* ===== عداد الزيارات — أعلى لوحة التحكم ===== */
-#visitsHero{margin:0 0 18px;padding:16px 18px 14px;border-radius:18px;color:#fff;position:relative;overflow:hidden;
+#visitsHero{margin:0 0 18px;padding:20px 18px 16px;border-radius:18px;color:#fff;position:relative;overflow:hidden;
+  text-align:center;display:flex;flex-direction:column;align-items:center;
   background:linear-gradient(135deg,#d51a2b 0%,#b3121f 52%,#8c0d18 100%);
   box-shadow:0 14px 30px -18px rgba(169,15,30,.75),0 2px 6px rgba(16,24,40,.06)}
 #visitsHero:after{content:"";position:absolute;inset-inline-end:-46px;top:-70px;width:200px;height:200px;border-radius:50%;
   background:rgba(255,255,255,.10);pointer-events:none}
-#visitsHero .vh-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;position:relative;z-index:1}
-#visitsHero .vh-kicker{display:block;font-size:10.5px;font-weight:800;letter-spacing:.4px;color:rgba(255,255,255,.82)}
-#visitsHero h2{margin:3px 0 0;font-size:17px;line-height:1.3;font-weight:900;color:#fff}
-#visitsHero .vh-live{flex:0 0 auto;font-size:10.5px;font-weight:800;color:#fff;background:rgba(255,255,255,.16);
+#visitsHero>*{position:relative;z-index:1}
+#visitsHero .vh-kicker{display:block;font-size:11px;font-weight:800;letter-spacing:.4px;color:rgba(255,255,255,.82)}
+#visitsHero .vh-number{display:block;margin-top:6px;font-size:54px;line-height:1;font-weight:900;letter-spacing:-1.6px;color:#fff;
+  font-variant-numeric:tabular-nums}
+#visitsHero .vh-caption{display:block;margin-top:6px;font-size:12px;font-weight:700;color:rgba(255,255,255,.86)}
+#visitsHero .vh-foot{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;margin-top:13px}
+#visitsHero .vh-live{font-size:10.5px;font-weight:800;color:#fff;background:rgba(255,255,255,.16);
   border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:5px 10px;white-space:nowrap}
-#visitsHero .vh-body{display:flex;align-items:flex-end;gap:18px;margin-top:14px;position:relative;z-index:1}
-#visitsHero .vh-total{flex:0 0 auto;min-width:132px}
-#visitsHero .vh-total>span{display:block;font-size:11.5px;font-weight:800;color:rgba(255,255,255,.86)}
-#visitsHero .vh-total>strong{display:block;font-size:42px;line-height:1.02;font-weight:900;letter-spacing:-1.2px;color:#fff;
-  text-align:start;font-variant-numeric:tabular-nums}
-#visitsHero .vh-total>small{display:block;margin-top:5px;font-size:10.5px;font-weight:600;color:rgba(255,255,255,.72);line-height:1.5}
-#visitsHero .vh-grid{flex:1 1 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;min-width:0}
-#visitsHero .vh-cell{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.16);border-radius:12px;
-  padding:8px 9px;min-width:0}
-#visitsHero .vh-cell>span{display:block;font-size:10.5px;font-weight:800;color:rgba(255,255,255,.84);
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#visitsHero .vh-cell>strong{display:block;margin-top:4px;font-size:18px;font-weight:900;color:#fff;text-align:start;font-variant-numeric:tabular-nums}
-#visitsHero .vh-more{display:inline-flex;align-items:center;gap:6px;margin-top:13px;padding:6px 12px;border-radius:999px;
+#visitsHero .vh-more{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;
   background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.2);color:#fff;font-size:11.5px;font-weight:800;
-  text-decoration:none;cursor:pointer;position:relative;z-index:1}
+  text-decoration:none;cursor:pointer;font-family:inherit}
 #visitsHero .vh-more:hover{background:rgba(255,255,255,.26)}
 @media(max-width:900px){
-  #visitsHero{padding:13px 13px 12px;border-radius:16px}
-  #visitsHero .vh-body{flex-direction:column;align-items:stretch;gap:9px}
-  #visitsHero .vh-total{min-width:0}
-  #visitsHero .vh-total>strong{font-size:34px;letter-spacing:-.6px}
-  #visitsHero .vh-total>small{margin-top:3px;font-size:10px}
-  #visitsHero .vh-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-  #visitsHero .vh-cell{padding:7px 7px;border-radius:10px}
-  #visitsHero .vh-cell>span{font-size:9.5px}
-  #visitsHero .vh-cell>strong{margin-top:3px;font-size:15px}
-  #visitsHero .vh-opt{display:none}
-  #visitsHero .vh-more{width:100%;justify-content:center;margin-top:10px;padding:7px 12px}
+  #visitsHero{padding:16px 14px 14px;border-radius:16px}
+  #visitsHero .vh-number{font-size:46px;letter-spacing:-1px}
+  #visitsHero .vh-more{width:100%;justify-content:center}
 }
 </style></head>
 <body>
@@ -662,62 +646,35 @@ html.dawly-add-mode .admin-brand{display:none!important}
     <section class="admin-context-bar" aria-live="polite"><div><span class="admin-context-kicker">مساحة العمل</span><h2 id="adminContextTitle">الرئيسية</h2><p id="adminContextHint">نظرة عامة على نشاط المتجر وأدوات الإدارة</p></div><span class="admin-context-date" id="adminContextDate"></span></section>
     <section class="admin-home admin-panel" id="dashboardPanel" role="tabpanel">
       <section class="visits-hero" id="visitsHero" aria-label="عداد زيارات المتجر">
-        <div class="vh-top">
-          <div><span class="vh-kicker">عداد الزيارات</span><h2>زيارات المتجر</h2></div>
+        <span class="vh-kicker">عداد الزيارات</span>
+        <strong class="vh-number" id="visitsHeroTotal">—</strong>
+        <span class="vh-caption">زيارة للموقع</span>
+        <div class="vh-foot">
           <span class="vh-live" id="visitsHeroStatus">جارٍ التحديث…</span>
+          <button type="button" class="vh-more" data-visits-open-analytics>التفاصيل الكاملة ←</button>
         </div>
-        <div class="vh-body">
-          <div class="vh-total">
-            <span>إجمالي الزيارات</span>
-            <strong id="visitsHeroTotal">—</strong>
-            <small>كل الزيارات المسجلة منذ بداية العداد</small>
-          </div>
-          <div class="vh-grid">
-            <div class="vh-cell"><span>اليوم</span><strong id="visitsHeroToday">—</strong></div>
-            <div class="vh-cell"><span>أمس</span><strong id="visitsHeroYesterday">—</strong></div>
-            <div class="vh-cell"><span>آخر 7 أيام</span><strong id="visitsHeroWeek">—</strong></div>
-            <div class="vh-cell"><span>آخر 30 يومًا</span><strong id="visitsHeroMonth">—</strong></div>
-            <div class="vh-cell"><span>زوار فريدون<span class="vh-opt"> (30 يومًا)</span></span><strong id="visitsHeroUnique">—</strong></div>
-          </div>
-        </div>
-        <button type="button" class="vh-more" data-visits-open-analytics>التفاصيل الكاملة ←</button>
       </section>
       <script id="dawly-visits-hero">
       (function(){
         var root=document.getElementById("visitsHero");
         if(!root)return;
-        function set(id,value){var el=document.getElementById(id);if(el)el.textContent=value;}
-        function fmt(n){try{return Number(n||0).toLocaleString("ar-EG");}catch(e){return String(n||0);}}
-        function dayKey(offset){
-          var d=new Date(Date.now()+offset*86400000);
-          try{return new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit"}).format(d);}
-          catch(e){return d.toISOString().slice(0,10);}
-        }
-        function shiftKey(key,offset){
-          var d=new Date(key+"T12:00:00Z");d.setUTCDate(d.getUTCDate()+offset);return d.toISOString().slice(0,10);
-        }
-        function getJSON(url){return fetch(url,{cache:"no-store",headers:{accept:"application/json"}}).then(function(r){if(!r.ok)throw new Error(String(r.status));return r.json();});}
-        var today=dayKey(0),monthStart=shiftKey(today,-29);
+        var totalEl=document.getElementById("visitsHeroTotal");
         var statusEl=document.getElementById("visitsHeroStatus");
-        Promise.all([
-          getJSON("/api/visit-counts?day="+encodeURIComponent(today)),
-          getJSON("/api/visit-counts?from="+encodeURIComponent(monthStart)+"&to="+encodeURIComponent(today))
-        ]).then(function(res){
-          var live=res[0]||{},range=res[1]||{},daily=Array.isArray(range.daily)?range.daily:[];
-          function countDay(day){for(var i=0;i<daily.length;i++){if(daily[i]&&daily[i].day===day)return Number(daily[i].count)||0;}return 0;}
-          var week=0;for(var i=0;i<7;i++)week+=countDay(shiftKey(today,i-6));
-          var month=0;for(var j=0;j<daily.length;j++)month+=Number(daily[j]&&daily[j].count)||0;
-          set("visitsHeroTotal",fmt(live.total));
-          set("visitsHeroToday",fmt(live.today));
-          set("visitsHeroYesterday",fmt(countDay(shiftKey(today,-1))));
-          set("visitsHeroWeek",fmt(week));
-          set("visitsHeroMonth",fmt(month));
-          set("visitsHeroUnique",fmt(range.uniqueVisitors));
-          if(statusEl)statusEl.textContent="آخر تحديث "+new Date().toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"});
-        }).catch(function(error){
-          console.warn("Visits hero load failed:",error);
-          if(statusEl)statusEl.textContent="تعذر التحديث";
-        });
+        function fmt(n){try{return Number(n||0).toLocaleString("ar-EG");}catch(e){return String(n||0);}}
+        function cairoDay(){
+          try{return new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());}
+          catch(e){return new Date().toISOString().slice(0,10);}
+        }
+        fetch("/api/visit-counts?day="+encodeURIComponent(cairoDay()),{cache:"no-store",headers:{accept:"application/json"}})
+          .then(function(response){if(!response.ok)throw new Error(String(response.status));return response.json();})
+          .then(function(data){
+            if(totalEl)totalEl.textContent=fmt(data&&data.total);
+            if(statusEl)statusEl.textContent="آخر تحديث "+new Date().toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"});
+          })
+          .catch(function(error){
+            console.warn("Visits hero load failed:",error);
+            if(statusEl)statusEl.textContent="تعذر التحديث";
+          });
         root.addEventListener("click",function(event){
           var trigger=event.target.closest("[data-visits-open-analytics]");
           if(!trigger)return;
@@ -727,7 +684,7 @@ html.dawly-add-mode .admin-brand{display:none!important}
         });
       })();
       </script>
-      <div class="admin-welcome"><div><span class="admin-eyebrow">لوحة التحكم</span><h2>أهلاً بك في إدارة المتجر 👋</h2><p>تابع منتجاتك وطلبات العملاء وكل نشاط المتجر من مكان واحد.</p></div><a class="link light" href="index.html">فتح المتجر ↗</a></div>
+            <div class="admin-welcome"><div><span class="admin-eyebrow">لوحة التحكم</span><h2>أهلاً بك في إدارة المتجر 👋</h2><p>تابع منتجاتك وطلبات العملاء وكل نشاط المتجر من مكان واحد.</p></div><a class="link light" href="index.html">فتح المتجر ↗</a></div>
       <article class="overview-panel" id="stockNotificationCard" style="margin:0 0 18px;border:1px solid #f0dfe0"><div class="overview-panel-head"><div><h4>🔔 تنبيهات المخزون على الموبايل</h4><small>إشعار عند نفاد منتج أو وصوله للحد الأدنى أثناء فتح لوحة الإدارة</small></div><span class="overview-chip" id="stockNotificationState">غير مفعّلة</span></div><p class="muted" style="margin:8px 0 12px">التنبيهات مجانية. اسمح للمتصفح بإرسال الإشعارات، واترك لوحة الإدارة مفتوحة لاستقبال التنبيه عند تغيّر المخزون.</p><div class="actions"><button type="button" class="red" id="enableStockNotifications">تفعيل إشعارات الموبايل</button><button type="button" class="light" id="testStockNotification">إرسال إشعار تجريبي</button></div><p class="status" id="stockNotificationStatus" aria-live="polite" style="margin-top:10px"></p></article>
       <section class="overview-section" aria-label="ملخص أداء المتجر">
         <div class="overview-heading"><div><span class="admin-eyebrow">نظرة سريعة</span><h3>أداء المتجر</h3></div><button type="button" class="light" id="overviewRefresh">تحديث البيانات</button></div>
