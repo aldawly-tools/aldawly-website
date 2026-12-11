@@ -656,25 +656,30 @@
     syncCategorySelection();
   }
   function brandLogoForFilter(label) {
-    // Logos come from the site's own image store (D1, edge-cached) instead of
-    // external sites, so a brand logo can never fail because another site is slow.
+    // Every brand logo lives in the site's own image store (D1, edge-cached),
+    // so a logo never depends on another website being up. Uploaded by the owner.
     const logos = {
-      "gesipa":"assets/brands/gesipa.webp",
-      "luxtools":"assets/brands/lux-tools.webp",
       "bahco":"/fb-product-image?id=brand_logo_bahco",
-      "koken":"assets/brands/koken.webp",
-      "modeco":"/fb-product-image?id=brand_logo_modeco",
-      "normex":"assets/brands/normex.webp",
-      "riss":"assets/brands/riss.webp",
+      "beta":"/fb-product-image?id=brand_logo_beta",
       "bosch":"/fb-product-image?id=brand_logo_bosch",
-      "knipex":"/fb-product-image?id=brand_logo_knipex",
-      "wera":"/fb-product-image?id=brand_logo_wera",
-      "wurth":"/fb-product-image?id=brand_logo_wurth",
+      "elora":"/fb-product-image?id=brand_logo_elora",
+      "gesipa":"/fb-product-image?id=brand_logo_gesipa",
       "hazet":"/fb-product-image?id=brand_logo_hazet",
-      "tetools":"/fb-product-image?id=brand_logo_te_tools",
+      "knipex":"/fb-product-image?id=brand_logo_knipex",
+      "koken":"/fb-product-image?id=brand_logo_koken",
+      "luxtools":"/fb-product-image?id=brand_logo_luxtools",
+      "modeco":"/fb-product-image?id=brand_logo_modeco",
+      "nes":"/fb-product-image?id=brand_logo_nes",
+      "nissad":"/fb-product-image?id=brand_logo_nissad",
+      "normex":"/fb-product-image?id=brand_logo_normex",
       "ozito":"/fb-product-image?id=brand_logo_ozito",
-      "beta":"https://static.cdnlogo.com/logos/b/13/beta-tools.svg",
-      "elora":"/fb-product-image?id=brand_logo_elora"
+      "riss":"/fb-product-image?id=brand_logo_riss",
+      "swag":"/fb-product-image?id=brand_logo_swag",
+      "tetools":"/fb-product-image?id=brand_logo_te_tools",
+      "usag":"/fb-product-image?id=brand_logo_usag",
+      "wera":"/fb-product-image?id=brand_logo_wera",
+      "workpro":"/fb-product-image?id=brand_logo_workpro",
+      "wurth":"/fb-product-image?id=brand_logo_wurth"
     };
     const key = normalizeBrand(label);
     return logos[key] || "";

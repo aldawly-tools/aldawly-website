@@ -23,7 +23,7 @@
     "beta":"https://static.cdnlogo.com/logos/b/13/beta-tools.svg",
     "elora":"https://www.elora.de/wp-content/uploads/2021/02/elora-logo.png"
   };
-  var BRAND_LOGO_OVERRIDES={wurth:"brand_logo_wurth",knipex:"brand_logo_knipex",wera:"brand_logo_wera",elora:"brand_logo_elora",hazet:"brand_logo_hazet",bosch:"brand_logo_bosch",bahco:"brand_logo_bahco",modeco:"brand_logo_modeco",tetools:"brand_logo_te_tools",ozito:"brand_logo_ozito"};
+  var BRAND_LOGO_OVERRIDES={bahco:"brand_logo_bahco",beta:"brand_logo_beta",bosch:"brand_logo_bosch",elora:"brand_logo_elora",gesipa:"brand_logo_gesipa",hazet:"brand_logo_hazet",knipex:"brand_logo_knipex",koken:"brand_logo_koken",luxtools:"brand_logo_luxtools",modeco:"brand_logo_modeco",nes:"brand_logo_nes",nissad:"brand_logo_nissad",normex:"brand_logo_normex",ozito:"brand_logo_ozito",riss:"brand_logo_riss",swag:"brand_logo_swag",tetools:"brand_logo_te_tools",usag:"brand_logo_usag",wera:"brand_logo_wera",workpro:"brand_logo_workpro",wurth:"brand_logo_wurth"};
   var canonical={"wurth":"WÜRTH","wera":"Wera","knipex":"KNIPEX","bosch":"BOSCH","dewalt":"DEWALT","milwaukee":"Milwaukee","makita":"Makita","beta":"Beta","gesipa":"GESIPA","luxtools":"LUX-TOOLS","bahco":"BAHCO","koken":"KOKEN","modeco":"MODECO","normex":"Normex","riss":"RISS","elora":"ELORA","hazet":"HAZET","gedore":"GEDORE"};
   function render(products){
     if(!Array.isArray(products))return;

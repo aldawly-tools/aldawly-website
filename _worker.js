@@ -508,6 +508,17 @@ async function handleAdminBrandLogo(request, env) {
   if (dataUrl.length > 900000) return new Response(JSON.stringify({error:"Image too large."}), {status:413, headers:{"content-type":"application/json; charset=utf-8"}});
   const saved = await saveBrandLogo(env, id, scale, dataUrl);
   if (!saved) return new Response(JSON.stringify({error:"Could not store the logo."}), {status:503, headers:{"content-type":"application/json; charset=utf-8"}});
+  // A replaced logo keeps its image id, so the edge copy of the old one has to go
+  // or every page would keep showing the previous logo until the cache expired.
+  try {
+    const origin = new URL(request.url).origin;
+    const cache = caches.default;
+    await cache.delete(new Request(origin + "/img/" + encodeURIComponent(id), {method:"GET"}));
+    await cache.delete(new Request(origin + "/fb-product-image?id=" + encodeURIComponent(id), {method:"GET"}));
+    await cache.delete(new Request(origin + "/api/brand-logos", {method:"GET"}));
+  } catch (error) {
+    console.warn("Brand logo cache purge failed", safeErrorMessage(error));
+  }
   return new Response(JSON.stringify({ok:true, id, scale, bytes:Math.floor(dataUrl.length * 3 / 4)}), {status:200, headers:{"content-type":"application/json; charset=utf-8", "cache-control":"no-store"}});
 }
 
