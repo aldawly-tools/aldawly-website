@@ -1455,6 +1455,132 @@ async function handleOneSignalKey(request, env) {
 }
 
 /* Called by customer-orders.js right after a new order document is written. */
+/* ---------------- POST /api/order ----------------
+   Saves the order in D1 before the page relies on anything that needs a third-party
+   script. The Firestore copy in customer-orders.js is richer, but it needs the gstatic
+   Firebase module to load; when that import fails nothing was saved and the only record
+   of the order was the WhatsApp message the customer may never send. This endpoint runs
+   on the site's own worker, so it is the copy that always lands. One row per order
+   number, so a retry or the notify-order call cannot duplicate it. */
+async function ensureOrderTable(env) {
+  if (!env || !env.VISITS_DB) return null;
+  await env.VISITS_DB.prepare("CREATE TABLE IF NOT EXISTS web_orders (order_number TEXT PRIMARY KEY, created_at INTEGER NOT NULL, visit_day TEXT NOT NULL, payload TEXT NOT NULL)").run();
+  return env.VISITS_DB;
+}
+
+function cleanOrderItem(item) {
+  return {
+    name: String(item && item.name || "منتج").slice(0, 160),
+    qty: Math.max(1, Math.min(99, Number(item && item.qty) || 1)),
+    unitPrice: String(item && item.unitPrice || "عند الاستفسار").slice(0, 80),
+    unitPriceAmount: typeof (item && item.unitPriceAmount) === "number" && Number.isFinite(item.unitPriceAmount) ? item.unitPriceAmount : null,
+    code: String(item && item.code || "").slice(0, 80),
+    brand: String(item && item.brand || "").slice(0, 80)
+  };
+}
+
+async function handleOrderSave(request, env) {
+  if (request.method !== "POST") return visitJson({ error: "Method not allowed" }, 405, request);
+  const origin = request.headers.get("Origin") || "";
+  const self = new URL(request.url).origin;
+  if (origin && origin !== self) return visitJson({ error: "Forbidden" }, 403, request);
+  let body;
+  try { body = await request.json(); } catch { return visitJson({ error: "Invalid JSON" }, 400, request); }
+  const orderNumber = String(body.orderNumber || "").trim();
+  if (!/^DW-[0-9]{8}$/.test(orderNumber)) return visitJson({ error: "Invalid order number" }, 400, request);
+  const customerName = String(body.customerName || "").trim().slice(0, 80);
+  const customerPhone = String(body.customerPhone || "").replace(/[^0-9]/g, "").slice(0, 15);
+  const customerAddress = String(body.customerAddress || "").trim().slice(0, 300);
+  if (!customerName || !/^[0-9]{8,15}$/.test(customerPhone) || !customerAddress) {
+    return visitJson({ error: "بيانات الطلب غير مكتملة." }, 400, request);
+  }
+  const items = Array.isArray(body.items) ? body.items.slice(0, 50).map(cleanOrderItem) : [];
+  if (!items.length) return visitJson({ error: "لا يوجد منتجات في الطلب." }, 400, request);
+  const payload = {
+    orderNumber,
+    customerName,
+    customerPhone,
+    customerAddress,
+    notes: String(body.notes || "").slice(0, 300),
+    items,
+    totalText: String(body.totalText || "").slice(0, 1000),
+    productSubtotal: Math.max(0, Number(body.productSubtotal) || 0),
+    totalIsComplete: !!body.totalIsComplete,
+    status: "new",
+    source: "website",
+    whatsappStatus: "awaiting_customer_send"
+  };
+  const db = await ensureOrderTable(env).catch(error => { console.error("Order table unavailable:", error && error.message); return null; });
+  if (!db) return visitJson({ error: "تعذر حفظ الطلب الآن." }, 503, request);
+  let duplicate = false;
+  try {
+    const day = cairoDayKey(new Date());
+    const inserted = await db.prepare("INSERT OR IGNORE INTO web_orders (order_number, created_at, visit_day, payload) VALUES (?, ?, ?, ?)")
+      .bind(orderNumber, Date.now(), day, JSON.stringify(payload)).run();
+    duplicate = !!(inserted.meta && inserted.meta.changes === 0);
+  } catch (error) {
+    console.error("Order save failed:", error && error.message);
+    return visitJson({ error: "تعذر حفظ الطلب الآن." }, 503, request);
+  }
+  /* Tell the owner's phone from here too: if the Firestore module never loaded, its
+     notify-order call never happens, and this would otherwise be a silent order. */
+  let push = { sent: false, reason: "duplicate" };
+  try {
+    await ensurePushState(env);
+    const marker = await env.VISITS_DB.prepare("INSERT OR IGNORE INTO push_state(key, last_sent_at, pending) VALUES(?, 0, 0)").bind("order:" + orderNumber).run();
+    if (!(marker.meta && marker.meta.changes === 0)) {
+      push = await sendAdminPush(env, {
+        title: "\u{1F6D2} طلب جديد من متجر الدولي",
+        body: "الطلب " + orderNumber + " — " + customerName + (payload.totalText ? " — " + payload.totalText.slice(0, 80) : ""),
+        data: { kind: "order", orderNumber }
+      });
+    }
+  } catch (error) {
+    console.error("Order push failed:", error && error.message);
+    push = { sent: false, reason: "error" };
+  }
+  return visitJson({ ok: true, orderNumber, stored: true, duplicate, push }, 200, request);
+}
+
+/* GET /api/admin/orders — owner only. The D1 copy of the orders, so an order that never
+   reached Firestore is still visible in the panel. */
+async function handleAdminOrders(request, env) {
+  if (request.method !== "GET") return visitJson({ error: "Method not allowed" }, 405, request);
+  const auth = await adminEmailFromRequest(request);
+  if (auth.error) return visitJson({ error: auth.error }, auth.status || 401, request);
+  const db = await ensureOrderTable(env).catch(() => null);
+  if (!db) return visitJson({ error: "Storage unavailable." }, 503, request);
+  try {
+    const result = await db.prepare("SELECT order_number, created_at, payload FROM web_orders ORDER BY created_at DESC LIMIT 200").all();
+    const items = (result.results || []).map(row => {
+      let stored = {};
+      try { stored = JSON.parse(String(row.payload || "{}")); } catch (_) {}
+      return Object.assign({}, stored, {orderNumber: String(row.order_number), createdAt: Number(row.created_at) || 0});
+    });
+    return visitJson({ items }, 200, request);
+  } catch (error) {
+    console.error("Admin orders read failed:", error && error.message);
+    return visitJson({ error: "تعذر تحميل الطلبات المحفوظة." }, 503, request);
+  }
+}
+
+/* DELETE /api/admin/order?number=DW-12345678 — owner only. */
+async function handleAdminOrderDelete(request, env) {
+  if (request.method !== "DELETE") return visitJson({ error: "Method not allowed" }, 405, request);
+  const auth = await adminEmailFromRequest(request);
+  if (auth.error) return visitJson({ error: auth.error }, auth.status || 401, request);
+  const number = new URL(request.url).searchParams.get("number") || "";
+  if (!/^DW-[0-9]{8}$/.test(number)) return visitJson({ error: "Invalid order number" }, 400, request);
+  const db = await ensureOrderTable(env).catch(() => null);
+  if (!db) return visitJson({ error: "Storage unavailable." }, 503, request);
+  try {
+    await db.prepare("DELETE FROM web_orders WHERE order_number = ?").bind(number).run();
+    return visitJson({ ok: true, orderNumber: number }, 200, request);
+  } catch (error) {
+    return visitJson({ error: "تعذر حذف الطلب." }, 503, request);
+  }
+}
+
 async function handleNotifyOrder(request, env, ctx) {
   if (request.method !== "POST") return visitJson({ error: "Method not allowed" }, 405, request);
   const origin = request.headers.get("Origin") || "";
@@ -3283,6 +3409,9 @@ async function serveStore(request, env, ctx) {
     if (url.pathname === "/api/admin/visits") return handleAdminVisits(request, env);
     if (url.pathname === "/api/visit-counts") return handleVisitCounts(request, env, ctx);
     if (url.pathname === "/api/notify-order") return handleNotifyOrder(request, env, ctx);
+    if (url.pathname === "/api/order") return handleOrderSave(request, env);
+    if (url.pathname === "/api/admin/orders") return handleAdminOrders(request, env);
+    if (url.pathname === "/api/admin/order") return handleAdminOrderDelete(request, env);
     if (url.pathname === "/api/admin/onesignal-key") return handleOneSignalKey(request, env);
     if (url.pathname === "/api/product-view-count") return handleProductViewCount(request, env);
     if (url.pathname === "/api/traffic-source") return handleTrafficSource(request, env);

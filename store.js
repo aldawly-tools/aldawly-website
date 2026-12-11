@@ -1950,22 +1950,72 @@
     });
   });
 
+  /* The Firestore copy of an order lives in customer-orders.js, a module that imports
+     Firebase from gstatic. If that import fails (blocked CDN, ad blocker, bad mobile
+     network) the order was saved nowhere while the cart was already emptied, and the only
+     record was the WhatsApp message the customer may never send. This posts the order to
+     the site's own worker instead, and the cart is only cleared once a save is confirmed. */
+  function persistOrderBackup(order, totals) {
+    return fetch("/api/order", {
+      method: "POST",
+      headers: {"content-type": "application/json", "accept": "application/json"},
+      body: JSON.stringify({
+        orderNumber: order.number,
+        customerName: order.customerName,
+        customerPhone: order.customerPhone,
+        customerAddress: order.customerAddress,
+        items: order.orderItems,
+        totalText: totals.totalText,
+        productSubtotal: totals.productSubtotal,
+        totalIsComplete: totals.totalIsComplete
+      })
+    }).then(function (response) {
+      return response.ok;
+    }).catch(function (error) {
+      console.warn("Order backup failed:", error);
+      return false;
+    });
+  }
+  /* Saved means either copy landed: the worker row or the Firestore document. */
+  function waitForOrderSave(orderNumber, backupPromise) {
+    return new Promise(function (resolve) {
+      let settled = false;
+      function finish(saved) {
+        if (settled) return;
+        settled = true;
+        window.removeEventListener("dawly:order-saved", onSaved);
+        resolve(saved);
+      }
+      function onSaved(event) {
+        const detail = event && event.detail;
+        if (detail && String(detail.orderNumber) === String(orderNumber)) finish(!!detail.saved);
+      }
+      window.addEventListener("dawly:order-saved", onSaved);
+      backupPromise.then(function (ok) { if (ok) finish(true); }).catch(function () {});
+      window.setTimeout(function () { finish(false); }, 5000);
+    });
+  }
   checkout.addEventListener("click", function() {
     if (checkout.disabled || !cart.length) return;
     pendingOrder = buildOrderDraft();
     if (!pendingOrder) return;
     const order = pendingOrder;
+    const orderTotals = {
+      totalText: cartPricing().pricedCount === cartPricing().itemCount
+        ? "إجمالي المنتجات: " + money(cartPricing().total)
+        : "الإجمالي النهائي بعد تأكيد الأسعار",
+      productSubtotal: cartPricing().total,
+      totalIsComplete: cartPricing().pricedCount === cartPricing().itemCount
+    };
     // Save a durable order snapshot for the independent customer account and admin dashboard.
     // The existing WhatsApp hand-off remains unchanged.
     try {
       window.dispatchEvent(new CustomEvent("dawly:order-ready", {detail:{
         orderNumber:order.number, customerName:order.customerName,
         customerPhone:order.customerPhone, customerAddress:order.customerAddress,
-        items:order.orderItems, totalText:cartPricing().pricedCount === cartPricing().itemCount
-          ? "إجمالي المنتجات: " + money(cartPricing().total)
-          : "الإجمالي النهائي بعد تأكيد الأسعار",
-        productSubtotal:cartPricing().total,
-        totalIsComplete:cartPricing().pricedCount === cartPricing().itemCount
+        items:order.orderItems, totalText:orderTotals.totalText,
+        productSubtotal:orderTotals.productSubtotal,
+        totalIsComplete:orderTotals.totalIsComplete
       }}));
     } catch (orderEventError) { console.warn("تعذر تجهيز سجل الطلب:", orderEventError); }
     if (typeof window.DAWLY_TRACK_CONVERSION === "function") {
@@ -2014,10 +2064,20 @@
       console.error("Packing slip generation failed:", error);
       alert("تم فتح واتساب، لكن تعذر تنزيل ورقة تجهيز الطلب. حاول تحديث الصفحة وإعادة الطلب.");
     });
-    // The order snapshot is already prepared and WhatsApp has been opened.
-    // Clear only the shopping cart; keep the prepared order and PDF data intact.
-    cart = [];
-    renderCartAndProductCards();
+    // The order snapshot is already prepared and WhatsApp has been opened. Clear the cart
+    // only after a copy of the order is confirmed saved, so a failed save cannot lose it.
+    const backupPromise = persistOrderBackup(order, orderTotals);
+    waitForOrderSave(order.number, backupPromise).then(function (saved) {
+      if (saved) {
+        cart = [];
+        renderCartAndProductCards();
+        return;
+      }
+      if (summary) {
+        summary.textContent = "تم فتح واتساب، لكننا لم نتأكد من حفظ الطلب رقم " + order.number +
+          " على السيرفر. سلة الطلب لم تُمسح. أرسل الرسالة على واتساب، أو اضغط إرسال الطلب مرة أخرى بعد لحظات.";
+      }
+    });
   });
 
   // Keep the active checkout field visible when the mobile keyboard opens.
