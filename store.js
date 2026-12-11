@@ -58,6 +58,8 @@
     if (!open && openMobileMenuButton) openMobileMenuButton.focus();
   }
   let activeCategory = "الكل";
+  const categoryParam = new URLSearchParams(window.location.search).get("category");
+  if (categoryParam) activeCategory = categoryParam;
   let activeBrand = (new URLSearchParams(window.location.search).get("brand") || "").trim();
   let query = "";
   let scannedBarcode = "";

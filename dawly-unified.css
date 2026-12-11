@@ -12243,6 +12243,11 @@ html body#v3root .masthead .main-nav .nav-link:not(.active):focus-visible,
  .masthead .main-nav .header-brands-menu{position:absolute!important;top:100%!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;width:min(350px,calc(100vw - 24px))!important}
 }
 
+/* Category names replace the brands in the header dropdown; preserve the existing nav layout. */
+.masthead .main-nav .header-category-menu { grid-template-columns: repeat(2, minmax(130px, 1fr)) !important; width: min(430px, calc(100vw - 24px)) !important; }
+.masthead .main-nav .header-category-menu a { min-height: 42px !important; font-size: 13px !important; }
+@media(max-width:700px){ .masthead .main-nav .header-category-menu { grid-template-columns: repeat(2,minmax(0,1fr)) !important; width:min(350px,calc(100vw - 24px)) !important; } }
+
 /* Final specificity pass for pages whose existing theme uses #v3root !important rules. */
 @media (min-width: 701px) {
  html body#v3root#v3root .masthead-grid,
