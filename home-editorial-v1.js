@@ -68,6 +68,7 @@
   var css = ''
     + 'html.hdk main[data-page="home"] > *:not(.ed-wrap){display:none!important}'
     + 'html.hdk .ed-wrap{max-width:1240px!important;margin:0 auto!important;padding:18px 16px 130px!important}'
+    + 'html.hdk .ed-strip{display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;margin:2px 0 16px!important;padding:9px 14px!important;border-radius:999px!important;background:rgba(255,255,255,.045)!important;border:1px solid rgba(255,255,255,.08)!important;color:#aab3be!important;-webkit-text-fill-color:#aab3be!important;font-size:12.5px!important;font-weight:800!important;letter-spacing:.2px!important;text-align:center!important}'
     + 'html.hdk .ed-band{position:relative!important;border-radius:26px!important;background:linear-gradient(165deg,#1b1e25 0%,#121419 100%)!important;border:1px solid rgba(255,255,255,.08)!important;padding:24px 18px 20px!important;margin:0 0 24px!important;overflow:hidden!important}'
     + 'html.hdk .ed-top{display:grid!important;grid-template-columns:1fr!important;gap:18px!important;align-items:center!important}'
     + 'html.hdk .ed-kick{display:inline-flex!important;align-items:center!important;gap:8px!important;padding:7px 14px!important;border-radius:999px!important;background:rgba(216,31,54,.16)!important;border:1px solid rgba(216,31,54,.34)!important;color:#ff6b7c!important;font-size:12px!important;font-weight:900!important;letter-spacing:.2px!important;-webkit-text-fill-color:#ff6b7c!important}'
@@ -262,6 +263,10 @@
       if (!blocks[blocks.length - 1].all) blocks[blocks.length - 1].all = true;
       var wrap = document.createElement('div');
       wrap.className = 'ed-wrap';
+      var strip = document.createElement('div');
+      strip.className = 'ed-strip';
+      strip.textContent = '\u0639\u062f\u0629 \u0623\u0635\u0644\u064a\u0629 \u0648\u0645\u0633\u062a\u0648\u0631\u062f\u0629 \u00b7 \u0636\u0645\u0627\u0646';
+      wrap.appendChild(strip);
       blocks.forEach(function (b) { wrap.appendChild(band(b)); });
       main.appendChild(wrap);
       hideOthers();
