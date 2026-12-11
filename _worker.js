@@ -206,7 +206,7 @@ function render(products) {
   const factsHtml = '<section class="facts"><h2>معلومات المتجر</h2><ul>' +
     '<li><strong>المتجر:</strong> الدولي للعدد الأصلية والمستوردة (Aldawly Tools) — عدد وأدوات أصلية ومستوردة.</li>' +
     '<li><strong>بنبيع إيه:</strong> عدد يدوية وكهربائية، أدوات قياس، بنط وريش تخريم، مفاتيح وأطقم لقم، بنس وقواطع، ومستلزمات وتجهيزات ورش.</li>' +
-    '<li><strong>الماركات:</strong> WÜRTH، KNIPEX، WERA، BOSCH، HAZET، GESIPA، LUX-TOOLS، BAHCO، Beta، ELORA، KOKEN، MODECO، Nes، Normex، RISS، Swag، Usag، T&amp;E TOOLS، Ozito. صفحة كل ماركة: <a href="' + SITE + '/brands">' + SITE + '/brands</a></li>' +
+    '<li><strong>الماركات:</strong> WÜRTH، KNIPEX، WERA، BOSCH، HAZET، GESIPA، LUX-TOOLS، BAHCO، Beta، ELORA، KOKEN، MODECO، Nes، Normex، RISS، Swag، Usag، T&amp;E TOOLS، Ozito. صفحة كل ماركة: <a href="' + SITE + '/brands/">' + SITE + '/brands/</a></li>' +
     '<li><strong>العنوان:</strong> طنطا (قسم ٢)، قسم ثان طنطا، محافظة الغربية ٦٦٣٥٠٢٤ — مصر.</li>' +
     '<li><strong>مواعيد العمل:</strong> الاثنين إلى السبت ٩:٠٠ ص – ١٠:٣٠ م، والأحد ٩:٠٠ ص – ٥:٠٠ م.</li>' +
     '<li><strong>أرقام الطلبات:</strong> ٠١٠٢٤٧٨٧٢٢٢ و ٠١٠٠٢٨٧٨٣٠١ — واتساب على نفس الرقمين.</li>' +
@@ -228,7 +228,7 @@ function render(products) {
     '<script type="application/ld+json">' + safeSchema + '</script></head><body><header class="head"><div class="wrap"><h1>كتالوج الدولي للعدد الأصلية والمستوردة</h1><p>المصدر الرسمي لمعلومات المتجر: المنتجات والأسعار والماركات والعنوان والمواعيد وأرقام الطلبات.</p></div></header>' +
     '<main class="wrap"><p class="status">عدد المنتجات المعروضة: ' + rows.length + ' — آخر تحديث: ' + esc(dateLabel(now)) + ' بتوقيت القاهرة.</p>' +
     factsHtml + faqSection +
-    '<h2>المنتجات</h2>' + body + '<p><a href="' + SITE + '/offers.html">العروض الحالية</a> · <a href="' + SITE + '/products.html">كل المنتجات</a> · <a href="' + SITE + '/brands">كل الماركات</a></p></main></body></html>';
+    '<h2>المنتجات</h2>' + body + '<p><a href="' + SITE + '/offers">العروض الحالية</a> · <a href="' + SITE + '/products">كل المنتجات</a> · <a href="' + SITE + '/brands/">كل الماركات</a></p></main></body></html>';
 }
 
 
