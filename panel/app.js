@@ -84,8 +84,9 @@ async function loadStaticIndex() {
   try {
     const response = await fetch("/assets/products/index.json", { cache: "force-cache" });
     if (!response.ok) return;
-    const list = await response.json();
-    if (Array.isArray(list)) state.staticIds = new Set(list.map(String));
+    const payload = await response.json();
+    const list = Array.isArray(payload) ? payload : (payload && Array.isArray(payload.images) ? payload.images : []);
+    state.staticIds = new Set(list.map(String));
   } catch (_) { /* images fall back to the worker proxy */ }
 }
 
@@ -217,7 +218,7 @@ function productsScreen() {
       '<button class="clear" id="clearQ" type="button" aria-label="مسح البحث">✕</button>' +
     "</div>" +
     '<div class="chips" id="chips">' + chips + "</div>" +
-    '<div class="listmeta">' + meta + '<span>اسحب لتحميل صورة المنتج</span></div>' +
+    '<div class="listmeta">' + meta + '<span>اضغط على المنتج لتعديله</span></div>' +
     '<div class="plist" id="plist">' + body + "</div>" +
   "</section>";
 }
