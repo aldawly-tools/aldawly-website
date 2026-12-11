@@ -60,7 +60,9 @@
   let activeCategory = "الكل";
   const categoryParam = new URLSearchParams(window.location.search).get("category");
   if (categoryParam) activeCategory = categoryParam;
-  let activeBrand = (new URLSearchParams(window.location.search).get("brand") || "").trim();
+  // Brand landing pages (/brands/wurth and friends) scope the catalog with a
+  // data-brand-scope attribute instead of a query string.
+  let activeBrand = (new URLSearchParams(window.location.search).get("brand") || (document.body && document.body.getAttribute("data-brand-scope")) || "").trim();
   let query = "";
   let scannedBarcode = "";
   const pageSize = 12;
@@ -427,6 +429,10 @@
     };
     return labels[normalizeBrand(name)] || cleanProductCopy(name);
   }
+  function brandPageFor(label) {
+    const key = normalizeBrand(label).normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    return (key === "wurth" || key === "knipex" || key === "wera") ? "/brands/" + key : "";
+  }
   function productBrand(item) {
     const explicit = item.brand || item.brandName || item.manufacturer;
     if (explicit && String(explicit).trim()) return displayBrand(explicit);
@@ -469,7 +475,7 @@
       const key=entry[0], label=entry[1];
       const link=templates.has(key)?templates.get(key):document.createElement("a");
       link.className="brand-word brand-tile";
-      link.href="products.html?brand="+encodeURIComponent(label)+"#productGrid";
+      link.href=brandPageFor(label)||("products.html?brand="+encodeURIComponent(label)+"#productGrid");
       link.dataset.brandTarget=link.href;
       link.setAttribute("aria-label","منتجات "+label);
       link.removeAttribute("aria-disabled");
@@ -610,8 +616,15 @@
   }
 
   function drawCategories() {
+    // When the catalog is scoped to one brand, the category chips only list the
+    // categories that brand covers, so no chip can lead to an empty grid.
+    const scopeProducts = activeBrand
+      ? products.filter(function (item) {
+          return normalizeBrand(productBrand(item) || "بدون ماركة") === normalizeBrand(activeBrand);
+        })
+      : products;
     const categoryCounts = new Map();
-    products.forEach(function (item) {
+    scopeProducts.forEach(function (item) {
       const group = categoryGroupOf(item);
       if (group) categoryCounts.set(group, (categoryCounts.get(group) || 0) + 1);
     });
@@ -619,13 +632,13 @@
     const categoryCards = isHomePage
       ? categories.slice().sort(function(a,b){ return (categoryCounts.get(b)||0) - (categoryCounts.get(a)||0); }).slice(0,4)
       : categories;
-    tiles.innerHTML = '<button class="category-tile category-row-card all" type="button" data-category="الكل"><span class="category-photo"><img src="' + categoryImage("ورش") + '" alt="" width="104" height="94" loading="lazy" decoding="async"><span class="category-photo-shade"></span><span class="category-icon">' + categoryIcon("ورش") + '</span></span><span class="category-copy"><strong>جميع الأقسام</strong><small class="category-availability">● متاح للتصفح</small><b>' + products.length + ' منتج</b><span class="category-browse">تصفح القسم ←</span></span></button>' +
+    if (tiles) tiles.innerHTML = '<button class="category-tile category-row-card all" type="button" data-category="الكل"><span class="category-photo"><img src="' + categoryImage("ورش") + '" alt="" width="104" height="94" loading="lazy" decoding="async"><span class="category-photo-shade"></span><span class="category-icon">' + categoryIcon("ورش") + '</span></span><span class="category-copy"><strong>جميع الأقسام</strong><small class="category-availability">● متاح للتصفح</small><b>' + products.length + ' منتج</b><span class="category-browse">تصفح القسم ←</span></span></button>' +
       categoryCards.map(function (name) {
         const count = categoryCounts.get(name) || 0;
         const availability = count > 0 ? '● متاح للتصفح' : '● لا توجد منتجات';
         return '<button class="category-tile category-row-card" type="button" data-category="' + escapeHtml(name) + '"><span class="category-photo"><img src="' + categoryImage(name) + '" alt="" width="104" height="94" loading="lazy" decoding="async"><span class="category-photo-shade"></span><span class="category-icon">' + categoryIcon(name) + '</span></span><span class="category-copy"><strong>' + escapeHtml(name) + '</strong><small class="category-availability' + (count > 0 ? ' is-available' : ' is-empty') + '">' + availability + '</small><b>' + count + ' منتج</b><span class="category-browse">تصفح القسم ←</span></span></button>';
       }).join("");
-    filterBar.innerHTML = '<button class="filter-chip active" type="button" data-category="الكل">كل المنتجات <span class="filter-count">' + products.length + '</span></button>' +
+    if (filterBar) filterBar.innerHTML = '<button class="filter-chip active" type="button" data-category="الكل">كل المنتجات <span class="filter-count">' + scopeProducts.length + '</span></button>' +
       categories.map(function (name) {
         const count = categoryCounts.get(name) || 0;
         return '<button class="filter-chip" type="button" data-category="' + escapeHtml(name) + '">' + escapeHtml(name) + ' <span class="filter-count">' + count + '</span></button>';
