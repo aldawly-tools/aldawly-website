@@ -1,63 +1,81 @@
-/* لوحة الإدارة الجديدة — الدولي
-   Read-only until the owner signs in. Products come from the same /products.json
-   the shop serves, so this page shows exactly what the store shows. */
+/* لوحة الإدارة — الدولي
+   A second, mobile-first admin page beside /admin. It reads the catalogue from the same
+   products.json the shop serves and writes through the same Firestore documents and the
+   same worker endpoints as /admin, so nothing here needs the old panel to change. */
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
+import {
+  getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut,
+  setPersistence, browserLocalPersistence
+} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
+import {
+  getFirestore, initializeFirestore, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc,
+  collection, query, orderBy, limit, writeBatch, runTransaction, serverTimestamp, increment
+} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
+
+const ADMIN_LOGIN_EMAIL = "elgoharemahmoud@gmail.com";
+const ADMIN_EMAILS = new Set(["elgoharemahmoud@gmail.com", "ahmedelgohare90@gmail.com"]);
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
 const state = {
+  user: null,
+  authReady: false,
+  tab: "products",
   products: [],
   staticIds: new Set(),
   q: "",
   cat: "all",
   ready: false,
-  error: null
+  error: null,
+  orders: [],
+  ordersReady: false,
+  ordersError: null,
+  reviews: [],
+  reviewsReady: false,
+  reviewsError: null,
+  numbers: null,
+  numbersReady: false,
+  numbersError: null,
+  editor: null,
+  busy: false
 };
 
-/* ---------- helpers ---------- */
+let app, auth, db;
+
+/* ---------------- helpers ---------------- */
 
 const AR_MAP = { "أ": "ا", "إ": "ا", "آ": "ا", "ٱ": "ا", "ة": "ه", "ى": "ي", "ئ": "ي", "ؤ": "و" };
 function norm(value) {
   return String(value == null ? "" : value)
     .replace(/[\u064B-\u0652\u0670\u0640]/g, "")
     .replace(/[أإآٱةىئؤ]/g, ch => AR_MAP[ch] || ch)
-    .toLowerCase()
-    .replace(/\s+/g, " ")
-    .trim();
+    .toLowerCase().replace(/\s+/g, " ").trim();
 }
-
+function esc(value) {
+  return String(value == null ? "" : value)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
 function digits(value) {
   const raw = String(value == null ? "" : value).replace(/[^\d.]/g, "");
   if (!raw) return null;
   const num = Number(raw);
   return Number.isFinite(num) && num > 0 ? num : null;
 }
-
 function money(num) {
-  return num.toLocaleString("en-US", { maximumFractionDigits: 0 });
+  return Number(num || 0).toLocaleString("en-US", { maximumFractionDigits: 0 });
 }
-
 function priceOf(product) {
   const base = digits(product.price);
   const percent = Math.max(0, Math.min(90, Number(product.discountPercent) || 0));
-  if (base == null) return { kind: "inquiry", label: "السعر عند الاستفسار" };
-  if (percent > 0) {
-    const after = Math.round(base * (1 - percent / 100));
-    return { kind: "sale", base, after, percent };
-  }
+  if (base == null) return { kind: "inquiry" };
+  if (percent > 0) return { kind: "sale", base, after: Math.round(base * (1 - percent / 100)), percent };
   return { kind: "fixed", base };
 }
-
-function esc(value) {
-  return String(value == null ? "" : value)
-    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-}
-
-const PLACEHOLDER =
-  "data:image/svg+xml;charset=utf-8," +
-  encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128"><rect width="128" height="128" fill="#f1efeb"/><path d="M42 84l18-22 14 16 10-12 16 18z" fill="#dcd8d1"/><circle cx="48" cy="46" r="8" fill="#dcd8d1"/></svg>');
-
+const PLACEHOLDER = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128"><rect width="128" height="128" fill="#f1efeb"/><path d="M42 84l18-22 14 16 10-12 16 18z" fill="#dcd8d1"/><circle cx="48" cy="46" r="8" fill="#dcd8d1"/></svg>');
 function imageFor(product) {
   const direct = String(product.image || "").trim();
   if (/^(https?:)?\/\//.test(direct) || direct.startsWith("/")) return direct;
@@ -72,13 +90,111 @@ function imageFor(product) {
   }
   return PLACEHOLDER;
 }
-
-function brandLabel(product) {
-  const brand = String(product.brand || "").trim();
-  return brand || "";
+function idOf(product) { return String(product._docId || product.id || ""); }
+function dateText(value) {
+  if (!value) return "";
+  let date = value;
+  if (value && typeof value === "object" && value.seconds) date = new Date(value.seconds * 1000);
+  else date = new Date(value);
+  if (!Number.isFinite(date.getTime())) return "";
+  return date.toLocaleString("ar-EG", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 }
 
-/* ---------- data ---------- */
+let toastTimer = null;
+function toast(text, kind) {
+  const node = $("#toast");
+  if (!node) return;
+  node.textContent = text;
+  node.className = "toast show" + (kind ? " " + kind : "");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { node.className = "toast"; }, 3200);
+}
+function setSync(kind) {
+  const dot = $("#syncDot");
+  if (!dot) return;
+  dot.className = "syncedot" + (kind ? " " + kind : "");
+}
+
+/* ---------------- auth ---------------- */
+
+async function token() {
+  if (!auth || !auth.currentUser) throw new Error("انتهت الجلسة. سجّل الدخول من جديد.");
+  return auth.currentUser.getIdToken();
+}
+
+function renderLogin(messageText, busy) {
+  $("#view").innerHTML = '<section class="wrap login-wrap">' +
+    '<div class="login-card">' +
+      '<div class="login-head"><span class="mark">الدولي</span><small>لوحة الإدارة</small></div>' +
+      '<p class="login-note">سجّل الدخول بنفس حساب الإدارة اللي بتستخدمه في اللوحة القديمة.</p>' +
+      '<form id="loginForm" class="login-form">' +
+        '<label class="flabel" for="adminUsername">اسم المستخدم</label>' +
+        '<input class="finput" id="adminUsername" name="username" value="admin" autocomplete="username" autocapitalize="none">' +
+        '<label class="flabel" for="adminPassword">كلمة المرور</label>' +
+        '<input class="finput" id="adminPassword" name="password" type="password" autocomplete="current-password" placeholder="••••••••">' +
+        '<button class="btn primary wide" id="loginBtn" type="submit"' + (busy ? " disabled" : "") + '>' + (busy ? "جارٍ التحقق…" : "دخول") + "</button>" +
+      "</form>" +
+      '<p class="login-status" id="loginStatus">' + esc(messageText || "") + "</p>" +
+    "</div>" +
+  "</section>";
+  const form = $("#loginForm");
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    const username = String($("#adminUsername").value || "").trim().toLowerCase();
+    const password = $("#adminPassword").value;
+    if (username !== "admin") { $("#loginStatus").textContent = "اسم المستخدم غير صحيح."; return; }
+    if (!password) { $("#loginStatus").textContent = "اكتب كلمة المرور أولًا."; return; }
+    $("#loginBtn").disabled = true;
+    $("#loginStatus").textContent = "جارٍ التحقق…";
+    try {
+      await signInWithEmailAndPassword(auth, ADMIN_LOGIN_EMAIL, password);
+    } catch (error) {
+      const map = {
+        "auth/invalid-credential": "كلمة المرور غير صحيحة.",
+        "auth/wrong-password": "كلمة المرور غير صحيحة.",
+        "auth/too-many-requests": "محاولات كثيرة. استنى شوية وحاول تاني.",
+        "auth/network-request-failed": "مشكلة في الاتصال بالإنترنت."
+      };
+      $("#loginStatus").textContent = map[error.code] || ("تعذر الدخول: " + (error.code || error.message));
+      $("#loginBtn").disabled = false;
+    }
+  });
+}
+
+function onSignedIn(user) {
+  state.user = user;
+  const allowed = user && user.email && ADMIN_EMAILS.has(String(user.email).toLowerCase());
+  if (!allowed) {
+    signOut(auth);
+    renderLogin("الحساب ده مش من حسابات الإدارة.");
+    return;
+  }
+  const name = String(user.email || "").split("@")[0];
+  const avatar = $("#avatar");
+  if (avatar) avatar.textContent = name.slice(0, 1).toUpperCase();
+  render();
+  loadProducts();
+}
+
+function bootAuth() {
+  const config = window.DAWLY_FIREBASE_CONFIG;
+  if (!config || !config.apiKey) {
+    $("#view").innerHTML = '<section class="wrap"><div class="err">إعدادات Firebase مش موجودة على الصفحة.</div></section>';
+    return;
+  }
+  app = initializeApp(config);
+  auth = getAuth(app);
+  try { db = initializeFirestore(app, { experimentalForceLongPolling: true }); }
+  catch (_) { db = getFirestore(app); }
+  setPersistence(auth, browserLocalPersistence).catch(() => {});
+  onAuthStateChanged(auth, user => {
+    state.authReady = true;
+    if (!user) { state.user = null; renderLogin(); return; }
+    onSignedIn(user);
+  });
+}
+
+/* ---------------- catalogue ---------------- */
 
 async function loadStaticIndex() {
   try {
@@ -109,14 +225,7 @@ async function loadProducts() {
   }
 }
 
-function setSync(kind) {
-  const dot = $("#syncDot");
-  if (!dot) return;
-  dot.className = "syncedot" + (kind ? " " + kind : "");
-  dot.title = kind === "ok" ? "البيانات محدّثة" : kind === "busy" ? "جارٍ التحميل" : kind === "err" ? "تعذر التحميل" : "";
-}
-
-/* ---------- products screen ---------- */
+/* ---------------- products screen ---------------- */
 
 function categories() {
   const counts = new Map();
@@ -124,11 +233,16 @@ function categories() {
     const cat = String(product.cat || "").trim() || "بدون قسم";
     counts.set(cat, (counts.get(cat) || 0) + 1);
   }
-  return Array.from(counts.entries())
-    .sort((a, b) => b[1] - a[1])
-    .map(([name, count]) => ({ name, count }));
+  return Array.from(counts.entries()).sort((a, b) => b[1] - a[1]).map(([name, count]) => ({ name, count }));
 }
-
+function brands() {
+  const set = new Map();
+  for (const product of state.products) {
+    const brand = String(product.brand || "").trim();
+    if (brand) set.set(norm(brand), brand);
+  }
+  return Array.from(set.values()).sort((a, b) => a.localeCompare(b, "ar"));
+}
 function filtered() {
   const q = norm(state.q);
   return state.products.filter(product => {
@@ -137,153 +251,907 @@ function filtered() {
       if (cat !== state.cat) return false;
     }
     if (!q) return true;
-    const hay = norm([
-      product.name, product.brand, product.cat, product.catGroup,
-      product.barcode, product.id, product._docId
-    ].filter(Boolean).join(" "));
+    const hay = norm([product.name, product.brand, product.cat, product.catGroup, product.barcode, product.id]
+      .filter(Boolean).join(" "));
     return q.split(" ").every(part => hay.includes(part));
   });
 }
-
 function productCard(product) {
   const price = priceOf(product);
-  const brand = brandLabel(product);
+  const brand = String(product.brand || "").trim();
   const cat = String(product.cat || "").trim();
   const stock = product.stock == null ? null : Number(product.stock);
   const flags = [];
   if (product.hiddenFromStore) flags.push('<span class="pflag gone">مخفي</span>');
   if (stock != null && stock <= 0) flags.push('<span class="pflag stock0">نفد</span>');
-
-  let priceHtml = "";
-  if (price.kind === "inquiry") {
-    priceHtml = '<span class="pprice inq">السعر عند الاستفسار</span>';
-  } else if (price.kind === "sale") {
-    priceHtml = '<span class="pprice">' + money(price.after) + '<small>ج.م</small></span>' +
-      '<span class="pold">' + money(price.base) + '</span>' +
-      '<span class="poff">-' + price.percent + '%</span>';
-  } else {
-    priceHtml = '<span class="pprice">' + money(price.base) + '<small>ج.م</small></span>';
-  }
-
+  let priceHtml;
+  if (price.kind === "inquiry") priceHtml = '<span class="pprice inq">السعر عند الاستفسار</span>';
+  else if (price.kind === "sale") priceHtml = '<span class="pprice">' + money(price.after) + '<small>ج.م</small></span><span class="pold">' + money(price.base) + '</span><span class="poff">-' + price.percent + '%</span>';
+  else priceHtml = '<span class="pprice">' + money(price.base) + '<small>ج.م</small></span>';
   const tags = [];
   if (brand) tags.push('<span class="tag brand">' + esc(brand) + "</span>");
   if (cat) tags.push('<span class="tag">' + esc(cat) + "</span>");
-
-  return '<button class="pcard' + (product.hiddenFromStore ? " is-hidden" : "") + '" type="button" data-id="' + esc(product._docId || product.id) + '">' +
+  return '<button class="pcard' + (product.hiddenFromStore ? " is-hidden" : "") + '" type="button" data-edit="' + esc(idOf(product)) + '">' +
     '<img class="pthumb" src="' + esc(imageFor(product)) + '" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=\'' + PLACEHOLDER + '\'">' +
-    '<div class="pbody">' +
-      '<div class="pname">' + esc(String(product.name || "").replace(/\s+/g, " ")) + "</div>" +
+    '<div class="pbody"><div class="pname">' + esc(String(product.name || "").replace(/\s+/g, " ")) + "</div>" +
       '<div class="prow">' + priceHtml + flags.join("") + "</div>" +
       (tags.length ? '<div class="ptags">' + tags.join("") + "</div>" : "") +
-    "</div>" +
-    '<span class="pchev" aria-hidden="true">›</span>' +
-  "</button>";
+    "</div><span class=\"pchev\" aria-hidden=\"true\">›</span></button>";
 }
-
 function skeleton(count = 8) {
-  return Array.from({ length: count }, () =>
-    '<div class="sk"><i class="th"></i><div><i class="l1"></i><i class="l2"></i><i class="l3"></i></div></div>'
-  ).join("");
+  return Array.from({ length: count }, () => '<div class="sk"><i class="th"></i><div><i class="l1"></i><i class="l2"></i><i class="l3"></i></div></div>').join("");
 }
-
 function productsScreen() {
   const cats = categories();
   const rows = filtered();
   const total = state.products.length;
-
   const chips = ['<button class="chip' + (state.cat === "all" ? " is-on" : "") + '" type="button" data-cat="all">الكل <b>' + total + "</b></button>"]
-    .concat(cats.map(cat =>
-      '<button class="chip' + (state.cat === cat.name ? " is-on" : "") + '" type="button" data-cat="' + esc(cat.name) + '">' +
-      esc(cat.name) + " <b>" + cat.count + "</b></button>"
-    )).join("");
-
+    .concat(cats.map(cat => '<button class="chip' + (state.cat === cat.name ? " is-on" : "") + '" type="button" data-cat="' + esc(cat.name) + '">' + esc(cat.name) + " <b>" + cat.count + "</b></button>"))
+    .join("");
   let body;
   if (!state.ready) body = skeleton();
-  else if (state.error) {
-    body = '<div class="err">تعذر تحميل المنتجات (' + esc(state.error) + ').<br><button type="button" id="retryBtn">حاول تاني</button></div>';
-  } else if (!rows.length) {
-    body = '<div class="empty"><b>مفيش نتائج</b>جرّب كلمة تانية أو اختار قسم مختلف.</div>';
-  } else {
-    body = rows.map(productCard).join("");
-  }
-
+  else if (state.error) body = '<div class="err">تعذر تحميل المنتجات (' + esc(state.error) + ').<br><button type="button" id="retryBtn">حاول تاني</button></div>';
+  else if (!rows.length) body = '<div class="empty"><b>مفيش نتائج</b>جرّب كلمة تانية أو اختار قسم مختلف.</div>';
+  else body = rows.map(productCard).join("");
   const meta = state.ready && !state.error
     ? "<span><strong>" + rows.length + "</strong>" + (rows.length === total ? " منتج" : " من " + total) + "</span>"
     : "<span>جارٍ التحميل…</span>";
-
   return '<section class="wrap">' +
     '<div class="search' + (state.q ? " has-value" : "") + '">' +
       '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m16.5 16.5 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' +
       '<input id="q" type="search" inputmode="search" autocomplete="off" placeholder="ابحث باسم المنتج أو الماركة أو الكود" value="' + esc(state.q) + '">' +
-      '<button class="clear" id="clearQ" type="button" aria-label="مسح البحث">✕</button>' +
-    "</div>" +
+      '<button class="clear" id="clearQ" type="button" aria-label="مسح البحث">✕</button></div>' +
     '<div class="chips" id="chips">' + chips + "</div>" +
-    '<div class="listmeta">' + meta + '<span>اضغط على المنتج لتعديله</span></div>' +
+    '<div class="listmeta">' + meta + "<span>اضغط على المنتج لتعديله</span></div>" +
     '<div class="plist" id="plist">' + body + "</div>" +
+    '<button class="fab" id="addProduct" type="button" aria-label="إضافة منتج"><span>+</span> منتج جديد</button>' +
   "</section>";
 }
 
-/* ---------- screens not built yet ---------- */
+/* ---------------- product editor ---------------- */
 
-const SOON = {
-  discounts: ["الخصومات", "خصم على كل المنتجات أو قسم واحد، بمعاينة قبل التنفيذ."],
-  orders: ["الطلبات", "الطلبات الجديدة وحالاتها، وطلب تقييم من العميل."],
-  reviews: ["التقييمات", "تقييمات العملاء اللي مستنية موافقتك قبل ما تظهر."],
-  numbers: ["الأرقام", "الزيارات، الصفحات الأكثر مشاهدة، ومصادر الزيارات."]
-};
+function editorScreen() {
+  const editor = state.editor;
+  if (!editor) return "";
+  const product = editor.product || {};
+  const isNew = !editor.id;
+  const catOptions = categories().map(cat => cat.name);
+  if (product.cat && !catOptions.includes(String(product.cat))) catOptions.push(String(product.cat));
+  const brandList = brands();
+  const imageIds = editor.images || [];
+  const thumbs = imageIds.map((id, index) =>
+    '<div class="thumb"><img src="' + esc(imageFor({ imageIds: [id], imageId: id })) + '" alt="" onerror="this.src=\'' + PLACEHOLDER + '\'">' +
+    '<button type="button" class="thumb-x" data-drop-image="' + esc(id) + '" aria-label="مسح الصورة">✕</button>' +
+    (index === 0 ? '<span class="thumb-main">الرئيسية</span>' : "") + "</div>").join("");
+  const newThumbs = (editor.files || []).map((file, index) =>
+    '<div class="thumb new"><img src="' + esc(editor.previewUrls[index] || PLACEHOLDER) + '" alt="">' +
+    '<button type="button" class="thumb-x" data-drop-file="' + index + '" aria-label="مسح الصورة">✕</button></div>').join("");
+  const percent = Math.max(0, Math.min(90, Number(product.discountPercent) || 0));
+  const preview = priceOf({ price: product.price, discountPercent: percent });
 
-function soonScreen(tab) {
-  const [title, text] = SOON[tab] || ["", ""];
-  return '<section class="wrap"><div class="soon"><b>' + title + "</b>" + text + "<br>قيد التجهيز.</div></section>";
+  return '<section class="wrap editor">' +
+    '<div class="editor-head">' +
+      '<button class="back" type="button" id="closeEditor" aria-label="رجوع">‹</button>' +
+      '<h1>' + (isNew ? "منتج جديد" : "تعديل المنتج") + "</h1>" +
+      (isNew ? "" : '<button class="danger-text" type="button" id="deleteProduct">حذف</button>') +
+    "</div>" +
+
+    '<div class="card-block"><h2>الصور</h2>' +
+      '<div class="thumbs">' + thumbs + newThumbs +
+        '<label class="thumb add"><input id="imageInput" type="file" accept="image/*" multiple hidden><span>+</span><small>إضافة صور</small></label>' +
+      "</div><p class=\"hint\">أول صورة هي اللي تظهر في المتجر. لحد 8 صور.</p></div>" +
+
+    '<div class="card-block"><h2>البيانات</h2>' +
+      '<label class="flabel" for="eName">اسم المنتج</label>' +
+      '<textarea class="finput" id="eName" rows="2" placeholder="اسم واضح للمنتج">' + esc(product.name || "") + "</textarea>" +
+      '<div class="grid2">' +
+        '<div><label class="flabel" for="eBrand">الماركة</label><input class="finput" id="eBrand" list="brandList" value="' + esc(product.brand || "") + '" placeholder="WÜRTH">' +
+          '<datalist id="brandList">' + brandList.map(brand => '<option value="' + esc(brand) + '">').join("") + "</datalist></div>" +
+        '<div><label class="flabel" for="eCat">القسم</label><select class="finput" id="eCat">' +
+          '<option value="">بدون قسم</option>' + catOptions.map(cat => '<option value="' + esc(cat) + '"' + (String(product.cat || "") === cat ? " selected" : "") + ">" + esc(cat) + "</option>").join("") +
+        "</select></div>" +
+      "</div></div>" +
+
+    '<div class="card-block"><h2>السعر</h2>' +
+      '<div class="grid2">' +
+        '<div><label class="flabel" for="ePrice">السعر (ج.م)</label><input class="finput" id="ePrice" inputmode="numeric" value="' + esc(product.price && digits(product.price) ? String(digits(product.price)) : "") + '" placeholder="اتركه فاضي = عند الاستفسار"></div>' +
+        '<div><label class="flabel" for="eStock">المخزون</label><input class="finput" id="eStock" inputmode="numeric" value="' + esc(product.stock == null ? "" : product.stock) + '" placeholder="فاضي = غير محدد"></div>' +
+      "</div>" +
+      '<label class="flabel" for="eDiscount">نسبة الخصم: <b id="eDiscountValue">' + percent + "%</b></label>" +
+      '<input class="range" id="eDiscount" type="range" min="0" max="90" step="1" value="' + percent + '">' +
+      '<div class="price-preview" id="pricePreview">' + previewHtml(preview) + "</div></div>" +
+
+    '<div class="card-block"><h2>الوصف والمواصفات</h2>' +
+      '<label class="flabel" for="eDesc">الوصف</label>' +
+      '<textarea class="finput" id="eDesc" rows="5" placeholder="اكتب وصف المنتج">' + esc(product.desc || "") + "</textarea>" +
+      '<label class="flabel" for="eSpecs">المواصفات</label>' +
+      '<textarea class="finput" id="eSpecs" rows="3" placeholder="كل مواصفة في سطر">' + esc(product.specs || "") + "</textarea></div>" +
+
+    '<div class="card-block"><h2>الظهور</h2>' +
+      '<label class="switch"><input type="checkbox" id="eVisible"' + (product.hiddenFromStore ? "" : " checked") + '><span></span><b>ظاهر في المتجر</b></label>' +
+      '<label class="switch"><input type="checkbox" id="eFeatured"' + (product.featured ? " checked" : "") + '><span></span><b>منتج مميز</b></label>' +
+    "</div>" +
+
+    '<div class="editor-actions"><button class="btn primary wide" id="saveProduct" type="button">' + (isNew ? "إضافة المنتج" : "حفظ التعديلات") + "</button></div>" +
+    '<p class="status" id="editorStatus"></p>' +
+  "</section>";
+}
+function previewHtml(preview) {
+  if (preview.kind === "inquiry") return '<span class="pprice inq">السعر عند الاستفسار</span>';
+  if (preview.kind === "sale") return '<span class="pprice">' + money(preview.after) + '<small>ج.م</small></span><span class="pold">' + money(preview.base) + '</span><span class="poff">-' + preview.percent + '%</span>';
+  return '<span class="pprice">' + money(preview.base) + '<small>ج.م</small></span>';
+}
+function openEditor(product) {
+  state.editor = {
+    id: product ? idOf(product) : null,
+    product: product ? Object.assign({}, product) : {},
+    images: product ? Array.from(new Set([...(Array.isArray(product.imageIds) ? product.imageIds : []), ...(product.imageId ? [product.imageId] : [])].map(String))).filter(Boolean) : [],
+    files: [],
+    previewUrls: []
+  };
+  render();
+  window.scrollTo({ top: 0 });
+}
+function closeEditor() {
+  if (state.editor && state.editor.previewUrls) state.editor.previewUrls.forEach(url => URL.revokeObjectURL(url));
+  state.editor = null;
+  render();
 }
 
-/* ---------- render ---------- */
+/* ---------------- editor behaviour ---------------- */
 
-let activeTab = "products";
+function wireEditor() {
+  const editor = state.editor;
+  if (!editor) return;
+  $("#closeEditor")?.addEventListener("click", closeEditor);
+  const status = $("#editorStatus");
+  const setStatus = (text, kind) => {
+    if (!status) return;
+    status.textContent = text || "";
+    status.className = "status" + (kind ? " " + kind : "");
+  };
+
+  $("#imageInput")?.addEventListener("change", event => {
+    const files = Array.from(event.target.files || []);
+    if (!files.length) return;
+    const room = 8 - editor.images.length - editor.files.length;
+    if (files.length > room) { setStatus("الحد الأقصى 8 صور للمنتج.", "err"); }
+    const accepted = files.slice(0, Math.max(0, room));
+    for (const file of accepted) {
+      if (!/^image\//.test(file.type)) continue;
+      editor.files.push(file);
+      editor.previewUrls.push(URL.createObjectURL(file));
+    }
+    render();
+  });
+
+  const discount = $("#eDiscount");
+  discount?.addEventListener("input", () => {
+    const percent = Number(discount.value) || 0;
+    const valueNode = $("#eDiscountValue");
+    if (valueNode) valueNode.textContent = percent + "%";
+    const preview = $("#pricePreview");
+    const price = digits($("#ePrice")?.value);
+    if (preview) preview.innerHTML = previewHtml(priceOf({ price: price || "", discountPercent: percent }));
+  });
+  $("#ePrice")?.addEventListener("input", () => {
+    const preview = $("#pricePreview");
+    if (preview) preview.innerHTML = previewHtml(priceOf({ price: $("#ePrice").value, discountPercent: Number(discount?.value) || 0 }));
+  });
+
+  $("#saveProduct")?.addEventListener("click", () => saveEditor(setStatus));
+  $("#deleteProduct")?.addEventListener("click", () => removeProduct(editor.id, setStatus));
+}
+
+async function compressImage(file) {
+  const source = await new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(new Error("تعذر قراءة الصورة."));
+    reader.readAsDataURL(file);
+  });
+  const picture = await new Promise((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = () => reject(new Error("صيغة الصورة غير مدعومة."));
+    image.src = source;
+  });
+  const maxDimension = 900;
+  const scale = Math.min(1, maxDimension / Math.max(picture.naturalWidth, picture.naturalHeight));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(picture.naturalWidth * scale));
+  canvas.height = Math.max(1, Math.round(picture.naturalHeight * scale));
+  const context = canvas.getContext("2d", { alpha: false });
+  context.fillStyle = "#ffffff";
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.drawImage(picture, 0, 0, canvas.width, canvas.height);
+  const webp = canvas.toDataURL("image/webp", 0.82);
+  if (webp.startsWith("data:image/webp,")) return webp;
+  return canvas.toDataURL("image/jpeg", 0.82);
+}
+
+async function allocateProductId() {
+  const counterRef = doc(db, "storeMeta", "productIdCounter");
+  let seed = 0;
+  try {
+    const top = await getDocs(query(collection(db, "products"), orderBy("id", "desc"), limit(1)));
+    const topDoc = top && top.docs && top.docs[0];
+    seed = topDoc ? Math.max(0, Number(topDoc.data().id) || 0) : 0;
+  } catch (_) {}
+  return runTransaction(db, async transaction => {
+    const counterSnap = await transaction.get(counterRef);
+    const stored = counterSnap.exists() ? Math.max(0, Number(counterSnap.data().value) || 0) : 0;
+    let candidate = Math.max(stored, seed) + 1;
+    for (let guard = 0; guard < 50; guard++) {
+      const taken = await transaction.get(doc(db, "products", String(candidate)));
+      if (!taken.exists()) break;
+      candidate++;
+    }
+    transaction.set(counterRef, { value: candidate, updatedAt: serverTimestamp() }, { merge: true });
+    return candidate;
+  });
+}
+
+function makeBarcode(id) {
+  return "DL" + String(id).replace(/[^0-9]/g, "").padStart(8, "0");
+}
+
+const CATEGORY_GROUPS = {
+  "العدد اليدوية": ["مفاتيح وأدوات ربط", "بنس وقواطع وكماشات", "أطقم عدد يدوية", "عدد يدوية متنوعة", "مطارق ومناشير يدوية", "مفكات وأدوات شد"],
+  "العدد الهوائية": ["عدد هوائية أخرى", "دباسات ومسدسات هواء"],
+  "العدد الكهربائية": ["عدد كهربائية", "مناشير كهربائية", "صواريخ وجلخ وقطع"],
+  "أدوات القياس": ["أجهزة قياس متنوعة", "أجهزة القياس الكهربائية", "أجهزة قياس الأبعاد الدقيقة"],
+  "مستلزمات العدد والورش": ["ملحقات العدد", "بنط وريش تخريم", "تجهيزات ومستلزمات الورش", "أقراص قطع وتجليخ وصنفرة"],
+  "السلامة المهنية": ["معدات الوقاية الشخصية"]
+};
+function categoryGroupFor(cat) {
+  for (const group of Object.keys(CATEGORY_GROUPS)) {
+    if (CATEGORY_GROUPS[group].includes(cat)) return group;
+  }
+  return "";
+}
+
+async function commitToRepo(product) {
+  const payload = Object.assign({}, product);
+  payload.updatedAt = new Date().toISOString();
+  const response = await fetch("/api/admin/catalog-product", {
+    method: "POST",
+    headers: { "content-type": "application/json", authorization: "Bearer " + await token() },
+    body: JSON.stringify({ product: payload })
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok || !result.ok) throw new Error(result.error || ("HTTP " + response.status));
+  return result;
+}
+async function markCatalogChanged(skipPurge) {
+  await setDoc(doc(db, "storeMeta", "catalog"), { initialized: true, updatedAt: serverTimestamp(), version: increment(1) }, { merge: true });
+  if (skipPurge) return "";
+  const response = await fetch("/api/admin/catalog-purge", {
+    method: "POST",
+    headers: { "content-type": "application/json", authorization: "Bearer " + await token() },
+    body: "{}"
+  });
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok || !payload.ok) throw new Error(payload.error || ("HTTP " + response.status));
+  if (payload.fileError) throw new Error("تعذرت مزامنة الملف: " + payload.fileError);
+  return "";
+}
+
+async function saveEditor(setStatus) {
+  const editor = state.editor;
+  if (!editor || state.busy) return;
+  const name = String($("#eName").value || "").trim();
+  if (!name) { setStatus("اكتب اسم المنتج أولًا.", "err"); $("#eName").focus(); return; }
+  const brand = String($("#eBrand").value || "").trim();
+  const duplicate = state.products.find(product => idOf(product) !== String(editor.id || "") &&
+    norm(product.name) === norm(name) && norm(product.brand) === norm(brand));
+  if (duplicate) { setStatus("فيه منتج بنفس الاسم والماركة بالفعل. افتحه وعدّله بدل ما تضيفه تاني.", "err"); return; }
+
+  state.busy = true;
+  const button = $("#saveProduct");
+  if (button) button.disabled = true;
+  setStatus("جارٍ الحفظ…");
+  const previous = editor.id ? state.products.find(product => idOf(product) === String(editor.id)) : null;
+  const uploadedIds = [];
+  try {
+    let id = editor.id ? Number(editor.id) : await allocateProductId();
+    let imageIds = editor.images.slice();
+    let image = String(previous && previous.image || "").trim();
+    if (editor.files.length) {
+      for (let index = 0; index < editor.files.length; index++) {
+        const imageId = String(id) + "_" + Date.now() + "_" + index;
+        setStatus("جارٍ رفع الصورة " + (index + 1) + " من " + editor.files.length + "…");
+        const data = await compressImage(editor.files[index]);
+        await setDoc(doc(db, "productImages", imageId), { data, updatedAt: serverTimestamp() });
+        uploadedIds.push(imageId);
+        imageIds.push(imageId);
+      }
+      image = "";
+    }
+    const priceText = String($("#ePrice").value || "").trim();
+    const stockText = String($("#eStock").value || "").trim();
+    const cat = String($("#eCat").value || "").trim();
+    const product = {
+      id,
+      barcode: previous && String(previous.barcode || "").trim() ? String(previous.barcode).trim() : makeBarcode(id),
+      name,
+      brand,
+      brandLogoImageId: previous && previous.brandLogoImageId ? previous.brandLogoImageId : null,
+      cat,
+      catGroup: categoryGroupFor(cat),
+      desc: String($("#eDesc").value || "").trim(),
+      specs: String($("#eSpecs").value || "").trim(),
+      price: priceText || "السعر عند الاستفسار",
+      stock: stockText === "" ? null : Math.max(0, Math.floor(Number(stockText) || 0)),
+      discountPercent: Math.max(0, Math.min(90, Number($("#eDiscount").value) || 0)),
+      bulkDiscountStartsAt: previous && previous.bulkDiscountStartsAt ? previous.bulkDiscountStartsAt : null,
+      bulkDiscountEndsAt: previous && previous.bulkDiscountEndsAt ? previous.bulkDiscountEndsAt : null,
+      offerTimerEnabled: previous ? !!previous.offerTimerEnabled : false,
+      offerEndsAt: previous && previous.offerEndsAt ? previous.offerEndsAt : "",
+      icon: previous && previous.icon ? previous.icon : "🔧",
+      featured: $("#eFeatured").checked,
+      availability: previous && previous.availability ? previous.availability : "available",
+      hiddenFromStore: !$("#eVisible").checked,
+      featuredOrder: previous && previous.featuredOrder ? previous.featuredOrder : 0,
+      image,
+      imageId: imageIds[0] || null,
+      imageIds,
+      tasks: previous && Array.isArray(previous.tasks) ? previous.tasks : [],
+      updatedAt: serverTimestamp()
+    };
+    setStatus("جارٍ حفظ المنتج…");
+    await setDoc(doc(db, "products", String(id)), product);
+    setStatus("جارٍ نشر المنتج في المتجر…");
+    await commitToRepo(Object.assign({}, product, { _docId: String(id) }));
+    await markCatalogChanged(true);
+    /* refresh the local copy so the list shows the save immediately */
+    const stored = Object.assign({}, product, { _docId: String(id), updatedAt: new Date().toISOString() });
+    state.products = state.products.filter(item => idOf(item) !== String(id)).concat([stored])
+      .sort((a, b) => String(a.name).localeCompare(String(b.name), "ar"));
+    if (editor.files.length) {
+      state.staticIds = new Set([...state.staticIds, ...uploadedIds]);
+    }
+    state.editor = null;
+    render();
+    toast(previous ? "تم تحديث المنتج ونشره" : "تمت إضافة المنتج ونشره", "ok");
+  } catch (error) {
+    for (const imageId of uploadedIds) {
+      try { await deleteDoc(doc(db, "productImages", imageId)); } catch (_) {}
+    }
+    setStatus("تعذر الحفظ: " + (error && error.message ? error.message : "خطأ غير معروف"), "err");
+  } finally {
+    state.busy = false;
+    const node = $("#saveProduct");
+    if (node) node.disabled = false;
+  }
+}
+
+async function removeProduct(id, setStatus) {
+  const product = state.products.find(item => idOf(item) === String(id));
+  if (!product) return;
+  if (!window.confirm("تأكيد حذف المنتج نهائيًا؟\n\n" + product.name + "\n\nهيتحذف من المتجر وصوره، ومش هينفع ترجعه.")) return;
+  setStatus("جارٍ الحذف…");
+  try {
+    const imageIds = Array.from(new Set([...(Array.isArray(product.imageIds) ? product.imageIds : []), ...(product.imageId ? [product.imageId] : [])].map(String).filter(Boolean)));
+    const batch = writeBatch(db);
+    batch.delete(doc(db, "products", String(id)));
+    imageIds.forEach(imageId => batch.delete(doc(db, "productImages", imageId)));
+    await batch.commit();
+    await markCatalogChanged(false);
+    state.products = state.products.filter(item => idOf(item) !== String(id));
+    state.editor = null;
+    render();
+    toast("تم حذف المنتج", "ok");
+  } catch (error) {
+    setStatus("تعذر الحذف: " + (error && error.message ? error.message : "خطأ غير معروف"), "err");
+  }
+}
+
+/* ---------------- discounts ---------------- */
+
+const discountDraft = { percent: 10, scope: "all", startsAt: "", endsAt: "" };
+
+function pricedProducts() {
+  return state.products.filter(product => digits(product.price) != null);
+}
+function discountTargets() {
+  const pool = discountDraft.scope === "all" ? pricedProducts()
+    : pricedProducts().filter(product => String(product.cat || "").trim() === discountDraft.scope);
+  return pool;
+}
+
+function discountsScreen() {
+  const targets = discountTargets();
+  const cats = categories().filter(cat => cat.name !== "بدون قسم");
+  const sample = targets.slice(0, 6);
+  const rows = sample.map(product => {
+    const price = priceOf({ price: product.price, discountPercent: discountDraft.percent });
+    return '<div class="drow"><img src="' + esc(imageFor(product)) + '" alt="" onerror="this.src=\'' + PLACEHOLDER + '\'">' +
+      '<span class="dname">' + esc(String(product.name || "").slice(0, 60)) + "</span>" +
+      '<span class="dprice">' + (price.kind === "sale" ? money(price.after) + " ج.م" : "—") + "</span></div>";
+  }).join("");
+  return '<section class="wrap">' +
+    '<div class="screen-head"><h1>الخصومات</h1><p>خصم على كل المنتجات أو قسم واحد. السعر الأصلي مش بيتغير، والعميل بيشوف القديم مشطوب.</p></div>' +
+    '<div class="card-block"><label class="flabel">نسبة الخصم: <b id="dPercentValue">' + discountDraft.percent + "%</b></label>" +
+      '<input class="range" id="dPercent" type="range" min="1" max="90" step="1" value="' + discountDraft.percent + '">' +
+      '<label class="flabel" for="dScope">يطبق على</label>' +
+      '<select class="finput" id="dScope"><option value="all"' + (discountDraft.scope === "all" ? " selected" : "") + ">كل المنتجات المسعّرة (" + pricedProducts().length + ")</option>" +
+        cats.map(cat => '<option value="' + esc(cat.name) + '"' + (discountDraft.scope === cat.name ? " selected" : "") + ">" + esc(cat.name) + " (" + cat.count + ")</option>").join("") +
+      "</select>" +
+      '<div class="grid2"><div><label class="flabel" for="dStart">يبدأ (اختياري)</label><input class="finput" id="dStart" type="datetime-local" value="' + esc(discountDraft.startsAt) + '"></div>' +
+      '<div><label class="flabel" for="dEnd">ينتهي (اختياري)</label><input class="finput" id="dEnd" type="datetime-local" value="' + esc(discountDraft.endsAt) + '"></div></div>' +
+    "</div>" +
+    '<div class="card-block"><div class="dhead"><h2>هيتطبق على ' + targets.length + " منتج</h2><span class=\"hint\">أول 6 كمعاينة</span></div>" +
+      (rows || '<p class="hint">مفيش منتجات مسعّرة في الاختيار ده.</p>') + "</div>" +
+    '<div class="editor-actions"><button class="btn primary wide" id="applyDiscount" type="button"' + (targets.length ? "" : " disabled") + ">تفعيل الخصم</button>" +
+      '<button class="btn ghost wide" id="clearDiscount" type="button">إزالة كل الخصومات</button></div>' +
+    '<p class="status" id="discountStatus"></p>' +
+  "</section>";
+}
+
+function wireDiscounts() {
+  const status = $("#discountStatus");
+  const setStatus = (text, kind) => { if (status) { status.textContent = text || ""; status.className = "status" + (kind ? " " + kind : ""); } };
+  $("#dPercent")?.addEventListener("input", event => {
+    discountDraft.percent = Number(event.target.value) || 1;
+    render();
+  });
+  $("#dScope")?.addEventListener("change", event => { discountDraft.scope = event.target.value; render(); });
+  $("#dStart")?.addEventListener("change", event => { discountDraft.startsAt = event.target.value; });
+  $("#dEnd")?.addEventListener("change", event => { discountDraft.endsAt = event.target.value; });
+  $("#applyDiscount")?.addEventListener("click", () => applyDiscount(setStatus, false));
+  $("#clearDiscount")?.addEventListener("click", () => applyDiscount(setStatus, true));
+}
+
+async function applyDiscount(setStatus, clear) {
+  if (state.busy) return;
+  const targets = clear ? state.products.filter(product => Number(product.discountPercent) > 0) : discountTargets();
+  if (!targets.length) { setStatus(clear ? "مفيش منتجات عليها خصم." : "مفيش منتجات مسعّرة في الاختيار ده.", "err"); return; }
+  const percent = clear ? 0 : discountDraft.percent;
+  const label = clear ? "إزالة الخصم من " + targets.length + " منتج؟" : "تطبيق خصم " + percent + "% على " + targets.length + " منتج؟";
+  if (!window.confirm(label)) return;
+  state.busy = true;
+  const button = $("#applyDiscount");
+  if (button) button.disabled = true;
+  setStatus("جارٍ التطبيق…");
+  try {
+    const startsAt = clear || !discountDraft.startsAt ? null : new Date(discountDraft.startsAt).toISOString();
+    const endsAt = clear || !discountDraft.endsAt ? null : new Date(discountDraft.endsAt).toISOString();
+    const historyRef = doc(db, "storeMeta", "bulkDiscountHistory");
+    const previousHistory = await getDoc(historyRef).catch(() => null);
+    if (previousHistory && previousHistory.exists() && previousHistory.data().status === "applying") {
+      throw new Error("فيه عملية خصم سابقة لسه مكتملتش. استنى دقيقة وجرب تاني.");
+    }
+    await setDoc(historyRef, {
+      status: "applying", scope: clear ? "clear" : discountDraft.scope, percent,
+      startsAt, endsAt, createdAt: serverTimestamp(), createdBy: auth.currentUser.email,
+      changes: targets.map(product => ({ id: idOf(product), oldPercent: Number(product.discountPercent) || 0, newPercent: percent }))
+    });
+    for (let index = 0; index < targets.length; index += 400) {
+      const batch = writeBatch(db);
+      targets.slice(index, index + 400).forEach(product => {
+        const patch = { discountPercent: percent, bulkDiscountStartsAt: startsAt, bulkDiscountEndsAt: endsAt, updatedAt: serverTimestamp() };
+        if (clear) { patch.offerTimerEnabled = false; patch.offerEndsAt = null; }
+        batch.update(doc(db, "products", idOf(product)), patch);
+      });
+      await batch.commit();
+    }
+    setStatus("جارٍ تحديث المتجر…");
+    await markCatalogChanged(false);
+    await updateDoc(historyRef, { status: "completed", completedAt: serverTimestamp() });
+    const byId = new Map(targets.map(product => [idOf(product), product]));
+    state.products = state.products.map(product => {
+      const target = byId.get(idOf(product));
+      if (!target) return product;
+      return Object.assign({}, product, {
+        discountPercent: percent, bulkDiscountStartsAt: startsAt, bulkDiscountEndsAt: endsAt,
+        offerTimerEnabled: clear ? false : product.offerTimerEnabled, offerEndsAt: clear ? null : product.offerEndsAt
+      });
+    });
+    render();
+    toast(clear ? "تمت إزالة الخصومات" : "تم تفعيل الخصم على " + targets.length + " منتج", "ok");
+  } catch (error) {
+    setStatus("تعذر إكمال العملية: " + (error && error.message ? error.message : "خطأ غير معروف"), "err");
+  } finally {
+    state.busy = false;
+    const node = $("#applyDiscount");
+    if (node) node.disabled = false;
+  }
+}
+
+/* ---------------- orders ---------------- */
+
+const ORDER_LABELS = { new: "جديد", confirmed: "تم التأكيد", shipped: "تم الشحن", delivered: "تم التسليم", cancelled: "ملغي" };
+let orderFilter = "all";
+
+async function loadOrders() {
+  state.ordersError = null;
+  try {
+    const snapshot = await getDocs(query(collection(db, "orders"), orderBy("createdAt", "desc"), limit(200)));
+    const firestoreOrders = snapshot.docs.map(item => Object.assign({ id: item.id }, item.data()));
+    let d1 = [];
+    try {
+      const response = await fetch("/api/admin/orders", { cache: "no-store", headers: { accept: "application/json", authorization: "Bearer " + await token() } });
+      if (response.ok) {
+        const payload = await response.json();
+        d1 = Array.isArray(payload.items) ? payload.items : [];
+      }
+    } catch (_) {}
+    const seen = new Set(firestoreOrders.map(order => String(order.orderNumber || "")));
+    const extras = d1.filter(order => !seen.has(String(order.orderNumber || "")))
+      .map(order => Object.assign({}, order, { id: "d1-" + order.orderNumber, d1Only: true }));
+    state.orders = firestoreOrders.concat(extras).sort((a, b) => {
+      const at = a.createdAt && a.createdAt.seconds ? a.createdAt.seconds * 1000 : new Date(a.createdAt || 0).getTime();
+      const bt = b.createdAt && b.createdAt.seconds ? b.createdAt.seconds * 1000 : new Date(b.createdAt || 0).getTime();
+      return (bt || 0) - (at || 0);
+    });
+  } catch (error) {
+    state.ordersError = error && error.message ? error.message : "تعذر تحميل الطلبات";
+  } finally {
+    state.ordersReady = true;
+    render();
+  }
+}
+
+function orderCard(order) {
+  const items = Array.isArray(order.items) ? order.items : [];
+  const rows = items.map(item => '<li><span>' + esc(item.name || ("منتج " + (item.id || ""))) + "</span><b>×" + esc(item.qty || 1) + "</b></li>").join("");
+  const phone = String(order.customerPhone || "").replace(/[^0-9]/g, "");
+  const wa = phone ? "https://wa.me/" + (phone.startsWith("0") ? "2" + phone : phone) : "";
+  const options = Object.keys(ORDER_LABELS).map(key => '<option value="' + key + '"' + ((order.status || "new") === key ? " selected" : "") + ">" + ORDER_LABELS[key] + "</option>").join("");
+  return '<article class="ocard">' +
+    '<div class="ohead"><div><strong>' + esc(order.orderNumber || order.id) + "</strong><small>" + esc(dateText(order.createdAt)) + "</small></div>" +
+      '<span class="pill ' + esc(order.status || "new") + '">' + esc(ORDER_LABELS[order.status] || "جديد") + "</span></div>" +
+    '<div class="ocustomer"><span>' + esc(order.customerName || "بدون اسم") + "</span>" +
+      (phone ? '<a href="tel:' + esc(phone) + '">' + esc(phone) + "</a>" : "") + "</div>" +
+    (order.customerAddress ? '<p class="oaddr">' + esc(order.customerAddress) + "</p>" : "") +
+    (rows ? '<ul class="oitems">' + rows + "</ul>" : "") +
+    '<div class="ototal"><span>الإجمالي</span><b>' + esc(order.totalText || "يحدد عند التأكيد") + "</b></div>" +
+    (order.notes ? '<p class="onote">' + esc(order.notes) + "</p>" : "") +
+    '<div class="oactions">' +
+      (order.d1Only ? '<span class="hint">طلب من الموقع، لسه مش متزامن</span>' :
+        '<select class="finput ostatus" data-order-status="' + esc(order.id) + '">' + options + "</select>") +
+      (wa ? '<a class="btn ghost small" href="' + esc(wa) + '" target="_blank" rel="noopener">واتساب</a>' : "") +
+      '<button class="btn ghost small danger-text" type="button" data-delete-order="' + esc(order.id) + '">حذف</button>' +
+    "</div></article>";
+}
+
+function ordersScreen() {
+  const counts = { all: state.orders.length };
+  Object.keys(ORDER_LABELS).forEach(key => { counts[key] = state.orders.filter(order => (order.status || "new") === key).length; });
+  const list = orderFilter === "all" ? state.orders : state.orders.filter(order => (order.status || "new") === orderFilter);
+  const chips = ['<button class="chip' + (orderFilter === "all" ? " is-on" : "") + '" type="button" data-ofilter="all">الكل <b>' + counts.all + "</b></button>"]
+    .concat(Object.keys(ORDER_LABELS).map(key => '<button class="chip' + (orderFilter === key ? " is-on" : "") + '" type="button" data-ofilter="' + key + '">' + ORDER_LABELS[key] + " <b>" + counts[key] + "</b></button>")).join("");
+  let body;
+  if (!state.ordersReady) body = skeleton(4);
+  else if (state.ordersError) body = '<div class="err">تعذر تحميل الطلبات (' + esc(state.ordersError) + ').<br><button type="button" id="retryOrders">حاول تاني</button></div>';
+  else if (!list.length) body = '<div class="empty"><b>مفيش طلبات هنا</b>أول ما يجي طلب من الموقع هيظهر في القائمة دي.</div>';
+  else body = list.map(orderCard).join("");
+  return '<section class="wrap">' +
+    '<div class="screen-head"><h1>الطلبات</h1><p>الطلبات اللي جاية من الموقع، وحالتها.</p></div>' +
+    '<div class="chips">' + chips + "</div>" +
+    '<div class="olist">' + body + "</div></section>";
+}
+
+/* ---------------- order actions ---------------- */
+
+async function changeOrderStatus(select) {
+  const id = select.dataset.orderStatus;
+  const statusValue = select.value;
+  const order = state.orders.find(item => item.id === id);
+  if (!order) return;
+  const previousStatus = order.status || "new";
+  const needsDeduction = statusValue === "confirmed" && previousStatus !== "confirmed" && (!order.inventoryDeducted || order.inventoryRestored);
+  const needsRestock = statusValue === "cancelled" && previousStatus === "confirmed" && order.inventoryDeducted && !order.inventoryRestored;
+  if (needsDeduction && !window.confirm("تأكيد الطلب هيخصم الكميات من المخزون. نكمل؟")) { render(); return; }
+  if (needsRestock && !window.confirm("إلغاء الطلب هيرجع الكميات للمخزون. نكمل؟")) { render(); return; }
+  select.disabled = true;
+  try {
+    if (needsDeduction || needsRestock) {
+      await runTransaction(db, async transaction => {
+        const orderRef = doc(db, "orders", id);
+        const orderSnap = await transaction.get(orderRef);
+        if (!orderSnap.exists()) throw new Error("الطلب غير موجود.");
+        const data = orderSnap.data();
+        const items = Array.isArray(data.items) ? data.items : [];
+        if (!items.length) throw new Error("الطلب مفيهوش منتجات.");
+        const deduct = statusValue === "confirmed";
+        if (deduct && data.inventoryDeducted && !data.inventoryRestored) { transaction.update(orderRef, { status: "confirmed", updatedAt: serverTimestamp() }); return; }
+        if (!deduct && (!data.inventoryDeducted || data.inventoryRestored)) { transaction.update(orderRef, { status: "cancelled", updatedAt: serverTimestamp() }); return; }
+        const reads = [];
+        for (const item of items) {
+          const productId = String(item.id || "");
+          const qty = Number(item.qty);
+          if (!productId || !Number.isInteger(qty) || qty < 1) throw new Error("بيانات كمية غير صحيحة في الطلب.");
+          const ref = doc(db, "products", productId);
+          const snap = await transaction.get(ref);
+          if (!snap.exists()) throw new Error("المنتج رقم " + productId + " مش موجود في المخزون.");
+          reads.push({ ref, data: snap.data(), qty, id: productId });
+        }
+        reads.forEach(entry => {
+          const stock = entry.data.stock;
+          if (Number.isInteger(stock) && stock >= 0) {
+            if (deduct && stock < entry.qty) throw new Error("المخزون مش كافي للمنتج رقم " + entry.id + ". المتاح " + stock + " والمطلوب " + entry.qty + ".");
+            transaction.update(entry.ref, { stock: deduct ? stock - entry.qty : stock + entry.qty, updatedAt: serverTimestamp() });
+          }
+        });
+        transaction.update(orderRef, deduct
+          ? { status: "confirmed", inventoryDeducted: true, inventoryRestored: false, inventoryDeductedAt: serverTimestamp(), updatedAt: serverTimestamp() }
+          : { status: "cancelled", inventoryRestored: true, inventoryRestoredAt: serverTimestamp(), updatedAt: serverTimestamp() });
+      });
+    } else {
+      await updateDoc(doc(db, "orders", id), { status: statusValue, updatedAt: serverTimestamp() });
+    }
+    order.status = statusValue;
+    render();
+    toast("تم تحديث حالة الطلب", "ok");
+  } catch (error) {
+    toast("تعذر تحديث الحالة: " + (error && error.message ? error.message : "خطأ"), "err");
+    render();
+  }
+}
+
+async function deleteOrder(id) {
+  const order = state.orders.find(item => item.id === id);
+  if (!order) return;
+  if (!window.confirm("حذف الطلب " + (order.orderNumber || id) + "؟")) return;
+  try {
+    if (String(id).startsWith("d1-")) {
+      await fetch("/api/admin/order?number=" + encodeURIComponent(order.orderNumber), {
+        method: "DELETE", headers: { accept: "application/json", authorization: "Bearer " + await token() }
+      });
+    } else {
+      await deleteDoc(doc(db, "orders", id));
+      try {
+        await fetch("/api/admin/order?number=" + encodeURIComponent(order.orderNumber || ""), {
+          method: "DELETE", headers: { accept: "application/json", authorization: "Bearer " + await token() }
+        });
+      } catch (_) {}
+    }
+    state.orders = state.orders.filter(item => item.id !== id);
+    render();
+    toast("تم حذف الطلب", "ok");
+  } catch (error) {
+    toast("تعذر حذف الطلب: " + (error && error.message ? error.message : "خطأ"), "err");
+  }
+}
+
+/* ---------------- reviews ---------------- */
+
+async function loadReviews() {
+  state.reviewsError = null;
+  try {
+    const snapshot = await getDocs(query(collection(db, "pendingReviews"), orderBy("createdAt", "desc"), limit(60)));
+    state.reviews = snapshot.docs.map(item => Object.assign({ pendingId: item.id }, item.data()));
+  } catch (error) {
+    state.reviewsError = error && error.message ? error.message : "تعذر تحميل التقييمات";
+  } finally {
+    state.reviewsReady = true;
+    render();
+  }
+}
+
+function stars(rating) {
+  const value = Math.max(0, Math.min(5, Number(rating) || 0));
+  return '<span class="stars" aria-label="' + value + ' من 5">' + "★".repeat(value) + '<i>' + "★".repeat(5 - value) + "</i></span>";
+}
+
+function reviewCard(review) {
+  const product = state.products.find(item => idOf(item) === String(review.productId));
+  return '<article class="rcard">' +
+    '<div class="rhead">' + stars(review.rating) + "<small>" + esc(dateText(review.createdAt)) + "</small></div>" +
+    '<p class="rtext">' + esc(review.text || "بدون نص") + "</p>" +
+    '<div class="rmeta"><b>' + esc(review.name || "عميل") + "</b><span>" + esc(product ? String(product.name).slice(0, 48) : "منتج رقم " + review.productId) + "</span></div>" +
+    '<div class="oactions"><button class="btn primary small" type="button" data-approve-review="' + esc(review.pendingId) + '">انشر التقييم</button>' +
+      '<button class="btn ghost small danger-text" type="button" data-delete-review="' + esc(review.pendingId) + '">احذفه</button></div>' +
+  "</article>";
+}
+
+function reviewsScreen() {
+  let body;
+  if (!state.reviewsReady) body = skeleton(3);
+  else if (state.reviewsError) body = '<div class="err">تعذر تحميل التقييمات (' + esc(state.reviewsError) + ').<br><button type="button" id="retryReviews">حاول تاني</button></div>';
+  else if (!state.reviews.length) body = '<div class="empty"><b>مفيش تقييمات مستنية</b>أي تقييم جديد من عميل هيقف هنا لحد ما توافق عليه.</div>';
+  else body = state.reviews.map(reviewCard).join("");
+  return '<section class="wrap">' +
+    '<div class="screen-head"><h1>التقييمات</h1><p>التقييمات اللي مستنية موافقتك. مش بتظهر في المتجر غير لما تنشرها.</p></div>' +
+    '<div class="olist">' + body + "</div></section>";
+}
+
+async function decideReview(pendingId, approve) {
+  const review = state.reviews.find(item => item.pendingId === pendingId);
+  if (!review) return;
+  try {
+    if (approve) {
+      await updateDoc(doc(db, "productReviews", String(review.productId), "reviews", String(review.reviewId)), { approved: true });
+    } else {
+      await deleteDoc(doc(db, "productReviews", String(review.productId), "reviews", String(review.reviewId)));
+    }
+    await deleteDoc(doc(db, "pendingReviews", pendingId));
+    state.reviews = state.reviews.filter(item => item.pendingId !== pendingId);
+    render();
+    toast(approve ? "تم نشر التقييم" : "تم حذف التقييم", "ok");
+  } catch (error) {
+    toast("تعذر تنفيذ الطلب: " + (error && error.message ? error.message : "خطأ"), "err");
+  }
+}
+
+/* ---------------- numbers ---------------- */
+
+function shiftDay(day, offset) {
+  const date = new Date(day + "T12:00:00Z");
+  date.setUTCDate(date.getUTCDate() + offset);
+  return date.toISOString().slice(0, 10);
+}
+
+async function loadNumbers() {
+  state.numbersError = null;
+  try {
+    const headers = { accept: "application/json", authorization: "Bearer " + await token() };
+    const visitsResponse = await fetch("/api/admin/visits", { cache: "no-store", headers });
+    if (!visitsResponse.ok) throw new Error("HTTP " + visitsResponse.status);
+    const visits = await visitsResponse.json();
+    const today = visits.today || new Date().toISOString().slice(0, 10);
+    const from = shiftDay(today, -29);
+    const [sourcesResponse, viewsResponse, eventsResponse] = await Promise.all([
+      fetch("/api/traffic-source?from=" + from + "&to=" + today, { cache: "no-store", headers }),
+      fetch("/api/product-view-count?from=" + from + "&to=" + today, { cache: "no-store", headers: { accept: "application/json" } }),
+      fetch("/api/store-events?from=" + from + "&to=" + today, { cache: "no-store", headers })
+    ]);
+    const sources = sourcesResponse.ok ? await sourcesResponse.json() : { items: [] };
+    const views = viewsResponse.ok ? await viewsResponse.json() : { items: [] };
+    const events = eventsResponse.ok ? await eventsResponse.json() : { items: [] };
+    state.numbers = { visits, sources: sources.items || [], views: views.items || [], events: events.items || [] };
+  } catch (error) {
+    state.numbersError = error && error.message ? error.message : "تعذر تحميل الأرقام";
+  } finally {
+    state.numbersReady = true;
+    render();
+  }
+}
+
+const SOURCE_LABELS = { facebook: "فيسبوك", google: "جوجل", whatsapp: "واتساب", instagram: "إنستجرام", tiktok: "تيك توك", direct: "دخول مباشر", other: "مصادر أخرى", "chatgpt.com": "ChatGPT", chatgpt: "ChatGPT" };
+
+function numbersScreen() {
+  if (!state.numbersReady) return '<section class="wrap"><div class="screen-head"><h1>الأرقام</h1></div>' + skeleton(4) + "</section>";
+  if (state.numbersError) return '<section class="wrap"><div class="screen-head"><h1>الأرقام</h1></div><div class="err">تعذر تحميل الأرقام (' + esc(state.numbersError) + ').<br><button type="button" id="retryNumbers">حاول تاني</button></div></section>';
+  const data = state.numbers || {};
+  const visits = data.visits || {};
+  const stats = visits.stats || {};
+  const daily = Array.isArray(visits.daily) ? visits.daily : [];
+  const max = Math.max(1, ...daily.map(day => Number(day.pageviews) || 0));
+  const bars = daily.map(day => {
+    const value = Number(day.pageviews) || 0;
+    return '<div class="bar"><i style="height:' + Math.max(2, Math.round(value / max * 100)) + '%"></i><span>' + esc(String(day.day).slice(5)) + "</span></div>";
+  }).join("");
+  const metric = (label, value, note) => '<div class="metric"><span>' + label + "</span><strong>" + value + "</strong>" + (note ? "<small>" + note + "</small>" : "") + "</div>";
+  const sourceTotal = data.sources.reduce((sum, row) => sum + (Number(row.count) || 0), 0);
+  const sourceRows = data.sources.slice().sort((a, b) => (Number(b.count) || 0) - (Number(a.count) || 0)).slice(0, 6).map(row =>
+    '<div class="lrow"><span>' + esc(SOURCE_LABELS[row.source] || row.source) + "</span><b>" + (Number(row.count) || 0) + "</b><small>" + (sourceTotal ? Math.round((Number(row.count) || 0) / sourceTotal * 100) : 0) + "%</small></div>").join("");
+  const viewRows = data.views.slice().sort((a, b) => (Number(b.total) || 0) - (Number(a.total) || 0)).slice(0, 6).map(row => {
+    const product = state.products.find(item => idOf(item) === String(row.productId));
+    return '<div class="lrow"><span>' + esc(product ? String(product.name).slice(0, 42) : "منتج " + row.productId) + "</span><b>" + (Number(row.total) || 0) + "</b></div>";
+  }).join("");
+  const cartAdds = data.events.filter(event => event.eventType === "add_to_cart").reduce((sum, event) => sum + (Number(event.count) || 0), 0);
+  const whatsappOrders = data.events.filter(event => event.eventType === "whatsapp_order").reduce((sum, event) => sum + (Number(event.count) || 0), 0);
+  const pageRows = (visits.topPages || []).slice(0, 5).map(page =>
+    '<div class="lrow"><span>' + esc(String(page.path || "").slice(0, 40)) + "</span><b>" + (Number(page.pageviews) || 0) + "</b></div>").join("");
+  return '<section class="wrap">' +
+    '<div class="screen-head"><h1>الأرقام</h1><p>آخر 30 يوم. اليوم بيتحسب بتوقيت القاهرة.</p></div>' +
+    '<div class="metrics">' +
+      metric("زيارات النهاردة", money(stats.today ? stats.today.pageviews : 0), stats.today ? stats.today.visits + " زائر" : "") +
+      metric("إمبارح", money(stats.yesterday ? stats.yesterday.pageviews : 0)) +
+      metric("آخر 7 أيام", money(stats.last7 ? stats.last7.pageviews : 0)) +
+      metric("آخر 30 يوم", money(stats.last30 ? stats.last30.pageviews : 0)) +
+      metric("كل الوقت", money(stats.allTime ? stats.allTime.pageviews : 0)) +
+      metric("زوار مختلفين", money(stats.last30 ? stats.last30.visits : 0), "آخر 30 يوم") +
+      metric("إضافة للسلة", money(cartAdds), "آخر 30 يوم") +
+      metric("طلبات واتساب", money(whatsappOrders), "آخر 30 يوم") +
+    "</div>" +
+    '<div class="card-block"><h2>آخر 14 يوم</h2><div class="chart">' + (bars || '<p class="hint">مفيش بيانات بعد.</p>') + "</div></div>" +
+    '<div class="card-block"><h2>مصادر الزيارات</h2>' + (sourceRows || '<p class="hint">مفيش بيانات.</p>') + "</div>" +
+    '<div class="card-block"><h2>أكتر منتجات اتشافت</h2>' + (viewRows || '<p class="hint">مفيش بيانات.</p>') + "</div>" +
+    '<div class="card-block"><h2>أكتر صفحات</h2>' + (pageRows || '<p class="hint">مفيش بيانات.</p>') + "</div>" +
+  "</section>";
+}
+
+/* ---------------- render + wiring ---------------- */
+
+const TAB_TITLES = { products: "المنتجات", discounts: "الخصومات", orders: "الطلبات", reviews: "التقييمات", numbers: "الأرقام" };
 
 function render() {
   const view = $("#view");
   if (!view) return;
-  view.innerHTML = activeTab === "products" ? productsScreen() : soonScreen(activeTab);
-  if (activeTab === "products") {
-    const input = $("#q");
-    if (input) {
-      input.addEventListener("input", event => {
-        state.q = event.target.value;
-        const list = $("#plist");
-        const rows = filtered();
-        if (list) list.innerHTML = rows.length ? rows.map(productCard).join("") : '<div class="empty"><b>مفيش نتائج</b>جرّب كلمة تانية أو اختار قسم مختلف.</div>';
-        const meta = $(".listmeta span");
-        if (meta) meta.innerHTML = "<strong>" + rows.length + "</strong>" + (rows.length === state.products.length ? " منتج" : " من " + state.products.length);
-        const box = input.closest(".search");
-        if (box) box.classList.toggle("has-value", !!state.q);
-      });
-      const clear = $("#clearQ");
-      if (clear) clear.addEventListener("click", () => {
-        state.q = "";
-        input.value = "";
-        render();
-        $("#q")?.focus();
-      });
-      const retry = $("#retryBtn");
-      if (retry) retry.addEventListener("click", loadProducts);
-    }
-    const chips = $("#chips");
-    if (chips) chips.addEventListener("click", event => {
-      const chip = event.target.closest("[data-cat]");
-      if (!chip) return;
-      state.cat = chip.dataset.cat;
-      render();
+  if (!state.user) return;
+  const tabbar = $("#tabbar");
+  if (state.editor) {
+    if (tabbar) tabbar.hidden = true;
+    view.innerHTML = editorScreen();
+    wireEditor();
+    return;
+  }
+  if (tabbar) tabbar.hidden = false;
+  if (state.tab === "products") view.innerHTML = productsScreen();
+  else if (state.tab === "discounts") { view.innerHTML = discountsScreen(); wireDiscounts(); }
+  else if (state.tab === "orders") view.innerHTML = ordersScreen();
+  else if (state.tab === "reviews") view.innerHTML = reviewsScreen();
+  else view.innerHTML = numbersScreen();
+  $$(".tab").forEach(button => button.classList.toggle("is-on", button.dataset.tab === state.tab));
+  wireProducts();
+}
+
+function wireProducts() {
+  if (state.tab !== "products" || state.editor) return;
+  const input = $("#q");
+  if (input) {
+    input.addEventListener("input", event => {
+      state.q = event.target.value;
+      const rows = filtered();
+      const list = $("#plist");
+      if (list) list.innerHTML = rows.length ? rows.map(productCard).join("")
+        : '<div class="empty"><b>مفيش نتائج</b>جرّب كلمة تانية أو اختار قسم مختلف.</div>';
+      const meta = $(".listmeta span");
+      if (meta) meta.innerHTML = "<strong>" + rows.length + "</strong>" + (rows.length === state.products.length ? " منتج" : " من " + state.products.length);
+      input.closest(".search")?.classList.toggle("has-value", !!state.q);
     });
   }
 }
 
 function switchTab(tab) {
-  activeTab = tab;
-  $$(".tab").forEach(button => button.classList.toggle("is-on", button.dataset.tab === tab));
+  if (state.editor) return;
+  state.tab = tab;
   render();
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  window.scrollTo({ top: 0 });
+  if (tab === "orders" && !state.ordersReady) loadOrders();
+  if (tab === "reviews" && !state.reviewsReady) loadReviews();
+  if (tab === "numbers" && !state.numbersReady) loadNumbers();
 }
+
+$("#view").addEventListener("click", event => {
+  const target = event.target;
+  const edit = target.closest("[data-edit]");
+  if (edit) {
+    const product = state.products.find(item => idOf(item) === edit.dataset.edit);
+    if (product) openEditor(product);
+    return;
+  }
+  if (target.closest("#addProduct")) { openEditor(null); return; }
+  const cat = target.closest("[data-cat]");
+  if (cat) { state.cat = cat.dataset.cat; render(); return; }
+  if (target.closest("#clearQ")) { state.q = ""; render(); $("#q")?.focus(); return; }
+  if (target.closest("#retryBtn")) { loadProducts(); return; }
+  if (target.closest("#retryOrders")) { state.ordersReady = false; loadOrders(); return; }
+  if (target.closest("#retryReviews")) { state.reviewsReady = false; loadReviews(); return; }
+  if (target.closest("#retryNumbers")) { state.numbersReady = false; loadNumbers(); return; }
+  const ofilter = target.closest("[data-ofilter]");
+  if (ofilter) { orderFilter = ofilter.dataset.ofilter; render(); return; }
+  const dropImage = target.closest("[data-drop-image]");
+  if (dropImage) {
+    state.editor.images = state.editor.images.filter(id => id !== dropImage.dataset.dropImage);
+    render();
+    return;
+  }
+  const dropFile = target.closest("[data-drop-file]");
+  if (dropFile) {
+    const index = Number(dropFile.dataset.dropFile);
+    URL.revokeObjectURL(state.editor.previewUrls[index]);
+    state.editor.files.splice(index, 1);
+    state.editor.previewUrls.splice(index, 1);
+    render();
+    return;
+  }
+  const deleteOrderButton = target.closest("[data-delete-order]");
+  if (deleteOrderButton) { deleteOrder(deleteOrderButton.dataset.deleteOrder); return; }
+  const approve = target.closest("[data-approve-review]");
+  if (approve) { decideReview(approve.dataset.approveReview, true); return; }
+  const removeReview = target.closest("[data-delete-review]");
+  if (removeReview) { decideReview(removeReview.dataset.deleteReview, false); return; }
+});
+
+$("#view").addEventListener("change", event => {
+  const status = event.target.closest("[data-order-status]");
+  if (status && status.tagName === "SELECT") changeOrderStatus(status);
+});
 
 $("#tabbar")?.addEventListener("click", event => {
   const tab = event.target.closest("[data-tab]");
@@ -294,10 +1162,15 @@ $("#refreshBtn")?.addEventListener("click", async event => {
   const button = event.currentTarget;
   button.classList.add("spin");
   await loadProducts();
+  if (state.tab === "orders") { state.ordersReady = false; await loadOrders(); }
+  if (state.tab === "reviews") { state.reviewsReady = false; await loadReviews(); }
+  if (state.tab === "numbers") { state.numbersReady = false; await loadNumbers(); }
   setTimeout(() => button.classList.remove("spin"), 400);
 });
 
-/* ---------- boot ---------- */
+$("#signOutBtn")?.addEventListener("click", () => signOut(auth));
 
-render();
-Promise.all([loadStaticIndex(), loadProducts()]).then(() => render());
+/* ---------------- boot ---------------- */
+
+loadStaticIndex();
+bootAuth();
