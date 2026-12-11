@@ -119,14 +119,18 @@ async function writeD1Catalog(env, products) {
 }
 async function loadProducts(apiKey, env, options) {
   const force = !!(options && options.force);
+  /* options.report is filled in with where the catalogue actually came from, so a caller can
+     tell a live Firestore read from a fallback instead of guessing from the product count. */
+  const report = options && options.report;
   const d1 = force ? null : await readD1Catalog(env).catch(error => { console.warn("D1 catalog read failed", safeErrorMessage(error)); return null; });
-  if (d1 && Date.now() - d1.syncedAt < 5 * 60 * 1000) return d1.products;
+  if (d1 && Date.now() - d1.syncedAt < 5 * 60 * 1000) { if (report) report.source = "d1"; return d1.products; }
   const cache = caches.default;
   const freshKey = new Request(SITE + "/__internal/products-catalog-v3");
   const staleKey = new Request(SITE + "/__internal/products-catalog-stale-v2");
   const fresh = force ? null : await cache.match(freshKey);
   if (fresh) {
     const products = await fresh.json();
+    if (report) report.source = "edge-cache";
     if (!d1 || Date.now() - d1.syncedAt >= 5 * 60 * 1000) await writeD1Catalog(env, products).catch(error => console.warn("D1 catalog refresh failed", safeErrorMessage(error)));
     return products;
   }
@@ -159,11 +163,14 @@ async function loadProducts(apiKey, env, options) {
     const body = JSON.stringify(products);
     await cache.put(freshKey, new Response(body, {headers:{"content-type":"application/json","cache-control":"public, max-age=300"}}));
     await cache.put(staleKey, new Response(body, {headers:{"content-type":"application/json","cache-control":"public, max-age=86400"}}));
+    if (report) report.source = "firestore";
     return products;
   } catch (error) {
-    if (d1) { console.warn("Firestore catalog request failed; serving D1 catalog", safeErrorMessage(error)); return d1.products; }
+    if (report) report.error = safeErrorMessage(error);
+    if (d1) { console.warn("Firestore catalog request failed; serving D1 catalog", safeErrorMessage(error)); if (report) report.source = "d1-fallback"; return d1.products; }
     if (stale) {
       console.warn("Firestore catalog request failed; serving stale catalog", safeErrorMessage(error));
+      if (report) report.source = "stale-fallback";
       const products = await stale.json();
       await writeD1Catalog(env, products).catch(writeError => console.warn("D1 stale catalog seed failed", safeErrorMessage(writeError)));
       return products;
@@ -2057,8 +2064,9 @@ async function purgeAndRebuildCatalog(env, url) {
   let catalogCount = null;
   let rebuildError = null;
   let d1WriteError = null;
+  const report = {};
   try {
-    const products = await loadProducts(env.FIRESTORE_API_KEY || FIREBASE_WEB_API_KEY, env, {force:true});
+    const products = await loadProducts(env.FIRESTORE_API_KEY || FIREBASE_WEB_API_KEY, env, {force:true, report});
     catalogCount = Array.isArray(products) ? products.length : null;
     /* loadProducts writes the D1 copy itself but swallows a failure. Retry it here so the
        owner-only response can say why the fast copy is stale instead of hiding it. */
@@ -2074,7 +2082,7 @@ async function purgeAndRebuildCatalog(env, url) {
     const cached = await readD1Catalog(env);
     if (cached) d1 = {cached:true, products:cached.products.length, syncedAt:cached.syncedAt};
   } catch (_) {}
-  return {cleared: cleared.filter(Boolean).length, catalogCount, rebuildError, d1, d1WriteError};
+  return {cleared: cleared.filter(Boolean).length, catalogCount, rebuildError, d1, d1WriteError, source: report.source || "unknown", sourceError: report.error || null};
 }
 
 /* POST /api/admin/catalog-purge - owner only. Called by the admin panel after any
