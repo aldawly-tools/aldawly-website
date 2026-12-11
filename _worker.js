@@ -163,166 +163,6 @@ async function readRepoCatalog(env, origin) {
   products.sort((a,b) => String(a.name).localeCompare(String(b.name), "ar"));
   return products;
 }
-/* ---------------- the catalogue file in the repository ----------------
-   products.json is the catalogue the shop serves, so an admin change has to become a commit
-   to that file, not only a Firestore write. The worker commits with a token that is either a
-   worker secret or the copy the owner stored from the panel, in the same app_secrets table the
-   OneSignal key uses. A commit that fails is reported to the caller: a save that did not reach
-   the shop must never look saved. */
-const GITHUB_OWNER = "aldawly-tools";
-const GITHUB_REPO = "aldawly-website";
-const GITHUB_BRANCH = "main";
-const GITHUB_CATALOG_PATH = "products.json";
-const GITHUB_HEADERS = {"accept":"application/vnd.github+json", "user-agent":"aldawly-website-worker", "x-github-api-version":"2022-11-28"};
-
-function base64FromBytes(bytes) {
-  let binary = "";
-  for (let index = 0; index < bytes.length; index += 0x8000) {
-    binary += String.fromCharCode.apply(null, bytes.subarray(index, index + 0x8000));
-  }
-  return btoa(binary);
-}
-function bytesFromBase64(text) {
-  const binary = atob(String(text || "").replace(/\s+/g, ""));
-  const bytes = new Uint8Array(binary.length);
-  for (let index = 0; index < binary.length; index++) bytes[index] = binary.charCodeAt(index);
-  return bytes;
-}
-async function githubToken(env) {
-  if (env && env.GITHUB_TOKEN) return String(env.GITHUB_TOKEN).trim();
-  try {
-    if (!env || !env.VISITS_DB) return "";
-    const row = await env.VISITS_DB.prepare("SELECT value FROM app_secrets WHERE key = 'github_token'").first();
-    return row && row.value ? String(row.value).trim() : "";
-  } catch (_) { return ""; }
-}
-function githubCatalogUrl() {
-  return "https://api.github.com/repos/" + GITHUB_OWNER + "/" + GITHUB_REPO + "/contents/" + GITHUB_CATALOG_PATH;
-}
-async function readCatalogFromGitHub(env) {
-  const token = await githubToken(env);
-  if (!token) throw new Error("GitHub token is not configured");
-  const response = await fetch(githubCatalogUrl() + "?ref=" + GITHUB_BRANCH, {headers:Object.assign({"authorization":"Bearer " + token}, GITHUB_HEADERS)});
-  if (!response.ok) throw new Error("GitHub file read returned " + response.status);
-  const meta = await response.json();
-  const text = new TextDecoder().decode(bytesFromBase64(String(meta && meta.content || "")));
-  const parsed = JSON.parse(text);
-  const products = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.products) ? parsed.products : []);
-  if (!products.length) throw new Error("products.json in the repository holds no products");
-  return {products, sha:String(meta && meta.sha || "")};
-}
-async function commitCatalogFile(env, products, message) {
-  const token = await githubToken(env);
-  if (!token) throw new Error("GitHub token is not configured");
-  const headers = Object.assign({"authorization":"Bearer " + token}, GITHUB_HEADERS);
-  const current = await fetch(githubCatalogUrl() + "?ref=" + GITHUB_BRANCH, {headers});
-  let sha = "";
-  if (current.ok) {
-    const meta = await current.json();
-    sha = String(meta && meta.sha || "");
-  } else if (current.status !== 404) {
-    throw new Error("GitHub file read returned " + current.status);
-  }
-  const body = {
-    message: String(message || "Catalogue update"),
-    branch: GITHUB_BRANCH,
-    content: base64FromBytes(new TextEncoder().encode(JSON.stringify(products) + "\n"))
-  };
-  if (sha) body.sha = sha;
-  const put = await fetch(githubCatalogUrl(), {
-    method:"PUT",
-    headers:Object.assign({"content-type":"application/json"}, headers),
-    body:JSON.stringify(body)
-  });
-  if (!put.ok) {
-    const detail = await put.text().catch(function () { return ""; });
-    throw new Error("GitHub commit returned " + put.status + (detail ? " " + String(detail).replace(/\s+/g, " ").slice(0, 180) : ""));
-  }
-  const payload = await put.json().catch(function () { return {}; });
-  return {
-    sha: String(payload && payload.commit && payload.commit.sha || ""),
-    url: String(payload && payload.commit && payload.commit.html_url || "")
-  };
-}
-/* Firestore stays the place the admin panel writes. This reads it back so the purge path
-   (delete, bulk price change, CSV import, category rename) can mirror those changes into the
-   file. It is the only Firestore read left on an admin path. */
-async function readCatalogFromFirestore(env) {
-  const apiKey = (env && env.FIRESTORE_API_KEY) || FIREBASE_WEB_API_KEY;
-  const base = "https://firestore.googleapis.com/v1/projects/" + PROJECT_ID + "/databases/(default)/documents/products";
-  let url = new URL(base);
-  url.searchParams.set("pageSize", "1000");
-  url.searchParams.set("key", apiKey);
-  const products = [];
-  for (let page = 0; page < 10 && url; page++) {
-    const response = await fetch(url.toString(), {headers:{"Accept":"application/json","Origin":SITE,"Referer":SITE + "/"}});
-    if (!response.ok) throw new Error("Firestore returned " + response.status);
-    const payload = await response.json();
-    for (const doc of payload.documents || []) {
-      const item = objectValue(doc.fields || {});
-      const docId = String(doc.name || "").split("/").pop();
-      item.id = item.id == null || item.id === "" ? docId : item.id;
-      item._docId = docId;
-      if (item.name) products.push(item);
-    }
-    url = payload.nextPageToken ? new URL(base) : null;
-    if (url) {
-      url.searchParams.set("pageSize", "1000");
-      url.searchParams.set("key", apiKey);
-      url.searchParams.set("pageToken", payload.nextPageToken);
-    }
-  }
-  products.sort((a,b) => String(a.name).localeCompare(String(b.name), "ar"));
-  return products;
-}
-/* Compares two catalogues ignoring the updatedAt stamp, so a save that only moved a timestamp
-   does not produce a second commit for the same change. */
-function catalogFingerprint(products) {
-  return JSON.stringify((Array.isArray(products) ? products : []).map(function (item) {
-    const copy = Object.assign({}, item);
-    delete copy.updatedAt;
-    return copy;
-  }).sort(function (a, b) {
-    return String(a._docId || a.id).localeCompare(String(b._docId || b.id), "en");
-  }));
-}
-/* Puts an already-known catalogue in front of the shop: every cache key the catalogue can be
-   served from is cleared and rewritten, and the D1 copy is replaced. Used after a commit,
-   because the deployed products.json only changes once Pages finishes the build. */
-async function publishCatalogSnapshot(env, products, origin) {
-  const cache = caches.default;
-  const list = Array.isArray(products) ? products : [];
-  const publicPayload = JSON.stringify({products:list, updatedAt:Date.now()});
-  const publicResponse = () => new Response(publicPayload, {status:200, headers:{
-    "content-type":"application/json; charset=utf-8",
-    "cache-control":"public, max-age=30, s-maxage=600, stale-while-revalidate=3600",
-    "x-content-type-options":"nosniff",
-    "x-catalog-source":"admin-commit"
-  }});
-  const internal = JSON.stringify(list);
-  const keys = [
-    new Request(origin + CATALOG_PUBLIC_KEY),
-    new Request(origin + CATALOG_PUBLIC_VERSION_KEY),
-    new Request(origin + CATALOG_PUBLIC_STALE_KEY),
-    new Request(SITE + CATALOG_FRESH_KEY),
-    new Request(SITE + CATALOG_STALE_KEY)
-  ];
-  const cleared = await Promise.all(keys.map(key => cache.delete(key).then(() => true).catch(error => {
-    console.warn("Catalog cache clear failed", safeErrorMessage(error));
-    return false;
-  })));
-  await Promise.all([
-    cache.put(keys[0], publicResponse()),
-    cache.put(keys[1], publicResponse()),
-    cache.put(keys[2], publicResponse()),
-    cache.put(keys[3], new Response(internal, {headers:{"content-type":"application/json","cache-control":"public, max-age=300"}})),
-    cache.put(keys[4], new Response(internal, {headers:{"content-type":"application/json","cache-control":"public, max-age=86400"}}))
-  ]);
-  let d1WriteError = null;
-  try { await writeD1Catalog(env, list); } catch (error) { d1WriteError = safeErrorMessage(error); }
-  return {cleared: cleared.filter(Boolean).length, catalogCount: list.length, rebuildError: null, d1WriteError, source:"admin-commit"};
-}
-
 async function loadProducts(apiKey, env, options) {
   /* apiKey stays in the signature so every call site keeps working, but the catalogue no
      longer comes from Firestore and the value is unused. */
@@ -2282,68 +2122,13 @@ async function handleAdminCatalogPurge(request, env, url) {
   if (request.method !== "POST") return json({error:"Method not allowed"},405);
   const auth = await adminEmailFromRequest(request);
   if (auth.error) return json({error: auth.error}, auth.status || 401);
-  /* The catalogue the shop serves is products.json in the repository, so a change made in the
-     panel has to be committed there before the caches are rebuilt. Firestore is still where
-     the panel writes; this mirrors it into the file. If either side fails the caches are still
-     rebuilt from the catalogue the shop already has, and the failure is reported to the panel
-     instead of being swallowed. */
-  let fileUpdated = false;
-  let commit = null;
-  let fileError = null;
-  let mirrored = null;
   try {
-    const stored = await readCatalogFromFirestore(env);
-    if (!stored.length) throw new Error("Firestore returned no products");
-    const current = await readCatalogFromGitHub(env).catch(function (error) {
-      console.warn("Catalogue file read for comparison failed", safeErrorMessage(error));
-      return null;
-    });
-    if (!current || catalogFingerprint(current.products) !== catalogFingerprint(stored)) {
-      commit = await commitCatalogFile(env, stored, "Catalogue update from the admin panel");
-      fileUpdated = true;
-    }
-    mirrored = stored;
-  } catch (error) {
-    fileError = safeErrorMessage(error);
-    console.warn("Catalogue file sync failed", fileError);
-  }
-  try {
-    const result = mirrored ? await publishCatalogSnapshot(env, mirrored, url) : await purgeAndRebuildCatalog(env, url);
-    return json(Object.assign({ok:true, fileUpdated, fileError, commitSha: commit && commit.sha, commitUrl: commit && commit.url}, result), 200);
+    const result = await purgeAndRebuildCatalog(env, url);
+    return json(Object.assign({ok:true}, result), 200);
   } catch (error) {
     console.error("Admin catalog purge failed", safeErrorMessage(error));
     return json({error:"تعذر تحديث كتالوج المتجر."}, 503);
   }
-}
-
-/* POST /api/admin/github-token - owner only. Stores the token the catalogue commits use, in
-   the same app_secrets table as the OneSignal key, so the token never has to live in the
-   repository. The token is checked against GitHub before the call reports success. */
-async function handleAdminGithubToken(request, env) {
-  const json = (data, status=200) => new Response(JSON.stringify(data), {status, headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});
-  if (request.method !== "POST") return json({error:"Method not allowed"},405);
-  const auth = await adminEmailFromRequest(request);
-  if (auth.error) return json({error: auth.error}, auth.status || 401);
-  if (!env || !env.VISITS_DB) return json({error:"Storage unavailable."},503);
-  let body;
-  try { body = await request.json(); } catch (_) { return json({error:"بيانات غير صالحة."},400); }
-  const token = String(body && body.token || "").trim();
-  if (!token) return json({error:"التوكن مطلوب."},400);
-  try {
-    await env.VISITS_DB.prepare("CREATE TABLE IF NOT EXISTS app_secrets (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at INTEGER NOT NULL)").run();
-    await env.VISITS_DB.prepare("INSERT INTO app_secrets(key, value, updated_at) VALUES('github_token', ?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at").bind(token, Date.now()).run();
-  } catch (error) {
-    console.error("GitHub token store failed", safeErrorMessage(error));
-    return json({error:"تعذر حفظ التوكن."},503);
-  }
-  let check = {ok:false};
-  try {
-    const response = await fetch("https://api.github.com/repos/" + GITHUB_OWNER + "/" + GITHUB_REPO, {headers:Object.assign({"authorization":"Bearer " + token}, GITHUB_HEADERS)});
-    check = {ok:response.ok, status:response.status};
-  } catch (error) {
-    check = {ok:false, error:safeErrorMessage(error)};
-  }
-  return json({ok:true, tokenLength:token.length, github:check}, 200);
 }
 
 async function handleAdminCatalogProduct(request, env, url) {
@@ -2375,24 +2160,17 @@ async function handleAdminCatalogProduct(request, env, url) {
   }
   if (JSON.stringify(product).length > 450000) return json({error:"بيانات المنتج أكبر من المسموح."},413);
   try {
-    /* The shop is served from products.json in the repository, so a save has to become a
-       commit to that file. The product in this request is the whole record, so no Firestore
-       read is needed: patch the file, commit it, and only then publish the new catalogue.
-       A commit that fails is reported as a failed save, never as a quiet success. */
-    const stored = await readCatalogFromGitHub(env);
-    const docId = String(product._docId || product.id || id);
-    const entry = Object.assign({}, product, {_docId:docId});
-    const index = stored.products.findIndex(item => String(item._docId || item.id) === docId);
-    if (index >= 0) stored.products[index] = Object.assign({}, stored.products[index], entry);
-    else stored.products.push(entry);
-    const products = stored.products.filter(item => item && String(item.name || "").trim());
-    products.sort((a,b) => String(a.name).localeCompare(String(b.name), "ar"));
-    const commit = await commitCatalogFile(env, products, "Save product " + docId + ": " + String(product.name || "").slice(0, 60));
-    const result = await publishCatalogSnapshot(env, products, url);
-    return json({ok:true, productId:docId, commitSha:commit.sha, commitUrl:commit.url, catalogCount:result.catalogCount, cleared:result.cleared, d1WriteError:result.d1WriteError},200);
+    /* A saved product has to reach the shop, and a deleted one has to leave it.
+       Upserting a single row into the D1 copy did neither: deleted products stayed
+       in the served catalog, and any failure here returned 503 and left the old
+       catalog in place after every save. Now the endpoint clears the cache keys and
+       rebuilds from Firestore through the shared helper, so each step is guarded and
+       the caller sees what happened. */
+    const result = await purgeAndRebuildCatalog(env, url);
+    return json({ok:true, productId:id, catalogCount:result.catalogCount, cleared:result.cleared, rebuildError:result.rebuildError},200);
   } catch (error) {
-    console.error("Admin catalog commit failed", safeErrorMessage(error));
-    return json({error:"تعذر نشر المنتج في المتجر: " + safeErrorMessage(error)},502);
+    console.error("Admin catalog sync failed", safeErrorMessage(error));
+    return json({error:"تم حفظ المنتج، لكن تعذر تحديث نسخة الكتالوج السريعة."},503);
   }
 }
 
@@ -3745,7 +3523,6 @@ async function serveStore(request, env, ctx) {
     if (url.pathname === "/api/store-events") return handleStoreEvents(request, env);
     if (url.pathname === "/api/admin/catalog-product") return handleAdminCatalogProduct(request, env, url);
     if (url.pathname === "/api/admin/catalog-purge") return handleAdminCatalogPurge(request, env, url);
-    if (url.pathname === "/api/admin/github-token") return handleAdminGithubToken(request, env);
     if (url.pathname === "/api/import-product-link") return handleImportProductLink(request, env);
     if (url.pathname === "/api/admin/brand-logo") return handleAdminBrandLogo(request, env);
     if (url.pathname === "/api/brand-logos") return handleBrandLogos(request, env);
