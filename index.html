@@ -2568,6 +2568,7 @@ html body#v3root#v3root#v3root main[data-page="home"] #dawly-home-cats-20261211 
 </script>
 
 
+
 <style id="dawly-home-new-20261211">
 html body#v3root#v3root main[data-page="home"] #dawly-home-new-20261211 .dynew-head{display:block!important}
 html body#v3root#v3root main[data-page="home"] #dawly-home-new-20261211 .dynew-title{font-size:22px!important;line-height:1.25!important;margin:10px 0 0!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
@@ -2644,7 +2645,11 @@ html body#v3root#v3root main[data-page="home"] #dawly-home-new-20261211 .dynew-t
       return p && p.hiddenFromStore !== true && String(p.name || '').trim() && imgOf(p) && ts(p.updatedAt) > 0;
     });
     all.sort(function (a, b) { return ts(b.updatedAt) - ts(a.updatedAt); });
-    return all.slice(0, 4);
+    var priced = all.filter(function (p) { return num(p.price) !== null; });
+    var unpriced = all.filter(function (p) { return num(p.price) === null; });
+    var out = priced.slice(0, 4);
+    if (out.length < 4) out = out.concat(unpriced.slice(0, 4 - out.length));
+    return out;
   }
   function tile(p) {
     var pr = pricing(p);
@@ -2672,7 +2677,7 @@ html body#v3root#v3root main[data-page="home"] #dawly-home-new-20261211 .dynew-t
     sec.setAttribute('aria-label', 'وصل حديثًا');
     sec.innerHTML = '<div class="dynew-head"><span class="ed-kick">وصل حديثًا</span>'
       + '<h2 class="ed-title dynew-title">أحدث ما وصل للمخزن</h2>'
-      + '<p class="ed-sub">آخر ' + ar(list.length) + ' منتجات اتحدّثت في الكتالوج</p></div>'
+      + '<p class="ed-sub">أحدث المنتجات اللي ليها سعر ظاهر في الكتالوج</p></div>'
       + '<div class="dynew-grid">' + list.map(tile).join('') + '</div>';
     wrap.appendChild(sec);
     return true;
