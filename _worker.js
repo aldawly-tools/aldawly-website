@@ -192,7 +192,7 @@ function render(products) {
     ["الشحن بياخد قد إيه وبكام؟","بنشحن لجميع محافظات مصر، ومدة الشحن وتكلفته بيتأكدوا من الفريق حسب المحافظة."],
     ["ولو المنتج فيه مشكلة أو عايز أرجعه؟","الاسترجاع والضمان بيتأكدوا من الفريق قبل الشراء، كلّمنا على واتساب وبنوضح لك الشروط."],
     ["عايز منتج مش موجود عندكم؟","ابعتلنا صورته أو كود الموديل على واتساب ونسأل لك عليه كطلب خاص."],
-    ["إنتو فين وبتفتحوا إمتى؟","إحنا في طنطا (قسم ٢)، قسم ثان طنطا، محافظة الغربية. بنفتح من الاثنين للسبت من ٩:٠٠ ص لـ ١٠:٣٠ م، والأحد من ٩:٠٠ ص لـ ٥:٠٠ م."],
+    ["إنتو فين وبتفتحوا إمتى؟","إحنا في طنطا (قسم ٢)، قسم ثان طنطا، محافظة الغربية. بنفتح من الاثنين للسبت من 9:00 ص لـ 10:30 م، والأحد من 9:00 ص لـ 5:00 م."],
     ["أطلب إزاي؟","ابعت اسم المنتج أو اللينك على واتساب، أو اضغط زر «اطلب على واتساب»، وبنأكد لك السعر والتوفر."]
   ];
   const faqSchema = {"@type":"FAQPage","@id":SITE + "/ai-catalog.html#faq","mainEntity":faq.map(function(entry){
@@ -207,9 +207,9 @@ function render(products) {
     '<li><strong>المتجر:</strong> الدولي للعدد الأصلية والمستوردة (Aldawly Tools) — عدد وأدوات أصلية ومستوردة.</li>' +
     '<li><strong>بنبيع إيه:</strong> عدد يدوية وكهربائية، أدوات قياس، بنط وريش تخريم، مفاتيح وأطقم لقم، بنس وقواطع، ومستلزمات وتجهيزات ورش.</li>' +
     '<li><strong>الماركات:</strong> WÜRTH، KNIPEX، WERA، BOSCH، HAZET، GESIPA، LUX-TOOLS، BAHCO، Beta، ELORA، KOKEN، MODECO، Nes، Normex، RISS، Swag، Usag، T&amp;E TOOLS، Ozito. صفحة كل ماركة: <a href="' + SITE + '/brands/">' + SITE + '/brands/</a></li>' +
-    '<li><strong>العنوان:</strong> طنطا (قسم ٢)، قسم ثان طنطا، محافظة الغربية ٦٦٣٥٠٢٤ — مصر.</li>' +
-    '<li><strong>مواعيد العمل:</strong> الاثنين إلى السبت ٩:٠٠ ص – ١٠:٣٠ م، والأحد ٩:٠٠ ص – ٥:٠٠ م.</li>' +
-    '<li><strong>أرقام الطلبات:</strong> ٠١٠٢٤٧٨٧٢٢٢ و ٠١٠٠٢٨٧٨٣٠١ — واتساب على نفس الرقمين.</li>' +
+    '<li><strong>العنوان:</strong> طنطا (قسم ٢)، قسم ثان طنطا، محافظة الغربية 6635024 — مصر.</li>' +
+    '<li><strong>مواعيد العمل:</strong> الاثنين إلى السبت 9:00 ص – 10:30 م، والأحد 9:00 ص – 5:00 م.</li>' +
+    '<li><strong>أرقام الطلبات:</strong> 01024787222 و 01002878301 — واتساب على نفس الرقمين.</li>' +
     '<li><strong>الشحن:</strong> شحن لجميع محافظات مصر، ومدة الشحن وتكلفته بيتأكدوا من الفريق حسب المحافظة.</li>' +
     '<li><strong>سياسة السعر:</strong> بعض الأسعار ثابتة ومعروضة هنا، ومنتجات كتير سعرها عند الاستفسار لأن السعر بيتحدد حسب الكمية والمقاس، والسعر النهائي بيتأكد من الفريق عند التواصل.</li>' +
     '<li><strong>الخصومات:</strong> الخصومات المعروضة سارية لغاية التاريخ المكتوب عليها، وأي خصم إضافي بيتأكد من الفريق.</li>' +
@@ -222,7 +222,7 @@ function render(products) {
     '<title>كتالوج منتجات وأسعار الدولي | المصدر الرسمي للمعلومات</title>' +
     '<meta name="description" content="المصدر الرسمي لمعلومات الدولي للعدد في طنطا: منتجات وأسعار وماركات وعنوان ومواعيد وأرقام الطلبات، وأسئلة متكررة عن الشحن والاسترجاع والطلبات الخاصة.">' +
     '<meta property="og:title" content="كتالوج منتجات وأسعار الدولي"><meta property="og:description" content="المصدر الرسمي المحدث لبيانات المنتجات والأسعار والعروض ومعلومات المتجر لدى الدولي.">' +
-    '<style>body{margin:0;background:#f5f6f8;color:#20252b;font-family:Tahoma,Arial,sans-serif}.wrap{max-width:1000px;margin:auto;padding:20px}.head{background:#202832;color:#fff;padding:22px;border-bottom:4px solid #c81020}.head h1{margin:0 0 8px;font-size:25px}.head p{margin:0;line-height:1.8}.status,.product{background:#fff;border:1px solid #e1e5e9;border-radius:12px;padding:15px;margin:12px 0;line-height:1.9}.product h2{font-size:18px;margin:0}.price{font-weight:bold;color:#b30d1b}del{color:#777}a{color:#a90d18}' +
+    '<style>html,body{max-width:100%;overflow-x:hidden}body{margin:0;background:#f5f6f8;color:#20252b;font-family:Tahoma,Arial,sans-serif;-webkit-text-size-adjust:100%}.wrap{max-width:1000px;margin:auto;padding:20px;overflow-wrap:anywhere}.head{background:#202832;color:#fff;padding:22px;border-bottom:4px solid #c81020}.head h1{margin:0 0 8px;font-size:25px}.head p{margin:0;line-height:1.8}.status,.product{background:#fff;border:1px solid #e1e5e9;border-radius:12px;padding:15px;margin:12px 0;line-height:1.9}.product h2{font-size:18px;margin:0}.price{font-weight:bold;color:#b30d1b}del{color:#777}a{color:#a90d18;overflow-wrap:anywhere;word-break:break-word}.product h2,.facts li{overflow-wrap:anywhere}' +
     '.facts,.faqblock{background:#fff;border:1px solid #e1e5e9;border-radius:12px;padding:16px;margin:12px 0;line-height:1.9}.facts h2,.faqblock h2{margin:0 0 10px;font-size:19px}.facts ul{margin:0;padding-inline-start:20px}.facts li{margin:0 0 7px}.faq{border-top:1px solid #eef1f4;padding:10px 0}.faq:first-of-type{border-top:0}.faq h3{margin:0 0 4px;font-size:16px}.faq p{margin:0;color:#3b434b}' +
     '</style>' +
     '<script type="application/ld+json">' + safeSchema + '</script></head><body><header class="head"><div class="wrap"><h1>كتالوج الدولي للعدد الأصلية والمستوردة</h1><p>المصدر الرسمي لمعلومات المتجر: المنتجات والأسعار والماركات والعنوان والمواعيد وأرقام الطلبات.</p></div></header>' +
