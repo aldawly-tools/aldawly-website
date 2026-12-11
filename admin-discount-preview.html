@@ -751,6 +751,22 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border:3px solid var(
   renderTime();
   renderUndo();
   go(1);
+
+  /* deep link used for the preview shots: ?pct=15&end=month&step=3 */
+  try{
+    var q = new URLSearchParams(location.search);
+    var qp = Number(q.get("pct"));
+    if(qp >= 1) setPct(qp);
+    var qe = q.get("end");
+    if(qe && ["none","week","month","date"].indexOf(qe) >= 0){
+      endMode = qe;
+      Array.prototype.forEach.call($("pillsEnd").children, function(x){ x.classList.toggle("on", x.dataset.v === qe); });
+      $("endDt").classList.toggle("hidden", qe !== "date");
+      renderTime();
+    }
+    var qs = Number(q.get("step"));
+    if(qs >= 2 && pct !== null) go(Math.min(4, qs));
+  }catch(e){}
 })();
 </script>
 </body>
