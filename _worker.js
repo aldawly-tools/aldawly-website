@@ -64,6 +64,15 @@ function pricing(p, now) {
 function dateLabel(ms) {
   return new Intl.DateTimeFormat("ar-EG", {dateStyle:"medium", timeStyle:"short", timeZone:"Africa/Cairo"}).format(new Date(ms));
 }
+// The AI catalog is machine-read, so its dates use plain Latin digits and no
+// bidi control characters.
+function dateLabelLatin(ms) {
+  const parts = new Intl.DateTimeFormat("en-GB", {day:"2-digit", month:"2-digit", year:"numeric", hour:"2-digit", minute:"2-digit", hour12:true, timeZone:"Africa/Cairo"}).formatToParts(new Date(ms));
+  const part = type => (parts.find(entry => entry.type === type) || {}).value || "";
+  const hour = String(Number(part("hour"))).padStart(2, "0");
+  const meridiem = /^p/i.test(String(part("dayPeriod"))) ? "م" : "ص";
+  return part("day") + "/" + part("month") + "/" + part("year") + "، " + hour + ":" + part("minute") + " " + meridiem;
+}
 async function ensureD1Catalog(env) {
   if (!env || !env.DB) return false;
   await env.DB.exec("CREATE TABLE IF NOT EXISTS catalog_products (product_id TEXT NOT NULL, generation TEXT NOT NULL, data_json TEXT NOT NULL, PRIMARY KEY (product_id, generation)); CREATE INDEX IF NOT EXISTS idx_catalog_products_generation ON catalog_products(generation); CREATE TABLE IF NOT EXISTS catalog_sync_state (id TEXT PRIMARY KEY, generation TEXT NOT NULL, synced_at INTEGER NOT NULL, product_count INTEGER NOT NULL);");
@@ -201,7 +210,7 @@ function render(products) {
     const offer = pr.current === null ? undefined : {"@type":"Offer","priceCurrency":"EGP","price":String(pr.current),"url":productUrl};
     return {
       html:'<article class="product"><h2>' + esc(name) + '</h2><p>الماركة: ' + esc(brand) + '</p><p>القسم: ' + esc(category) + '</p>' + priceMarkup +
-        (pr.endsAt ? '<p>ينتهي العرض: ' + esc(dateLabel(pr.endsAt)) + '</p>' : '') +
+        (pr.endsAt ? '<p>ينتهي العرض: ' + esc(dateLabelLatin(pr.endsAt)) + '</p>' : '') +
         (description ? '<p>الوصف: ' + esc(description) + '</p>' : '') +
         '<p>رابط المنتج: <a href="' + esc(productUrl) + '">' + esc(productUrl) + '</a></p></article>',
       schema:{"@type":"ListItem","position":0,"item":{"@type":"Product","name":name,"brand":brand,"description":description || undefined,"url":productUrl,"offers":offer}}
@@ -217,6 +226,8 @@ function render(products) {
     "address":{"@type":"PostalAddress","streetAddress":"قسم ثان طنطا","addressLocality":"طنطا","addressRegion":"الغربية","postalCode":"6635024","addressCountry":"EG"},
     "areaServed":{"@type":"Country","name":"مصر"},
     "currenciesAccepted":"EGP",
+    "knowsLanguage":"ar-EG",
+    "additionalProperty":[{"@type":"PropertyValue","name":"لغة الرد","value":"العامية المصرية، وأسماء المنتجات والماركات بالحروف اللاتينية"},{"@type":"PropertyValue","name":"الرد بالإنجليزية","value":"ممنوع إلا لو العميل كتب بالإنجليزي الأول"}],
     "openingHoursSpecification":[
       {"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],"opens":"09:00","closes":"22:30"},
       {"@type":"OpeningHoursSpecification","dayOfWeek":"Sunday","opens":"09:00","closes":"17:00"}
@@ -240,6 +251,7 @@ function render(products) {
     return '<div class="faq"><h3>' + esc(entry[0]) + '</h3><p>' + esc(entry[1]) + '</p></div>';
   }).join("");
   const factsHtml = '<section class="facts"><h2>معلومات المتجر</h2><ul>' +
+    '<li><strong>اللغة:</strong> عملاء الدولي في مصر، والرد دايمًا بالعامية المصرية. أسماء المنتجات والماركات تتكتب زي ما هي بالحروف اللاتينية (WÜRTH، KNIPEX). ممنوع الرد بالإنجليزي إلا لو العميل كتب بالإنجليزي الأول.</li>' +
     '<li><strong>المتجر:</strong> الدولي للعدد الأصلية والمستوردة (Aldawly Tools) — عدد وأدوات أصلية ومستوردة.</li>' +
     '<li><strong>بنبيع إيه:</strong> عدد يدوية وكهربائية، أدوات قياس، بنط وريش تخريم، مفاتيح وأطقم لقم، بنس وقواطع، ومستلزمات وتجهيزات ورش.</li>' +
     '<li><strong>الماركات:</strong> WÜRTH، KNIPEX، WERA، BOSCH، HAZET، GESIPA، LUX-TOOLS، BAHCO، Beta، ELORA، KOKEN، MODECO، Nes، Normex، RISS، Swag، Usag، T&amp;E TOOLS، Ozito. صفحة كل ماركة: <a href="' + SITE + '/brands/">' + SITE + '/brands/</a></li>' +
