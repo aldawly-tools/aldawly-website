@@ -124,28 +124,47 @@
     setTimeout(paint, 600); setTimeout(paint, 1800);
   }
 
+  function _lum(c) {
+    var m = /rgba?\(([^)]+)\)/.exec(c || '');
+    if (!m) return 1;
+    var p = m[1].split(',').map(function (x) { return parseFloat(x); });
+    if (p.length > 3 && p[3] < 0.15) return -1;
+    return (0.2126 * p[0] + 0.7152 * p[1] + 0.0722 * p[2]) / 255;
+  }
+  function _bgDark(el) {
+    var n = el;
+    while (n && n !== document.documentElement) {
+      var l = _lum(getComputedStyle(n).backgroundColor);
+      if (l >= 0) return l < 0.45;
+      n = n.parentElement;
+    }
+    return true;
+  }
   function paintText() {
     var main = document.querySelector('main[data-page="home"]');
     if (!main) return;
-    main.querySelectorAll('h1,h2,h3,h4,h5,strong,b,.section-title,.product-title').forEach(function (el) {
-      if (el.dataset.hdkT === '1') return;
-      if (el.closest('button,.product-discount,.hdk-pill')) return;
-      el.style.setProperty('color', '#ffffff', 'important');
-      el.style.setProperty('-webkit-text-fill-color', '#ffffff', 'important');
-      el.dataset.hdkT = '1';
-    });
-    main.querySelectorAll('p,span,small,em,del,dt,dd,li,label').forEach(function (el) {
-      if (el.dataset.hdkT === '1') return;
-      if (el.closest('button,.product-discount,.hdk-pill')) return;
-      el.style.setProperty('color', '#9aa2ad', 'important');
-      el.style.setProperty('-webkit-text-fill-color', '#9aa2ad', 'important');
-      el.dataset.hdkT = '1';
-    });
+    var els = main.querySelectorAll('*');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      var tag = el.tagName;
+      if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'IMG' || tag === 'SVG' || tag === 'PATH') continue;
+      var txt = false;
+      for (var j = 0; j < el.childNodes.length; j++) {
+        var n = el.childNodes[j];
+        if (n.nodeType === 3 && n.textContent.trim()) { txt = true; break; }
+      }
+      if (!txt) continue;
+      var col = _bgDark(el) ? '#eef2f6' : '#12171c';
+      if (el.dataset.hdkC === col) continue;
+      el.style.setProperty('color', col, 'important');
+      el.style.setProperty('-webkit-text-fill-color', col, 'important');
+      el.dataset.hdkC = col;
+    }
   }
   var tries = 0;
   function tick() {
     try { buildHero(); } catch (e) {}
-    if (tries < 10) { try { paintText(); } catch (e) {} }
+    try { paintText(); } catch (e) {}
     ['featuredProductsGrid', 'homeOffersGrid', 'newArrivalsGrid', 'categoryTiles', 'popularProductsGrid'].forEach(function (id) {
       var el = document.getElementById(id);
       if (el && !el.dataset.hdkWired) wireRow(el);
@@ -157,7 +176,7 @@
   ready(tick);
   var iv = setInterval(function () {
     tick();
-    if (++tries > 14) clearInterval(iv);
+    if (++tries > 40) clearInterval(iv);
   }, 600);
   document.addEventListener('DOMContentLoaded', tick);
   window.addEventListener('load', tick);
