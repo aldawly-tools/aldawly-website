@@ -71,6 +71,14 @@
     done = true;
     document.body.classList.add('pd-ed');
     kick(art, info);
+    var gal = art.querySelector('.product-gallery-column');
+    if (gal) {
+      gal.style.setProperty('align-self', 'start', 'important');
+      gal.style.setProperty('grid-row', '1 / span 3', 'important');
+      gal.style.setProperty('margin-top', '16px', 'important');
+    }
+    var dup = art.querySelector('.dy-pd-head .product-detail-category');
+    if (dup) dup.style.setProperty('display', 'none', 'important');
   }
   var n = 0;
   function pump() {
