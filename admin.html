@@ -1239,7 +1239,7 @@ html.dawly-add-mode .admin-brand{display:none!important}
 <script type="module" src="product-likes.js?v=20261122-admin-1"></script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
-import { getAuth, GoogleAuthProvider, EmailAuthProvider, onAuthStateChanged, signInWithRedirect, signInWithEmailAndPassword, linkWithCredential, signOut, setPersistence, browserSessionPersistence } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
+import { getAuth, GoogleAuthProvider, EmailAuthProvider, onAuthStateChanged, signInWithRedirect, signInWithEmailAndPassword, linkWithCredential, signOut, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
 import { collection, deleteDoc, doc, getDoc, getDocs, getFirestore, initializeFirestore, setDoc, serverTimestamp, writeBatch, query, orderBy, updateDoc, runTransaction, where, increment } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
 
 const $ = function (id) { return document.getElementById(id); };
@@ -3960,7 +3960,17 @@ if (!readyConfig()) {
       db = getFirestore(app);
     }
     message(status, "خدمة الدخول جاهزة. استخدم اسم المستخدم admin وكلمة المرور.");
-    await setPersistence(auth, browserSessionPersistence);
+    // The admin session used to live in the tab only (browserSessionPersistence),
+    // so closing the tab, the browser or an in-app browser dropped it and he had to
+    // sign in again every few minutes. Local persistence keeps the refresh token on
+    // the device: the session survives restarts and renews itself as he uses it.
+    await setPersistence(auth, browserLocalPersistence);
+    // Renew on return to the tab, so an open admin page never drifts into a stale token.
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "visible" && auth && auth.currentUser) {
+        auth.currentUser.getIdToken(true).catch(function () {});
+      }
+    });
     onAuthStateChanged(auth, async function (user) {
       if (!user) {
         document.getElementById("dawlyAiLauncher")?.remove();
