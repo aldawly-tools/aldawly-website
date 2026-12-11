@@ -1169,13 +1169,14 @@ async function loadOrders() {
     state.ordersReady = true;
     render();
     let d1 = [];
+    state.ordersLogMissing = false;
     try {
       const response = await fetchWithTimeout("/api/admin/orders", { cache: "no-store", headers: { accept: "application/json", authorization: "Bearer " + await token() } }, 6000);
       if (response.ok) {
         const payload = await response.json();
         d1 = Array.isArray(payload.items) ? payload.items : [];
-      }
-    } catch (_) {}
+      } else state.ordersLogMissing = true;
+    } catch (_) { state.ordersLogMissing = true; }
     const seen = new Set(firestoreOrders.map(order => String(order.orderNumber || "")));
     const extras = d1.filter(order => !seen.has(String(order.orderNumber || "")))
       .map(order => Object.assign({}, order, { id: "d1-" + order.orderNumber, d1Only: true }));
@@ -1225,6 +1226,7 @@ function ordersScreen() {
   return '<section class="wrap">' +
     '<div class="screen-head"><h1>الطلبات</h1><p>الطلبات اللي جاية من الموقع، وحالتها.</p></div>' +
     '<div class="chips">' + chips + "</div>" +
+    (state.ordersLogMissing ? '<p class="hint olog">سجل طلبات الموقع مش متاح دلوقتي، فالقائمة دي من قاعدة البيانات بس. الطلبات اللي جاية من الموقع هتظهر أول ما الخدمة ترجع.</p>' : "") +
     '<div class="olist">' + body + "</div></section>";
 }
 
