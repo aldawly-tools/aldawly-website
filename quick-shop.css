@@ -962,3 +962,29 @@ html #v3root#v3root .dy-card .qs-order{display:none !important}
 /* never show a broken image icon: empty sources are hidden, failed loads are marked by the image error handler */
 img[src=""]{display:none !important}
 .dy-img-broken{visibility:hidden !important}
+
+/* ---- Storefront card price visibility ----
+   The .dy-card price rules above use the quick-shop light-theme ink (--qs-ink #12171c).
+   The catalogue cards on /products, the related grid on /product and the brand pages sit
+   on a dark background, so a product that has a real price showed no number at all: the
+   cart had it, the card looked price-less. These rules restore the storefront colours
+   inside #productGrid only. The quick-view panel keeps its own light-theme styling. */
+html body#v3root#v3root#v3root #productGrid .dy-card .product-price strong{
+  color:#ff2d3d !important;
+  -webkit-text-fill-color:#ff2d3d !important;
+  font-size:19px !important;
+  font-weight:1000 !important;
+  letter-spacing:0 !important;
+}
+html body#v3root#v3root#v3root #productGrid .dy-card .product-price del{
+  color:#9aa5b1 !important;
+  -webkit-text-fill-color:#9aa5b1 !important;
+  text-decoration:line-through !important;
+}
+/* the owner-only price button is injected inside the price line; give it its own row so it
+   cannot sit on top of the number (visitors never see this button) */
+html body#v3root#v3root#v3root #productGrid .dy-card .product-price .dawly-owner-edit{
+  flex:0 0 100% !important;
+  max-width:fit-content !important;
+  margin:6px 0 0 !important;
+}
