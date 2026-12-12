@@ -1503,7 +1503,7 @@ function numbersScreen() {
   const max = Math.max(1, ...daily.map(day => Number(day.pageviews) || 0));
   const bars = daily.map(day => {
     const value = Number(day.pageviews) || 0;
-    return '<div class="bar"><i style="height:' + Math.max(2, Math.round(value / max * 100)) + '%"></i><span>' + esc(String(day.day).slice(5)) + "</span></div>";
+    return '<div class="bar"><i style="height:' + Math.max(2, Math.round(value / max * 100)) + '%"></i><span>' + esc(String(day.day).slice(8)) + "</span></div>";
   }).join("");
   const metric = (label, value, note) => '<div class="metric"><span>' + label + "</span><strong>" + value + "</strong>" + (note ? "<small>" + note + "</small>" : "") + "</div>";
   const sourceTotal = data.sources.reduce((sum, row) => sum + (Number(row.count) || 0), 0);
