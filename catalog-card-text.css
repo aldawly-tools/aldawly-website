@@ -1,9 +1,10 @@
-/* catalog-card-text.css - v1
+/* catalog-card-text.css - v2
    Keeps the text of a catalogue card inside the card at every width.
-   Why: product names and the specs/brand line were being cut mid-word and, on narrow
-   cards, pushed past the card edge. The title's line clamp was set without the box
-   display that makes clamping work, and the specs line was allowed to grow wider than
-   the card. Nothing else on the site is styled here. */
+   Product names and the specs/brand line were being cut mid-word and pushed past the
+   card edge. The title now clamps to two lines with an ellipsis inside the card, the
+   specs/brand line clamps to one line with an ellipsis, long unbroken words break, the
+   card body can shrink, and the title keeps two lines of height so the shelf stays level.
+   Nothing else on the site is styled here. */
 
 .catalog-card,
 .home-shelf-card{
@@ -33,9 +34,6 @@
   line-clamp:2 !important;
   overflow:hidden !important;
   text-overflow:ellipsis !important;
-  line-height:1.38 !important;
-  max-height:2.76em !important;
-  min-height:2.76em;
   overflow-wrap:anywhere !important;
   word-break:break-word !important;
 }
@@ -46,6 +44,19 @@
   display:inline !important;
   overflow-wrap:anywhere !important;
   word-break:break-word !important;
+}
+
+/* the grids below carry their own id-level !important heights that allow three lines;
+   two lines here keeps every card the same height */
+#productGrid .product-name,
+#featuredProductsGrid .product-name,
+#newArrivalsGrid .product-name{
+  min-height:3.1em !important;
+  max-height:3.1em !important;
+  line-height:1.55 !important;
+  overflow:hidden !important;
+  -webkit-line-clamp:2 !important;
+  line-clamp:2 !important;
 }
 
 /* specs / brand line: one line, ellipsis, never wider than the card */
@@ -60,10 +71,4 @@
   overflow:hidden !important;
   text-overflow:ellipsis !important;
   white-space:nowrap !important;
-}
-
-/* keep card heights even so the shelf does not jump */
-.catalog-card .product-price,
-.home-shelf-card .product-price{
-  min-height:1.5em;
 }
