@@ -25,3 +25,21 @@ aside#cartDrawer .cart-clear-actions button{
   -webkit-text-fill-color:#c8101e !important;
   border:1px solid #c8101e !important;
 }
+
+/* the owner-only visit count sits on the dark product header, where the shared label
+   colour left it nearly invisible: a light label on a faint chip */
+html body#v3root#v3root#v3root .product-view-count,
+.product-view-count{
+  color:#b9c2cc !important;
+  -webkit-text-fill-color:#b9c2cc !important;
+  background:rgba(255,255,255,.07) !important;
+  border:1px solid rgba(255,255,255,.16) !important;
+  border-radius:999px !important;
+  padding:5px 12px !important;
+}
+html body#v3root#v3root#v3root .product-view-count strong,
+.product-view-count strong{
+  color:#ffffff !important;
+  -webkit-text-fill-color:#ffffff !important;
+  font-weight:900 !important;
+}
