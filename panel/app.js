@@ -26,6 +26,7 @@ async function loadFirebase() {
 }
 
 const AUTH_HINT_KEY = "aldawly_panel_auth_v1";
+const PANEL_APP_NAME = "aldawly-panel";
 const ADMIN_LOGIN_EMAIL = "elgoharemahmoud@gmail.com";
 const ADMIN_EMAILS = new Set(["elgoharemahmoud@gmail.com", "ahmedelgohare90@gmail.com"]);
 
@@ -192,13 +193,18 @@ function renderLogin(messageText, busy) {
 }
 
 function onSignedIn(user) {
-  state.user = user;
-  const allowed = user && user.email && ADMIN_EMAILS.has(String(user.email).toLowerCase());
-  if (!allowed) {
+  const email = String(user && user.email || "").toLowerCase();
+  /* A user object can arrive without its email for a moment (a refresh event before the
+     profile is re-read). Signing out on that turned a blink into a lost session, so only a
+     confirmed wrong account is signed out; a missing email just waits. */
+  if (!email) { state.user = user; render(); return; }
+  if (!ADMIN_EMAILS.has(email)) {
+    state.user = null;
     signOut(auth);
     renderLogin("الحساب ده مش من حسابات الإدارة.");
     return;
   }
+  state.user = user;
   try { localStorage.setItem(AUTH_HINT_KEY, "1"); } catch (_) {}
   const name = String(user.email || "").split("@")[0];
   const avatar = $("#avatar");
@@ -219,7 +225,10 @@ async function bootAuth() {
     $("#view").innerHTML = '<section class="wrap"><div class="err">تعذر تحميل خدمة الدخول. راجع الاتصال وحاول تاني.<br><button type="button" onclick="location.reload()">إعادة التحميل</button></div></section>';
     return;
   }
-  app = initializeApp(config);
+  /* The panel gets its own named Firebase app, which means its own storage key for the
+     saved session. The storefront's scripts share the default app on the same origin, and
+     a named app keeps the owner's session from being disturbed by anything they do. */
+  app = initializeApp(config, PANEL_APP_NAME);
   auth = getAuth(app);
   try { db = initializeFirestore(app, { experimentalForceLongPolling: true }); }
   catch (_) { db = getFirestore(app); }
@@ -239,12 +248,13 @@ async function bootAuth() {
     clearTimeout(loginTimer);
     if (!user) {
       state.user = null;
-      /* A remembered session still gets a few seconds: the restore can trail the first answer. */
+      /* A null here is often a blink, not a sign-out: the SDK re-reads the saved session and
+         fires again a moment later. Give it a real grace period before showing the login
+         form, and never wipe the memory of the session on a blink. */
       loginTimer = setTimeout(() => {
         if (state.user) return;
-        try { localStorage.removeItem(AUTH_HINT_KEY); } catch (_) {}
-        renderLogin();
-      }, 1200);
+        renderLogin(remembered ? "الجلسة محتاجة تسجيل دخول تاني." : "");
+      }, 8000);
       return;
     }
     onSignedIn(user);
