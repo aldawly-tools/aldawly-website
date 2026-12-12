@@ -505,7 +505,42 @@ var WA='201024787222';
 var IMG='/assets/products/';
 function toEn(s){return String(s==null?'':s).replace(/[\u0660-\u0669]/g,function(d){return String(d.charCodeAt(0)-1632)}).replace(/[\u06F0-\u06F9]/g,function(d){return String(d.charCodeAt(0)-1776)})}
 function priceNum(p){var m=toEn(p).replace(/[^0-9.]/g,'');if(!m)return null;var n=parseFloat(m);return isFinite(n)&&n>0?n:null}
-function cleanName(n){return String(n||'').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}\u{20E3}\u{FFFD}]/gu,' ').replace(/\s*\*+\s*/g,' ').replace(/\s*\.\s*/g,' ').replace(/\s+/g,' ').replace(/^[\s.\-\u060C]+|[\s.\-\u060C]+$/g,'').trim()}
+  /* A card name is shown whole, never clipped with "...". When the full name will not
+   fit the card, it is shortened at a natural break instead: the brand phrase goes
+   (the card already labels the brand), the marketing tail goes, then the text stops
+   at a comma or a dash, or failing that at a word boundary. */
+var NAME_LIMIT = 62;
+var NAME_DANGLE = {"في":1,"من":1,"على":1,"مع":1,"إلى":1,"الى":1,"و":1,"أو":1,"او":1,"عن":1,"بفضل":1,"حتى":1,"تحت":1,"فوق":1,"التي":1,"الذي":1,"بشكل":1,"بجودة":1,"بأداء":1,"لأعمال":1};
+function tidyName(text) {
+  var words = String(text == null ? "" : text).replace(/^[\s.\u060C\u2014\u2013|:]+|[\s.\u060C\u2014\u2013|:]+$/g, "").split(" ");
+  while (words.length && (NAME_DANGLE[words[words.length - 1]] || !/[\u0600-\u06FFA-Za-z0-9]/.test(words[words.length - 1]))) words.pop();
+  return words.join(" ").replace(/^[\s.\u060C\u2014\u2013|:]+|[\s.\u060C\u2014\u2013|:]+$/g, "");
+}
+function shortenName(text) {
+  var full = String(text == null ? "" : text);
+  full = full.replace(/^.*?(?:\u064A\u0628\u0642\u0649 \u0644\u0627\u0632\u0645 \u062A\u062C\u0631[\u0651]?\u0628|\u064A\u0628\u0642\u0649 \u0644\u0627\u0632\u0645 \u062A\u062C\u0631\u0628)\s+/u, "");
+  if (full.length <= NAME_LIMIT) return tidyName(full);
+  var seps = [], i;
+  for (i = 0; i < full.length; i++) if ("\u060C\u2014\u2013|".indexOf(full.charAt(i)) >= 0) seps.push(i);
+  for (i = seps.length - 1; i >= 0; i--) {
+    if (seps[i] > NAME_LIMIT) continue;
+    var head = tidyName(full.slice(0, seps[i]));
+    if (head.length >= 28) return head;
+    break;
+  }
+  var words = full.split(" "), kept = "";
+  for (i = 0; i < words.length; i++) {
+    var next = kept ? kept + " " + words[i] : words[i];
+    if (next.length > NAME_LIMIT) break;
+    kept = next;
+  }
+  return tidyName(kept) || tidyName(full.slice(0, NAME_LIMIT));
+}
+function cleanName(n){
+  var t=String(n||'').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}\u{20E3}\u{FFFD}]/gu,' ').replace(/\s*\*+\s*/g,' ').replace(/\s*\.\s*/g,' ').replace(/\s+/g,' ').replace(/^[\s.\-\u060C]+|[\s.\-\u060C]+$/g,'').trim();
+  t=t.replace(/\s+من\s+(?:شرك[هة]\s+)?\S+(?:\s+\S+)?\s+ال[\u0623\u0627]لماني[\u0647\u0629]/gi,' ').replace(/\s+من\s+\S+\s+ال[\u0623\u0627]لماني[\u0647\u0629]/gi,' ').replace(/\s+من\s+شرك[هة]\s+\S+\s*$/gi,' ').replace(/\s{2,}/g,' ').trim();
+  return shortenName(t);
+}
 function fmt(n){return 'EGP '+Math.round(n).toLocaleString('en-US')}
 function cur(p){var b=priceNum(p.price);if(b===null)return{base:null,now:null,pct:0};var pct=Math.max(0,Math.min(90,Number(p.discountPercent)||0));if(pct){var now=Date.now(),ok=true;if(p.bulkDiscountStartsAt&&p.bulkDiscountEndsAt){var s=Date.parse(p.bulkDiscountStartsAt),e=Date.parse(p.bulkDiscountEndsAt);if(!isFinite(s)||!isFinite(e)||now<s||now>=e)ok=false}if(p.offerTimerEnabled===true){var oe=Date.parse(p.offerEndsAt||'');if(!isFinite(oe)||oe<=now)ok=false}if(!ok)pct=0}return{base:b,now:pct?Math.round(b*(1-pct/100)):b,pct:pct}}
 function imgOf(p){return p.imageId?IMG+encodeURIComponent(p.imageId)+'.webp':''}

@@ -253,6 +253,39 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
   function cleanProductCopy(value) {
     return String(value == null ? "" : value).replace(/\uFFFD/g, "").replace(/[\u200B-\u200F\u2060\uFEFF]/g, " ").replace(/\r\n?/g, "\n").replace(/[ \t]{2,}/g, " ").trim();
   }
+  /* A card name is shown whole, never clipped with "...". When the full name will not
+     fit the card, it is shortened at a natural break instead: the brand phrase goes
+     (the card already labels the brand), the marketing tail goes, then the text stops
+     at a comma or a dash, or failing that at a word boundary. */
+  var NAME_LIMIT = 62;
+  var NAME_DANGLE = {"في":1,"من":1,"على":1,"مع":1,"إلى":1,"الى":1,"و":1,"أو":1,"او":1,"عن":1,"بفضل":1,"حتى":1,"تحت":1,"فوق":1,"التي":1,"الذي":1,"بشكل":1,"بجودة":1,"بأداء":1,"لأعمال":1};
+  function tidyName(text) {
+    var words = String(text == null ? "" : text).replace(/^[\s.\u060C\u2014\u2013|:]+|[\s.\u060C\u2014\u2013|:]+$/g, "").split(" ");
+    while (words.length && (NAME_DANGLE[words[words.length - 1]] || !/[\u0600-\u06FFA-Za-z0-9]/.test(words[words.length - 1]))) words.pop();
+    return words.join(" ").replace(/^[\s.\u060C\u2014\u2013|:]+|[\s.\u060C\u2014\u2013|:]+$/g, "");
+  }
+  function shortenName(text) {
+    var full = String(text == null ? "" : text);
+    /* Some names open with a marketing line and only name the product at the end;
+       the product name is what belongs on the card, so the line goes first. */
+    full = full.replace(/^.*?(?:\u064A\u0628\u0642\u0649 \u0644\u0627\u0632\u0645 \u062A\u062C\u0631[\u0651]?\u0628|\u064A\u0628\u0642\u0649 \u0644\u0627\u0632\u0645 \u062A\u062C\u0631\u0628)\s+/u, "");
+    if (full.length <= NAME_LIMIT) return tidyName(full);
+    var seps = [], i;
+    for (i = 0; i < full.length; i++) if ("\u060C\u2014\u2013|".indexOf(full.charAt(i)) >= 0) seps.push(i);
+    for (i = seps.length - 1; i >= 0; i--) {
+      if (seps[i] > NAME_LIMIT) continue;
+      var head = tidyName(full.slice(0, seps[i]));
+      if (head.length >= 28) return head;
+      break;
+    }
+    var words = full.split(" "), kept = "";
+    for (i = 0; i < words.length; i++) {
+      var next = kept ? kept + " " + words[i] : words[i];
+      if (next.length > NAME_LIMIT) break;
+      kept = next;
+    }
+    return tidyName(kept) || tidyName(full.slice(0, NAME_LIMIT));
+  }
   function cleanProductName(value) {
     let text = cleanProductCopy(value)
       .replace(/^[\s\u2022\u00b7\u25aa\u25cf\u2023\u2043\-\u2013\u2014*\u061f\u060c]+/u, "")
@@ -261,13 +294,14 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       .replace(/[\s\u2022\u00b7\u25aa\u25cf\-\.]+$/u, "")
       .replace(/\s{2,}/g, " ").trim().replace(/[\uFE0E\uFE0F\u200D]/g, "").replace(/[\u{1F1E6}-\u{1F1FF}]/gu, " ").replace(/\p{Extended_Pictographic}/gu, " ");
     text = text.replace(/\s+(?:لو بتدور(?:ي)?|لو عايز|لو محتاج|لو محتاجة|سرعة في الأداء|دقة في التحكم|جودة للمحترفين|شغل أنضف|اطلب الآن).*/iu, "").replace(/\s+/g, " ").trim();
-    if (text.length > 72) {
-      let shortText = text.slice(0, 69);
-      const lastSpace = shortText.lastIndexOf(" ");
-      if (lastSpace > 42) shortText = shortText.slice(0, lastSpace);
-      text = shortText + "…";
-    }
-    return text || "منتج من الدولي";
+    /* The brand is a label of its own on every card, so repeating it inside the name
+       only eats the room the name needs. */
+    text = text
+      .replace(/\s+من\s+(?:شرك[هة]\s+)?\S+(?:\s+\S+)?\s+ال[\u0623\u0627]لماني[\u0647\u0629]/giu, " ")
+      .replace(/\s+من\s+\S+\s+ال[\u0623\u0627]لماني[\u0647\u0629]/giu, " ")
+      .replace(/\s+من\s+شرك[هة]\s+\S+\s*$/giu, "")
+      .replace(/\s{2,}/g, " ").trim();
+    return shortenName(text) || "منتج من الدولي";
   }
   function cleanOrderProductName(value) {
     let text = cleanProductCopy(value)
