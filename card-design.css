@@ -211,20 +211,25 @@ html body #productGrid .product-card .product-info .product-name{
   .dawly-app-dock button{
     transition:border-color .18s ease, box-shadow .22s ease, transform .18s ease, background-color .18s ease;
   }
+  /* the theme's own card hover is written with three ids and !important, so the
+     glow is written at the same weight here and wins on load order */
+  html body#v3root#v3root#v3root article.product-card.dy-card:hover,
+  html body#v3root#v3root#v3root article.product-card.dy-card:focus-within,
   html body .product-card:hover,
   html body .product-card:focus-within{
     border-color:#e11d26 !important;
-    box-shadow:0 0 0 1px rgba(225,29,38,.42) inset,
+    box-shadow:0 0 0 1px rgba(225,29,38,.45) inset,
                0 0 0 1px rgba(225,29,38,.30),
-               0 20px 40px -30px rgba(225,29,38,.95) !important;
-    transform:translateY(-2px);
+               0 22px 44px -30px rgba(225,29,38,.95) !important;
+    transform:translateY(-2px) !important;
     position:relative;
     z-index:3;
   }
   html body .product-card:hover .pimg img,
   html body .product-card:hover .thumb img,
   html body .product-card:focus-within .pimg img,
-  html body .product-card:focus-within .thumb img{
+  html body .product-card:focus-within .thumb img,
+  html body#v3root#v3root#v3root article.product-card:hover img{
     transform:scale(1.045);
     transition:transform .42s ease;
   }
