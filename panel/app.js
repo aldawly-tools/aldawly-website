@@ -1853,7 +1853,10 @@ async function loadNumbers() {
     const sources = sourcesResponse.ok ? await sourcesResponse.json() : { items: [] };
     const views = viewsResponse.ok ? await viewsResponse.json() : { items: [] };
     const events = eventsResponse.ok ? await eventsResponse.json() : { items: [] };
+    const clearsResponse = await fetchWithTimeout("/api/store-events-clear", { cache: "no-store", headers }, 8000);
+    const clears = clearsResponse.ok ? await clearsResponse.json() : { items: [] };
     state.numbers = { visits, sources: sources.items || [], views: views.items || [], events: events.items || [] };
+    state.clears = clears.items || [];
   } catch (error) {
     state.numbersError = error && error.message ? error.message : "تعذر تحميل الأرقام";
   } finally {
@@ -1862,7 +1865,68 @@ async function loadNumbers() {
   }
 }
 
+/* Clearing asks first, and says what it does and does not touch. It hides numbers from the
+   cut-off on; it never deletes events, orders, products or anyone's cart. */
+async function clearAnalyticsReport(report, productName) {
+  const label = CLEAR_REPORT_LABELS[report] || report;
+  const scope = productName ? "أرقام «" + productName + "» في تقرير «" + label + "»" : "تقرير «" + label + "» كله";
+  const ok = window.confirm(
+    "هيتم إخفاء " + scope + " من أول دلوقتي.\n\n" +
+    "الزيارات والطلبات والمنتجات وسلال العملاء مش هيتأثروا، ومفيش أي بيانات بتتمسح.\n" +
+    "تقدر ترجّع الأرقام في أي وقت من زرار «استرجاع» تحت نفس التقرير.\n\nنكمل؟"
+  );
+  if (!ok) return;
+  try {
+    const response = await fetch("/api/store-events-clear", {
+      method: "POST",
+      headers: { "content-type": "application/json", accept: "application/json", authorization: "Bearer " + await token() },
+      body: JSON.stringify({ report, productName: productName || "" })
+    });
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    toast("اتظبط. الأرقام دي مش هتتحسب من دلوقتي، والبيانات لسه موجودة.", "ok");
+  } catch (error) {
+    toast("مقدرتش أنفذ المسح. جرّب تاني.", "err");
+  }
+  loadNumbers();
+}
+
+async function restoreAnalyticsClear(id) {
+  if (!id) return;
+  try {
+    const response = await fetch("/api/store-events-clear?id=" + encodeURIComponent(id), {
+      method: "DELETE",
+      headers: { accept: "application/json", authorization: "Bearer " + await token() }
+    });
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    toast("رجعت الأرقام زي ما كانت.", "ok");
+  } catch (error) {
+    toast("مقدرتش أرجّع الأرقام. جرّب تاني.", "err");
+  }
+  loadNumbers();
+}
+
 const SOURCE_LABELS = { facebook: "فيسبوك", google: "جوجل", whatsapp: "واتساب", instagram: "إنستجرام", tiktok: "تيك توك", direct: "دخول مباشر", other: "مصادر أخرى", "chatgpt.com": "ChatGPT", chatgpt: "ChatGPT" };
+
+/* The two report blocks carry their own clear controls. A clear hides numbers from a cut-off
+   on, it never deletes anything, and every clear can be undone from the same block. */
+const CLEAR_REPORT_LABELS = { cart: "إضافة للسلة", whatsapp: "ضغطات واتساب" };
+
+function blockHead(report, title) {
+  return '<div class="block-head"><h2>' + title + "</h2>" +
+    '<button class="clearall" type="button" data-clear-report="' + report + '">مسح التقرير</button></div>';
+}
+
+function clearsFoot(report) {
+  const rows = (state.clears || []).filter(row => row.report === report);
+  const list = rows.map(row =>
+    '<div class="lrow"><span>' + (row.productName ? "منتج «" + esc(row.productName) + "»" : "التقرير كله") +
+    " — مخفي من أول " + esc(String(row.clearedBefore || "").slice(0, 10)) + "</span>" +
+    '<button class="clearrow" type="button" data-restore-clear="' + esc(row.id) + '">استرجاع</button></div>'
+  ).join("");
+  return '<div class="clears">' +
+    '<p class="hint">' + (rows.length ? "الأرقام دي مستخبية من التقرير، والبيانات نفسها موجودة:" : "مفيش أرقام مستخبية في التقرير ده.") + "</p>" +
+    list + "</div>";
+}
 
 function numbersScreen() {
   if (!state.numbersReady) return '<section class="wrap"><div class="screen-head"><h1>الأرقام</h1></div>' + skeleton(4) + "</section>";
@@ -1890,7 +1954,11 @@ function numbersScreen() {
     .filter(event => event.eventType === type)
     .sort((a, b) => (Number(b.count) || 0) - (Number(a.count) || 0))
     .slice(0, 12)
-    .map(event => '<div class="lrow"><span>' + esc(String(event.productName || "منتج من غير اسم").slice(0, 40)) + "</span><b>" + (Number(event.count) || 0) + "</b></div>")
+    .map(event => {
+      const name = String(event.productName || "منتج من غير اسم").slice(0, 40);
+      return '<div class="lrow"><span>' + esc(name) + "</span><b>" + (Number(event.count) || 0) + "</b>" +
+        '<button class="clearrow" type="button" data-clear-report="' + (type === "add_to_cart" ? "cart" : "whatsapp") + '" data-clear-name="' + esc(name) + '">مسح</button></div>';
+    })
     .join("");
   const cartRows = productRows("add_to_cart");
   const whatsappRows = productRows("whatsapp_order");
@@ -1912,15 +1980,15 @@ function numbersScreen() {
     '<div class="card-block"><h2>مصادر الزيارات</h2>' + (sourceRows || '<p class="hint">مفيش بيانات.</p>') + "</div>" +
     '<div class="card-block"><h2>أكتر منتجات اتشافت</h2>' + (viewRows || '<p class="hint">مفيش بيانات.</p>') + "</div>" +
     '<div class="card-block"><h2>أكتر صفحات</h2>' + (pageRows || '<p class="hint">مفيش بيانات.</p>') + "</div>" +
-    '<div class="card-block" id="stat-cart"><h2>إضافة للسلة — آخر 30 يوم</h2>' +
+    '<div class="card-block" id="stat-cart">' + blockHead("cart", "إضافة للسلة — آخر 30 يوم") +
       '<p class="hint">أي منتج الناس بتحطه في السلة، وعدد المرات.</p>' +
-      (cartRows || '<p class="hint">مفيش بيانات.</p>') + "</div>" +
-    '<div class="card-block" id="stat-whatsapp"><h2>ضغطات واتساب — آخر 30 يوم</h2>' +
+      (cartRows || '<p class="hint">مفيش بيانات.</p>') + clearsFoot("cart") + "</div>" +
+    '<div class="card-block" id="stat-whatsapp">' + blockHead("whatsapp", "ضغطات واتساب — آخر 30 يوم") +
       /* A press on the WhatsApp button is not an order. Saying so here is the whole point of
          this block: the number above it counts presses, and a press only becomes an order
          when the customer actually sends the message and the shop confirms it. */
       '<p class="hint">دي ضغطات على زرار واتساب، مش طلبات مؤكدة. الطلب بيبقى طلب لما العميل يبعته ويتأكد من اللوحة.</p>' +
-      (whatsappRows || '<p class="hint">مفيش بيانات.</p>') + "</div>" +
+      (whatsappRows || '<p class="hint">مفيش بيانات.</p>') + clearsFoot("whatsapp") + "</div>" +
   "</section>";
 }
 
@@ -2129,6 +2197,10 @@ $("#view").addEventListener("click", event => {
   if (goto) { switchTab(goto.dataset.gotoTab); return; }
   const stat = target.closest("[data-stat]");
   if (stat) { state.statFocus = stat.dataset.stat; switchTab("numbers"); return; }
+  const clearBtn = target.closest("[data-clear-report]");
+  if (clearBtn) { clearAnalyticsReport(clearBtn.dataset.clearReport, clearBtn.dataset.clearName || ""); return; }
+  const restoreBtn = target.closest("[data-restore-clear]");
+  if (restoreBtn) { restoreAnalyticsClear(restoreBtn.dataset.restoreClear); return; }
   const cat = target.closest("[data-cat]");
   if (cat) { state.cat = cat.dataset.cat; render(); syncPanelURL(false); return; }
   const brand = target.closest("[data-brand]");

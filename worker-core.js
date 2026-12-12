@@ -2005,6 +2005,11 @@ async function ensureAnalyticsTables(env) {
   await env.VISITS_DB.prepare(
     "CREATE INDEX IF NOT EXISTS idx_store_events_day ON store_events(visit_day)"
   ).run();
+  /* A clear is a cut-off the owner records, not a delete: the numbers leave it out until the
+     row is removed again, and the raw events are never touched. */
+  await env.VISITS_DB.prepare(
+    "CREATE TABLE IF NOT EXISTS analytics_clears (id TEXT PRIMARY KEY, report TEXT NOT NULL, product_name TEXT NOT NULL, cleared_before TEXT NOT NULL, created_at TEXT NOT NULL)"
+  ).run();
 }
 
 function cleanTrafficSource(input) {
@@ -2081,6 +2086,56 @@ async function handleTrafficSource(request, env) {
   }
 }
 
+/* The owner's clear controls for the two analytics reports. A clear hides the numbers at or
+   before a cut-off, for one product or for the whole report, and a restore brings them back:
+   nothing is deleted, and visits, orders, products and customer carts are not involved. */
+async function handleStoreEventClears(request, env) {
+  if (request.method === "OPTIONS") {
+    return new Response(null, { status: 204, headers: visitCorsHeaders(request) });
+  }
+  if (!env.VISITS_DB) {
+    return visitJson({ error: "Visit counter database binding VISITS_DB is missing." }, 503, request);
+  }
+  const owner = await adminEmailFromRequest(request);
+  if (owner.error) return visitJson({ error: owner.error }, owner.status || 401, request);
+  await ensureAnalyticsTables(env);
+  const REPORTS = new Set(["cart", "whatsapp"]);
+
+  if (request.method === "GET") {
+    const result = await env.VISITS_DB.prepare(
+      "SELECT id, report, product_name AS productName, cleared_before AS clearedBefore, created_at AS createdAt FROM analytics_clears ORDER BY created_at DESC"
+    ).all();
+    return visitJson({ items: result.results || [] }, 200, request);
+  }
+
+  if (request.method === "POST") {
+    let body;
+    try { body = await request.json(); }
+    catch { return visitJson({ error: "Invalid JSON." }, 400, request); }
+    const report = String(body.report || "");
+    if (!REPORTS.has(report)) return visitJson({ error: "Unknown report." }, 400, request);
+    const productName = String(body.productName || "").slice(0, 180);
+    const id = crypto.randomUUID();
+    const now = new Date().toISOString();
+    await env.VISITS_DB.prepare(
+      "INSERT INTO analytics_clears (id, report, product_name, cleared_before, created_at) VALUES (?, ?, ?, ?, ?)"
+    ).bind(id, report, productName, now, now).run();
+    return visitJson({ ok: true, id, report, productName, clearedBefore: now }, 201, request);
+  }
+
+  if (request.method === "DELETE") {
+    const id = String(new URL(request.url).searchParams.get("id") || "");
+    if (!id) return visitJson({ error: "Missing id." }, 400, request);
+    await env.VISITS_DB.prepare("DELETE FROM analytics_clears WHERE id = ?").bind(id).run();
+    return visitJson({ ok: true }, 200, request);
+  }
+
+  return new Response(JSON.stringify({ error: "Method not allowed." }), {
+    status: 405,
+    headers: { ...visitCorsHeaders(request), allow: "GET, POST, DELETE, OPTIONS" }
+  });
+}
+
 async function handleStoreEvents(request, env) {
   if (request.method === "OPTIONS") {
     return new Response(null, { status: 204, headers: visitCorsHeaders(request) });
@@ -2144,7 +2199,7 @@ async function handleStoreEvents(request, env) {
     const range = analyticsDateRange(new URL(request.url).searchParams);
     if (!range) return visitJson({ error: "Invalid date range." }, 400, request);
     const result = await env.VISITS_DB.prepare(
-      "SELECT event_type AS eventType, product_name AS productName, COUNT(*) AS count, COALESCE(SUM(item_count), 0) AS itemCount FROM store_events WHERE visit_day >= ? AND visit_day <= ? GROUP BY event_type, product_name ORDER BY count DESC"
+      "SELECT e.event_type AS eventType, e.product_name AS productName, COUNT(*) AS count, COALESCE(SUM(e.item_count), 0) AS itemCount FROM store_events e WHERE e.visit_day >= ? AND e.visit_day <= ? AND NOT EXISTS (SELECT 1 FROM analytics_clears c WHERE c.report = (CASE e.event_type WHEN 'add_to_cart' THEN 'cart' ELSE 'whatsapp' END) AND (c.product_name = '' OR c.product_name = e.product_name) AND e.created_at <= c.cleared_before) GROUP BY e.event_type, e.product_name ORDER BY count DESC"
     ).bind(range.from, range.to).all();
     const items = (result.results || []).map(row => ({
       eventType: String(row.eventType || ""),
@@ -3894,6 +3949,7 @@ async function serveStore(request, env, ctx) {
     if (url.pathname === "/api/product-view-count") return handleProductViewCount(request, env);
     if (url.pathname === "/api/traffic-source") return handleTrafficSource(request, env);
     if (url.pathname === "/api/store-events") return handleStoreEvents(request, env);
+    if (url.pathname === "/api/store-events-clear") return handleStoreEventClears(request, env);
     if (url.pathname === "/api/admin/catalog-product") return handleAdminCatalogProduct(request, env, url);
     if (url.pathname === "/api/admin/catalog-update") return handleAdminCatalogUpdate(request, env, url);
     if (url.pathname === "/api/admin/product-image") return handleAdminProductImage(request, env);

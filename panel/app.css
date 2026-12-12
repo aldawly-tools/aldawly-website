@@ -671,3 +671,14 @@ button.metric.metric-btn .metric-go{position:absolute;inset-inline-end:10px;top:
 /* The three number cards scroll their block to the top of the viewport; on a phone the
    sticky top bar and tab bar cover the first ~120px, so leave room for them. */
 #stat-visits,#stat-cart,#stat-whatsapp{scroll-margin-top:132px}
+
+/* Clear controls on the two analytics reports: one per report, one per product row,
+   and the list of what is currently hidden with its restore button. */
+.block-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.block-head h2{margin:0}
+.clearall{border:1px solid #f0c9cc;background:#fff5f6;color:#b70e1b;border-radius:9px;padding:5px 11px;font-size:12px;font-weight:900;font-family:inherit;cursor:pointer}
+.clearall:hover{background:#ffe9eb}
+.clearrow{border:1px solid #eaeaea;background:#fff;color:#8a8f95;border-radius:8px;padding:2px 8px;font-size:11px;font-weight:800;font-family:inherit;cursor:pointer;margin-inline-start:8px}
+.clearrow:hover{border-color:#f0c9cc;color:#b70e1b}
+.clears{margin-top:12px;padding-top:10px;border-top:1px dashed #ececec}
+.clears .hint{margin:0 0 6px}
