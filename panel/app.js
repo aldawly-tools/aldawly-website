@@ -210,6 +210,9 @@ function onSignedIn(user) {
   state.user = user;
   try { localStorage.setItem(AUTH_HINT_KEY, "1"); } catch (_) {}
   applyPanelHash();
+  /* Stamp the first entry too, so the back gesture always has a panel screen to
+     land on instead of an address with no hash in it. */
+  syncPanelURL(false);
   const name = String(user.email || "").split("@")[0];
   const avatar = $("#avatar");
   if (avatar) avatar.textContent = name.slice(0, 1).toUpperCase();
@@ -1776,7 +1779,8 @@ function syncPanelURL(push) {
 }
 function applyPanelHash() {
   const raw = String(location.hash || "").replace(/^#/, "");
-  if (!raw) return false;
+  /* An entry with no hash is the panel's own front door: home. */
+  if (!raw) { state.tab = "home"; return true; }
   const [tab, query] = raw.split("?");
   const tabs = ["home", "products", "discounts", "orders", "reviews", "numbers"];
   if (!tabs.includes(tab)) return false;
