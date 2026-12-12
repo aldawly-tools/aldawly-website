@@ -443,13 +443,24 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     else if (/قطع|منشار|تخريم|ثقب/.test(value)) paths = '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v3M21 12h-3M12 21v-3M3 12h3"/>';
     return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + paths + '</svg>';
   }
+  /* A category tile shows a photo only when the shop owns one. The four external
+     addresses that used to be here came in with an import: they were other shops' CDNs
+     (homebase, walmart, askul, a Dutch tool shop) and three of them no longer load at
+     all, so the tiles they filled showed a broken image. With no local photo the tile
+     keeps its stage and shows the category's own icon instead - a deliberate empty
+     state, not a hole. */
   function categoryImage(name) {
     const value = normalizeSearchText(name);
-    if (/كهرب|power|شنيور|صاروخ|منشار/.test(value)) return 'https://i5.walmartimages.com/asr/b846b5a5-0ff3-4b10-9017-d234aa05dc2a.abbc77afaed3fa74c2519f1151a3e0fb.jpeg';
-    if (/قياس|measurement|اختبار|كهرباء/.test(value)) return 'https://raw.githubusercontent.com/aldawly-tools/aldawly-website/main/assets/categories/measurement.svg';
-    if (/تخزين|شنط|صندوق|حفظ|ورش/.test(value)) return 'https://interbosch.nl/cdn/shop/collections/Impressie_foto_Gereedschapskarren_kopie.webp?v=1766153113&width=400';
-    if (/مفك|ربط|بت|لقم|كماش|زراديه|قط|قص|يدوي/.test(value)) return 'https://cdn.askul.co.jp/img/product/3L1/EP86599_3L1.jpg';
-    return 'https://www.homebase.co.uk/assets/bWFzdGVyfGltYWdlc3wyMzM1MDF8aW1hZ2UvanBlZ3xoYzEvaGZiLzkzNDA4MDM2NzgyMzgvMDU0MTY2Nl8yLmpwZ3xhOTE3ZjhjZGNiYzYzNWY2NTgzYWU3YjIxODYzM2M5ZjhiOWMzNTBiOTI3ZTQ2YzY1ZDdkNDBmMTI3NzM2OWVh/0541666-2.jpg';
+    if (/قياس|measurement|اختبار|كهرباء/.test(value)) return '/assets/categories/measurement.svg';
+    return '';
+  }
+  /* One place builds the tile's photo area, so a tile with no photo and a tile with one
+     keep exactly the same size and rhythm. */
+  function categoryPhoto(name) {
+    const src = categoryImage(name);
+    const image = src ? '<img src="' + src + '" alt="" width="104" height="94" loading="lazy" decoding="async">' : "";
+    return '<span class="category-photo' + (src ? "" : " is-empty") + '">' + image +
+      '<span class="category-photo-shade"></span><span class="category-icon">' + categoryIcon(name) + '</span></span>';
   }
   function normalizeSearchText(value) {
     return String(value == null ? "" : value)
@@ -712,11 +723,11 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     const categoryCards = isHomePage
       ? categories.slice().sort(function(a,b){ return (categoryCounts.get(b)||0) - (categoryCounts.get(a)||0); }).slice(0,4)
       : categories;
-    if (tiles) tiles.innerHTML = '<button class="category-tile category-row-card all" type="button" data-category="الكل"><span class="category-photo"><img src="' + categoryImage("ورش") + '" alt="" width="104" height="94" loading="lazy" decoding="async"><span class="category-photo-shade"></span><span class="category-icon">' + categoryIcon("ورش") + '</span></span><span class="category-copy"><strong>جميع الأقسام</strong><small class="category-availability">● متاح للتصفح</small><b>' + products.length + ' منتج</b><span class="category-browse">تصفح القسم ←</span></span></button>' +
+    if (tiles) tiles.innerHTML = '<button class="category-tile category-row-card all" type="button" data-category="الكل">' + categoryPhoto("ورش") + '<span class="category-copy"><strong>جميع الأقسام</strong><small class="category-availability">● متاح للتصفح</small><b>' + products.length + ' منتج</b><span class="category-browse">تصفح القسم ←</span></span></button>' +
       categoryCards.map(function (name) {
         const count = categoryCounts.get(name) || 0;
         const availability = count > 0 ? '● متاح للتصفح' : '● لا توجد منتجات';
-        return '<button class="category-tile category-row-card" type="button" data-category="' + escapeHtml(name) + '"><span class="category-photo"><img src="' + categoryImage(name) + '" alt="" width="104" height="94" loading="lazy" decoding="async"><span class="category-photo-shade"></span><span class="category-icon">' + categoryIcon(name) + '</span></span><span class="category-copy"><strong>' + escapeHtml(name) + '</strong><small class="category-availability' + (count > 0 ? ' is-available' : ' is-empty') + '">' + availability + '</small><b>' + count + ' منتج</b><span class="category-browse">تصفح القسم ←</span></span></button>';
+        return '<button class="category-tile category-row-card" type="button" data-category="' + escapeHtml(name) + '">' + categoryPhoto(name) + '<span class="category-copy"><strong>' + escapeHtml(name) + '</strong><small class="category-availability' + (count > 0 ? ' is-available' : ' is-empty') + '">' + availability + '</small><b>' + count + ' منتج</b><span class="category-browse">تصفح القسم ←</span></span></button>';
       }).join("");
     if (filterBar) filterBar.innerHTML = '<button class="filter-chip active" type="button" data-category="الكل">كل المنتجات <span class="filter-count">' + scopeProducts.length + '</span></button>' +
       categories.map(function (name) {

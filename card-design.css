@@ -260,3 +260,12 @@ html body #productGrid .product-card .product-info .product-name{
 @media(hover:none){
   html body .product-card:hover{transform:none}
 }
+
+/* ===== a category tile with no photo of its own =====
+   The tile keeps its stage and shows the category's icon on it. That is a deliberate
+   empty state: same size, same rhythm, nothing broken where a photo used to be. */
+html body .category-tile .category-photo.is-empty{
+  background:radial-gradient(130% 110% at 50% 0%, #ffffff 0%, #f5f7f9 52%, #eceff3 100%);
+}
+html body .category-tile .category-photo.is-empty .category-photo-shade{display:none}
+html body .category-tile .category-photo.is-empty .category-icon{box-shadow:0 2px 10px rgba(15,23,42,.06)}
