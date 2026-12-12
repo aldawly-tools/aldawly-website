@@ -2008,13 +2008,6 @@ function render() {
     return;
   }
   if (tabbar) tabbar.hidden = false;
-  if (state.statFocus) {
-    /* A card on the home screen opened its detail: put that block in front of him instead
-       of leaving him at the top of the numbers screen to hunt for it. */
-    const focus = document.getElementById("stat-" + state.statFocus);
-    state.statFocus = null;
-    if (focus) setTimeout(() => { try { focus.scrollIntoView({ block: "start", behavior: "smooth" }); focus.classList.add("is-focus"); } catch (_) {} }, 40);
-  }
   if (state.tab === "home") view.innerHTML = homeScreen();
   else if (state.tab === "products") view.innerHTML = productsScreen();
   else if (state.tab === "discounts") { view.innerHTML = discountsScreen(); wireDiscounts(); }
@@ -2025,6 +2018,18 @@ function render() {
   syncBrandbarTop();
   wireProducts();
   finishRender();
+  focusStatBlock();
+}
+
+/* A card on the home screen opened its detail: put that block in front of him instead of
+   leaving him at the top of the numbers screen to hunt for it. The numbers screen paints a
+   skeleton first, so the block may only exist on a later render; the focus waits for it. */
+function focusStatBlock() {
+  if (!state.statFocus) return;
+  const focus = document.getElementById("stat-" + state.statFocus);
+  if (!focus) return;
+  state.statFocus = null;
+  setTimeout(() => { try { focus.scrollIntoView({ block: "start", behavior: "smooth" }); focus.classList.add("is-focus"); } catch (_) {} }, 60);
 }
 
 /* The brand bar sticks right under the top bar, whatever height that bar has today. */
