@@ -276,47 +276,66 @@ html #cartDrawer #dawlyReviewAsk .dra-go{background:#1a2128!important;border-col
 html #cartDrawer #dawlyReviewAsk .dra-no{color:#96a1ad!important;-webkit-text-fill-color:#96a1ad!important}
 html #cartDrawer #dawlyReviewAsk .dra-hint{color:#7c8894!important;-webkit-text-fill-color:#7c8894!important}
 .product-price .dawly-owner-edit{font-size:10.5px!important;padding:2px 6px!important;margin-inline-start:4px!important}
-/* ---- v8: premium card language for الأقسام and أطقم الحرف ---- */
+/* ---- v8/v10: premium photo tiles for الأقسام and أطقم الحرف ----
+   Every tile leads with a real product photo from the catalogue, cropped the same
+   way (4:3, centred, one zoom on hover) so a row reads as a set instead of six
+   loose pictures. The label and count sit under the photo on the card body, so a
+   bright photo never has text sitting on top of it. */
 .catcard,.kitcard{position:relative;overflow:hidden;border-radius:18px;color:#eef1f4;cursor:pointer;text-align:start;
+  padding:0;display:flex;flex-direction:column;align-items:stretch;gap:0;min-width:0;
   background:linear-gradient(165deg,#171e26 0%,#10151a 100%);border:1px solid #242e39;
   box-shadow:0 1px 0 rgba(255,255,255,.045) inset,0 12px 26px -20px rgba(0,0,0,1);
-  transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease,background .18s ease}
-.catcard::before,.kitcard::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  -webkit-tap-highlight-color:transparent;
+  transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease}
+.catcard::before,.kitcard::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;
   background:radial-gradient(130% 90% at 100% 0%,rgba(225,29,38,.10),transparent 62%)}
-.catcard{flex:0 0 122px;padding:14px 12px 13px;display:flex;flex-direction:column;gap:9px;align-items:flex-start}
-.catcard .ci,.kitcard .ic{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;
-  background:linear-gradient(155deg,#232c37,#161d24);border:1px solid #2d3843;color:#c3cedb;
-  box-shadow:0 8px 16px -12px rgba(0,0,0,1)}
-.catcard .ci svg{width:20px;height:20px}
+.catcard{flex:0 0 134px}
+.kitcard{flex:0 0 162px}
+.catcard .cph,.kitcard .kph{position:relative;display:block;width:100%;aspect-ratio:4/3;overflow:hidden;
+  background:radial-gradient(120% 120% at 50% 0%,#1c242e,#0d1116);border-bottom:1px solid #212a34}
+.catcard .cph img,.kitcard .kph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;
+  display:block;transform:scale(1.01);transition:transform .42s ease}
+.catcard .cph::after,.kitcard .kph::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(9,12,16,0) 55%,rgba(9,12,16,.55) 100%)}
+.catcard .cico,.kitcard .cico{position:absolute;inset:0;display:grid;place-items:center;color:#c3cedb}
+.catcard .cico svg,.kitcard .cico svg{width:22px;height:22px}
+.catcard .cbody,.kitcard .kbody{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0;
+  padding:10px 12px 12px;flex:1 1 auto}
 .catcard b{font-size:13px;font-weight:900;letter-spacing:-.2px;line-height:1.25}
 .catcard small{font-size:10.5px;color:#8e99a5;font-weight:800;background:#141a21;border:1px solid #232c36;border-radius:999px;padding:2px 8px}
-.catcard:hover,.catcard:focus-visible,.kitcard:hover,.kitcard:focus-visible{
-  border-color:#3f4b58;transform:translateY(-2px);
-  box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 22px 36px -26px rgba(0,0,0,1)}
-.catcard.on{background:linear-gradient(165deg,#2b1218 0%,#140f13 100%);border-color:#e11d26;
-  box-shadow:0 0 0 1px rgba(225,29,38,.55) inset,0 18px 34px -24px rgba(225,29,38,.9)}
-.catcard.on .ci{background:linear-gradient(155deg,#e11d26,#9d1016);border-color:#ff5961;color:#fff}
-.catcard.on small{color:#ffc9cc;background:#2a1216;border-color:#4a1a20}
-.kitcard{flex:0 0 152px;padding:14px;display:flex;flex-direction:column;gap:7px}
-.kitcard .ic svg{width:20px;height:20px;color:inherit}
-.kitcard b{font-size:14px;font-weight:900;letter-spacing:-.2px}
+.kitcard b{font-size:14px;font-weight:900;letter-spacing:-.2px;line-height:1.25}
 .kitcard small{font-size:10.5px;color:#8e99a5;font-weight:800}
 .kitcard .kp{margin-top:auto;font-size:15px;font-weight:900;letter-spacing:-.3px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;color:#fff;white-space:nowrap}
 .kitcard .kp em{font-style:normal;font-size:9.5px;font-weight:800;color:#8e99a5;background:#141a21;border:1px solid #232c36;border-radius:999px;padding:2px 7px;white-space:nowrap}
-.kitcard.on{background:linear-gradient(165deg,#2b1218 0%,#140f13 100%);border-color:#e11d26;
+/* the red highlight: one rule for every tile, hover and keyboard alike */
+@media(hover:hover){
+  .catcard:hover,.catcard:focus-visible,.kitcard:hover,.kitcard:focus-visible{border-color:#e11d26;transform:translateY(-2px);
+    box-shadow:0 0 0 1px rgba(225,29,38,.40) inset,0 22px 38px -26px rgba(225,29,38,.75)}
+  .catcard:hover .cph img,.catcard:focus-visible .cph img,.kitcard:hover .kph img,.kitcard:focus-visible .kph img{transform:scale(1.06)}
+}
+/* touch: the tap opens the tile, and nothing stays lit afterwards */
+@media(hover:none){
+  .catcard:hover,.kitcard:hover{border-color:#242e39;transform:none;box-shadow:0 1px 0 rgba(255,255,255,.045) inset,0 12px 26px -20px rgba(0,0,0,1)}
+  .catcard:active,.kitcard:active{border-color:#e11d26;box-shadow:0 0 0 1px rgba(225,29,38,.40) inset}
+}
+.catcard.on,.kitcard.on{background:linear-gradient(165deg,#2b1218 0%,#140f13 100%);border-color:#e11d26;
   box-shadow:0 0 0 1px rgba(225,29,38,.55) inset,0 18px 34px -24px rgba(225,29,38,.9)}
-.kitcard.on .ic{background:linear-gradient(155deg,#e11d26,#9d1016);border-color:#ff5961;color:#fff}
+.catcard.on .cph,.kitcard.on .kph{border-bottom-color:#5d1a22}
+.catcard.on b,.kitcard.on b{color:#fff}
+.catcard.on small{color:#ffc9cc;background:#2a1216;border-color:#4a1a20}
 .kitcard.on .kp em{color:#ffc9cc;background:#2a1216;border-color:#4a1a20}
-.kitcard.on::after{content:"مختار";position:absolute;top:10px;inset-inline-end:10px;font-size:9.5px;font-weight:900;
+.kitcard.on::after{content:"مختار";position:absolute;top:9px;inset-inline-end:9px;z-index:3;font-size:9.5px;font-weight:900;
   color:#fff;background:#e11d26;border-radius:999px;padding:2px 8px;box-shadow:0 6px 14px -8px rgba(225,29,38,.9)}
 /* the store's mobile rule lifts the assistant above a contact launcher that this page
    does not have, so keep it on the bottom edge, opposite our own services button */
 @media(max-width:700px){html body #dawlyBotLauncher,html body #dawlyBotLauncher.dawly-prompt-visible{
   left:14px!important;bottom:calc(16px + env(safe-area-inset-bottom))!important}}
 @media(min-width:900px){
- .catcard{padding:16px 15px;min-height:142px}
+ .catcard{padding:0}
+ .kitcard{padding:0}
+ .catcard .cbody{padding:11px 13px 13px}
+ .kitcard .kbody{padding:11px 14px 14px}
  .catcard b{font-size:14px}
- .kitcard{padding:16px;min-height:156px}
  .kitcard b{font-size:15px}
  .kitcard .kp{font-size:16px}
 }
@@ -507,6 +526,13 @@ var CATICON={
  'العدد الكهربائية':'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 4 14h5l-1 8 9-12h-5z"/></svg>',
  'السلامة المهنية':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M12 3 5 6v5.5c0 4 3 7.4 7 9.5 4-2.1 7-5.5 7-9.5V6z"/><path d="M9.5 12l1.8 1.8 3.4-3.6"/></svg>'
 };
+/* v10: every tile shows a real product photo from the catalogue.
+   The id is a product id, resolved at paint time so the tile always matches a
+   product that is actually in the store. If a product disappears the tile falls
+   back to the line icon instead of showing an empty frame. */
+var CATPHOTO={'العدد اليدوية':112,'مستلزمات العدد والورش':81,'أدوات القياس':85,'العدد الهوائية':99,'العدد الكهربائية':47,'السلامة المهنية':134};
+var KITPHOTO={e:22,p:44,c:159,m:173};
+function tileImg(id){var p=byId[id];if(!p||!p.imageId)return '';return IMG+encodeURIComponent(p.imageId)+'.webp'}
 var KITS=[
  {k:'e',name:'كهرباء',icon:I_BOLT,desc:'مفكات عزل، قص كابلات، أفوميتر، سحب أسلاك',ids:[104,22,112,85,65,127]},
  {k:'p',name:'سباكة',icon:I_PIPE,desc:'بنسة جاز، قواطع مواسير، مشابك خراطيم',ids:[32,44,165,69,14]},
@@ -557,7 +583,10 @@ function renderCats(){
   var rows=GROUPS.filter(function(g){return g}).map(function(g){
     var n=ALL.filter(function(p){return p.catGroup===g}).length;
     if(!n)return '';
-    return '<button class="catcard '+(group===g?'on':'')+'" data-g="'+esc(g)+'" type="button"><span class="ci">'+(CATICON[g]||'')+'</span><b>'+LABEL[g]+'</b><small>'+n+' أداة</small></button>';
+    var ph=tileImg(CATPHOTO[g]);
+    return '<button class="catcard '+(group===g?'on':'')+'" data-g="'+esc(g)+'" type="button">'+
+      '<span class="cph">'+(ph?'<img src="'+esc(ph)+'" alt="" loading="lazy" decoding="async">':'<i class="cico">'+(CATICON[g]||'')+'</i>')+'</span>'+
+      '<span class="cbody"><b>'+LABEL[g]+'</b><small>'+n+' أداة</small></span></button>';
   }).join('');
   document.getElementById('catrow').innerHTML=rows;
   Array.prototype.forEach.call(document.querySelectorAll('#catrow .catcard'),function(b){b.onclick=function(){group=b.getAttribute('data-g');chipsHTML();refresh();window.scrollTo({top:0,behavior:'smooth'})}});
@@ -566,7 +595,10 @@ function renderKits(){
   document.getElementById('kitrow').innerHTML=KITS.map(function(k){
     var items=k.ids.map(function(id){return byId[id]}).filter(Boolean);
     var now=0;items.forEach(function(p){var c=cur(p);if(c.now!==null)now+=c.now});
-    return '<button class="kitcard '+(k.k===activeKit?'on':'')+'" data-k="'+k.k+'" type="button"><span class="ic">'+k.icon+'</span><b>طقم '+k.name+'</b><small>'+items.length+' قطع</small><span class="kp">'+(now?fmt(now)+'<em>بعد الخصم</em>':'—')+'</span></button>';
+    var kph=tileImg(KITPHOTO[k.k]);
+    return '<button class="kitcard '+(k.k===activeKit?'on':'')+'" data-k="'+k.k+'" type="button">'+
+      '<span class="kph">'+(kph?'<img src="'+esc(kph)+'" alt="" loading="lazy" decoding="async">':'<i class="cico">'+k.icon+'</i>')+'</span>'+
+      '<span class="kbody"><b>طقم '+k.name+'</b><small>'+items.length+' قطع</small><span class="kp">'+(now?fmt(now)+'<em>بعد الخصم</em>':'—')+'</span></span></button>';
   }).join('');
   Array.prototype.forEach.call(document.querySelectorAll('#kitrow .kitcard'),function(b){b.onclick=function(){activeKit=b.getAttribute('data-k');renderKits();renderKit()}});
 }
