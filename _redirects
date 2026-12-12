@@ -1,3 +1,20 @@
 # The offers page was removed on the store owner's request; keep old links working.
 /offers        /products.html   301
 /offers.html   /products.html   301
+
+# Old pages removed on 12 Dec 2026: keep stale bookmarks and search results working.
+/idea-1                       /                    301
+/idea-1.html                  /                    301
+/whatsapp-helper              /                    301
+/whatsapp-helper.html         /                    301
+/review                       /products.html       301
+/review.html                  /products.html       301
+/reviews-admin                /panel/              301
+/reviews-admin.html           /panel/              301
+/admin-discount-preview       /panel/              301
+/admin-discount-preview.html  /panel/              301
+/admin-product-discount-preview      /panel/       301
+/admin-product-discount-preview.html /panel/       301
+/push-key                     /push-optin.html     301
+/push-key.html                /push-optin.html     301
+/api/catalog.html             /api/catalog         301
