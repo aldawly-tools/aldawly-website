@@ -879,13 +879,16 @@ function renderCart(){
   }
   var totalEl=document.getElementById('cartTotal');
   if(totalEl){
+    var totalRowStyle='display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;width:100%!important;min-width:0!important;direction:rtl!important;line-height:1.6!important;';
+    var totalLabelStyle='display:block!important;flex:1 1 auto!important;min-width:0!important;white-space:normal!important;text-align:right!important;';
+    var totalValueStyle='display:block!important;flex:0 0 auto!important;max-width:65%!important;white-space:nowrap!important;text-align:left!important;font-size:15px!important;font-weight:900!important;line-height:1.4!important;';
     var afterHtml='';
     if(t.items){
-      if(!t.priced)afterHtml='<div class="cdline"><span>الأسعار</span><b>عند الاستفسار</b></div>';
-      else afterHtml='<div class="cdline"><span>بعد الخصم</span><b>'+moneyAr(t.total)+'</b></div>'+(t.priced<t.items?'<small>بعض المنتجات سعرها عند الاستفسار</small>':'');
+      if(!t.priced)afterHtml='<div class="cdline" style="'+totalRowStyle+'"><span style="'+totalLabelStyle+'">الأسعار</span><b style="'+totalValueStyle+'">عند الاستفسار</b></div>';
+      else afterHtml='<div class="cdline cd-after" style="'+totalRowStyle+'"><span style="'+totalLabelStyle+'">بعد الخصم</span><b style="'+totalValueStyle+'color:#eef1f4!important">'+moneyAr(t.total)+'</b></div>'+(t.priced<t.items?'<small>بعض المنتجات سعرها عند الاستفسار</small>':'');
     }
-    var beforeHtml=(t.orig&&t.orig>t.total)?'<div class="cdline"><span>قبل الخصم</span><s>'+moneyAr(t.orig)+'</s></div>':'';
-    totalEl.innerHTML='<span class="cdcount">'+arDig(t.items)+' منتج · '+arDig(t.units)+' قطعة</span><span class="cdtot">'+beforeHtml+afterHtml+'</span>';
+    var beforeHtml=(t.orig&&t.orig>t.total)?'<div class="cdline cd-before" style="'+totalRowStyle+'"><span style="'+totalLabelStyle+'">قبل الخصم</span><s style="'+totalValueStyle+'color:#aeb8c3!important;text-decoration:line-through!important">'+moneyAr(t.orig)+'</s></div>':'';
+    totalEl.innerHTML='<span class="cdcount">'+arDig(t.items)+' منتج · '+arDig(t.units)+' قطعة</span><div class="cdtot" style="display:flex!important;flex-direction:column!important;gap:7px!important;width:100%!important;min-width:0!important">'+beforeHtml+afterHtml+'</div>';
   }
   var toDetails=document.getElementById('toDetails');
   if(toDetails)toDetails.disabled=!CART.length;
