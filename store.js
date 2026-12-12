@@ -686,6 +686,37 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     return item && (item.catGroup || groups[String(item.cat || "").trim()]) || "";
   }
 
+  /* The category filter is the shop's own navigation: one chip per section, with the
+     number of products behind it. The tile block that used to sit above the grid was
+     removed on the owner's request; the chips stay, because they are how a customer
+     narrows the grid, and the phone menu reads from the same list. */
+  function drawCategories() {
+    if (!filterBar && !mobileMenuCategories) return;
+    const scopeProducts = activeBrand
+      ? products.filter(function (item) {
+          return normalizeBrand(productBrand(item) || "بدون ماركة") === normalizeBrand(activeBrand);
+        })
+      : products;
+    const categoryCounts = new Map();
+    scopeProducts.forEach(function (item) {
+      const group = categoryGroupOf(item);
+      if (group) categoryCounts.set(group, (categoryCounts.get(group) || 0) + 1);
+    });
+    const categories = Array.from(categoryCounts.keys()).sort(function(a,b){return a.localeCompare(b,"ar");});
+    if (filterBar) filterBar.innerHTML = '<button class="filter-chip active" type="button" data-category="الكل">كل المنتجات <span class="filter-count">' + scopeProducts.length + '</span></button>' +
+      categories.map(function (name) {
+        const count = categoryCounts.get(name) || 0;
+        return '<button class="filter-chip" type="button" data-category="' + escapeHtml(name) + '">' + escapeHtml(name) + ' <span class="filter-count">' + count + '</span></button>';
+      }).join("");
+    drawBrandFilters();
+    if (mobileMenuCategories) {
+      mobileMenuCategories.innerHTML = categories.map(function(name) {
+        return '<button type="button" data-category="' + escapeHtml(name) + '">' + escapeHtml(name) + '</button>';
+      }).join("");
+    }
+    syncCategorySelection();
+  }
+
 
   function brandLogoForFilter(label) {
     // Every brand logo lives in the site's own image store (D1, edge-cached),
@@ -1161,6 +1192,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     if (!Array.isArray(event.detail)) return;
     products = event.detail;
     productSearchCache = new WeakMap();
+    drawCategories();
     renderBrandAvailability();
     renderCartAndProductCards();
   });
@@ -2173,6 +2205,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     const searchBox = document.getElementById("searchInput");
     if (searchBox) searchBox.value = searchParam;
   }
+  drawCategories();
   renderBrandAvailability();
   renderCartAndProductCards();
   const initialParams = new URLSearchParams(window.location.search);
