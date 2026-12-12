@@ -11790,3 +11790,229 @@ img[data-popular-image]:not([src]) {
   img[data-popular-image]:not([src]) { animation: none; }
 }
 html body #dawlyBotLauncher.dawly-prompt-visible .dawly-bot-prompt{color:#f4f7fa!important;-webkit-text-fill-color:#f4f7fa!important}
+/* ============================================================================
+   Aldawly — catalogue skin v1 (appended)
+   Brings /products, the brand pages and product.html onto the same dark surface,
+   red accent, card language, spacing and typography as the new home page.
+   Colours and surfaces only: no layout, markup or behaviour changes.
+   /brands/ index takes the colours, not the card treatment.
+   ============================================================================ */
+html body#v3root#v3root#v3root:not(.product-page){
+  --ald-bg:#0b0d10; --ald-surface:#12161b; --ald-surface-2:#161c23;
+  --ald-line:#1f2730; --ald-line-2:#2a333d;
+  --ald-text:#eef1f4; --ald-muted:#8e99a5; --ald-muted-2:#b9c3cd;
+  --ald-accent:#e11d26; --ald-wa:#1e7a4b;
+  background:var(--ald-bg)!important;
+  color:var(--ald-text)!important;
+}
+html body#v3root#v3root#v3root:not(.product-page) main,
+html body#v3root#v3root#v3root:not(.product-page) .section,
+html body#v3root#v3root#v3root:not(.product-page) #products,
+html body#v3root#v3root#v3root:not(.product-page) #categories,
+html body#v3root#v3root#v3root:not(.product-page) #about,
+html body#v3root#v3root#v3root:not(.product-page) #recentlyViewedSection{background:transparent!important;color:var(--ald-text)!important}
+html body#v3root#v3root#v3root:not(.product-page) h1,html body#v3root#v3root#v3root:not(.product-page) h2,html body#v3root#v3root#v3root:not(.product-page) h3,html body#v3root#v3root#v3root:not(.product-page) h4,
+html body#v3root#v3root#v3root:not(.product-page) .section-title,html body#v3root#v3root#v3root:not(.product-page) .section-heading h2{color:var(--ald-text)!important}
+html body#v3root#v3root#v3root:not(.product-page) p,html body#v3root#v3root#v3root:not(.product-page) li,html body#v3root#v3root#v3root:not(.product-page) span,html body#v3root#v3root#v3root:not(.product-page) small,html body#v3root#v3root#v3root:not(.product-page) label{color:inherit}
+html body#v3root#v3root#v3root:not(.product-page) .muted,html body#v3root#v3root#v3root:not(.product-page) .section-subtitle,html body#v3root#v3root#v3root:not(.product-page) .product-meta,html body#v3root#v3root#v3root:not(.product-page) .dy-card-specs{color:var(--ald-muted)!important}
+
+/* ---------- header ---------- */
+html body#v3root#v3root#v3root:not(.product-page) header.masthead{
+  background:rgba(11,13,16,.94)!important;
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+  border-bottom:1px solid #1b222a!important;
+  box-shadow:none!important;
+}
+html body#v3root#v3root#v3root:not(.product-page) header.masthead .brand-name{font-size:24px!important;font-weight:900!important;letter-spacing:-1px!important;color:var(--ald-text)!important}
+html body#v3root#v3root#v3root:not(.product-page) header.masthead .brand-tag{font-size:10.5px!important;color:var(--ald-muted)!important;font-weight:700!important}
+html body#v3root#v3root#v3root:not(.product-page) header.masthead .brand-mark{background:transparent!important;color:var(--ald-accent)!important}
+html body#v3root#v3root#v3root:not(.product-page) header.masthead .brand-mark svg{color:var(--ald-accent)!important}
+html body#v3root#v3root#v3root:not(.product-page) .main-nav{background:transparent!important;border-top:1px solid #161d24!important}
+html body#v3root#v3root#v3root:not(.product-page) .main-nav .nav-link{color:var(--ald-muted-2)!important;font-weight:800!important}
+html body#v3root#v3root#v3root:not(.product-page) .main-nav .nav-link svg{stroke:currentColor!important}
+html body#v3root#v3root#v3root:not(.product-page) .main-nav .nav-link:hover{color:var(--ald-text)!important}
+html body#v3root#v3root#v3root:not(.product-page) .main-nav .nav-link.active{color:#fff!important;background:rgba(225,29,38,.14)!important;border-radius:10px}
+html body#v3root#v3root#v3root:not(.product-page) header.masthead .search-form{background:var(--ald-surface-2)!important;border:1px solid var(--ald-line-2)!important;border-radius:14px!important}
+html body#v3root#v3root#v3root:not(.product-page) header.masthead .search-form input{background:transparent!important;color:var(--ald-text)!important;font-weight:700!important}
+html body#v3root#v3root#v3root:not(.product-page) header.masthead .search-form input::placeholder{color:#79838f!important}
+html body#v3root#v3root#v3root:not(.product-page) header.masthead .search-form button{background:transparent!important;color:var(--ald-muted-2)!important}
+html body#v3root#v3root#v3root:not(.product-page) header.masthead .search-form button svg{stroke:currentColor!important}
+html body#v3root#v3root#v3root:not(.product-page) #openCart,html body#v3root#v3root#v3root:not(.product-page) .cart-button,html body#v3root#v3root#v3root:not(.product-page) #openMobileMenu,html body#v3root#v3root#v3root:not(.product-page) .mobile-menu-trigger,html body#v3root#v3root#v3root:not(.product-page) .v2-menu-btn{
+  background:var(--ald-surface-2)!important;border:1px solid var(--ald-line-2)!important;color:var(--ald-text)!important;border-radius:12px!important}
+html body#v3root#v3root#v3root:not(.product-page) #cartCount{background:var(--ald-accent)!important;color:#fff!important}
+html body#v3root#v3root#v3root:not(.product-page) #dawlySearchSuggestions,html body#v3root#v3root#v3root:not(.product-page) #headerBrandsMenu,html body#v3root#v3root#v3root:not(.product-page) .dawly-search-suggestions,html body#v3root#v3root#v3root:not(.product-page) .header-brands-menu{
+  background:var(--ald-surface)!important;border:1px solid var(--ald-line)!important;border-radius:14px!important;color:var(--ald-text)!important;box-shadow:0 18px 40px rgba(0,0,0,.55)!important}
+html body#v3root#v3root#v3root:not(.product-page) #dawlySearchSuggestions *,html body#v3root#v3root#v3root:not(.product-page) #headerBrandsMenu *{color:var(--ald-text)!important}
+html body#v3root#v3root#v3root:not(.product-page) #dawlySearchSuggestions a:hover,html body#v3root#v3root#v3root:not(.product-page) #headerBrandsMenu a:hover{background:#1a2128!important}
+
+/* ---------- brand filter rail ---------- */
+html body#v3root#v3root#v3root:not(.product-page) aside.brand-filter-panel{
+  background:linear-gradient(165deg,#171e26,#10151a)!important;
+  border:1px solid var(--ald-line)!important;border-radius:18px!important;
+  box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 12px 26px -20px rgba(0,0,0,1)!important}
+html body#v3root#v3root#v3root:not(.product-page) aside.brand-filter-panel h3,html body#v3root#v3root#v3root:not(.product-page) aside.brand-filter-panel h2,html body#v3root#v3root#v3root:not(.product-page) .brand-filter-title{color:var(--ald-text)!important}
+html body#v3root#v3root#v3root:not(.product-page) label.brand-filter-search{background:#0f1419!important;border:1px solid var(--ald-line-2)!important;border-radius:12px!important}
+html body#v3root#v3root#v3root:not(.product-page) label.brand-filter-search input{background:transparent!important;color:var(--ald-text)!important}
+html body#v3root#v3root#v3root:not(.product-page) label.brand-filter-search input::placeholder{color:#79838f!important}
+html body#v3root#v3root#v3root:not(.product-page) .brand-filter-count{background:#1a2128!important;color:var(--ald-muted-2)!important;border-radius:999px!important}
+html body#v3root#v3root#v3root:not(.product-page) span.brand-filter-monogram{background:#1b232c!important;color:var(--ald-muted-2)!important;border:1px solid var(--ald-line-2)!important}
+html body#v3root#v3root#v3root:not(.product-page) .brand-filter-list a,html body#v3root#v3root#v3root:not(.product-page) .brand-filter-list button{color:var(--ald-muted-2)!important}
+html body#v3root#v3root#v3root:not(.product-page) .brand-filter-list a:hover,html body#v3root#v3root#v3root:not(.product-page) .brand-filter-list button:hover{background:#1a2128!important;color:#fff!important}
+html body#v3root#v3root#v3root:not(.product-page) .brand-filter-list .active,html body#v3root#v3root#v3root:not(.product-page) .brand-filter-list [aria-current]{background:rgba(225,29,38,.16)!important;color:#fff!important;border-color:var(--ald-accent)!important}
+html body#v3root#v3root#v3root:not(.product-page) button.filter-reset{background:var(--ald-surface-2)!important;border:1px solid var(--ald-line-2)!important;color:var(--ald-muted-2)!important;border-radius:10px!important}
+
+/* ---------- chips, tiles, sort ---------- */
+html body#v3root#v3root#v3root:not(.product-page) button.filter-chip{background:var(--ald-surface-2)!important;border:1px solid var(--ald-line-2)!important;color:var(--ald-muted-2)!important;border-radius:999px!important}
+html body#v3root#v3root#v3root:not(.product-page) button.filter-chip.active,html body#v3root#v3root#v3root:not(.product-page) button.filter-chip[aria-pressed="true"]{background:rgba(225,29,38,.16)!important;border-color:var(--ald-accent)!important;color:#fff!important}
+html body#v3root#v3root#v3root:not(.product-page) button.category-tile.category-row-card{
+  background:linear-gradient(165deg,#171e26,#10151a)!important;border:1px solid var(--ald-line)!important;
+  border-radius:18px!important;color:var(--ald-text)!important;
+  box-shadow:0 1px 0 rgba(255,255,255,.04) inset!important}
+html body#v3root#v3root#v3root:not(.product-page) button.category-tile.category-row-card.active,html body#v3root#v3root#v3root:not(.product-page) button.category-tile.category-row-card.all.active{
+  background:linear-gradient(165deg,#2b1218,#140f13)!important;border-color:var(--ald-accent)!important}
+html body#v3root#v3root#v3root:not(.product-page) span.category-photo{background:#1b232c!important;border:1px solid var(--ald-line-2)!important}
+html body#v3root#v3root#v3root:not(.product-page) span.category-icon{background:#232c37!important;color:#c3cedb!important}
+html body#v3root#v3root#v3root:not(.product-page) button.category-tile.category-row-card b{color:var(--ald-text)!important}
+html body#v3root#v3root#v3root:not(.product-page) button.category-tile.category-row-card small{color:var(--ald-muted)!important}
+html body#v3root#v3root#v3root:not(.product-page) select#productSort{background:var(--ald-surface-2)!important;border:1px solid var(--ald-line-2)!important;color:var(--ald-text)!important;border-radius:12px!important}
+html body#v3root#v3root#v3root:not(.product-page) .active-brand-banner,html body#v3root#v3root#v3root:not(.product-page) a.active-brand-banner-reset{background:var(--ald-surface-2)!important;border:1px solid var(--ald-line-2)!important;color:var(--ald-text)!important}
+
+/* ---------- product cards ---------- */
+html body#v3root#v3root#v3root:not(.product-page) article.product-card.dy-card{
+  background:linear-gradient(165deg,#171e26 0%,#10151a 100%)!important;
+  border:1px solid #242e39!important;border-radius:18px!important;overflow:hidden!important;
+  box-shadow:0 1px 0 rgba(255,255,255,.045) inset,0 12px 26px -20px rgba(0,0,0,1)!important;
+  transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease!important;
+}
+html body#v3root#v3root#v3root:not(.product-page) article.product-card.dy-card:hover{border-color:#3f4b58!important;transform:translateY(-2px);
+  box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 22px 36px -26px rgba(0,0,0,1)!important}
+html body#v3root#v3root#v3root:not(.product-page) article.product-card .dy-card-media,html body#v3root#v3root#v3root:not(.product-page) article.product-card a.product-visual{background:#fff!important}
+html body#v3root#v3root#v3root:not(.product-page) article.product-card .product-info,html body#v3root#v3root#v3root:not(.product-page) article.product-card .dy-card-body{background:transparent!important;color:var(--ald-text)!important}
+html body#v3root#v3root#v3root:not(.product-page) article.product-card .product-name,html body#v3root#v3root#v3root:not(.product-page) article.product-card .product-name-link{color:var(--ald-text)!important;font-weight:800!important}
+html body#v3root#v3root#v3root:not(.product-page) article.product-card .dy-card-specs{color:var(--ald-muted)!important}
+html body#v3root#v3root#v3root:not(.product-page) article.product-card .product-price{color:#fff!important;font-weight:900!important}
+html body#v3root#v3root#v3root:not(.product-page) article.product-card .product-price.price-on-request{color:var(--ald-muted-2)!important;font-weight:800!important}
+html body#v3root#v3root#v3root:not(.product-page) article.product-card .dy-card-buy,html body#v3root#v3root#v3root:not(.product-page) article.product-card button.button-primary{
+  background:var(--ald-accent)!important;border:1px solid #ff5961!important;color:#fff!important;border-radius:12px!important;font-weight:900!important}
+html body#v3root#v3root#v3root:not(.product-page) article.product-card .dy-card-wa{background:var(--ald-wa)!important;border:1px solid #2b9a61!important;color:#fff!important;border-radius:12px!important}
+html body#v3root#v3root#v3root:not(.product-page) article.product-card .dy-card-wa svg{color:#fff!important}
+html body#v3root#v3root#v3root:not(.product-page) article.product-card .product-card-tools button{background:rgba(14,18,23,.86)!important;border:1px solid var(--ald-line-2)!important;color:var(--ald-text)!important}
+html body#v3root#v3root#v3root:not(.product-page) article.product-card .badge,html body#v3root#v3root#v3root:not(.product-page) article.product-card .product-badge{background:var(--ald-accent)!important;color:#fff!important}
+
+/* ---------- misc sections ---------- */
+html body#v3root#v3root#v3root:not(.product-page) .about-box{background:linear-gradient(165deg,#171e26,#10151a)!important;border:1px solid var(--ald-line)!important;border-radius:18px!important;color:var(--ald-muted-2)!important}
+html body#v3root#v3root#v3root:not(.product-page) .recently-viewed-section{background:transparent!important}
+html body#v3root#v3root#v3root:not(.product-page) button.recent-view-clear{background:var(--ald-surface-2)!important;border:1px solid var(--ald-line-2)!important;color:var(--ald-muted-2)!important;border-radius:10px!important}
+html body#v3root#v3root#v3root:not(.product-page) a.text-link{color:var(--ald-accent)!important}
+
+/* ---------- footer ---------- */
+html body#v3root#v3root#v3root:not(.product-page) footer.footer{background:#0a0c0f!important;border-top:1px solid #1b222a!important;color:var(--ald-muted)!important}
+html body#v3root#v3root#v3root:not(.product-page) footer.footer h3,html body#v3root#v3root#v3root:not(.product-page) footer.footer h4{color:var(--ald-text)!important}
+html body#v3root#v3root#v3root:not(.product-page) footer.footer a{color:var(--ald-muted-2)!important}
+html body#v3root#v3root#v3root:not(.product-page) footer.footer a:hover{color:#fff!important}
+html body#v3root#v3root#v3root:not(.product-page) footer.footer .footer-accordion,html body#v3root#v3root#v3root:not(.product-page) footer.footer details{background:transparent!important;border-color:#1b222a!important}
+html body#v3root#v3root#v3root:not(.product-page) footer.footer summary{color:var(--ald-text)!important;font-weight:800!important}
+html body#v3root#v3root#v3root:not(.product-page) footer.footer .footer-accordion-content,html body#v3root#v3root#v3root:not(.product-page) footer.footer p{color:var(--ald-muted)!important}
+
+/* ---------- cart drawer, quick bar, menus ---------- */
+html body#v3root#v3root#v3root:not(.product-page) aside#cartDrawer,html body#v3root#v3root#v3root:not(.product-page) .cart-drawer{background:#0e1217!important;border-inline-start:1px solid var(--ald-line)!important;color:var(--ald-text)!important}
+html body#v3root#v3root#v3root:not(.product-page) aside#cartDrawer *{color:var(--ald-text)!important}
+html body#v3root#v3root#v3root:not(.product-page) aside#cartDrawer .muted,html body#v3root#v3root#v3root:not(.product-page) aside#cartDrawer small{color:var(--ald-muted)!important}
+html body#v3root#v3root#v3root:not(.product-page) aside#cartDrawer .cart-drawer-header,html body#v3root#v3root#v3root:not(.product-page) aside#cartDrawer .drawer-header{border-bottom:1px solid var(--ald-line)!important}
+html body#v3root#v3root#v3root:not(.product-page) button#closeCart.drawer-close,html body#v3root#v3root#v3root:not(.product-page) .drawer-close{background:var(--ald-surface-2)!important;border:1px solid var(--ald-line-2)!important;color:var(--ald-text)!important}
+html body#v3root#v3root#v3root:not(.product-page) #cartOverlay,html body#v3root#v3root#v3root:not(.product-page) .cart-overlay{background:rgba(0,0,0,.66)!important}
+html body#v3root#v3root#v3root:not(.product-page) #cartQuickbar,html body#v3root#v3root#v3root:not(.product-page) .cart-quickbar{background:var(--ald-surface)!important;border:1px solid var(--ald-line)!important;color:var(--ald-text)!important}
+html body#v3root#v3root#v3root:not(.product-page) aside#mobileMenuDrawer,html body#v3root#v3root#v3root:not(.product-page) .mobile-menu-drawer{background:#0e1217!important;border-inline-end:1px solid var(--ald-line)!important}
+html body#v3root#v3root#v3root:not(.product-page) aside#mobileMenuDrawer *{color:var(--ald-text)!important}
+html body#v3root#v3root#v3root:not(.product-page) #mobileMenuOverlay{background:rgba(0,0,0,.66)!important}
+html body#v3root#v3root#v3root:not(.product-page) #dawlyDockCategories,html body#v3root#v3root#v3root:not(.product-page) #dawlyDockCart,html body#v3root#v3root#v3root:not(.product-page) .dawly-app-dock{background:var(--ald-surface)!important;border-color:var(--ald-line)!important;color:var(--ald-text)!important}
+html body#v3root#v3root#v3root:not(.product-page) input,html body#v3root#v3root#v3root:not(.product-page) textarea,html body#v3root#v3root#v3root:not(.product-page) select{color-scheme:dark}
+
+/* ---------- brands index: colours only ---------- */
+html body#v3root#v3root#v3root:not(.product-page) .brand-cards a,html body#v3root#v3root#v3root:not(.product-page) .brand-card{background:var(--ald-surface)!important;border-color:var(--ald-line)!important;color:var(--ald-text)!important}
+html body#v3root#v3root#v3root:not(.product-page) .brand-cards a:hover{border-color:#3f4b58!important}
+
+/* the storefront sets -webkit-text-fill-color in many rules; without this the text keeps
+   its old dark fill even when the colour is right */
+html body#v3root#v3root#v3root:not(.product-page) main *,
+html body#v3root#v3root#v3root:not(.product-page) header *,
+html body#v3root#v3root#v3root:not(.product-page) footer *,
+html body#v3root#v3root#v3root:not(.product-page) aside *,
+html body#v3root#v3root#v3root:not(.product-page) nav *{-webkit-text-fill-color:currentColor!important}
+html body#v3root#v3root#v3root:not(.product-page) .main-nav .nav-link.active{background:rgba(225,29,38,.16)!important;background-image:none!important;color:#fff!important}
+html body#v3root#v3root#v3root:not(.product-page) .main-nav .nav-link.active svg{color:#fff!important;stroke:currentColor!important}
+html body#v3root#v3root#v3root:not(.product-page) .section-title,html body#v3root#v3root#v3root:not(.product-page) .section-heading h2{color:#eef1f4!important}
+html body#v3root#v3root#v3root:not(.product-page) .section-subtitle,html body#v3root#v3root#v3root:not(.product-page) .section-heading p{color:#8e99a5!important}
+/* remaining text colours on the filter rail and the active nav pill */
+html body#v3root#v3root#v3root:not(.product-page) .brand-filter-list a,
+html body#v3root#v3root#v3root:not(.product-page) .brand-filter-list button,
+html body#v3root#v3root#v3root:not(.product-page) .brand-filter-list span,
+html body#v3root#v3root#v3root:not(.product-page) .brand-filter-list b{color:#b9c3cd!important}
+html body#v3root#v3root#v3root:not(.product-page) .brand-filter-list a:hover,
+html body#v3root#v3root#v3root:not(.product-page) .brand-filter-list a:hover *{color:#fff!important}
+html body#v3root#v3root#v3root:not(.product-page) .main-nav a.nav-link.active,
+html body#v3root#v3root#v3root:not(.product-page) .main-nav a.nav-link.active *{color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body#v3root#v3root#v3root:not(.product-page) .brand-filter-panel h2,
+html body#v3root#v3root#v3root:not(.product-page) .brand-filter-panel h3,
+html body#v3root#v3root#v3root:not(.product-page) .brand-filter-heading{color:#eef1f4!important}
+html body#v3root#v3root#v3root:not(.product-page) .filter-reset,
+html body#v3root#v3root#v3root:not(.product-page) .filter-reset *{color:#b9c3cd!important}
+html body#v3root#v3root#v3root:not(.product-page) .active-brand-banner *{color:#eef1f4!important}
+/* catch-all text colours inside the filter rail and the nav, whatever the item class */
+html body#v3root#v3root#v3root:not(.product-page) aside.brand-filter-panel *,
+html body#v3root#v3root#v3root:not(.product-page) .brand-filter-panel *{color:#b9c3cd!important;-webkit-text-fill-color:currentColor!important}
+html body#v3root#v3root#v3root:not(.product-page) .brand-filter-panel .active,
+html body#v3root#v3root#v3root:not(.product-page) .brand-filter-panel .active *{color:#fff!important}
+html body#v3root#v3root#v3root:not(.product-page) .brand-filter-panel img{background:#fff!important}
+html body#v3root#v3root#v3root:not(.product-page) .main-nav a[class*="active"],
+html body#v3root#v3root#v3root:not(.product-page) .main-nav a[class*="active"] *{color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body#v3root#v3root#v3root:not(.product-page) .main-nav a[class*="active"]{background:#d71920!important;background-image:none!important;border-radius:10px!important}
+/* mobile filter bar and menu rows */
+html body#v3root#v3root#v3root:not(.product-page) button.qs-brand-toggle{
+  background:#161c23!important;border:1px solid #2a333d!important;border-radius:14px!important;color:#b9c3cd!important}
+html body#v3root#v3root#v3root:not(.product-page) button.qs-brand-toggle *{color:#b9c3cd!important;-webkit-text-fill-color:currentColor!important}
+html body#v3root#v3root#v3root:not(.product-page) button.qs-brand-toggle .qs-brand-count,
+html body#v3root#v3root#v3root:not(.product-page) button.qs-brand-toggle .qs-cart-badge{background:#1a2128!important;color:#ffb4b8!important}
+html body#v3root#v3root#v3root:not(.product-page) .mobile-menu-brand-row,
+html body#v3root#v3root#v3root:not(.product-page) aside#mobileMenuDrawer button{
+  background:#12161b!important;border:1px solid #1f2730!important;color:#eef1f4!important}
+/* brand hero, drawers, product page panels, brands index tiles */
+html body#v3root#v3root#v3root:not(.product-page) .brand-hero{
+  background:linear-gradient(150deg,#2b1218 0%,#12161b 58%,#0f1419 100%)!important;
+  border:1px solid #242e39!important;border-radius:20px!important;color:#eef1f4!important;
+  box-shadow:0 1px 0 rgba(255,255,255,.04) inset!important}
+html body#v3root#v3root#v3root:not(.product-page) .brand-hero *{color:#eef1f4!important;-webkit-text-fill-color:currentColor!important}
+html body#v3root#v3root#v3root:not(.product-page) .brand-hero p,html body#v3root#v3root#v3root:not(.product-page) .brand-hero small,
+html body#v3root#v3root#v3root:not(.product-page) .brand-hero .muted{color:#a4aeba!important}
+html body#v3root#v3root#v3root:not(.product-page) a.brand-hero-secondary{
+  background:#161c23!important;border:1px solid #2a333d!important;color:#eef1f4!important;border-radius:999px!important}
+html body#v3root#v3root#v3root:not(.product-page) div.brand-others{background:transparent!important}
+html body#v3root#v3root#v3root:not(.product-page) div.drawer-head{
+  background:#12161b!important;border-bottom:1px solid #1f2730!important;color:#eef1f4!important}
+html body#v3root#v3root#v3root:not(.product-page) div.drawer-head *{color:#eef1f4!important}
+html body#v3root#v3root#v3root:not(.product-page) div.empty-cart{background:transparent!important;color:#8e99a5!important}
+html body#v3root#v3root#v3root:not(.product-page) a.related-card{
+  background:linear-gradient(165deg,#171e26,#10151a)!important;border:1px solid #242e39!important;color:#eef1f4!important}
+html body#v3root#v3root#v3root:not(.product-page) a.related-card *{color:#eef1f4!important}
+html body#v3root#v3root#v3root:not(.product-page) div.related-visual{background:#fff!important}
+html body#v3root#v3root#v3root:not(.product-page) section.product-reviews{
+  background:linear-gradient(165deg,#171e26,#10151a)!important;border:1px solid #242e39!important;border-radius:18px!important;color:#eef1f4!important}
+html body#v3root#v3root#v3root:not(.product-page) p.reviews-empty{background:transparent!important;color:#8e99a5!important}
+html body#v3root#v3root#v3root:not(.product-page) input#reviewName,html body#v3root#v3root#v3root:not(.product-page) textarea#reviewText{
+  background:#0f1419!important;border:1px solid #2a333d!important;color:#eef1f4!important;border-radius:12px!important}
+html body#v3root#v3root#v3root:not(.product-page) button#submitReview{
+  background:#e11d26!important;border:1px solid #ff5961!important;color:#fff!important;border-radius:12px!important}
+/* /brands/ index: colours only, no layout change */
+html body#v3root#v3root#v3root:not(.product-page) a.brands-index-tile{
+  background:#12161b!important;border:1px solid #1f2730!important;color:#eef1f4!important}
+/* hero inner pills: no white chips inside the dark hero */
+html body#v3root#v3root#v3root:not(.product-page) .brand-hero span,
+html body#v3root#v3root#v3root:not(.product-page) .brand-hero div,
+html body#v3root#v3root#v3root:not(.product-page) .brand-hero p,
+html body#v3root#v3root#v3root:not(.product-page) .brand-hero li{background-color:transparent!important;background-image:none!important}
+html body#v3root#v3root#v3root:not(.product-page) .brand-hero span{border-color:#2a333d!important}
+html body#v3root#v3root#v3root:not(.product-page) .brand-hero a{background-color:transparent!important}
+html body#v3root#v3root#v3root:not(.product-page) .brand-hero a.brand-hero-secondary{
+  background-color:#161c23!important;border:1px solid #2a333d!important;color:#eef1f4!important}
+html body#v3root#v3root#v3root:not(.product-page) .brand-hero a.brand-hero-cta{
+  background-color:#e11d26!important;border:1px solid #ff5961!important;color:#fff!important}
