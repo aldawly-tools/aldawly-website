@@ -12114,3 +12114,185 @@ html body#v3root#v3root#v3root.product-page #productDetail .detail-price-value d
 html body#v3root#v3root#v3root.product-page #productDetail .detail-price-value .product-discount{
   background:#e11d26!important;color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;
   border:0!important;border-radius:999px!important;padding:4px 11px!important;font-weight:900!important;font-style:normal!important}
+
+/* ============================================================================
+   Aldawly - header, cart and card actions v4 (appended 2026-12-12)
+   Brings the catalogue masthead, the cart button and the product-card
+   add-to-cart row in line with the new home page. Everything is scoped to
+   header.masthead or .product-card .card-cart-actions, so nothing else moves.
+   ============================================================================ */
+html body#v3root#v3root#v3root header.masthead{background:rgba(11,13,16,.94)!important;border-bottom:1px solid #1b222a!important}
+html body#v3root#v3root#v3root header.masthead .brand{gap:0!important;align-items:center!important;min-width:0!important}
+html body#v3root#v3root#v3root header.masthead .brand-mark{display:none!important}
+html body#v3root#v3root#v3root header.masthead .brand-copy{display:flex!important;flex-direction:column!important;align-items:flex-start!important;min-width:0!important}
+html body#v3root#v3root#v3root header.masthead .brand-name{font-size:38px!important;font-weight:900!important;letter-spacing:0!important;line-height:1.2!important;color:#eef1f4!important;white-space:nowrap!important}
+html body#v3root#v3root#v3root header.masthead .brand-name::after{content:'';display:inline-block;width:.18em;height:.18em;border-radius:50%;background:#e11d26;margin-inline-start:.1em;transform:translateY(.05em)}
+html body#v3root#v3root#v3root header.masthead .brand-tag{font-size:12px!important;font-weight:700!important;color:#9aa5b1!important;margin-top:2px!important;white-space:nowrap!important;letter-spacing:0!important}
+html body#v3root#v3root#v3root header.masthead .head-actions{gap:8px!important}
+html body#v3root#v3root#v3root header.masthead .cart-button{position:relative!important;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;padding:0!important;border:1px solid #2a333d!important;border-radius:13px!important;background-color:#161c23!important;;color:#eef1f4!important;display:grid!important;place-items:center!important;font-size:0!important;line-height:0!important;gap:0!important}
+html body#v3root#v3root#v3root header.masthead .cart-button>span:not(.cart-icon){display:none!important}
+html body#v3root#v3root#v3root header.masthead .cart-icon{position:static!important;display:grid!important;place-items:center!important;width:auto!important;height:auto!important}
+html body#v3root#v3root#v3root header.masthead .cart-icon svg{display:block!important;width:20px!important;height:20px!important;stroke:#eef1f4!important;fill:none!important;stroke-width:1.9!important}
+html body#v3root#v3root#v3root header.masthead .cart-count{position:absolute!important;top:-5px!important;inset-inline-end:-5px!important;right:auto!important;left:auto!important;width:19px!important;height:19px!important;min-width:19px!important;border:0!important;border-radius:999px!important;background:#e11d26!important;color:#fff!important;font:900 11px/19px Cairo,Arial,sans-serif!important;display:grid!important;place-items:center!important;padding:0!important}
+html body#v3root#v3root#v3root header.masthead .head-action.qs-wa{width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;padding:0!important;border:1px solid #2b9a61!important;border-radius:12px!important;background-color:#1e7a4b!important;background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%23fff%22%3E%3Cpath d=%22M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.08-.3-.15-1.26-.46-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.87 1.21 3.07c.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.69.62.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2-1.42.25-.69.25-1.29.18-1.41-.07-.13-.27-.2-.57-.35M12.05 21.8h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.89-9.88 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.88 9.88M20.46 3.5A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.59 5.94L.06 24l6.3-1.65a11.88 11.88 0 0 0 5.69 1.45h.01c6.55 0 11.89-5.34 11.89-11.9 0-3.17-1.24-6.16-3.49-8.4%22/%3E%3C/svg%3E")!important;background-position:center!important;background-size:20px 20px!important;background-repeat:no-repeat!important;color:#fff!important;display:grid!important;place-items:center!important;font-size:0!important;line-height:0!important}
+html body#v3root#v3root#v3root header.masthead .head-action.qs-wa>span,html body#v3root#v3root#v3root header.masthead .head-action.qs-wa svg{display:none!important}
+/* card add-to-cart row, same as the home page cards */
+html body#v3root#v3root#v3root .product-card .card-cart-actions{display:flex!important;align-items:stretch!important;gap:6px!important;margin-top:auto!important}
+html body#v3root#v3root#v3root .product-card .card-cart-actions .dy-card-buy{flex:0 0 38px!important;width:38px!important;height:36px!important;min-height:36px!important;min-width:0!important;padding:0!important;margin:0!important;border:1px solid #2a333d!important;border-radius:11px!important;background:#e11d26!important;color:#fff!important;font-size:0!important;line-height:1!important;display:grid!important;place-items:center!important;box-shadow:none!important}
+html body#v3root#v3root#v3root .product-card .card-cart-actions .dy-card-buy::before{content:'+';font:900 20px/1 Cairo,Arial,sans-serif;color:#fff}
+html body#v3root#v3root#v3root .product-card .card-cart-actions .dy-card-buy>span{display:none!important}
+html body#v3root#v3root#v3root .product-card .card-cart-actions .dy-card-wa{flex:1 1 auto!important;height:36px!important;min-height:36px!important;border:1px solid #2a333d!important;border-radius:11px!important;background:#1a2128!important;color:#eef1f4!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;padding:0 8px!important}
+html body#v3root#v3root#v3root .product-card .card-cart-actions .dy-card-wa svg{width:16px!important;height:16px!important;color:#eef1f4!important}
+html body#v3root#v3root#v3root .product-card .card-cart-actions .dy-card-wa::after{content:'اطلب';font:800 11.5px/1 Cairo,Arial,sans-serif;color:#eef1f4}
+/* add-to-cart confirmation: same red pill as the home page toast */
+html body#v3root#v3root#v3root .cart-quickbar{left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:auto!important;max-width:calc(100% - 32px)!important;bottom:22px!important;background:#e11d26!important;border:0!important;border-radius:999px!important;color:#fff!important;font:900 13px/1.35 Cairo,Arial,sans-serif!important;padding:11px 18px!important;box-shadow:0 10px 24px rgba(0,0,0,.45)!important;display:flex!important;align-items:center!important;gap:10px!important;justify-content:center!important}
+html body#v3root#v3root#v3root .cart-quickbar *{color:#fff!important;font-size:13px!important;font-weight:900!important}
+html body#v3root#v3root#v3root .cart-quickbar a,html body#v3root#v3root#v3root .cart-quickbar button{background:rgba(0,0,0,.22)!important;border:0!important;border-radius:999px!important;padding:6px 12px!important;text-decoration:none!important;white-space:nowrap!important}
+
+/* ==========================================================================
+   2026-12-12 — order panel + side menu: dark surfaces, readable text
+   The catalogue skin paints the drawer shells dark (#0e1217) and sets every
+   text node inside them to #eef1f4, but the inner blocks (cart rows, totals,
+   step badges, checkout fields, menu link cards) still carry the old light
+   theme backgrounds from store.css. Light text on light blocks = invisible.
+   These rules only repaint backgrounds/borders and the few accent colours;
+   no sizes, no positions, no layout.
+   ========================================================================== */
+html body#v3root#v3root#v3root aside#cartDrawer.cart-drawer .drawer-head{
+  background:#12161b!important;background-image:none!important;
+  border-bottom:1px solid #1f2730!important}
+html body#v3root#v3root#v3root aside#cartDrawer.cart-drawer .order-eyebrow{
+  color:#8e99a5!important;-webkit-text-fill-color:#8e99a5!important}
+html body#v3root#v3root#v3root aside#cartDrawer.cart-drawer .order-drawer-title h2{
+  color:#eef1f4!important;-webkit-text-fill-color:#eef1f4!important}
+html body#v3root#v3root#v3root aside#cartDrawer.cart-drawer .order-drawer-title p{
+  color:#8e99a5!important;-webkit-text-fill-color:#8e99a5!important}
+
+/* progress steps */
+html body#v3root#v3root#v3root aside#cartDrawer.cart-drawer .order-progress span{
+  color:#b9c3cd!important;-webkit-text-fill-color:#b9c3cd!important}
+html body#v3root#v3root#v3root aside#cartDrawer.cart-drawer .order-progress b{
+  background:#1a2128!important;border:1px solid #2a333d!important;
+  color:#cfd7df!important;-webkit-text-fill-color:#cfd7df!important}
+html body#v3root#v3root#v3root aside#cartDrawer.cart-drawer .order-progress i{
+  background:#2a333d!important}
+html body#v3root#v3root#v3root aside#cartDrawer.cart-drawer .order-progress .is-active span,
+html body#v3root#v3root#v3root aside#cartDrawer.cart-drawer .order-progress span.is-active{
+  color:#ffffff!important;-webkit-text-fill-color:#ffffff!important}
+html body#v3root#v3root#v3root aside#cartDrawer.cart-drawer .order-progress .is-active b,
+html body#v3root#v3root#v3root aside#cartDrawer.cart-drawer .order-progress span.is-active b{
+  background:#c8101e!important;border-color:#c8101e!important;
+  color:#ffffff!important;-webkit-text-fill-color:#ffffff!important}
+
+/* section heading */
+html body#v3root#v3root#v3root aside#cartDrawer.cart-drawer .order-section-heading h3{
+  color:#eef1f4!important;-webkit-text-fill-color:#eef1f4!important}
+html body#v3root#v3root#v3root aside#cartDrawer.cart-drawer .order-section-heading p{
+  color:#8e99a5!important;-webkit-text-fill-color:#8e99a5!important}
+html body#v3root#v3root#v3root aside#cartDrawer.cart-drawer .order-secure-mark{
+  background:rgba(37,211,102,.12)!important;border:1px solid rgba(37,211,102,.32)!important;
+  color:#3ddc84!important;-webkit-text-fill-color:#3ddc84!important}
+
+/* product rows */
+html body#v3root#v3root#v3root aside#cartDrawer.cart-drawer .cart-row{
+  background:#12161b!important;border:1px solid #1f2730!important;border-radius:14px!important}
+html body#v3root#v3root#v3root aside#cartDrawer.cart-drawer .cart-product-thumb{
+  background:#1a2128!important;border:1px solid #1f2730!important}
+html body#v3root#v3root#v3root aside#cartDrawer.cart-drawer .cart-product-copy strong{
+  color:#eef1f4!important;-webkit-text-fill-color:#eef1f4!important}
+html body#v3root#v3root#v3root aside#cartDrawer.cart-drawer .cart-product-copy small,
+html body#v3root#v3root#v3root aside#cartDrawer.cart-drawer .cart-original-price,
+html body#v3root#v3root#v3root aside#cartDrawer.cart-drawer .cart-line-total,
+html body#v3root#v3root#v3root aside#cartDrawer.cart-drawer .cart-line-saving{
+  color:#9aa5b1!important;-webkit-text-fill-color:#9aa5b1!important}
+html body#v3root#v3root#v3root aside#cartDrawer.cart-drawer .cart-product-copy small b{
+  color:#b9c3cd!important;-webkit-text-fill-color:#b9c3cd!important}
+html body#v3root#v3root#v3root aside#cartDrawer.cart-drawer .cart-current-price{
+  color:#ff5b63!important;-webkit-text-fill-color:#ff5b63!important;font-weight:900!important}
+html body#v3root#v3root#v3root aside#cartDrawer.cart-drawer .cart-details-toggle{
+  background:#161c23!important;border:1px solid #2a333d!important;border-radius:10px!important;
+  color:#cfd7df!important;-webkit-text-fill-color:#cfd7df!important}
+html body#v3root#v3root#v3root aside#cartDrawer.cart-drawer .cart-discount-badge{
+  background:rgba(200,16,30,.18)!important;border:1px solid rgba(200,16,30,.42)!important;
+  color:#ff9aa2!important;-webkit-text-fill-color:#ff9aa2!important}
+html body#v3root#v3root#v3root aside#cartDrawer.cart-drawer .remove-item{
+  background:#1c1417!important;border:1px solid rgba(200,16,30,.35)!important;
+  color:#ff8a90!important;-webkit-text-fill-color:#ff8a90!important}
+html body#v3root#v3root#v3root aside#cartDrawer.cart-drawer .quantity{
+  background:#161c23!important;border:1px solid #2a333d!important;border-radius:10px!important}
+html body#v3root#v3root#v3root aside#cartDrawer.cart-drawer .quantity button,
+html body#v3root#v3root#v3root aside#cartDrawer.cart-drawer .quantity span{
+  background:transparent!important;color:#eef1f4!important;-webkit-text-fill-color:#eef1f4!important}
+
+/* totals block */
+html body#v3root#v3root#v3root aside#cartDrawer.cart-drawer .cart-total{
+  background:#12161b!important;border:1px solid #1f2730!important;border-radius:14px!important}
+html body#v3root#v3root#v3root aside#cartDrawer.cart-drawer .cart-summary-count{
+  background:#161c23!important;border:1px solid #1f2730!important;
+  color:#b9c3cd!important;-webkit-text-fill-color:#b9c3cd!important}
+html body#v3root#v3root#v3root aside#cartDrawer.cart-drawer .cart-summary-count strong{
+  color:#eef1f4!important;-webkit-text-fill-color:#eef1f4!important}
+html body#v3root#v3root#v3root aside#cartDrawer.cart-drawer .cart-total-row span{
+  color:#9aa5b1!important;-webkit-text-fill-color:#9aa5b1!important}
+html body#v3root#v3root#v3root aside#cartDrawer.cart-drawer .cart-total-row strong{
+  color:#eef1f4!important;-webkit-text-fill-color:#eef1f4!important}
+html body#v3root#v3root#v3root aside#cartDrawer.cart-drawer .cart-total-row.cart-before-discount strong{
+  color:#98a3ae!important;-webkit-text-fill-color:#98a3ae!important;text-decoration:line-through!important}
+html body#v3root#v3root#v3root aside#cartDrawer.cart-drawer .cart-savings-total{
+  background:rgba(37,211,102,.10)!important;border:1px solid rgba(37,211,102,.28)!important;
+  color:#3ddc84!important;-webkit-text-fill-color:#3ddc84!important}
+html body#v3root#v3root#v3root aside#cartDrawer.cart-drawer .cart-delivery-note{
+  color:#9aa5b1!important;-webkit-text-fill-color:#9aa5b1!important}
+
+/* checkout step */
+html body#v3root#v3root#v3root aside#cartDrawer.cart-drawer .checkout-step-heading span{
+  color:#9aa5b1!important;-webkit-text-fill-color:#9aa5b1!important}
+html body#v3root#v3root#v3root aside#cartDrawer.cart-drawer #backToCartReview,
+html body#v3root#v3root#v3root aside#cartDrawer.cart-drawer .checkout-back-button{
+  background:#161c23!important;border:1px solid #2a333d!important;
+  color:#cfd7df!important;-webkit-text-fill-color:#cfd7df!important}
+html body#v3root#v3root#v3root aside#cartDrawer.cart-drawer .checkout-fields{
+  background:#12161b!important;border:1px solid #1f2730!important;border-radius:14px!important}
+html body#v3root#v3root#v3root aside#cartDrawer.cart-drawer .checkout-fields h3{
+  color:#eef1f4!important;-webkit-text-fill-color:#eef1f4!important}
+html body#v3root#v3root#v3root aside#cartDrawer.cart-drawer .checkout-fields p,
+html body#v3root#v3root#v3root aside#cartDrawer.cart-drawer .checkout-fields label{
+  color:#b9c3cd!important;-webkit-text-fill-color:#b9c3cd!important}
+html body#v3root#v3root#v3root aside#cartDrawer.cart-drawer .checkout-fields label span{
+  color:#ff6b73!important;-webkit-text-fill-color:#ff6b73!important}
+html body#v3root#v3root#v3root aside#cartDrawer.cart-drawer .checkout-fields select,
+html body#v3root#v3root#v3root aside#cartDrawer.cart-drawer .checkout-fields input,
+html body#v3root#v3root#v3root aside#cartDrawer.cart-drawer .checkout-fields textarea{
+  background:#0e1217!important;border:1px solid #2a333d!important;
+  color:#eef1f4!important;-webkit-text-fill-color:#eef1f4!important;color-scheme:dark}
+html body#v3root#v3root#v3root aside#cartDrawer.cart-drawer .checkout-fields select option{
+  background:#0e1217!important;color:#eef1f4!important;-webkit-text-fill-color:#eef1f4!important}
+html body#v3root#v3root#v3root aside#cartDrawer.cart-drawer .checkout-fields input::placeholder,
+html body#v3root#v3root#v3root aside#cartDrawer.cart-drawer .checkout-fields textarea::placeholder{
+  color:#7c8894!important;-webkit-text-fill-color:#7c8894!important;opacity:1!important}
+html body#v3root#v3root#v3root aside#cartDrawer.cart-drawer .whatsapp-ready-icon{
+  background:rgba(37,211,102,.14)!important;border:1px solid rgba(37,211,102,.32)!important;
+  color:#3ddc84!important;-webkit-text-fill-color:#3ddc84!important}
+
+/* side menu: the two white link cards inside a dark drawer */
+html body#v3root#v3root#v3root aside#mobileMenuDrawer.mobile-menu-drawer nav.mobile-menu-main-links>a{
+  background:#12161b!important;border:1px solid #1f2730!important;
+  color:#eef1f4!important;-webkit-text-fill-color:#eef1f4!important}
+html body#v3root#v3root#v3root aside#mobileMenuDrawer.mobile-menu-drawer nav.mobile-menu-main-links>a:before{
+  background:rgba(200,16,30,.16)!important;color:#ff6b73!important;-webkit-text-fill-color:#ff6b73!important}
+html body#v3root#v3root#v3root aside#mobileMenuDrawer.mobile-menu-drawer nav.mobile-menu-main-links>a:after{
+  color:#9aa2ab!important;-webkit-text-fill-color:#9aa2ab!important}
+html body#v3root#v3root#v3root aside#mobileMenuDrawer.mobile-menu-drawer .mobile-menu-brand-row{
+  background:#12161b!important;border:1px solid #1f2730!important;
+  color:#eef1f4!important;-webkit-text-fill-color:#eef1f4!important}
+html body#v3root#v3root#v3root aside#mobileMenuDrawer.mobile-menu-drawer .mobile-menu-categories button,
+html body#v3root#v3root#v3root aside#mobileMenuDrawer.mobile-menu-drawer .mobile-menu-categories a{
+  background:#12161b!important;border:1px solid #1f2730!important;
+  color:#eef1f4!important;-webkit-text-fill-color:#eef1f4!important}
+
+/* the green "all good" note above the submit button */
+html body#v3root#v3root#v3root aside#cartDrawer.cart-drawer .checkout-action-note{
+  background:rgba(37,211,102,.10)!important;border:1px solid rgba(37,211,102,.28)!important;
+  color:#3ddc84!important;-webkit-text-fill-color:#3ddc84!important}
+html body#v3root#v3root#v3root aside#cartDrawer.cart-drawer .checkout-action-note span{
+  background:rgba(37,211,102,.16)!important;color:#3ddc84!important;-webkit-text-fill-color:#3ddc84!important}
