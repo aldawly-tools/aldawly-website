@@ -37,6 +37,8 @@
   text-align:start;
   overflow-wrap:anywhere;
   text-wrap:balance;
+  /* a name never shrinks to fit a card: it takes its lines and the card grows */
+  flex:0 0 auto !important;
 }
 
 /* ---- brand and category: one quiet line ---- */
