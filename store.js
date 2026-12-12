@@ -1997,12 +1997,15 @@
         resolve(saved);
       }
       function onSaved(event) {
+        /* Only a real save settles this. The Firestore copy reports saved:false when its
+           module or quota fails; the worker copy in D1 is the one that always lands, so a
+           Firestore miss must not cancel a D1 save that is still in flight. */
         const detail = event && event.detail;
-        if (detail && String(detail.orderNumber) === String(orderNumber)) finish(!!detail.saved);
+        if (detail && String(detail.orderNumber) === String(orderNumber) && detail.saved) finish(true);
       }
       window.addEventListener("dawly:order-saved", onSaved);
       backupPromise.then(function (ok) { if (ok) finish(true); }).catch(function () {});
-      window.setTimeout(function () { finish(false); }, 5000);
+      window.setTimeout(function () { finish(false); }, 8000);
     });
   }
   checkout.addEventListener("click", function() {
