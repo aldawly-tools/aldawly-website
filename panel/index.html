@@ -12,7 +12,7 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js">
-<link rel="stylesheet" href="app.css?v=10">
+<link rel="stylesheet" href="app.css?v=11">
 </head>
 <body>
 
@@ -40,7 +40,11 @@
   <main id="view" class="view"></main>
 
   <nav class="tabbar" id="tabbar" aria-label="أقسام اللوحة">
-    <button class="tab is-on" type="button" data-tab="products">
+    <button class="tab is-on" type="button" data-tab="home">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.2 12 4.6l8 6.6V20h-5.4v-5.2H9.4V20H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+      <span>الرئيسية</span>
+    </button>
+    <button class="tab" type="button" data-tab="products">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       <span>المنتجات</span>
     </button>
@@ -67,6 +71,6 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="/firebase-config.js"></script>
-<script type="module" src="app.js?v=20"></script>
+<script type="module" src="app.js?v=21"></script>
 </body>
 </html>

@@ -35,7 +35,7 @@ const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 const state = {
   user: null,
   authReady: false,
-  tab: "products",
+  tab: "home",
   products: [],
   staticIds: new Set(),
   q: "",
@@ -205,6 +205,7 @@ function onSignedIn(user) {
   if (avatar) avatar.textContent = name.slice(0, 1).toUpperCase();
   render();
   loadProducts();
+  loadHomeData();
 }
 
 async function bootAuth() {
@@ -1535,9 +1536,68 @@ function numbersScreen() {
   "</section>";
 }
 
+/* ---------------- home ---------------- */
+
+/* The first screen he lands on: today's numbers, the two things he does most, what is
+   waiting for an answer, and the last orders. Everything here reads state that the other
+   screens already load, so opening home does not add a second copy of any request. */
+const homeInFlight = new Set();
+
+function loadHomeData() {
+  [["orders", loadOrders], ["reviews", loadReviews], ["numbers", loadNumbers]].forEach(pair => {
+    const key = pair[0];
+    const loader = pair[1];
+    if (state[key + "Ready"] || homeInFlight.has(key)) return;
+    homeInFlight.add(key);
+    Promise.resolve(loader()).catch(() => {}).finally(() => homeInFlight.delete(key));
+  });
+}
+
+function homeScreen() {
+  const data = state.numbers || {};
+  const stats = (data.visits || {}).stats || {};
+  const events = data.events || [];
+  const countEvents = type => events.filter(event => event.eventType === type).reduce((sum, event) => sum + (Number(event.count) || 0), 0);
+  const numbersKnown = state.numbersReady && !state.numbersError;
+  const tile = (label, value, note) => '<div class="metric"><span>' + label + "</span><strong>" + value + "</strong>" + (note ? "<small>" + note + "</small>" : "") + "</div>";
+  const numbersRow = numbersKnown
+    ? tile("زيارات النهاردة", money(stats.today ? stats.today.pageviews : 0), stats.today ? stats.today.visits + " زائر" : "") +
+      tile("إضافة للسلة", money(countEvents("add_to_cart")), "آخر 30 يوم") +
+      tile("طلبات واتساب", money(countEvents("whatsapp_order")), "آخر 30 يوم")
+    : tile("زيارات النهاردة", "—", "الأرقام لسه") + tile("إضافة للسلة", "—", "آخر 30 يوم") + tile("طلبات واتساب", "—", "آخر 30 يوم");
+
+  const newOrders = (state.orders || []).filter(order => (order.status || "new") === "new");
+  const pendingReviews = state.reviews || [];
+  const ordersValue = state.ordersReady ? String(newOrders.length) : "…";
+  const reviewsValue = state.reviewsReady ? (state.reviewsError ? "؟" : String(pendingReviews.length)) : "…";
+  const replyRows = '<button class="rrow" type="button" data-goto-tab="orders"><span>طلبات جديدة محتاجة تأكيد</span><b class="' + (newOrders.length ? "hot" : "") + '">' + ordersValue + "</b></button>" +
+    '<button class="rrow" type="button" data-goto-tab="reviews"><span>تقييمات مستنية موافقتك</span><b class="' + (pendingReviews.length ? "hot" : "") + '">' + reviewsValue + "</b></button>";
+  const nothingWaiting = state.ordersReady && state.reviewsReady && !state.reviewsError && !newOrders.length && !pendingReviews.length;
+
+  const latest = (state.orders || []).slice(0, 3);
+  const latestRows = latest.length
+    ? latest.map(order => '<div class="olrow"><div><b>' + esc(order.orderNumber || order.id) + "</b><span>" + esc(String(order.customerName || "بدون اسم").slice(0, 26)) + "</span></div>" +
+        '<span class="pill ' + esc(order.status || "new") + '">' + esc(ORDER_LABELS[order.status || "new"] || "جديد") + "</span></div>").join("")
+    : (state.ordersReady ? '<p class="hint">مفيش طلبات لسه. أول ما يجي طلب هيظهر هنا.</p>' : skeleton(2));
+
+  return '<section class="wrap home">' +
+    '<div class="screen-head"><h1>الرئيسية</h1><p>نظرة سريعة على المتجر النهاردة.</p></div>' +
+    '<div class="metrics three">' + numbersRow + "</div>" +
+    (state.numbersError ? '<p class="hint"><button class="linklike" type="button" data-goto-tab="numbers">الأرقام مش راجعة دلوقتي</button> — البيانات مش ضايعة.</p>' : "") +
+    '<div class="quick">' +
+      '<button class="qtile is-primary" type="button" id="homeAddProduct"><b>أضف منتج</b><span>صور وسعر ووصف، وينزل المتجر</span></button>' +
+      '<button class="qtile" type="button" data-goto-tab="discounts"><b>أضف خصم</b><span>خصم على ماركة أو قسم</span></button>' +
+    "</div>" +
+    '<div class="card-block"><h2>محتاج رد منك</h2><div class="rlist">' + replyRows + "</div>" +
+      (nothingWaiting ? '<p class="hint">مفيش حاجة مستنية ردك دلوقتي.</p>' : "") + "</div>" +
+    '<div class="card-block"><h2>آخر الطلبات</h2><div class="olist-home">' + latestRows + "</div>" +
+      '<button class="linklike more" type="button" data-goto-tab="orders">كل الطلبات</button></div>' +
+  "</section>";
+}
+
 /* ---------------- render + wiring ---------------- */
 
-const TAB_TITLES = { products: "المنتجات", discounts: "الخصومات", orders: "الطلبات", reviews: "التقييمات", numbers: "الأرقام" };
+const TAB_TITLES = { home: "الرئيسية", products: "المنتجات", discounts: "الخصومات", orders: "الطلبات", reviews: "التقييمات", numbers: "الأرقام" };
 
 function render() {
   const view = $("#view");
@@ -1551,7 +1611,8 @@ function render() {
     return;
   }
   if (tabbar) tabbar.hidden = false;
-  if (state.tab === "products") view.innerHTML = productsScreen();
+  if (state.tab === "home") view.innerHTML = homeScreen();
+  else if (state.tab === "products") view.innerHTML = productsScreen();
   else if (state.tab === "discounts") { view.innerHTML = discountsScreen(); wireDiscounts(); }
   else if (state.tab === "orders") view.innerHTML = ordersScreen();
   else if (state.tab === "reviews") view.innerHTML = reviewsScreen();
@@ -1582,6 +1643,7 @@ function switchTab(tab) {
   state.tab = tab;
   render();
   window.scrollTo({ top: 0 });
+  if (tab === "home") loadHomeData();
   if (tab === "orders" && !state.ordersReady) loadOrders();
   if (tab === "reviews" && !state.reviewsReady) loadReviews();
   if (tab === "numbers" && !state.numbersReady) loadNumbers();
@@ -1595,7 +1657,9 @@ $("#view").addEventListener("click", event => {
     if (product) openEditor(product);
     return;
   }
-  if (target.closest("#addProduct")) { openEditor(null); return; }
+  if (target.closest("#addProduct") || target.closest("#homeAddProduct")) { openEditor(null); return; }
+  const goto = target.closest("[data-goto-tab]");
+  if (goto) { switchTab(goto.dataset.gotoTab); return; }
   const cat = target.closest("[data-cat]");
   if (cat) { state.cat = cat.dataset.cat; render(); return; }
   if (target.closest("#clearQ")) { state.q = ""; render(); $("#q")?.focus(); return; }
@@ -1648,6 +1712,10 @@ $("#refreshBtn")?.addEventListener("click", async event => {
   const button = event.currentTarget;
   button.classList.add("spin");
   await loadProducts();
+  if (state.tab === "home") {
+    state.ordersReady = false; state.reviewsReady = false; state.numbersReady = false;
+    loadHomeData();
+  }
   if (state.tab === "orders") { state.ordersReady = false; await loadOrders(); }
   if (state.tab === "reviews") { state.reviewsReady = false; await loadReviews(); }
   if (state.tab === "numbers") { state.numbersReady = false; await loadNumbers(); }
