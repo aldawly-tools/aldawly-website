@@ -13,31 +13,8 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js?v=cc3b0b4b">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js?v=2ee4d402">
-<link rel="stylesheet" href="/panel/app.css?v=16">
+<link rel="stylesheet" href="/panel/app.css?v=5878f047">
 
-<style id="tabbar-top-fix">
-  /* tab bar pinned under the sticky topbar, not at the bottom */
-  .tabbar{
-    position:fixed;inset-inline:0;top:var(--tb-h,56px);bottom:auto;
-    border-top:0;border-bottom:1px solid var(--line);
-    padding-bottom:0;
-    z-index:35;
-  }
-  .view{padding-bottom:20px !important;padding-top:calc(var(--tabbar-h) + 8px)}
-</style>
-<script>
-(function(){
-  function setH(){
-    var tb=document.querySelector('.topbar');
-    if(tb){document.documentElement.style.setProperty('--tb-h',Math.round(tb.getBoundingClientRect().height)+'px');}
-  }
-  setH();
-  document.addEventListener('DOMContentLoaded',setH);
-  window.addEventListener('resize',setH);
-  window.addEventListener('orientationchange',setH);
-  setTimeout(setH,250);setTimeout(setH,1000);
-})();
-</script>
 </head>
 <body>
 
@@ -60,9 +37,6 @@
         </button>
       </div>
     </div>
-  </header>
-
-  <main id="view" class="view"></main>
 
   <nav class="tabbar" id="tabbar" aria-label="أقسام اللوحة">
     <button class="tab is-on" type="button" data-tab="home">
@@ -90,6 +64,10 @@
       <span>الأرقام</span>
     </button>
   </nav>
+  </header>
+
+  <main id="view" class="view"></main>
+
 
 </div>
 
