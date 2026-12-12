@@ -623,3 +623,36 @@ html,body{max-width:100%;overflow-x:hidden}
   .thumb:hover{border-color:var(--red);box-shadow:0 0 0 2px var(--red-soft)}
   .btn:hover{box-shadow:0 0 0 3px rgba(200,16,30,.10)}
 }
+
+/* ---- the brands bar ----
+   Pinned under the top bar so a brand is always one tap away while the product
+   list scrolls. It reads as its own shelf: a hairline under it, a soft white
+   fade so rows slide beneath instead of colliding. */
+.brandbar{
+  position:sticky;top:var(--tb,60px);z-index:20;
+  margin:10px -16px 0;padding:0 16px;
+  background:linear-gradient(180deg,rgba(255,255,255,.98) 0%,rgba(255,255,255,.94) 70%,rgba(255,255,255,.86) 100%);
+  backdrop-filter:saturate(180%) blur(12px);
+  -webkit-backdrop-filter:saturate(180%) blur(12px);
+  border-bottom:1px solid var(--line);
+  box-shadow:0 10px 18px -18px rgba(24,20,18,.55);
+}
+.brandbar-in{
+  display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;
+  padding:9px 0 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+}
+.brandbar-in::-webkit-scrollbar{display:none}
+.brandchip{
+  height:32px;padding:0 12px;font-size:12.5px;font-weight:700;
+  background:#fff;border:1px solid var(--line);color:var(--body);
+}
+.brandchip b{font-size:11px;background:var(--line-2);color:var(--muted)}
+.brandchip.is-on{
+  background:var(--red);border-color:var(--red);color:#fff;
+  box-shadow:0 0 0 3px rgba(200,16,30,.14);
+}
+.brandchip.is-on b{background:rgba(255,255,255,.22);color:#fff}
+@media(hover:hover){
+  .brandchip:hover{border-color:#eab6ba;box-shadow:0 0 0 3px rgba(200,16,30,.07);background:#fff}
+  .brandchip.is-on:hover{border-color:var(--red);box-shadow:0 0 0 3px rgba(200,16,30,.16)}
+}

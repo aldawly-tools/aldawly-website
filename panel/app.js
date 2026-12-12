@@ -43,6 +43,7 @@ const state = {
   staticIds: new Set(),
   q: "",
   cat: "all",
+  brand: "all",
   ready: false,
   error: null,
   orders: [],
@@ -329,6 +330,17 @@ function brands() {
   }
   return Array.from(set.values()).sort((a, b) => a.localeCompare(b, "ar"));
 }
+function brandsWithCounts() {
+  const counts = new Map();
+  for (const product of state.products) {
+    const brand = String(product.brand || "").trim();
+    if (!brand) continue;
+    const key = norm(brand);
+    const row = counts.get(key);
+    if (row) row.count += 1; else counts.set(key, { name: brand, count: 1 });
+  }
+  return Array.from(counts.values()).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "ar"));
+}
 function filtered() {
   const q = norm(state.q);
   return state.products.filter(product => {
@@ -336,6 +348,7 @@ function filtered() {
       const cat = String(product.cat || "").trim() || "بدون قسم";
       if (cat !== state.cat) return false;
     }
+    if (state.brand !== "all" && norm(String(product.brand || "").trim()) !== norm(state.brand)) return false;
     if (!q) return true;
     const hay = norm([product.name, product.brand, product.cat, product.catGroup, product.barcode, product.id]
       .filter(Boolean).join(" "));
@@ -367,6 +380,16 @@ function productCard(product) {
 function skeleton(count = 8) {
   return Array.from({ length: count }, () => '<div class="sk"><i class="th"></i><div><i class="l1"></i><i class="l2"></i><i class="l3"></i></div></div>').join("");
 }
+/* The brands bar: every brand that is actually in the catalogue, with how many
+   products it has, pinned so it stays reachable while the list scrolls. Tapping a
+   brand filters; tapping the same one again, or «كل الماركات», clears it. */
+function brandChips() {
+  const list = brandsWithCounts();
+  if (!list.length) return "";
+  const all = '<button class="chip brandchip' + (state.brand === "all" ? " is-on" : "") + '" type="button" data-brand="all">كل الماركات <b>' + state.products.length + "</b></button>";
+  return all + list.map(brand => '<button class="chip brandchip' + (state.brand === brand.name ? " is-on" : "") + '" type="button" data-brand="' + esc(brand.name) + '">' + esc(brand.name) + " <b>" + brand.count + "</b></button>").join("");
+}
+
 function productsScreen() {
   const cats = categories();
   const rows = filtered();
@@ -388,6 +411,7 @@ function productsScreen() {
       '<input id="q" type="search" inputmode="search" autocomplete="off" placeholder="ابحث باسم المنتج أو الماركة أو الكود" value="' + esc(state.q) + '">' +
       '<button class="clear" id="clearQ" type="button" aria-label="مسح البحث">✕</button></div>' +
     '<div class="chips" id="chips">' + chips + "</div>" +
+    '<div class="brandbar" id="brandbar"><div class="brandbar-in">' + brandChips() + "</div></div>" +
     '<div class="listmeta">' + meta + "<span>اضغط على المنتج لتعديله</span></div>" +
     '<div class="plist" id="plist">' + body + "</div>" +
     '<button class="fab" id="addProduct" type="button" aria-label="إضافة منتج"><span>+</span> منتج جديد</button>' +
@@ -1682,8 +1706,16 @@ function render() {
   else if (state.tab === "reviews") view.innerHTML = reviewsScreen();
   else view.innerHTML = numbersScreen();
   $$(".tab").forEach(button => button.classList.toggle("is-on", button.dataset.tab === state.tab));
+  syncBrandbarTop();
   wireProducts();
 }
+
+/* The brand bar sticks right under the top bar, whatever height that bar has today. */
+function syncBrandbarTop() {
+  const bar = document.querySelector(".topbar");
+  if (bar) document.documentElement.style.setProperty("--tb", bar.offsetHeight + "px");
+}
+window.addEventListener("resize", syncBrandbarTop);
 
 function wireProducts() {
   if (state.tab !== "products" || state.editor) return;
@@ -1732,6 +1764,13 @@ $("#view").addEventListener("click", event => {
   if (goto) { switchTab(goto.dataset.gotoTab); return; }
   const cat = target.closest("[data-cat]");
   if (cat) { state.cat = cat.dataset.cat; render(); return; }
+  const brand = target.closest("[data-brand]");
+  if (brand) {
+    const next = brand.dataset.brand;
+    state.brand = (next === "all" || state.brand === next) ? "all" : next;
+    render();
+    return;
+  }
   if (target.closest("#clearQ")) { state.q = ""; render(); $("#q")?.focus(); return; }
   if (target.closest("#retryBtn")) { loadProducts(); return; }
   if (target.closest("#retryOrders")) { state.ordersReady = false; loadOrders(); return; }

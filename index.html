@@ -293,6 +293,11 @@ html #cartDrawer #dawlyReviewAsk .dra-hint{color:#7c8894!important;-webkit-text-
 .kitcard{flex:0 0 162px}
 .catcard .cph,.kitcard .kph{position:relative;display:block;width:100%;aspect-ratio:4/3;overflow:hidden;
   background:radial-gradient(120% 120% at 50% 0%,#1c242e,#0d1116);border-bottom:1px solid #212a34}
+/* a product shot on a white background reads as a white block on a dark card, so
+   the clean ones sit on a light stage with air around the product instead */
+.catcard .cph.clean,.kitcard .kph.clean{background:linear-gradient(180deg,#f7f8fa 0%,#e7eaee 100%);border-bottom-color:#cfd6dd}
+.catcard .cph.clean img,.kitcard .kph.clean img{object-fit:contain;padding:8px;transform:none}
+.catcard .cph.clean::after,.kitcard .kph.clean::after{background:none}
 .catcard .cph img,.kitcard .kph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;
   display:block;transform:scale(1.01);transition:transform .42s ease}
 .catcard .cph::after,.kitcard .kph::after{content:"";position:absolute;inset:0;pointer-events:none;
@@ -532,6 +537,9 @@ var CATICON={
    back to the line icon instead of showing an empty frame. */
 var CATPHOTO={'العدد اليدوية':32,'مستلزمات العدد والورش':81,'أدوات القياس':85,'العدد الهوائية':99,'العدد الكهربائية':47,'السلامة المهنية':5};
 var KITPHOTO={e:112,p:44,c:159,m:61};
+/* these two catalogue photos are posters or lifestyle shots: they are cropped to
+   fill the tile, while every other tile shows its product whole on a light stage */
+var TILEPOSTER={159:1,47:1};
 function tileImg(id){var p=byId[id];if(!p||!p.imageId)return '';return IMG+encodeURIComponent(p.imageId)+'.webp'}
 var KITS=[
  {k:'e',name:'كهرباء',icon:I_BOLT,desc:'مفكات عزل، قص كابلات، أفوميتر، سحب أسلاك',ids:[104,22,112,85,65,127]},
@@ -585,7 +593,7 @@ function renderCats(){
     if(!n)return '';
     var ph=tileImg(CATPHOTO[g]);
     return '<button class="catcard '+(group===g?'on':'')+'" data-g="'+esc(g)+'" type="button">'+
-      '<span class="cph">'+(ph?'<img src="'+esc(ph)+'" alt="" loading="lazy" decoding="async">':'<i class="cico">'+(CATICON[g]||'')+'</i>')+'</span>'+
+      '<span class="cph'+(TILEPOSTER[CATPHOTO[g]]?'':' clean')+'">'+(ph?'<img src="'+esc(ph)+'" alt="" loading="lazy" decoding="async">':'<i class="cico">'+(CATICON[g]||'')+'</i>')+'</span>'+
       '<span class="cbody"><b>'+LABEL[g]+'</b><small>'+n+' أداة</small></span></button>';
   }).join('');
   document.getElementById('catrow').innerHTML=rows;
@@ -597,7 +605,7 @@ function renderKits(){
     var now=0;items.forEach(function(p){var c=cur(p);if(c.now!==null)now+=c.now});
     var kph=tileImg(KITPHOTO[k.k]);
     return '<button class="kitcard '+(k.k===activeKit?'on':'')+'" data-k="'+k.k+'" type="button">'+
-      '<span class="kph">'+(kph?'<img src="'+esc(kph)+'" alt="" loading="lazy" decoding="async">':'<i class="cico">'+k.icon+'</i>')+'</span>'+
+      '<span class="kph'+(TILEPOSTER[KITPHOTO[k.k]]?'':' clean')+'">'+(kph?'<img src="'+esc(kph)+'" alt="" loading="lazy" decoding="async">':'<i class="cico">'+k.icon+'</i>')+'</span>'+
       '<span class="kbody"><b>طقم '+k.name+'</b><small>'+items.length+' قطع</small><span class="kp">'+(now?fmt(now)+'<em>بعد الخصم</em>':'—')+'</span></span></button>';
   }).join('');
   Array.prototype.forEach.call(document.querySelectorAll('#kitrow .kitcard'),function(b){b.onclick=function(){activeKit=b.getAttribute('data-k');renderKits();renderKit()}});
