@@ -1569,7 +1569,7 @@ function homeScreen() {
   const newOrders = (state.orders || []).filter(order => (order.status || "new") === "new");
   const pendingReviews = state.reviews || [];
   const ordersValue = state.ordersReady ? String(newOrders.length) : "…";
-  const reviewsValue = state.reviewsReady ? (state.reviewsError ? "؟" : String(pendingReviews.length)) : "…";
+  const reviewsValue = state.reviewsReady ? (state.reviewsError ? "!" : String(pendingReviews.length)) : "…";
   const replyRows = '<button class="rrow" type="button" data-goto-tab="orders"><span>طلبات جديدة محتاجة تأكيد</span><b class="' + (newOrders.length ? "hot" : "") + '">' + ordersValue + "</b></button>" +
     '<button class="rrow" type="button" data-goto-tab="reviews"><span>تقييمات مستنية موافقتك</span><b class="' + (pendingReviews.length ? "hot" : "") + '">' + reviewsValue + "</b></button>";
   const nothingWaiting = state.ordersReady && state.reviewsReady && !state.reviewsError && !newOrders.length && !pendingReviews.length;
@@ -1589,7 +1589,8 @@ function homeScreen() {
       '<button class="qtile" type="button" data-goto-tab="discounts"><b>أضف خصم</b><span>خصم على ماركة أو قسم</span></button>' +
     "</div>" +
     '<div class="card-block"><h2>محتاج رد منك</h2><div class="rlist">' + replyRows + "</div>" +
-      (nothingWaiting ? '<p class="hint">مفيش حاجة مستنية ردك دلوقتي.</p>' : "") + "</div>" +
+      (nothingWaiting ? '<p class="hint">مفيش حاجة مستنية ردك دلوقتي.</p>' : "") +
+      (state.reviewsError ? '<p class="hint">التقييمات مش مقروءة لسه: قواعد Firebase محتاجة تنشر.</p>' : "") + "</div>" +
     '<div class="card-block"><h2>آخر الطلبات</h2><div class="olist-home">' + latestRows + "</div>" +
       '<button class="linklike more" type="button" data-goto-tab="orders">كل الطلبات</button></div>' +
   "</section>";
