@@ -65,6 +65,21 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
   // Brand landing pages (/brands/wurth and friends) scope the catalog with a
   // data-brand-scope attribute instead of a query string.
   let activeBrand = (new URLSearchParams(window.location.search).get("brand") || (document.body && document.body.getAttribute("data-brand-scope")) || "").trim();
+
+  /* The address always describes the catalog on screen: brand, section and search.
+     Everything here is read back from the address on load, so the back button lands
+     on the same filtered list instead of a fresh one. */
+  function syncCatalogURL() {
+    try {
+      const url = new URL(window.location.href);
+      if (activeBrand) url.searchParams.set("brand", activeBrand); else url.searchParams.delete("brand");
+      if (activeCategory && activeCategory !== "الكل") url.searchParams.set("category", activeCategory); else url.searchParams.delete("category");
+      const box = document.getElementById("searchInput");
+      const term = box ? String(box.value || "").trim() : "";
+      if (term) url.searchParams.set("q", term); else url.searchParams.delete("q");
+      window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+    } catch (error) { /* the address is a convenience, never a requirement */ }
+  }
   let query = "";
   let scannedBarcode = "";
   const pageSize = 12;
@@ -1180,6 +1195,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       activeCategory = button.dataset.category || "الكل";
       visibleProductCount = pageSize;
       syncCategorySelection();
+      syncCatalogURL();
       renderProducts();
       setMobileMenu(false);
       scrollToFilteredProductStart();
@@ -1259,6 +1275,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       drawBrandFilters();
     }
     visibleProductCount = pageSize;
+    syncCatalogURL();
     renderProducts();
     document.getElementById("products").scrollIntoView({behavior:"smooth"});
   });
@@ -1271,6 +1288,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       drawBrandFilters();
     }
     visibleProductCount = pageSize;
+    syncCatalogURL();
     renderProducts();
   });
 
@@ -1464,10 +1482,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     const brandFilter = event.target.closest("[data-brand-filter]");
     if (brandFilter) {
       activeBrand = brandFilter.dataset.brandFilter === "الكل" ? "" : brandFilter.dataset.brandFilter;
-      const nextUrl = new URL(window.location.href);
-      if (activeBrand) nextUrl.searchParams.set("brand", activeBrand);
-      else nextUrl.searchParams.delete("brand");
-      window.history.replaceState({}, "", nextUrl.pathname + nextUrl.search + nextUrl.hash);
+      syncCatalogURL();
       visibleProductCount = pageSize;
       syncActiveBrandHeading();
       if (brandFilterSummary) brandFilterSummary.textContent = activeBrand ? displayBrand(activeBrand) : "كل الماركات";
@@ -1481,6 +1496,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     if (category) {
       activeCategory = category.dataset.category;
       syncCategorySelection();
+      syncCatalogURL();
       visibleProductCount = pageSize;
       renderProducts();
       if (category.closest("#mobileMenuCategories")) setMobileMenu(false);

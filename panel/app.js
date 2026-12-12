@@ -209,6 +209,7 @@ function onSignedIn(user) {
   }
   state.user = user;
   try { localStorage.setItem(AUTH_HINT_KEY, "1"); } catch (_) {}
+  applyPanelHash();
   const name = String(user.email || "").split("@")[0];
   const avatar = $("#avatar");
   if (avatar) avatar.textContent = name.slice(0, 1).toUpperCase();
@@ -682,9 +683,12 @@ function closeEditor(fromPopState) {
 
 /* The hardware/gesture back press closes the editor instead of leaving the panel. */
 window.addEventListener("popstate", () => {
-  if (!state.editor) return;
-  editorHistory = false;
-  closeEditor(true);
+  if (state.editor) {
+    editorHistory = false;
+    closeEditor(true);
+    return;
+  }
+  if (applyPanelHash()) render();
 });
 
 /* The editor's own header sticks right under whatever is pinned at the top of the page:
@@ -1741,8 +1745,49 @@ function wireProducts() {
       const meta = $(".listmeta span");
       if (meta) meta.innerHTML = "<strong>" + rows.length + "</strong>" + (rows.length === state.products.length ? " منتج" : " من " + state.products.length);
       input.closest(".search")?.classList.toggle("has-value", !!state.q);
+      syncPanelURL(false);
     });
   }
+}
+
+/* ---------- the address bar remembers the panel ----------
+   The tab, and the products screen's filters, live in the hash. Every tab change
+   writes a history entry and every filter rewrites the current one, so the back
+   gesture walks the panel instead of dropping out of it, and a reload lands on the
+   same screen. */
+function panelHash() {
+  let hash = "#" + state.tab;
+  if (state.tab === "products") {
+    const params = new URLSearchParams();
+    if (state.cat && state.cat !== "all") params.set("cat", state.cat);
+    if (state.brand && state.brand !== "all") params.set("brand", state.brand);
+    if (state.q) params.set("q", state.q);
+    const query = params.toString();
+    if (query) hash += "?" + query;
+  }
+  return hash;
+}
+function syncPanelURL(push) {
+  try {
+    const next = location.pathname + location.search + panelHash();
+    if (push) history.pushState({ panelTab: state.tab }, "", next);
+    else history.replaceState(history.state, "", next);
+  } catch (_) {}
+}
+function applyPanelHash() {
+  const raw = String(location.hash || "").replace(/^#/, "");
+  if (!raw) return false;
+  const [tab, query] = raw.split("?");
+  const tabs = ["home", "products", "discounts", "orders", "reviews", "numbers"];
+  if (!tabs.includes(tab)) return false;
+  state.tab = tab;
+  if (tab === "products") {
+    const params = new URLSearchParams(query || "");
+    state.cat = params.get("cat") || "all";
+    state.brand = params.get("brand") || "all";
+    state.q = params.get("q") || "";
+  }
+  return true;
 }
 
 function switchTab(tab) {
@@ -1755,6 +1800,7 @@ function switchTab(tab) {
   }
   state.tab = tab;
   render();
+  syncPanelURL(true);
   window.scrollTo({ top: 0 });
   if (tab === "home") loadHomeData();
   if (tab === "orders" && !state.ordersReady) loadOrders();
@@ -1774,12 +1820,13 @@ $("#view").addEventListener("click", event => {
   const goto = target.closest("[data-goto-tab]");
   if (goto) { switchTab(goto.dataset.gotoTab); return; }
   const cat = target.closest("[data-cat]");
-  if (cat) { state.cat = cat.dataset.cat; render(); return; }
+  if (cat) { state.cat = cat.dataset.cat; render(); syncPanelURL(false); return; }
   const brand = target.closest("[data-brand]");
   if (brand) {
     const next = brand.dataset.brand;
     state.brand = (next === "all" || state.brand === next) ? "all" : next;
     render();
+    syncPanelURL(false);
     return;
   }
   if (target.closest("#clearQ")) { state.q = ""; render(); $("#q")?.focus(); return; }

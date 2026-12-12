@@ -401,7 +401,7 @@
 <script type="module" src="traffic-analytics.js?v=052a8a43"></script>
 <script type="module" src="conversion-analytics.js?v=fd64ed7e"></script>
 <script src="onesignal-init.js?v=9f8de5df"></script>
-<script src="store.js?v=2ee4d402"></script><script src="/order-review-ask.js?v=ba917a8e" defer></script>
+<script src="store.js?v=7907680c"></script><script src="/order-review-ask.js?v=ba917a8e" defer></script>
 <script type="module" src="customer-orders.js?v=0816098f"></script>
 <script src="product-scroll-experience.js?v=dbf1e97e" defer></script>
 <script>
@@ -1187,6 +1187,33 @@ var categories=document.getElementById('dawlyDockCategories');if(categories)cate
 #v3root#v3root .brand-filter-list:focus,#v3root#v3root .brand-filter-list:focus-visible{outline:2px solid rgba(200,16,46,.35)!important;outline-offset:3px!important;border-radius:14px!important}
 </style>
 <link rel="stylesheet" href="/card-design.css?v=ff0e6c62">
+<script>
+/* The page puts the scroll back where it was when the customer comes back to it.
+   The filters live in the address, so the address is also the key: the same view
+   is the same place, and nothing is remembered for a view they never opened. */
+(function(){
+  function key(){return 'dawly:scroll:'+location.pathname+location.search+(location.hash||'')}
+  function remember(){try{sessionStorage.setItem(key(),String(Math.round(window.scrollY||0)))}catch(e){}}
+  window.addEventListener('pagehide',remember);
+  document.addEventListener('click',function(ev){
+    var a=ev.target&&ev.target.closest?ev.target.closest('a[href]'):null;
+    if(a)remember();
+  },true);
+  function restore(){
+    try{
+      var v=sessionStorage.getItem(key());
+      if(v==null)return;
+      var y=Number(v);
+      if(!isFinite(y)||y<=0)return;
+      [0,250,700,1400].forEach(function(delay){
+        setTimeout(function(){window.scrollTo(0,y)},delay);
+      });
+    }catch(e){}
+  }
+  if(document.readyState==='complete')restore();
+  else window.addEventListener('load',restore);
+})();
+</script>
 </body></html>
 
 
