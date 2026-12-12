@@ -55,21 +55,34 @@ import { getFirestore, doc, updateDoc, serverTimestamp } from "https://www.gstat
     return Math.max(0, Math.min(90, Math.round(number)));
   }
 
-  // A discount only shows on the site while its schedule or offer timer is running.
+  // Expired or incomplete schedules must never trap a product discount in an
+  // inactive state forever. The owner editor cleans these legacy fields on save.
+  function bulkScheduleState(item) {
+    const startValue = item && item.bulkDiscountStartsAt;
+    const endValue = item && item.bulkDiscountEndsAt;
+    if (!startValue && !endValue) return "none";
+    if (!startValue || !endValue) return "invalid";
+    const start = Date.parse(startValue);
+    const end = Date.parse(endValue);
+    if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) return "invalid";
+    const now = Date.now();
+    if (now < start) return "future";
+    if (now >= end) return "expired";
+    return "active";
+  }
+
+  function offerTimerExpired(item) {
+    if (!item || item.offerTimerEnabled !== true) return false;
+    const end = Date.parse(item.offerEndsAt || "");
+    return !Number.isFinite(end) || end <= Date.now();
+  }
+
   function activePercent(item, percent) {
     const value = clampPercent(percent);
     if (!value) return 0;
-    const now = Date.now();
-    if (item && item.bulkDiscountStartsAt && item.bulkDiscountEndsAt) {
-      const start = Date.parse(item.bulkDiscountStartsAt);
-      const end = Date.parse(item.bulkDiscountEndsAt);
-      if (!Number.isFinite(start) || now < start) return 0;
-      if (!Number.isFinite(end) || now >= end) return 0;
-    }
-    if (item && item.offerTimerEnabled === true) {
-      const offerEnd = Date.parse(item.offerEndsAt || "");
-      if (!Number.isFinite(offerEnd) || offerEnd <= now) return 0;
-    }
+    const schedule = bulkScheduleState(item);
+    if (schedule === "future" || schedule === "expired" || schedule === "invalid") return 0;
+    if (offerTimerExpired(item)) return 0;
     return value;
   }
 
@@ -194,7 +207,14 @@ import { getFirestore, doc, updateDoc, serverTimestamp } from "https://www.gstat
 
     const docId = String(item._docId || item.id);
     const currentBase = parsePrice(item.price);
-    const currentPercent = clampPercent(item.discountPercent);
+    const scheduleState = bulkScheduleState(item);
+    const cleanupExpiredDiscount = scheduleState === "expired" || scheduleState === "invalid" || offerTimerExpired(item);
+    // Do not prefill an expired percentage as though it were still an active offer.
+    const currentPercent = cleanupExpiredDiscount ? 0 : clampPercent(item.discountPercent);
+    const previewItem = cleanupExpiredDiscount ? Object.assign({}, item, {
+      bulkDiscountStartsAt: null, bulkDiscountEndsAt: null,
+      offerTimerEnabled: false, offerEndsAt: null
+    }) : item;
     const currentPiece = item.saleByPiece === true;
 
     const overlay = document.createElement("div");
@@ -301,7 +321,7 @@ import { getFirestore, doc, updateDoc, serverTimestamp } from "https://www.gstat
         preview.textContent = "هيظهر للعميل: " + PRICE_ON_REQUEST;
         return;
       }
-      const shownPercent = activePercent(item, percent);
+      const shownPercent = activePercent(previewItem, percent);
       const finalPrice = effectivePrice(parsed.value, shownPercent);
       preview.textContent = "هيظهر للعميل: " + money(finalPrice);
       if (shownPercent) {
@@ -313,7 +333,9 @@ import { getFirestore, doc, updateDoc, serverTimestamp } from "https://www.gstat
       } else if (percent) {
         const note = document.createElement("small");
         note.style.cssText = "display:block;margin-top:4px;font-size:11.5px;font-weight:700;color:#7a8494";
-        note.textContent = "الخصم " + percent + "% مش نشط دلوقتي (جدول الخصم انتهى أو لسه ما بدأش).";
+        note.textContent = scheduleState === "future"
+          ? "الخصم هيتفعل تلقائيًا عند بداية جدول الخصم."
+          : "الخصم غير نشط حاليًا. احفظ التعديل لتطبيق النسبة الجديدة فورًا.";
         preview.appendChild(note);
       }
     }
@@ -341,7 +363,14 @@ import { getFirestore, doc, updateDoc, serverTimestamp } from "https://www.gstat
       const patch = {};
       const currentPriceText = item.price === null || item.price === undefined ? "" : String(item.price).trim();
       if (nextPrice !== currentPriceText) patch.price = nextPrice;
-      if (nextPercent !== currentPercent) patch.discountPercent = nextPercent;
+      if (nextPercent !== currentPercent || cleanupExpiredDiscount) patch.discountPercent = nextPercent;
+      // Clear expired/invalid schedule metadata so a newly entered discount can start now.
+      if (cleanupExpiredDiscount) {
+        patch.bulkDiscountStartsAt = null;
+        patch.bulkDiscountEndsAt = null;
+        patch.offerTimerEnabled = false;
+        patch.offerEndsAt = null;
+      }
       if (nextPiece !== currentPiece) patch.saleByPiece = nextPiece;
       if (!Object.keys(patch).length) {
         status.className = "dawly-owner-status";
@@ -378,7 +407,7 @@ import { getFirestore, doc, updateDoc, serverTimestamp } from "https://www.gstat
         applyLocalProduct(docId, patch);
         if (anchor && anchor.isConnected) {
           const detailValue = anchor.querySelector(".detail-price-value");
-          const shownPercent = activePercent(item, nextPercent);
+          const shownPercent = activePercent(previewItem, nextPercent);
           if (detailValue) {
             const base = parsed.empty ? null : parsed.value;
             detailValue.textContent = base === null ? PRICE_ON_REQUEST : money(effectivePrice(base, shownPercent));
