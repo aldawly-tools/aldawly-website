@@ -668,3 +668,6 @@ button.metric.metric-btn:hover{border-color:#e6a4a8}
 button.metric.metric-btn:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 button.metric.metric-btn .metric-go{position:absolute;inset-inline-end:10px;top:50%;transform:translateY(-50%);font-style:normal;font-size:18px;font-weight:800;color:var(--muted)}
 .card-block.is-focus{border-color:#e6a4a8}
+/* The three number cards scroll their block to the top of the viewport; on a phone the
+   sticky top bar and tab bar cover the first ~120px, so leave room for them. */
+#stat-visits,#stat-cart,#stat-whatsapp{scroll-margin-top:132px}
