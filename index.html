@@ -321,7 +321,15 @@ html #cartDrawer #dawlyReviewAsk .dra-hint{color:#7c8894!important;-webkit-text-
 <link rel="icon" href="/assets/app-icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/app-icon-192.png">
 <meta name="theme-color" content="#0b0d10">
-<link rel="stylesheet" href="/assistant-widget.css">
+<link rel="stylesheet" href="/assistant-widget.css?v=07be06fe">
+<style>
+/* The home page must stay scrollable on a phone even if an old copy of the widget
+   stylesheet is still cached: that sheet used to put overflow:hidden on html. */
+@media (max-width:600px){
+  html{overflow-y:auto!important;height:auto!important;max-height:none!important}
+  body{overflow-y:visible!important;height:auto!important;max-height:none!important}
+}
+</style>
 </head>
 <body>
 
