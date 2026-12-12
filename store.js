@@ -1139,10 +1139,12 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     if (!count) {
       totalBox.innerHTML = "";
     } else if (pricing.pricedCount === pricing.itemCount) {
+      const totalRowStyle = 'display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important;justify-content:stretch!important;gap:12px!important;width:100%!important;direction:rtl!important;padding:7px 0!important;min-height:38px!important;';
+      const totalValueStyle = 'display:block!important;visibility:visible!important;opacity:1!important;white-space:nowrap!important;text-align:left!important;font-size:clamp(15px,4vw,20px)!important;line-height:1.35!important;';
       totalBox.innerHTML = summary +
-        (pricing.savings > 0 ? '<div class="cart-total-row cart-before-discount"><span>الإجمالي قبل الخصم</span><strong>' + escapeHtml(money(pricing.originalTotal)) + '</strong></div>' : '') +
-        '<div class="cart-total-row"><span>الإجمالي بعد الخصم</span><strong>' + escapeHtml(money(pricing.total)) + '</strong></div>' +
-        (pricing.savings > 0 ? '<div class="cart-savings-total" style="margin-top:8px;padding:10px 12px;border-radius:10px;background:#eaf8ef;color:#147a3e;font-weight:900">إجمالي التوفير: ' + escapeHtml(money(pricing.savings)) + '</div>' : '') + deliveryNote;
+        (pricing.savings > 0 ? '<div class="cart-total-row cart-before-discount" style="' + totalRowStyle + '"><span>الإجمالي قبل الخصم</span><strong style="' + totalValueStyle + 'text-decoration:line-through!important;color:#98a3ae!important">' + escapeHtml(money(pricing.originalTotal)) + '</strong></div>' : '') +
+        '<div class="cart-total-row cart-after-discount" style="' + totalRowStyle + '"><span>الإجمالي بعد الخصم</span><strong style="' + totalValueStyle + 'color:#eef1f4!important">' + escapeHtml(money(pricing.total)) + '</strong></div>' +
+        (pricing.savings > 0 ? '<div class="cart-savings-total" style="display:block!important;visibility:visible!important;margin-top:8px;padding:10px 12px;border-radius:10px;background:#eaf8ef;color:#147a3e;font-weight:900">إجمالي التوفير: ' + escapeHtml(money(pricing.savings)) + '</div>' : '') + deliveryNote;
     } else if (pricing.pricedCount) {
       totalBox.innerHTML = summary + '<div class="cart-total-row"><span>مجموع المنتجات المسعّرة</span><strong>' + escapeHtml(money(pricing.total)) + '</strong></div><small>يوجد منتج سعره عند الاستفسار؛ يتحدد الإجمالي بعد تأكيد سعره.</small>' + deliveryNote;
     } else {
