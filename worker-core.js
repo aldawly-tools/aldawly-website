@@ -2284,6 +2284,8 @@ async function handleAdminCatalogPurge(request, env, url) {
   if (request.method !== "POST") return json({error:"Method not allowed"},405);
   const auth = await adminEmailFromRequest(request);
   if (auth.error) return json({error: auth.error}, auth.status || 401);
+  let body = {};
+  try { body = await request.json(); } catch (_) { body = {}; }
   /* The catalogue the shop serves is products.json in the repository, so a change made in the
      panel has to be committed there before the caches are rebuilt. Firestore is still where
      the panel writes; this mirrors it into the file. If either side fails the caches are still
@@ -2293,13 +2295,31 @@ async function handleAdminCatalogPurge(request, env, url) {
   let commit = null;
   let fileError = null;
   let mirrored = null;
+  let restored = [];
   try {
-    const stored = await readCatalogFromFirestore(env);
+    let stored = await readCatalogFromFirestore(env);
     if (!stored.length) throw new Error("Firestore returned no products");
     const current = await readCatalogFromGitHub(env).catch(function (error) {
       console.warn("Catalogue file read for comparison failed", safeErrorMessage(error));
       return null;
     });
+    /* A product the shop already sells must never vanish from the file just because one
+       read of the database did not return it. Only the products the panel says it deleted
+       may disappear; anything else the database did not return is kept from the file and
+       reported, so a partial read cannot quietly empty a shelf. */
+    if (current && Array.isArray(current.products) && current.products.length) {
+      const removedIds = new Set(Array.isArray(body && body.removed) ? body.removed.map(String) : []);
+      const storedIds = new Set(stored.map(function (item) { return String(item._docId || item.id); }));
+      const keptBack = current.products.filter(function (item) {
+        const key = String(item._docId || item.id);
+        return !storedIds.has(key) && !removedIds.has(key);
+      });
+      if (keptBack.length) {
+        restored = keptBack.map(function (item) { return String(item._docId || item.id); });
+        console.warn("Catalogue purge kept products the database read missed", restored.join(","));
+        stored = stored.concat(keptBack);
+      }
+    }
     if (!current || catalogFingerprint(current.products) !== catalogFingerprint(stored)) {
       commit = await commitCatalogFile(env, stored, "Catalogue update from the admin panel");
       fileUpdated = true;
@@ -2311,7 +2331,7 @@ async function handleAdminCatalogPurge(request, env, url) {
   }
   try {
     const result = mirrored ? await publishCatalogSnapshot(env, mirrored, url) : await purgeAndRebuildCatalog(env, url);
-    return json(Object.assign({ok:true, fileUpdated, fileError, commitSha: commit && commit.sha, commitUrl: commit && commit.url}, result), 200);
+    return json(Object.assign({ok:true, fileUpdated, fileError, keptBack: restored, commitSha: commit && commit.sha, commitUrl: commit && commit.url}, result), 200);
   } catch (error) {
     console.error("Admin catalog purge failed", safeErrorMessage(error));
     return json({error:"تعذر تحديث كتالوج المتجر."}, 503);

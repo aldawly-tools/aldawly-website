@@ -934,13 +934,15 @@ async function commitToRepo(product) {
   if (!response.ok || !result.ok) throw new Error(result.error || ("HTTP " + response.status));
   return result;
 }
-async function markCatalogChanged(skipPurge) {
+async function markCatalogChanged(skipPurge, options) {
   await setDoc(doc(db, "storeMeta", "catalog"), { initialized: true, updatedAt: serverTimestamp(), version: increment(1) }, { merge: true });
   if (skipPurge) return "";
+  /* The ids this change removed, so the catalogue file may drop them - and only them. */
+  const removed = (options && Array.isArray(options.removed)) ? options.removed.map(String) : [];
   const response = await fetch("/api/admin/catalog-purge", {
     method: "POST",
     headers: { "content-type": "application/json", authorization: "Bearer " + await token() },
-    body: "{}"
+    body: JSON.stringify({ removed })
   });
   const payload = await response.json().catch(() => ({}));
   if (!response.ok || !payload.ok) throw new Error(payload.error || ("HTTP " + response.status));
@@ -1130,10 +1132,10 @@ function slowHint(setStatus, ms) {
    database has accepted a change, a file failure is NOT a failed save or a failed
    delete - it is a file that still has to catch up, so it is retried and never reported
    as if the change had not happened. */
-async function syncCatalogueFile(setStatus) {
+async function syncCatalogueFile(setStatus, options) {
   for (let attempt = 1; attempt <= 4; attempt++) {
     try {
-      await markCatalogChanged(false);
+      await markCatalogChanged(false, options);
       try { localStorage.removeItem(CATALOG_PENDING_KEY); } catch (_) {}
       return true;
     } catch (error) {
@@ -1278,7 +1280,7 @@ async function removeProduct(id, setStatus) {
     state.editor = null;
     render();
     setStatus("اتحذف من قاعدة البيانات — بحدث ملف المتجر…");
-    const synced = await syncCatalogueFile(setStatus);
+    const synced = await syncCatalogueFile(setStatus, {removed: [String(id)]});
     if (synced) {
       setStatus("تم حذف المنتج من المتجر.", "ok");
       toast("تم حذف المنتج", "ok");
