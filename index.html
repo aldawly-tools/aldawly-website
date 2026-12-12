@@ -530,8 +530,8 @@ var CATICON={
    The id is a product id, resolved at paint time so the tile always matches a
    product that is actually in the store. If a product disappears the tile falls
    back to the line icon instead of showing an empty frame. */
-var CATPHOTO={'العدد اليدوية':112,'مستلزمات العدد والورش':81,'أدوات القياس':85,'العدد الهوائية':99,'العدد الكهربائية':47,'السلامة المهنية':134};
-var KITPHOTO={e:22,p:44,c:159,m:173};
+var CATPHOTO={'العدد اليدوية':32,'مستلزمات العدد والورش':81,'أدوات القياس':85,'العدد الهوائية':99,'العدد الكهربائية':47,'السلامة المهنية':5};
+var KITPHOTO={e:112,p:44,c:159,m:61};
 function tileImg(id){var p=byId[id];if(!p||!p.imageId)return '';return IMG+encodeURIComponent(p.imageId)+'.webp'}
 var KITS=[
  {k:'e',name:'كهرباء',icon:I_BOLT,desc:'مفكات عزل، قص كابلات، أفوميتر، سحب أسلاك',ids:[104,22,112,85,65,127]},
