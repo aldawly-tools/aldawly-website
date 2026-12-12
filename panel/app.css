@@ -431,7 +431,11 @@ textarea.finput{resize:vertical;line-height:1.5}
 
 /* guard against horizontal overflow on phones */
 [hidden]{display:none !important}
+/* clip, not hidden: overflow-x:hidden on html/body turns the page into a scroll
+   box and silently kills the sticky header and nav. clip guards the same overflow
+   without that side effect; browsers without it keep the old rule. */
 html,body{max-width:100%;overflow-x:hidden}
+@supports (overflow-x: clip){html,body{overflow-x:clip}}
 .grid2 > *{min-width:0}
 .finput,input,select,textarea{min-width:0;max-width:100%}
 .rules-note{
