@@ -1,14 +1,16 @@
-/* recent-strip.css - v1
-   «المنتجات التي شاهدتها» on the home page. With one or two viewed products the section
-   showed a single narrow card next to a large empty area, so it is hidden until there are
-   at least three (that part lives in the page script). The row is a strip now: the cards
-   share the width between them however few there are, and once there are more than fit
-   the strip scrolls sideways instead of wrapping or leaving a hole. */
+/* recent-strip.css - v2
+   «المنتجات التي شاهدتها» on the home page. The section stays hidden until there are at
+   least three viewed products (the page script decides that). The row is a strip: the
+   cards it shows share the full width between them, so three cards fill the row instead
+   of leaving a black hole, and a longer list keeps a readable card width and scrolls
+   sideways rather than squeezing or wrapping. --rvc is how many cards fit across, set by
+   the page script from the row width. */
 
 .rvrow{
+  --rvc:3;
   display:grid !important;
   grid-auto-flow:column !important;
-  grid-auto-columns:minmax(150px, 1fr) !important;
+  grid-auto-columns:calc((100% - (var(--rvc) - 1) * 11px) / var(--rvc)) !important;
   gap:11px !important;
   overflow-x:auto !important;
   overflow-y:hidden !important;
@@ -25,7 +27,6 @@
   min-width:0 !important;
   scroll-snap-align:start;
 }
-/* a stretched card must not turn its picture into a wall */
 .rvrow .pimg{max-height:240px}
 .rvrow .pimg img{width:100%;height:100%;max-height:240px;object-fit:contain}
 .rvrow .pname{
@@ -36,3 +37,5 @@
   overflow:hidden !important;
   overflow-wrap:anywhere;
 }
+.rvrow .pbtns{flex-wrap:nowrap !important;gap:6px !important}
+.rvrow .pbtns .pbtn{min-width:0 !important;overflow:hidden !important;text-overflow:ellipsis !important;white-space:nowrap !important}
