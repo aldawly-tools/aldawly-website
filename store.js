@@ -77,6 +77,9 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       const box = document.getElementById("searchInput");
       const term = box ? String(box.value || "").trim() : "";
       if (term) url.searchParams.set("q", term); else url.searchParams.delete("q");
+      const sortBox = document.getElementById("productSort");
+      const sortMode = sortBox ? String(sortBox.value || "") : "";
+      if (sortMode && sortMode !== "newest") url.searchParams.set("sort", sortMode); else url.searchParams.delete("sort");
       window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
     } catch (error) { /* the address is a convenience, never a requirement */ }
   }
@@ -800,9 +803,17 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
   let isLoadingMore = false;
   const productSort = document.getElementById("productSort");
   let productSortMode = "newest";
+  /* The chosen order is part of what the customer is looking at, so it rides in the
+     address too and comes back with the rest of the filters. */
+  const sortParam = new URLSearchParams(window.location.search).get("sort");
+  if (productSort && (sortParam === "price-asc" || sortParam === "price-desc" || sortParam === "newest")) {
+    productSortMode = sortParam;
+    productSort.value = sortParam;
+  }
   if (productSort) productSort.addEventListener("change", function () {
     visibleProductCount = pageSize;
     productSortMode = productSort.value;
+    syncCatalogURL();
     renderProducts();
   });
   let catalogScrollObserver = null;
