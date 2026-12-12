@@ -6,7 +6,6 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
   const grid = document.getElementById("productGrid");
   const offersSection = document.getElementById("homeOffers");
   const offersGrid = document.getElementById("homeOffersGrid");
-  const tiles = document.getElementById("categoryTiles");
   const filterBar = document.getElementById("filterBar");
   const brandFilterList = document.getElementById("brandFilterList");
   const brandFilterSearch = document.getElementById("brandFilterSearch");
@@ -432,36 +431,17 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       return products.some(function (item) { return String(item.id) === String(line.id) || (item._docId !== undefined && String(item._docId) === String(line.id)); });
     }).length};
   }
-  function categoryIcon(name) {
-    const value = normalizeSearchText(name);
-    let paths = '<path d="M14.5 6.5 17.5 3.5a5 5 0 0 1 3 6l-5 5-3-3 5-5"/><path d="m13 11-8 8a2.1 2.1 0 0 1-3-3l8-8"/><path d="m5 7 4-4 4 4-4 4z"/>';
-    if (/كهرب|power|شنيور|صاروخ/.test(value)) paths = '<path d="m13 2-9 12h7l-1 8 10-13h-7z"/>';
-    else if (/قياس|measurement|اختبار|كهرباء/.test(value)) paths = '<path d="M3 21h18M5 17l4-4 3 3 7-9"/><path d="M5 4v5M9 4v3M13 4v5M17 4v3M21 4v5"/>';
-    else if (/مفك|ربط|بت|لقم/.test(value)) paths = '<path d="m14 3 7 7-3 3-7-7z"/><path d="m11 6-8 8 7 7 8-8"/><path d="m3 14 7 7"/>';
-    else if (/كماش|زراديه|قط|قص/.test(value)) paths = '<path d="m8 3 4 7 4-7 3 2-4 8 3 8-4 1-3-7-3 7-4-1 3-8-4-8z"/>';
-    else if (/تخزين|شنط|صندوق|حفظ|ورش/.test(value)) paths = '<rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V4h8v3M3 12h18M10 12v2h4v-2"/>';
-    else if (/قطع|منشار|تخريم|ثقب/.test(value)) paths = '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v3M21 12h-3M12 21v-3M3 12h3"/>';
-    return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + paths + '</svg>';
-  }
+  
   /* A category tile shows a photo only when the shop owns one. The four external
      addresses that used to be here came in with an import: they were other shops' CDNs
      (homebase, walmart, askul, a Dutch tool shop) and three of them no longer load at
      all, so the tiles they filled showed a broken image. With no local photo the tile
      keeps its stage and shows the category's own icon instead - a deliberate empty
      state, not a hole. */
-  function categoryImage(name) {
-    const value = normalizeSearchText(name);
-    if (/قياس|measurement|اختبار|كهرباء/.test(value)) return '/assets/categories/measurement.svg';
-    return '';
-  }
+  
   /* One place builds the tile's photo area, so a tile with no photo and a tile with one
      keep exactly the same size and rhythm. */
-  function categoryPhoto(name) {
-    const src = categoryImage(name);
-    const image = src ? '<img src="' + src + '" alt="" width="104" height="94" loading="lazy" decoding="async">' : "";
-    return '<span class="category-photo' + (src ? "" : " is-empty") + '">' + image +
-      '<span class="category-photo-shade"></span><span class="category-icon">' + categoryIcon(name) + '</span></span>';
-  }
+  
   function normalizeSearchText(value) {
     return String(value == null ? "" : value)
       .toLocaleLowerCase("ar")
@@ -687,7 +667,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
   if(!window.__dawlyOfferCountdownTimer){window.__dawlyOfferCountdownTimer=setInterval(updateOfferCountdowns,1000);}
 
   function syncCategorySelection() {
-    document.querySelectorAll("#filterBar .filter-chip, #categoryTiles .category-tile").forEach(function (button) {
+    document.querySelectorAll("#filterBar .filter-chip").forEach(function (button) {
       const selected = button.dataset.category === activeCategory;
       button.classList.toggle("active", selected);
       button.setAttribute("aria-pressed", selected ? "true" : "false");
@@ -706,42 +686,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     return item && (item.catGroup || groups[String(item.cat || "").trim()]) || "";
   }
 
-  function drawCategories() {
-    // When the catalog is scoped to one brand, the category chips only list the
-    // categories that brand covers, so no chip can lead to an empty grid.
-    const scopeProducts = activeBrand
-      ? products.filter(function (item) {
-          return normalizeBrand(productBrand(item) || "بدون ماركة") === normalizeBrand(activeBrand);
-        })
-      : products;
-    const categoryCounts = new Map();
-    scopeProducts.forEach(function (item) {
-      const group = categoryGroupOf(item);
-      if (group) categoryCounts.set(group, (categoryCounts.get(group) || 0) + 1);
-    });
-    const categories = Array.from(categoryCounts.keys()).sort(function(a,b){return a.localeCompare(b,"ar");});
-    const categoryCards = isHomePage
-      ? categories.slice().sort(function(a,b){ return (categoryCounts.get(b)||0) - (categoryCounts.get(a)||0); }).slice(0,4)
-      : categories;
-    if (tiles) tiles.innerHTML = '<button class="category-tile category-row-card all" type="button" data-category="الكل">' + categoryPhoto("ورش") + '<span class="category-copy"><strong>جميع الأقسام</strong><small class="category-availability">● متاح للتصفح</small><b>' + products.length + ' منتج</b><span class="category-browse">تصفح القسم ←</span></span></button>' +
-      categoryCards.map(function (name) {
-        const count = categoryCounts.get(name) || 0;
-        const availability = count > 0 ? '● متاح للتصفح' : '● لا توجد منتجات';
-        return '<button class="category-tile category-row-card" type="button" data-category="' + escapeHtml(name) + '">' + categoryPhoto(name) + '<span class="category-copy"><strong>' + escapeHtml(name) + '</strong><small class="category-availability' + (count > 0 ? ' is-available' : ' is-empty') + '">' + availability + '</small><b>' + count + ' منتج</b><span class="category-browse">تصفح القسم ←</span></span></button>';
-      }).join("");
-    if (filterBar) filterBar.innerHTML = '<button class="filter-chip active" type="button" data-category="الكل">كل المنتجات <span class="filter-count">' + scopeProducts.length + '</span></button>' +
-      categories.map(function (name) {
-        const count = categoryCounts.get(name) || 0;
-        return '<button class="filter-chip" type="button" data-category="' + escapeHtml(name) + '">' + escapeHtml(name) + ' <span class="filter-count">' + count + '</span></button>';
-      }).join("");
-    drawBrandFilters();
-    if (mobileMenuCategories) {
-      mobileMenuCategories.innerHTML = categories.map(function(name) {
-        return '<button type="button" data-category="' + escapeHtml(name) + '">' + escapeHtml(name) + '</button>';
-      }).join("");
-    }
-    syncCategorySelection();
-  }
+
   function brandLogoForFilter(label) {
     // Every brand logo lives in the site's own image store (D1, edge-cached),
     // so a logo never depends on another website being up. Uploaded by the owner.
@@ -1216,7 +1161,6 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     if (!Array.isArray(event.detail)) return;
     products = event.detail;
     productSearchCache = new WeakMap();
-    drawCategories();
     renderBrandAvailability();
     renderCartAndProductCards();
   });
@@ -2229,7 +2173,6 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     const searchBox = document.getElementById("searchInput");
     if (searchBox) searchBox.value = searchParam;
   }
-  drawCategories();
   renderBrandAvailability();
   renderCartAndProductCards();
   const initialParams = new URLSearchParams(window.location.search);
