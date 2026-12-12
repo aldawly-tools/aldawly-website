@@ -581,3 +581,14 @@ html,body{max-width:100%;overflow-x:hidden}
 .olrow span{font-size:11.5px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .linklike{background:none;border:0;padding:0;color:var(--red);font-size:12px;font-weight:800;text-decoration:underline;cursor:pointer}
 .linklike.more{display:block;margin-top:10px}
+
+/* way back to the store, in the header where it is always in reach */
+.storelink{
+  display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 11px;
+  border-radius:10px;border:1px solid var(--line);background:var(--card);
+  color:var(--red);font-size:12.5px;font-weight:800;text-decoration:none;flex:none;
+  transition:background .16s,border-color .16s,box-shadow .16s;
+}
+.storelink svg{width:16px;height:16px}
+.storelink:hover{background:var(--red-soft);border-color:#f3c9cb;box-shadow:0 0 0 3px rgba(200,16,30,.10)}
+.storelink:active{background:#f9dcdd}
