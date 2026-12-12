@@ -11959,12 +11959,13 @@ html body#v3root#v3root#v3root header.masthead .brand-name::after{position:relat
    they have now. The grid stays four cards beside the brands rail.
    ============================================================================ */
 @media (min-width: 1101px){
-  html body#v3root.page-products .dawly-all-tools .container{
+  html body#v3root.page-products .container{
     width:calc(100% - 24px)!important;
     max-width:1600px!important;
+    padding-inline:24px!important;
     margin-inline:auto!important;
   }
   html body#v3root.page-products .catalog-filters{
-    grid-template-columns:minmax(240px,270px) minmax(0,1fr)!important;
+    grid-template-columns:minmax(230px,260px) minmax(0,1fr)!important;
   }
 }
