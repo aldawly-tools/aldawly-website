@@ -23,7 +23,25 @@ function termsFor(q){var raw=norm(q).split(" ").map(function(t){return t.replace
 function productScore(p,raw,expanded){var name=norm(p.name),full=ptext(p),score=0,matched=0;raw.forEach(function(t){var hit=name.split(" ").some(function(w){return w===t;});var any=full.split(" ").some(function(w){return w===t;});if(hit){score+=8;matched++;}else if(any){score+=3;matched++;}});expanded.forEach(function(t){if(raw.indexOf(t)>=0)return;if(name.split(" ").indexOf(t)>=0)score+=2;else if(full.split(" ").indexOf(t)>=0)score+=1;});return {score:score,matched:matched};}
 function find(q){var raw=norm(q).split(" ").filter(function(t){return t.length>=2&&!stop.includes(t);});if(!raw.length)return [];var expanded=termsFor(q);var rows=products.filter(function(p){return p&&p.hiddenFromStore!==true;}).map(function(p){var r=productScore(p,raw,expanded);return {p:p,score:r.score,matched:r.matched};}).filter(function(x){return x.matched>=1&&x.score>=6;}).sort(function(a,b){return b.score-a.score;});if(!rows.length)return [];var best=rows[0].score;return rows.filter(function(x){return x.score>=Math.max(6,best*.65);}).slice(0,4).map(function(x){return x.p;});}
 function findForAI(q){var raw=norm(q).split(" ").filter(function(t){return t.length>=2&&!stop.includes(t);});if(!raw.length)return [];var expanded=termsFor(q);return products.filter(function(p){return p&&p.hiddenFromStore!==true;}).map(function(p){var r=productScore(p,raw,expanded);return {p:p,score:r.score,matched:r.matched};}).filter(function(x){return x.matched>=1&&x.score>=6;}).sort(function(a,b){return b.score-a.score;}).slice(0,12).map(function(x){return x.p;});}
-function price(p){var v=String(p.price==null?"":p.price).trim();if(!v)return "السعر عند التواصل";if(/استفسار|حسب الطلب/i.test(v))return esc(v);return /^(EGP|ج\.?م)/i.test(v)?esc(v):"EGP "+esc(v);}
+function price(p){
+ var raw=String(p&&p.price==null?"":p.price).trim();
+ if(!raw||/استفسار|حسب الطلب/i.test(raw))return esc(raw||"السعر عند التواصل");
+ raw=raw.replace(/[٠-٩]/g,function(d){return String("٠١٢٣٤٥٦٧٨٩".indexOf(d));})
+   .replace(/[۰-۹]/g,function(d){return String("۰۱۲۳۴۵۶۷۸۹".indexOf(d));})
+   .replace(/(?:جنيه(?:\s*مصري)?|ج\.?م\.?|ج\.?|EGP|LE)/gi,"")
+   .replace(/[\s,،٬]/g,"");
+ if(!/^\d+(?:\.\d+)?$/.test(raw))return esc(String(p.price));
+ var base=Number(raw);if(!Number.isFinite(base)||base<=0)return "السعر عند التواصل";
+ var now=Date.now(),start=p.bulkDiscountStartsAt?Date.parse(p.bulkDiscountStartsAt):NaN,end=p.bulkDiscountEndsAt?Date.parse(p.bulkDiscountEndsAt):NaN;
+ var hasBulk=!!(p.bulkDiscountStartsAt&&p.bulkDiscountEndsAt);
+ var bulkOff=hasBulk&&(!Number.isFinite(start)||now<start||!Number.isFinite(end)||now>=end);
+ var timer=p.offerTimerEnabled===true,offerEnd=timer?Date.parse(p.offerEndsAt||""):NaN;
+ var offerOff=timer&&(!Number.isFinite(offerEnd)||offerEnd<=now);
+ var pct=(bulkOff||offerOff)?0:Math.max(0,Math.min(90,Number(p.discountPercent)||0));
+ var current=pct&&window.DawlyPrice?window.DawlyPrice.after(base,pct):pct?Math.round(base*(1-pct/100)):base;
+ var money=function(n){return esc((window.DawlyPrice?window.DawlyPrice.money(n,"en-US"):new Intl.NumberFormat("en-US",{maximumFractionDigits:0}).format(Math.round(n)))+" EGP");};
+ return pct?'<span>'+money(current)+'</span> <del style="opacity:.65;text-decoration:line-through">'+money(base)+'</del> <em style="color:#d71920;font-style:normal">خصم '+pct+'%</em>':money(base);
+}
 function card(p){
  var name=esc(p.name||"منتج من الدولي");
  var rawUrl=p.image||p.imageUrl||p.imageURL||p.photo||p.photoUrl||p.photoURL||"";
@@ -136,12 +154,30 @@ function reply(q){
  // Stable local assistant: answer only from the store catalog, without external AI calls.
  replyFallback(q);
 }
+var assistantCatalogRefresh=null;
+async function refreshAssistantCatalog(){
+ if(!assistantCatalogRefresh)assistantCatalogRefresh=(async function(){
+  try{
+   var response=await fetch("/products.json",{cache:"no-store",headers:{"accept":"application/json"}});
+   if(!response.ok)throw new Error("Catalog refresh failed: "+response.status);
+   var payload=await response.json(),list=Array.isArray(payload)?payload:(payload&&Array.isArray(payload.products)?payload.products:null);
+   if(!list||!list.length)throw new Error("Catalog is empty");
+   products=list;window.DAWLY_PRODUCTS=list;
+   window.dispatchEvent(new CustomEvent("dawly-products-updated",{detail:list}));
+   return true;
+  }catch(error){console.warn("تعذر تحديث أسعار مساعد الدولي من الكتالوج المنشور:",error);return products.length>0;}
+ })();
+ return assistantCatalogRefresh;
+}
 async function send(q){
  q=String(q||"").trim();if(!q||aiBusy)return;
  var input=document.getElementById("dawlyBotInput"),submit=document.querySelector("#dawlyBotForm button");
  msg(q,"user");chatTurns.push({role:"user",content:q});chatTurns=chatTurns.slice(-8);
  if(input)input.value="";
- if(!products.length){aiBusy=true;if(input)input.disabled=true;if(submit)submit.disabled=true;var ready=await waitForCatalog();aiBusy=false;if(input)input.disabled=false;if(submit)submit.disabled=false;if(!ready){msg("مش قادر أوصل لكتالوج المنتجات حاليًا. راجع اتصال الموقع بقاعدة البيانات أو جرّب تحديث الصفحة، وتقدر تتواصل معنا على واتساب 01024787222.","bot");return;}}
+ aiBusy=true;if(input)input.disabled=true;if(submit)submit.disabled=true;
+ var ready=products.length?await refreshAssistantCatalog():await waitForCatalog();
+ if(!ready){aiBusy=false;if(input)input.disabled=false;if(submit)submit.disabled=false;msg("مش قادر أوصل لكتالوج المنتجات حاليًا. راجع اتصال الموقع بقاعدة البيانات أو جرّب تحديث الصفحة، وتقدر تتواصل معنا على واتساب 01024787222.","bot");return;}
+ aiBusy=false;if(input)input.disabled=false;if(submit)submit.disabled=false;
  reply(q);
 }
 var launcher=document.createElement("button");launcher.id="dawlyBotLauncher";launcher.type="button";launcher.setAttribute("aria-label","افتح مساعد الدولي");launcher.innerHTML='<span class="dawly-bot-face" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M3 13v-2a9 9 0 0 1 18 0v2"/><rect x="2.5" y="11" width="4.5" height="8" rx="2"/><rect x="17" y="11" width="4.5" height="8" rx="2"/><path d="M19 19a5 5 0 0 1-5 3h-2"/></svg></span><span class="dawly-bot-prompt">تحدث مع مساعد الدولي</span>';
