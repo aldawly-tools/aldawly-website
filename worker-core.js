@@ -213,6 +213,18 @@ async function readCatalogFromGitHub(env) {
   if (!products.length) throw new Error("products.json in the repository holds no products");
   return {products, sha:String(meta && meta.sha || "")};
 }
+/* Name+brand comparison for the duplicate check. Arabic spelling varies (أ/ا, ة/ه, ى/ي,
+   diacritics, tatweel), so two products that read the same must compare the same. */
+function catalogueNameKey(value) {
+  return String(value == null ? "" : value).trim().toLocaleLowerCase("ar")
+    .replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه")
+    .replace(/[ـ\u064B-\u065F\u0670]/g, "").replace(/\s+/g, " ");
+}
+/* Fields a bulk or delete update may change. Everything else in the file is left exactly as
+   it is, so a bulk price run cannot quietly rewrite a name or an image. */
+const CATALOGUE_PATCH_FIELDS = ["name","brand","brandLogoImageId","cat","catGroup","desc","specs","price","stock","discountPercent","bulkDiscountStartsAt","bulkDiscountEndsAt","offerTimerEnabled","offerEndsAt","icon","featured","featuredOrder","availability","hiddenFromStore","image","imageId","imageIds","barcode","tasks"];
+const PRODUCT_IMAGE_PATH_PREFIX = "assets/products/";
+
 async function commitCatalogFile(env, products, message) {
   const token = await githubToken(env);
   if (!token) throw new Error("GitHub token is not configured");
@@ -642,6 +654,17 @@ async function readProductImageStore(env, imageId) {
     return {mime:String(row.mime || "image/jpeg"), data:String(row.data)};
   } catch (error) {
     return null;
+  }
+}
+async function deleteProductImageStore(env, imageId) {
+  const db = await ensureProductImageStore(env);
+  if (!db) return false;
+  try {
+    await db.prepare("DELETE FROM product_images WHERE image_id = ?").bind(imageId).run();
+    return true;
+  } catch (error) {
+    console.warn("Product image store delete failed", safeErrorMessage(error));
+    return false;
   }
 }
 async function writeProductImageStore(env, imageId, mime, base64) {
@@ -2291,47 +2314,15 @@ async function handleAdminCatalogPurge(request, env, url) {
      the panel writes; this mirrors it into the file. If either side fails the caches are still
      rebuilt from the catalogue the shop already has, and the failure is reported to the panel
      instead of being swallowed. */
-  let fileUpdated = false;
-  let commit = null;
-  let fileError = null;
-  let mirrored = null;
-  let restored = [];
+  /* products.json in the repository is the source of truth. Firestore is a best-effort
+     mirror written after the commit, so it must never be copied back over the file: a stale
+     Firestore copy used to be committed from here ("Catalogue update from the admin panel")
+     and rolled back prices that were already committed. This route now only clears the cache
+     keys and rebuilds them from the repository file. Deletes reach the file through
+     /api/admin/catalog-update, which the panel calls first. */
   try {
-    let stored = await readCatalogFromFirestore(env);
-    if (!stored.length) throw new Error("Firestore returned no products");
-    const current = await readCatalogFromGitHub(env).catch(function (error) {
-      console.warn("Catalogue file read for comparison failed", safeErrorMessage(error));
-      return null;
-    });
-    /* A product the shop already sells must never vanish from the file just because one
-       read of the database did not return it. Only the products the panel says it deleted
-       may disappear; anything else the database did not return is kept from the file and
-       reported, so a partial read cannot quietly empty a shelf. */
-    if (current && Array.isArray(current.products) && current.products.length) {
-      const removedIds = new Set(Array.isArray(body && body.removed) ? body.removed.map(String) : []);
-      const storedIds = new Set(stored.map(function (item) { return String(item._docId || item.id); }));
-      const keptBack = current.products.filter(function (item) {
-        const key = String(item._docId || item.id);
-        return !storedIds.has(key) && !removedIds.has(key);
-      });
-      if (keptBack.length) {
-        restored = keptBack.map(function (item) { return String(item._docId || item.id); });
-        console.warn("Catalogue purge kept products the database read missed", restored.join(","));
-        stored = stored.concat(keptBack);
-      }
-    }
-    if (!current || catalogFingerprint(current.products) !== catalogFingerprint(stored)) {
-      commit = await commitCatalogFile(env, stored, "Catalogue update from the admin panel");
-      fileUpdated = true;
-    }
-    mirrored = stored;
-  } catch (error) {
-    fileError = safeErrorMessage(error);
-    console.warn("Catalogue file sync failed", fileError);
-  }
-  try {
-    const result = mirrored ? await publishCatalogSnapshot(env, mirrored, url) : await purgeAndRebuildCatalog(env, url);
-    return json(Object.assign({ok:true, fileUpdated, fileError, keptBack: restored, commitSha: commit && commit.sha, commitUrl: commit && commit.url}, result), 200);
+    const result = await purgeAndRebuildCatalog(env, url);
+    return json(Object.assign({ok:true, fileUpdated:false, fileError:null, commitSha:null, commitUrl:null}, result), 200);
   } catch (error) {
     console.error("Admin catalog purge failed", safeErrorMessage(error));
     return json({error:"تعذر تحديث كتالوج المتجر."}, 503);
@@ -2366,6 +2357,130 @@ async function handleAdminGithubToken(request, env) {
     check = {ok:false, error:safeErrorMessage(error)};
   }
   return json({ok:true, tokenLength:token.length, github:check}, 200);
+}
+
+/* POST /api/admin/catalog-update - owner only. Deletes and bulk changes go through the file
+   first, exactly like a single save: patch products.json, commit it, publish it. Firestore is
+   updated by the panel afterwards, best-effort, so a Firestore quota can never block the
+   change or roll it back. Body: { patches:[{id, fields:{…}}], deletes:[id,…], message:"…" } */
+async function handleAdminCatalogUpdate(request, env, url) {
+  const json = (data, status=200) => new Response(JSON.stringify(data), {status, headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});
+  if (request.method !== "POST") return json({error:"Method not allowed"},405);
+  const auth = await adminEmailFromRequest(request);
+  if (auth.error) return json({error: auth.error}, auth.status || 401);
+  let body;
+  try { body = await request.json(); } catch (_) { return json({error:"بيانات غير صالحة."},400); }
+  const patches = Array.isArray(body && body.patches) ? body.patches : [];
+  const deletes = Array.isArray(body && body.deletes) ? body.deletes.map(String) : [];
+  if (!patches.length && !deletes.length) return json({error:"مفيش تغيير مطلوب."},400);
+  try {
+    const stored = await readCatalogFromGitHub(env);
+    const byId = new Map(stored.products.map(function (item) { return [String(item._docId || item.id), item]; }));
+    let changed = 0;
+    for (const patch of patches) {
+      const target = byId.get(String(patch && patch.id));
+      if (!target) continue;
+      const fields = patch && patch.fields && typeof patch.fields === "object" ? patch.fields : {};
+      for (const key of Object.keys(fields)) {
+        if (CATALOGUE_PATCH_FIELDS.indexOf(key) === -1) continue;
+        target[key] = fields[key];
+      }
+      target.updatedAt = new Date().toISOString();
+      changed++;
+    }
+    let products = stored.products;
+    if (deletes.length) {
+      const before = products.length;
+      products = products.filter(function (item) { return deletes.indexOf(String(item._docId || item.id)) === -1; });
+      changed += before - products.length;
+    }
+    if (!changed) return json({error:"مفيش منتج مطابق في الملف."},404);
+    products = products.filter(function (item) { return item && String(item.name || "").trim(); });
+    products.sort(function (a,b) { return String(a.name).localeCompare(String(b.name), "ar"); });
+    const commit = await commitCatalogFile(env, products, String(body.message || "Catalogue update").slice(0, 120));
+    const result = await publishCatalogSnapshot(env, products, url);
+    return json({ok:true, changed, commitSha:commit.sha, commitUrl:commit.url, catalogCount:result.catalogCount},200);
+  } catch (error) {
+    console.error("Admin catalog update failed", safeErrorMessage(error));
+    return json({error:"تعذر تحديث كتالوج المتجر: " + safeErrorMessage(error)},502);
+  }
+}
+
+/* POST /api/admin/product-image - owner only. An uploaded product image becomes a real file in
+   the repository (assets/products/<imageId>.webp) plus a copy in the D1 image store, so the
+   storefront's static URL keeps working and no upload depends on Firestore. DELETE ?id=…
+   removes both again, for a save that failed after the upload. */
+async function githubPutFile(env, path, bytes, message) {
+  const token = await githubToken(env);
+  if (!token) throw new Error("GitHub token is not configured");
+  const headers = Object.assign({"authorization":"Bearer " + token}, GITHUB_HEADERS);
+  const fileUrl = "https://api.github.com/repos/" + GITHUB_OWNER + "/" + GITHUB_REPO + "/contents/" + path;
+  let sha = "";
+  const current = await fetch(fileUrl + "?ref=" + GITHUB_BRANCH, {headers});
+  if (current.ok) {
+    const meta = await current.json().catch(function () { return {}; });
+    sha = String(meta && meta.sha || "");
+  } else if (current.status !== 404) {
+    throw new Error("GitHub file read returned " + current.status);
+  }
+  const body = {message:String(message || "Update file").slice(0,120), branch:GITHUB_BRANCH, content:base64FromBytes(bytes)};
+  if (sha) body.sha = sha;
+  const put = await fetch(fileUrl, {method:"PUT", headers:Object.assign({"content-type":"application/json"}, headers), body:JSON.stringify(body)});
+  if (!put.ok) {
+    const detail = await put.text().catch(function () { return ""; });
+    throw new Error("GitHub commit returned " + put.status + (detail ? " " + String(detail).replace(/\s+/g, " ").slice(0, 160) : ""));
+  }
+  const payload = await put.json().catch(function () { return {}; });
+  return {sha:String(payload && payload.commit && payload.commit.sha || "")};
+}
+async function handleAdminProductImage(request, env) {
+  const json = (data, status=200) => new Response(JSON.stringify(data), {status, headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});
+  const auth = await adminEmailFromRequest(request);
+  if (auth.error) return json({error: auth.error}, auth.status || 401);
+  const url = new URL(request.url);
+  const clearImageCache = async function (id) {
+    try {
+      const cache = caches.default;
+      await cache.delete(new Request(url.origin + "/img/" + encodeURIComponent(id), {method:"GET"}));
+      await cache.delete(new Request(url.origin + "/fb-product-image?id=" + encodeURIComponent(id), {method:"GET"}));
+    } catch (_) {}
+  };
+  if (request.method === "DELETE") {
+    const id = String(url.searchParams.get("id") || "").trim();
+    if (!/^[A-Za-z0-9_-]{1,120}$/.test(id)) return json({error:"رقم الصورة غير صالح."},400);
+    try {
+      const token = await githubToken(env);
+      const headers = Object.assign({"authorization":"Bearer " + token}, GITHUB_HEADERS);
+      const fileUrl = "https://api.github.com/repos/" + GITHUB_OWNER + "/" + GITHUB_REPO + "/contents/" + PRODUCT_IMAGE_PATH_PREFIX + id + ".webp";
+      const current = await fetch(fileUrl + "?ref=" + GITHUB_BRANCH, {headers});
+      if (current.ok) {
+        const meta = await current.json().catch(function () { return {}; });
+        await fetch(fileUrl, {method:"DELETE", headers:Object.assign({"content-type":"application/json"}, headers), body:JSON.stringify({message:"Remove image " + id, branch:GITHUB_BRANCH, sha:String(meta && meta.sha || "")})});
+      }
+    } catch (error) { console.warn("Image file delete skipped", safeErrorMessage(error)); }
+    try { await deleteProductImageStore(env, id); } catch (error) { console.warn("Image store delete skipped", safeErrorMessage(error)); }
+    await clearImageCache(id);
+    return json({ok:true, id:id, deleted:true},200);
+  }
+  if (request.method !== "POST") return json({error:"Method not allowed"},405);
+  let body;
+  try { body = await request.json(); } catch (_) { return json({error:"بيانات غير صالحة."},400); }
+  const id = String(body && body.id || "").trim();
+  const dataUrl = String(body && body.dataUrl || "");
+  if (!/^[A-Za-z0-9_-]{1,120}$/.test(id)) return json({error:"رقم الصورة غير صالح."},400);
+  const match = dataUrl.match(/^data:image\/(webp|jpeg|png);base64,([A-Za-z0-9+/=]+)$/);
+  if (!match) return json({error:"بيانات الصورة غير صالحة."},400);
+  if (dataUrl.length > 2000000) return json({error:"الصورة أكبر من المسموح."},413);
+  const bytes = bytesFromBase64(match[2]);
+  try {
+    const commit = await githubPutFile(env, PRODUCT_IMAGE_PATH_PREFIX + id + ".webp", bytes, "Add image " + id);
+    try { await writeProductImageStore(env, id, "image/" + match[1], match[2]); } catch (error) { console.warn("Image store write skipped", safeErrorMessage(error)); }
+    await clearImageCache(id);
+    return json({ok:true, id:id, url:"/assets/products/" + encodeURIComponent(id) + ".webp", commitSha:commit.sha},200);
+  } catch (error) {
+    console.error("Product image upload failed", safeErrorMessage(error));
+    return json({error:"تعذر رفع الصورة: " + safeErrorMessage(error)},502);
+  }
 }
 
 async function handleAdminCatalogProduct(request, env, url) {
@@ -2405,6 +2520,20 @@ async function handleAdminCatalogProduct(request, env, url) {
     const docId = String(product._docId || product.id || id);
     const entry = Object.assign({}, product, {_docId:docId});
     const index = stored.products.findIndex(item => String(item._docId || item.id) === docId);
+    /* A new product must not land on an id that already exists, and two products with the same
+       name and brand must not both be saved. Both checks run against the file the commit is
+       about to change, so a panel holding a stale copy cannot get past them. */
+    if (body.expectNew === true && index >= 0) {
+      return json({error:"رقم المنتج ده مستخدم بالفعل. جرّب الحفظ تاني.", code:"id-taken"}, 409);
+    }
+    const duplicateOf = stored.products.find(function (item, position) {
+      return position !== index &&
+        catalogueNameKey(item.name) === catalogueNameKey(product.name) &&
+        catalogueNameKey(item.brand) === catalogueNameKey(product.brand);
+    });
+    if (duplicateOf) {
+      return json({error:"فيه منتج بنفس الاسم والماركة بالفعل. افتحه وعدّله بدل ما تضيفه تاني.", code:"duplicate", productId:String(duplicateOf._docId || duplicateOf.id || "")}, 409);
+    }
     if (index >= 0) stored.products[index] = Object.assign({}, stored.products[index], entry);
     else stored.products.push(entry);
     const products = stored.products.filter(item => item && String(item.name || "").trim());
@@ -3766,6 +3895,8 @@ async function serveStore(request, env, ctx) {
     if (url.pathname === "/api/traffic-source") return handleTrafficSource(request, env);
     if (url.pathname === "/api/store-events") return handleStoreEvents(request, env);
     if (url.pathname === "/api/admin/catalog-product") return handleAdminCatalogProduct(request, env, url);
+    if (url.pathname === "/api/admin/catalog-update") return handleAdminCatalogUpdate(request, env, url);
+    if (url.pathname === "/api/admin/product-image") return handleAdminProductImage(request, env);
     if (url.pathname === "/api/admin/catalog-purge") return handleAdminCatalogPurge(request, env, url);
     if (url.pathname === "/api/admin/github-token") return handleAdminGithubToken(request, env);
     if (url.pathname === "/api/import-product-link") return handleImportProductLink(request, env);
