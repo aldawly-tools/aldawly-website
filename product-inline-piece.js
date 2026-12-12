@@ -460,4 +460,56 @@ import { getFirestore, doc, updateDoc, serverTimestamp } from "https://www.gstat
   window.addEventListener("dawly-products-updated", queueScan);
   window.addEventListener("dawly-catalog-ready", queueScan);
   queueScan();
+
+  /* ---- owner-only admin shortcut --------------------------------------------
+     A fixed button that opens /admin. Nothing is added to the DOM until the
+     signed-in account is confirmed to be a store owner, so a visitor never sees
+     it. It sits above the assistant launcher so it cannot cover the cart, the
+     WhatsApp button or the bottom navigation. */
+  const ADMIN_ICON = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10.5" width="16" height="10.5" rx="2.5"></rect><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"></path><circle cx="12" cy="15.7" r="1.3" fill="#fff" stroke="none"></circle></svg>';
+
+  function placeAdminShortcut(el) {
+    const bot = document.getElementById("dawlyBotLauncher");
+    const rect = bot ? bot.getBoundingClientRect() : null;
+    if (rect && rect.height > 20) {
+      el.style.left = Math.round(rect.left) + "px";
+      el.style.bottom = Math.round(window.innerHeight - rect.top + 14) + "px";
+    } else {
+      el.style.left = "14px";
+      el.style.bottom = "92px";
+    }
+  }
+
+  function mountAdminShortcut() {
+    if (document.getElementById("dyOwnerAdminLink")) return;
+    const el = document.createElement("a");
+    el.id = "dyOwnerAdminLink";
+    el.href = "/admin";
+    el.title = "لوحة الإدارة";
+    el.setAttribute("aria-label", "لوحة الإدارة");
+    el.innerHTML = ADMIN_ICON;
+    el.style.cssText = "position:fixed;left:14px;bottom:92px;width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#e11d26,#9c0d16);border:1px solid rgba(255,255,255,.35);box-shadow:0 6px 18px rgba(0,0,0,.45);z-index:10035;text-decoration:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation";
+    el.addEventListener("pointerdown", function () { el.style.transform = "scale(.94)"; });
+    el.addEventListener("pointerup", function () { el.style.transform = ""; });
+    el.addEventListener("pointerleave", function () { el.style.transform = ""; });
+    document.body.appendChild(el);
+    placeAdminShortcut(el);
+    window.requestAnimationFrame(function () { placeAdminShortcut(el); });
+    window.setTimeout(function () { placeAdminShortcut(el); }, 1200);
+    window.addEventListener("resize", function () { placeAdminShortcut(el); });
+  }
+
+  function unmountAdminShortcut() {
+    const el = document.getElementById("dyOwnerAdminLink");
+    if (el) el.remove();
+  }
+
+  onAuthStateChanged(auth, function (user) {
+    if (isOwner(user)) {
+      if (document.body) mountAdminShortcut();
+      else document.addEventListener("DOMContentLoaded", mountAdminShortcut, { once: true });
+    } else {
+      unmountAdminShortcut();
+    }
+  });
 })();
