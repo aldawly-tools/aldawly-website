@@ -1,4 +1,4 @@
-/* catalog-card-text.css - v2
+/* catalog-card-text.css - v4
    Keeps the text of a catalogue card inside the card at every width.
    Product names and the specs/brand line were being cut mid-word and pushed past the
    card edge. The title now clamps to two lines with an ellipsis inside the card, the
@@ -34,25 +34,37 @@
   line-clamp:2 !important;
   overflow:hidden !important;
   text-overflow:ellipsis !important;
+  line-height:1.45 !important;
   overflow-wrap:anywhere !important;
   word-break:break-word !important;
 }
 .catalog-card .product-name a,
 .home-shelf-card .product-name a{
-  display:-webkit-box !important;
-  -webkit-box-orient:vertical !important;
-  -webkit-line-clamp:2 !important;
-  line-clamp:2 !important;
-  overflow:hidden !important;
-  text-overflow:ellipsis !important;
+  display:inline !important;
   overflow-wrap:anywhere !important;
   word-break:break-word !important;
 }
+
 .catalog-card .product-name span,
 .home-shelf-card .product-name span{
   display:inline !important;
   overflow-wrap:anywhere !important;
   word-break:break-word !important;
+}
+
+/* these grids carry their own id-level !important heights that allow three lines */
+#productGrid .product-name,
+#featuredProductsGrid .product-name,
+#newArrivalsGrid .product-name,
+#brandProductsGrid .product-name{
+  min-height:2.9em !important;
+  max-height:2.9em !important;
+  line-height:1.45 !important;
+  display:-webkit-box !important;
+  -webkit-box-orient:vertical !important;
+  -webkit-line-clamp:2 !important;
+  line-clamp:2 !important;
+  overflow:hidden !important;
 }
 
 /* specs / brand line: one line, ellipsis, never wider than the card */
