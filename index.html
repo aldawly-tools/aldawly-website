@@ -663,9 +663,36 @@ function renderKit(){
   document.getElementById('kitItems').innerHTML=items.map(rowHTML).join('');
   var now=0,base=0;
   items.forEach(function(p){var c=cur(p);if(c.now!==null){now+=c.now;base+=c.base}});
-  document.getElementById('kitTotal').textContent=now?fmt(now):'—';
+  var kt=document.getElementById('kitTotal');
+  if(kt){
+    kt.textContent=now?fmt(now):'—';
+    kt.style.setProperty('display','block','important');
+    kt.style.setProperty('visibility','visible','important');
+    kt.style.setProperty('opacity','1','important');
+    kt.style.setProperty('color','#eef1f4','important');
+    kt.style.setProperty('-webkit-text-fill-color','#eef1f4','important');
+    kt.style.setProperty('font-size','22px','important');
+    kt.style.setProperty('font-weight','900','important');
+    kt.style.setProperty('white-space','nowrap','important');
+  }
   var kb=document.getElementById('kitBefore'),kbv=document.getElementById('kitBaseVal');
-  if(kb&&kbv){var hasBase=!!(base&&now&&base>now);kb.hidden=!hasBase;kbv.textContent=hasBase?fmt(base):''}
+  if(kb&&kbv){
+    var hasBase=!!(base&&now&&base>now);
+    kb.hidden=!hasBase;
+    kb.style.setProperty('display',hasBase?'flex':'none','important');
+    kb.style.setProperty('align-items','center','important');
+    kb.style.setProperty('justify-content','space-between','important');
+    kb.style.setProperty('gap','12px','important');
+    kbv.textContent=hasBase?fmt(base):'';
+    kbv.style.setProperty('display','block','important');
+    kbv.style.setProperty('visibility','visible','important');
+    kbv.style.setProperty('opacity','1','important');
+    kbv.style.setProperty('color','#aeb8c3','important');
+    kbv.style.setProperty('-webkit-text-fill-color','#aeb8c3','important');
+    kbv.style.setProperty('font-size','15px','important');
+    kbv.style.setProperty('white-space','nowrap','important');
+    kbv.style.setProperty('text-decoration','line-through','important');
+  }
   var msg='السلام عليكم، عايز أطلب طقم '+k.name+' من الدولي:\n';
   items.forEach(function(p){var c=cur(p);msg+='• '+cleanName(p.name)+(c.now?' — '+fmt(c.now):'')+'\nhttps://aldawly-website.pages.dev/product?id='+p.id+'\n'});
   if(now)msg+='\nإجمالي القطع: '+fmt(now);
