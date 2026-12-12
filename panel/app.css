@@ -270,7 +270,7 @@ textarea.finput{resize:vertical;line-height:1.5}
 .danger-text{color:var(--red);font-weight:800}
 .status{margin:10px 0 0;font-size:12.5px;font-weight:700;color:var(--muted);min-height:18px}
 /* Why the save and delete buttons are off, in plain words, right above the status line. */
-.quota-note{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:rgba(225,29,38,.09);border:1px solid rgba(225,29,38,.28);color:#ffd9db;font-size:12.5px;font-weight:700;line-height:1.6}
+.quota-note{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:rgba(225,29,38,.07);border:1px solid rgba(225,29,38,.24);color:#8d1c22;font-size:12.5px;font-weight:700;line-height:1.6}
 .status.err{color:var(--red)}
 .status.ok{color:var(--ok)}
 .toast{
