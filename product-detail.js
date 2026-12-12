@@ -304,7 +304,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     return "workshop";
   }
   function showMissing() {
-    document.title = "المنتج غير موجود | الدولي";
+    document.title = "الدولي — عدد أصلية ومستوردة | المنتج غير موجود";
     root.innerHTML = '<div class="product-detail-missing"><h1>المنتج غير موجود</h1><p>قد يكون الإعلان حُذف أو أن الرابط غير صحيح.</p><a class="button-primary" href="products.html">العودة إلى المنتجات</a></div>';
   }
   function render() {
@@ -323,8 +323,8 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     const name = cleanProductName(item.name || "منتج من الدولي");
     const seoBrand = displayBrand(item.brand || item.brandName || item.manufacturer || "");
     const seoBase = cleanProductCopy(item.desc || item.specs || "عدد وأدوات أصلية ومستوردة للاستخدام المهني.").replace(/\s+/g, " ");
-    const seoDescription = (seoBase + (seoBrand ? " — " + seoBrand : "") + " | الدولي للعدد الأصلية والمستوردة في مصر.").slice(0, 160);
-    const seoTitle = name + (seoBrand ? " | " + seoBrand : "") + " | الدولي للعدد الأصلية";
+    const seoDescription = (seoBase + (seoBrand ? " — " + seoBrand : "") + " | الدولي — عدد أصلية ومستوردة في مصر.").slice(0, 160);
+    const seoTitle = "الدولي — عدد أصلية ومستوردة | " + name + (seoBrand ? " | " + seoBrand : "");
     document.title = seoTitle;
     updateMeta("name", "description", seoDescription);
     updateMeta("property", "og:type", "product");
@@ -777,7 +777,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
         "📝 المواصفات:\n" + description.slice(0, 700),
         "📞 للتواصل: 01002878301",
         "🔗 رابط المنتج:\n" + productUrl,
-        "الدولي للعدد الأصلية والمستوردة"
+        "الدولي — عدد أصلية ومستوردة"
       ].filter(Boolean).join("\n");
       showWhatsAppChoice(caption, item, productUrl, whatsappButton);
       return;
@@ -800,7 +800,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       item.cat ? "📂 القسم: " + item.cat : "",
       "📝 التفاصيل: " + description.slice(0, 700),
       "🔗 رابط المنتج: " + productUrl,
-      "الدولي للعدد الأصلية والمستوردة"
+      "الدولي — عدد أصلية ومستوردة"
     ].filter(Boolean).join("\n");
 
     // Do not await clipboard/image work before navigator.share: Android Chrome

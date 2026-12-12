@@ -768,7 +768,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
         ? "تصفّح منتجات هذا القسم واسألنا عن السعر والتوافر."
         : isHomePage
           ? "مجموعة من منتجات الدولي. افتح الكتالوج الكامل لمشاهدة باقي المنتجات."
-          : "اكتشف كتالوج الدولي للعدد الأصلية، وتعرّف على منتجاتنا واسألنا عن السعر والتوافر مباشرة.";
+          : "اكتشف كتالوج الدولي — عدد أصلية ومستوردة، وتعرّف على منتجاتنا واسألنا عن السعر والتوافر مباشرة.";
     if (sectionTitle) sectionTitle.textContent = label ? "منتجات " + label : defaultTitle;
     if (subtitle) subtitle.textContent = label ? "المنتجات المسجلة لماركة " + label : defaultSubtitle;
     if (banner && title && logo) {
@@ -1458,7 +1458,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
         item.cat ? "📂 القسم: " + item.cat : "",
         "📝 التفاصيل: " + description.slice(0, 700),
         "🔗 رابط المنتج: " + productUrl,
-        "الدولي للعدد الأصلية والمستوردة"
+        "الدولي — عدد أصلية ومستوردة"
       ].filter(Boolean).join("\n");
       shareButton.disabled = true;
       const oldLabel = shareButton.textContent;
@@ -1716,7 +1716,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     ctx.strokeStyle = "#171b20"; ctx.lineWidth = 17; ctx.lineCap = "round";
     ctx.beginPath(); ctx.moveTo(4, 18); ctx.lineTo(48, 60); ctx.stroke();
     ctx.restore();
-    write("الدولي للعدد الأصلية والمستوردة", width - 86, 130, 46, "#c8101e", "bold", 760);
+    write("الدولي — عدد أصلية ومستوردة", width - 86, 130, 46, "#c8101e", "bold", 760);
     write("تفاصيل طلب جديد", width - 86, 195, 32, "#252b33", "bold");
     write("رقم الطلب: " + orderNumber, width - 86, 255, 27, "#20242a", "bold");
     write("العميل: " + customerName, width - 86, 310, 24, "#343d47", "600", 900);
@@ -1779,7 +1779,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     if (summaryLine) summaryLines.push(summaryLine);
     summaryLines.slice(0, 2).forEach(function(line, index) { ctx.fillText(line, width / 2, summaryY + 47 + index * 36); });
     ctx.font = "bold 22px Tahoma, Arial, sans-serif"; ctx.fillStyle = "#444";
-    ctx.fillText("شكرًا لثقتكم في الدولي للعدد الأصلية والمستوردة ❤️", width / 2, summaryY + 168);
+    ctx.fillText("شكرًا لثقتكم في الدولي — عدد أصلية ومستوردة ❤️", width / 2, summaryY + 168);
 
     // Repeat the store name diagonally as a faint watermark across the entire image.
     ctx.save();
@@ -1790,7 +1790,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     ctx.direction = "rtl";
     ctx.translate(width / 2, height / 2);
     ctx.rotate(-Math.PI / 6);
-    const watermarkText = "الدولي للعدد الأصلية والمستوردة";
+    const watermarkText = "الدولي — عدد أصلية ومستوردة";
     for (let wy = -height; wy <= height; wy += 230) {
       for (let wx = -width; wx <= width; wx += 620) {
         ctx.fillText(watermarkText, wx, wy, 590);
@@ -1851,9 +1851,9 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
         pdf.addImage(pageImage, "JPEG", 0, 0, pageWidth, pageHeight, undefined, "FAST");
       }
       pdf.setProperties({
-        title: "أوردر " + order.number + " - الدولي للعدد الأصلية والمستوردة",
+        title: "أوردر " + order.number + " - الدولي — عدد أصلية ومستوردة",
         subject: "فاتورة أوردر عميل",
-        author: "الدولي للعدد الأصلية والمستوردة"
+        author: "الدولي — عدد أصلية ومستوردة"
       });
       return pdf.output("blob");
     } finally {
@@ -1877,7 +1877,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     ctx.fillStyle = "#c8101e"; ctx.beginPath(); ctx.arc(155, 145, 66, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(155, 145, 47, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = "#20242a"; ctx.beginPath(); ctx.arc(155, 145, 32, 0, Math.PI * 2); ctx.fill();
-    write("الدولي للعدد الأصلية والمستوردة", w - 90, 135, 48, "#c8101e", "bold");
+    write("الدولي — عدد أصلية ومستوردة", w - 90, 135, 48, "#c8101e", "bold");
     write("ورقة تجهيز وتأكيد الطلب", w - 90, 205, 32, "#333", "bold");
     ctx.strokeStyle = "#e5e7eb"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(75, 255); ctx.lineTo(w - 75, 255); ctx.stroke();
     write("رقم الطلب: " + order.number, w - 90, 325, 30, "#20242a", "bold");
@@ -1899,13 +1899,13 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     });
     y += 85;
     ctx.strokeStyle = "#e5e7eb"; ctx.beginPath(); ctx.moveTo(75, y); ctx.lineTo(w - 75, y); ctx.stroke();
-    write("شكرًا لثقتكم في الدولي للعدد الأصلية ❤️", w - 90, y + 70, 28, "#c8101e", "bold");
+    write("شكرًا لثقتكم في الدولي ❤️", w - 90, y + 70, 28, "#c8101e", "bold");
     write("نسعد بخدمتكم دائمًا", w - 90, y + 120, 23, "#555");
     write("aldawly-website.pages.dev", w - 90, h - 95, 20, "#777");
     const JsPDF = await loadJsPdfLibrary();
     const pdf = new JsPDF({orientation:"portrait", unit:"mm", format:"a4", compress:true});
     pdf.addImage(canvas.toDataURL("image/jpeg", 0.94), "JPEG", 0, 0, 210, 297, undefined, "FAST");
-    pdf.setProperties({title:"ورقة تجهيز الطلب " + order.number, author:"الدولي للعدد الأصلية والمستوردة"});
+    pdf.setProperties({title:"ورقة تجهيز الطلب " + order.number, author:"الدولي — عدد أصلية ومستوردة"});
     return pdf;
   }
   async function downloadPackingSlip(order) {

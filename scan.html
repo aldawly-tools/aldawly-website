@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#171717"><meta name="description" content="ماسح الدولي - امسح باركود القطعة واعرف سعرها فورًا">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="manifest" href="/scan-manifest.json"><link rel="apple-touch-icon" href="/assets/app-icon-192.png">
-<title>ماسح الدولي | الدولي للعدد</title>
+<title>الدولي — عدد أصلية ومستوردة | ماسح الباركود</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{--black:#171717;--yellow:#f4d21f;--paper:#f4f5f6;--muted:#737982}*{box-sizing:border-box}
@@ -38,7 +38,7 @@ footer{text-align:center;color:#9a9da2;font-size:11px;padding:0 10px 22px}
 @media(max-width:360px){h1{font-size:21px}.buttons{grid-template-columns:1fr}.camera{min-height:220px}}
 </style></head>
 <body>
-<header><div class="logo">الدولي للعدد</div><div class="sublogo">الأصلية والمستوردة</div></header>
+<header><div class="logo">الدولي</div><div class="sublogo">عدد أصلية ومستوردة</div></header>
 <main>
 <section class="hero">
 <span class="kicker">DAWLY SCANNER</span>
@@ -52,11 +52,11 @@ footer{text-align:center;color:#9a9da2;font-size:11px;padding:0 10px 22px}
 <section class="result" id="result" aria-live="polite"></section>
 <button class="install" id="installBtn" hidden>＋ تثبيت ماسح الدولي على الموبايل</button>
 <a class="back" href="/">العودة إلى متجر الدولي ←</a>
-</main><footer>ماسح الدولي · أداة خاصة بالدولي للعدد الأصلية والمستوردة</footer>
+</main><footer>ماسح الدولي · أداة خاصة بالدولي — عدد أصلية ومستوردة</footer>
 <script src="/firebase-config.js?v=1b44a628"></script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js?v=cc3b0b4b";
-import {getFirestore,collection,query,where,getDocs,limit} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js?v=8a1f3c7";
+import {getFirestore,collection,query,where,getDocs,limit} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js?v=7d2e94b";
 import {BrowserMultiFormatReader} from "https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/+esm";
 const $=id=>document.getElementById(id),video=$("video");let db=null,reader=null,controls=null,lastCode="",lastAt=0,installPrompt=null;
 const say=t=>$("status").textContent=t,clean=s=>String(s??"").trim();

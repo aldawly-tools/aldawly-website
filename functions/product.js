@@ -31,13 +31,13 @@ export async function onRequest(context) {
     const rawDescription = String(product.desc || product.specs ||
       "عدد وأدوات أصلية ومستوردة للاستخدام المهني").replace(/\s+/g, " ").trim();
     const description = (rawDescription + (brand ? " — " + brand : "") +
-      " | متوفر لدى الدولي للعدد الأصلية والمستوردة في مصر.").slice(0, 220);
+      " | متوفر لدى الدولي — عدد أصلية ومستوردة في مصر.").slice(0, 220);
     const imageUrl = product.image && /^https?:\/\//i.test(String(product.image))
       ? String(product.image)
       : new URL("/fb-product-image?id=" + encodeURIComponent(id), requestUrl.origin).toString();
     const canonical = new URL("/product?id=" + encodeURIComponent(id), requestUrl.origin).toString();
 
-    const title = name + (brand ? " | " + brand : "") + " | الدولي للعدد الأصلية";
+    const title = "الدولي — عدد أصلية ومستوردة | " + name + (brand ? " | " + brand : "");
     const shortDescription = description.slice(0, 160);
     const priceText = String(product.price == null ? "" : product.price)
       .replace(/[٠-٩]/g, digit => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)))
@@ -70,7 +70,7 @@ export async function onRequest(context) {
         "url": canonical,
         "priceCurrency": "EGP",
         "price": numericPrice,
-        "seller": { "@type": "Organization", "name": "الدولي للعدد الأصلية والمستوردة" }
+        "seller": { "@type": "Organization", "name": "الدولي — عدد أصلية ومستوردة" }
       };
       if (stockKnown) offer.availability = "https://schema.org/" + (product.stock > 0 ? "InStock" : "OutOfStock");
       if (offerActive) offer.priceValidUntil = new Date(offerEnd).toISOString().slice(0, 10);

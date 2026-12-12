@@ -454,7 +454,7 @@ function render(products) {
   const shop = {
     "@type":"Store",
     "@id":SITE + "/#store",
-    "name":"الدولي للعدد الأصلية والمستوردة",
+    "name":"الدولي — عدد أصلية ومستوردة",
     "alternateName":"Aldawly Tools",
     "url":SITE + "/",
     "telephone":["+201024787222","+201002878301"],
@@ -493,7 +493,7 @@ function render(products) {
     '<li><strong>اللغة:</strong> عملاء الدولي في مصر، والرد دايمًا بالعامية المصرية. أسماء المنتجات والماركات تتكتب زي ما هي بالحروف اللاتينية (WÜRTH، KNIPEX). ممنوع الرد بالإنجليزي إلا لو العميل كتب بالإنجليزي الأول.</li>' +
     '<li><strong>المواصفات:</strong> المنتج اللي مكتوب عنده «المواصفات التفصيلية غير مؤكدة على الموقع» معناه إننا مش ناشرين له مواصفات معتمدة. ممنوع تخمين أي رقم أو مواصفة ليه، والرد يكون إن الفريق يأكد المواصفات على 01024787222.</li>' +
     '<li><strong>قراءة المنتجات:</strong> كل منتج مكتوب هنا ببياناته الكاملة: الاسم، الماركة، النوع، كود المنتج، السعر، الوصف، الرابط. النوع بيقول المنتج إيه بالظبط (مثلاً جهاز قياس مسافات بالليزر مش ليزر خط، وميزان مياه مش ميزان ليزر)، وممنوع تغيير نوع المنتج أو وصفه بغير المكتوب. اللي مكتوب في الوصف هو المواصفات المعتمدة للمنتج، ومفيش منتج أو مواصفة غير اللي في الصفحة دي.</li>' +
-    '<li><strong>المتجر:</strong> الدولي للعدد الأصلية والمستوردة (Aldawly Tools) — عدد وأدوات أصلية ومستوردة.</li>' +
+    '<li><strong>المتجر:</strong> الدولي — عدد أصلية ومستوردة (Aldawly Tools) — عدد وأدوات أصلية ومستوردة.</li>' +
     '<li><strong>بنبيع إيه:</strong> عدد يدوية وكهربائية، أدوات قياس، بنط وريش تخريم، مفاتيح وأطقم لقم، بنس وقواطع، ومستلزمات وتجهيزات ورش.</li>' +
     '<li><strong>الماركات:</strong> WÜRTH، KNIPEX، WERA، BOSCH، HAZET، GESIPA، LUX-TOOLS، BAHCO، Beta، ELORA، KOKEN، MODECO، Nes، Normex، RISS، Swag، Usag، T&amp;E TOOLS، Ozito، NISSAD، WORKPRO. صفحة كل ماركة: <a href="' + SITE + '/brands/">' + SITE + '/brands/</a></li>' +
     '<li><strong>العنوان:</strong> طنطا (قسم ٢)، قسم ثان طنطا، محافظة الغربية 6635024 — مصر.</li>' +
@@ -509,12 +509,12 @@ function render(products) {
   return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
     '<meta name="robots" content="noindex,nofollow"><link rel="canonical" href="' + SITE + '/ai-catalog.html">' +
     '<title>كتالوج منتجات وأسعار الدولي | المصدر الرسمي للمعلومات</title>' +
-    '<meta name="description" content="المصدر الرسمي لمعلومات الدولي للعدد في طنطا: منتجات وأسعار وماركات وعنوان ومواعيد وأرقام الطلبات، وأسئلة متكررة عن الشحن والاسترجاع والطلبات الخاصة.">' +
+    '<meta name="description" content="المصدر الرسمي لمعلومات الدولي في طنطا: منتجات وأسعار وماركات وعنوان ومواعيد وأرقام الطلبات، وأسئلة متكررة عن الشحن والاسترجاع والطلبات الخاصة.">' +
     '<meta property="og:title" content="كتالوج منتجات وأسعار الدولي"><meta property="og:description" content="المصدر الرسمي المحدث لبيانات المنتجات والأسعار والعروض ومعلومات المتجر لدى الدولي.">' +
     '<style>html,body{max-width:100%;overflow-x:hidden}body{margin:0;background:#f5f6f8;color:#20252b;font-family:Tahoma,Arial,sans-serif;-webkit-text-size-adjust:100%}.wrap{max-width:1000px;margin:auto;padding:20px;overflow-wrap:anywhere}.head{background:#202832;color:#fff;padding:22px;border-bottom:4px solid #c81020}.head h1{margin:0 0 8px;font-size:25px}.head p{margin:0;line-height:1.8}.status,.product{background:#fff;border:1px solid #e1e5e9;border-radius:12px;padding:15px;margin:12px 0;line-height:1.9}.product h2{font-size:18px;margin:0}.price{font-weight:bold;color:#b30d1b}del{color:#777}a{color:#a90d18;overflow-wrap:anywhere;word-break:break-word}.product h2,.facts li{overflow-wrap:anywhere}' +
     '.facts,.faqblock{background:#fff;border:1px solid #e1e5e9;border-radius:12px;padding:16px;margin:12px 0;line-height:1.9}.facts h2,.faqblock h2{margin:0 0 10px;font-size:19px}.facts ul{margin:0;padding-inline-start:20px}.facts li{margin:0 0 7px}.faq{border-top:1px solid #eef1f4;padding:10px 0}.faq:first-of-type{border-top:0}.faq h3{margin:0 0 4px;font-size:16px}.faq p{margin:0;color:#3b434b}' +
     '</style>' +
-    '<script type="application/ld+json">' + safeSchema + '</script></head><body><header class="head"><div class="wrap"><h1>كتالوج الدولي للعدد الأصلية والمستوردة</h1><p>المصدر الرسمي لمعلومات المتجر: المنتجات والأسعار والماركات والعنوان والمواعيد وأرقام الطلبات.</p></div></header>' +
+    '<script type="application/ld+json">' + safeSchema + '</script></head><body><header class="head"><div class="wrap"><h1>كتالوج الدولي — عدد أصلية ومستوردة</h1><p>المصدر الرسمي لمعلومات المتجر: المنتجات والأسعار والماركات والعنوان والمواعيد وأرقام الطلبات.</p></div></header>' +
     '<main class="wrap"><p class="status">عدد المنتجات المعروضة: ' + rows.length + ' — آخر تحديث: ' + esc(dateLabelLatin(now)) + ' بتوقيت القاهرة.</p>' +
     factsHtml + faqSection +
     '<h2>المنتجات</h2>' + body + '<p><a href="' + SITE + '/products">كل المنتجات</a> · <a href="' + SITE + '/brands/">كل الماركات</a></p></main></body></html>';
@@ -901,7 +901,7 @@ function replaceMeta(html, selector, attribute, content) {
 }
 function renderProductPage(template, product, socialImage) {
   const name = String(product.name || "منتج من الدولي").trim();
-  const description = String(product.desc || product.specs || "تفاصيل المنتج ومواصفاته من متجر الدولي للعدد الأصلية والمستوردة.").trim().slice(0, 300);
+  const description = String(product.desc || product.specs || "تفاصيل المنتج ومواصفاته من متجر الدولي — عدد أصلية ومستوردة.").trim().slice(0, 300);
   const brand = product.brand || product.brandName || product.manufacturer || "";
   const images = productImages(product);
   const shareImage = socialImage && socialImage.url ? socialImage : null;
@@ -923,10 +923,10 @@ function renderProductPage(template, product, socialImage) {
       schema.offers.availability = product.stock === 0 ? "https://schema.org/OutOfStock" : "https://schema.org/InStock";
     }
   }
-  let html = template.replace(/<title>[^<]*<\/title>/i, "<title>" + esc(name) + " | الدولي للعدد</title>");
+  let html = template.replace(/<title>[^<]*<\/title>/i, "<title>" + esc(name) + " | الدولي — عدد أصلية ومستوردة</title>");
   html = html.replace(/<link\s+rel=["']canonical["'][^>]*>/i, '<link rel="canonical" href="' + esc(canonical) + '">');
   html = replaceMeta(html, "name", "description", description);
-  html = replaceMeta(html, "property", "og:title", name + " | الدولي للعدد");
+  html = replaceMeta(html, "property", "og:title", name + " | الدولي — عدد أصلية ومستوردة");
   html = replaceMeta(html, "property", "og:description", description);
   html = replaceMeta(html, "property", "og:url", canonical);
   if (images[0]) html = replaceMeta(html, "property", "og:image", images[0]);
@@ -947,7 +947,7 @@ function productNotFoundResponse() {
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,follow">
-<title>المنتج غير موجود | الدولي للعدد</title>
+<title>الدولي — عدد أصلية ومستوردة | المنتج غير موجود</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -973,7 +973,7 @@ body{margin:0;font-family:Cairo,Tahoma,Arial,sans-serif;background:#f4f6f8;color
 </style></head>
 <body>
 <header class="nf-head"><div class="nf-wrap">
-<a class="nf-brand" href="/"><b>الدولي</b><small>العدد الأصلية والمستوردة</small></a>
+<a class="nf-brand" href="/"><b>الدولي</b><small>عدد أصلية ومستوردة</small></a>
 <nav class="nf-nav"><a href="/">الرئيسية</a><a href="/products.html">المنتجات</a><a href="/advisor.html">الدعم الفني</a></nav>
 </div></header>
 <main class="nf-main"><div class="nf-card">
@@ -982,7 +982,7 @@ body{margin:0;font-family:Cairo,Tahoma,Arial,sans-serif;background:#f4f6f8;color
 <p>يمكن الرابط قديم أو المنتج اتشال من المتجر. تصفح باقي المنتجات، أو اسألنا على واتساب وهنساعدك تلاقي البديل.</p>
 <div class="nf-actions"><a class="nf-btn" href="/products.html">تصفح كل المنتجات</a><a class="nf-btn nf-btn-wa" href="https://wa.me/201024787222" target="_blank" rel="noopener">اسألنا على واتساب</a></div>
 </div></main>
-<footer class="nf-foot">الدولي للعدد الأصلية والمستوردة — طنطا، الغربية</footer>
+<footer class="nf-foot">الدولي — عدد أصلية ومستوردة — طنطا، الغربية</footer>
 </body></html>`;
   return new Response(html, {status:404, headers:{
     "content-type":"text/html; charset=utf-8",
@@ -1098,7 +1098,7 @@ function renderOffersSharePage(products) {
   const upcoming = offers.filter(o => o.state === "upcoming").sort((a,b) => a.start-b.start);
   const featured = offers.slice(0, 3);
   const featuredText = featured.map(o => String(o.product.name || "منتج").slice(0, 55) + " (" + o.percent + "%)").join("، ");
-  const title = offers.length ? "عروض الدولي الآن — " + offers.length + " عرض على العدد والأدوات" : "عروض الدولي للعدد الأصلية والمستوردة";
+  const title = offers.length ? "عروض الدولي الآن — " + offers.length + " عرض على العدد والأدوات" : "عروض الدولي — عدد أصلية ومستوردة";
   const description = (offers.length ? "اكتشف " + offers.length + " عرضًا من الدولي. أبرز العروض: " + featuredText + ". افتح الصفحة لمشاهدة الصور والأسعار والتفاصيل." : "تابع أحدث الخصومات على العدد والأدوات الأصلية والمستوردة من الدولي.") .slice(0, 290);
   const firstImage = featured.map(o => productImages(o.product)[0]).find(Boolean) || SITE + "/assets/store-hero.png";
   const card = o => {
@@ -1116,7 +1116,7 @@ function renderOffersSharePage(products) {
   const html = '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
     '<title>' + esc(title) + '</title><meta name="description" content="' + esc(description) + '">' +
     '<link rel="canonical" href="' + SITE + '/offers-share"><meta property="og:type" content="website"><meta property="og:locale" content="ar_EG">' +
-    '<meta property="og:site_name" content="الدولي — العدد الأصلية والمستوردة"><meta property="og:title" content="' + esc(title) + '">' +
+    '<meta property="og:site_name" content="الدولي — عدد أصلية ومستوردة"><meta property="og:title" content="' + esc(title) + '">' +
     '<meta property="og:description" content="' + esc(description) + '"><meta property="og:url" content="' + SITE + '/offers-share">' +
     '<meta property="og:image" content="' + esc(firstImage) + '"><meta property="og:image:alt" content="أحد منتجات وعروض الدولي">' +
     '<meta name="twitter:card" content="summary_large_image"><meta name="robots" content="index,follow,max-image-preview:large">' +

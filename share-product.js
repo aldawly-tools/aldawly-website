@@ -100,9 +100,9 @@
     ctx.textAlign = "right";
     ctx.fillStyle = "#ffffff";
     ctx.font = "bold 58px Tahoma, Arial";
-    ctx.fillText("الدولي للعدد الأصلية", 1010, 85);
+    ctx.fillText("الدولي", 1010, 85);
     ctx.font = "bold 28px Tahoma, Arial";
-    ctx.fillText("العدد الأصلية والمستوردة", 1010, 132);
+    ctx.fillText("عدد أصلية ومستوردة", 1010, 132);
     ctx.fillStyle = "#f5f6f7";
     ctx.fillRect(35, 205, 1010, 665);
     if (image) {
