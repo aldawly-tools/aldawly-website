@@ -11971,3 +11971,14 @@ html body#v3root#v3root#v3root header.masthead .brand-name::after{position:relat
     grid-template-columns:minmax(230px,260px) minmax(0,1fr)!important;
   }
 }
+
+/* ---- v15: nav links glow soft white under the pointer, same treatment as the brand tiles ---- */
+@media (hover:hover) and (pointer:fine){
+  html body .masthead .main-nav .nav-link{transition:color .18s ease,background .18s ease,box-shadow .18s ease!important;border-radius:9px}
+  html body .masthead .main-nav .nav-link:hover{box-shadow:0 0 0 1px rgba(255,255,255,.55),0 0 18px rgba(255,255,255,.30)!important}
+  html body .masthead .main-nav .nav-link.active:hover{box-shadow:0 0 0 1px rgba(255,255,255,.75),0 0 22px rgba(255,255,255,.35),0 4px 10px rgba(200,16,30,.28)!important}
+}
+@media (hover:none),(pointer:coarse){
+  html body .masthead .main-nav .nav-link{transition:none!important}
+  html body .masthead .main-nav .nav-link:hover{box-shadow:none!important}
+}
