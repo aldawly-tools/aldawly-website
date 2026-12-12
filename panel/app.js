@@ -217,8 +217,13 @@ function onSignedIn(user) {
   const avatar = $("#avatar");
   if (avatar) avatar.textContent = name.slice(0, 1).toUpperCase();
   render();
+  applyQuotaState();
   loadProducts();
   loadHomeData();
+  flushPendingCatalogueSync();
+  if (!flushPendingCatalogueSync.timer) {
+    flushPendingCatalogueSync.timer = setInterval(() => { flushPendingCatalogueSync(); }, 120000);
+  }
 }
 
 async function bootAuth() {
@@ -538,6 +543,7 @@ function editorScreen() {
     "</div>" +
 
     '<div class="editor-actions"><button class="btn primary wide" id="saveProduct" type="button">' + (isNew ? "إضافة المنتج" : "حفظ التعديلات") + "</button></div>" +
+    '<p class="quota-note" id="quotaNote" hidden></p>' +
     '<p class="status" id="editorStatus"></p>' +
     "</div></div>" +
   "</section>";
@@ -1037,6 +1043,118 @@ async function runImport(setStatus) {
   }
 }
 
+
+/* ---------- when the database refuses the write ----------
+   Firestore's free plan carries a daily allowance of document writes. Once it is spent
+   every write comes back "Quota exceeded." - after the SDK has retried for about half a
+   minute. The panel used to sit on "جارٍ الحفظ…" for that whole time and then answer in
+   English, which reads as "the button does nothing". Now the refusal is named in Arabic,
+   it says when the allowance comes back, and the actions that cannot land stop offering
+   themselves until then. */
+const QUOTA_KEY = "dawly:quotaUntil";
+const CATALOG_PENDING_KEY = "dawly:catalogSyncPending";
+let quotaBlockedUntil = 0;
+try { const saved = Number(localStorage.getItem(QUOTA_KEY) || 0); if (saved > Date.now()) quotaBlockedUntil = saved; } catch (_) {}
+
+/* The allowance resets around midnight Pacific time; the owner reads Cairo time. */
+function quotaResetAt() {
+  const now = new Date();
+  let secondsToday = 0;
+  try {
+    const parts = new Intl.DateTimeFormat("en-GB", {timeZone: "America/Los_Angeles", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false}).formatToParts(now);
+    const pick = type => Number((parts.find(part => part.type === type) || {}).value || 0);
+    secondsToday = pick("hour") * 3600 + pick("minute") * 60 + pick("second");
+  } catch (_) { secondsToday = 0; }
+  return new Date(now.getTime() + Math.max(60, 86400 - secondsToday) * 1000);
+}
+function quotaResetLabel(date) {
+  try {
+    return new Intl.DateTimeFormat("ar-EG", {timeZone: "Africa/Cairo", hour: "2-digit", minute: "2-digit", hour12: true}).format(date);
+  } catch (_) { return ""; }
+}
+function isQuotaError(error) {
+  const code = String((error && error.code) || "");
+  const message = String((error && error.message) || "");
+  return /resource-exhausted/i.test(code) || /quota exceeded|quota_exceeded/i.test(message);
+}
+function errorText(error) {
+  return (error && error.message) ? error.message : "خطأ غير معروف";
+}
+function quotaBlockMessage() {
+  const label = quotaResetLabel(new Date(quotaBlockedUntil || quotaResetAt().getTime()));
+  return "مش قادر أحفظ دلوقتي: حصة الكتابة اليومية في قاعدة البيانات خلصت." +
+    (label ? " بتتجدد حوالي " + label + " بتوقيت القاهرة." : "");
+}
+function blockOnQuota(error) {
+  quotaBlockedUntil = quotaResetAt().getTime();
+  try { localStorage.setItem(QUOTA_KEY, String(quotaBlockedUntil)); } catch (_) {}
+  if (error && !isQuotaError(error)) console.warn("Write refused", errorText(error));
+  applyQuotaState();
+  return quotaBlockMessage();
+}
+function quotaIsBlocked() { return quotaBlockedUntil > Date.now(); }
+/* Every place that writes to the database asks this first, so a known-spent allowance
+   costs one second instead of thirty. */
+function refuseIfQuota(setStatus) {
+  if (!quotaIsBlocked()) return false;
+  if (setStatus) setStatus(quotaBlockMessage(), "err");
+  applyQuotaState();
+  return true;
+}
+function applyQuotaState() {
+  const blocked = quotaIsBlocked();
+  ["#saveProduct", "#deleteProduct"].forEach(selector => {
+    const node = $(selector);
+    if (!node) return;
+    node.disabled = blocked;
+    if (blocked) node.title = quotaBlockMessage(); else node.removeAttribute("title");
+  });
+  const note = $("#quotaNote");
+  if (note) {
+    note.hidden = !blocked;
+    note.textContent = blocked ? quotaBlockMessage() : "";
+  }
+}
+/* Firestore retries a refused write for about half a minute. That is too long to look
+   like nothing is happening, so the status line admits it is still trying. */
+function slowHint(setStatus, ms) {
+  const timer = setTimeout(() => {
+    try { setStatus("الكتابة واخدة وقت — لسه بحاول…"); } catch (_) {}
+  }, ms || 5000);
+  return () => clearTimeout(timer);
+}
+
+/* ---------- the catalogue file is a second, retryable step ----------
+   Firestore holds the products; products.json is the file the shop actually serves.
+   Writing the file can fail on its own (the API, the network, the repository). Once the
+   database has accepted a change, a file failure is NOT a failed save or a failed
+   delete - it is a file that still has to catch up, so it is retried and never reported
+   as if the change had not happened. */
+async function syncCatalogueFile(setStatus) {
+  for (let attempt = 1; attempt <= 4; attempt++) {
+    try {
+      await markCatalogChanged(false);
+      try { localStorage.removeItem(CATALOG_PENDING_KEY); } catch (_) {}
+      return true;
+    } catch (error) {
+      if (attempt === 4) {
+        try { localStorage.setItem(CATALOG_PENDING_KEY, "1"); } catch (_) {}
+        return false;
+      }
+      if (setStatus) setStatus("بحاول أحدّث ملف المتجر تاني (" + attempt + ")…");
+      await new Promise(resolve => setTimeout(resolve, 1200 * attempt));
+    }
+  }
+  return false;
+}
+async function flushPendingCatalogueSync() {
+  let pending = false;
+  try { pending = localStorage.getItem(CATALOG_PENDING_KEY) === "1"; } catch (_) {}
+  if (!pending) return;
+  const synced = await syncCatalogueFile(null);
+  if (synced) toast("تم تحديث ملف المتجر", "ok");
+}
+
 async function saveEditor(setStatus) {
   const editor = state.editor;
   if (!editor || state.busy) return;
@@ -1047,10 +1165,13 @@ async function saveEditor(setStatus) {
     norm(product.name) === norm(name) && norm(product.brand) === norm(brand));
   if (duplicate) { setStatus("فيه منتج بنفس الاسم والماركة بالفعل. افتحه وعدّله بدل ما تضيفه تاني.", "err"); return; }
 
+  if (refuseIfQuota(setStatus)) return;
   state.busy = true;
   const button = $("#saveProduct");
   if (button) button.disabled = true;
   setStatus("جارٍ الحفظ…");
+  const stopHint = slowHint(setStatus);
+  let storedInDatabase = false;
   const previous = editor.id ? state.products.find(product => idOf(product) === String(editor.id)) : null;
   const uploadedIds = [];
   try {
@@ -1101,6 +1222,7 @@ async function saveEditor(setStatus) {
     };
     setStatus("جارٍ حفظ المنتج…");
     await setDoc(doc(db, "products", String(id)), product);
+    storedInDatabase = true;
     setStatus("جارٍ نشر المنتج في المتجر…");
     await commitToRepo(Object.assign({}, product, { _docId: String(id) }));
     await markCatalogChanged(true);
@@ -1114,35 +1236,63 @@ async function saveEditor(setStatus) {
     render();
     toast(previous ? "تم تحديث المنتج ونشره" : "تمت إضافة المنتج ونشره", "ok");
   } catch (error) {
-    for (const imageId of uploadedIds) {
-      try { await deleteDoc(doc(db, "productImages", imageId)); } catch (_) {}
+    /* An image uploaded for a product that was never saved is dead weight; an image
+       belonging to a product that IS saved must stay. */
+    if (!storedInDatabase) {
+      for (const imageId of uploadedIds) {
+        try { await deleteDoc(doc(db, "productImages", imageId)); } catch (_) {}
+      }
     }
-    setStatus("تعذر الحفظ: " + (error && error.message ? error.message : "خطأ غير معروف"), "err");
+    if (isQuotaError(error)) setStatus(blockOnQuota(error), "err");
+    else if (storedInDatabase) setStatus("المنتج اتحفظ في قاعدة البيانات، لكن ملف المتجر لسه ما اتحدثش: " + errorText(error), "err");
+    else setStatus("تعذر الحفظ: " + errorText(error), "err");
   } finally {
+    stopHint();
     state.busy = false;
     const node = $("#saveProduct");
     if (node) node.disabled = false;
+    applyQuotaState();
   }
 }
 
 async function removeProduct(id, setStatus) {
   const product = state.products.find(item => idOf(item) === String(id));
   if (!product) return;
+  if (refuseIfQuota(setStatus)) return;
   if (!window.confirm("تأكيد حذف المنتج نهائيًا؟\n\n" + product.name + "\n\nهيتحذف من المتجر وصوره، ومش هينفع ترجعه.")) return;
   setStatus("جارٍ الحذف…");
+  const stopHint = slowHint(setStatus);
+  let removedFromDatabase = false;
   try {
     const imageIds = Array.from(new Set([...(Array.isArray(product.imageIds) ? product.imageIds : []), ...(product.imageId ? [product.imageId] : [])].map(String).filter(Boolean)));
     const batch = writeBatch(db);
     batch.delete(doc(db, "products", String(id)));
     imageIds.forEach(imageId => batch.delete(doc(db, "productImages", imageId)));
+    /* One commit: either the product and its pictures are gone together, or nothing
+       changed at all. */
     await batch.commit();
-    await markCatalogChanged(false);
+    removedFromDatabase = true;
+    /* Out of the database already - the row must leave the screen now, whatever the
+       catalogue file does next. */
     state.products = state.products.filter(item => idOf(item) !== String(id));
     state.editor = null;
     render();
-    toast("تم حذف المنتج", "ok");
+    setStatus("اتحذف من قاعدة البيانات — بحدث ملف المتجر…");
+    const synced = await syncCatalogueFile(setStatus);
+    if (synced) {
+      setStatus("تم حذف المنتج من المتجر.", "ok");
+      toast("تم حذف المنتج", "ok");
+    } else {
+      setStatus("المنتج اتحذف من قاعدة البيانات، وملف المتجر لسه بيتحدث — هحاول تلقائي.", "err");
+      toast("اتحذف، وملف المتجر بيتحدث في الخلفية", "warn");
+    }
   } catch (error) {
-    setStatus("تعذر الحذف: " + (error && error.message ? error.message : "خطأ غير معروف"), "err");
+    if (isQuotaError(error)) setStatus(blockOnQuota(error), "err");
+    else if (removedFromDatabase) setStatus("المنتج اتحذف من قاعدة البيانات، لكن ملف المتجر لسه ما اتحدثش: " + errorText(error), "err");
+    else setStatus("تعذر الحذف: " + errorText(error), "err");
+  } finally {
+    stopHint();
+    applyQuotaState();
   }
 }
 
@@ -1706,6 +1856,7 @@ function render() {
   const view = $("#view");
   if (!view) return;
   if (!state.user) return;
+  const finishRender = () => { try { applyQuotaState(); } catch (_) {} };
   const tabbar = $("#tabbar");
   if (state.editor) {
     /* The tab bar stays put while the editor is open: with it pinned at the top it is the
@@ -1714,6 +1865,7 @@ function render() {
     view.innerHTML = editorScreen();
     syncEditorSticky();
     wireEditor();
+    finishRender();
     return;
   }
   if (tabbar) tabbar.hidden = false;
@@ -1726,6 +1878,7 @@ function render() {
   $$(".tab").forEach(button => button.classList.toggle("is-on", button.dataset.tab === state.tab));
   syncBrandbarTop();
   wireProducts();
+  finishRender();
 }
 
 /* The brand bar sticks right under the top bar, whatever height that bar has today. */
