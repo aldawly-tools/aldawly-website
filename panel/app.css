@@ -302,12 +302,19 @@ textarea.finput{resize:vertical;line-height:1.5}
 
 /* ---------- editor ---------- */
 .editor{padding-bottom:34px}
-.editor-head{display:flex;align-items:center;gap:10px;padding:4px 0 14px}
+/* Sticks under whatever the page pins at the top (the top bar, plus the tab bar when the
+   page pins it there), so the way back is always on screen while the form scrolls. */
+.editor-head{
+  display:flex;align-items:center;gap:10px;padding:10px 0 12px;margin:0 0 4px;
+  position:sticky;top:var(--editor-sticky-top,0px);z-index:18;
+  background:var(--stage);border-bottom:1px solid var(--line-2);
+}
 .editor-head h1{margin:0;font-size:18px;font-weight:800;flex:1}
 .back{
-  width:38px;height:38px;border-radius:12px;background:var(--card);border:1px solid var(--line);
-  font-size:22px;line-height:1;display:grid;place-items:center;color:var(--body);
+  height:38px;min-width:38px;padding:0 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);
+  font-size:22px;line-height:1;display:inline-flex;align-items:center;justify-content:center;gap:4px;color:var(--body);
 }
+.back b{font-size:12.5px;font-weight:800;color:var(--ink)}
 .editor-actions{margin:4px 0 0}
 .editor-actions .btn{margin-bottom:8px}
 .thumbs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}

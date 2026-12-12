@@ -404,7 +404,7 @@ function editorScreen() {
 
   return '<section class="wrap editor">' +
     '<div class="editor-head">' +
-      '<button class="back" type="button" id="closeEditor" aria-label="رجوع">‹</button>' +
+      '<button class="back" type="button" id="closeEditor" aria-label="رجوع للوحة"><span aria-hidden="true">‹</span><b>رجوع</b></button>' +
       '<h1>' + (isNew ? "منتج جديد" : "تعديل المنتج") + "</h1>" +
       (isNew ? "" : '<button class="danger-text" type="button" id="deleteProduct">حذف</button>') +
     "</div>" +
@@ -612,13 +612,45 @@ function openEditor(product) {
     pastedHtml: "",
     original: null
   };
+  /* One history entry per open editor: the phone's back button then returns to the panel
+     instead of leaving the page. closeEditor() consumes it, so the two never fight. */
+  editorHistory = true;
+  try { history.pushState({ panelEditor: 1 }, ""); } catch (_) {}
   render();
   window.scrollTo({ top: 0 });
 }
-function closeEditor() {
+function closeEditor(fromPopState) {
   if (state.editor && state.editor.previewUrls) state.editor.previewUrls.forEach(url => URL.revokeObjectURL(url));
   state.editor = null;
+  if (!fromPopState && editorHistory) {
+    editorHistory = false;
+    try { history.back(); } catch (_) {}
+  }
   render();
+}
+
+/* The hardware/gesture back press closes the editor instead of leaving the panel. */
+window.addEventListener("popstate", () => {
+  if (!state.editor) return;
+  editorHistory = false;
+  closeEditor(true);
+});
+
+/* The editor's own header sticks right under whatever is pinned at the top of the page:
+   the panel's top bar, plus the tab bar when it is pinned there (the /admin page pins it),
+   so the way back never scrolls out of reach. */
+function editorStickyTop() {
+  let bottom = 0;
+  [".topbar", "#tabbar"].forEach(selector => {
+    const node = document.querySelector(selector);
+    if (!node || node.hidden) return;
+    const rect = node.getBoundingClientRect();
+    if (rect.height && rect.top < window.innerHeight * 0.4) bottom = Math.max(bottom, rect.bottom);
+  });
+  return Math.max(0, Math.round(bottom));
+}
+function syncEditorSticky() {
+  document.documentElement.style.setProperty("--editor-sticky-top", editorStickyTop() + "px");
 }
 
 /* ---------------- editor behaviour ---------------- */
@@ -1542,6 +1574,7 @@ function numbersScreen() {
    waiting for an answer, and the last orders. Everything here reads state that the other
    screens already load, so opening home does not add a second copy of any request. */
 const homeInFlight = new Set();
+let editorHistory = false;
 
 function loadHomeData() {
   [["orders", loadOrders], ["reviews", loadReviews], ["numbers", loadNumbers]].forEach(pair => {
@@ -1606,8 +1639,11 @@ function render() {
   if (!state.user) return;
   const tabbar = $("#tabbar");
   if (state.editor) {
-    if (tabbar) tabbar.hidden = true;
+    /* The tab bar stays put while the editor is open: with it pinned at the top it is the
+       most obvious way back, and tapping a tab now leaves the editor. */
+    if (tabbar) tabbar.hidden = false;
     view.innerHTML = editorScreen();
+    syncEditorSticky();
     wireEditor();
     return;
   }
@@ -1640,7 +1676,13 @@ function wireProducts() {
 }
 
 function switchTab(tab) {
-  if (state.editor) return;
+  /* A pinned tab bar is the obvious way out of the editor, so tapping a tab leaves it
+     instead of doing nothing. */
+  if (state.editor) {
+    if (state.editor.previewUrls) state.editor.previewUrls.forEach(url => URL.revokeObjectURL(url));
+    state.editor = null;
+    editorHistory = false;
+  }
   state.tab = tab;
   render();
   window.scrollTo({ top: 0 });
@@ -1722,6 +1764,8 @@ $("#refreshBtn")?.addEventListener("click", async event => {
   if (state.tab === "numbers") { state.numbersReady = false; await loadNumbers(); }
   setTimeout(() => button.classList.remove("spin"), 400);
 });
+
+window.addEventListener("resize", () => { if (state.editor) syncEditorSticky(); });
 
 $("#signOutBtn")?.addEventListener("click", () => { try { localStorage.removeItem(AUTH_HINT_KEY); } catch (_) {} if (auth) signOut(auth); });
 
