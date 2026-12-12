@@ -1906,7 +1906,7 @@ function numbersScreen() {
       metric("كل الوقت", money(stats.allTime ? stats.allTime.pageviews : 0)) +
       metric("زوار مختلفين", money(stats.last30 ? stats.last30.visits : 0), "آخر 30 يوم") +
       metric("إضافة للسلة", money(cartAdds), "آخر 30 يوم") +
-      metric("طلبات واتساب", money(whatsappOrders), "آخر 30 يوم") +
+      metric("ضغطات واتساب", money(whatsappOrders), "آخر 30 يوم") +
     "</div>" +
     '<div class="card-block" id="stat-visits"><h2>الزيارات — آخر 14 يوم</h2><div class="chart">' + (bars || '<p class="hint">مفيش بيانات بعد.</p>') + "</div></div>" +
     '<div class="card-block"><h2>مصادر الزيارات</h2>' + (sourceRows || '<p class="hint">مفيش بيانات.</p>') + "</div>" +
