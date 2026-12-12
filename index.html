@@ -361,6 +361,17 @@ html #cartDrawer #dawlyReviewAsk .dra-hint{color:#7c8894!important;-webkit-text-
 #kitrow .kitcard.on::before{content:"";position:absolute;inset-inline-start:0;top:11px;bottom:11px;width:3px;border-radius:3px;background:#e11d26;z-index:2}
 #kitrow .kitcard.on::after{display:none!important}
 #kitrow .kitcard.on .kbody b::after{content:"مختار";display:inline-block;margin-inline-start:7px;background:#e11d26;color:#fff;font-size:9px;font-weight:900;padding:2px 7px;border-radius:999px;vertical-align:middle;line-height:1.5}
+
+/* ---- v12: the kit chip shows before and after, same pair as the kit's rows ---- */
+.kitcard .kp .kpn{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;white-space:nowrap}
+.kitcard .kp .kpn b{font-size:15px;font-weight:900;color:#fff;letter-spacing:-.3px}
+.kitcard .kp .kpn s{font-size:11.5px;font-weight:700;color:#828d99;-webkit-text-fill-color:#828d99;text-decoration:line-through}
+.kitcard .kp .klabels{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.kitcard .kp .kdisc{font-style:normal;font-size:9.5px;font-weight:900;padding:2px 6px;border-radius:6px;background:#fff0f1;color:#b70e1b;-webkit-text-fill-color:#b70e1b}
+@media (max-width:520px){
+  .kitcard .kp .kpn b{font-size:14px}
+  .kitcard .kp .kpn s{font-size:11px}
+}
 </style>
 <link rel="manifest" href="/manifest.webmanifest?v=png-real-20261113">
 <link rel="icon" href="/assets/app-icon-192.png" type="image/png" sizes="192x192">
@@ -657,15 +668,27 @@ function renderCats(){
   document.getElementById('catrow').innerHTML=rows;
   Array.prototype.forEach.call(document.querySelectorAll('#catrow .catcard'),function(b){b.onclick=function(){group=b.getAttribute('data-g');chipsHTML();refresh();window.scrollTo({top:0,behavior:'smooth'})}});
 }
+/* v12: one price renderer for the kit chip, mirroring priceHTML()+discountTag().
+   A kit with no discount inside it shows the total alone — no label, no badge. */
+function kitPriceHTML(now,base,hasDisc){
+  if(!hasDisc)return '<span class="kpn"><b>'+fmt(now)+'</b></span>';
+  var pct=base?Math.round((base-now)/base*100):0;
+  return '<span class="kpn"><b>'+fmt(now)+'</b><s>'+fmt(base)+'</s></span>'+
+         '<span class="klabels"><em class="kdisc">خصم '+pct+'٪</em><em>بعد الخصم</em></span>';
+}
 function renderKits(){
   document.getElementById('kitrow').innerHTML=KITS.map(function(k){
     var items=k.ids.map(function(id){return byId[id]}).filter(Boolean);
-    var now=0;items.forEach(function(p){var c=cur(p);if(c.now!==null)now+=c.now});
+    /* v12: the chip carries the same pair the kit's own rows carry — the price he pays,
+       the price before the discount struck beside it, and the percentage. The base is
+       summed exactly the way renderKit() sums it, so the two never disagree. */
+    var now=0,base=0,hasDisc=false;
+    items.forEach(function(p){var c=cur(p);if(c.now!==null){now+=c.now;base+=c.base;if(c.pct)hasDisc=true}});
     var kart=KITIMG[k.k]||'';
     var kph=kart||tileImg(KITPHOTO[k.k]);
     return '<button class="kitcard '+(k.k===activeKit?'on':'')+'" data-k="'+k.k+'" type="button">'+
       '<span class="kph'+(kart?'':(TILEPOSTER[KITPHOTO[k.k]]?'':' clean'))+'">'+(kph?'<img src="'+esc(kph)+'" alt="" loading="lazy" decoding="async">':'<i class="cico">'+k.icon+'</i>')+'</span>'+
-      '<span class="kbody"><b>طقم '+k.name+'</b><small>'+items.length+' قطع</small><span class="kp">'+(now?fmt(now)+'<em>بعد الخصم</em>':'—')+'</span></span></button>';
+      '<span class="kbody"><b>طقم '+k.name+'</b><small>'+items.length+' قطع</small><span class="kp">'+(now?kitPriceHTML(now,base,hasDisc):'—')+'</span></span></button>';
   }).join('');
   Array.prototype.forEach.call(document.querySelectorAll('#kitrow .kitcard'),function(b){b.onclick=function(){activeKit=b.getAttribute('data-k');renderKits();renderKit();if(window.DAWLY_SYNC)window.DAWLY_SYNC()}});
 }
