@@ -470,7 +470,7 @@ import { getFirestore, doc, updateDoc, serverTimestamp } from "https://www.gstat
       badge.style.display = "inline-flex";
       if (badge.getAttribute("data-view-filled") === id) return;
       badge.setAttribute("data-view-filled", id);
-      fetch("/api/product-view-count?id=" + encodeURIComponent(id), { headers: { accept: "application/json" }, cache: "no-store" })
+      fetch("/api/product-view-count?productId=" + encodeURIComponent(id), { headers: { accept: "application/json" }, cache: "no-store" })
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (data) {
           if (!data) return;
