@@ -509,8 +509,8 @@ function priceNum(p){var m=toEn(p).replace(/[^0-9.]/g,'');if(!m)return null;var 
    fit the card, it is shortened at a natural break instead: the brand phrase goes
    (the card already labels the brand), the marketing tail goes, then the text stops
    at a comma or a dash, or failing that at a word boundary. */
-var NAME_LIMIT = 62;
-var NAME_DANGLE = {"في":1,"من":1,"على":1,"مع":1,"إلى":1,"الى":1,"و":1,"أو":1,"او":1,"عن":1,"بفضل":1,"حتى":1,"تحت":1,"فوق":1,"التي":1,"الذي":1,"بشكل":1,"بجودة":1,"بأداء":1,"لأعمال":1};
+var NAME_LIMIT = 50;
+var NAME_DANGLE = {"في":1,"من":1,"على":1,"مع":1,"إلى":1,"الى":1,"و":1,"أو":1,"او":1,"عن":1,"بفضل":1,"حتى":1,"تحت":1,"فوق":1,"التي":1,"الذي":1,"بشكل":1,"بجودة":1,"بأداء":1,"لأعمال":1,"للحصول":1,"للوصول":1,"وتديك":1,"عليه":1,"أقل":1,"بعد":1,"متعدد":1,"ومياه":1,"بكل":1,"عبر":1,"خلال":1,"يضمن":1,"توفر":1,"يمنح":1,"ثم":1};
 function tidyName(text) {
   var words = String(text == null ? "" : text).replace(/^[\s.\u060C\u2014\u2013|:]+|[\s.\u060C\u2014\u2013|:]+$/g, "").split(" ");
   while (words.length && (NAME_DANGLE[words[words.length - 1]] || !/[\u0600-\u06FFA-Za-z0-9]/.test(words[words.length - 1]))) words.pop();
@@ -537,8 +537,8 @@ function shortenName(text) {
   return tidyName(kept) || tidyName(full.slice(0, NAME_LIMIT));
 }
 function cleanName(n){
-  var t=String(n||'').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}\u{20E3}\u{FFFD}]/gu,' ').replace(/\s*\u2026\s*/g,'\u060C ').replace(/\s*\*+\s*/g,' ').replace(/\s*\.\s*/g,' ').replace(/\s+/g,' ').replace(/^[\s.\-\u060C]+|[\s.\-\u060C]+$/g,'').trim();
-  t=t.replace(/\s+من\s+(?:شرك[هة]\s+)?\S+(?:\s+\S+)?\s+ال[\u0623\u0627]لماني[\u0647\u0629]/gi,' ').replace(/\s+من\s+\S+\s+ال[\u0623\u0627]لماني[\u0647\u0629]/gi,' ').replace(/\s+من\s+شرك[هة]\s+\S+\s*$/gi,' ').replace(/\s{2,}/g,' ').trim();
+  var t=String(n||'').replace(/[\u200B-\u200F\u2060\uFEFF]/g,' ').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}\u{20E3}\u{FFFD}]/gu,' ').replace(/\s*\u2026\s*/g,'\u060C ').replace(/\s*\*+\s*/g,' ').replace(/\s*\.\s*/g,' ').replace(/\s+/g,' ').replace(/^[\s.\-\u060C]+|[\s.\-\u060C]+$/g,'').trim();
+  t=t.replace(/\s+من\s+(?:شرك[هة]\s+)?\S+(?:\s+\S+)?\s+ال[\u0623\u0627]لماني[\u0647\u0629]/gi,' ').replace(/\s+من\s+\S+\s+ال[\u0623\u0627]لماني[\u0647\u0629]/gi,' ').replace(/\s+من\s+شرك[هة]\s+\S+\s*$/gi,' ').replace(/\s+من\s+[A-Za-z\u00C0-\u024F][\w.&\-\u00C0-\u024F]*\s*$/gi,' ').replace(/\s{2,}/g,' ').trim();
   return shortenName(t);
 }
 function fmt(n){return 'EGP '+Math.round(n).toLocaleString('en-US')}

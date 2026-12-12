@@ -257,8 +257,8 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
      fit the card, it is shortened at a natural break instead: the brand phrase goes
      (the card already labels the brand), the marketing tail goes, then the text stops
      at a comma or a dash, or failing that at a word boundary. */
-  var NAME_LIMIT = 62;
-  var NAME_DANGLE = {"في":1,"من":1,"على":1,"مع":1,"إلى":1,"الى":1,"و":1,"أو":1,"او":1,"عن":1,"بفضل":1,"حتى":1,"تحت":1,"فوق":1,"التي":1,"الذي":1,"بشكل":1,"بجودة":1,"بأداء":1,"لأعمال":1};
+  var NAME_LIMIT = 50;
+  var NAME_DANGLE = {"في":1,"من":1,"على":1,"مع":1,"إلى":1,"الى":1,"و":1,"أو":1,"او":1,"عن":1,"بفضل":1,"حتى":1,"تحت":1,"فوق":1,"التي":1,"الذي":1,"بشكل":1,"بجودة":1,"بأداء":1,"لأعمال":1,"للحصول":1,"للوصول":1,"وتديك":1,"عليه":1,"أقل":1,"بعد":1,"متعدد":1,"ومياه":1,"بكل":1,"عبر":1,"خلال":1,"يضمن":1,"توفر":1,"يمنح":1,"ثم":1};
   function tidyName(text) {
     var words = String(text == null ? "" : text).replace(/^[\s.\u060C\u2014\u2013|:]+|[\s.\u060C\u2014\u2013|:]+$/g, "").split(" ");
     while (words.length && (NAME_DANGLE[words[words.length - 1]] || !/[\u0600-\u06FFA-Za-z0-9]/.test(words[words.length - 1]))) words.pop();
@@ -301,6 +301,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       .replace(/\s+من\s+(?:شرك[هة]\s+)?\S+(?:\s+\S+)?\s+ال[\u0623\u0627]لماني[\u0647\u0629]/giu, " ")
       .replace(/\s+من\s+\S+\s+ال[\u0623\u0627]لماني[\u0647\u0629]/giu, " ")
       .replace(/\s+من\s+شرك[هة]\s+\S+\s*$/giu, "")
+      .replace(/\s+من\s+[A-Za-z\u00C0-\u024F][\w.&\-\u00C0-\u024F]*\s*$/giu, "")
       .replace(/\s{2,}/g, " ").trim();
     return shortenName(text) || "منتج من الدولي";
   }
