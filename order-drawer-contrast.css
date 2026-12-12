@@ -1,0 +1,27 @@
+/* order-drawer-contrast.css - v1
+   The order drawer («طلبك من الدولي») carries a drawer-wide !important colour rule that
+   painted every label near-white. On the dark sheet that is fine, but the «مسح السلة
+   بالكامل» control is a white pill, so its label came out near-white on white: 1.13:1,
+   which is why it had to be selected with the mouse to be read. Here the label is red on
+   the white pill again: 6.4:1. Colours only, nothing about the layout changes. */
+
+html body#v3root#v3root#v3root aside#cartDrawer .cart-clear-actions button{
+  background:#ffffff !important;
+  color:#c8101e !important;
+  -webkit-text-fill-color:#c8101e !important;
+  border:1px solid #c8101e !important;
+}
+html body#v3root#v3root#v3root aside#cartDrawer .cart-clear-actions button:hover,
+html body#v3root#v3root#v3root aside#cartDrawer .cart-clear-actions button:focus-visible{
+  background:#fff2f3 !important;
+  color:#a30d18 !important;
+  -webkit-text-fill-color:#a30d18 !important;
+}
+
+/* the same control outside the v3 shell */
+aside#cartDrawer .cart-clear-actions button{
+  background:#ffffff !important;
+  color:#c8101e !important;
+  -webkit-text-fill-color:#c8101e !important;
+  border:1px solid #c8101e !important;
+}
