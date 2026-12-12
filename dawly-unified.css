@@ -11957,8 +11957,10 @@ html body#v3root#v3root#v3root header.masthead .brand-name::after{position:relat
    and the home page unchanged. Only products.html carries body.page-products, so
    the home page, product pages, brand pages and the phone layout keep the width
    they have now. The grid stays four cards beside the brands rail.
+   The rule starts at 1241px, one pixel above the 1240px cap the page used to have,
+   so every window narrower than that renders exactly as it did before.
    ============================================================================ */
-@media (min-width: 1101px){
+@media (min-width: 1241px){
   html body#v3root.page-products .container{
     width:calc(100% - 24px)!important;
     max-width:1600px!important;
