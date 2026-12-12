@@ -1174,17 +1174,17 @@ function isQuotaError(error) {
 function errorText(error) {
   return (error && error.message) ? error.message : "خطأ غير معروف";
 }
-function quotaBlockMessage() {
+function quotaBlockMessage(action) {
   const label = quotaResetLabel(new Date(quotaBlockedUntil || quotaResetAt().getTime()));
-  return "مش قادر أحفظ دلوقتي: حصة الكتابة اليومية في قاعدة البيانات خلصت." +
+  return "مش قادر " + (action || "أحفظ") + " دلوقتي: حصة الكتابة اليومية في قاعدة البيانات خلصت." +
     (label ? " بتتجدد حوالي " + label + " بتوقيت القاهرة." : "");
 }
-function blockOnQuota(error) {
+function blockOnQuota(error, action) {
   quotaBlockedUntil = quotaResetAt().getTime();
   try { localStorage.setItem(QUOTA_KEY, String(quotaBlockedUntil)); } catch (_) {}
   if (error && !isQuotaError(error)) console.warn("Write refused", errorText(error));
   applyQuotaState();
-  return quotaBlockMessage();
+  return quotaBlockMessage(action);
 }
 function quotaIsBlocked() { return quotaBlockedUntil > Date.now(); }
 /* Every place that writes to the database asks this first, so a known-spent allowance
@@ -1756,7 +1756,8 @@ async function deleteOrder(id) {
     render();
     toast("تم حذف الطلب", "ok");
   } catch (error) {
-    toast("تعذر حذف الطلب: " + (error && error.message ? error.message : "خطأ"), "err");
+    if (isQuotaError(error)) toast(blockOnQuota(error, "أحذف الطلب"), "err");
+    else toast("تعذر حذف الطلب: " + (error && error.message ? error.message : "خطأ"), "err");
   }
 }
 
@@ -1822,7 +1823,8 @@ async function decideReview(pendingId, approve) {
     render();
     toast(approve ? "تم نشر التقييم" : "تم حذف التقييم", "ok");
   } catch (error) {
-    toast("تعذر تنفيذ الطلب: " + (error && error.message ? error.message : "خطأ"), "err");
+    if (isQuotaError(error)) toast(blockOnQuota(error, "أنفذ الطلب"), "err");
+    else toast("تعذر تنفيذ الطلب: " + (error && error.message ? error.message : "خطأ"), "err");
   }
 }
 
