@@ -241,7 +241,9 @@ img{display:block;max-width:100%}
   padding:14px;margin-bottom:12px;box-shadow:var(--shadow);
 }
 .card-block h2{margin:0 0 10px;font-size:14px;font-weight:800}
-.hint{margin:8px 0 0;color:var(--muted);font-size:11.5px;font-weight:600}
+/* The helper text under a field is small, so it needs more contrast than the muted grey
+   gives it: 11.5px grey on white measured 3.5-3.9:1, below the 4.5:1 needed at that size. */
+.hint{margin:8px 0 0;color:#5b5b56;font-size:11.5px;font-weight:600}
 .flabel{display:block;font-size:12px;font-weight:700;color:var(--body);margin:12px 0 6px}
 .flabel:first-child{margin-top:0}
 .finput{
