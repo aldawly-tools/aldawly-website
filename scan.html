@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
+<script src="/price-format.js?v=80fecabd"></script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#171717"><meta name="description" content="ماسح الدولي - امسح باركود القطعة واعرف سعرها فورًا">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -54,8 +55,8 @@ footer{text-align:center;color:#9a9da2;font-size:11px;padding:0 10px 22px}
 </main><footer>ماسح الدولي · أداة خاصة بالدولي للعدد الأصلية والمستوردة</footer>
 <script src="/firebase-config.js?v=1b44a628"></script>
 <script type="module">
-import {initializeApp} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
-import {getFirestore,collection,query,where,getDocs,limit} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js?v=cc3b0b4b";
+import {getFirestore,collection,query,where,getDocs,limit} from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js?v=2ee4d402";
 import {BrowserMultiFormatReader} from "https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/+esm";
 const $=id=>document.getElementById(id),video=$("video");let db=null,reader=null,controls=null,lastCode="",lastAt=0,installPrompt=null;
 const say=t=>$("status").textContent=t,clean=s=>String(s??"").trim();

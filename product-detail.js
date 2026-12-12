@@ -1,3 +1,5 @@
+/* prices: one shared rule, see price-format.js - whole pounds, no fractions */
+var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberFormat(l || "en-US", { maximumFractionDigits: 0 }).format(Math.round(Number(n) || 0)); }, after: function (b, p) { var q = Math.max(0, Math.min(90, Number(p) || 0)); return q ? Math.round(Number(b) * (1 - q / 100)) : Number(b); } };
 /* ===== deep-dive product presentation (added by the restyle, self-contained) =====
    Injected style + a layout pass over the markup this file already renders.
    Nothing here creates, renames or removes a hook: every element, class and data
@@ -242,7 +244,7 @@
     if(!/^[0-9]+(\.[0-9]+)?$/.test(text))return null;
     const n=Number(text);return Number.isFinite(n)&&n>0?n:null;
   }
-  function money(value){return new Intl.NumberFormat("ar-EG",{maximumFractionDigits:2}).format(value)+" \u062c.\u0645";}
+  function money(value){return DP.money(value, "ar-EG")+" \u062c.\u0645";}
   function arabicDigits(value) {
     return new Intl.NumberFormat("ar-EG", {maximumFractionDigits: 0, useGrouping: false}).format(Number(value) || 0);
   }
@@ -271,7 +273,7 @@
     const endsAt = activeBulk ? bulkEnd : (Number.isFinite(offerEnd) && !offerExpired ? offerEnd : NaN);
     return {
       base: base,
-      current: base === null ? null : (percent ? Math.round(base * (1 - percent / 100) * 100) / 100 : base),
+      current: base === null ? null : (percent ? DP.after(base, percent) : base),
       percent: percent,
       endsAt: Number.isFinite(endsAt) ? endsAt : 0
     };
@@ -283,7 +285,7 @@
       .replace(/[۰-۹]/g, function (digit) { return String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit)); })
       .replace(/(?:جنيه(?:\s*مصري)?|ج\.?م\.?|ج\.?|EGP|LE)/gi, "").replace(/[\s,،٬]/g, "");
     if (!/^\d+(?:\.\d+)?$/.test(text)) return cleanProductCopy(value);
-    return "EGP " + new Intl.NumberFormat("en-US", {maximumFractionDigits:2}).format(Number(text));
+    return "EGP " + DP.money(Number(text), "en-US");
   }
   function displayBrand(value) {
     const raw = cleanProductCopy(value);
@@ -375,7 +377,7 @@
     const offerEndsAt=timerEnabled?Date.parse(item.offerEndsAt||""):NaN;
     const offerExpired=timerEnabled&&(!Number.isFinite(offerEndsAt)||offerEndsAt<=now);
     const discountPercent = bulkInactive||offerExpired?0:Math.max(0,Math.min(90,Number(item.discountPercent)||0));
-    const finalPrice = basePrice===null?null:(discountPercent?Math.round(basePrice*(1-discountPercent/100)*100)/100:basePrice);
+    const finalPrice = basePrice===null?null:(discountPercent?DP.after(basePrice, discountPercent):basePrice);
     updateProductStructuredData(item, name, seoDescription, canonicalUrl, finalPrice);
     const price = finalPrice===null?escapeHtml(formatPrice(item.price)):(discountPercent?'<strong>'+escapeHtml(money(finalPrice))+'</strong><del>'+escapeHtml(money(basePrice))+'</del><em class="product-discount">خصم '+arabicDigits(discountPercent)+'٪</em>':escapeHtml(money(finalPrice)));
     const offerTimerHtml=Number.isFinite(offerEndsAt)&&!offerExpired?'<div id="detailOfferCountdown" class="product-offer-countdown detail-offer-countdown" data-offer-end="'+offerEndsAt+'"><div class="offer-countdown-heading"><span>⏳ ينتهي العرض خلال</span><b>عرض محدود</b></div><div class="offer-countdown-units"><span><strong data-time-unit="days">00</strong><small>يوم</small></span><span><strong data-time-unit="hours">00</strong><small>ساعة</small></span><span><strong data-time-unit="minutes">00</strong><small>دقيقة</small></span><span><strong data-time-unit="seconds">00</strong><small>ثانية</small></span></div></div>':"";

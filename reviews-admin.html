@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
+<script src="/price-format.js?v=80fecabd"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
@@ -62,9 +63,9 @@
 </main>
 <script src="firebase-config.js?v=1b44a628"></script>
 <script type="module">
-import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
+import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js?v=cc3b0b4b";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
-import { getFirestore, collection, doc, getDocs, query, orderBy, limit, updateDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
+import { getFirestore, collection, doc, getDocs, query, orderBy, limit, updateDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js?v=2ee4d402";
 
 const ADMIN_EMAILS = new Set(["elgoharemahmoud@gmail.com", "ahmedelgohare90@gmail.com"]);
 const config = window.DAWLY_FIREBASE_CONFIG || {};

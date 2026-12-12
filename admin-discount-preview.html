@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
+<script src="/price-format.js?v=80fecabd"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
@@ -445,7 +446,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border:3px solid var(
   ];
   var pct = null, startMode = "now", endMode = "none", step = 1, last = null;
   var $ = function(id){ return document.getElementById(id); };
-  function fmt(n){ return new Intl.NumberFormat("en-US", {maximumFractionDigits:2}).format(Math.round(n*100)/100); }
+  function fmt(n){ return DP.money(n, "en-US"); }
   function fmtDate(v){
     var d = v instanceof Date ? v : new Date(v);
     if(!isFinite(d.getTime())) return "";
@@ -454,7 +455,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border:3px solid var(
     return day + " · " + tm;
   }
   function after(days){ var d = new Date(); d.setDate(d.getDate()+days); return d; }
-  function newPrice(p){ return Math.round(p*(1-pct/100)*100)/100; }
+  function newPrice(p){ return DP.after(p, pct); }
 
   /* ---------- toast ---------- */
   var toastTimer = null;
@@ -500,7 +501,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border:3px solid var(
       old.classList.add("hidden"); save.classList.add("hidden"); badge.classList.add("hidden");
       return;
     }
-    var np = newPrice(PRICE), sv = Math.round((PRICE-np)*100)/100;
+    var np = newPrice(PRICE), sv = PRICE - np;
     now.innerHTML = fmt(np) + " <span>ج.م</span>";
     now.classList.add("off");
     old.textContent = fmt(PRICE) + " ج.م";
@@ -588,13 +589,13 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border:3px solid var(
     var html = "";
     html += row("الخصم", pct + "%", "على كل منتج مسعّر");
     html += row("المنتجات", PRICED + " من " + TOTAL + " منتج", (TOTAL-PRICED) + " منتج سعره «عند الاستفسار» هيتخطّى");
-    html += row("الأسعار بعد الخصم", "من " + fmt(MINP*(1-pct/100)) + " إلى " + fmt(MAXP*(1-pct/100)) + " ج.م", "قبل: من " + fmt(MINP) + " إلى " + fmt(MAXP) + " ج.م");
+    html += row("الأسعار بعد الخصم", "من " + fmt(DP.after(MINP, pct)) + " إلى " + fmt(DP.after(MAXP, pct)) + " ج.م", "قبل: من " + fmt(MINP) + " إلى " + fmt(MAXP) + " ج.م");
     html += row("البداية", startLabel(false), startMode === "now" ? "من غير ما تعمل حاجة" : "");
     html += row("النهاية", endLabel(false), endMode === "none" ? "لحد ما تلغيه بنفسك" : "");
     html += row("لو غلطت", "تراجع بضغطة", "زرار التراجع فوق، بيرجّع الأسعار زي ما كانت");
     $("sumRows").innerHTML = html;
     $("mrows").innerHTML = SAMPLES.map(function(s){
-      return "<div class=\"mrow\"><i>" + s.n + "</i><s>" + fmt(s.p) + "</s><b>" + fmt(Math.round(s.p*(1-pct/100)*100)/100) + " ج.م</b></div>";
+      return "<div class=\"mrow\"><i>" + s.n + "</i><s>" + fmt(s.p) + "</s><b>" + fmt(DP.after(s.p, pct)) + " ج.م</b></div>";
     }).join("");
   }
 
@@ -671,8 +672,8 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border:3px solid var(
     $("okRows").innerHTML =
       row("البداية", startLabel(false), "") +
       row("النهاية", endLabel(false), "") +
-      row("أرخص منتج بقى", fmt(MINP*(1-pct/100)) + " ج.م", "كان " + fmt(MINP) + " ج.م") +
-      row("أغلى منتج بقى", fmt(MAXP*(1-pct/100)) + " ج.م", "كان " + fmt(MAXP) + " ج.م");
+      row("أرخص منتج بقى", fmt(DP.after(MINP, pct)) + " ج.م", "كان " + fmt(MINP) + " ج.م") +
+      row("أغلى منتج بقى", fmt(DP.after(MAXP, pct)) + " ج.م", "كان " + fmt(MAXP) + " ج.م");
     go("ok");
     toast("اتفعّل خصم " + pct + "% على " + PRICED + " منتج (معاينة)");
   }

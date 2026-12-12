@@ -1,3 +1,5 @@
+/* prices: one shared rule, see price-format.js - whole pounds, no fractions */
+var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberFormat(l || "en-US", { maximumFractionDigits: 0 }).format(Math.round(Number(n) || 0)); }, after: function (b, p) { var q = Math.max(0, Math.min(90, Number(p) || 0)); return q ? Math.round(Number(b) * (1 - q / 100)) : Number(b); } };
 (function () {
   "use strict";
   const section = document.getElementById("popularProductsSection");
@@ -27,7 +29,7 @@
   }
 
   function money(amount) {
-    return new Intl.NumberFormat("ar-EG", {maximumFractionDigits: 2}).format(amount) + " \u062c.\u0645";
+    return DP.money(amount, "ar-EG") + " \u062c.\u0645";
   }
   function arabicDigits(value) {
     return new Intl.NumberFormat("ar-EG", {maximumFractionDigits: 0, useGrouping: false}).format(Number(value) || 0);
@@ -53,7 +55,7 @@
     const offerEnd = timerEnabled ? Date.parse(item.offerEndsAt || "") : NaN;
     const offerExpired = timerEnabled && (!Number.isFinite(offerEnd) || offerEnd <= now);
     const percent = (bulkNotStarted || bulkExpired || offerExpired) ? 0 : Math.max(0, Math.min(90, Number(item && item.discountPercent) || 0));
-    const current = base === null ? null : (percent ? Math.round(base * (1 - percent / 100) * 100) / 100 : base);
+    const current = base === null ? null : (percent ? DP.after(base, percent) : base);
     return {base: base, current: current, percent: percent};
   }
 

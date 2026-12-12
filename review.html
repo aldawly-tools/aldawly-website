@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<script src="/price-format.js?v=80fecabd"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>قيّم تجربتك — الدولي</title>
@@ -67,8 +68,8 @@
 </main>
 <script src="firebase-config.js?v=1b44a628"></script>
 <script type="module">
-import { getApps, getApp, initializeApp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
-import { collection, doc, getDoc, getFirestore, serverTimestamp, setDoc } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
+import { getApps, getApp, initializeApp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js?v=cc3b0b4b";
+import { collection, doc, getDoc, getFirestore, serverTimestamp, setDoc } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js?v=2ee4d402";
 
 const cfg = window.DAWLY_FIREBASE_CONFIG || {};
 const app = getApps().length ? getApp() : initializeApp(cfg);

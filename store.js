@@ -1,3 +1,5 @@
+/* prices: one shared rule, see price-format.js - whole pounds, no fractions */
+var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberFormat(l || "en-US", { maximumFractionDigits: 0 }).format(Math.round(Number(n) || 0)); }, after: function (b, p) { var q = Math.max(0, Math.min(90, Number(p) || 0)); return q ? Math.round(Number(b) * (1 - q / 100)) : Number(b); } };
 (() => {
   let products = Array.isArray(window.DAWLY_PRODUCTS) ? window.DAWLY_PRODUCTS : [];
   const isHomePage = document.querySelector('main[data-page="home"]') !== null;
@@ -279,7 +281,7 @@
     return Number.isFinite(amount) && amount > 0 ? amount : null;
   }
   function money(amount) {
-    return new Intl.NumberFormat("ar-EG", {maximumFractionDigits:2}).format(amount) + " \u062c.\u0645";
+    return DP.money(amount, "ar-EG") + " \u062c.\u0645";
   }
   function arabicDigits(value) {
     return new Intl.NumberFormat("ar-EG", {maximumFractionDigits: 0, useGrouping: false}).format(Number(value) || 0);
@@ -314,7 +316,7 @@
     const percent=(bulkNotStarted||bulkExpired||offerExpired)?0:Math.max(0,Math.min(90,Number(item && item.discountPercent)||0));
     const activeBulk=hasBulkSchedule&&!bulkNotStarted&&!bulkExpired;
     const endsAt=activeBulk?bulkEnd:(Number.isFinite(offerEnd)&&!offerExpired?offerEnd:NaN);
-    return {base:base,current:base===null?null:(percent?Math.round(base*(1-percent/100)*100)/100:base),percent:percent,endsAt:Number.isFinite(endsAt)?endsAt:0};
+    return {base:base,current:base===null?null:(percent?DP.after(base, percent):base),percent:percent,endsAt:Number.isFinite(endsAt)?endsAt:0};
   }
   function productCurrentPrice(item){return productPricing(item).current;}
 

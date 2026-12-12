@@ -1,3 +1,5 @@
+/* prices: one shared rule, see price-format.js - whole pounds, no fractions */
+var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberFormat(l || "en-US", { maximumFractionDigits: 0 }).format(Math.round(Number(n) || 0)); }, after: function (b, p) { var q = Math.max(0, Math.min(90, Number(p) || 0)); return q ? Math.round(Number(b) * (1 - q / 100)) : Number(b); } };
 /* Preview: editorial block home page. Additive, preview route only. */
 (function () {
   var A = function (list) { return Array.prototype.slice.call(list); };
@@ -11,7 +13,7 @@
     return isFinite(n) && n > 0 ? n : null;
   }
   function money(n) {
-    return new Intl.NumberFormat('ar-EG', { maximumFractionDigits: 2 }).format(n) + ' ج.م';
+    return DP.money(n, "ar-EG") + ' ج.م';
   }
   function ar(n) {
     return new Intl.NumberFormat('ar-EG', { maximumFractionDigits: 0 }).format(Number(n) || 0);
@@ -179,7 +181,7 @@
     var priceHtml = pr.base === null
       ? '<span class="ed-pr">السعر عند الاستفسار</span>'
       : pr.pct
-        ? '<span class="ed-pr">' + money(Math.round(pr.base * (1 - pr.pct / 100) * 100) / 100) + '<del>' + money(pr.base) + '</del></span>'
+        ? '<span class="ed-pr">' + money(DP.after(pr.base, pr.pct)) + '<del>' + money(pr.base) + '</del></span>'
         : '<span class="ed-pr">' + money(pr.base) + '</span>';
     var action = pr.base === null
       ? '<a class="ed-wa" href="https://wa.me/201024787222?text=' + encodeURIComponent('عايز أعرف سعر ' + name) + '" target="_blank" rel="noopener">اطلب على واتساب</a>'

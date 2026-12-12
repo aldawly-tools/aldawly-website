@@ -1,3 +1,5 @@
+/* prices: one shared rule, see price-format.js - whole pounds, no fractions */
+var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberFormat(l || "en-US", { maximumFractionDigits: 0 }).format(Math.round(Number(n) || 0)); }, after: function (b, p) { var q = Math.max(0, Math.min(90, Number(p) || 0)); return q ? Math.round(Number(b) * (1 - q / 100)) : Number(b); } };
 /* لوحة الإدارة — الدولي
    A second, mobile-first admin page beside /admin. It reads the catalogue from the same
    products.json the shop serves and writes through the same Firestore documents and the
@@ -88,13 +90,13 @@ function digits(value) {
   return Number.isFinite(num) && num > 0 ? num : null;
 }
 function money(num) {
-  return Number(num || 0).toLocaleString("en-US", { maximumFractionDigits: 0 });
+  return DP.money(num, "en-US");
 }
 function priceOf(product) {
   const base = digits(product.price);
   const percent = Math.max(0, Math.min(90, Number(product.discountPercent) || 0));
   if (base == null) return { kind: "inquiry" };
-  if (percent > 0) return { kind: "sale", base, after: Math.round(base * (1 - percent / 100)), percent };
+  if (percent > 0) return { kind: "sale", base, after: DP.after(base, percent), percent };
   return { kind: "fixed", base };
 }
 const PLACEHOLDER = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(

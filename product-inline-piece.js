@@ -1,3 +1,5 @@
+/* prices: one shared rule, see price-format.js - whole pounds, no fractions */
+var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberFormat(l || "en-US", { maximumFractionDigits: 0 }).format(Math.round(Number(n) || 0)); }, after: function (b, p) { var q = Math.max(0, Math.min(90, Number(p) || 0)); return q ? Math.round(Number(b) * (1 - q / 100)) : Number(b); } };
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
 import { getFirestore, doc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
@@ -44,7 +46,7 @@ import { getFirestore, doc, updateDoc, serverTimestamp } from "https://www.gstat
   }
 
   function money(amount) {
-    return "EGP " + new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(amount);
+    return "EGP " + DP.money(amount, "en-US");
   }
 
   function clampPercent(value) {
@@ -74,7 +76,7 @@ import { getFirestore, doc, updateDoc, serverTimestamp } from "https://www.gstat
   function effectivePrice(base, percent) {
     if (base === null) return null;
     if (!percent) return base;
-    return Math.round(base * (1 - percent / 100) * 100) / 100;
+    return DP.after(base, percent);
   }
 
   /* ---------- product lookup ---------- */

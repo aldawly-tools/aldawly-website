@@ -2,6 +2,7 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
+<script src="/price-format.js?v=80fecabd"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b0d10">
@@ -563,7 +564,7 @@ function cartTotals(){
   return {total:total,orig:orig,priced:priced,items:items,units:units};
 }
 function cartUnits(){var n=0;CART.forEach(function(l){if(cartFind(l.id))n+=l.qty});return n}
-function moneyAr(n){try{return new Intl.NumberFormat('ar-EG',{maximumFractionDigits:2}).format(n)+' ج.م'}catch(e){return fmt(n)}}
+function moneyAr(n){try{return DP.money(n,'ar-EG')+' ج.م'}catch(e){return fmt(n)}}
 function arDig(n){try{return new Intl.NumberFormat('ar-EG',{maximumFractionDigits:0,useGrouping:false}).format(Number(n)||0)}catch(e){return String(n)}}
 function pBrand(p){return String((p&&p.brand)||'').replace(/[()]/g,'').trim()}
 function pCode(p){return String((p&&(p.sku||p.code||p.model||p.partNumber))||'')}
@@ -821,7 +822,7 @@ function aldInit(){
  var settled=false,finish=function(v){if(!settled){settled=true;aldRecord(v)}};
  setTimeout(function(){finish({ok:false,admin:false})},8000);
  Promise.all([
-  import('https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js'),
+  import('https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js?v=cc3b0b4b'),
   import('https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js')
  ]).then(function(m){
   var app=m[0].getApps().length?m[0].getApps()[0]:m[0].initializeApp(window.DAWLY_FIREBASE_CONFIG);

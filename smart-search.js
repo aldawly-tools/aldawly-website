@@ -1,3 +1,5 @@
+/* prices: one shared rule, see price-format.js - whole pounds, no fractions */
+var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberFormat(l || "en-US", { maximumFractionDigits: 0 }).format(Math.round(Number(n) || 0)); }, after: function (b, p) { var q = Math.max(0, Math.min(90, Number(p) || 0)); return q ? Math.round(Number(b) * (1 - q / 100)) : Number(b); } };
 /* Dawly Smart Search — suggestions over the existing live catalog; does not replace store.js filtering. */
 (function () {
   "use strict";
@@ -91,7 +93,7 @@
     return Number.isFinite(amount) && amount > 0 ? amount : null;
   }
   function money(amount) {
-    return "EGP " + new Intl.NumberFormat("en-US", {maximumFractionDigits: 2}).format(amount);
+    return "EGP " + DP.money(amount, "en-US");
   }
   function productPricing(item) {
     var base = parsePrice(item && item.price);
@@ -105,7 +107,7 @@
     var offerEnd = timerEnabled ? Date.parse(item.offerEndsAt || "") : NaN;
     var offerExpired = timerEnabled && (!Number.isFinite(offerEnd) || offerEnd <= now);
     var percent = (bulkNotStarted || bulkExpired || offerExpired) ? 0 : Math.max(0, Math.min(90, Number(item && item.discountPercent) || 0));
-    var current = base === null ? null : (percent ? Math.round(base * (1 - percent / 100) * 100) / 100 : base);
+    var current = base === null ? null : (percent ? DP.after(base, percent) : base);
     return {base: base, current: current, percent: percent};
   }
   function priceMarkup(item) {

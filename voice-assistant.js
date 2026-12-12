@@ -1,3 +1,5 @@
+/* prices: one shared rule, see price-format.js - whole pounds, no fractions */
+var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberFormat(l || "en-US", { maximumFractionDigits: 0 }).format(Math.round(Number(n) || 0)); }, after: function (b, p) { var q = Math.max(0, Math.min(90, Number(p) || 0)); return q ? Math.round(Number(b) * (1 - q / 100)) : Number(b); } };
 /* Dawly Free Voice Assistant — browser speech APIs, no paid AI key. */
 (function () {
   "use strict";
@@ -169,7 +171,7 @@
   function priceText(p){
     var raw=p.price;
     if(raw==null||raw==="")return "السعر غير مسجل";
-    if(typeof raw==="number")return new Intl.NumberFormat("en-US",{maximumFractionDigits:2}).format(raw)+" جنيه";
+    if(typeof raw==="number")return DP.money(raw, "en-US")+" جنيه";
     var normalized=String(raw)
       .replace(/[٠-٩]/g,function(d){return String("٠١٢٣٤٥٦٧٨٩".indexOf(d));})
       .replace(/[۰-۹]/g,function(d){return String("۰۱۲۳۴۵۶۷۸۹".indexOf(d));})
@@ -183,8 +185,8 @@
     var activeBulk=hasBulk&&Number.isFinite(start)&&Number.isFinite(end)&&now>=start&&now<end;
     var activeTimer=p.offerTimerEnabled===true&&Number.isFinite(timerEnd)&&timerEnd>now;
     var discount=(activeBulk||activeTimer)?Math.max(0,Math.min(90,Number(p.discountPercent)||0)):0;
-    var current=discount?Math.round(amount*(1-discount/100)*100)/100:amount;
-    return new Intl.NumberFormat("en-US",{maximumFractionDigits:2}).format(current)+" جنيه"+(discount?" بعد خصم "+discount+"%":"");
+    var current=discount?DP.after(amount, discount):amount;
+    return DP.money(current, "en-US")+" جنيه"+(discount?" بعد خصم "+discount+"%":"");
   }
   function productSearchText(p){
     var fields=["name","title","productName","brand","brandName","manufacturer","cat","category","desc","description","specs","sku","code","barcode","barCode","ean","model","id","tasks","tags","type"];
@@ -290,8 +292,8 @@
       var brand=String(p.brand||p.brandName||p.manufacturer||"الدولي");
       var percent=Math.max(0,Math.min(90,Number(p.discountPercent)||0));
       var raw=String(p.price==null?"":p.price).replace(/[٠-٩]/g,function(d){return String("٠١٢٣٤٥٦٧٨٩".indexOf(d));}).replace(/[۰-۹]/g,function(d){return String("۰۱۲۳۴۵۶۷۸۹".indexOf(d));}).replace(/[^0-9.]/g,"");
-      var base=Number(raw),current=Math.round(base*(1-percent/100)*100)/100;
-      var money=function(n){return new Intl.NumberFormat("en-US",{maximumFractionDigits:2}).format(n)+" جنيه";};
+      var base=Number(raw),current=DP.after(base, percent);
+      var money=function(n){return DP.money(n, "en-US")+" جنيه";};
       var url=location.origin+"/product?id="+encodeURIComponent(String(id));
       var directImage=String(p.image||p.imageUrl||p.photo||(Array.isArray(p.images)?p.images.find(function(x){return typeof x==="string"&&(x.indexOf("http://")===0||x.indexOf("https://")===0);}):"")||"").trim();
       var imageId=(Array.isArray(p.imageIds)&&p.imageIds.find(Boolean))||p.imageId||p.imageID||"";
