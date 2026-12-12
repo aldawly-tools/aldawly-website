@@ -153,3 +153,23 @@
 }
 .product-card .product-price{margin-top:2px}
 .product-card .card-cart-actions{margin-top:auto !important;padding-top:8px !important}
+
+/* The catalog grid clamps its names with an ID selector, so the same rule is
+   written once more with that ID to win without a war of !important. */
+#productGrid .product-name,
+#productGrid .product-card .product-name{
+  font-size:var(--c-name) !important;
+  line-height:1.4 !important;
+  font-weight:800 !important;
+  color:var(--c-ink) !important;
+  display:block !important;
+  height:auto !important;
+  max-height:none !important;
+  min-height:calc(var(--c-name) * 1.4 * 3) !important;
+  overflow:visible !important;
+  -webkit-line-clamp:unset !important;
+  -webkit-box-orient:initial !important;
+  text-wrap:balance;
+  overflow-wrap:anywhere;
+  padding-bottom:2px;
+}
