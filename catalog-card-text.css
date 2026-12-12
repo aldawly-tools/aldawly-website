@@ -1,0 +1,69 @@
+/* catalog-card-text.css - v1
+   Keeps the text of a catalogue card inside the card at every width.
+   Why: product names and the specs/brand line were being cut mid-word and, on narrow
+   cards, pushed past the card edge. The title's line clamp was set without the box
+   display that makes clamping work, and the specs line was allowed to grow wider than
+   the card. Nothing else on the site is styled here. */
+
+.catalog-card,
+.home-shelf-card{
+  min-width:0 !important;
+  overflow:hidden !important;
+}
+
+/* the body of the card is a squeezed flex/grid child: let it shrink */
+.catalog-card .product-info,
+.home-shelf-card .product-info{
+  min-width:0 !important;
+  max-width:100% !important;
+  overflow:hidden !important;
+}
+.catalog-card .product-info > *,
+.home-shelf-card .product-info > *{
+  min-width:0 !important;
+  max-width:100% !important;
+}
+
+/* product name: at most two lines, ellipsis inside the card, long tokens break */
+.catalog-card .product-name,
+.home-shelf-card .product-name{
+  display:-webkit-box !important;
+  -webkit-box-orient:vertical !important;
+  -webkit-line-clamp:2 !important;
+  line-clamp:2 !important;
+  overflow:hidden !important;
+  text-overflow:ellipsis !important;
+  line-height:1.38 !important;
+  max-height:2.76em !important;
+  min-height:2.76em;
+  overflow-wrap:anywhere !important;
+  word-break:break-word !important;
+}
+.catalog-card .product-name a,
+.catalog-card .product-name span,
+.home-shelf-card .product-name a,
+.home-shelf-card .product-name span{
+  display:inline !important;
+  overflow-wrap:anywhere !important;
+  word-break:break-word !important;
+}
+
+/* specs / brand line: one line, ellipsis, never wider than the card */
+.catalog-card .dy-card-specs,
+.home-shelf-card .dy-card-specs,
+.catalog-card .product-category,
+.home-shelf-card .product-category,
+.catalog-card .product-brand,
+.home-shelf-card .product-brand{
+  display:block !important;
+  max-width:100% !important;
+  overflow:hidden !important;
+  text-overflow:ellipsis !important;
+  white-space:nowrap !important;
+}
+
+/* keep card heights even so the shelf does not jump */
+.catalog-card .product-price,
+.home-shelf-card .product-price{
+  min-height:1.5em;
+}
