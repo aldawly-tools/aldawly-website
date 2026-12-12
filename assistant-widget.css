@@ -523,7 +523,15 @@ a.dawly-bot-product .dawly-bot-product-info .dawly-bot-product-open{
 
 /* Mobile full-screen assistant layout: compact header, larger chat, pinned composer. */
 @media (max-width: 600px) {
-  html, body.dawly-assistant-page {
+  body.dawly-assistant-page {
+    min-height: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+  /* Lock the page scroll only on the assistant page itself. This used to target a bare
+     html selector inside the phone media query, which stopped every page on the site
+     from scrolling on phones. */
+  html:has(body.dawly-assistant-page) {
     min-height: 100%;
     height: 100%;
     overflow: hidden;
