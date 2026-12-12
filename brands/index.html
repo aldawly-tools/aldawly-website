@@ -386,12 +386,18 @@
    .catch(function(){return fetch('/api/catalog',{credentials:'same-origin'}).then(function(r){return r.json();});});
  }
  catalogFetch().then(function(data){
-  var list=(data&&(data.products||data.items))||[];
+  var list=Array.isArray(data)?data:((data&&(data.products||data.items))||[]);
   var counts={};
+  /* Map each brand label onto the slug the tiles actually use, so a brand that is
+     listed on the page never falls back to a hard-coded slug table that can drift. */
+  var tileSlugs={};
+  Array.prototype.forEach.call(document.querySelectorAll('[data-brand-slug]'),function(tile){
+   var raw=tile.getAttribute('data-brand-slug'); if(!raw)return; tileSlugs[nb(raw)]=raw;
+  });
   list.forEach(function(item){
    if(item&&item.hiddenFromStore===true)return;
    var b=brandOf(item); if(!b)return;
-   var slug=SLUG[nb(b)]; if(!slug)return;
+   var slug=tileSlugs[nb(b)]||SLUG[nb(b)]; if(!slug)return;
    counts[slug]=(counts[slug]||0)+1;
   });
   Array.prototype.forEach.call(document.querySelectorAll('[data-brand-slug]'),function(tile){
@@ -991,8 +997,7 @@ var categories=document.getElementById('dawlyDockCategories');if(categories)cate
 #v3root#v3root .product-card .product-price.price-on-request{
   display:block !important;margin:8px 0 0 !important;padding:0 !important;
   font-size:13px !important;font-weight:600 !important;line-height:1.6 !important;
-  color:#6B7280 !important;-webkit-text-fill-color:#6B7280 !important;
-  background:transparent !important;border:0 !important;border-radius:0 !important;
+  color:#6B7280 !important;-webkit-text-fill-color:#6B7280 !important;  background:transparent !important;border:0 !important;border-radius:0 !important;
   box-shadow:none !important;min-height:0 !important;width:auto !important;
   letter-spacing:0 !important;text-transform:none !important;white-space:normal !important;
 }
@@ -1299,5 +1304,4 @@ var categories=document.getElementById('dawlyDockCategories');if(categories)cate
 })();
 </script>
 </body></html>
-
 
