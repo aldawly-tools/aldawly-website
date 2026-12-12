@@ -236,7 +236,8 @@ if (!config.apiKey || !config.projectId) {
     // Refresh a local copy at most once every five minutes. Cloudflare serves the
     // shared catalog cache, so customer browsers no longer read every product
     // document directly from Firestore.
-    if (!cached || !cached.products.length || cacheAge > 5 * 60 * 1000) {
+    if (true) { /* always revalidate: products.json is max-age=0, must-revalidate with an ETag,
+                      so this costs a 304 and the listing never keeps an old price */
       refreshCatalog();
     }
 
