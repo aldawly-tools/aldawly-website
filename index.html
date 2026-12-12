@@ -37,11 +37,13 @@ h1 em{font-style:normal;color:#ff3b45}
 .sec h2{margin:0;font-size:17px;font-weight:900;letter-spacing:-.2px}
 .sec .link{font-size:12px;color:#96a1ad;font-weight:700}
 .row{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:10px;align-items:center;background:#12161b;border:1px solid #1f2730;border-radius:15px;padding:9px;overflow:hidden}
+.rtext{display:flex;flex-direction:column;gap:3px;min-width:0}
+.racts{display:flex;align-items:center;gap:8px;flex:none}
 .thumb{width:72px;height:72px;border-radius:11px;background:#fff;position:relative;overflow:hidden}
 .thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;padding:5px;box-sizing:border-box;display:block}
 .row h3{margin:0;font-size:12.8px;font-weight:700;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.row .meta{font-size:10.5px;color:#828d99;margin-top:3px;font-weight:700}
-.row .p{font-size:13.5px;font-weight:900;white-space:nowrap;text-align:end}
+.row .meta{font-size:10.5px;color:#828d99;margin-top:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .p{font-size:13.5px;font-weight:900;white-space:nowrap;text-align:start;margin-top:2px}
 .row .p s{display:block;font-size:10.5px;color:#727d89;font-weight:600}
 .row .p small{display:block;font-size:10.5px;color:#8e99a5;font-weight:700}
 .wabtn{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:11px;background:#1e7a4b;color:#fff;border:1px solid #2b9a61}
@@ -533,9 +535,12 @@ var ALL=[],byId={},q='',group='',activeKit='e';
 function bkey(b){return String(b||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z]/g,'')}
 
 function rowHTML(p){
+  /* The row gives the text everything the photo and the two buttons do not take,
+     so the name and the category get the room that is actually there instead of a
+     fixed column width. The price sits with the text, never squeezed by the buttons. */
   return '<div class="row product-card"><a class="thumb" href="/product?id='+p.id+'"><img src="'+esc(imgOf(p))+'" alt="" loading="lazy"></a>'+
-  '<a href="/product?id='+p.id+'"><h3>'+esc(cleanName(p.name))+'</h3><span class="meta">'+esc((p.brand||'').replace(/[()]/g,'').trim()||'الدولي')+' · '+esc(p.catGroup||p.cat||'')+'</span></a>'+
-  '<span style="display:flex;align-items:center;gap:8px"><span class="p product-price">'+priceHTML(p)+'</span><button class="rowadd" type="button" data-add="'+esc(String(p.id))+'" aria-label="أضف للسلة">+</button><a class="wabtn" data-ord="1" data-ord-count="1" data-ord-name="'+esc(cleanName(p.name))+'" href="'+waLink(orderText(p))+'" aria-label="اطلب على واتساب">'+waIcon()+'</a></span></div>';
+  '<div class="rtext"><a href="/product?id='+p.id+'"><h3>'+esc(cleanName(p.name))+'</h3></a><span class="meta">'+esc((p.brand||'').replace(/[()]/g,'').trim()||'الدولي')+' · '+esc(p.catGroup||p.cat||'')+'</span><span class="p product-price">'+priceHTML(p)+'</span></div>'+
+  '<div class="racts"><button class="rowadd" type="button" data-add="'+esc(String(p.id))+'" aria-label="أضف للسلة">+</button><a class="wabtn" data-ord="1" data-ord-count="1" data-ord-name="'+esc(cleanName(p.name))+'" href="'+waLink(orderText(p))+'" aria-label="اطلب على واتساب">'+waIcon()+'</a></div></div>';
 }
 function cardHTML(p){
   var c=cur(p),u='/product?id='+p.id;
