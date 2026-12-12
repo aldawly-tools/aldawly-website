@@ -467,7 +467,7 @@ import { getFirestore, doc, updateDoc, serverTimestamp } from "https://www.gstat
       var id = badge.getAttribute("data-product-view-count");
       var num = badge.querySelector("[data-view-number]");
       if (!id || !num) return;
-      badge.style.display = "inline-flex";
+      badge.classList.add("is-owner");
       if (badge.getAttribute("data-view-filled") === id) return;
       badge.setAttribute("data-view-filled", id);
       fetch("/api/product-view-count?productId=" + encodeURIComponent(id), { headers: { accept: "application/json" }, cache: "no-store" })

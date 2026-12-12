@@ -43,3 +43,12 @@ html body#v3root#v3root#v3root .product-view-count strong,
   -webkit-text-fill-color:#ffffff !important;
   font-weight:900 !important;
 }
+
+/* the product visit count is owner-only: the badge stays out of the page unless the
+   owner script marks it, and no id-level display rule can pull it back in */
+html body#v3root#v3root#v3root .product-view-count,
+html body .product-view-count,
+.product-view-count{display:none !important}
+html body#v3root#v3root#v3root .product-view-count.is-owner,
+html body .product-view-count.is-owner,
+.product-view-count.is-owner{display:inline-flex !important;align-items:center;gap:7px !important}
