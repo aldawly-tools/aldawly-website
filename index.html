@@ -345,6 +345,22 @@ html #cartDrawer #dawlyReviewAsk .dra-hint{color:#7c8894!important;-webkit-text-
  .kitcard .kp{font-size:16px}
 }
 
+
+/* v11: أطقم الحرف as compact stacked rows (the chosen direction), same markup and same click behaviour */
+#kitrow{display:flex!important;flex-direction:column!important;gap:9px!important;margin:0!important;padding:0!important;overflow:visible!important;grid-template-columns:none!important}
+#kitrow .kitcard{flex:none!important;width:100%!important;display:flex!important;flex-direction:row!important;align-items:center!important;gap:12px!important;padding:10px 14px!important;border-radius:15px!important;background:#12161b!important;border:1px solid #1f2730!important;position:relative!important;text-align:start!important}
+#kitrow .kitcard .kph{width:38px!important;height:38px!important;flex:0 0 38px!important;aspect-ratio:auto!important;border-radius:11px!important;background:#1a2129!important;overflow:hidden!important;position:relative!important;border:0!important}
+#kitrow .kitcard .kph::after{display:none!important}
+#kitrow .kitcard .kph img{position:static!important;inset:auto!important;width:32px!important;height:32px!important;margin:3px auto!important;display:block!important;object-fit:contain!important;transform:none!important}
+#kitrow .kitcard .kbody{flex:1 1 auto!important;min-width:0!important;display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-areas:"nm pr" "ct pr"!important;align-items:center!important;column-gap:12px!important;row-gap:1px!important;padding:0!important;text-align:start!important}
+#kitrow .kitcard .kbody b{grid-area:nm!important;font-size:14px!important;font-weight:900!important;color:#eef1f4!important;line-height:1.45!important;min-width:0!important}
+#kitrow .kitcard .kbody small{grid-area:ct!important;font-size:10.5px!important;color:#8b95a1!important;font-weight:700!important;line-height:1.3!important}
+#kitrow .kitcard .kp{grid-area:pr!important;margin:0!important;display:flex!important;flex-direction:column!important;align-items:flex-end!important;gap:1px!important;font-size:14.5px!important;font-weight:900!important;color:#fff!important;white-space:nowrap!important;text-align:left!important}
+#kitrow .kitcard .kp em{font-size:9.5px!important;color:#8b95a1!important;margin:0!important;background:none!important;border:0!important;padding:0!important;font-weight:700!important}
+#kitrow .kitcard.on{background:linear-gradient(270deg,rgba(225,29,38,.18),rgba(18,22,27,1) 62%)!important;border-color:#e11d26!important;box-shadow:none!important}
+#kitrow .kitcard.on::before{content:"";position:absolute;inset-inline-start:0;top:11px;bottom:11px;width:3px;border-radius:3px;background:#e11d26;z-index:2}
+#kitrow .kitcard.on::after{display:none!important}
+#kitrow .kitcard.on .kbody b::after{content:"مختار";display:inline-block;margin-inline-start:7px;background:#e11d26;color:#fff;font-size:9px;font-weight:900;padding:2px 7px;border-radius:999px;vertical-align:middle;line-height:1.5}
 </style>
 <link rel="manifest" href="/manifest.webmanifest?v=png-real-20261113">
 <link rel="icon" href="/assets/app-icon-192.png" type="image/png" sizes="192x192">
