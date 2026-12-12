@@ -389,6 +389,20 @@ html #cartDrawer #dawlyReviewAsk .dra-hint{color:#7c8894!important;-webkit-text-
   #kitrow .kitcard .kbody b{font-size:13.5px!important}
   #kitrow .kitcard .kp .kpn b{font-size:13.5px!important}
 }
+
+/* ---- v14: a brand tile lifts and glows white under the pointer (no layout shift) ---- */
+@media (hover:hover) and (pointer:fine){
+  #brow .bcard{transition:transform .18s ease!important;will-change:transform}
+  #brow .bcard .bl{transition:box-shadow .18s ease!important}
+  #brow .bcard:hover{transform:translateY(-2px)!important}
+  #brow .bcard:hover .bl{box-shadow:0 0 0 1px rgba(255,255,255,.55),0 0 20px rgba(255,255,255,.30),0 8px 18px rgba(0,0,0,.45)!important}
+  #brow .bcard:hover{color:#fff!important}
+}
+@media (hover:none),(pointer:coarse){
+  #brow .bcard,#brow .bcard .bl{transition:none!important}
+  #brow .bcard:hover{transform:none!important}
+  #brow .bcard:hover .bl{box-shadow:none!important}
+}
 </style>
 <link rel="manifest" href="/manifest.webmanifest?v=png-real-20261113">
 <link rel="icon" href="/assets/app-icon-192.png" type="image/png" sizes="192x192">
