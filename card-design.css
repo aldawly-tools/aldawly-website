@@ -194,3 +194,64 @@ html body #productGrid .product-card .product-info .product-name{
   overflow-wrap:anywhere;
   padding-bottom:2px;
 }
+
+/* ===== the hover: one soft red glow, everywhere =====
+   A customer who looks away must still see which card they were on. One rule
+   for every surface that is a thing you can open: product cards on the home
+   grids and the catalog, the kit rows, the category chips, the brand chips and
+   the nav. It is a glow and a two pixel lift, never a badge and never a colour
+   change on the photo. Nothing here runs on a touch screen, so a tap opens the
+   card and leaves nothing lit behind it. */
+@media(hover:hover){
+  .product-card,
+  .chip,
+  .nav-link,
+  .brand-filter-list > *,
+  .dawly-app-dock a,
+  .dawly-app-dock button{
+    transition:border-color .18s ease, box-shadow .22s ease, transform .18s ease, background-color .18s ease;
+  }
+  html body .product-card:hover,
+  html body .product-card:focus-within{
+    border-color:#e11d26 !important;
+    box-shadow:0 0 0 1px rgba(225,29,38,.42) inset,
+               0 0 0 1px rgba(225,29,38,.30),
+               0 20px 40px -30px rgba(225,29,38,.95) !important;
+    transform:translateY(-2px);
+    position:relative;
+    z-index:3;
+  }
+  html body .product-card:hover .pimg img,
+  html body .product-card:hover .thumb img,
+  html body .product-card:focus-within .pimg img,
+  html body .product-card:focus-within .thumb img{
+    transform:scale(1.045);
+    transition:transform .42s ease;
+  }
+  .pcard .pimg img,
+  .row.product-card .thumb img{transition:transform .42s ease}
+  .chip:hover,
+  .chip:focus-visible{
+    border-color:rgba(225,29,38,.75) !important;
+    box-shadow:0 0 0 1px rgba(225,29,38,.35) inset, 0 10px 22px -16px rgba(225,29,38,.95);
+    color:#fff;
+  }
+  .chip.on:hover{border-color:#e11d26 !important}
+  .nav-link:hover,
+  .nav-link:focus-visible{
+    box-shadow:0 0 0 1px rgba(225,29,38,.35) inset, 0 10px 22px -16px rgba(225,29,38,.9);
+  }
+  .brand-filter-list > *:hover,
+  .brand-filter-list > *:focus-visible{
+    border-color:rgba(225,29,38,.7) !important;
+    box-shadow:0 0 0 1px rgba(225,29,38,.30) inset;
+  }
+  .dawly-app-dock a:hover,
+  .dawly-app-dock button:hover{
+    box-shadow:0 0 0 1px rgba(225,29,38,.35) inset, 0 10px 22px -14px rgba(225,29,38,.9);
+  }
+}
+/* a keyboard user gets the same glow as a mouse user, and a touch user gets none */
+@media(hover:none){
+  html body .product-card:hover{transform:none}
+}
