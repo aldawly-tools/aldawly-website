@@ -372,6 +372,23 @@ html #cartDrawer #dawlyReviewAsk .dra-hint{color:#7c8894!important;-webkit-text-
   .kitcard .kp .kpn b{font-size:14px}
   .kitcard .kp .kpn s{font-size:11px}
 }
+
+/* ---- v13: each kit row reads in one line — tile, name (+«مختار»), pieces, price block ---- */
+#kitrow .kitcard{padding:11px 14px!important;gap:11px!important}
+#kitrow .kitcard .kbody{grid-template-columns:minmax(0,1fr) auto auto!important;grid-template-areas:"nm ct pr"!important;align-items:center!important;column-gap:11px!important;row-gap:0!important}
+#kitrow .kitcard .kbody b{font-size:14.5px!important;line-height:1.35!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#kitrow .kitcard .kbody small{font-size:11px!important;white-space:nowrap!important}
+#kitrow .kitcard .kp{align-items:flex-start!important;gap:2px!important;text-align:start!important}
+#kitrow .kitcard .kp .kpn{display:block!important}
+#kitrow .kitcard .kp .kpn b{display:block!important;font-size:15px!important;font-weight:900!important;color:#fff!important;letter-spacing:-.3px!important;line-height:1.25!important}
+#kitrow .kitcard .kp .klabels{display:flex!important;align-items:center!important;gap:6px!important;white-space:nowrap!important}
+#kitrow .kitcard .kp .klabels s{font-size:10.5px!important;font-weight:700!important;color:#7d8794!important;-webkit-text-fill-color:#7d8794!important;text-decoration:line-through!important}
+#kitrow .kitcard .kp .kdisc{font-style:normal!important;font-size:9px!important;font-weight:900!important;padding:1px 5px!important;border-radius:5px!important;background:#fff0f1!important;color:#b70e1b!important;-webkit-text-fill-color:#b70e1b!important;line-height:1.5!important}
+#kitrow .kitcard.on .kp .kdisc{background:#2a1216!important;color:#ffc9cc!important;-webkit-text-fill-color:#ffc9cc!important}
+@media (max-width:430px){
+  #kitrow .kitcard .kbody b{font-size:13.5px!important}
+  #kitrow .kitcard .kp .kpn b{font-size:14px!important}
+}
 </style>
 <link rel="manifest" href="/manifest.webmanifest?v=png-real-20261113">
 <link rel="icon" href="/assets/app-icon-192.png" type="image/png" sizes="192x192">
@@ -673,8 +690,8 @@ function renderCats(){
 function kitPriceHTML(now,base,hasDisc){
   if(!hasDisc)return '<span class="kpn"><b>'+fmt(now)+'</b></span>';
   var pct=base?Math.round((base-now)/base*100):0;
-  return '<span class="kpn"><b>'+fmt(now)+'</b><s>'+fmt(base)+'</s></span>'+
-         '<span class="klabels"><em class="kdisc">خصم '+pct+'٪</em><em>بعد الخصم</em></span>';
+  return '<span class="kpn"><b>'+fmt(now)+'</b></span>'+
+         '<span class="klabels"><s>'+fmt(base)+'</s><em class="kdisc">خصم '+pct+'٪</em></span>';
 }
 function renderKits(){
   document.getElementById('kitrow').innerHTML=KITS.map(function(k){
