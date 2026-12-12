@@ -113,9 +113,9 @@
 .pcard .pprice{margin-top:2px}
 
 /* ---- the catalog card (store.js): same hierarchy, same rhythm ---- */
-.product-card .product-name,
-.product-card .product-name a,
-.product-card .product-name-link{
+html body .product-card .product-info .product-name,
+html body .product-card .product-name a,
+html body .product-card .product-name-link{
   font-size:var(--c-name) !important;
   line-height:1.4 !important;
   font-weight:800 !important;
@@ -156,8 +156,9 @@
 
 /* The catalog grid clamps its names with an ID selector, so the same rule is
    written once more with that ID to win without a war of !important. */
-#productGrid .product-name,
-#productGrid .product-card .product-name{
+html body #productGrid .product-card .product-name,
+html body #productGrid .product-info .product-name,
+html body #productGrid .product-name{
   font-size:var(--c-name) !important;
   line-height:1.4 !important;
   font-weight:800 !important;
