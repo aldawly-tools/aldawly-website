@@ -222,7 +222,7 @@ function catalogueNameKey(value) {
 }
 /* Fields a bulk or delete update may change. Everything else in the file is left exactly as
    it is, so a bulk price run cannot quietly rewrite a name or an image. */
-const CATALOGUE_PATCH_FIELDS = ["name","brand","brandLogoImageId","cat","catGroup","desc","specs","price","stock","discountPercent","bulkDiscountStartsAt","bulkDiscountEndsAt","offerTimerEnabled","offerEndsAt","icon","featured","featuredOrder","availability","hiddenFromStore","image","imageId","imageIds","barcode","tasks"];
+const CATALOGUE_PATCH_FIELDS = ["name","brand","brandLogoImageId","cat","catGroup","desc","specs","price","stock","discountPercent","saleByPiece","bulkDiscountStartsAt","bulkDiscountEndsAt","offerTimerEnabled","offerEndsAt","icon","featured","featuredOrder","availability","hiddenFromStore","image","imageId","imageIds","barcode","tasks"];
 const PRODUCT_IMAGE_PATH_PREFIX = "assets/products/";
 
 async function commitCatalogFile(env, products, message) {

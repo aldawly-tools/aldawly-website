@@ -354,7 +354,27 @@ import { getFirestore, doc, updateDoc, serverTimestamp } from "https://www.gstat
       status.className = "dawly-owner-status";
       status.textContent = "جارٍ الحفظ…";
       try {
-        await updateDoc(doc(db, "products", docId), Object.assign({}, patch, { updatedAt: serverTimestamp() }));
+        /* The shop is served from products.json in the repository, so the edit has to become
+           a commit to that file. Firestore is only the admin copy now and is written after,
+           best effort: a spent allowance must not stop a price change from reaching the shop. */
+        const user = auth.currentUser;
+        const idToken = user ? await user.getIdToken() : "";
+        if (!idToken) throw new Error("جلسة الدخول انتهت. سجّل الدخول تاني وكرر التعديل.");
+        const response = await fetch("/api/admin/catalog-update", {
+          method: "POST",
+          headers: { "content-type": "application/json", authorization: "Bearer " + idToken },
+          body: JSON.stringify({
+            patches: [{ id: String(docId), fields: patch }],
+            message: "Owner price update: " + String(docId)
+          })
+        });
+        const result = await response.json().catch(function () { return {}; });
+        if (!response.ok || !result.ok) throw new Error(result.error || ("HTTP " + response.status));
+        try {
+          await updateDoc(doc(db, "products", docId), Object.assign({}, patch, { updatedAt: serverTimestamp() }));
+        } catch (mirrorError) {
+          console.warn("Firestore mirror skipped for the price edit", mirrorError);
+        }
         applyLocalProduct(docId, patch);
         if (anchor && anchor.isConnected) {
           const detailValue = anchor.querySelector(".detail-price-value");
@@ -365,7 +385,7 @@ import { getFirestore, doc, updateDoc, serverTimestamp } from "https://www.gstat
           }
         }
         status.className = "dawly-owner-status ok";
-        status.textContent = "تم الحفظ. التعديل يظهر للعملاء خلال دقيقة تقريبًا.";
+        status.textContent = "تم الحفظ ونُشر في المتجر.";
         saveButton.textContent = "تم الحفظ";
         window.setTimeout(closeSheet, 1400);
       } catch (error) {
