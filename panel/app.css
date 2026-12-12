@@ -661,3 +661,10 @@ html,body{max-width:100%;overflow-x:hidden}
   .brandchip:hover{border-color:#eab6ba;box-shadow:0 0 0 3px rgba(200,16,30,.07);background:#fff}
   .brandchip.is-on:hover{border-color:var(--red);box-shadow:0 0 0 3px rgba(200,16,30,.16)}
 }
+
+/* The three numbers on the home screen are buttons: each one opens the detail behind it. */
+button.metric.metric-btn{display:block;width:100%;text-align:start;font:inherit;color:inherit;cursor:pointer;position:relative;padding-inline-end:26px}
+button.metric.metric-btn:hover{border-color:#e6a4a8}
+button.metric.metric-btn:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+button.metric.metric-btn .metric-go{position:absolute;inset-inline-end:10px;top:50%;transform:translateY(-50%);font-style:normal;font-size:18px;font-weight:800;color:var(--muted)}
+.card-block.is-focus{border-color:#e6a4a8}

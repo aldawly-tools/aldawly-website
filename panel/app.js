@@ -1886,6 +1886,14 @@ function numbersScreen() {
   }).join("");
   const cartAdds = data.events.filter(event => event.eventType === "add_to_cart").reduce((sum, event) => sum + (Number(event.count) || 0), 0);
   const whatsappOrders = data.events.filter(event => event.eventType === "whatsapp_order").reduce((sum, event) => sum + (Number(event.count) || 0), 0);
+  const productRows = type => data.events
+    .filter(event => event.eventType === type)
+    .sort((a, b) => (Number(b.count) || 0) - (Number(a.count) || 0))
+    .slice(0, 12)
+    .map(event => '<div class="lrow"><span>' + esc(String(event.productName || "منتج من غير اسم").slice(0, 40)) + "</span><b>" + (Number(event.count) || 0) + "</b></div>")
+    .join("");
+  const cartRows = productRows("add_to_cart");
+  const whatsappRows = productRows("whatsapp_order");
   const pageRows = (visits.topPages || []).slice(0, 5).map(page =>
     '<div class="lrow"><span>' + esc(String(page.path || "").slice(0, 40)) + "</span><b>" + (Number(page.pageviews) || 0) + "</b></div>").join("");
   return '<section class="wrap">' +
@@ -1900,10 +1908,19 @@ function numbersScreen() {
       metric("إضافة للسلة", money(cartAdds), "آخر 30 يوم") +
       metric("طلبات واتساب", money(whatsappOrders), "آخر 30 يوم") +
     "</div>" +
-    '<div class="card-block"><h2>آخر 14 يوم</h2><div class="chart">' + (bars || '<p class="hint">مفيش بيانات بعد.</p>') + "</div></div>" +
+    '<div class="card-block" id="stat-visits"><h2>الزيارات — آخر 14 يوم</h2><div class="chart">' + (bars || '<p class="hint">مفيش بيانات بعد.</p>') + "</div></div>" +
     '<div class="card-block"><h2>مصادر الزيارات</h2>' + (sourceRows || '<p class="hint">مفيش بيانات.</p>') + "</div>" +
     '<div class="card-block"><h2>أكتر منتجات اتشافت</h2>' + (viewRows || '<p class="hint">مفيش بيانات.</p>') + "</div>" +
     '<div class="card-block"><h2>أكتر صفحات</h2>' + (pageRows || '<p class="hint">مفيش بيانات.</p>') + "</div>" +
+    '<div class="card-block" id="stat-cart"><h2>إضافة للسلة — آخر 30 يوم</h2>' +
+      '<p class="hint">أي منتج الناس بتحطه في السلة، وعدد المرات.</p>' +
+      (cartRows || '<p class="hint">مفيش بيانات.</p>') + "</div>" +
+    '<div class="card-block" id="stat-whatsapp"><h2>ضغطات واتساب — آخر 30 يوم</h2>' +
+      /* A press on the WhatsApp button is not an order. Saying so here is the whole point of
+         this block: the number above it counts presses, and a press only becomes an order
+         when the customer actually sends the message and the shop confirms it. */
+      '<p class="hint">دي ضغطات على زرار واتساب، مش طلبات مؤكدة. الطلب بيبقى طلب لما العميل يبعته ويتأكد من اللوحة.</p>' +
+      (whatsappRows || '<p class="hint">مفيش بيانات.</p>') + "</div>" +
   "</section>";
 }
 
@@ -1931,12 +1948,14 @@ function homeScreen() {
   const events = data.events || [];
   const countEvents = type => events.filter(event => event.eventType === type).reduce((sum, event) => sum + (Number(event.count) || 0), 0);
   const numbersKnown = state.numbersReady && !state.numbersError;
-  const tile = (label, value, note) => '<div class="metric"><span>' + label + "</span><strong>" + value + "</strong>" + (note ? "<small>" + note + "</small>" : "") + "</div>";
+  /* Each of the three numbers opens the detail behind it. The card is a button so the
+     whole tile is the tap target, and the arrow says it leads somewhere. */
+  const tile = (label, value, note, stat) => '<button class="metric metric-btn" type="button" data-stat="' + stat + '"><span>' + label + '</span><strong>' + value + "</strong>" + (note ? "<small>" + note + "</small>" : "") + '<em class="metric-go" aria-hidden="true">‹</em></button>';
   const numbersRow = numbersKnown
-    ? tile("زيارات النهاردة", money(stats.today ? stats.today.pageviews : 0), stats.today ? stats.today.visits + " زائر" : "") +
-      tile("إضافة للسلة", money(countEvents("add_to_cart")), "آخر 30 يوم") +
-      tile("طلبات واتساب", money(countEvents("whatsapp_order")), "آخر 30 يوم")
-    : tile("زيارات النهاردة", "—", "الأرقام لسه") + tile("إضافة للسلة", "—", "آخر 30 يوم") + tile("طلبات واتساب", "—", "آخر 30 يوم");
+    ? tile("زيارات النهاردة", money(stats.today ? stats.today.pageviews : 0), stats.today ? stats.today.visits + " زائر" : "", "visits") +
+      tile("إضافة للسلة", money(countEvents("add_to_cart")), "آخر 30 يوم", "cart") +
+      tile("ضغطات واتساب", money(countEvents("whatsapp_order")), "آخر 30 يوم", "whatsapp")
+    : tile("زيارات النهاردة", "—", "الأرقام لسه", "visits") + tile("إضافة للسلة", "—", "آخر 30 يوم", "cart") + tile("ضغطات واتساب", "—", "آخر 30 يوم", "whatsapp");
 
   const newOrders = (state.orders || []).filter(order => (order.status || "new") === "new");
   const pendingReviews = state.reviews || [];
@@ -1989,6 +2008,13 @@ function render() {
     return;
   }
   if (tabbar) tabbar.hidden = false;
+  if (state.statFocus) {
+    /* A card on the home screen opened its detail: put that block in front of him instead
+       of leaving him at the top of the numbers screen to hunt for it. */
+    const focus = document.getElementById("stat-" + state.statFocus);
+    state.statFocus = null;
+    if (focus) setTimeout(() => { try { focus.scrollIntoView({ block: "start", behavior: "smooth" }); focus.classList.add("is-focus"); } catch (_) {} }, 40);
+  }
   if (state.tab === "home") view.innerHTML = homeScreen();
   else if (state.tab === "products") view.innerHTML = productsScreen();
   else if (state.tab === "discounts") { view.innerHTML = discountsScreen(); wireDiscounts(); }
@@ -2096,6 +2122,8 @@ $("#view").addEventListener("click", event => {
   if (target.closest("#addProduct") || target.closest("#homeAddProduct")) { openEditor(null); return; }
   const goto = target.closest("[data-goto-tab]");
   if (goto) { switchTab(goto.dataset.gotoTab); return; }
+  const stat = target.closest("[data-stat]");
+  if (stat) { state.statFocus = stat.dataset.stat; switchTab("numbers"); return; }
   const cat = target.closest("[data-cat]");
   if (cat) { state.cat = cat.dataset.cat; render(); syncPanelURL(false); return; }
   const brand = target.closest("[data-brand]");
