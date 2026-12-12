@@ -475,7 +475,7 @@ function toEn(s){return String(s==null?'':s).replace(/[\u0660-\u0669]/g,function
 function priceNum(p){var m=toEn(p).replace(/[^0-9.]/g,'');if(!m)return null;var n=parseFloat(m);return isFinite(n)&&n>0?n:null}
 function cleanName(n){return String(n||'').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}\u{20E3}\u{FFFD}]/gu,' ').replace(/\s*\*+\s*/g,' ').replace(/\s*\.\s*/g,' ').replace(/\s+/g,' ').replace(/^[\s.\-\u060C]+|[\s.\-\u060C]+$/g,'').trim()}
 function fmt(n){return 'EGP '+Math.round(n).toLocaleString('en-US')}
-function cur(p){var b=priceNum(p.price);if(b===null)return{base:null,now:null,pct:0};var pct=Math.max(0,Math.min(90,Number(p.discountPercent)||0));return{base:b,now:pct?Math.round(b*(1-pct/100)):b,pct:pct}}
+function cur(p){var b=priceNum(p.price);if(b===null)return{base:null,now:null,pct:0};var pct=Math.max(0,Math.min(90,Number(p.discountPercent)||0));if(pct){var now=Date.now(),ok=true;if(p.bulkDiscountStartsAt&&p.bulkDiscountEndsAt){var s=Date.parse(p.bulkDiscountStartsAt),e=Date.parse(p.bulkDiscountEndsAt);if(!isFinite(s)||!isFinite(e)||now<s||now>=e)ok=false}if(p.offerTimerEnabled===true){var oe=Date.parse(p.offerEndsAt||'');if(!isFinite(oe)||oe<=now)ok=false}if(!ok)pct=0}return{base:b,now:pct?Math.round(b*(1-pct/100)):b,pct:pct}}
 function imgOf(p){return p.imageId?IMG+encodeURIComponent(p.imageId)+'.webp':''}
 function waLink(t){return 'https://wa.me/'+WA+'?text='+encodeURIComponent(t)}
 function orderText(p){return 'السلام عليكم، عايز أستفسر عن: '+cleanName(p.name)+'\nhttps://aldawly-website.pages.dev/product?id='+p.id}
