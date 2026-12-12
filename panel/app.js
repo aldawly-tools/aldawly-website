@@ -932,26 +932,17 @@ async function compressImage(file) {
   return canvas.toDataURL("image/jpeg", 0.82);
 }
 
-async function allocateProductId() {
-  const counterRef = doc(db, "storeMeta", "productIdCounter");
-  let seed = 0;
-  try {
-    const top = await getDocs(query(collection(db, "products"), orderBy("id", "desc"), limit(1)));
-    const topDoc = top && top.docs && top.docs[0];
-    seed = topDoc ? Math.max(0, Number(topDoc.data().id) || 0) : 0;
-  } catch (_) {}
-  return runTransaction(db, async transaction => {
-    const counterSnap = await transaction.get(counterRef);
-    const stored = counterSnap.exists() ? Math.max(0, Number(counterSnap.data().value) || 0) : 0;
-    let candidate = Math.max(stored, seed) + 1;
-    for (let guard = 0; guard < 50; guard++) {
-      const taken = await transaction.get(doc(db, "products", String(candidate)));
-      if (!taken.exists()) break;
-      candidate++;
-    }
-    transaction.set(counterRef, { value: candidate, updatedAt: serverTimestamp() }, { merge: true });
-    return candidate;
-  });
+/* New ids come from the catalogue file, not from a Firestore counter: products.json is what
+   the shop serves and what a save commits, so it is the only place an id can be checked
+   without a Firestore round trip. Two panels saving at once can pick the same number; the
+   worker answers the second with id-taken and saveEditor retries with the next id. */
+function nextProductId(after) {
+  let top = 0;
+  for (const product of state.products) {
+    const value = Number(idOf(product));
+    if (Number.isFinite(value) && value > top) top = value;
+  }
+  return Math.max(top, Number(after) || 0) + 1;
 }
 
 function makeBarcode(id) {
@@ -973,32 +964,82 @@ function categoryGroupFor(cat) {
   return "";
 }
 
-async function commitToRepo(product) {
+async function commitToRepo(product, options) {
   const payload = Object.assign({}, product);
   payload.updatedAt = new Date().toISOString();
+  const body = { product: payload };
+  if (options && options.expectNew) body.expectNew = true;
   const response = await fetch("/api/admin/catalog-product", {
     method: "POST",
     headers: { "content-type": "application/json", authorization: "Bearer " + await token() },
-    body: JSON.stringify({ product: payload })
+    body: JSON.stringify(body)
+  });
+  const result = await response.json().catch(() => ({}));
+  if (response.status === 409) {
+    const conflict = new Error(result.error || "conflict");
+    conflict.code = result.code || "conflict";
+    throw conflict;
+  }
+  if (!response.ok || !result.ok) throw new Error(result.error || ("HTTP " + response.status));
+  return result;
+}
+
+/* A delete or a bulk change travels exactly like a single save: products.json first. */
+async function commitCatalogueUpdate(update) {
+  const response = await fetch("/api/admin/catalog-update", {
+    method: "POST",
+    headers: { "content-type": "application/json", authorization: "Bearer " + await token() },
+    body: JSON.stringify(update)
   });
   const result = await response.json().catch(() => ({}));
   if (!response.ok || !result.ok) throw new Error(result.error || ("HTTP " + response.status));
   return result;
 }
-async function markCatalogChanged(skipPurge, options) {
-  await setDoc(doc(db, "storeMeta", "catalog"), { initialized: true, updatedAt: serverTimestamp(), version: increment(1) }, { merge: true });
-  if (skipPurge) return "";
-  /* The ids this change removed, so the catalogue file may drop them - and only them. */
-  const removed = (options && Array.isArray(options.removed)) ? options.removed.map(String) : [];
-  const response = await fetch("/api/admin/catalog-purge", {
+
+/* An uploaded image becomes a real .webp file in the repository (plus the D1 copy the proxy
+   reads), never a Firestore document, so an upload cannot fail on a Firestore quota and the
+   home page's static image URL keeps working. */
+async function uploadProductImage(imageId, dataUrl) {
+  const response = await fetch("/api/admin/product-image", {
     method: "POST",
     headers: { "content-type": "application/json", authorization: "Bearer " + await token() },
-    body: JSON.stringify({ removed })
+    body: JSON.stringify({ id: imageId, dataUrl })
   });
-  const payload = await response.json().catch(() => ({}));
-  if (!response.ok || !payload.ok) throw new Error(payload.error || ("HTTP " + response.status));
-  if (payload.fileError) throw new Error("تعذرت مزامنة الملف: " + payload.fileError);
-  return "";
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok || !result.ok) throw new Error(result.error || ("HTTP " + response.status));
+  return result;
+}
+async function discardProductImage(imageId) {
+  try {
+    await fetch("/api/admin/product-image?id=" + encodeURIComponent(imageId), {
+      method: "DELETE",
+      headers: { authorization: "Bearer " + await token() }
+    });
+  } catch (_) {}
+}
+/* Firestore is a mirror here, so a failure is a warning, never a failed save: the change is
+   already committed to products.json by the time this runs. Returns a warning to show, or "". */
+async function markCatalogChanged(skipPurge, options) {
+  let warning = "";
+  try {
+    await setDoc(doc(db, "storeMeta", "catalog"), { initialized: true, updatedAt: serverTimestamp(), version: increment(1) }, { merge: true });
+  } catch (error) {
+    warning = "اتحفظ ونُشر في المتجر، لكن نسخة الإدارة في Firestore ما اتحدثتش.";
+  }
+  if (skipPurge) return warning;
+  try {
+    const removed = (options && Array.isArray(options.removed)) ? options.removed.map(String) : [];
+    const response = await fetch("/api/admin/catalog-purge", {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: "Bearer " + await token() },
+      body: JSON.stringify({ removed })
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok || !payload.ok) throw new Error(payload.error || ("HTTP " + response.status));
+  } catch (error) {
+    warning = warning || "تم الحفظ، لكن تحديث كاش المتجر اتأخر شوية.";
+  }
+  return warning;
 }
 
 /* Same job the old panel does: read a product page and prefill what it publishes.
@@ -1156,16 +1197,12 @@ function refuseIfQuota(setStatus) {
 }
 function applyQuotaState() {
   const blocked = quotaIsBlocked();
-  ["#saveProduct", "#deleteProduct"].forEach(selector => {
-    const node = $(selector);
-    if (!node) return;
-    node.disabled = blocked;
-    if (blocked) node.title = quotaBlockMessage(); else node.removeAttribute("title");
-  });
+  /* Saving and deleting no longer depend on Firestore, so a spent allowance is information
+     now, not a reason to disable the buttons. */
   const note = $("#quotaNote");
   if (note) {
     note.hidden = !blocked;
-    note.textContent = blocked ? quotaBlockMessage() : "";
+    note.textContent = blocked ? "حصة الكتابة اليومية في قاعدة البيانات خلصت — الحفظ والنشر في المتجر شغالين، بس نسخة الإدارة في قاعدة البيانات هتتأخر لحد ما الحصة تتجدد." : "";
   }
 }
 /* Firestore retries a refused write for about half a minute. That is too long to look
@@ -1218,7 +1255,6 @@ async function saveEditor(setStatus) {
     norm(product.name) === norm(name) && norm(product.brand) === norm(brand));
   if (duplicate) { setStatus("فيه منتج بنفس الاسم والماركة بالفعل. افتحه وعدّله بدل ما تضيفه تاني.", "err"); return; }
 
-  if (refuseIfQuota(setStatus)) return;
   state.busy = true;
   const button = $("#saveProduct");
   if (button) button.disabled = true;
@@ -1228,15 +1264,17 @@ async function saveEditor(setStatus) {
   const previous = editor.id ? state.products.find(product => idOf(product) === String(editor.id)) : null;
   const uploadedIds = [];
   try {
-    let id = editor.id ? Number(editor.id) : await allocateProductId();
+    let id = editor.id ? Number(editor.id) : nextProductId();
     let imageIds = editor.images.slice();
     let image = String(editor.imageUrl !== undefined && editor.imageUrl !== null ? editor.imageUrl : (previous && previous.image) || "").trim();
     if (editor.files.length) {
       for (let index = 0; index < editor.files.length; index++) {
-        const imageId = String(id) + "_" + Date.now() + "_" + index;
+        /* The image id no longer embeds the product id: a new product may be retried with the
+           next id, and the image must not have to be uploaded again when that happens. */
+        const imageId = "img_" + Date.now() + "_" + index + "_" + Math.random().toString(36).slice(2, 8);
         setStatus("جارٍ رفع الصورة " + (index + 1) + " من " + editor.files.length + "…");
         const data = await compressImage(editor.files[index]);
-        await setDoc(doc(db, "productImages", imageId), { data, updatedAt: serverTimestamp() });
+        await uploadProductImage(imageId, data);
         uploadedIds.push(imageId);
         imageIds.push(imageId);
       }
@@ -1273,28 +1311,45 @@ async function saveEditor(setStatus) {
       tasks: previous && Array.isArray(previous.tasks) ? previous.tasks : [],
       updatedAt: serverTimestamp()
     };
-    setStatus("جارٍ حفظ المنتج…");
-    await setDoc(doc(db, "products", String(id)), product);
-    storedInDatabase = true;
+    /* The commit is the save. Firestore is written afterwards and only best-effort: a quota
+       problem costs the admin copy, never the save, and can never look like a product that
+       was saved but never reached the shop. */
     setStatus("جارٍ نشر المنتج في المتجر…");
-    await commitToRepo(Object.assign({}, product, { _docId: String(id) }));
-    await markCatalogChanged(true);
-    /* refresh the local copy so the list shows the save immediately */
-    const stored = Object.assign({}, product, { _docId: String(id), updatedAt: new Date().toISOString() });
+    let committed = null;
+    for (let attempt = 0; attempt < 5 && !committed; attempt++) {
+      const barcode = previous && String(previous.barcode || "").trim() ? String(previous.barcode).trim() : makeBarcode(id);
+      try {
+        committed = await commitToRepo(Object.assign({}, product, { id, barcode, _docId: String(id) }), { expectNew: !editor.id });
+      } catch (error) {
+        if (!editor.id && error && error.code === "id-taken") { id = nextProductId(id); continue; }
+        throw error;
+      }
+    }
+    if (!committed) throw new Error("تعذر تخصيص رقم للمنتج، جرّب تاني.");
+    let warning = "";
+    try {
+      await setDoc(doc(db, "products", String(id)), Object.assign({}, product, { id }));
+      storedInDatabase = true;
+    } catch (error) {
+      warning = isQuotaError(error)
+        ? "اتحفظ ونُشر في المتجر، لكن نسخة الإدارة في قاعدة البيانات ما اتحدثتش (الحصة خلصت)."
+        : "اتحفظ ونُشر في المتجر، لكن نسخة الإدارة في قاعدة البيانات ما اتحدثتش.";
+    }
+    try { const extra = await markCatalogChanged(true); if (extra) warning = warning || extra; } catch (_) {}
+    /* refresh the local copy from what was actually committed, so the list never shows a row
+       the file does not have */
+    const stored = Object.assign({}, product, { id, barcode: previous && String(previous.barcode || "").trim() ? String(previous.barcode).trim() : makeBarcode(id), _docId: String(id), updatedAt: new Date().toISOString() });
     state.products = state.products.filter(item => idOf(item) !== String(id)).concat([stored])
       .sort((a, b) => String(a.name).localeCompare(String(b.name), "ar"));
-    /* Images uploaded here live in Firestore, not as static files, so they must NOT be
-       added to the static index: that would point the card at a .webp that does not exist. */
     state.editor = null;
     render();
     toast(previous ? "تم تحديث المنتج ونشره" : "تمت إضافة المنتج ونشره", "ok");
+    if (warning) setStatus(warning, "err");
   } catch (error) {
     /* An image uploaded for a product that was never saved is dead weight; an image
        belonging to a product that IS saved must stay. */
     if (!storedInDatabase) {
-      for (const imageId of uploadedIds) {
-        try { await deleteDoc(doc(db, "productImages", imageId)); } catch (_) {}
-      }
+      for (const imageId of uploadedIds) await discardProductImage(imageId);
     }
     if (isQuotaError(error)) setStatus(blockOnQuota(error), "err");
     else if (storedInDatabase) setStatus("المنتج اتحفظ في قاعدة البيانات، لكن ملف المتجر لسه ما اتحدثش: " + errorText(error), "err");
@@ -1311,34 +1366,32 @@ async function saveEditor(setStatus) {
 async function removeProduct(id, setStatus) {
   const product = state.products.find(item => idOf(item) === String(id));
   if (!product) return;
-  if (refuseIfQuota(setStatus)) return;
   if (!window.confirm("تأكيد حذف المنتج نهائيًا؟\n\n" + product.name + "\n\nهيتحذف من المتجر وصوره، ومش هينفع ترجعه.")) return;
   setStatus("جارٍ الحذف…");
   const stopHint = slowHint(setStatus);
   let removedFromDatabase = false;
   try {
     const imageIds = Array.from(new Set([...(Array.isArray(product.imageIds) ? product.imageIds : []), ...(product.imageId ? [product.imageId] : [])].map(String).filter(Boolean)));
-    const batch = writeBatch(db);
-    batch.delete(doc(db, "products", String(id)));
-    imageIds.forEach(imageId => batch.delete(doc(db, "productImages", imageId)));
-    /* One commit: either the product and its pictures are gone together, or nothing
-       changed at all. */
-    await batch.commit();
-    removedFromDatabase = true;
-    /* Out of the database already - the row must leave the screen now, whatever the
-       catalogue file does next. */
+    /* The file goes first: the shop stops selling the product the moment that commit lands,
+       and a Firestore failure afterwards can neither bring it back nor take another product
+       with it. */
+    await commitCatalogueUpdate({ deletes: [String(id)], message: "Delete product " + id + ": " + String(product.name || "").slice(0, 60) });
     state.products = state.products.filter(item => idOf(item) !== String(id));
     state.editor = null;
     render();
-    setStatus("اتحذف من قاعدة البيانات — بحدث ملف المتجر…");
-    const synced = await syncCatalogueFile(setStatus, {removed: [String(id)]});
-    if (synced) {
-      setStatus("تم حذف المنتج من المتجر.", "ok");
-      toast("تم حذف المنتج", "ok");
-    } else {
-      setStatus("المنتج اتحذف من قاعدة البيانات، وملف المتجر لسه بيتحدث — هحاول تلقائي.", "err");
-      toast("اتحذف، وملف المتجر بيتحدث في الخلفية", "warn");
+    setStatus("اتحذف من المتجر — بمسح نسخة الإدارة…");
+    try {
+      const batch = writeBatch(db);
+      batch.delete(doc(db, "products", String(id)));
+      imageIds.forEach(imageId => batch.delete(doc(db, "productImages", imageId)));
+      await batch.commit();
+      removedFromDatabase = true;
+    } catch (error) {
+      console.warn("Firestore mirror skipped for delete", error);
     }
+    try { await markCatalogChanged(true); } catch (_) {}
+    setStatus("تم حذف المنتج من المتجر.", "ok");
+    toast("تم حذف المنتج", "ok");
   } catch (error) {
     if (isQuotaError(error)) setStatus(blockOnQuota(error), "err");
     else if (removedFromDatabase) setStatus("المنتج اتحذف من قاعدة البيانات، لكن ملف المتجر لسه ما اتحدثش: " + errorText(error), "err");
@@ -1428,18 +1481,30 @@ async function applyDiscount(setStatus, clear) {
       status: "applying", scope: clear ? "clear" : discountDraft.scope, percent,
       startsAt, endsAt, createdAt: serverTimestamp(), createdBy: auth.currentUser.email,
       changes: targets.map(product => ({ id: idOf(product), oldPercent: Number(product.discountPercent) || 0, newPercent: percent }))
-    });
-    for (let index = 0; index < targets.length; index += 400) {
-      const batch = writeBatch(db);
-      targets.slice(index, index + 400).forEach(product => {
-        const patch = { discountPercent: percent, bulkDiscountStartsAt: startsAt, bulkDiscountEndsAt: endsAt, updatedAt: serverTimestamp() };
-        if (clear) { patch.offerTimerEnabled = false; patch.offerEndsAt = null; }
-        batch.update(doc(db, "products", idOf(product)), patch);
-      });
-      await batch.commit();
-    }
+    }).catch(() => {});
+    /* Discounts are published through the file, in chunks, before Firestore is touched: a
+       Firestore failure can then neither block the run nor overwrite the file with an older
+       catalogue. */
+    const patchFields = { discountPercent: percent, bulkDiscountStartsAt: startsAt, bulkDiscountEndsAt: endsAt };
+    if (clear) { patchFields.offerTimerEnabled = false; patchFields.offerEndsAt = null; }
     setStatus("جارٍ تحديث المتجر…");
-    await markCatalogChanged(false);
+    for (let index = 0; index < targets.length; index += 400) {
+      const chunk = targets.slice(index, index + 400);
+      await commitCatalogueUpdate({
+        patches: chunk.map(product => ({ id: idOf(product), fields: patchFields })),
+        message: (clear ? "Clear discounts on " : "Bulk discount " + percent + "% on ") + chunk.length + " products"
+      });
+    }
+    try {
+      for (let index = 0; index < targets.length; index += 400) {
+        const batch = writeBatch(db);
+        targets.slice(index, index + 400).forEach(product => {
+          batch.update(doc(db, "products", idOf(product)), Object.assign({}, patchFields, { updatedAt: serverTimestamp() }));
+        });
+        await batch.commit();
+      }
+    } catch (error) { console.warn("Firestore mirror skipped for discounts", error); }
+    try { await markCatalogChanged(true); } catch (_) {}
     await updateDoc(historyRef, { status: "completed", completedAt: serverTimestamp() });
     const byId = new Map(targets.map(product => [idOf(product), product]));
     state.products = state.products.map(product => {
