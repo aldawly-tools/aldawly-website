@@ -407,7 +407,7 @@
       '<div class="product-gallery-column"><div class="product-detail-image" id="detailImage" tabindex="0" role="button" aria-label="تكبير صورة ' + escapeHtml(name) + '" title="اضغط لتكبير الصورة">' + image + galleryControls + '</div>' + galleryHtml + '</div>' +
       '<div class="product-detail-info"><span class="product-detail-category">' + escapeHtml(item.cat || "منتجات") + '</span>' +
       '<h1 class="product-detail-title">' + escapeHtml(name) + '</h1>' +
-      '<div class="product-view-count" data-product-view-count="' + escapeHtml(item.id) + '" style="display:inline-flex;align-items:center;gap:7px;margin:5px 0 12px;padding:6px 11px;border:1px solid #e6e9ed;border-radius:20px;background:#f8fafc;color:#58616b;font-size:12px;font-weight:800"><span aria-hidden="true">👁</span><span>المشاهدات: </span><strong data-view-number>—</strong></div>' +
+      '<div class="product-view-count" data-product-view-count="' + escapeHtml(item.id) + '" style="display:none;align-items:center;gap:7px;margin:5px 0 12px;padding:6px 11px;border:1px solid #e6e9ed;border-radius:20px;background:#f8fafc;color:#58616b;font-size:12px;font-weight:800"><span aria-hidden="true">👁</span><span>المشاهدات: </span><strong data-view-number>—</strong></div>' +
       '<div class="product-detail-description">' + renderDescription(item.desc) + '</div>' + (productVideoLink(item) ? '<a class="product-youtube-link product-youtube-link-featured" style="display:inline-flex;align-items:center;gap:8px;margin:10px 0;padding:11px 16px;border-radius:12px;background:#e62117;color:#fff;font-weight:800;text-decoration:none" href="' + escapeHtml(productVideoLink(item)) + '" target="_blank" rel="noopener noreferrer">▶ مشاهدة فيديو المنتج على YouTube</a>' : '') +
       offerTimerHtml + '<div class="product-detail-price"><span class="detail-price-value">' + price + '</span>' + (item.saleByPiece === true ? '<small class="product-price-note" style="display:inline-block;margin-inline-start:8px;color:#68717b;font-weight:700">· متاح البيع بالقطعة</small>' : '') + '<small>' + (formatPrice(item.price).startsWith("EGP ") ? 'السعر بالجنيه المصري' : 'يُرجى تأكيد السعر عند التواصل') + '</small></div>' + stockHtml +
       '<div class="product-detail-actions product-detail-actions-compact">' +
@@ -437,24 +437,6 @@
         });
       } catch (_) {}
     })();
-
-    const viewCountNode = root.querySelector("[data-product-view-count] [data-view-number]");
-    if (viewCountNode) {
-      (async function () {
-        try {
-          const response = await fetch("/api/product-view-count?productId=" + encodeURIComponent(String(item.id)), {
-            method: "GET",
-            headers: { "accept": "application/json" },
-            cache: "no-store"
-          });
-          if (!response.ok) throw new Error("count unavailable");
-          const data = await response.json();
-          if (viewCountNode.isConnected) viewCountNode.textContent = new Intl.NumberFormat("ar-EG").format(Math.max(0, Number(data.total)||0));
-        } catch (_) {
-          if (viewCountNode.isConnected) viewCountNode.textContent = "—";
-        }
-      })();
-    }
 
     const allProducts = cloudProducts || fallbackProducts;
     const relatedProducts = allProducts.filter(function (product) {

@@ -431,6 +431,7 @@ import { getFirestore, doc, updateDoc, serverTimestamp } from "https://www.gstat
   }
 
   function queueScan() {
+    if (owner) setTimeout(fillOwnerViewCount, 0);
     if (scanQueued) return;
     scanQueued = true;
     window.requestAnimationFrame(function () {
@@ -455,6 +456,35 @@ import { getFirestore, doc, updateDoc, serverTimestamp } from "https://www.gstat
     if (owner) queueScan();
     else removeButtons();
   });
+
+  /* ---- owner-only product visit count ---------------------------------------
+     The product page ships the counter hidden. Only a confirmed owner reveals it,
+     and only then does it ask for the number; a customer never sees the badge. The
+     view itself is still recorded for every visitor by the product page. */
+  function fillOwnerViewCount() {
+    if (!owner) return;
+    document.querySelectorAll("[data-product-view-count]").forEach(function (badge) {
+      var id = badge.getAttribute("data-product-view-count");
+      var num = badge.querySelector("[data-view-number]");
+      if (!id || !num) return;
+      badge.style.display = "inline-flex";
+      if (badge.getAttribute("data-view-filled") === id) return;
+      badge.setAttribute("data-view-filled", id);
+      fetch("/api/product-view-count?id=" + encodeURIComponent(id), { headers: { accept: "application/json" }, cache: "no-store" })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (data) {
+          if (!data) return;
+          var total = Number(data.total);
+          if (!isFinite(total) && Array.isArray(data.items)) {
+            var row = data.items.filter(function (x) { return String(x.productId) === String(id); })[0];
+            total = row ? Number(row.total) : NaN;
+          }
+          if (isFinite(total) && total >= 0) num.textContent = new Intl.NumberFormat("ar-EG").format(total);
+        })
+        .catch(function () {});
+    });
+  }
+  onAuthStateChanged(auth, function (user) { fillOwnerViewCount(); });
 
   new MutationObserver(queueScan).observe(document.documentElement, { childList: true, subtree: true });
   window.addEventListener("dawly-products-updated", queueScan);
