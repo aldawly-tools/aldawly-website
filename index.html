@@ -537,7 +537,7 @@ function shortenName(text) {
   return tidyName(kept) || tidyName(full.slice(0, NAME_LIMIT));
 }
 function cleanName(n){
-  var t=String(n||'').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}\u{20E3}\u{FFFD}]/gu,' ').replace(/\s*\*+\s*/g,' ').replace(/\s*\.\s*/g,' ').replace(/\s+/g,' ').replace(/^[\s.\-\u060C]+|[\s.\-\u060C]+$/g,'').trim();
+  var t=String(n||'').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}\u{20E3}\u{FFFD}]/gu,' ').replace(/\s*\u2026\s*/g,'\u060C ').replace(/\s*\*+\s*/g,' ').replace(/\s*\.\s*/g,' ').replace(/\s+/g,' ').replace(/^[\s.\-\u060C]+|[\s.\-\u060C]+$/g,'').trim();
   t=t.replace(/\s+من\s+(?:شرك[هة]\s+)?\S+(?:\s+\S+)?\s+ال[\u0623\u0627]لماني[\u0647\u0629]/gi,' ').replace(/\s+من\s+\S+\s+ال[\u0623\u0627]لماني[\u0647\u0629]/gi,' ').replace(/\s+من\s+شرك[هة]\s+\S+\s*$/gi,' ').replace(/\s{2,}/g,' ').trim();
   return shortenName(t);
 }

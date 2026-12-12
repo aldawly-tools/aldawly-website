@@ -292,6 +292,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       .replace(/\s*\.\s*/g, " ")
       .replace(/^[\s\u2022\u00b7\u25aa\u25cf\-\u2013\u2014*]+/u, "")
       .replace(/[\s\u2022\u00b7\u25aa\u25cf\-\.]+$/u, "")
+      .replace(/\s*\u2026\s*/g, "\u060C ")
       .replace(/\s{2,}/g, " ").trim().replace(/[\uFE0E\uFE0F\u200D]/g, "").replace(/[\u{1F1E6}-\u{1F1FF}]/gu, " ").replace(/\p{Extended_Pictographic}/gu, " ");
     text = text.replace(/\s+(?:لو بتدور(?:ي)?|لو عايز|لو محتاج|لو محتاجة|سرعة في الأداء|دقة في التحكم|جودة للمحترفين|شغل أنضف|اطلب الآن).*/iu, "").replace(/\s+/g, " ").trim();
     /* The brand is a label of its own on every card, so repeating it inside the name
