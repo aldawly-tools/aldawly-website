@@ -1158,7 +1158,7 @@ html body .masthead .lw1-desc{font-family:"Cairo",Tahoma,Arial,sans-serif!import
  });
 })();
 </script>
-<script src="recently-viewed.js?v=1"></script>
+<script src="recently-viewed.js?v=3c9f1ab"></script>
 <script src="popular-products.js?v=20261210-addcart-1" defer></script>
 <script type="module" src="visitor-counter.js?v=visitor-fix-20261206-2"></script>
 
