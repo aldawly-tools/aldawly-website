@@ -6,7 +6,7 @@
    Firebase is imported lazily: on a slow phone the three SDK modules from gstatic take a
    while, and the page must paint something before they arrive. */
 
-let initializeApp, getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut,
+let initializeApp, getApps, getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut,
     setPersistence, browserLocalPersistence, getFirestore, initializeFirestore,
     doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, collection, query, orderBy,
     limit, writeBatch, runTransaction, serverTimestamp, increment;
@@ -19,13 +19,14 @@ async function loadFirebase() {
     import(base + "firebase-auth.js"),
     import(base + "firebase-firestore.js")
   ]);
-  ({ initializeApp } = appMod);
+  ({ initializeApp, getApps } = appMod);
   ({ getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, setPersistence, browserLocalPersistence } = authMod);
   ({ getFirestore, initializeFirestore, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc,
      collection, query, orderBy, limit, writeBatch, runTransaction, serverTimestamp, increment } = fsMod);
 }
 
 const AUTH_HINT_KEY = "aldawly_panel_auth_v1";
+const PANEL_APP_NAME = "aldawly-panel";
 const ADMIN_LOGIN_EMAIL = "elgoharemahmoud@gmail.com";
 const ADMIN_EMAILS = new Set(["elgoharemahmoud@gmail.com", "ahmedelgohare90@gmail.com"]);
 
@@ -224,10 +225,11 @@ async function bootAuth() {
     $("#view").innerHTML = '<section class="wrap"><div class="err">تعذر تحميل خدمة الدخول. راجع الاتصال وحاول تاني.<br><button type="button" onclick="location.reload()">إعادة التحميل</button></div></section>';
     return;
   }
-  /* The default Firebase app, on purpose: the session he already has is saved under the
-     default app's storage key, and a named app would start with no session and make him
-     sign in once more for nothing. Nothing else runs on /admin, so nothing competes here. */
-  app = initializeApp(config);
+  /* The panel keeps its session in its own named Firebase app, which stores it under its own
+     key. The storefront's scripts, and any older copy of this panel still open in another
+     tab, all share the default app on this origin; a tab running the old sign-out rule was
+     able to end the session for every tab at once. A named app is out of their reach. */
+  app = getApps().find(entry => entry.name === PANEL_APP_NAME) || initializeApp(config, PANEL_APP_NAME);
   auth = getAuth(app);
   try { db = initializeFirestore(app, { experimentalForceLongPolling: true }); }
   catch (_) { db = getFirestore(app); }
