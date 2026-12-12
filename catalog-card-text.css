@@ -38,25 +38,21 @@
   word-break:break-word !important;
 }
 .catalog-card .product-name a,
+.home-shelf-card .product-name a{
+  display:-webkit-box !important;
+  -webkit-box-orient:vertical !important;
+  -webkit-line-clamp:2 !important;
+  line-clamp:2 !important;
+  overflow:hidden !important;
+  text-overflow:ellipsis !important;
+  overflow-wrap:anywhere !important;
+  word-break:break-word !important;
+}
 .catalog-card .product-name span,
-.home-shelf-card .product-name a,
 .home-shelf-card .product-name span{
   display:inline !important;
   overflow-wrap:anywhere !important;
   word-break:break-word !important;
-}
-
-/* the grids below carry their own id-level !important heights that allow three lines;
-   two lines here keeps every card the same height */
-#productGrid .product-name,
-#featuredProductsGrid .product-name,
-#newArrivalsGrid .product-name{
-  min-height:3.1em !important;
-  max-height:3.1em !important;
-  line-height:1.55 !important;
-  overflow:hidden !important;
-  -webkit-line-clamp:2 !important;
-  line-clamp:2 !important;
 }
 
 /* specs / brand line: one line, ellipsis, never wider than the card */
