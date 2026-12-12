@@ -10,7 +10,11 @@
   --rvc:3;
   display:grid !important;
   grid-auto-flow:column !important;
-  grid-auto-columns:calc((100% - (var(--rvc) - 1) * 11px) / var(--rvc)) !important;
+  /* A card never goes below 150px: that is the width at which the card design holds a
+     name in three lines. When the list is short the cards stretch to share the row, as
+     before; when it is long they stay at 150 and the strip scrolls with the next card
+     showing at the edge, which is what tells a customer there is more. */
+  grid-auto-columns:minmax(150px, calc((100% - (var(--rvc) - 1) * 11px) / var(--rvc))) !important;
   gap:11px !important;
   overflow-x:auto !important;
   overflow-y:hidden !important;
@@ -29,12 +33,13 @@
 }
 .rvrow .pimg{max-height:240px}
 .rvrow .pimg img{width:100%;height:100%;max-height:240px;object-fit:contain}
+/* The name follows the card design - three lines, whole, never clipped - so this strip
+   must not clamp it back to two. */
 .rvrow .pname{
-  display:-webkit-box !important;
-  -webkit-box-orient:vertical !important;
-  -webkit-line-clamp:2 !important;
-  line-clamp:2 !important;
-  overflow:hidden !important;
+  display:block !important;
+  -webkit-line-clamp:unset !important;
+  line-clamp:unset !important;
+  overflow:visible !important;
   overflow-wrap:anywhere;
 }
 .rvrow .pbtns{flex-wrap:nowrap !important;gap:6px !important}
