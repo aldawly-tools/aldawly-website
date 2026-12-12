@@ -408,6 +408,9 @@ function editorScreen() {
       '<h1>' + (isNew ? "منتج جديد" : "تعديل المنتج") + "</h1>" +
       (isNew ? "" : '<button class="danger-text" type="button" id="deleteProduct">حذف</button>') +
     "</div>" +
+    /* A fixed twin of that button: it appears the moment the header scrolls out of view,
+       so the way back is on screen at any scroll position, whatever the page's layout does. */
+    '<button class="back-fab" type="button" id="backFab" aria-label="رجوع للوحة"><span aria-hidden="true">‹</span><b>رجوع</b></button>' +
 
     '<div class="editor-cols"><aside class="preview-col">' + previewCard(product, editor) + "</aside><div class=\"form-col\">" +
     '<div class="card-block import-card"><h2>جيب بيانات المنتج من اللينك</h2>' +
@@ -659,6 +662,17 @@ function wireEditor() {
   const editor = state.editor;
   if (!editor) return;
   $("#closeEditor")?.addEventListener("click", closeEditor);
+  $("#backFab")?.addEventListener("click", closeEditor);
+  /* Show the floating twin only once the real header is scrolled away. */
+  const head = document.querySelector(".editor-head");
+  const fab = $("#backFab");
+  if (head && fab && "IntersectionObserver" in window) {
+    new IntersectionObserver(entries => {
+      entries.forEach(entry => fab.classList.toggle("is-on", !entry.isIntersecting));
+    }, { rootMargin: "-4px 0px 0px 0px" }).observe(head);
+  } else if (fab) {
+    fab.classList.add("is-on");
+  }
   const status = $("#editorStatus");
   const setStatus = (text, kind) => {
     if (!status) return;
