@@ -71,8 +71,17 @@ function esc(value) {
     .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
+/* Prices reach this panel from three places: products.json, the Firestore copy, and the
+   site's own order log, and the last one writes them in Arabic digits ("٧٬١٥٠ ج.م").
+   Everything is normalised to ASCII digits before it is parsed, or a real order prints
+   a dash where its price should be. */
+function toAsciiDigits(value) {
+  return String(value == null ? "" : value)
+    .replace(/[\u0660-\u0669]/g, function (digit) { return String("\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669".indexOf(digit)); })
+    .replace(/[\u06F0-\u06F9]/g, function (digit) { return String("\u06F0\u06F1\u06F2\u06F3\u06F4\u06F5\u06F6\u06F7\u06F8\u06F9".indexOf(digit)); });
+}
 function digits(value) {
-  const raw = String(value == null ? "" : value).replace(/[^\d.]/g, "");
+  const raw = toAsciiDigits(value).replace(/[^\d.]/g, "");
   if (!raw) return null;
   const num = Number(raw);
   return Number.isFinite(num) && num > 0 ? num : null;
@@ -1235,9 +1244,12 @@ function ordersScreen() {
 /* ---------------- A4 sheet for the customer ---------------- */
 
 function itemPrice(item) {
-  const raw = item && (item.price != null ? item.price : (item.unitPrice != null ? item.unitPrice : item.priceText));
-  const value = Number(String(raw == null ? "" : raw).replace(/[^0-9.]/g, ""));
-  return isFinite(value) && value > 0 ? value : null;
+  if (!item) return null;
+  /* The site's order log stores a numeric unitPriceAmount next to the formatted text,
+     so use it first and only fall back to parsing the text. */
+  const direct = Number(item.unitPriceAmount);
+  if (Number.isFinite(direct) && direct > 0) return direct;
+  return digits(item.price != null ? item.price : (item.unitPrice != null ? item.unitPrice : item.priceText));
 }
 
 function sheetHtml(order) {
@@ -1249,7 +1261,11 @@ function sheetHtml(order) {
       "</td><td>" + (price != null ? money(price) : "—") + "</td><td>" + (price != null ? money(price * qty) : "—") + "</td></tr>";
   }).join("");
   const total = items.reduce((sum, item) => { const price = itemPrice(item); return sum + (price != null ? price * Number(item.qty || 1) : 0); }, 0);
-  const totalText = order.totalText || (total ? money(total) : "يحدد عند التأكيد");
+  /* The site writes the total as a sentence ("إجمالي المنتجات: ٧٬٥٩١ ج.م"); the sheet has its
+     own label for that row, so keep only the amount. */
+  const rawTotal = String(order.totalText || "").trim();
+  const totalMatch = rawTotal.match(/إجمالي المنتجات\s*:\s*(.+)$/);
+  const totalText = totalMatch ? totalMatch[1].trim() : (rawTotal || (total ? money(total) + " ج.م" : "يحدد عند التأكيد"));
   const phone = String(order.customerPhone || "").replace(/[^0-9]/g, "");
   return '<div class="sheet-tools"><button class="btn primary" type="button" id="doPrint">اطبع</button><button class="btn ghost" type="button" id="closeSheet">إغلاق</button><span>معاينة الورقة زي ما هتطلع على A4</span></div>' +
     '<article class="sheet' + (items.length > 12 ? " dense" : "") + '" dir="rtl">' +
