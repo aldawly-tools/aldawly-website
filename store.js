@@ -1002,7 +1002,7 @@
       catalogScrollObserver.observe(scrollSentinel);
     }
     scheduleCatalogLoad();
-    filterBar.querySelectorAll("[data-category]").forEach(function (button) {
+    if (filterBar) filterBar.querySelectorAll("[data-category]").forEach(function (button) {
       button.classList.toggle("active", button.dataset.category === activeCategory);
     });
   }
