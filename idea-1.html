@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b0d10">
 <meta name="robots" content="noindex,follow">
-<title>طقم حرفتك — الدولي للعدد الأصلية والمستوردة</title>
-<meta name="description" content="أطقم عدد جاهزة حسب الحرفة: كهرباء، سباكة، نجارة، ميكانيكا — من الدولي في طنطا.">
+<title>الدولي للعدد الأصلية والمستوردة | عدد أصلية ألماني في طنطا</title>
+<meta name="description" content="الدولي للعدد الأصلية والمستوردة في طنطا: أطقم جاهزة حسب الحرفة، الأكثر مشاهدة، و16 ماركة أصلية — WÜRTH وWERA وKNIPEX وHAZET وBOSCH. الشحن لكل محافظات مصر.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -65,16 +65,36 @@ footer b{color:#eef1f4;font-weight:800}
 .skel{height:88px;border-radius:15px;background:linear-gradient(100deg,#12161b 30%,#181f26 50%,#12161b 70%);background-size:220% 100%;animation:sh 1.1s infinite}
 @keyframes sh{0%{background-position:120% 0}100%{background-position:-40% 0}}
 
-.crafts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px;direction:rtl}
-.craft>*{min-width:0}
-.craft .ic svg{width:26px;height:26px;color:#9aa5b1}
-.craft.on .ic svg{color:#ff3b45}
-.craft{background:#12161b;border:1px solid #1f2730;border-radius:16px;padding:12px;text-align:start;display:flex;flex-direction:column;gap:5px;min-height:100px;color:#eef1f4;cursor:pointer}
-.craft .ic{line-height:1;height:26px;display:flex;align-items:center}
-.craft b{font-size:14px;font-weight:900}
-.craft small{font-size:10.5px;color:#828d99;font-weight:700}
-.craft.on{background:linear-gradient(160deg,#2a1216,#12161b);border-color:#e11d26;box-shadow:inset 0 0 0 1px #e11d26}
-.kit{background:#0f1318;border:1px solid #1f2730;border-radius:18px;padding:12px;margin-top:14px}
+.head{position:sticky;top:0;z-index:50;background:rgba(11,13,16,.94);backdrop-filter:blur(16px);border-bottom:1px solid #1b222a}
+.hrow{display:flex;align-items:center;gap:10px;height:52px}
+.hero{padding:16px 0 4px}
+h1{font-size:27px}
+.searchbox{display:flex;align-items:center;gap:9px;background:#161c23;border:1px solid #2a333d;border-radius:14px;padding:0 12px;height:50px;margin-top:14px}
+.searchbox input{flex:1;background:none;border:0;outline:0;color:#eef1f4;font-size:15px;font-family:inherit;font-weight:700;min-width:0;padding:0}
+.searchbox input::placeholder{color:#79838f;font-weight:600}
+.searchbox .clr{width:26px;height:26px;border-radius:50%;background:#2a333d;color:#cfd7df;border:0;font-size:14px;font-weight:900;display:none;place-items:center;line-height:1}
+.chips{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:10px 16px 2px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;background:#141a20;border:1px solid #262e38;color:#c3ccd6;font-size:12.5px;font-weight:800;padding:7px 13px;border-radius:999px;white-space:nowrap;cursor:pointer}
+.chip.on{background:#e11d26;border-color:#e11d26;color:#fff}
+.hscroll{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px 4px;align-items:flex-start}
+.hscroll::-webkit-scrollbar{display:none}
+.catcard{flex:0 0 116px;background:#12161b;border:1px solid #1f2730;border-radius:15px;padding:12px 10px;display:flex;flex-direction:column;gap:7px;align-items:flex-start;color:#eef1f4;cursor:pointer;text-align:start}
+.catcard .ci{width:30px;height:30px;border-radius:9px;background:#1c232b;display:grid;place-items:center;color:#ff5a63}
+.catcard .ci svg{width:17px;height:17px}
+.catcard b{font-size:12.5px;font-weight:800;line-height:1.3}
+.catcard small{font-size:10.5px;color:#828d99;font-weight:700}
+.catcard.on{border-color:#e11d26;box-shadow:inset 0 0 0 1px #e11d26}
+.kitrow{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px 4px}
+.kitrow::-webkit-scrollbar{display:none}
+.kitcard{flex:0 0 138px;background:#12161b;border:1px solid #1f2730;border-radius:15px;padding:12px;display:flex;flex-direction:column;gap:6px;color:#eef1f4;cursor:pointer;text-align:start}
+.kitcard .ic svg{width:24px;height:24px;color:#9aa5b1}
+.kitcard b{font-size:13px;font-weight:900}
+.kitcard small{font-size:10.5px;color:#828d99;font-weight:700}
+.kitcard .kp{font-size:12px;font-weight:900;color:#fff;margin-top:2px}
+.kitcard.on{background:linear-gradient(160deg,#2a1216,#12161b);border-color:#e11d26;box-shadow:inset 0 0 0 1px #e11d26}
+.kitcard.on .ic svg{color:#ff3b45}
+.kit{background:#0f1318;border:1px solid #1f2730;border-radius:18px;padding:12px;margin-top:12px}
 .kithead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 4px 10px}
 .kithead b{font-size:15.5px;font-weight:900}
 .kithead small{display:block;font-size:11px;color:#828d99;font-weight:700;margin-top:1px}
@@ -84,37 +104,82 @@ footer b{color:#eef1f4;font-weight:800}
 .kittotal .val{font-size:19px;font-weight:900;letter-spacing:-.4px}
 .kittotal s{display:block;font-size:11px;color:#727d89;font-weight:600;text-align:end}
 .cta{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;background:#25d366;color:#06240f;font-weight:900;font-size:15px;border:0;border-radius:14px;padding:14px;margin-top:10px}
-.why{display:grid;gap:9px;margin-top:10px}
-.why div{display:flex;gap:9px;font-size:12.5px;color:#a4aeba;background:#12161b;border:1px solid #1f2730;border-radius:13px;padding:10px 12px}
-.why span:first-child{color:#ff3b45}
+.prow .pcard{flex:0 0 156px;width:156px;align-self:flex-start}
+.prow .pprice s{display:none}
+.prow .pprice b{font-size:13px;white-space:nowrap}
+.pcard{background:#12161b;border:1px solid #1f2730;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.pimg{position:relative;background:#fff;height:150px;display:block;text-decoration:none;overflow:hidden}
+.pimg img{position:absolute;inset:7px;width:auto;height:auto;object-fit:contain}
+.badge{position:absolute;top:7px;inset-inline-start:7px;background:#e11d26;color:#fff;font-size:10.5px;font-weight:800;padding:3px 7px;border-radius:8px}
+.pbody{padding:9px 10px 10px;display:flex;flex-direction:column;gap:6px;flex:1}
+.pname{font-size:12.2px;font-weight:700;line-height:1.35;height:33px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.pprice{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.pprice b{font-size:13.5px;font-weight:900}
+.pprice s{font-size:10.5px;color:#727d89}
+.pprice small{font-size:11px;color:#8e99a5;font-weight:700}
+.pbtn{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:6px;background:#1a2128;border:1px solid #2a333d;color:#eef1f4;border-radius:11px;padding:8px;font-size:11.5px;font-weight:800}
+.bcard{flex:0 0 84px;display:flex;flex-direction:column;gap:6px;align-items:center;color:#c8d1da;font-size:10.5px;font-weight:800}
+.bcard .bl{width:84px;height:60px;border-radius:13px;background:#fff;padding:8px;display:grid;place-items:center}
+.bcard .bl img{width:100%;height:100%;object-fit:contain}
+.count{font-size:11.5px;color:#828d99;font-weight:700;margin:14px 0 9px;display:flex;justify-content:space-between;align-items:center}
+.results{display:flex;flex-direction:column;gap:8px}
+.empty{text-align:center;padding:34px 10px;color:#96a1ad;font-size:13px}
+.empty b{display:block;color:#eef1f4;font-size:15px;margin-bottom:6px}
+.tag{background:#161c23;border:1px solid #2a333d;color:#cfd7df;font-size:12px;font-weight:700;padding:8px 13px;border-radius:999px;cursor:pointer;display:inline-block;margin-top:10px}
+.more{display:block;text-align:center;margin:18px 0 0;font-size:12.5px;font-weight:800;color:#cfd7df;background:#161c23;border:1px solid #2a333d;border-radius:13px;padding:12px}
 
 </style>
 </head>
 <body>
 
+<header class="head"><div class="wrap">
+  <div class="hrow"><a class="brand" href="/"><span class="logo">الدولي<i></i></span><span class="logo-sub">عدد أصلية ومستوردة · طنطا</span></a><span class="grow"></span><a class="iconbtn wa" href="__WA__" aria-label="اطلب على واتساب"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.08-.3-.15-1.26-.46-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.87 1.21 3.07c.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.69.62.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2-1.42.25-.69.25-1.29.18-1.41-.07-.13-.27-.2-.57-.35M12.05 21.8h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.89-9.88 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.88 9.88M20.46 3.5A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.59 5.94L.06 24l6.3-1.65a11.88 11.88 0 0 0 5.69 1.45h.01c6.55 0 11.89-5.34 11.89-11.9 0-3.17-1.24-6.16-3.49-8.4"/></svg></a></div>
+</div></header>
 <main>
 <section class="hero"><div class="wrap">
-  <span class="kicker">طقم جاهز لكل حرفة</span>
-  <h1>طقم كامل<br>لـ<em>حرفتك</em> في مكان واحد</h1>
-  <p class="lede">اختار حرفتك، وهتلاقي الطقم اللي بيغطي شغل اليوم كله: عدد أصلية ألماني، بسعر القطع سوا.</p>
-  <div class="crafts" id="crafts"></div>
+  <span class="kicker">عدد أصلية ألماني · شحن لكل المحافظات</span>
+  <h1>كل أدواتك الأصلية<br>في <em>مكان واحد</em></h1>
+  <p class="lede">عدد يدوية وهواية وقياس من أكبر الماركات الألمانية، واسأل عن أي أداة مش لاقيها.</p>
+  <div class="searchbox">
+    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="#8b96a2" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path></svg>
+    <input id="q" type="search" inputmode="search" placeholder="دوّر على أداة: متر ليزر، طقم لقم، بنسة…" autocomplete="off" aria-label="ابحث في الكتالوج">
+    <button class="clr" id="clr" type="button" aria-label="مسح">×</button>
+  </div>
+  <div class="chips" id="chips"></div>
 </div></section>
-<div class="wrap">
-  <div class="kit" id="kit">
-    <div class="kithead"><div><b id="kitName">…</b><small id="kitDesc"></small></div><span id="kitCount" class="kicker" style="background:#12161b;border-color:#242c35;color:#a4aeba"></span></div>
-    <div class="kititems" id="kitItems"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
-    <div class="kittotal"><div><div class="lbl">إجمالي القطع سوا</div><div class="val" id="kitTotal">…</div></div><div id="kitBase"></div></div>
-    <button class="cta" id="kitOrder" type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.08-.3-.15-1.26-.46-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.87 1.21 3.07c.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.69.62.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2-1.42.25-.69.25-1.29.18-1.41-.07-.13-.27-.2-.57-.35M12.05 21.8h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.89-9.88 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.88 9.88M20.46 3.5A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.59 5.94L.06 24l6.3-1.65a11.88 11.88 0 0 0 5.69 1.45h.01c6.55 0 11.89-5.34 11.89-11.9 0-3.17-1.24-6.16-3.49-8.4"/></svg> اطلب الطقم كامل على واتساب</button>
-  </div>
-  <div class="sec"><h2>ليه تشتري طقم مش قطعة قطعة؟</h2></div>
-  <div class="why">
-    <div><span>◆</span><span>الطقم بيجيب معاك كل مقاس تحتاجه في الشغل، مش ترجع تاني للورشة عشان ناقص.</span></div>
-    <div><span>◆</span><span>كل القطع من نفس الماركة، فالجودة واحدة ومفيش حاجة بتخذلك في نص الشغل.</span></div>
-    <div><span>◆</span><span>طلب واحد على واتساب، والسعر النهائي بنتفق عليه معاك قبل الشحن.</span></div>
-  </div>
-  <div class="sec"><h2>مش لاقي حرفتك؟</h2></div>
-  <div class="why"><div><span>◆</span><span>ابعتلنا شغلك إيه وهنعمل لك طقم مخصوص من الكتالوج كله.</span></div></div>
-  <button class="cta" id="customOrder" type="button" style="background:#1e7a4b;color:#fff"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.08-.3-.15-1.26-.46-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.87 1.21 3.07c.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.69.62.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2-1.42.25-.69.25-1.29.18-1.41-.07-.13-.27-.2-.57-.35M12.05 21.8h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.89-9.88 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.88 9.88M20.46 3.5A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.59 5.94L.06 24l6.3-1.65a11.88 11.88 0 0 0 5.69 1.45h.01c6.55 0 11.89-5.34 11.89-11.9 0-3.17-1.24-6.16-3.49-8.4"/></svg> اطلب طقم مخصوص</button>
+
+<div class="wrap" id="resultsWrap" hidden>
+  <div class="count"><span id="count"></span><span id="sortLbl" style="color:#6d7883"></span></div>
+  <div class="results" id="results"></div>
+  <button class="tag" id="clearAll" type="button">ارجع للصفحة الرئيسية</button>
+</div>
+
+<div id="homeWrap">
+  <section class="wrap">
+    <div class="sec"><h2>الأقسام</h2><a class="link" href="/products">كل المنتجات ←</a></div>
+    <div class="hscroll" id="catrow"></div>
+  </section>
+  <section class="wrap">
+    <div class="sec"><h2>أطقم الحرف</h2><span class="link">طقم جاهز لكل حرفة</span></div>
+    <div class="kitrow" id="kitrow"></div>
+    <div class="kit" id="kit">
+      <div class="kithead"><div><b id="kitName">…</b><small id="kitDesc"></small></div><span id="kitCount" class="kicker" style="background:#12161b;border-color:#242c35;color:#a4aeba"></span></div>
+      <div class="kititems" id="kitItems"><div class="skel"></div><div class="skel"></div></div>
+      <div class="kittotal"><div><div class="lbl">إجمالي القطع سوا</div><div class="val" id="kitTotal">…</div></div><div id="kitBase"></div></div>
+      <button class="cta" id="kitOrder" type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.08-.3-.15-1.26-.46-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.87 1.21 3.07c.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.69.62.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2-1.42.25-.69.25-1.29.18-1.41-.07-.13-.27-.2-.57-.35M12.05 21.8h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.89-9.88 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.88 9.88M20.46 3.5A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.59 5.94L.06 24l6.3-1.65a11.88 11.88 0 0 0 5.69 1.45h.01c6.55 0 11.89-5.34 11.89-11.9 0-3.17-1.24-6.16-3.49-8.4"/></svg> اطلب الطقم كامل على واتساب</button>
+    </div>
+  </section>
+  <section class="wrap">
+    <div class="sec"><h2>الأكثر مشاهدة</h2><a class="link" href="/products">شوف الكل ←</a></div>
+    <div class="hscroll prow" id="prow"><div class="skel" style="flex:0 0 156px;height:240px"></div><div class="skel" style="flex:0 0 156px;height:240px"></div></div>
+  </section>
+  <section class="wrap">
+    <div class="sec"><h2>الماركات</h2><a class="link" href="/brands">كل الماركات ←</a></div>
+    <div class="hscroll" id="brow"></div>
+  </section>
+  <section class="wrap">
+    <a class="more" href="/products" id="allLink">تصفح كل المنتجات في المتجر ←</a>
+  </section>
 </div>
 </main>
 <footer><div class="wrap">
@@ -146,28 +211,78 @@ var I_SAW='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path
 var I_GEAR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M5.2 11 6.9 6.6A2.1 2.1 0 0 1 8.9 5.3h6.2a2.1 2.1 0 0 1 2 1.3L18.8 11"/><rect x="3.4" y="11" width="17.2" height="5.6" rx="1.7"/><circle cx="7.6" cy="18.2" r="1.7"/><circle cx="16.4" cy="18.2" r="1.7"/></svg>';
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 
+var GROUPS=['','العدد اليدوية','مستلزمات العدد والورش','أدوات القياس','العدد الهوائية','العدد الكهربائية','السلامة المهنية'];
+var LABEL={'':'الكل','العدد اليدوية':'عدد يدوية','مستلزمات العدد والورش':'مستلزمات ورش','أدوات القياس':'أدوات قياس','العدد الهوائية':'عدد هوائية','العدد الكهربائية':'عدد كهربائية','السلامة المهنية':'سلامة مهنية'};
+var CATICON={
+ 'العدد اليدوية':'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14.7 2.8a5.2 5.2 0 0 0-6.9 6.6L2.6 14.6a1.6 1.6 0 0 0 0 2.3l4.5 4.5a1.6 1.6 0 0 0 2.3 0l5.2-5.2a5.2 5.2 0 0 0 6.6-6.9l-3.2 3.2-2.7-.7-.7-2.7z"/></svg>',
+ 'مستلزمات العدد والورش':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="3.5" y="7.5" width="17" height="11" rx="2"/><path d="M9 7.5V5.6A1.6 1.6 0 0 1 10.6 4h2.8A1.6 1.6 0 0 1 15 5.6v1.9M3.5 12.5h17"/></svg>',
+ 'أدوات القياس':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="2.6" y="8" width="18.8" height="8" rx="1.6"/><path d="M6.6 8v3M10.2 8v4M13.8 8v3M17.4 8v4"/></svg>',
+ 'العدد الهوائية':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M3 15h7l3 3h5a2 2 0 0 0 2-2v-2.5a2 2 0 0 0-2-2h-4l-3-3H8"/><circle cx="6" cy="10" r="2"/></svg>',
+ 'العدد الكهربائية':'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 4 14h5l-1 8 9-12h-5z"/></svg>',
+ 'السلامة المهنية':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M12 3 5 6v5.5c0 4 3 7.4 7 9.5 4-2.1 7-5.5 7-9.5V6z"/><path d="M9.5 12l1.8 1.8 3.4-3.6"/></svg>'
+};
 var KITS=[
  {k:'e',name:'كهرباء',icon:I_BOLT,desc:'مفكات عزل، قص كابلات، أفوميتر، سحب أسلاك',ids:[104,22,112,85,65,127]},
  {k:'p',name:'سباكة',icon:I_PIPE,desc:'بنسة جاز، قواطع مواسير، مشابك خراطيم',ids:[32,44,165,69,14]},
  {k:'c',name:'نجارة',icon:I_SAW,desc:'شاكوش، ميزان، بوكليز، مكبس تجميع',ids:[159,75,167,149,73]},
  {k:'m',name:'ميكانيكا',icon:I_GEAR,desc:'سوكيت إمباكت، مفتاح صدمات، لقم ربط',ids:[173,45,115,61]}
 ];
-var byId={},active='e';
+var BRANDS=[
+ {key:'wurth',name:'WÜRTH',logo:'/assets/products/brand_logo_wurth.webp',slug:'wurth'},
+ {key:'knipex',name:'KNIPEX',logo:'/assets/products/brand_logo_knipex.webp',slug:'knipex'},
+ {key:'hazet',name:'HAZET',logo:'/assets/products/brand_logo_hazet.webp',slug:'hazet'},
+ {key:'wera',name:'WERA',logo:'/assets/products/brand_logo_wera.webp',slug:'wera'},
+ {key:'bosch',name:'BOSCH',logo:'/assets/products/brand_logo_bosch.webp',slug:'bosch'},
+ {key:'gesipa',name:'GESIPA',logo:'/assets/brands/gesipa.webp',slug:'gesipa'},
+ {key:'koken',name:'KOKEN',logo:'/assets/brands/koken.webp',slug:'koken'},
+ {key:'bahco',name:'BAHCO',logo:'/assets/products/brand_logo_bahco.webp',slug:'bahco'},
+ {key:'elora',name:'ELORA',logo:'/assets/products/brand_logo_elora.webp',slug:'elora'},
+ {key:'usag',name:'USAG',logo:'/assets/products/brand_logo_usag.webp',slug:'usag'},
+ {key:'beta',name:'BETA',logo:'/assets/products/brand_logo_beta.webp',slug:'beta'},
+ {key:'luxtools',name:'LUX TOOLS',logo:'/assets/products/brand_logo_luxtools.webp',slug:'lux-tools'},
+ {key:'modeco',name:'MODECO',logo:'/assets/brands/modeco.webp',slug:'modeco'},
+ {key:'normex',name:'NORMEX',logo:'/assets/brands/normex.webp',slug:'normex'},
+ {key:'riss',name:'RISS',logo:'/assets/products/brand_logo_riss.webp',slug:'riss'},
+ {key:'nes',name:'NES',logo:'/assets/products/brand_logo_nes.webp',slug:'nes'}
+];
+var ALL=[],byId={},q='',group='',activeKit='e';
+function bkey(b){return String(b||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z]/g,'')}
+
 function rowHTML(p){
-  var c=cur(p);
-  return '<a class="row" href="/product?id='+p.id+'"><span class="thumb"><img src="'+esc(imgOf(p))+'" alt="" loading="lazy"></span>'+
-  '<span><h3>'+esc(cleanName(p.name))+'</h3><span class="meta">'+esc((p.brand||'').replace(/[()]/g,'').trim()||'الدولي')+' · '+esc(p.cat||'')+'</span></span>'+
-  '<span class="p">'+priceHTML(p)+'</span></a>';
+  return '<div class="row"><a class="thumb" href="/product?id='+p.id+'"><img src="'+esc(imgOf(p))+'" alt="" loading="lazy"></a>'+
+  '<a href="/product?id='+p.id+'"><h3>'+esc(cleanName(p.name))+'</h3><span class="meta">'+esc((p.brand||'').replace(/[()]/g,'').trim()||'الدولي')+' · '+esc(p.catGroup||p.cat||'')+'</span></a>'+
+  '<span style="display:flex;align-items:center;gap:8px"><span class="p">'+priceHTML(p)+'</span><a class="wabtn" href="'+waLink(orderText(p))+'" aria-label="اطلب على واتساب">'+waIcon()+'</a></span></div>';
 }
-function renderCrafts(){
-  document.getElementById('crafts').innerHTML=KITS.map(function(k){
-    var n=k.ids.filter(function(id){return byId[id]}).length;
-    return '<button class="craft '+(k.k===active?'on':'')+'" data-k="'+k.k+'" type="button"><span class="ic">'+k.icon+'</span><b>'+k.name+'</b><small>'+n+' قطع في الطقم</small></button>';
+function cardHTML(p){
+  var c=cur(p),u='/product?id='+p.id;
+  return '<div class="pcard"><a class="pimg" href="'+u+'"><img src="'+esc(imgOf(p))+'" alt="" loading="lazy">'+(c.pct?'<span class="badge">خصم '+c.pct+'٪</span>':'')+'</a>'+
+  '<div class="pbody"><a href="'+u+'"><span class="pname">'+esc(cleanName(p.name))+'</span></a><span class="pprice">'+priceHTML(p)+'</span><a class="pbtn" href="'+waLink(orderText(p))+'">'+waIcon()+' اطلب</a></div></div>';
+}
+function chipsHTML(){
+  document.getElementById('chips').innerHTML=GROUPS.map(function(g){
+    return '<button class="chip '+((g===group&&!q)?'on':'')+'" data-g="'+esc(g)+'" type="button">'+LABEL[g]+'</button>';
   }).join('');
-  Array.prototype.forEach.call(document.querySelectorAll('.craft'),function(b){b.onclick=function(){active=b.getAttribute('data-k');renderCrafts();renderKit()}});
+  Array.prototype.forEach.call(document.querySelectorAll('#chips .chip'),function(b){b.onclick=function(){group=b.getAttribute('data-g');chipsHTML();refresh()}});
+}
+function renderCats(){
+  var rows=GROUPS.filter(function(g){return g}).map(function(g){
+    var n=ALL.filter(function(p){return p.catGroup===g}).length;
+    if(!n)return '';
+    return '<button class="catcard '+(group===g?'on':'')+'" data-g="'+esc(g)+'" type="button"><span class="ci">'+(CATICON[g]||'')+'</span><b>'+LABEL[g]+'</b><small>'+n+' أداة</small></button>';
+  }).join('');
+  document.getElementById('catrow').innerHTML=rows;
+  Array.prototype.forEach.call(document.querySelectorAll('#catrow .catcard'),function(b){b.onclick=function(){group=b.getAttribute('data-g');chipsHTML();refresh();window.scrollTo({top:0,behavior:'smooth'})}});
+}
+function renderKits(){
+  document.getElementById('kitrow').innerHTML=KITS.map(function(k){
+    var items=k.ids.map(function(id){return byId[id]}).filter(Boolean);
+    var now=0;items.forEach(function(p){var c=cur(p);if(c.now!==null)now+=c.now});
+    return '<button class="kitcard '+(k.k===activeKit?'on':'')+'" data-k="'+k.k+'" type="button"><span class="ic">'+k.icon+'</span><b>طقم '+k.name+'</b><small>'+items.length+' قطع</small><span class="kp">'+(now?fmt(now):'—')+'</span></button>';
+  }).join('');
+  Array.prototype.forEach.call(document.querySelectorAll('#kitrow .kitcard'),function(b){b.onclick=function(){activeKit=b.getAttribute('data-k');renderKits();renderKit()}});
 }
 function renderKit(){
-  var k=KITS.filter(function(x){return x.k===active})[0];
+  var k=KITS.filter(function(x){return x.k===activeKit})[0];
   var items=k.ids.map(function(id){return byId[id]}).filter(Boolean);
   document.getElementById('kitName').textContent='طقم '+k.name;
   document.getElementById('kitDesc').textContent=k.desc;
@@ -176,20 +291,67 @@ function renderKit(){
   var now=0,base=0;
   items.forEach(function(p){var c=cur(p);if(c.now!==null){now+=c.now;base+=c.base}});
   document.getElementById('kitTotal').textContent=now?fmt(now):'—';
-  document.getElementById('kitBase').innerHTML=base&&base>now?'<s>'+fmt(base)+'</s><div class="lbl" style="text-align:end;margin-top:2px">قبل خصم القطع</div>':'';
-  var btn=document.getElementById('kitOrder');
+  document.getElementById('kitBase').innerHTML=(base&&base>now)?'<s>'+fmt(base)+'</s><div class="lbl" style="text-align:end;margin-top:2px">قبل خصم القطع</div>':'';
   var msg='السلام عليكم، عايز أطلب طقم '+k.name+' من الدولي:\n';
   items.forEach(function(p){var c=cur(p);msg+='• '+cleanName(p.name)+(c.now?' — '+fmt(c.now):'')+'\nhttps://aldawly-website.pages.dev/product?id='+p.id+'\n'});
   if(now)msg+='\nإجمالي القطع: '+fmt(now);
-  btn.onclick=function(){location.href=waLink(msg)};
-  document.getElementById('customOrder').onclick=function(){location.href=waLink('السلام عليكم، عايز طقم مخصوص لشغلي — ممكن تقولولي إيه المتاح؟')};
+  document.getElementById('kitOrder').onclick=function(){location.href=waLink(msg)};
+}
+function renderBrands(){
+  document.getElementById('brow').innerHTML=BRANDS.filter(function(b){return ALL.some(function(p){return bkey(p.brand)===b.key})})
+   .map(function(b){return '<a class="bcard" href="/brands/'+b.slug+'"><span class="bl"><img src="'+b.logo+'" alt="'+esc(b.name)+'" loading="lazy"></span>'+esc(b.name)+'</a>'}).join('');
+}
+function renderBest(){
+  var ids=[],row=document.getElementById('prow');
+  function paint(list){
+    if(!list.length){row.innerHTML='';return}
+    row.innerHTML=list.map(cardHTML).join('');
+  }
+  fetch('/api/product-view-count?top=14',{headers:{accept:'application/json'},cache:'no-store'})
+   .then(function(r){return r.ok?r.json():null})
+   .then(function(d){
+     var items=(d&&d.items)||[];
+     var list=items.map(function(it){return byId[String(it.productId)]}).filter(function(p){return p&&imgOf(p)&&cur(p).now!==null}).slice(0,10);
+     if(list.length>=4){paint(list);return}
+     paint(ALL.filter(function(p){return p.featured&&imgOf(p)&&cur(p).now!==null}).slice(0,10));
+   })
+   .catch(function(){paint(ALL.filter(function(p){return p.featured&&imgOf(p)&&cur(p).now!==null}).slice(0,10))});
+}
+function refresh(){
+  var searching=!!(q||group);
+  document.getElementById('homeWrap').hidden=searching;
+  document.getElementById('resultsWrap').hidden=!searching;
+  if(!searching)return;
+  var words=q.split(' ').filter(Boolean);
+  var list=ALL.filter(function(p){
+    if(group&&p.catGroup!==group)return false;
+    if(!words.length)return true;
+    var hay=norm(cleanName(p.name)+' '+(p.brand||'')+' '+(p.cat||'')+' '+(p.catGroup||''));
+    return words.every(function(w){return hay.indexOf(w)>-1});
+  });
+  document.getElementById('count').textContent=(q?'نتيجة البحث: ':'')+list.length+' أداة';
+  document.getElementById('sortLbl').textContent=group?LABEL[group]:'كل الأقسام';
+  var box=document.getElementById('results');
+  if(!list.length){
+    box.innerHTML='<div class="empty"><b>مفيش نتيجة للبحث دا</b>جرّب كلمة أقصر، أو ابعتلنا اللي بتدور عليه وهنقولك متوفر ولا لأ.<a class="tag" href="'+waLink('السلام عليكم، بدور على أداة مش لاقيها في الموقع: '+(document.getElementById('q').value||''))+'">اسأل على واتساب</a></div>';
+  }else{
+    box.innerHTML=list.slice(0,40).map(rowHTML).join('')+(list.length>40?'<div class="empty" style="padding:10px 0">شوف باقي النتايج على صفحة المنتجات</div>':'');
+  }
+  document.getElementById('clr').style.display=q?'grid':'none';
 }
 loadCatalog().then(function(list){
+  ALL=list.slice().sort(function(a,b){var pa=(cur(a).now!==null&&a.imageId)?1:0,pb=(cur(b).now!==null&&b.imageId)?1:0;return pb-pa||(b.featured?1:0)-(a.featured?1:0)||b.id-a.id});
   list.forEach(function(p){byId[p.id]=p});
-  renderCrafts();renderKit();
+  var al=document.getElementById('allLink');if(al)al.textContent='تصفح كل الـ '+ALL.length+' أداة في المتجر ←';
+  chipsHTML();renderCats();renderKits();renderKit();renderBest();renderBrands();
+  var h='';try{h=decodeURIComponent(String(location.hash||'').replace(/^#/,''))}catch(_){h=''}
+  if(h){document.getElementById('q').value=h;q=norm(h);refresh();}
 }).catch(function(){
   document.getElementById('kitItems').innerHTML='<div class="row"><span></span><span>مش قادرين نحمّل الكتالوج دلوقتي — جرّب تحديث الصفحة.</span><span></span></div>';
 });
+document.getElementById('q').addEventListener('input',function(){q=norm(document.getElementById('q').value);refresh()});
+document.getElementById('clr').addEventListener('click',function(){document.getElementById('q').value='';q='';refresh();document.getElementById('q').focus()});
+document.getElementById('clearAll').addEventListener('click',function(){document.getElementById('q').value='';q='';group='';chipsHTML();refresh();window.scrollTo({top:0,behavior:'smooth'})});
 
 </script>
 </body>
