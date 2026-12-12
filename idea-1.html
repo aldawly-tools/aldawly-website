@@ -1,3 +1,4 @@
+<!-- aldawly-home v4 -->
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
@@ -72,6 +73,7 @@ h1{font-size:27px}
 .searchbox{display:flex;align-items:center;gap:9px;background:#161c23;border:1px solid #2a333d;border-radius:14px;padding:0 12px;height:50px;margin-top:14px}
 .searchbox input{flex:1;background:none;border:0;outline:0;color:#eef1f4;font-size:15px;font-family:inherit;font-weight:700;min-width:0;padding:0}
 .searchbox input::placeholder{color:#79838f;font-weight:600}
+.searchbox input::-webkit-search-cancel-button,.searchbox input::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
 .searchbox .clr{width:26px;height:26px;border-radius:50%;background:#2a333d;color:#cfd7df;border:0;font-size:14px;font-weight:900;display:none;place-items:center;line-height:1}
 .chips{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:10px 16px 2px}
 .chips::-webkit-scrollbar{display:none}
@@ -128,24 +130,75 @@ h1{font-size:27px}
 .tag{background:#161c23;border:1px solid #2a333d;color:#cfd7df;font-size:12px;font-weight:700;padding:8px 13px;border-radius:999px;cursor:pointer;display:inline-block;margin-top:10px}
 .more{display:block;text-align:center;margin:18px 0 0;font-size:12.5px;font-weight:800;color:#cfd7df;background:#161c23;border:1px solid #2a333d;border-radius:13px;padding:12px}
 
+.hstats{display:none}
+@media(min-width:900px){
+ .wrap{max-width:1180px;padding:0 28px}
+ .hrow{height:68px}
+ .logo{font-size:22px}
+ .hero{padding:36px 0 12px}
+ .heroin{display:grid;grid-template-columns:1.02fr .98fr;gap:46px;align-items:center}
+ h1{font-size:46px;letter-spacing:-1.4px;margin:14px 0 12px}
+ .lede{font-size:15px;max-width:46ch}
+ .hside .searchbox{margin-top:0;height:58px;border-radius:16px;padding:0 16px}
+ .hside .searchbox input{font-size:16px}
+ .chips{margin:0;padding:16px 0 0;flex-wrap:wrap;overflow:visible}
+ .hstats{display:flex;gap:20px;margin-top:20px;font-size:12.5px;color:#8b96a2;font-weight:700;flex-wrap:wrap}
+ .hstats b{color:#eef1f4;font-weight:900}
+ .sec{margin:36px 0 16px}
+ .sec h2{font-size:21px}
+ .hscroll{display:grid;margin:0;padding:0;overflow:visible;gap:14px}
+ #catrow{grid-template-columns:repeat(6,1fr)}
+ #kitrow{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:0;padding:0;overflow:visible}
+ #prow{grid-template-columns:repeat(5,1fr)}
+ #brow{grid-template-columns:repeat(8,1fr)}
+ .catcard,.kitcard,.bcard{flex:none}
+ .catcard{min-height:132px;padding:15px 14px}
+ .catcard b{font-size:14px}
+ .kitcard{padding:15px}
+ .kitcard b{font-size:15px}
+ .kitcard .kp{font-size:14px}
+ .bcard{gap:8px}
+ .prow .pcard{flex:none;width:auto;align-self:stretch}
+ .prow .pimg{height:200px}
+ .prow .pname{font-size:13px;height:36px}
+ .kit{padding:18px}
+ .kithead b{font-size:18px}
+ .kititems{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+ .kittotal{padding:14px 16px}
+ .kittotal .val{font-size:22px}
+ .cta{max-width:440px;margin-inline:auto}
+ .results{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+ .count{margin:18px 0 12px}
+ .more{max-width:440px;margin-inline:auto}
+ footer{margin-top:44px}
+ footer .wrap{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px 30px;align-items:start}
+ footer .fnote{grid-column:1/-1}
+}
+
+
 </style>
 </head>
 <body>
 
 <header class="head"><div class="wrap">
-  <div class="hrow"><a class="brand" href="/"><span class="logo">الدولي<i></i></span><span class="logo-sub">عدد أصلية ومستوردة · طنطا</span></a><span class="grow"></span><a class="iconbtn wa" href="__WA__" aria-label="اطلب على واتساب"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.08-.3-.15-1.26-.46-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.87 1.21 3.07c.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.69.62.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2-1.42.25-.69.25-1.29.18-1.41-.07-.13-.27-.2-.57-.35M12.05 21.8h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.89-9.88 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.88 9.88M20.46 3.5A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.59 5.94L.06 24l6.3-1.65a11.88 11.88 0 0 0 5.69 1.45h.01c6.55 0 11.89-5.34 11.89-11.9 0-3.17-1.24-6.16-3.49-8.4"/></svg></a></div>
+  <div class="hrow"><a class="brand" href="/"><span class="logo">الدولي<i></i></span><span class="logo-sub">عدد أصلية ومستوردة · طنطا</span></a><span class="grow"></span><a class="iconbtn wa" href="https://wa.me/201024787222?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B3%D8%AA%D9%81%D8%B3%D8%B1%20%D8%B9%D9%86%20%D8%B9%D8%AF%D8%AF%20%D9%85%D9%86%20%D8%A7%D9%84%D8%AF%D9%88%D9%84%D9%8A" aria-label="اطلب على واتساب"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.08-.3-.15-1.26-.46-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.87 1.21 3.07c.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.69.62.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2-1.42.25-.69.25-1.29.18-1.41-.07-.13-.27-.2-.57-.35M12.05 21.8h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.89-9.88 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.88 9.88M20.46 3.5A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.59 5.94L.06 24l6.3-1.65a11.88 11.88 0 0 0 5.69 1.45h.01c6.55 0 11.89-5.34 11.89-11.9 0-3.17-1.24-6.16-3.49-8.4"/></svg></a></div>
 </div></header>
 <main>
-<section class="hero"><div class="wrap">
+<section class="hero"><div class="wrap heroin">
+  <div class="hcol">
   <span class="kicker">عدد أصلية ألماني · شحن لكل المحافظات</span>
   <h1>كل أدواتك الأصلية<br>في <em>مكان واحد</em></h1>
   <p class="lede">عدد يدوية وهواية وقياس من أكبر الماركات الألمانية، واسأل عن أي أداة مش لاقيها.</p>
+  </div>
+  <div class="hside">
   <div class="searchbox">
     <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="#8b96a2" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path></svg>
     <input id="q" type="search" inputmode="search" placeholder="دوّر على أداة: متر ليزر، طقم لقم، بنسة…" autocomplete="off" aria-label="ابحث في الكتالوج">
     <button class="clr" id="clr" type="button" aria-label="مسح">×</button>
   </div>
   <div class="chips" id="chips"></div>
+  <div class="hstats" id="hstats"></div>
+  </div>
 </div></section>
 
 <div class="wrap" id="resultsWrap" hidden>
@@ -184,7 +237,7 @@ h1{font-size:27px}
 </main>
 <footer><div class="wrap">
   <div class="frow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span><b>الدولي للعدد الأصلية والمستوردة</b><br>طنطا – قسم ثان طنطا، الغربية 6635024</span></div>
-  <div class="frow"><span>🕘</span><span>السبت–الخميس 9:00 ص – 10:30 م · الجمعة 9:00 ص – 5:00 م</span></div>
+  <div class="frow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2v5.1l3.4 2"/></svg><span>السبت–الخميس 9:00 ص – 10:30 م · الجمعة 9:00 ص – 5:00 م</span></div>
   <div class="frow"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 4h4l2 5-2.4 1.6a12.4 12.4 0 0 0 4.8 4.8L15 13l5 2v4a1 1 0 0 1-1.1 1A16.2 16.2 0 0 1 4 5.1 1 1 0 0 1 5 4z"/></svg><span dir="ltr" style="text-align:right">01024787222 · 01002878301</span></div>
   <p class="fnote">صفحة معاينة لفكرة جديدة للصفحة الرئيسية. الأسعار والصور من كتالوج المتجر، والسعر النهائي والشحن بيتأكدوا على واتساب.</p>
 </div></footer>
@@ -344,6 +397,9 @@ loadCatalog().then(function(list){
   list.forEach(function(p){byId[p.id]=p});
   var al=document.getElementById('allLink');if(al)al.textContent='تصفح كل الـ '+ALL.length+' أداة في المتجر ←';
   chipsHTML();renderCats();renderKits();renderKit();renderBest();renderBrands();
+  var hs=document.getElementById('hstats');
+  if(hs){var nb=BRANDS.filter(function(b){return ALL.some(function(p){return bkey(p.brand)===b.key})}).length;
+  hs.innerHTML='<span><b>'+ALL.length+'</b> أداة أصلية</span><span><b>'+nb+'</b> ماركة</span><span>شحن لكل محافظات مصر</span>';}
   var h='';try{h=decodeURIComponent(String(location.hash||'').replace(/^#/,''))}catch(_){h=''}
   if(h){document.getElementById('q').value=h;q=norm(h);refresh();}
 }).catch(function(){
