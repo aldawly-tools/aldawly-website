@@ -26,7 +26,6 @@ async function loadFirebase() {
 }
 
 const AUTH_HINT_KEY = "aldawly_panel_auth_v1";
-const PANEL_APP_NAME = "aldawly-panel";
 const ADMIN_LOGIN_EMAIL = "elgoharemahmoud@gmail.com";
 const ADMIN_EMAILS = new Set(["elgoharemahmoud@gmail.com", "ahmedelgohare90@gmail.com"]);
 
@@ -225,10 +224,10 @@ async function bootAuth() {
     $("#view").innerHTML = '<section class="wrap"><div class="err">تعذر تحميل خدمة الدخول. راجع الاتصال وحاول تاني.<br><button type="button" onclick="location.reload()">إعادة التحميل</button></div></section>';
     return;
   }
-  /* The panel gets its own named Firebase app, which means its own storage key for the
-     saved session. The storefront's scripts share the default app on the same origin, and
-     a named app keeps the owner's session from being disturbed by anything they do. */
-  app = initializeApp(config, PANEL_APP_NAME);
+  /* The default Firebase app, on purpose: the session he already has is saved under the
+     default app's storage key, and a named app would start with no session and make him
+     sign in once more for nothing. Nothing else runs on /admin, so nothing competes here. */
+  app = initializeApp(config);
   auth = getAuth(app);
   try { db = initializeFirestore(app, { experimentalForceLongPolling: true }); }
   catch (_) { db = getFirestore(app); }
