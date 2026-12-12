@@ -208,13 +208,15 @@ import { getFirestore, doc, updateDoc, serverTimestamp } from "https://www.gstat
     const docId = String(item._docId || item.id);
     const currentBase = parsePrice(item.price);
     const scheduleState = bulkScheduleState(item);
-    const cleanupExpiredDiscount = scheduleState === "expired" || scheduleState === "invalid" || offerTimerExpired(item);
+    const cleanupBulkSchedule = scheduleState === "expired" || scheduleState === "invalid";
+    const cleanupOfferTimer = offerTimerExpired(item);
+    const cleanupExpiredDiscount = cleanupBulkSchedule || cleanupOfferTimer;
     // Do not prefill an expired percentage as though it were still an active offer.
     const currentPercent = cleanupExpiredDiscount ? 0 : clampPercent(item.discountPercent);
-    const previewItem = cleanupExpiredDiscount ? Object.assign({}, item, {
-      bulkDiscountStartsAt: null, bulkDiscountEndsAt: null,
-      offerTimerEnabled: false, offerEndsAt: null
-    }) : item;
+    const previewItem = cleanupExpiredDiscount ? Object.assign({}, item,
+      cleanupBulkSchedule ? { bulkDiscountStartsAt: null, bulkDiscountEndsAt: null } : {},
+      cleanupOfferTimer ? { offerTimerEnabled: false, offerEndsAt: null } : {}
+    ) : item;
     const currentPiece = item.saleByPiece === true;
 
     const overlay = document.createElement("div");
@@ -365,9 +367,11 @@ import { getFirestore, doc, updateDoc, serverTimestamp } from "https://www.gstat
       if (nextPrice !== currentPriceText) patch.price = nextPrice;
       if (nextPercent !== currentPercent || cleanupExpiredDiscount) patch.discountPercent = nextPercent;
       // Clear expired/invalid schedule metadata so a newly entered discount can start now.
-      if (cleanupExpiredDiscount) {
+      if (cleanupBulkSchedule) {
         patch.bulkDiscountStartsAt = null;
         patch.bulkDiscountEndsAt = null;
+      }
+      if (cleanupOfferTimer) {
         patch.offerTimerEnabled = false;
         patch.offerEndsAt = null;
       }
