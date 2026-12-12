@@ -1041,9 +1041,7 @@
     if (floatingHomeCartCount) floatingHomeCartCount.textContent = String(count);
     checkout.disabled = count === 0;
     const quickbar = document.getElementById("cartQuickbar");
-    const quickbarSummary = document.getElementById("cartQuickbarSummary");
-    if (quickbar) quickbar.hidden = count === 0;
-    if (quickbarSummary) quickbarSummary.textContent = count + " قطعة · " + (cart.length) + " منتجات";
+    if (quickbar && count === 0) { hideCartQuickbar(); }
     const continueButton = document.getElementById("continueCheckout");
     if (continueButton) continueButton.disabled = count === 0;
     cartItems.innerHTML = cart.length ? cart.map(function (line) {
@@ -1186,6 +1184,31 @@
     });
   }
 
+  var quickbarTimer = null;
+  // A short confirmation, not a permanent bar: the name of what was just added and one
+  // way into the cart. It fades out on its own, like the home page one.
+  function showCartQuickbar(name) {
+    var bar = document.getElementById("cartQuickbar");
+    if (!bar) return;
+    var label = document.getElementById("cartQuickbarName");
+    if (label) label.textContent = name || "";
+    bar.hidden = false;
+    document.body.classList.add("has-quickbar");
+    requestAnimationFrame(function () { bar.classList.add("is-visible"); });
+    if (quickbarTimer) clearTimeout(quickbarTimer);
+    quickbarTimer = setTimeout(hideCartQuickbar, 4000);
+  }
+  function hideCartQuickbar() {
+    var bar = document.getElementById("cartQuickbar");
+    if (quickbarTimer) { clearTimeout(quickbarTimer); quickbarTimer = null; }
+    document.body.classList.remove("has-quickbar");
+    if (!bar) return;
+    bar.classList.remove("is-visible");
+    setTimeout(function () {
+      if (!bar.classList.contains("is-visible")) bar.hidden = true;
+    }, 300);
+  }
+
   function addToCart(id) {
     pendingOrder = null;
     const item = products.find(function (entry) { return String(entry.id) === String(id); });
@@ -1218,6 +1241,7 @@
     }
     // Keep the catalog visible after adding; the cart opens only when the shopper taps its button.
     setDrawer(false);
+    showCartQuickbar(cleanProductName(item.name));
   }
 
   if (brandFilterSearch) brandFilterSearch.addEventListener("input", drawBrandFilters);
