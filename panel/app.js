@@ -330,14 +330,25 @@ function brands() {
   }
   return Array.from(set.values()).sort((a, b) => a.localeCompare(b, "ar"));
 }
+/* One brand, one chip: WÜRTH, Wurth and wurth are the same brand however the
+   catalogue spells it, so the key drops case, accents and punctuation. */
+function brandKey(value) {
+  return String(value || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9\u0600-\u06ff]+/g, "");
+}
 function brandsWithCounts() {
   const counts = new Map();
   for (const product of state.products) {
     const brand = String(product.brand || "").trim();
     if (!brand) continue;
-    const key = norm(brand);
+    const key = brandKey(brand);
+    if (!key) continue;
     const row = counts.get(key);
-    if (row) row.count += 1; else counts.set(key, { name: brand, count: 1 });
+    if (row) { row.count += 1; if (brand.length < row.name.length) row.name = brand; }
+    else counts.set(key, { name: brand, count: 1 });
   }
   return Array.from(counts.values()).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "ar"));
 }
@@ -348,7 +359,7 @@ function filtered() {
       const cat = String(product.cat || "").trim() || "بدون قسم";
       if (cat !== state.cat) return false;
     }
-    if (state.brand !== "all" && norm(String(product.brand || "").trim()) !== norm(state.brand)) return false;
+    if (state.brand !== "all" && brandKey(product.brand) !== brandKey(state.brand)) return false;
     if (!q) return true;
     const hay = norm([product.name, product.brand, product.cat, product.catGroup, product.barcode, product.id]
       .filter(Boolean).join(" "));
