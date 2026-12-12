@@ -265,6 +265,8 @@ footer{padding-bottom:34px}
 .fabnote[hidden]{display:none}
 body.cartopen #dawlyBotLauncher{display:none!important}
 body.cartopen .fabwrap{display:none}
+/* the quick-menu button never sits on the kit total or its order button */
+body.kitopen .fabwrap{display:none}
 html #cartDrawer #dawlyReviewAsk{background:#141a21!important;border-color:#2a333d!important}
 html #cartDrawer #dawlyReviewAsk strong{color:#eef1f4!important;-webkit-text-fill-color:#eef1f4!important}
 html #cartDrawer #dawlyReviewAsk .dra-text{color:#a4aeba!important;-webkit-text-fill-color:#a4aeba!important}
@@ -583,6 +585,23 @@ function renderKit(){
    location.href=waLink(msg);
   };
 }
+/* Keep the floating quick-menu button off the kit total and its order button:
+   while either is on screen the button steps aside. */
+(function(){
+  function wire(){
+    var total=document.querySelector("#kit .kittotal"), cta=document.getElementById("kitOrder");
+    var targets=[total,cta].filter(Boolean);
+    if(!targets.length||!("IntersectionObserver" in window))return;
+    var onScreen=new Set();
+    var io=new IntersectionObserver(function(entries){
+      entries.forEach(function(e){ if(e.isIntersecting) onScreen.add(e.target); else onScreen.delete(e.target); });
+      document.body.classList.toggle("kitopen", onScreen.size>0);
+    },{threshold:0});
+    targets.forEach(function(t){ io.observe(t); });
+  }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",wire);
+  else wire();
+})();
 function renderBrands(){
   document.getElementById('brow').innerHTML=BRANDS.filter(function(b){return ALL.some(function(p){return bkey(p.brand)===b.key})})
    .map(function(b){return '<a class="bcard" href="/brands/'+b.slug+'"><span class="bl"><img src="'+b.logo+'" alt="'+esc(b.name)+'" loading="lazy"></span>'+esc(b.name)+'</a>'}).join('');
