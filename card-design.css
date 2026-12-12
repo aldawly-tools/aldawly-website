@@ -174,3 +174,23 @@ html body #productGrid .product-name{
   overflow-wrap:anywhere;
   padding-bottom:2px;
 }
+
+/* The quick-shop theme sizes the catalog name with two ID selectors, so the card
+   design repeats its name rule at the same weight to stay the one that decides. */
+html #v3root#v3root .product-card .product-info .product-name,
+html body #productGrid .product-card .product-info .product-name{
+  font-size:var(--c-name) !important;
+  line-height:1.4 !important;
+  font-weight:800 !important;
+  color:var(--c-ink) !important;
+  display:block !important;
+  height:auto !important;
+  max-height:none !important;
+  min-height:calc(var(--c-name) * 1.4 * 3) !important;
+  overflow:visible !important;
+  -webkit-line-clamp:unset !important;
+  -webkit-box-orient:initial !important;
+  text-wrap:balance;
+  overflow-wrap:anywhere;
+  padding-bottom:2px;
+}
