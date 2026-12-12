@@ -592,3 +592,34 @@ html,body{max-width:100%;overflow-x:hidden}
 .storelink svg{width:16px;height:16px}
 .storelink:hover{background:var(--red-soft);border-color:#f3c9cb;box-shadow:0 0 0 3px rgba(200,16,30,.10)}
 .storelink:active{background:#f9dcdd}
+
+/* ---- the hover: the same soft red glow the storefront uses ----
+   One rule for every surface in the panel that is a thing you can open or pick:
+   product cards, chips, the discount rows, the order rows, the bottom tabs and
+   the top bar buttons. A tint and a red edge, no badge, nothing that moves the
+   layout. Touch screens get none of it, so a tap never leaves a row lit. */
+@media(hover:hover){
+  .pcard,.chip,.drow,.lrow,.tab,.iconbtn,.storelink,.thumb,.btn{
+    transition:border-color .16s ease, box-shadow .2s ease, background-color .16s ease, transform .16s ease;
+  }
+  .pcard:hover{
+    border-color:#e6b0b4;
+    box-shadow:0 0 0 3px rgba(200,16,30,.09), 0 14px 28px -22px rgba(200,16,30,.55);
+    transform:translateY(-1px);
+  }
+  .chip:hover{
+    border-color:#eab6ba;
+    box-shadow:0 0 0 3px rgba(200,16,30,.07);
+    background:#fff;
+  }
+  .chip.is-on:hover{border-color:var(--red);box-shadow:0 0 0 3px rgba(200,16,30,.14)}
+  .drow:hover,.lrow:hover{
+    background:var(--red-soft);
+    box-shadow:inset 3px 0 0 var(--red);
+    border-radius:8px;
+  }
+  .tab:hover{background:var(--red-soft);border-color:#f0c3c6}
+  .iconbtn:hover{border-color:#eab6ba;box-shadow:0 0 0 3px rgba(200,16,30,.08)}
+  .thumb:hover{border-color:var(--red);box-shadow:0 0 0 2px var(--red-soft)}
+  .btn:hover{box-shadow:0 0 0 3px rgba(200,16,30,.10)}
+}
