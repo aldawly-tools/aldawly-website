@@ -44,8 +44,10 @@ function parsePrice(input) {
   const n = Number(s);
   return Number.isFinite(n) && n > 0 ? n : null;
 }
+/* Whole pounds, the same rule as price-format.js on the client: a typed price is
+   shown as typed, a discounted price rounds to the nearest pound. */
 function money(n) {
-  return "EGP " + new Intl.NumberFormat("en-US", {maximumFractionDigits:2}).format(n);
+  return "EGP " + new Intl.NumberFormat("en-US", {maximumFractionDigits:0}).format(Math.round(Number(n) || 0));
 }
 function pricing(p, now) {
   const base = parsePrice(p.price);
@@ -59,7 +61,7 @@ function pricing(p, now) {
   const percent = (bulkInactive || offerInactive) ? 0 : Math.max(0, Math.min(90, Number(p.discountPercent) || 0));
   const activeBulk = hasBulk && !bulkInactive;
   const endsAt = activeBulk ? end : (Number.isFinite(offerEnd) && !offerInactive ? offerEnd : NaN);
-  return {base, percent, current:base === null ? null : (percent ? Math.round(base * (1-percent/100) * 100)/100 : base), endsAt:Number.isFinite(endsAt) ? endsAt : 0};
+  return {base, percent, current:base === null ? null : (percent ? Math.round(base * (1-percent/100)) : base), endsAt:Number.isFinite(endsAt) ? endsAt : 0};
 }
 function dateLabel(ms) {
   return new Intl.DateTimeFormat("ar-EG", {dateStyle:"medium", timeStyle:"short", timeZone:"Africa/Cairo"}).format(new Date(ms));
@@ -1065,7 +1067,7 @@ function getShareOffer(product, now) {
     if (!Number.isFinite(individualEnd) || individualEnd <= now) return null;
     deadline = individualEnd;
   }
-  return {product, state:"active", base, percent, current:Math.round(base * (1-percent/100) * 100)/100, deadline};
+  return {product, state:"active", base, percent, current:Math.round(base * (1-percent/100)), deadline};
 }
 function renderOffersSharePage(products) {
   const now = Date.now();
@@ -1081,7 +1083,7 @@ function renderOffersSharePage(products) {
     const p = o.product;
     const img = productImages(p)[0];
     const href = SITE + "/product?id=" + encodeURIComponent(String(p.id));
-    const shown = o.state === "active" ? o.current : Math.round(o.base * (1-o.percent/100) * 100)/100;
+    const shown = o.state === "active" ? o.current : Math.round(o.base * (1-o.percent/100));
     const timing = o.state === "active" ? (o.deadline ? "ينتهي العرض: " + dateLabel(o.deadline) : "الخصم متاح الآن") : "يبدأ الخصم: " + dateLabel(o.start);
     return '<article class="item">' + (img ? '<img src="' + esc(img) + '" alt="' + esc(p.name || "صورة المنتج") + '">' : '<div class="noimg">الدولي</div>') +
       '<div class="details"><span class="badge">' + (o.state === "active" ? "عرض متاح الآن" : "عرض قادم") + " · خصم " + o.percent + '%</span><h2>' + esc(p.name || "منتج من الدولي") + '</h2>' +

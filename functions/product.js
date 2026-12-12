@@ -49,7 +49,7 @@ export async function onRequest(context) {
     const offerActive = product.offerTimerEnabled === true && Number.isFinite(offerEnd) && offerEnd > Date.now();
     const discountPercent = offerActive ? Math.max(0, Math.min(90, Number(product.discountPercent) || 0)) : 0;
     const numericPrice = Number.isFinite(basePrice) && basePrice > 0
-      ? Math.round(basePrice * (1 - discountPercent / 100) * 100) / 100 : NaN;
+      ? Math.round(basePrice * (1 - discountPercent / 100)) : NaN;
     const stockKnown = Number.isInteger(product.stock) && product.stock >= 0;
 
     const structuredProduct = {
