@@ -141,9 +141,12 @@ img{display:block;max-width:100%}
   background:var(--stage);border:1px solid var(--line-2);
 }
 .pbody{min-width:0}
+/* The same rule the shop uses: the name is shown whole, up to three lines, never clipped
+   with "...". Two lines are reserved so a list of mixed names still scans evenly. */
 .pname{
   font-size:14px;font-weight:700;line-height:1.35;color:var(--ink);
-  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  display:block;overflow:visible;-webkit-line-clamp:unset;line-clamp:unset;
+  overflow-wrap:anywhere;min-height:calc(14px * 1.35 * 2);
 }
 .prow{display:flex;align-items:center;gap:7px;margin-top:5px;flex-wrap:wrap}
 .pprice{font-size:14.5px;font-weight:800;color:var(--ink);letter-spacing:-.2px}
@@ -473,7 +476,7 @@ html,body{max-width:100%;overflow-x:hidden}
 .pv-imgwrap{height:150px;border-radius:12px;background:var(--stage);display:grid;place-items:center;overflow:hidden;margin-bottom:10px}
 .pv-imgwrap img{max-height:100%;max-width:100%;object-fit:contain}
 .pv-brand{font-size:11px;font-weight:800;color:var(--red);letter-spacing:.4px}
-.pv-name{margin:2px 0 6px;font-size:15px;font-weight:800;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pv-name{margin:2px 0 6px;font-size:15px;font-weight:800;line-height:1.4;display:block;overflow:visible;-webkit-line-clamp:unset;line-clamp:unset;overflow-wrap:anywhere}
 .pv-price{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 .pv-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
 .pv-desc{margin:0;font-size:12px;line-height:1.7;color:var(--body);font-weight:600}

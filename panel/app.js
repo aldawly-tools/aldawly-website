@@ -392,11 +392,61 @@ function productCard(product) {
   if (cat) tags.push('<span class="tag">' + esc(cat) + "</span>");
   return '<button class="pcard' + (product.hiddenFromStore ? " is-hidden" : "") + '" type="button" data-edit="' + esc(idOf(product)) + '">' +
     '<img class="pthumb" src="' + esc(imageFor(product)) + '" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=\'' + PLACEHOLDER + '\'">' +
-    '<div class="pbody"><div class="pname">' + esc(String(product.name || "").replace(/\s+/g, " ")) + "</div>" +
+    '<div class="pbody"><div class="pname">' + esc(panelProductName(product.name)) + "</div>" +
       '<div class="prow">' + priceHtml + flags.join("") + "</div>" +
       (tags.length ? '<div class="ptags">' + tags.join("") + "</div>" : "") +
     "</div><span class=\"pchev\" aria-hidden=\"true\">›</span></button>";
 }
+
+/* ---------- the same name rule the storefront uses ----------
+   A product name is shown whole. It is never clipped with "...": when the full name will
+   not fit, the brand phrase goes (every card labels the brand on its own), then the text
+   stops at a comma or a dash, or failing that at a word boundary, and a dangling word is
+   dropped. This is the panel's copy of the rule in store.js and index.html, so a product
+   reads the same in the panel and in the shop. */
+const NAME_LIMIT = 50;
+const NAME_DANGLING = new Set(["في", "من", "على", "مع", "إلى", "الى", "و", "أو", "او", "عن", "بفضل", "حتى", "تحت", "فوق", "التي", "الذي", "بشكل", "بجودة", "بأداء", "لأعمال", "للحصول", "للوصول", "وتديك", "عليه", "أقل", "بعد", "متعدد", "ومياه", "بكل", "عبر", "خلال", "يضمن", "توفر", "يمنح", "ثم"]);
+function tidyPanelName(text) {
+  const words = String(text == null ? "" : text).replace(/^[\s.،—–|:]+|[\s.،—–|:]+$/g, "").split(/\s+/);
+  while (words.length && (NAME_DANGLING.has(words[words.length - 1]) || !/[\u0600-\u06FFA-Za-z0-9]/.test(words[words.length - 1]))) words.pop();
+  return words.join(" ").replace(/^[\s.،—–|:]+|[\s.،—–|:]+$/g, "");
+}
+function panelProductName(value) {
+  let text = String(value == null ? "" : value)
+    .replace(/[\u200B-\u200F\u2060\uFEFF]/g, " ")
+    .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}\u{20E3}\u{FFFD}]/gu, " ")
+    .replace(/[\u{1F1E6}-\u{1F1FF}]/gu, " ")
+    .replace(/\s*…\s*/g, "، ")
+    .replace(/\s*\*+\s*/g, " ")
+    .replace(/\s*\.\s*/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  text = text
+    .replace(/\s+من\s+(?:شرك[هة]\s+)?\S+(?:\s+\S+)?\s+ال[\u0623\u0627]لماني[\u0647\u0629]/giu, " ")
+    .replace(/\s+من\s+\S+\s+ال[\u0623\u0627]لماني[\u0647\u0629]/giu, " ")
+    .replace(/\s+من\s+شرك[هة]\s+\S+\s*$/giu, "")
+    .replace(/\s+من\s+[A-Za-z\u00C0-\u024F][\w.&\-\u00C0-\u024F]*\s*$/giu, "")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+  text = text.replace(/^.*?(?:يبقى لازم تجرّب|يبقى لازم تجرب)\s+/u, "");
+  if (text.length <= NAME_LIMIT) return tidyPanelName(text);
+  const separators = [];
+  for (let index = 0; index < text.length; index++) if ("،—–|".indexOf(text.charAt(index)) >= 0) separators.push(index);
+  for (let index = separators.length - 1; index >= 0; index--) {
+    if (separators[index] > NAME_LIMIT) continue;
+    const head = tidyPanelName(text.slice(0, separators[index]));
+    if (head.length >= 28) return head;
+    break;
+  }
+  let kept = "";
+  for (const word of text.split(" ")) {
+    const next = kept ? kept + " " + word : word;
+    if (next.length > NAME_LIMIT) break;
+    kept = next;
+  }
+  return tidyPanelName(kept) || tidyPanelName(text.slice(0, NAME_LIMIT));
+}
+
 function skeleton(count = 8) {
   return Array.from({ length: count }, () => '<div class="sk"><i class="th"></i><div><i class="l1"></i><i class="l2"></i><i class="l3"></i></div></div>').join("");
 }
@@ -581,7 +631,8 @@ function updatePreview() {
   const specs = String($("#eSpecs")?.value || "").trim();
 
   const nameNode = $("#pvName");
-  if (nameNode) nameNode.textContent = name || "اسم المنتج";
+  /* the preview is what the customer will see, so it carries the same shortened name */
+  if (nameNode) nameNode.textContent = name ? panelProductName(name) : "اسم المنتج";
   const brandNode = $("#pvBrand");
   if (brandNode) { brandNode.textContent = brand; brandNode.style.display = brand ? "" : "none"; }
   const priceNode = $("#pvPrice");
