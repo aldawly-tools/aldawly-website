@@ -111,3 +111,45 @@
 }
 .pcard .pbtns{margin-top:auto !important;padding-top:8px !important}
 .pcard .pprice{margin-top:2px}
+
+/* ---- the catalog card (store.js): same hierarchy, same rhythm ---- */
+.product-card .product-name,
+.product-card .product-name a,
+.product-card .product-name-link{
+  font-size:var(--c-name) !important;
+  line-height:1.4 !important;
+  font-weight:800 !important;
+  color:var(--c-ink) !important;
+  display:block !important;
+  height:auto !important;
+  max-height:none !important;
+  min-height:calc(var(--c-name) * 1.4 * 3) !important;
+  overflow:visible !important;
+  -webkit-line-clamp:unset !important;
+  -webkit-box-orient:initial !important;
+  text-align:start;
+  overflow-wrap:anywhere;
+  text-wrap:balance;
+  flex:0 0 auto !important;
+  padding-bottom:2px;
+}
+.product-card .product-category{
+  font-size:var(--c-meta) !important;
+  line-height:1.35 !important;
+  font-weight:700 !important;
+  color:var(--c-mute) !important;
+  white-space:normal !important;
+  overflow:visible !important;
+  text-overflow:clip !important;
+  text-wrap:balance;
+}
+.product-card .product-info{
+  display:flex !important;
+  flex-direction:column;
+  gap:var(--c-gap) !important;
+  padding:var(--c-pad) !important;
+  min-width:0;
+  flex:1;
+}
+.product-card .product-price{margin-top:2px}
+.product-card .card-cart-actions{margin-top:auto !important;padding-top:8px !important}
