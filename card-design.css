@@ -1,0 +1,110 @@
+/* ===== one card, designed once =====
+   Every product card on the site - the home grids, the kit rows, the catalog -
+   takes its type and its spacing from this file. Space is taken from the card
+   itself, not from a breakpoint, so the rhythm is the same at 320 as at 1280.
+
+   Hierarchy, top to bottom: name, brand and category, then the price.
+   A name is never cut with an ellipsis; the name block is always three lines
+   tall so a grid of mixed names still lines up. */
+
+.product-card{
+  --c-pad:10px;
+  --c-gap:6px;
+  --c-name:12.8px;
+  --c-meta:10.5px;
+  --c-price:14px;
+  --c-ink:#eef1f4;
+  --c-mute:#8e99a5;
+  --c-dim:#727d89;
+}
+
+/* ---- the name ---- */
+.product-card .pname,
+.product-card .rtext h3,
+.product-card h3{
+  font-size:var(--c-name) !important;
+  line-height:1.4 !important;
+  font-weight:800 !important;
+  color:var(--c-ink) !important;
+  letter-spacing:0 !important;
+  display:block !important;
+  height:auto !important;
+  min-height:calc(var(--c-name) * 1.4 * 3) !important;
+  max-height:none !important;
+  overflow:visible !important;
+  -webkit-line-clamp:unset !important;
+  -webkit-box-orient:initial !important;
+  text-align:start;
+  overflow-wrap:anywhere;
+  text-wrap:balance;
+}
+
+/* ---- brand and category: one quiet line ---- */
+.product-card .meta{
+  font-size:var(--c-meta) !important;
+  line-height:1.35 !important;
+  font-weight:700 !important;
+  color:var(--c-mute) !important;
+  white-space:normal !important;
+  overflow:visible !important;
+  text-overflow:clip !important;
+  text-align:start;
+  text-wrap:balance;
+}
+
+/* ---- the price, on its own line, never squeezed ---- */
+.product-card .p,
+.product-card .pprice,
+.product-card .product-price{
+  font-size:var(--c-price) !important;
+  font-weight:900 !important;
+  color:var(--c-ink) !important;
+  white-space:nowrap !important;
+  line-height:1.25 !important;
+  text-align:start !important;
+}
+.product-card .p s,
+.product-card .pprice s,
+.product-card .product-price s,
+.product-card del{
+  font-size:calc(var(--c-price) * .75) !important;
+  font-weight:600 !important;
+  color:var(--c-dim) !important;
+}
+
+/* ---- kit rows: photo, then text, then the two buttons ---- */
+.row.product-card{
+  grid-template-columns:64px minmax(0,1fr) auto !important;
+  gap:10px !important;
+  align-items:start !important;
+  padding:var(--c-pad) !important;
+}
+.row.product-card .thumb{
+  width:64px !important;
+  height:64px !important;
+  border-radius:10px !important;
+  overflow:hidden;
+  background:#fff;
+  display:grid;
+  place-items:center;
+}
+.row.product-card .thumb img{width:100% !important;height:100% !important;object-fit:contain !important}
+.row.product-card .rtext{gap:4px !important;min-width:0}
+.row.product-card .racts{align-self:center !important;gap:8px !important}
+
+/* ---- grid cards: the body breathes, the buttons sit on the floor ---- */
+.pcard{
+  height:100%;
+  display:flex !important;
+  flex-direction:column;
+}
+.pcard .pbody{
+  padding:var(--c-pad) var(--c-pad) calc(var(--c-pad) + 1px) !important;
+  display:flex !important;
+  flex-direction:column;
+  gap:var(--c-gap) !important;
+  min-width:0;
+  flex:1;
+}
+.pcard .pbtns{margin-top:auto !important;padding-top:8px !important}
+.pcard .pprice{margin-top:2px}
