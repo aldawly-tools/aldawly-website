@@ -1127,7 +1127,7 @@ html body .masthead .lw1-desc{font-family:"Cairo",Tahoma,Arial,sans-serif!import
   } catch (_) {}
 })();
 </script>
-<script src="store.js?v=20261209-imageids-array-fix-1" defer></script><script type="module" src="customer-orders.js?v=20261201-1"></script>
+<script src="store.js?v=8a1f3c7-imageids-array-fix-1" defer></script><script type="module" src="customer-orders.js?v=20261201-1"></script>
 <script src="smart-search.js?v=20261210-searchfix-1" defer></script>
 <script src="voice-search.js?v=voice-no-autoscroll-20261120-4" defer></script>
 <script src="image-zoom.js?v=product-card-navigation-20261116-1" defer></script>
@@ -1414,7 +1414,7 @@ html body .masthead .lw1-desc{font-family:"Cairo",Tahoma,Arial,sans-serif!import
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
 })();
 </script>
-<script src="assistant-widget.js?v=20261209-no-audio-images-1" defer></script>
+<script src="assistant-widget.js?v=8a1f3c7-no-audio-images-1" defer></script>
 <script src="floating-actions.js?v=scroll-hide-20261118-1" defer></script>
 
 

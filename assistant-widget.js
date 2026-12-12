@@ -132,7 +132,7 @@ function reply(q){
  /* Local-only assistant: no external AI requests, API keys, or customer-chat uploads. */
  var s=norm(q);
  if(/شحن|توصيل|محافظات/.test(s)){
-  msg("الشحن متاح لجميع محافظات مصر 🚚 لتأكيد تكلفة ومدة الشحن حسب عنوانك، تواصل معنا على واتساب 01024787222.","bot");
+  msg("الشحن متاح لجميع محافظات مصر 🚚 تواصل معنا على واتساب 01024787222.","bot");
   return;
  }
  if(/واتساب|تواصل|رقم|اتصل/.test(s)){
