@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<script src="/price-format.js?v=80fecabd"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="robots" content="noindex,nofollow">
+<title>لوحة الإدارة · الدولي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js?v=2ee4d402">
+<link rel="stylesheet" href="app.css?v=8e29d446">
+</head>
+<body>
+
+<div class="app">
+
+  <header class="topbar">
+    <div class="topbar-in">
+      <div class="brandmark">
+        <span class="mark">الدولي</span>
+        <span class="mark-sub">لوحة الإدارة</span>
+      </div>
+      <div class="topbar-actions">
+        <span class="syncedot" id="syncDot" title="جارٍ التحميل"></span>
+        <a class="storelink" href="/" aria-label="العودة إلى الموقع">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.2 12 4.6l8 6.6V20h-5.4v-5.2H9.4V20H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+          <span>الموقع</span>
+        </a>
+        <button class="iconbtn" id="signOutBtn" type="button" aria-label="خروج">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 8V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M19 12H10m9 0-3-3m3 3-3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <span class="avatar" id="avatar" aria-hidden="true">م</span>
+        <button class="iconbtn" id="refreshBtn" type="button" aria-label="تحديث البيانات">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M20 5v6h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </div>
+
+  <nav class="tabbar" id="tabbar" aria-label="أقسام اللوحة">
+    <button class="tab is-on" type="button" data-tab="home">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.2 12 4.6l8 6.6V20h-5.4v-5.2H9.4V20H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+      <span>الرئيسية</span>
+    </button>
+    <button class="tab" type="button" data-tab="products">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <span>المنتجات</span>
+    </button>
+    <button class="tab" type="button" data-tab="discounts">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15 15 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="9.5" cy="9.5" r="1.6" fill="currentColor"/><circle cx="14.5" cy="14.5" r="1.6" fill="currentColor"/><path d="M12 3.6 20.4 12 12 20.4 3.6 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+      <span>الخصومات</span>
+    </button>
+    <button class="tab" type="button" data-tab="orders">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 7a3 3 0 0 1 6 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <span>الطلبات</span>
+    </button>
+    <button class="tab" type="button" data-tab="reviews">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.6l2.3 4.7 5.2.7-3.8 3.6.9 5.1-4.6-2.5-4.6 2.5.9-5.1L4.5 10l5.2-.7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+      <span>التقييمات</span>
+    </button>
+    <button class="tab" type="button" data-tab="numbers">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V9M12 19V5M19 19v-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <span>الأرقام</span>
+    </button>
+  </nav>
+  </header>
+
+  <main id="view" class="view"></main>
+
+
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="/firebase-config.js"></script>
+<script type="module" src="app.js?v=8781226b"></script>
+<script>
+/* The page puts the scroll back where it was when the customer comes back to it.
+   The filters live in the address, so the address is also the key: the same view
+   is the same place, and nothing is remembered for a view they never opened. */
+(function(){
+  function key(){return 'dawly:scroll:'+location.pathname+location.search+(location.hash||'')}
+  function remember(){try{sessionStorage.setItem(key(),String(Math.round(window.scrollY||0)))}catch(e){}}
+  window.addEventListener('pagehide',remember);
+  document.addEventListener('click',function(ev){
+    var a=ev.target&&ev.target.closest?ev.target.closest('a[href]'):null;
+    if(a)remember();
+  },true);
+  function restore(){
+    try{
+      var v=sessionStorage.getItem(key());
+      if(v==null)return;
+      var y=Number(v);
+      if(!isFinite(y)||y<=0)return;
+      [0,250,700,1400].forEach(function(delay){
+        setTimeout(function(){window.scrollTo(0,y)},delay);
+      });
+    }catch(e){}
+  }
+  if(document.readyState==='complete')restore();
+  else window.addEventListener('load',restore);
+})();
+</script>
+</body>
+</html>
