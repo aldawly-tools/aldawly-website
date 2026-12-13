@@ -207,6 +207,8 @@ function mountCard(card){
  }
  var item=snapshot(card);
  if(!item.id)return;
+ /* compare and store one shape of id, whichever page the card came from */
+ item.id=normId(item.id);
  card.dataset.favoriteReady="1";
  card.style.position=card.style.position||"relative";
  var btn=document.createElement("button");
