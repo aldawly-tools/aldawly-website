@@ -77,6 +77,7 @@ const state = {
 };
 
 let app, auth, db;
+let cartInFlight = false;
 
 /* ---------------- helpers ---------------- */
 
@@ -2356,10 +2357,19 @@ function homeScreen() {
 
 const TAB_TITLES = { home: "الرئيسية", products: "المنتجات", discounts: "الخصومات", orders: "الطلبات", cart: "السلة", reviews: "التقييمات", numbers: "الأرقام" };
 
+/* A tab opened straight from the address (a deep link, or the back gesture) has no tap to
+   start its load, so rendering asks for it once. */
+function ensureCartLoaded() {
+  if (state.tab !== "cart" || state.cartReady || cartInFlight) return;
+  cartInFlight = true;
+  Promise.resolve(loadCartEvents(false)).catch(() => {}).finally(() => { cartInFlight = false; });
+}
+
 function render() {
   const view = $("#view");
   if (!view) return;
   if (!state.user) return;
+  ensureCartLoaded();
   const finishRender = () => { try { applyQuotaState(); } catch (_) {} };
   const tabbar = $("#tabbar");
   if (state.editor) {
