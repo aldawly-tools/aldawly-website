@@ -2035,7 +2035,7 @@ function codesCard() {
   }).join("");
   return '<div class="card-block"><div class="dhead"><h2>أكواد الخصم</h2><span class="hint">العميل بيكتبه في السلة</span></div>' +
     (state.codesReady ? (rows || '<p class="hint">مفيش أكواد لسه.</p>') : '<p class="hint">بنجيب الأكواد…</p>') +
-    '<div class="grid2"><div><label class="flabel" for="codeText">الكود</label><input class="finput" id="codeText" type="text" placeholder="مثال: WELCOME10" maxlength="24" autocomplete="off"></div>' +
+    '<div class="grid2"><div><label class="flabel" for="codeText">الكود</label><div class="codegen-row"><input class="finput" id="codeText" type="text" placeholder="مثال: WELCOME10" maxlength="24" autocomplete="off"><button class="btn ghost" id="genCode" type="button" title="كود عشوائي تقدر تعدله">توليد كود</button></div><p class="hint" style="margin:6px 0 0">زر «توليد كود» بيحط كود جاهز في الخانة، وتقدر تعدله قبل الحفظ. مفيش كود بيتحفظ غير لما تدوس «أضف الكود».</p></div>' +
       '<div><label class="flabel" for="codeKind">النوع</label><select class="finput" id="codeKind"><option value="percent">نسبة ٪</option><option value="amount">مبلغ ثابت ج.م</option></select></div></div>' +
     '<div class="grid2"><div><label class="flabel" for="codeValue">القيمة</label><input class="finput" id="codeValue" type="number" min="1" step="1" inputmode="numeric"></div>' +
       '<div><label class="flabel" for="codeMin">أقل طلب (اختياري)</label><input class="finput" id="codeMin" type="number" min="0" step="1" inputmode="numeric"></div></div>' +
@@ -2108,6 +2108,19 @@ function discountsScreen() {
 
 function wireDiscounts() {
   $("#addCode")?.addEventListener("click", saveCode);
+  $("#genCode")?.addEventListener("click", () => {
+    const field = $("#codeText");
+    if (!field) return;
+    /* readable on purpose: no 0/O, no 1/I/L, so he can say it on the phone */
+    const alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+    let body = "";
+    const bytes = new Uint8Array(4);
+    (window.crypto || {}).getRandomValues ? window.crypto.getRandomValues(bytes) : bytes.set([7, 11, 19, 23]);
+    for (let i = 0; i < 4; i += 1) body += alphabet[bytes[i] % alphabet.length];
+    field.value = "SALE-" + body;
+    field.focus();
+    field.select?.();
+  });
   $$("[data-code-toggle]").forEach(button => button.addEventListener("click", async () => {
     const code = button.dataset.codeToggle;
     const enable = button.dataset.on !== "1";
