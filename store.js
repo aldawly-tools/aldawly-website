@@ -1239,23 +1239,23 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     } else {
       ["position", "right", "bottom", "width", "height", "min-width", "border-radius", "display", "align-items", "justify-content", "gap", "padding", "background", "z-index"].forEach(function (prop) { btn.style.removeProperty(prop); });
     }
+    /* المحتوى بيتبني هنا بأنماط inline، لأن ثيم الموقع بيصفّر خط الزر ده ويقفل أي كلاس جوّاه. */
+    if (btn.dataset.fhcBuilt !== "1" || btn.dataset.fhcCount !== String(count) || btn.dataset.fhcTotal !== String(totalText || "")) {
+      btn.dataset.fhcBuilt = "1";
+      btn.dataset.fhcCount = String(count);
+      btn.dataset.fhcTotal = String(totalText || "");
+      var wrap = "display:inline-flex!important;align-items:center!important;gap:9px!important;font:900 13px/1 Cairo,Arial,sans-serif!important;color:#fff!important;white-space:nowrap!important;font-size:13px!important";
+      var badgeStyle = "position:absolute!important;top:-9px!important;right:-10px!important;min-width:17px!important;height:17px!important;padding:0 4px!important;border-radius:99px!important;background:#fff!important;color:#c8101e!important;font:900 10px/17px Arial,sans-serif!important;font-size:10px!important;text-align:center!important";
+      btn.innerHTML = '<span style="' + wrap + '">' +
+        '<span style="position:relative!important;display:inline-flex!important">' +
+          '<svg viewBox="0 0 24 24" aria-hidden="true" style="width:22px!important;height:22px!important;stroke:#fff!important;fill:none!important;stroke-width:1.9!important;stroke-linecap:round!important;stroke-linejoin:round!important"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.6L21 8H6M10 21a1 1 0 1 0 0-2 1 1 0 0 0 0 2ZM18 21a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z"/></svg>' +
+          (count > 0 ? '<b style="' + badgeStyle + '">' + arabicDigits(count) + '</b>' : "") +
+        '</span>' +
+        (count > 0 && totalText ? '<span style="font:900 13px/1 Cairo,Arial,sans-serif!important;font-size:13px!important;color:#fff!important">' + escapeHtml(totalText) + '</span>' : "") +
+      '</span>';
+    }
     var badge = document.getElementById("floatingHomeCartCount");
-    if (badge) { badge.textContent = arabicDigits(count); badge.hidden = count <= 0; badge.setAttribute("data-empty", count > 0 ? "0" : "1"); }
-    var total = btn.querySelector(".fhc-total");
-    if (!total) {
-      total = document.createElement("span");
-      total.className = "fhc-total";
-      btn.appendChild(total);
-    }
-    total.textContent = count > 0 ? (totalText || "") : "";
-    total.style.setProperty("font", "900 13px/1 Cairo,Arial,sans-serif", "important");
-    total.style.setProperty("color", "#fff", "important");
-    total.style.setProperty("white-space", "nowrap", "important");
-    if (phone) {
-      var quickbar = document.getElementById("cartQuickbar");
-      var quickbarUp = !!(quickbar && !quickbar.hidden && quickbar.classList.contains("is-visible"));
-      if (count > 0 && quickbarUp) pin("display", "none");
-    }
+    if (badge) { badge.hidden = true; }
     btn.setAttribute("data-empty", count > 0 ? "0" : "1");
     btn.setAttribute("aria-label", count > 0 ? "سلة المشتريات — " + arabicDigits(count) + " قطعة" : "سلة المشتريات");
   }
