@@ -1377,6 +1377,11 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     }, 300);
   }
 
+  function openDrawerAfterAdd() {
+    if (typeof setDrawer === "function") { setDrawer(true); return; }
+    const opener = document.getElementById("openCart") || document.getElementById("cartBtn") || document.getElementById("floatingHomeCart");
+    if (opener) opener.click();
+  }
   function addToCart(id) {
     pendingOrder = null;
     const item = products.find(function (entry) { return String(entry.id) === String(id); });
@@ -1703,7 +1708,10 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     if (add) {
       const quickModal = document.getElementById("quickViewModal");
       if (quickModal && quickModal.classList.contains("is-open")) { quickModal.classList.remove("is-open"); document.body.classList.remove("quick-view-open"); }
-      addToCart(add.dataset.add); return;
+      addToCart(add.dataset.add);
+      /* the item is in, so the cart opens on the spot and the banner steps out of the way */
+      openDrawerAfterAdd();
+      return;
     }
     const detailsToggle = event.target.closest("[data-cart-details]");
     if (detailsToggle) {
