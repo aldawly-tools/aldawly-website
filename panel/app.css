@@ -330,7 +330,8 @@ textarea.finput{resize:vertical;line-height:1.5}
 .editor-actions .btn{margin-bottom:8px}
 .thumbs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
 .thumb{position:relative;flex:none;width:78px;height:78px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--stage)}
-.thumb img{width:100%;height:100%;object-fit:cover}
+/* He reviews uploaded photos here, so the strip shows each one whole, not a crop of it. */
+.thumb img{width:100%;height:100%;object-fit:contain;background:#fff}
 .thumb-x{
   position:absolute;top:3px;inset-inline-end:3px;width:20px;height:20px;border-radius:50%;
   background:rgba(20,20,20,.72);color:#fff;font-size:11px;display:grid;place-items:center;
@@ -373,7 +374,7 @@ textarea.finput{resize:vertical;line-height:1.5}
 .dhead{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .drow{display:grid;grid-template-columns:38px 1fr auto;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line-2)}
 .drow:last-child{border-bottom:0}
-.drow img{width:38px;height:38px;border-radius:9px;object-fit:cover;background:var(--stage)}
+.drow img{width:38px;height:38px;border-radius:9px;object-fit:contain;background:var(--stage)}
 .dname{font-size:12.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dprice{font-size:12.5px;font-weight:800;color:var(--red)}
 
@@ -496,8 +497,12 @@ html,body{max-width:100%;overflow-x:hidden}
 .pv-head span{font-size:12px;font-weight:800;color:var(--red)}
 .pv-head small{font-size:10.5px;font-weight:700;color:var(--muted)}
 .pv-body{padding:14px}
-.pv-imgwrap{height:150px;border-radius:12px;background:var(--stage);display:grid;place-items:center;overflow:hidden;margin-bottom:10px}
-.pv-imgwrap img{max-height:100%;max-width:100%;object-fit:contain}
+/* The preview has to show the whole photo he uploaded, whatever its shape. A percentage
+   max-height does not bind inside this grid, so the image used to overflow the box and get
+   clipped, which read as a crop. The box now owns the size and the image is letterboxed
+   inside it: nothing is cut and nothing is stretched. */
+.pv-imgwrap{height:200px;border-radius:12px;background:var(--stage);overflow:hidden;margin-bottom:10px;position:relative}
+.pv-imgwrap img{display:block;width:100%;height:100%;object-fit:contain;object-position:center}
 .pv-brand{font-size:11px;font-weight:800;color:var(--red);letter-spacing:.4px}
 .pv-name{margin:2px 0 6px;font-size:15px;font-weight:800;line-height:1.4;display:block;overflow:visible;-webkit-line-clamp:unset;line-clamp:unset;overflow-wrap:anywhere}
 .pv-price{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
@@ -510,7 +515,7 @@ html,body{max-width:100%;overflow-x:hidden}
 @media (min-width:900px){
   .editor-cols{display:grid;grid-template-columns:1fr 340px;gap:16px;align-items:start}
   .preview-col{order:0;position:sticky;top:82px}
-  .pv-imgwrap{height:220px}
+  .pv-imgwrap{height:260px}
 }
 
 /* ---------- brand logo ---------- */
