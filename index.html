@@ -1311,15 +1311,16 @@ function addToCart(id){
   if(ex)ex.qty=Math.min(99,ex.qty+1);
   else CART.push({id:p.id,qty:1,unitBasePrice:c.base,unitPrice:c.now,discountPercent:c.pct,priceCapturedAt:Date.now()});
   cartSave(); renderCart();
-  toast('أضفنا «'+cleanName(p.name).slice(0,28)+'» للسلة');
-  /* على الموبايل: شريط صغير تحت بدل ما الدرج الكامل يغطي الصفحة. على الديسكتوب: الدرج زي ما هو. */
+  /* على الموبايل: شريط صغير تحت بدل ما الدرج الكامل يغطي الصفحة، وهو نفسه بيقول إيه اللي اتضاف
+     فمش محتاجين التوست كمان (والتوست بيغطي الشريط). على الديسكتوب: الدرج زي ما هو. */
   if(window.matchMedia('(max-width:700px)').matches) showHomeQuickbar(p);
-  else openCart('review');
+  else { toast('أضفنا «'+cleanName(p.name).slice(0,28)+'» للسلة'); openCart('review'); }
   try{if(typeof window.DAWLY_TRACK_CONVERSION==='function')window.DAWLY_TRACK_CONVERSION('add_to_cart',{productId:String(p.id),productName:cleanName(p.name),brand:pBrand(p),itemCount:1})}catch(e){}
 }
 var homeQuickbarTimer=null;
 function showHomeQuickbar(p){
   var bar=document.getElementById('cartQuickbar'); if(!bar)return;
+  var t0=document.getElementById('toast'); if(t0){t0.classList.remove('on'); clearTimeout(t0._h);}
   var t=cartTotals();
   var img=p&&imgOf(p)?'<img src="'+esc(imgOf(p))+'" alt="" style="width:36px;height:36px;border-radius:9px;object-fit:cover;background:#11161b;flex:0 0 auto">':'';
   bar.innerHTML=img+
