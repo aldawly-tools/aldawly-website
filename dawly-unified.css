@@ -11989,3 +11989,17 @@ html body#v3root#v3root#v3root header.masthead .brand-name::after{position:relat
 @media (hover:none),(pointer:coarse){
   html body#v3root#v3root#v3root .masthead .main-nav .nav-link{outline:none!important;box-shadow:none!important}
 }
+
+/* ---- v16: catalog, product and brand pages carry the same two-line lockup as the home header ---- */
+html body#v3root#v3root#v3root .masthead .brand .brand-mark{display:none!important}
+html body#v3root#v3root#v3root .masthead .brand .brand-copy{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:0!important;min-width:0}
+html body#v3root#v3root#v3root .masthead .brand .brand-name{
+  font-size:38px!important;font-weight:800!important;letter-spacing:0!important;line-height:1.3!important;
+  color:#e11d26!important;-webkit-text-fill-color:#e11d26!important;white-space:nowrap!important}
+html body#v3root#v3root#v3root .masthead .brand .brand-name i{
+  display:inline-block!important;width:.18em;height:.18em;border-radius:50%!important;
+  background:#e11d26!important;vertical-align:baseline!important;margin-inline-start:.1em!important;transform:translateY(.05em)}
+html body#v3root#v3root#v3root .masthead .brand .brand-tag{
+  font-size:12px!important;font-weight:600!important;letter-spacing:.8px!important;line-height:1.25!important;
+  color:#f3d4d6!important;-webkit-text-fill-color:#f3d4d6!important;background:none!important;padding:0!important;
+  margin-top:5px!important;border-radius:0!important;white-space:nowrap!important}
