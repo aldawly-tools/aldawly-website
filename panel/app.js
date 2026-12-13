@@ -2933,6 +2933,33 @@ function cartStateBadge(row) {
   return '<span class="ce-state is-unknown" title="الصف ده أقدم من التتبع الجديد: مفيش رقم زائر على الطلب اللي جنبه، فمش ممكن نتأكد لو بقى طلب.">قديم</span>';
 }
 
+/* A stored page path, in words a shop owner reads without asking. Anything that is not
+   named here is folded into «صفحات أخرى» rather than shown as a raw file path. */
+function pageNameFor(path) {
+  const raw = String(path || "").split("#")[0].split("?")[0].trim();
+  const trimmed = raw.replace(/\/+$/, "").replace(/\.html$/i, "");
+  const key = (trimmed || "/").toLowerCase();
+  if (key === "/" || key === "/index" || key === "/home") return "الرئيسية";
+  if (key === "/products") return "المنتجات";
+  if (key === "/product") return "صفحة منتج";
+  if (/^\/product\/[^/]+$/.test(key)) {
+    const id = key.split("/").pop();
+    const found = (state.products || []).find(item => String(item.id) === String(id));
+    return found && found.name ? "صفحة منتج — " + String(found.name).slice(0, 34) : "صفحة منتج";
+  }
+  if (key === "/ai-catalog" || key === "/catalog") return "الكتالوج";
+  if (key === "/favorites") return "المفضلة";
+  if (key === "/cart") return "السلة";
+  if (key === "/admin" || key === "/panel") return "لوحة الإدارة";
+  if (key === "/brands") return "الماركات";
+  if (/^\/brands\/[^/]+$/.test(key)) return "صفحة ماركة";
+  if (key === "/stock") return "المخزون";
+  if (key === "/offers-share") return "صفحة العروض";
+  if (key === "/assistant" || key === "/advisor") return "المساعد";
+  if (key === "/scan") return "المسح";
+  return "";
+}
+
 function cartScreen() {
   const head = '<div class="screen-head"><h1>السلة</h1><p>كل مرة حد يضيف منتج للسلة، بتاريخها وساعتها. التوقيت بتوقيت القاهرة.</p></div>';
   if (!state.cartReady) return '<section class="wrap">' + head + skeleton(4) + "</section>";
@@ -3011,8 +3038,22 @@ function numbersScreen() {
     .join("");
   const cartRows = productRows("add_to_cart");
   const whatsappRows = productRows("whatsapp_order");
-  const pageRows = (visits.topPages || []).slice(0, 5).map(page =>
-    '<div class="lrow"><span>' + esc(String(page.path || "").slice(0, 40)) + "</span><b>" + (Number(page.pageviews) || 0) + "</b></div>").join("");
+  /* Named pages first, ordered by how often they were opened; whatever cannot be named is
+     summed into one «صفحات أخرى» row, with the raw paths kept in its tooltip so they can be
+     named next instead of guessed at. */
+  const pageGroups = new Map();
+  (visits.topPages || []).forEach(page => {
+    const label = pageNameFor(page.path);
+    const key = label || "صفحات أخرى";
+    const entry = pageGroups.get(key) || { label: key, opens: 0, raws: [] };
+    entry.opens += Number(page.pageviews) || 0;
+    if (!label && entry.raws.length < 8) entry.raws.push(String(page.path || "").split("#")[0]);
+    pageGroups.set(key, entry);
+  });
+  const pageList = Array.from(pageGroups.values()).sort((a, b) => b.opens - a.opens).slice(0, 8);
+  const pageHead = '<div class="lrow is-head"><span>الصفحة</span><b>فتحات</b></div>';
+  const pageRows = pageList.length ? pageHead + pageList.map(entry =>
+    '<div class="lrow"><span>' + esc(entry.label) + "</span><b>" + entry.opens + "</b></div>").join("") : "";
   return '<section class="wrap">' +
     '<div class="screen-head"><h1>الأرقام</h1><p>آخر 30 يوم. اليوم بيتحسب بتوقيت القاهرة.</p></div>' +
     '<div class="metrics">' +
@@ -3029,7 +3070,9 @@ function numbersScreen() {
     '<div class="card-block" id="stat-geo">' + visitGeoBlock() + "</div>" +
     '<div class="card-block"><h2>مصادر الزيارات</h2>' + (sourceRows || '<p class="hint">مفيش بيانات.</p>') + "</div>" +
     '<div class="card-block"><h2>أكتر منتجات اتشافت</h2>' + (viewRows || '<p class="hint">مفيش بيانات.</p>') + "</div>" +
-    '<div class="card-block"><h2>أكتر صفحات</h2>' + (pageRows || '<p class="hint">مفيش بيانات.</p>') + "</div>" +
+    '<div class="card-block"><h2>أكتر صفحات</h2>' +
+      '<p class="hint">الرقم جنب كل صفحة هو عدد مرات فتحها.</p>' +
+      (pageRows || '<p class="hint">مفيش بيانات.</p>') + "</div>" +
     '<div class="card-block" id="stat-cart">' + blockHead("cart", "إضافة للسلة — آخر 30 يوم") +
       '<p class="hint">أي منتج الناس بتحطه في السلة، وعدد المرات.</p>' +
       (cartRows || '<p class="hint">مفيش بيانات.</p>') + clearsFoot("cart") + "</div>" +
