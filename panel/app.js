@@ -2819,7 +2819,20 @@ async function restoreAnalyticsClear(id) {
   loadNumbers();
 }
 
-const SOURCE_LABELS = { facebook: "فيسبوك", google: "جوجل", whatsapp: "واتساب", instagram: "إنستجرام", tiktok: "تيك توك", direct: "دخول مباشر", other: "مصادر أخرى", "chatgpt.com": "ChatGPT", chatgpt: "ChatGPT" };
+const SOURCE_LABELS = {
+  google: "جوجل", facebook: "فيسبوك", instagram: "إنستجرام", whatsapp: "واتساب",
+  tiktok: "تيك توك", youtube: "يوتيوب", chatgpt: "شات جي بي تي", bing: "بينج",
+  direct: "دخول مباشر", other: "أخرى"
+};
+/* An unknown host is stored as «other.<host>», so the block can still say «أخرى» while the
+   host itself is kept in the data and can be named once it matters. */
+function sourceLabelOf(key) {
+  const name = String(key || "");
+  if (SOURCE_LABELS[name]) return SOURCE_LABELS[name];
+  if (name.indexOf("other.") === 0) return SOURCE_LABELS.other;
+  return name;
+}
+function sourceIsOther(key) { return String(key || "").indexOf("other") === 0; }
 
 /* The two report blocks carry their own clear controls. A clear hides numbers from a cut-off
    on, it never deletes anything, and every clear can be undone from the same block. */
@@ -2939,8 +2952,17 @@ function numbersScreen() {
   }).join("");
   const metric = (label, value, note) => '<div class="metric"><span>' + label + "</span><strong>" + value + "</strong>" + (note ? "<small>" + note + "</small>" : "") + "</div>";
   const sourceTotal = data.sources.reduce((sum, row) => sum + (Number(row.count) || 0), 0);
-  const sourceRows = data.sources.slice().sort((a, b) => (Number(b.count) || 0) - (Number(a.count) || 0)).slice(0, 6).map(row =>
-    '<div class="lrow"><span>' + esc(SOURCE_LABELS[row.source] || row.source) + "</span><b>" + (Number(row.count) || 0) + "</b><small>" + (sourceTotal ? Math.round((Number(row.count) || 0) / sourceTotal * 100) : 0) + "%</small></div>").join("");
+  /* One row per named source, ordered by count. Every unknown host is folded into a single
+     «أخرى» row so the list stays compact, and the share is of all visits. */
+  const sourceTotals = new Map();
+  data.sources.forEach(row => {
+    const key = sourceIsOther(row.source) ? "other" : String(row.source || "other");
+    sourceTotals.set(key, (sourceTotals.get(key) || 0) + (Number(row.count) || 0));
+  });
+  const sourceRows = Array.from(sourceTotals.entries())
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 10)
+    .map(entry => '<div class="lrow"><span>' + esc(sourceLabelOf(entry[0])) + "</span><b>" + entry[1] + "</b><small>" + (sourceTotal ? Math.round(entry[1] / sourceTotal * 100) : 0) + "%</small></div>").join("");
   const viewRows = data.views.slice().sort((a, b) => (Number(b.total) || 0) - (Number(a.total) || 0)).slice(0, 6).map(row => {
     const product = state.products.find(item => idOf(item) === String(row.productId));
     return '<div class="lrow"><span>' + esc(product ? String(product.name).slice(0, 42) : "منتج " + row.productId) + "</span><b>" + (Number(row.total) || 0) + "</b></div>";

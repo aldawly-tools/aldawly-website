@@ -35,16 +35,41 @@ import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/
   // The dedicated visitor-counter script owns siteVisits creation. Avoid a duplicate
   // setDoc here because Firestore rules intentionally reject updates to daily records.
 
-  const rawSource=String(params.get("utm_source")||document.referrer||"direct").toLowerCase();
+  /* Every real source gets its own name, and an unknown one keeps its host so it can be named
+     later instead of disappearing into «أخرى». An empty referrer is a direct visit. */
+  const NAMED_HOSTS=[
+   ["google",/(^|\.)google\.[a-z]{2,}(\.[a-z]{2,})?$/],
+   ["bing",/(^|\.)bing\.com$/],
+   ["youtube",/(^|\.)youtube\.com$|(^|\.)youtu\.be$|(^|\.)youtube-nocookie\.com$/],
+   ["chatgpt",/(^|\.)chatgpt\.com$|(^|\.)openai\.com$|(^|\.)chat\.openai\.com$/],
+   ["facebook",/(^|\.)facebook\.com$|(^|\.)fb\.com$|(^|\.)fb\.me$|(^|\.)messenger\.com$/],
+   ["instagram",/(^|\.)instagram\.com$|(^|\.)cdninstagram\.com$/],
+   ["whatsapp",/(^|\.)wa\.me$|(^|\.)whatsapp\.com$|(^|\.)whatsapp\.net$/],
+   ["tiktok",/(^|\.)tiktok\.com$/]
+  ];
+  const NAMED_TAGS=[
+   ["chatgpt",/chatgpt|openai/],["bing",/bing/],["youtube",/youtube|yt/],
+   ["facebook",/facebook|fb|messenger/],["instagram",/instagram|ig/],
+   ["whatsapp",/whatsapp|wa/],["tiktok",/tiktok/],["google",/google|adwords|gads/]
+  ];
+  const hostName=host=>{
+   const clean=String(host||"").replace(/^www\./,"").toLowerCase().slice(0,40);
+   for(const [name,re] of NAMED_HOSTS){ if(re.test(clean)) return name; }
+   /* «other.<host>» keeps the unknown host visible in the stored data, so it can be named. */
+   const safe=clean.replace(/[^a-z0-9.-]/g,"").slice(0,28);
+   return safe?("other."+safe):"other";
+  };
+  const rawSource=String(params.get("utm_source")||document.referrer||"").trim().toLowerCase();
   let source="direct";
   if(params.get("utm_source")){
    const tag=String(params.get("utm_source")).trim().toLowerCase();
-   source=/chatgpt|openai/.test(tag)?"chatgpt":/facebook|fb|messenger/.test(tag)?"facebook":/google/.test(tag)?"google":/whatsapp|wa/.test(tag)?"whatsapp":/instagram/.test(tag)?"instagram":/tiktok/.test(tag)?"tiktok":tag.slice(0,40)||"other";
-  }else if(rawSource!=="direct"){
-   try{
-    const host=new URL(rawSource).hostname.toLowerCase();
-    source=/chatgpt\.com$|openai\.com$/.test(host)?"chatgpt":/facebook|fb\./.test(host)?"facebook":/google\./.test(host)?"google":/whatsapp|wa\.me/.test(host)?"whatsapp":/instagram/.test(host)?"instagram":/tiktok/.test(host)?"tiktok":/messenger/.test(host)?"facebook":"other";
-   }catch(e){source="direct";}
+   for(const [name,re] of NAMED_TAGS){ if(re.test(tag)){ source=name; break; } }
+   if(source==="direct"){
+    const safe=tag.replace(/[^a-z0-9.-]/g,"").slice(0,28);
+    source=safe?("other."+safe):"other";
+   }
+  }else if(rawSource){
+   try{ source=hostName(new URL(rawSource).hostname); }catch(e){ source="direct"; }
   }
   const sourceFlag="aldawly_source_logged_"+day;
   let sourceAlreadyLogged=false;
