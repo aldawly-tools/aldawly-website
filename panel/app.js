@@ -790,8 +790,10 @@ function editorScreen() {
     "</div>" +
 
     '<div class="card-block"><h2>السعر</h2>' +
+      '<label class="switch"><input type="checkbox" id="eInquiry"' + (product.price && digits(product.price) ? "" : " checked") + '><span></span><b>سعر عند الاستفسار</b></label>' +
+      '<p class="hint">لما يكون مفعّل، السعر مش بيظهر في المتجر: الكارت وصفحة المنتج بيقولوا «السعر عند الاستفسار»، وزر الطلب بيبقى «اسأل عن السعر» بدل ما يتحسب بسعر قديم.</p>' +
       '<div class="grid2">' +
-        '<div><label class="flabel" for="ePrice">السعر (ج.م)</label><input class="finput" id="ePrice" inputmode="numeric" value="' + esc(product.price && digits(product.price) ? String(digits(product.price)) : "") + '" placeholder="اتركه فاضي = عند الاستفسار"></div>' +
+        '<div><label class="flabel" for="ePrice">السعر (ج.م)</label><input class="finput" id="ePrice" inputmode="numeric" value="' + esc(product.price && digits(product.price) ? String(digits(product.price)) : "") + '" placeholder="اكتب السعر بالجنيه"></div>' +
         '<div><label class="flabel" for="eStock">المخزون</label><input class="finput" id="eStock" inputmode="numeric" value="' + esc(product.stock == null ? "" : product.stock) + '" placeholder="فاضي = غير محدد"></div>' +
       "</div>" +
       '<label class="flabel" for="eDiscount">نسبة الخصم: <b id="eDiscountValue">' + percent + "%</b></label>" +
@@ -805,12 +807,12 @@ function editorScreen() {
       '<textarea class="finput" id="eSpecs" rows="3" placeholder="كل مواصفة في سطر">' + esc(product.specs || "") + "</textarea></div>" +
 
     '<div class="card-block"><h2>الظهور</h2>' +
-      '<label class="flabel" for="eAvailability">حالة التوفر</label>' +
-      '<select class="finput" id="eAvailability">' +
-        '<option value="available"' + ((product.availability || "available") === "available" ? " selected" : "") + ">متاح</option>" +
-        '<option value="unavailable"' + (product.availability === "unavailable" ? " selected" : "") + ">غير متاح</option>" +
-        '<option value="preorder"' + (product.availability === "preorder" ? " selected" : "") + ">تحت الطلب</option>" +
-      "</select>" +
+      '<label class="flabel">حالة التوفر</label>' +
+      '<div class="avail-pick" id="eAvailPick">' +
+        '<button type="button" class="avail-btn" data-avail="available">متاح</button>' +
+        '<button type="button" class="avail-btn" data-avail="unavailable">غير متاح</button>' +
+      "</div>" +
+      '<p class="hint">«غير متاح» بيسيب المنتج ظاهر في المتجر لكن بيمنع طلبه: شارة «غير متاح» على الكارت وفي صفحته، وزر الطلب بيقف.</p>' +
       '<label class="switch"><input type="checkbox" id="eVisible"' + (product.hiddenFromStore ? "" : " checked") + '><span></span><b>ظاهر في المتجر</b></label>' +
       '<label class="switch"><input type="checkbox" id="eFeatured"' + (product.featured ? " checked" : "") + '><span></span><b>منتج مميز</b></label>' +
     "</div>" +
@@ -861,7 +863,7 @@ function updatePreview() {
   const cat = String($("#eCat")?.value || "").trim();
   const priceText = String($("#ePrice")?.value || "").trim();
   const percent = Number($("#eDiscount")?.value) || 0;
-  const availability = String($("#eAvailability")?.value || "available");
+  const availability = String((state.editor && state.editor.availability) || "available");
   const desc = String($("#eDesc")?.value || "").trim();
   const specs = String($("#eSpecs")?.value || "").trim();
 
@@ -963,7 +965,8 @@ function openEditor(product) {
     brandAuto: "",
     boughtWith: product && Array.isArray(product.boughtWith)
       ? product.boughtWith.map(String).filter(Boolean).slice(0, 2)
-      : []
+      : [],
+    availability: product ? String(product.availability || "available") : "available"
   };
   /* One history entry per open editor: the phone's back button then returns to the panel
      instead of leaving the page. closeEditor() consumes it, so the two never fight. */
@@ -1078,6 +1081,34 @@ function wireEditor() {
     const price = digits($("#ePrice")?.value);
     if (preview) preview.innerHTML = previewHtml(priceOf({ price: price || "", discountPercent: percent }));
   });
+  function syncInquiry() {
+    const box = $("#eInquiry");
+    const field = $("#ePrice");
+    if (!box || !field) return;
+    field.disabled = box.checked;
+    field.style.opacity = box.checked ? ".5" : "";
+    const preview = $("#pricePreview");
+    if (preview) preview.innerHTML = previewHtml(priceOf({ price: box.checked ? "" : field.value, discountPercent: Number($("#eDiscount")?.value) || 0 }));
+  }
+  $("#eInquiry")?.addEventListener("change", syncInquiry);
+  syncInquiry();
+  function paintAvailability() {
+    const pick = $("#eAvailPick");
+    if (!pick) return;
+    pick.querySelectorAll("[data-avail]").forEach(button => {
+      const on = button.dataset.avail === (state.editor ? state.editor.availability : "available");
+      button.classList.toggle("is-on", on);
+      button.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+  $("#eAvailPick")?.addEventListener("click", event => {
+    const button = event.target.closest("[data-avail]");
+    if (!button || !state.editor) return;
+    state.editor.availability = button.dataset.avail === "unavailable" ? "unavailable" : "available";
+    paintAvailability();
+  });
+  paintAvailability();
+
   $("#ePrice")?.addEventListener("input", () => {
     const preview = $("#pricePreview");
     if (preview) preview.innerHTML = previewHtml(priceOf({ price: $("#ePrice").value, discountPercent: Number(discount?.value) || 0 }));
@@ -1108,7 +1139,7 @@ function wireEditor() {
     setImportStatus("الصورة دي هتكون الصورة الرئيسية للمنتج.", "ok");
   }));
 
-  ["#eName", "#eBrand", "#eCat", "#ePrice", "#eStock", "#eDesc", "#eSpecs", "#eDiscount", "#eAvailability", "#eVisible", "#eFeatured"]
+  ["#eName", "#eBrand", "#eCat", "#ePrice", "#eStock", "#eDesc", "#eSpecs", "#eDiscount", "#eVisible", "#eFeatured"]
     .forEach(selector => {
       const node = $(selector);
       if (!node) return;
@@ -1399,7 +1430,7 @@ function captureForm() {
   product.discountPercent = Number($("#eDiscount").value) || 0;
   product.hiddenFromStore = !$("#eVisible").checked;
   product.featured = $("#eFeatured").checked;
-  product.availability = String($("#eAvailability").value || "available");
+  product.availability = String((state.editor && state.editor.availability) || product.availability || "available");
 }
 
 function tidyDescription(raw) {
@@ -1682,7 +1713,7 @@ async function saveEditor(setStatus) {
       catGroup: categoryGroupFor(cat),
       desc: String($("#eDesc").value || "").trim(),
       specs: String($("#eSpecs").value || "").trim(),
-      price: priceText || "السعر عند الاستفسار",
+      price: $("#eInquiry") && $("#eInquiry").checked ? "السعر عند الاستفسار" : (priceText || "السعر عند الاستفسار"),
       stock: stockText === "" ? null : Math.max(0, Math.floor(Number(stockText) || 0)),
       discountPercent: Math.max(0, Math.min(90, Number($("#eDiscount").value) || 0)),
       bulkDiscountStartsAt: previous && previous.bulkDiscountStartsAt ? previous.bulkDiscountStartsAt : null,
@@ -1691,7 +1722,7 @@ async function saveEditor(setStatus) {
       offerEndsAt: previous && previous.offerEndsAt ? previous.offerEndsAt : "",
       icon: previous && previous.icon ? previous.icon : "🔧",
       featured: $("#eFeatured").checked,
-      availability: String($("#eAvailability").value || "available"),
+      availability: String(editor.availability || (previous && previous.availability) || "available") === "unavailable" ? "unavailable" : "available",
       hiddenFromStore: !$("#eVisible").checked,
       featuredOrder: previous && previous.featuredOrder ? previous.featuredOrder : 0,
       image,

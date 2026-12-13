@@ -988,3 +988,17 @@ html body#v3root#v3root#v3root #productGrid .dy-card .product-price .dawly-owner
   max-width:fit-content !important;
   margin:6px 0 0 !important;
 }
+
+/* «غير متاح» / «اسأل عن السعر» — the two states a card can carry instead of a live buy */
+html #v3root#v3root .dy-card .dy-badge.is-unavailable{
+  background:#4a5259 !important;color:#fff !important;-webkit-text-fill-color:#fff !important;
+  top:8px !important;inset-inline-start:8px !important;left:auto !important;right:auto !important;
+  font-size:11px !important;font-weight:900 !important;padding:4px 11px !important;border-radius:999px !important;
+  z-index:4 !important
+}
+html #v3root#v3root .dy-card .dy-card-buy.is-ask,
+html #v3root#v3root .home-shelf-add.is-ask{
+  display:flex !important;align-items:center !important;justify-content:center !important;
+  text-decoration:none !important;background:#0f1113 !important;color:#fff !important;
+  -webkit-text-fill-color:#fff !important;font-weight:900 !important
+}

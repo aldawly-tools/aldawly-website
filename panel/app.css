@@ -914,3 +914,9 @@ button.metric.metric-btn .metric-go{position:absolute;inset-inline-end:10px;top:
 .bw-pick:hover{border-color:var(--red)}
 .bw-pick b{font-size:13px;font-weight:800;color:var(--ink)}
 .bw-pick small{font-size:11.5px;color:var(--muted);font-weight:700}
+
+/* متاح / غير متاح — two buttons, because a select hid the state he cares about most */
+.avail-pick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 8px}
+.avail-btn{padding:11px 12px;border:1px solid var(--line);border-radius:11px;background:var(--card);color:var(--body);font-family:inherit;font-size:14px;font-weight:800;cursor:pointer}
+.avail-btn.is-on{border-color:var(--red);background:var(--red-soft);color:var(--red)}
+.avail-btn[data-avail="unavailable"].is-on{border-color:#8a5a00;background:var(--warn-soft);color:var(--warn)}

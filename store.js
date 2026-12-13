@@ -634,7 +634,9 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       const pricing=productPricing(item);
       const shelfPrice=pricing.current===null?escapeHtml(formatPrice(item.price)):(pricing.percent?'<strong>'+escapeHtml(money(pricing.current))+'</strong><del>'+escapeHtml(money(pricing.base))+'</del><em class="product-discount">خصم '+arabicDigits(pricing.percent)+'٪</em>':escapeHtml(formatPrice(item.price)));
       const offerTimer=pricing.endsAt?'<div  class="product-offer-countdown" data-offer-end="'+pricing.endsAt+'"><div class="offer-countdown-heading"><span>⏳ ينتهي العرض خلال</span><b>عرض محدود</b></div><div class="offer-countdown-units"><span><strong data-time-unit="days">00</strong><small>يوم</small></span><span><strong data-time-unit="hours">00</strong><small>ساعة</small></span><span><strong data-time-unit="minutes">00</strong><small>دقيقة</small></span><span><strong data-time-unit="seconds">00</strong><small>ثانية</small></span></div></div>':"";
-      return '<article class="product-card home-shelf-card"><a class="product-visual product-open-link" href="' + url + '">' + image + '</a><div class="product-info"><span class="product-category">' + escapeHtml(displayBrand(productBrand(item)) || item.cat || "منتجات") + '</span><h3 class="product-name"><a href="' + url + '">' + escapeHtml(name) + '</a></h3><div class="product-card-status">' + availabilityLabel + '</div>'+offerTimer+'<span class="product-price' + ((item.price === null || item.price === undefined || item.price === "") ? ' price-on-request' : '') + '">' + shelfPrice + (item.saleByPiece === true ? '<small class="product-price-note"> · متاح البيع بالقطعة</small>' : '') + '<small>' + (item.price === null || item.price === undefined || item.price === "" ? 'السعر عند التواصل' : '') + '</small></span><button class="button-primary home-shelf-add product-add-cart-prominent' + (alreadyInCart ? ' is-in-cart' : '') + '" type="button" data-add="' + escapeHtml(item.id) + '"' + (soldOut || alreadyInCart ? ' disabled aria-disabled="true"' : '') + '>' + (soldOut ? 'غير متاح حاليًا' : alreadyInCart ? '<span>مضافة بالفعل</span>' : '<span class="add-cart-icon" aria-hidden="true">🛒</span><span>أضف إلى السلة</span>') + '</button><button class="quick-view-trigger" type="button" data-quick-view="' + escapeHtml(item.id) + '">معاينة سريعة</button></div></article>';
+      return '<article class="product-card home-shelf-card"><a class="product-visual product-open-link" href="' + url + '">' + image + '</a><div class="product-info"><span class="product-category">' + escapeHtml(displayBrand(productBrand(item)) || item.cat || "منتجات") + '</span><h3 class="product-name"><a href="' + url + '">' + escapeHtml(name) + '</a></h3><div class="product-card-status">' + availabilityLabel + '</div>'+offerTimer+'<span class="product-price' + ((item.price === null || item.price === undefined || item.price === "") ? ' price-on-request' : '') + '">' + shelfPrice + (item.saleByPiece === true ? '<small class="product-price-note"> · متاح البيع بالقطعة</small>' : '') + '<small>' + (item.price === null || item.price === undefined || item.price === "" ? 'السعر عند التواصل' : '') + '</small></span>' + (pricing.current === null && !soldOut
+          ? '<a class="button-primary home-shelf-add product-add-cart-prominent is-ask" href="' + url + '">اسأل عن السعر</a>'
+          : '<button class="button-primary home-shelf-add product-add-cart-prominent' + (alreadyInCart ? ' is-in-cart' : '') + '" type="button" data-add="' + escapeHtml(item.id) + '"' + (soldOut || alreadyInCart ? ' disabled aria-disabled="true"' : '') + '>' + (soldOut ? 'غير متاح حاليًا' : alreadyInCart ? '<span>مضافة بالفعل</span>' : '<span class="add-cart-icon" aria-hidden="true">🛒</span><span>أضف إلى السلة</span>') + '</button>') + '<button class="quick-view-trigger" type="button" data-quick-view="' + escapeHtml(item.id) + '">معاينة سريعة</button></div></article>';
     }
     const featuredGrid = document.getElementById("featuredProductsGrid");
     if (featuredGrid) {
@@ -1003,18 +1005,23 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       const cardSpecs = dyCardSpecs(item);
       const cardBadge = discountPercent && currentPrice !== null && compareAtPrice !== null && compareAtPrice > currentPrice
         ? '<span class="dy-badge">خصم ' + arabicDigits(discountPercent) + '٪</span>' : '';
+      /* «غير متاح» sits on the picture, so it is seen before the price, and the card keeps
+         the product in the catalogue instead of removing it. */
+      const unavailableBadge = item.availability === "unavailable" ? '<span class="dy-badge is-unavailable">غير متاح</span>' : '';
       const cardPrice = currentPrice === null
         ? '<span class="product-price price-on-request">السعر عند الاستفسار</span>'
         : '<span class="product-price"><strong>' + escapeHtml(money(currentPrice)) + '</strong>' +
           (cardBadge ? '<del>' + escapeHtml(money(compareAtPrice)) + '</del>' : '') + '</span>';
       return '<article class="product-card dy-card home-shelf-card catalog-card" id="product-' + encodeURIComponent(item.id) + '">' +
-        '<a class="product-visual product-open-link dy-card-media" href="' + detailUrl + '" aria-label="عرض تفاصيل المنتج: ' + escapeHtml(name) + '">' + visual + cardBadge + '</a>' +
+        '<a class="product-visual product-open-link dy-card-media" href="' + detailUrl + '" aria-label="عرض تفاصيل المنتج: ' + escapeHtml(name) + '">' + visual + unavailableBadge + cardBadge + '</a>' +
         '<div class="product-info dy-card-body">' +
         '<h3 class="product-name"><a class="product-name-link" href="' + detailUrl + '">' + escapeHtml(name) + '</a></h3>' +
         '<p class="dy-card-specs">' + escapeHtml(cardSpecs) + '</p>' +
         cardPrice +
         '<div class="card-cart-actions dy-card-actions">' +
-        '<button class="button-primary home-shelf-add product-add-cart-prominent dy-card-buy' + (alreadyInCart ? ' is-in-cart' : '') + '" type="button" data-add="' + escapeHtml(item.id) + '"' + (stockOut || alreadyInCart ? ' disabled aria-disabled="true"' : '') + '>' + (stockOut ? 'غير متاح حاليًا' : alreadyInCart ? '<span>مضافة بالفعل</span>' : '<span>أكمل طلبك</span>') + '</button>' +
+        (currentPrice === null && item.availability !== "unavailable"
+          ? '<a class="button-primary dy-card-buy is-ask" href="' + detailUrl + '">اسأل عن السعر</a>'
+          : '<button class="button-primary home-shelf-add product-add-cart-prominent dy-card-buy' + (alreadyInCart ? ' is-in-cart' : '') + '" type="button" data-add="' + escapeHtml(item.id) + '"' + (stockOut || alreadyInCart ? ' disabled aria-disabled="true"' : '') + '>' + (item.availability === "unavailable" ? 'غير متاح' : stockOut ? 'غير متاح حاليًا' : alreadyInCart ? '<span>مضافة بالفعل</span>' : '<span>أكمل طلبك</span>') + '</button>') +
         dyCardWa(item, name, currentPrice === null ? "" : money(currentPrice)) +
         '</div>' +
         '<div class="product-card-tools" aria-label="إجراءات المنتج"><button class="quick-view-trigger" type="button" data-quick-view="' + escapeHtml(item.id) + '" aria-label="معاينة سريعة" title="معاينة سريعة">◉</button><button class="share-product-button" type="button" data-share-product="' + escapeHtml(item.id) + '" aria-label="مشاركة المنتج" title="مشاركة المنتج">↗</button></div>' +
@@ -1279,6 +1286,18 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     pendingOrder = null;
     const item = products.find(function (entry) { return String(entry.id) === String(id); });
     if (!item) return;
+    /* «غير متاح» and «سعر عند الاستفسار» are both answers a cart line cannot carry: the
+       first must not be ordered at all, the second must not be ordered at a price nobody
+       agreed to. Both stop here, before any line is written. */
+    if (item.availability === "unavailable") {
+      alert("المنتج «" + cleanProductName(item.name) + "» غير متاح حاليًا، مش بيتقبل طلب دلوقتي.");
+      return;
+    }
+    if (productPricing(item).current === null) {
+      alert("سعر «" + cleanProductName(item.name) + "» عند الاستفسار. اطلبه بالتواصل معانا وهنأكدلك السعر.");
+      window.location.href = "product.html?id=" + encodeURIComponent(String(item.id));
+      return;
+    }
     if (Number.isInteger(item.stock) && item.stock >= 0 && item.stock === 0) {
       alert("هذا المنتج غير متاح حاليًا لأنه نفد من المخزون.");
       return;

@@ -382,11 +382,16 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     const price = finalPrice===null?escapeHtml(formatPrice(item.price)):(discountPercent?'<strong>'+escapeHtml(money(finalPrice))+'</strong><del>'+escapeHtml(money(basePrice))+'</del><em class="product-discount">خصم '+arabicDigits(discountPercent)+'٪</em>':escapeHtml(money(finalPrice)));
     const offerTimerHtml=Number.isFinite(offerEndsAt)&&!offerExpired?'<div id="detailOfferCountdown" class="product-offer-countdown detail-offer-countdown" data-offer-end="'+offerEndsAt+'"><div class="offer-countdown-heading"><span>⏳ ينتهي العرض خلال</span><b>عرض محدود</b></div><div class="offer-countdown-units"><span><strong data-time-unit="days">00</strong><small>يوم</small></span><span><strong data-time-unit="hours">00</strong><small>ساعة</small></span><span><strong data-time-unit="minutes">00</strong><small>دقيقة</small></span><span><strong data-time-unit="seconds">00</strong><small>ثانية</small></span></div></div>':"";
     const stockKnown = Number.isInteger(item.stock) && item.stock >= 0;
-    const stockHtml = stockKnown
-      ? (item.stock === 0
-        ? '<div class="detail-stock-status out">غير متوفر حاليًا — تواصل معنا لمعرفة موعد التوفر</div>'
-        : '<div class="detail-stock-status">متوفر — يُرجى تأكيد التوفر عند الطلب</div>')
-      : "";
+    /* «غير متاح» comes from the panel and outranks the stock count: he switched the product
+       off, so the page says so and no order button is left live. */
+    const unavailable = item.availability === "unavailable";
+    const stockHtml = unavailable
+      ? '<div class="detail-stock-status out detail-availability-out">غير متاح حاليًا — مش بنستقبل طلبات على المنتج ده دلوقتي</div>'
+      : stockKnown
+        ? (item.stock === 0
+          ? '<div class="detail-stock-status out">غير متوفر حاليًا — تواصل معنا لمعرفة موعد التوفر</div>'
+          : '<div class="detail-stock-status">متوفر — يُرجى تأكيد التوفر عند الطلب</div>')
+        : "";
     const specsText = cleanProductCopy(item.specs || "");
     const specsRows = specsText.split("\n").map(function (line) {
       const parts = cleanSpecMarks(line).split(/[:：]/);
@@ -409,11 +414,16 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       '<div class="product-gallery-column"><div class="product-detail-image" id="detailImage" tabindex="0" role="button" aria-label="تكبير صورة ' + escapeHtml(name) + '" title="اضغط لتكبير الصورة">' + image + galleryControls + '</div>' + galleryHtml + '</div>' +
       '<div class="product-detail-info"><span class="product-detail-category">' + escapeHtml(item.cat || "منتجات") + '</span>' +
       '<h1 class="product-detail-title">' + escapeHtml(name) + '</h1>' +
+      (unavailable ? '<span class="detail-availability-badge">غير متاح</span>' : '') +
       '<div class="product-view-count" data-product-view-count="' + escapeHtml(item.id) + '" style="align-items:center;gap:7px;margin:5px 0 12px;padding:6px 11px;border:1px solid #e6e9ed;border-radius:20px;background:#f8fafc;color:#58616b;font-size:12px;font-weight:800"><span aria-hidden="true">👁</span><span>المشاهدات: </span><strong data-view-number>—</strong></div>' +
       '<div class="product-detail-description">' + renderDescription(item.desc) + '</div>' + (productVideoLink(item) ? '<a class="product-youtube-link product-youtube-link-featured" style="display:inline-flex;align-items:center;gap:8px;margin:10px 0;padding:11px 16px;border-radius:12px;background:#e62117;color:#fff;font-weight:800;text-decoration:none" href="' + escapeHtml(productVideoLink(item)) + '" target="_blank" rel="noopener noreferrer">▶ مشاهدة فيديو المنتج على YouTube</a>' : '') +
       offerTimerHtml + '<div class="product-detail-price"><span class="detail-price-value">' + price + '</span>' + (item.saleByPiece === true ? '<small class="product-price-note" style="display:inline-block;margin-inline-start:8px;color:#68717b;font-weight:700">· متاح البيع بالقطعة</small>' : '') + '<small>' + (formatPrice(item.price).startsWith("EGP ") ? 'السعر بالجنيه المصري' : 'يُرجى تأكيد السعر عند التواصل') + '</small></div>' + stockHtml +
       '<div class="product-detail-actions product-detail-actions-compact">' +
-      '<button class="button-primary detail-order-now" type="button" data-detail-order-now="' + escapeHtml(item.id) + '"' + (stockKnown && item.stock === 0 ? ' disabled aria-disabled="true"' : '') + '><span class="detail-action-icon" aria-hidden="true">🛒</span><span>' + (stockKnown && item.stock === 0 ? 'غير متاح حاليًا' : 'أكمل طلبك الآن') + '</span></button>' +
+      (unavailable
+        ? '<button class="button-primary detail-order-now" type="button" disabled aria-disabled="true"><span class="detail-action-icon" aria-hidden="true">🛒</span><span>غير متاح</span></button>'
+        : finalPrice === null
+          ? '<button class="button-primary detail-order-now is-ask" type="button" data-whatsapp-share="' + escapeHtml(item.id) + '"><span class="detail-action-icon" aria-hidden="true">💬</span><span>اسأل عن السعر عبر واتساب</span></button>'
+          : '<button class="button-primary detail-order-now" type="button" data-detail-order-now="' + escapeHtml(item.id) + '"' + (stockKnown && item.stock === 0 ? ' disabled aria-disabled="true"' : '') + '><span class="detail-action-icon" aria-hidden="true">🛒</span><span>' + (stockKnown && item.stock === 0 ? 'غير متاح حاليًا' : 'أكمل طلبك الآن') + '</span></button>') +
 
       '<button class="detail-whatsapp-button" type="button" data-whatsapp-share="' + escapeHtml(item.id) + '" aria-label="الاستفسار عبر واتساب" title="الاستفسار عبر واتساب"><span class="detail-action-icon" aria-hidden="true">💬</span><span>استفسر بالصورة عبر واتساب</span></button>' +
       '<button class="button-outline share-product-button detail-share-icon" type="button" data-share-product="' + escapeHtml(item.id) + '" aria-label="مشاركة المنتج" title="مشاركة المنتج"><svg width="21" height="21" style="display:block!important;width:21px!important;height:21px!important;max-width:21px!important;max-height:21px!important;flex:none!important;overflow:visible" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 16V3m0 0L7 8m5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>مشاركة المنتج</span></button>' +
