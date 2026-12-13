@@ -12003,3 +12003,12 @@ html body#v3root#v3root#v3root .masthead .brand .brand-tag{
   font-size:12px!important;font-weight:600!important;letter-spacing:.8px!important;line-height:1.25!important;
   color:#f3d4d6!important;-webkit-text-fill-color:#f3d4d6!important;background:none!important;padding:0!important;
   margin-top:5px!important;border-radius:0!important;white-space:nowrap!important}
+
+/* An empty cart shows no count badge: the badge is a red pill sitting on the cart icon,
+   so a lone «0» reads as a wrong number. The home header already worked this way
+   (.cartbtn .cnt[hidden]); this brings the shared header, the dock and the floating
+   cart in line. Every badge keeps its «0» text, it is only hidden. */
+.cart-count[hidden],.cart-count[data-empty="1"],
+.dock-count[hidden],.dock-count[data-empty="1"],
+.qs-badge[hidden],.qs-badge[data-empty="1"],
+.floating-home-cart-count[hidden],.floating-home-cart-count[data-empty="1"]{display:none!important}

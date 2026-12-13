@@ -32,7 +32,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400..900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="dawly-unified.css?v=a0df09fa">
+<link rel="stylesheet" href="dawly-unified.css?v=ad1d62e6">
 <link rel="stylesheet" href="/catalog-card-text.css?v=4">
 <link rel="stylesheet" href="/order-drawer-contrast.css?v=3">
 <link rel="stylesheet" href="/cart-quickbar.css?v=1">
@@ -922,7 +922,7 @@
 
    <a class="head-action qs-wa" href="https://wa.me/201024787222" target="_blank" rel="noopener" aria-label="اطلب على واتساب"><svg viewBox="0 0 24 24"><path d="M12 3a8 8 0 0 0-8 8v2M20 13v-2a8 8 0 0 0-8-8M4 13h3v6H5a2 2 0 0 1-2-2v-2a2 2 0 0 1 1-2ZM20 13h-3v6h2a2 2 0 0 0 2-2v-2a2 2 0 0 0-1-2Z"/></svg><span>اطلب على واتساب</span></a>
    <button class="cart-button" id="openCart" type="button" aria-label="فتح سلة المشتريات">
-    <span class="cart-icon"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.6L21 8H6M10 21a1 1 0 1 0 0-2 1 1 0 0 0 0 2ZM18 21a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z"/></svg><span class="cart-count" id="cartCount">0</span></span>
+    <span class="cart-icon"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.6L21 8H6M10 21a1 1 0 1 0 0-2 1 1 0 0 0 0 2ZM18 21a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z"/></svg><span class="cart-count" id="cartCount" data-empty="1" hidden>0</span></span>
     <span>سلة المشتريات</span>
    </button>
   </div>
@@ -1020,7 +1020,7 @@
 </div>
 <button class="floating-home-cart" id="floatingHomeCart" type="button" data-open-cart aria-label="فتح سلة المشتريات" title="سلة المشتريات">
  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.6L21 8H6M10 21a1 1 0 1 0 0-2 1 1 0 0 0 0 2ZM18 21a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z"/></svg>
- <span class="floating-home-cart-count" id="floatingHomeCartCount">0</span>
+ <span class="floating-home-cart-count" id="floatingHomeCartCount" data-empty="1" hidden>0</span>
 </button>
 <div class="cart-overlay" id="cartOverlay"></div>
 <div class="cart-quickbar" id="cartQuickbar" hidden><span class="cart-quickbar-name" id="cartQuickbarName"></span><button type="button" id="cartQuickbarOpen">السلة</button></div>
@@ -1072,7 +1072,7 @@
 <script type="module" src="traffic-analytics.js?v=052a8a43"></script>
 <script type="module" src="conversion-analytics.js?v=fd64ed7e"></script>
 <script src="onesignal-init.js?v=9f8de5df"></script>
-<script src="store.js?v=7d2e94b"></script><script src="/order-review-ask.js?v=ba917a8e" defer></script>
+<script src="store.js?v=46bb1df5"></script><script src="/order-review-ask.js?v=ba917a8e" defer></script>
 <script type="module" src="customer-orders.js?v=0816098f"></script>
 <script src="product-scroll-experience.js?v=dbf1e97e" defer></script>
 <script>
@@ -1135,14 +1135,14 @@
  <a href="index.html" aria-label="الرئيسية"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7M5 9v12h14V9M9 21v-7h6v7"/></svg><span>الرئيسية</span></a>
  <button type="button" id="dawlyDockCategories" aria-label="الأقسام"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>الأقسام</span></button>
  <a class="is-active" href="products.html" aria-label="المنتجات"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>المنتجات</span></a>
- <button type="button" id="dawlyDockCart" aria-label="سلة المشتريات"><span class="dock-cart-icon"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.6L21 8H6M10 21a1 1 0 1 0 0-2 1 1 0 0 0 0 2ZM18 21a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z"/></svg><span class="dock-count" id="dawlyDockCartCount">0</span></span><span>السلة</span></button>
+ <button type="button" id="dawlyDockCart" aria-label="سلة المشتريات"><span class="dock-cart-icon"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.6L21 8H6M10 21a1 1 0 1 0 0-2 1 1 0 0 0 0 2ZM18 21a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z"/></svg><span class="dock-count" id="dawlyDockCartCount" data-empty="1" hidden>0</span></span><span>السلة</span></button>
  <a href="advisor.html" aria-label="المساعد الفني"><svg viewBox="0 0 24 24"><path d="M4 13v-2a8 8 0 0 1 16 0v2M4 13h3v6H5a2 2 0 0 1-2-2v-2a2 2 0 0 1 1-2ZM20 13h-3v6h2a2 2 0 0 0 2-2v-2a2 2 0 0 1-1-2Z"/></svg><span>المساعد</span></a>
 </nav>
 <script id="dawly-app-dock-actions">
 (function(){
 if(!window.matchMedia('(max-width: 700px)').matches)return;
 var dock=document.querySelector('.dawly-app-dock');if(dock){var lastY=window.scrollY||0;var ticking=false;function updateDock(){var y=window.scrollY||0;var delta=y-lastY;if(y<45){dock.classList.remove('dawly-dock-hidden');}else if(delta>7){dock.classList.add('dawly-dock-hidden');}else if(delta< -7){dock.classList.remove('dawly-dock-hidden');}lastY=y;ticking=false;}window.addEventListener('scroll',function(){if(!ticking){ticking=true;window.requestAnimationFrame(updateDock);}},{passive:true});}
-var categories=document.getElementById('dawlyDockCategories');if(categories)categories.addEventListener('click',function(){var opener=document.getElementById('openMobileMenu');if(opener)opener.click();});var dockCart=document.getElementById('dawlyDockCart');if(dockCart)dockCart.addEventListener('click',function(){var opener=document.getElementById('openCart');if(opener)opener.click();});function syncDockCart(){var source=document.getElementById('cartCount'),target=document.getElementById('dawlyDockCartCount');if(source&&target)target.textContent=source.textContent||'0';}syncDockCart();var count=document.getElementById('cartCount');if(count&&window.MutationObserver)new MutationObserver(syncDockCart).observe(count,{childList:true,characterData:true,subtree:true});})();
+var categories=document.getElementById('dawlyDockCategories');if(categories)categories.addEventListener('click',function(){var opener=document.getElementById('openMobileMenu');if(opener)opener.click();});var dockCart=document.getElementById('dawlyDockCart');if(dockCart)dockCart.addEventListener('click',function(){var opener=document.getElementById('openCart');if(opener)opener.click();});function syncDockCart(){var source=document.getElementById('cartCount'),target=document.getElementById('dawlyDockCartCount');if(source&&target){var v=source.textContent||'0';target.textContent=v;var empty=!(parseInt(v,10)>0);target.hidden=empty;target.setAttribute('data-empty',empty?'1':'0');}}syncDockCart();var count=document.getElementById('cartCount');if(count&&window.MutationObserver)new MutationObserver(syncDockCart).observe(count,{childList:true,characterData:true,subtree:true});})();
 
 /* dawly-dock-scroll-behavior */
 </script>
@@ -1158,12 +1158,14 @@ var categories=document.getElementById('dawlyDockCategories');if(categories)cate
       cb.appendChild(g);
     }
     if(!cb.querySelector('.qs-badge')){
-      var b=document.createElement('span');b.className='qs-badge';b.textContent='0';cb.appendChild(b);
+      var b=document.createElement('span');b.className='qs-badge';b.textContent='0';b.setAttribute('data-empty','1');b.hidden=true;cb.appendChild(b);
     }
     var badge=cb.querySelector('.qs-badge');
     if(badge){
       var v=cc?((cc.textContent||'0').trim()||'0'):'0';
       if(badge.textContent!==v)badge.textContent=v;
+      var empty=!(parseInt(v,10)>0);
+      badge.hidden=empty;badge.setAttribute('data-empty',empty?'1':'0');
       cb.setAttribute('data-count',v);
     }
   }

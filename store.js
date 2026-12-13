@@ -1058,6 +1058,15 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     });
   }
   syncActiveBrandHeading();
+  function setCartBadge(element, count) {
+    if (!element) return;
+    const empty = !(Number(count) > 0);
+    const text = String(count);
+    if (element.textContent !== text) element.textContent = text;
+    element.hidden = empty;
+    element.setAttribute("data-empty", empty ? "1" : "0");
+  }
+
   function renderCart(skipPersist) {
     // إزالة أي معرّفات قديمة/روابط منتجات لم تعد موجودة من السلة بعد تحميل الكتالوج.
     // لا ننظف السلة عندما تكون قائمة المنتجات فارغة مؤقتًا أثناء بدء تحميل الصفحة.
@@ -1087,9 +1096,13 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     });
     if (!skipPersist) persistCart();
     const count = cart.reduce(function (sum, line) { return sum + line.qty; }, 0);
-    if (cartCount) cartCount.textContent = String(count);
-    const floatingHomeCartCount = document.getElementById("floatingHomeCartCount");
-    if (floatingHomeCartCount) floatingHomeCartCount.textContent = String(count);
+    /* An empty cart shows no badge at all, the same rule the home header uses.
+       The badge is a red pill on top of the cart icon, so a lone «0» reads as a count
+       that is wrong rather than as an empty cart. */
+    setCartBadge(cartCount, count);
+    setCartBadge(document.getElementById("floatingHomeCartCount"), count);
+    setCartBadge(document.getElementById("dawlyDockCartCount"), count);
+    [].forEach.call(document.querySelectorAll(".qs-badge"), function (badge) { setCartBadge(badge, count); });
     checkout.disabled = count === 0;
     const quickbar = document.getElementById("cartQuickbar");
     if (quickbar && count === 0) { hideCartQuickbar(); }
