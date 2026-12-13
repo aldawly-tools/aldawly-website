@@ -1,19 +1,26 @@
-const CACHE_NAME = "aldawly-tools-v34-offline-page";
+const CACHE_NAME = "aldawly-tools-v35-offline-page";
 const APP_SHELL = [
   "/",
   "/index.html",
   "/products.html",
-  "/store.css",
-  "/assets/app-icon.svg",
-  "/assets/app-icon-192.svg",
-  "/assets/app-icon-512.svg",
+  "/offline",
+  "/offline.html",
   "/assets/app-icon-192.png",
   "/assets/app-icon-512.png",
-  "/assets/app-icon-maskable-512.png",
-  "/offline.html"
+  "/assets/app-icon-maskable-512.png"
 ];
+/* Each shell file is cached on its own: one bad URL must not take the whole offline copy down
+   with it, which is exactly what addAll does. */
 self.addEventListener("install", event => {
-  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
+  event.waitUntil(
+    caches.open(CACHE_NAME)
+      .then(cache => Promise.all(APP_SHELL.map(url =>
+        fetch(new Request(url, { cache: "reload" }))
+          .then(response => (response && response.ok ? cache.put(url, response) : null))
+          .catch(() => null)
+      )))
+      .then(() => self.skipWaiting())
+  );
 });
 self.addEventListener("message", event => {
   if (event.data && event.data.type === "skipWaiting") self.skipWaiting();
@@ -62,7 +69,7 @@ self.addEventListener("fetch", event => {
     /* A page the phone has never opened while online: show the shop's own offline page, not
        the browser's error. The home page it has already opened comes from the cache above. */
     if (request.mode === "navigate") {
-      const offline = await caches.match("/offline.html");
+      const offline = (await caches.match("/offline")) || (await caches.match("/offline.html"));
       if (offline) return offline;
       const home = await caches.match("/index.html");
       if (home) return home;

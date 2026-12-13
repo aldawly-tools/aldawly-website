@@ -1,11 +1,20 @@
 /* لوحة الدولي — خدمة الحفظ للأوفلاين.
    اللوحة نفسها بتقرا من المتجر على طول، فالكاش هنا غرضه إن التطبيق يفتح بسرعة ولو النت قطع
    يبان صفحة واضحة بتقول كده، مش صفحة خطأ من المتصفح. */
-const CACHE = "aldawly-panel-v1";
-const SHELL = ["/panel/offline.html", "/panel/icons/panel-192.png", "/panel/icons/panel-512.png"];
+const CACHE = "aldawly-panel-v2";
+const SHELL = ["/panel/offline", "/panel/offline.html", "/panel/icons/panel-192.png", "/panel/icons/panel-512.png", "/panel/icons/panel-maskable-512.png"];
 
+/* One file at a time, so a single miss cannot empty the offline copy. */
 self.addEventListener("install", event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));
+  event.waitUntil(
+    caches.open(CACHE)
+      .then(cache => Promise.all(SHELL.map(url =>
+        fetch(new Request(url, { cache: "reload" }))
+          .then(response => (response && response.ok ? cache.put(url, response) : null))
+          .catch(() => null)
+      )))
+      .then(() => self.skipWaiting())
+  );
 });
 self.addEventListener("activate", event => {
   event.waitUntil(
@@ -33,7 +42,7 @@ self.addEventListener("fetch", event => {
         .catch(async () => {
           const cached = await caches.match(request);
           if (cached) return cached;
-          return (await caches.match("/panel/offline.html")) ||
+          return (await caches.match("/panel/offline")) || (await caches.match("/panel/offline.html")) ||
             new Response("اللوحة محتاجة اتصال بالإنترنت.", { status: 503, headers: { "content-type": "text/plain; charset=utf-8" } });
         })
     );
