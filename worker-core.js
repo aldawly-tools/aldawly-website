@@ -1358,6 +1358,10 @@ function recordPageview(request, env, ctx, url, response) {
     const path = url.pathname;
     if (path === "/admin" || path.indexOf("/admin/") === 0 || path === "/admin.html") return;
     if (path.indexOf("/api/") === 0) return;
+    /* Every storefront page now passes through the worker (see _routes.json), but the panel's
+       numbers must keep meaning what they meant: only the pages that were already counted
+       here are counted. Counting the whole site is a separate decision for the owner. */
+    if (path !== "/product" && path !== "/ai-catalog.html") return;
     if (PAGEVIEW_SKIP_RE.test(path)) return;
     const type = String(response.headers.get("content-type") || "");
     if (type.indexOf("text/html") === -1) return;
@@ -1985,6 +1989,8 @@ function cleanOrderItem(item) {
 
 async function handleOrderSave(request, env) {
   if (request.method !== "POST") return visitJson({ error: "Method not allowed" }, 405, request);
+  /* A page left open in a tab from before the shop closed must not be able to order. */
+  if (await storeIsClosed(env)) return visitJson({ error: "المتجر مقفول مؤقتًا للصيانة." }, 503, request);
   const origin = request.headers.get("Origin") || "";
   const self = new URL(request.url).origin;
   if (origin && origin !== self) return visitJson({ error: "Forbidden" }, 403, request);
@@ -2046,6 +2052,170 @@ async function handleOrderSave(request, env) {
   return visitJson({ ok: true, orderNumber, stored: true, duplicate, push }, 200, request);
 }
 
+/* ---- the storefront open / closed switch -----------------------------------
+   The owner flips it from the admin panel. It lives in D1, not in a browser, so it is the
+   same for every visitor and it survives closing any tab. Every storefront page is served
+   through this worker (see _routes.json), so while the shop is closed no page carrying an
+   order button is ever sent out. The admin panel is never gated: it is how he reopens it.
+   If the flag cannot be read the shop stays open. A storage hiccup must not close the shop. */
+const STORE_STATE_ROW = "storefront";
+const STORE_STATE_TTL_MS = 5000;
+const STORE_PHONE = "201024787222";
+const STORE_PHONE_LOCAL = "0102 478 7222";
+let storeStateCache = null;
+
+async function ensureSiteStateTable(env) {
+  if (!env || !env.VISITS_DB) return null;
+  await env.VISITS_DB.prepare("CREATE TABLE IF NOT EXISTS site_state (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at INTEGER NOT NULL, updated_by TEXT)").run();
+  return env.VISITS_DB;
+}
+
+async function readStoreState(env, fresh) {
+  const now = Date.now();
+  if (!fresh && storeStateCache && now - storeStateCache.at < STORE_STATE_TTL_MS) return storeStateCache;
+  let state = { closed: false, updatedAt: 0, updatedBy: "", at: now };
+  try {
+    const db = await ensureSiteStateTable(env);
+    if (db) {
+      const row = await db.prepare("SELECT value, updated_at, updated_by FROM site_state WHERE key = ?").bind(STORE_STATE_ROW).first();
+      if (row) state = { closed: String(row.value) === "closed", updatedAt: Number(row.updated_at) || 0, updatedBy: String(row.updated_by || ""), at: now };
+    }
+  } catch (error) {
+    console.warn("Store state read failed, leaving the shop open:", safeErrorMessage(error));
+    return { closed: false, updatedAt: 0, updatedBy: "", at: now };
+  }
+  storeStateCache = state;
+  return state;
+}
+
+async function writeStoreState(env, closed, email) {
+  const db = await ensureSiteStateTable(env);
+  if (!db) return null;
+  const at = Date.now();
+  await db.prepare("INSERT INTO site_state (key, value, updated_at, updated_by) VALUES (?, ?, ?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at, updated_by = excluded.updated_by")
+    .bind(STORE_STATE_ROW, closed ? "closed" : "open", at, String(email || "")).run();
+  storeStateCache = { closed: !!closed, updatedAt: at, updatedBy: String(email || ""), at };
+  return storeStateCache;
+}
+
+async function storeIsClosed(env) {
+  try {
+    const state = await readStoreState(env, false);
+    return !!(state && state.closed);
+  } catch (_) {
+    return false;
+  }
+}
+
+/* Which requests are a storefront page. Only documents: the panel, the API, images, assets
+   and the search-engine files keep answering while the shop is closed. */
+function isStorefrontPageRequest(request, url) {
+  const method = String(request.method || "GET").toUpperCase();
+  if (method !== "GET" && method !== "HEAD") return false;
+  const path = String(url.pathname || "/").toLowerCase();
+  if (path === "/admin" || path === "/admin.html") return false;
+  if (path === "/panel" || path.startsWith("/panel/")) return false;
+  if (path.startsWith("/api/")) return false;
+  if (path === "/robots.txt" || path === "/sitemap.xml" || path === "/manifest.webmanifest") return false;
+  if (path.startsWith("/img/") || path.startsWith("/assets/") || path.startsWith("/backups/")) return false;
+  if (/^\/(service-worker|scan-service-worker|onesignalsdkworker)\.js$/.test(path)) return false;
+  /* Google's site-verification files must keep answering, or Search Console drops the site. */
+  if (/^\/google[0-9a-f]+\.html$/.test(path)) return false;
+  if (/\.(css|js|mjs|json|xml|txt|png|jpe?g|webp|avif|gif|svg|ico|woff2?|ttf|otf|mp4|webm|pdf|zip|map)$/.test(path)) return false;
+  const accept = String(request.headers.get("Accept") || "");
+  if (accept && !accept.includes("text/html") && !accept.includes("*/*")) return false;
+  return true;
+}
+
+function closedStorePage() {
+  const wa = "https://wa.me/" + STORE_PHONE + "?text=" + encodeURIComponent("السلام عليكم، المتجر مقفول للصيانة وعايز أستفسر عن عدد من الدولي");
+  return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">' +
+    '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">' +
+    '<meta name="theme-color" content="#0b0d10">' +
+    '<meta http-equiv="refresh" content="60">' +
+    '<title>المتجر تحت الصيانة · الدولي</title>' +
+    '<style>' +
+    '*{box-sizing:border-box}html,body{margin:0;padding:0}' +
+    'body{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px 18px;' +
+    'background:#0b0d10;color:#eef1f4;font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;' +
+    '-webkit-font-smoothing:antialiased}' +
+    '.box{width:100%;max-width:420px;text-align:center}' +
+    '.brand{display:flex;align-items:baseline;justify-content:center;gap:2px;font-size:26px;font-weight:900;letter-spacing:.2px}' +
+    '.brand i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#c8101e;margin-inline-start:3px}' +
+    '.sub{display:block;margin-top:2px;font-size:12px;font-weight:700;color:#8b96a2;letter-spacing:.4px}' +
+    '.icon{width:64px;height:64px;margin:26px auto 14px;display:flex;align-items:center;justify-content:center;' +
+    'border-radius:50%;background:#161b22;border:1px solid #222a33;color:#c8101e}' +
+    'h1{margin:0;font-size:22px;font-weight:900;line-height:1.35}' +
+    'p{margin:10px 0 0;font-size:14px;line-height:1.75;color:#b6bfc9}' +
+    '.num{margin-top:6px;font-size:15px;font-weight:800;color:#eef1f4;direction:ltr}' +
+    '.actions{display:grid;gap:10px;margin-top:22px}' +
+    '.btn{display:flex;align-items:center;justify-content:center;gap:9px;min-height:52px;border-radius:14px;' +
+    'font-size:15px;font-weight:900;text-decoration:none;border:1px solid transparent}' +
+    '.btn.wa{background:#25d366;color:#06240f}' +
+    '.btn.tel{background:#161b22;color:#eef1f4;border-color:#28303a}' +
+    '.foot{margin-top:18px;font-size:11.5px;font-weight:600;color:#6d7885}' +
+    '@media (max-width:380px){h1{font-size:20px}.brand{font-size:23px}}' +
+    '</style></head><body><main class="box">' +
+    '<div class="brand">الدولي<i></i></div><span class="sub">عدد أصلية ومستوردة</span>' +
+    '<div class="icon"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 1 5 5L19 12l-6.6 6.6a2.4 2.4 0 0 1-3.4 0l-2.6-2.6a2.4 2.4 0 0 1 0-3.4L12 7z"/><path d="M7.5 16.5h.01"/></svg></div>' +
+    '<h1>المتجر تحت الصيانة</h1>' +
+    '<p>إحنا بنعمل تحديث في المتجر دلوقتي، وهيشتغل تاني في أقرب وقت إن شاء الله.<br>لو محتاج حاجة، كلمنا على واتساب أو اتصل بينا.</p>' +
+    '<p class="num">' + STORE_PHONE_LOCAL + '</p>' +
+    '<div class="actions">' +
+    '<a class="btn wa" href="' + wa + '" rel="noopener">' +
+    '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.2-1.8-.9-2-1-.3-.1-.5-.2-.7.1-.2.3-.8 1-.9 1.2-.2.2-.4.2-.6.1-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6.1-.1.3-.4.5-.5.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5-.1-.2-.7-1.6-.9-2.2-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.2.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.4M12 21.8h-.01a9.9 9.9 0 0 1-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4A9.9 9.9 0 0 1 2.1 12c0-5.4 4.4-9.9 9.9-9.9 2.6 0 5.1 1 7 2.9a9.8 9.8 0 0 1 2.9 7c0 5.4-4.4 9.8-9.9 9.8M20.5 3.5A11.8 11.8 0 0 0 12 0C5.5 0 .2 5.3.2 11.9c0 2.1.5 4.1 1.6 5.9L0 24l6.3-1.6a11.9 11.9 0 0 0 5.7 1.4c6.5 0 11.9-5.3 11.9-11.9 0-3.2-1.2-6.2-3.4-8.4"/></svg>' +
+    'كلمنا على واتساب</a>' +
+    '<a class="btn tel" href="tel:+' + STORE_PHONE + '">' +
+    '<svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M5 4h4l2 5-2.4 1.6a12.4 12.4 0 0 0 4.8 4.8L15 13l5 2v4a1 1 0 0 1-1.1 1A16.2 16.2 0 0 1 4 5.1 1 1 0 0 1 5 4z"/></svg>' +
+    'اتصل بالمحل</a>' +
+    '</div>' +
+    '<p class="foot">الصفحة بتتحدّث لوحدها أول ما المتجر يرجع يفتح.</p>' +
+    '</main></body></html>';
+}
+
+function closedStoreResponse(request, url) {
+  if (!isStorefrontPageRequest(request, url)) return null;
+  const headers = {
+    "content-type": "text/html; charset=utf-8",
+    "cache-control": "no-store, max-age=0",
+    "retry-after": "120",
+    "x-store-closed": "1",
+    "x-content-type-options": "nosniff",
+    "x-frame-options": "SAMEORIGIN",
+    "referrer-policy": "strict-origin-when-cross-origin"
+  };
+  const body = String(request.method || "GET").toUpperCase() === "HEAD" ? null : closedStorePage();
+  return new Response(body, { status: 503, headers });
+}
+
+/* GET /api/store-status — public, and it says one thing only: open or closed. */
+async function handleStoreStatus(request, env) {
+  if (request.method !== "GET" && request.method !== "HEAD") return visitJson({ error: "Method not allowed" }, 405, request);
+  const state = await readStoreState(env, false);
+  return new Response(JSON.stringify({ closed: !!state.closed, updatedAt: state.updatedAt || 0 }), {
+    status: 200,
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" }
+  });
+}
+
+/* GET or POST /api/admin/store-status — owner only. POST body: {"closed": true|false}. */
+async function handleAdminStoreStatus(request, env) {
+  const auth = await adminEmailFromRequest(request);
+  if (auth.error) return visitJson({ error: auth.error }, auth.status || 401, request);
+  if (request.method === "GET") {
+    const state = await readStoreState(env, true);
+    return visitJson({ closed: !!state.closed, updatedAt: state.updatedAt || 0, updatedBy: state.updatedBy || "" }, 200, request);
+  }
+  if (request.method !== "POST") return visitJson({ error: "Method not allowed" }, 405, request);
+  let body;
+  try { body = await request.json(); } catch { return visitJson({ error: "Invalid JSON" }, 400, request); }
+  if (!body || typeof body.closed !== "boolean") return visitJson({ error: "closed must be true or false" }, 400, request);
+  let state = null;
+  try { state = await writeStoreState(env, body.closed, auth.email); } catch (error) { console.error("Store state write failed:", safeErrorMessage(error)); }
+  if (!state) return visitJson({ error: "تعذر حفظ حالة المتجر." }, 503, request);
+  return visitJson({ closed: !!state.closed, updatedAt: state.updatedAt, updatedBy: state.updatedBy || "" }, 200, request);
+}
+
 /* GET /api/admin/orders — owner only. The D1 copy of the orders, so an order that never
    reached Firestore is still visible in the panel. */
 async function handleAdminOrders(request, env) {
@@ -2088,6 +2258,7 @@ async function handleAdminOrderDelete(request, env) {
 
 async function handleNotifyOrder(request, env, ctx) {
   if (request.method !== "POST") return visitJson({ error: "Method not allowed" }, 405, request);
+  if (await storeIsClosed(env)) return visitJson({ error: "المتجر مقفول مؤقتًا للصيانة." }, 503, request);
   const origin = request.headers.get("Origin") || "";
   const self = new URL(request.url).origin;
   if (origin && origin !== self) return visitJson({ error: "Forbidden" }, 403, request);
@@ -4169,6 +4340,8 @@ async function serveStore(request, env, ctx) {
     if (url.pathname === "/api/admin/visit-geo") return handleAdminVisitGeo(request, env, url);
     if (url.pathname === "/api/visit-counts") return handleVisitCounts(request, env, ctx);
     if (url.pathname === "/api/notify-order") return handleNotifyOrder(request, env, ctx);
+    if (url.pathname === "/api/store-status") return handleStoreStatus(request, env);
+    if (url.pathname === "/api/admin/store-status") return handleAdminStoreStatus(request, env);
     if (url.pathname === "/api/order") return handleOrderSave(request, env);
     if (url.pathname === "/api/admin/orders") return handleAdminOrders(request, env);
     if (url.pathname === "/api/admin/order") return handleAdminOrderDelete(request, env);
@@ -4285,9 +4458,17 @@ async function serveStore(request, env, ctx) {
 
 export default {
   async fetch(request, env, ctx) {
+    const url = new URL(request.url);
+    /* While the shop is closed every storefront page answers with the maintenance screen,
+       before any asset is read, so there is nothing to reach around and no order button on
+       any page. The panel and the API are untouched. */
+    if (await storeIsClosed(env)) {
+      const closed = closedStoreResponse(request, url);
+      if (closed) return closed;
+    }
     const response = await serveStore(request, env, ctx);
     // Counting never delays the page: the write runs after the response is on its way.
-    recordPageview(request, env, ctx, new URL(request.url), response);
+    recordPageview(request, env, ctx, url, response);
     return response;
   }
 };

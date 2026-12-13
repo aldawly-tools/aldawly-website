@@ -715,3 +715,25 @@ button.metric.metric-btn .metric-go{position:absolute;inset-inline-end:10px;top:
 @media (min-width:1500px){
   .plist{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
+
+/* ---------- store open / closed switch (home screen) ----------
+   The one control he uses to shut the shop while he works on it, so it sits at the top of
+   the home screen with the state readable at a glance and a 64x36 switch that is easy to
+   hit with a thumb. Closing asks first; opening does not. */
+.store-switch{position:relative}
+.store-switch[data-closed="1"]{border-color:#f0c6c9;background:#fffafa}
+.ss-head{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.ss-copy h2{margin:0;font-size:14px;font-weight:800}
+.ss-state{margin:4px 0 0;display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:800;color:var(--ok)}
+.ss-dot{width:9px;height:9px;border-radius:50%;background:currentColor;box-shadow:0 0 0 3px rgba(15,122,77,.16);flex:0 0 auto}
+.store-switch[data-closed="1"] .ss-state{color:var(--red)}
+.store-switch[data-closed="1"] .ss-dot{box-shadow:0 0 0 3px rgba(200,16,30,.16)}
+.switch{position:relative;flex:0 0 auto;width:64px;height:36px;border-radius:999px;background:#d6d3cd;transition:background .18s ease;touch-action:manipulation}
+.switch:disabled{opacity:.45}
+.switch .knob{position:absolute;top:3px;right:3px;width:30px;height:30px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .18s ease}
+.switch[aria-checked="true"]{background:var(--red)}
+.switch[aria-checked="true"] .knob{transform:translateX(-28px)}
+.ss-confirm{margin-top:12px;padding:12px;border-radius:var(--r-sm);background:var(--red-soft);border:1px solid #f0c6c9}
+.ss-confirm p{margin:0 0 10px;font-size:12.5px;font-weight:700;color:#7d1017;line-height:1.6}
+.ss-actions{display:flex;gap:8px;flex-wrap:wrap}
+.ss-actions .btn{flex:1 1 140px;height:42px;padding:0 12px;font-size:13px}

@@ -55,6 +55,11 @@ const state = {
   numbers: null,
   numbersReady: false,
   numbersError: null,
+  storeState: null,
+  storeStateReady: false,
+  storeStateError: null,
+  storeConfirm: false,
+  storeBusy: false,
   geo: null,
   geoDays: "7",
   geoOpen: null,
@@ -2123,13 +2128,92 @@ const homeInFlight = new Set();
 let editorHistory = false;
 
 function loadHomeData() {
-  [["orders", loadOrders], ["reviews", loadReviews], ["numbers", loadNumbers]].forEach(pair => {
+  [["storeState", loadStoreState], ["orders", loadOrders], ["reviews", loadReviews], ["numbers", loadNumbers]].forEach(pair => {
     const key = pair[0];
     const loader = pair[1];
     if (state[key + "Ready"] || homeInFlight.has(key)) return;
     homeInFlight.add(key);
     Promise.resolve(loader()).catch(() => {}).finally(() => homeInFlight.delete(key));
   });
+}
+
+/* ---------------- store open / closed ---------------- */
+
+/* The switch he uses to close the shop while he works on the site. It is stored on the
+   server, so it holds for every visitor and for as long as he leaves it on; this panel is
+   never closed by it, which is how he opens the shop again. */
+async function loadStoreState() {
+  state.storeStateError = null;
+  try {
+    const response = await fetchWithTimeout("/api/admin/store-status", {
+      cache: "no-store",
+      headers: { accept: "application/json", authorization: "Bearer " + await token() }
+    }, 8000);
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(payload.error || ("HTTP " + response.status));
+    state.storeState = { closed: !!payload.closed, updatedAt: Number(payload.updatedAt) || 0 };
+  } catch (error) {
+    state.storeStateError = errorText(error);
+  } finally {
+    state.storeStateReady = true;
+    render();
+  }
+}
+
+async function setStoreClosed(closed) {
+  if (state.storeBusy) return;
+  state.storeBusy = true;
+  render();
+  try {
+    const response = await fetchWithTimeout("/api/admin/store-status", {
+      method: "POST",
+      cache: "no-store",
+      headers: { "content-type": "application/json", accept: "application/json", authorization: "Bearer " + await token() },
+      body: JSON.stringify({ closed: closed })
+    }, 12000);
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(payload.error || ("HTTP " + response.status));
+    state.storeState = { closed: !!payload.closed, updatedAt: Number(payload.updatedAt) || 0 };
+    state.storeConfirm = false;
+    toast(closed ? "المتجر مقفول دلوقتي" : "المتجر رجع يفتح", closed ? "err" : "ok");
+  } catch (error) {
+    toast("تعذر تغيير حالة المتجر: " + errorText(error), "err");
+  } finally {
+    state.storeBusy = false;
+    state.storeStateReady = true;
+    render();
+  }
+}
+
+function storeSwitchCard() {
+  const info = state.storeState;
+  const closed = !!(info && info.closed);
+  const unknown = !state.storeStateReady && !state.storeStateError;
+  const status = state.storeStateError
+    ? "حالة المتجر مش معروفة دلوقتي"
+    : unknown
+      ? "بنجيب حالة المتجر…"
+      : closed
+        ? "المتجر مقفول للزوار"
+        : "المتجر مفتوح للزوار";
+  const note = state.storeStateError
+    ? esc(state.storeStateError) + ' <button class="linklike" type="button" id="storeRetry">جرّب تاني</button>'
+    : closed
+      ? "أي حد يفتح الموقع دلوقتي هيلاقي شاشة «المتجر تحت الصيانة» ورقم المحل، ومش هيقدر يطلب. اضغط السويتش عشان ترجع تفتحه."
+      : "لما تقفله، أي حد يفتح الموقع هيلاقي شاشة «المتجر تحت الصيانة» ورقم المحل، ومش هيقدر يطلب. اللوحة دي تفضل شغالة عادي.";
+  const disabled = (unknown || state.storeBusy) ? " disabled" : "";
+  return '<section class="card-block store-switch" data-closed="' + (closed ? "1" : "0") + '">' +
+    '<div class="ss-head">' +
+      '<div class="ss-copy"><h2>المتجر</h2><p class="ss-state"><span class="ss-dot" aria-hidden="true"></span>' + status + "</p></div>" +
+      '<button class="switch" id="storeSwitch" type="button" role="switch" aria-checked="' + (closed ? "true" : "false") + '" aria-label="' + (closed ? "افتح المتجر" : "اقفل المتجر") + '"' + disabled + '><span class="knob" aria-hidden="true"></span></button>' +
+    "</div>" +
+    '<p class="hint">' + note + "</p>" +
+    (state.storeConfirm
+      ? '<div class="ss-confirm"><p>اقفل المتجر دلوقتي؟ الزوار هيشوفوا شاشة الصيانة لحد ما تفتحه تاني.</p>' +
+        '<div class="ss-actions"><button class="btn primary" type="button" id="storeCloseConfirm"' + (state.storeBusy ? " disabled" : "") + '>أيوه، اقفل المتجر</button>' +
+        '<button class="btn ghost" type="button" id="storeCloseCancel">رجوع</button></div></div>'
+      : "") +
+  "</section>";
 }
 
 function homeScreen() {
@@ -2163,6 +2247,7 @@ function homeScreen() {
 
   return '<section class="wrap home">' +
     '<div class="screen-head"><h1>الرئيسية</h1><p>نظرة سريعة على المتجر النهاردة.</p></div>' +
+    storeSwitchCard() +
     '<div class="metrics three">' + numbersRow + "</div>" +
     (state.numbersError ? '<p class="hint"><button class="linklike" type="button" data-goto-tab="numbers">الأرقام مش راجعة دلوقتي</button> — البيانات مش ضايعة.</p>' : "") +
     '<div class="quick">' +
@@ -2314,6 +2399,16 @@ $("#view").addEventListener("click", event => {
     if (product) openEditor(product);
     return;
   }
+  if (target.closest("#storeSwitch")) {
+    if (state.storeBusy || !state.storeStateReady) return;
+    if (state.storeState && state.storeState.closed) { setStoreClosed(false); return; }
+    state.storeConfirm = true;
+    render();
+    return;
+  }
+  if (target.closest("#storeCloseConfirm")) { setStoreClosed(true); return; }
+  if (target.closest("#storeCloseCancel")) { state.storeConfirm = false; render(); return; }
+  if (target.closest("#storeRetry")) { state.storeStateReady = false; state.storeStateError = null; render(); loadStoreState(); return; }
   if (target.closest("#addProduct") || target.closest("#homeAddProduct")) { openEditor(null); return; }
   const goto = target.closest("[data-goto-tab]");
   if (goto) { switchTab(goto.dataset.gotoTab); return; }
@@ -2389,7 +2484,7 @@ $("#refreshBtn")?.addEventListener("click", async event => {
   button.classList.add("spin");
   await loadProducts();
   if (state.tab === "home") {
-    state.ordersReady = false; state.reviewsReady = false; state.numbersReady = false;
+    state.ordersReady = false; state.reviewsReady = false; state.numbersReady = false; state.storeStateReady = false;
     loadHomeData();
   }
   if (state.tab === "orders") { state.ordersReady = false; await loadOrders(); }
