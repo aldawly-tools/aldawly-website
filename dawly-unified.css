@@ -12088,3 +12088,22 @@ html body#v3root#v3root#v3root .floating-home-cart-count[data-empty="1"]{display
 @media(min-width:701px){
   html body#v3root#v3root#v3root .footer>.container{padding-top:0!important;padding-bottom:0!important}
 }
+
+/* ---- v18: the search box glows under the pointer and while it has focus, the same
+   feel and timing as the nav links. Hover is a soft ring; focus is a brighter, thicker
+   ring at a tighter offset so the active state is unmistakable. The glow hangs on the
+   form (focus-within), never on the input's own state, so typing cannot make it flicker. ---- */
+@media (hover:hover) and (pointer:fine){
+  html body#v3root#v3root#v3root .masthead .search-form{
+    transition:box-shadow .18s ease,outline-color .18s ease,border-color .18s ease!important;
+    outline:1px solid transparent!important;outline-offset:4px!important}
+  html body#v3root#v3root#v3root .masthead .search-form:hover{
+    outline-color:rgba(255,255,255,.45)!important;
+    box-shadow:0 0 16px rgba(255,255,255,.28)!important}
+}
+html body#v3root#v3root#v3root .masthead .search-form:focus-within{
+  outline:2px solid rgba(255,255,255,.85)!important;outline-offset:3px!important;
+  box-shadow:0 0 22px rgba(255,255,255,.42)!important}
+@media (hover:none),(pointer:coarse){
+  html body#v3root#v3root#v3root .masthead .search-form:hover{outline-color:transparent!important;box-shadow:none!important}
+}

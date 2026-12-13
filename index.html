@@ -433,6 +433,14 @@ html #cartDrawer #dawlyReviewAsk .dra-hint{color:#7c8894!important;-webkit-text-
  .chips .chip.on:hover,.chips .chip.on:focus-visible{outline-color:rgba(255,255,255,.75);box-shadow:0 0 20px rgba(255,255,255,.34)}
 }
 @media (hover:none),(pointer:coarse){.chips .chip{outline:none;box-shadow:none}}
+
+/* ---- the search box glows under the pointer and while focused, same feel as the nav ---- */
+@media (hover:hover) and (pointer:fine){
+ .searchbox{transition:box-shadow .18s ease,outline-color .18s ease,border-color .18s ease;outline:1px solid transparent;outline-offset:4px}
+ .searchbox:hover{outline-color:rgba(255,255,255,.45);box-shadow:0 0 16px rgba(255,255,255,.28)}
+}
+.searchbox:focus-within{outline:2px solid rgba(255,255,255,.85);outline-offset:3px;box-shadow:0 0 22px rgba(255,255,255,.42)}
+@media (hover:none),(pointer:coarse){.searchbox:hover{outline-color:transparent;box-shadow:none}}
 </style>
 <link rel="manifest" href="/manifest.webmanifest?v=png-real-20261113">
 <link rel="icon" href="/assets/app-icon-192.png" type="image/png" sizes="192x192">
