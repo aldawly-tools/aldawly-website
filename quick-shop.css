@@ -1007,3 +1007,5 @@ html #v3root#v3root .dy-card > .dy-badge.is-unavailable{
   position:absolute !important;top:8px !important;inset-inline-start:8px !important;left:auto !important;right:auto !important;
   z-index:9 !important;display:inline-flex !important;align-items:center !important;
 }
+/* the shelf card needs its own positioning for that badge, same as the catalogue card */
+html #v3root#v3root .product-card.home-shelf-card{position:relative !important}
