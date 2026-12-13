@@ -50,6 +50,7 @@ const state = {
   ordersReady: false,
   ordersError: null,
   ordersMirrorError: false,
+  pollBusy: false,
   reviews: [],
   reviewsReady: false,
   reviewsError: null,
@@ -80,6 +81,7 @@ const state = {
 
 let app, auth, db;
 let cartInFlight = false;
+let ordersPollTimer = null;
 
 /* ---------------- helpers ---------------- */
 
@@ -2012,6 +2014,14 @@ async function applyDiscount(setStatus, clear) {
 const ORDER_LABELS = { new: "جديد", confirmed: "تم التأكيد", shipped: "تم الشحن", delivered: "تم التسليم", cancelled: "ملغي" };
 let orderFilter = "all";
 
+function sortOrdersDesc(list) {
+  return list.sort((a, b) => {
+    const at = a.createdAt && a.createdAt.seconds ? a.createdAt.seconds * 1000 : new Date(a.createdAt || 0).getTime();
+    const bt = b.createdAt && b.createdAt.seconds ? b.createdAt.seconds * 1000 : new Date(b.createdAt || 0).getTime();
+    return (bt || 0) - (at || 0);
+  });
+}
+
 async function loadOrders() {
   state.ordersError = null;
   state.ordersMirrorError = false;
@@ -2033,13 +2043,8 @@ async function loadOrders() {
     }
   } catch (_) { logOk = false; }
   state.ordersLogMissing = !logOk;
-  const sortOrders = list => list.sort((a, b) => {
-    const at = a.createdAt && a.createdAt.seconds ? a.createdAt.seconds * 1000 : new Date(a.createdAt || 0).getTime();
-    const bt = b.createdAt && b.createdAt.seconds ? b.createdAt.seconds * 1000 : new Date(b.createdAt || 0).getTime();
-    return (bt || 0) - (at || 0);
-  });
   const fromLog = logRows.map(order => Object.assign({}, order, { id: "d1-" + order.orderNumber, d1Only: true }));
-  state.orders = sortOrders(fromLog.slice());
+  state.orders = sortOrdersDesc(fromLog.slice());
   state.ordersReady = true;
   render();
   try {
@@ -2052,7 +2057,7 @@ async function loadOrders() {
        he set there. Firebase only adds what the log does not carry: its document id and the
        inventory flags. */
     const logByNumber = new Map(fromLog.map(order => [String(order.orderNumber), order]));
-    state.orders = sortOrders(firestoreOrders.concat(extras)).map(order => {
+    state.orders = sortOrdersDesc(firestoreOrders.concat(extras)).map(order => {
       const key = String(order.orderNumber || "");
       const logged = logByNumber.get(key);
       if (!logged) return order;
@@ -2128,12 +2133,77 @@ function orderCard(order) {
     "</div></article>";
 }
 
-function ordersScreen() {
+function orderChipsHtml() {
   const counts = { all: state.orders.length };
   Object.keys(ORDER_LABELS).forEach(key => { counts[key] = state.orders.filter(order => orderStatusOf(order) === key).length; });
-  const list = orderFilter === "all" ? state.orders : state.orders.filter(order => orderStatusOf(order) === orderFilter);
-  const chips = ['<button class="chip' + (orderFilter === "all" ? " is-on" : "") + '" type="button" data-ofilter="all">الكل <b>' + counts.all + "</b></button>"]
+  return ['<button class="chip' + (orderFilter === "all" ? " is-on" : "") + '" type="button" data-ofilter="all">الكل <b>' + counts.all + "</b></button>"]
     .concat(Object.keys(ORDER_LABELS).map(key => '<button class="chip' + (orderFilter === key ? " is-on" : "") + '" type="button" data-ofilter="' + key + '">' + ORDER_LABELS[key] + " <b>" + counts[key] + "</b></button>")).join("");
+}
+
+/* A new order lands in the open list without a refresh: the new card is inserted above the
+   others and the chips are recounted, so the rows he is reading keep their place and their
+   scroll position. */
+function renderOrdersInPlace(fresh) {
+  const chips = document.querySelector(".chips");
+  if (chips) chips.innerHTML = orderChipsHtml();
+  const list = document.querySelector(".olist");
+  if (!list) return;
+  const before = list.getBoundingClientRect().height;
+  list.insertAdjacentHTML("afterbegin", fresh.map(orderCard).join(""));
+  const after = list.getBoundingClientRect().height;
+  const grew = after - before;
+  if (grew > 0 && window.scrollY > 8) window.scrollBy(0, grew);
+}
+
+/* A light poll of the orders log while this tab is on screen. It stops when the tab is
+   hidden or another tab is open, and it stands aside while a field or a status dropdown is
+   focused so nothing is pulled from under him. */
+async function pollOrders() {
+  if (state.tab !== "orders" || document.hidden || state.pollBusy || state.busy || !state.user) return;
+  const active = document.activeElement;
+  if (active && (active.tagName === "SELECT" || active.tagName === "INPUT" || active.tagName === "TEXTAREA" || active.isContentEditable)) return;
+  state.pollBusy = true;
+  try {
+    const response = await fetchWithTimeout("/api/admin/orders", {
+      cache: "no-store",
+      headers: { accept: "application/json", authorization: "Bearer " + await token() }
+    }, 6000);
+    if (!response.ok) return;
+    const payload = await response.json().catch(() => ({}));
+    const rows = Array.isArray(payload.items) ? payload.items : [];
+    const known = new Set(state.orders.map(order => String(order.orderNumber || "")));
+    const fresh = rows.filter(row => !known.has(String(row.orderNumber)))
+      .map(row => Object.assign({}, row, { id: "d1-" + row.orderNumber, d1Only: true, hasLog: true, logStatus: String(row.status || "new") }));
+    if (!fresh.length) return;
+    state.orders = sortOrdersDesc(fresh.concat(state.orders));
+    renderOrdersInPlace(fresh);
+    toast(fresh.length === 1 ? "طلب جديد وصل" : fresh.length + " طلبات جديدة وصلت", "ok");
+  } catch (_) {
+    /* a poll that fails is silent; the next one tries again */
+  } finally {
+    state.pollBusy = false;
+  }
+}
+
+function startOrdersPoll() {
+  if (ordersPollTimer) return;
+  ordersPollTimer = setInterval(pollOrders, 4000);
+}
+function stopOrdersPoll() {
+  if (ordersPollTimer) { clearInterval(ordersPollTimer); ordersPollTimer = null; }
+}
+function ensureOrdersLive() {
+  if (state.tab !== "orders") { stopOrdersPoll(); return; }
+  if (!ordersPollTimer) { startOrdersPoll(); pollOrders(); }
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) { stopOrdersPoll(); return; }
+  if (state.tab === "orders") { startOrdersPoll(); pollOrders(); }
+});
+
+function ordersScreen() {
+  const list = orderFilter === "all" ? state.orders : state.orders.filter(order => orderStatusOf(order) === orderFilter);
+  const chips = orderChipsHtml();
   let body;
   if (!state.ordersReady) body = skeleton(4);
   else if (state.ordersError) body = '<div class="err">تعذر تحميل الطلبات (' + esc(state.ordersError) + ').<br><button type="button" id="retryOrders">حاول تاني</button></div>';
@@ -2965,6 +3035,7 @@ function render() {
   if (!view) return;
   if (!state.user) return;
   ensureCartLoaded();
+  ensureOrdersLive();
   const finishRender = () => { try { applyQuotaState(); } catch (_) {} };
   const tabbar = $("#tabbar");
   if (state.editor) {
@@ -3188,7 +3259,7 @@ $("#refreshBtn")?.addEventListener("click", async event => {
     state.ordersReady = false; state.reviewsReady = false; state.numbersReady = false; state.storeStateReady = false;
     loadHomeData();
   }
-  if (state.tab === "orders") { state.ordersReady = false; await loadOrders(); }
+  if (state.tab === "orders") { state.ordersReady = false; await loadOrders(); pollOrders(); }
   if (state.tab === "cart") { state.cartReady = false; state.cartNext = null; await loadCartEvents(false); }
   if (state.tab === "reviews") { state.reviewsReady = false; await loadReviews(); }
   if (state.tab === "numbers") { state.numbersReady = false; await loadNumbers(); }

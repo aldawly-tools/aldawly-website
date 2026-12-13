@@ -582,6 +582,84 @@ header.head.dawly-header-pinned.dawly-scroll-away{transform:translateY(-100%)!im
   </div>
   <div class="cdfoot"><div class="cdsum" id="cartTotal"></div></div>
 </aside>
+<style>
+/* قبل ما الطلب يروح واتساب: الاسم والموبايل، لازمين، وبس. نفس شكل السلة الداكن. */
+.qo-overlay{position:fixed;inset:0;z-index:12000;display:flex;align-items:flex-end;justify-content:center;background:rgba(6,8,11,.66);padding:0}
+.qo-overlay[hidden]{display:none}
+.qo-sheet{width:100%;max-width:520px;background:#11151a;border:1px solid #232a33;border-bottom:0;border-radius:18px 18px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));position:relative;box-shadow:0 -18px 44px rgba(0,0,0,.5)}
+.qo-x{position:absolute;inset-inline-start:12px;top:12px;width:34px;height:34px;border-radius:50%;background:#1b2027;color:#c6ced8;border:1px solid #2a323c;font-size:15px;font-weight:800;line-height:1}
+.qo-sheet h3{margin:0 40px 6px 0;font-size:17px;font-weight:900;color:#eef1f4}
+.qo-sub{margin:0 0 12px;font-size:12.5px;font-weight:700;color:#9aa5b1;line-height:1.6}
+.qo-label{display:block;margin:10px 0 6px;font-size:12px;font-weight:800;color:#c6ced8}
+.qo-input{width:100%;height:48px;border-radius:13px;border:1px solid #2a323c;background:#0d1116;color:#eef1f4;font-family:inherit;font-size:15px;font-weight:700;padding:0 13px}
+.qo-input:focus{outline:none;border-color:#c8101e;box-shadow:0 0 0 3px rgba(200,16,30,.18)}
+.qo-err{margin:8px 0 0;min-height:16px;font-size:12px;font-weight:800;color:#ff6b6b}
+.qo-send{width:100%;height:52px;margin-top:8px;border-radius:14px;background:#25d366;color:#06240f;font-size:15.5px;font-weight:900;border:0}
+.qo-send:disabled{opacity:.6}
+.qo-note{margin:10px 0 0;font-size:11.5px;font-weight:600;color:#7c8794;text-align:center}
+@media (min-width:560px){ .qo-overlay{align-items:center} .qo-sheet{border-radius:18px;border-bottom:1px solid #232a33} }
+</style>
+<div class="qo-overlay" id="qoOverlay" hidden>
+  <div class="qo-sheet" role="dialog" aria-modal="true" aria-labelledby="qoTitle">
+    <button class="qo-x" type="button" id="qoClose" aria-label="إغلاق">✕</button>
+    <h3 id="qoTitle">قبل ما نبعت الطلب</h3>
+    <p class="qo-sub" id="qoSummary"></p>
+    <label class="qo-label" for="qoName">اسمك</label>
+    <input class="qo-input" id="qoName" type="text" autocomplete="name" maxlength="80" placeholder="اكتب اسمك">
+    <label class="qo-label" for="qoPhone">رقم الموبايل</label>
+    <input class="qo-input" id="qoPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="18" placeholder="01012345678">
+    <p class="qo-err" id="qoErr"></p>
+    <button class="qo-send" id="qoSend" type="button">ابعت الطلب على واتساب</button>
+    <p class="qo-note">رقمك بيوصلنا مع الطلب عشان نقدر نأكده ونكلمك.</p>
+  </div>
+</div>
+<script>
+/* الطلبات السريعة (أزرار «اطلب» على الكروت وأزرار الأطقم) كانت بتفتح واتساب على طول من غير
+   اسم ولا رقم، فمفيش طلب يتسجل. دلوقتي بتسأل الاسم والموبايل الأول — لازمين — وبعدها بتفتح
+   نفس رسالة واتساب بالحرف، وبتسجل الطلب على السيرفر بنفس الرقم. */
+var QO = null;
+function quickOrderOpen(cfg){
+  QO = cfg;
+  document.getElementById('qoSummary').textContent = cfg.summary || '';
+  document.getElementById('qoErr').textContent = '';
+  document.getElementById('qoName').value = '';
+  document.getElementById('qoPhone').value = '';
+  document.getElementById('qoOverlay').hidden = false;
+  document.body.style.overflow = 'hidden';
+  setTimeout(function(){ try{ document.getElementById('qoName').focus(); }catch(e){} }, 140);
+}
+function quickOrderClose(){
+  document.getElementById('qoOverlay').hidden = true;
+  document.body.style.overflow = '';
+  QO = null;
+}
+function quickOrderSend(){
+  if(!QO) return;
+  var name = document.getElementById('qoName').value.trim();
+  var rawPhone = document.getElementById('qoPhone').value.trim();
+  var phone = toEn(rawPhone).replace(/[\s()+-]/g,'');
+  var err = document.getElementById('qoErr');
+  if(!name){ err.textContent = 'اكتب اسمك الأول.'; document.getElementById('qoName').focus(); return; }
+  if(!/^(?:01[0125]\d{8}|201[0125]\d{8})$/.test(phone)){ err.textContent = 'رقم الموبايل المصري غير مكتمل. اكتب 11 رقم زي 01012345678.'; document.getElementById('qoPhone').focus(); return; }
+  err.textContent = '';
+  var btn = document.getElementById('qoSend');
+  btn.disabled = true; btn.textContent = 'جاري تجهيز الطلب…';
+  var number = createOrderNumber();
+  var body = {orderNumber:number, customerName:name, customerPhone:phone, customerAddress:'',
+    items:QO.items, totalText:QO.totalText||'', productSubtotal:QO.productSubtotal||0, totalIsComplete:!!QO.totalIsComplete};
+  try{ if(typeof window.DAWLY_TRACK_CONVERSION==='function'){ window.DAWLY_TRACK_CONVERSION('whatsapp_order',{itemCount:QO.items.length,productNames:QO.items.map(function(i){return i.name})}); } }catch(e){}
+  fetch('/api/order',{method:'POST',keepalive:true,headers:{'content-type':'application/json','accept':'application/json'},body:JSON.stringify(body)}).catch(function(){});
+  var url = QO.url;
+  var win = window.open(url,'_blank');
+  if(win){ try{ win.opener=null; }catch(e){} } else { location.href = url; }
+  btn.disabled = false; btn.textContent = 'ابعت الطلب على واتساب';
+  quickOrderClose();
+}
+document.getElementById('qoClose').addEventListener('click', quickOrderClose);
+document.getElementById('qoSend').addEventListener('click', quickOrderSend);
+document.getElementById('qoOverlay').addEventListener('click', function(e){ if(e.target===this) quickOrderClose(); });
+document.addEventListener('keydown', function(e){ if(e.key==='Escape' && QO) quickOrderClose(); });
+</script>
 <nav class="dawly-app-dock" id="homeDock" aria-label="التنقل السريع">
  <a class="is-active" href="/" aria-label="الرئيسية"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7M5 9v12h14V9M9 21v-7h6v7"/></svg><span>الرئيسية</span></a>
  <button type="button" id="dawlyDockCategories" aria-label="الأقسام"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>الأقسام</span></button>
@@ -743,12 +821,12 @@ function rowHTML(p){
      fixed column width. The price sits with the text, never squeezed by the buttons. */
   return '<div class="row product-card"><a class="thumb" href="/product?id='+p.id+'"><img src="'+esc(imgOf(p))+'" alt="" loading="lazy"></a>'+
   '<div class="rtext"><a href="/product?id='+p.id+'"><h3>'+esc(cleanName(p.name))+'</h3></a><span class="meta">'+esc((p.brand||'').replace(/[()]/g,'').trim()||'الدولي')+' · '+esc(p.catGroup||p.cat||'')+'</span><span class="p product-price">'+priceHTML(p)+discountTag(p)+'</span></div>'+
-  '<div class="racts"><button class="rowadd" type="button" data-add="'+esc(String(p.id))+'" aria-label="أضف للسلة">+</button><a class="wabtn" data-ord="1" data-ord-count="1" data-ord-name="'+esc(cleanName(p.name))+'" href="'+waLink(orderText(p))+'" aria-label="اطلب على واتساب">'+waIcon()+'</a></div></div>';
+  '<div class="racts"><button class="rowadd" type="button" data-add="'+esc(String(p.id))+'" aria-label="أضف للسلة">+</button><a class="wabtn" data-ord="1" data-ord-id="'+esc(String(p.id))+'" data-ord-count="1" data-ord-name="'+esc(cleanName(p.name))+'" href="'+waLink(orderText(p))+'" aria-label="اطلب على واتساب">'+waIcon()+'</a></div></div>';
 }
 function cardHTML(p){
   var c=cur(p),u='/product?id='+p.id;
   return '<div class="pcard product-card"><a class="pimg" href="'+u+'"><img src="'+esc(imgOf(p))+'" alt="" loading="lazy">'+(c.pct?'<span class="badge">خصم '+c.pct+'٪</span>':'')+'</a>'+
-  '<div class="pbody"><a href="'+u+'"><span class="pname">'+esc(cleanName(p.name))+'</span></a><span class="pprice product-price">'+priceHTML(p)+'</span><div class="pbtns"><button class="padd" type="button" data-add="'+esc(String(p.id))+'" aria-label="أضف للسلة">+</button><a class="pbtn" data-ord="1" data-ord-count="1" data-ord-name="'+esc(cleanName(p.name))+'" href="'+waLink(orderText(p))+'">'+waIcon()+' اطلب</a></div></div></div>';
+  '<div class="pbody"><a href="'+u+'"><span class="pname">'+esc(cleanName(p.name))+'</span></a><span class="pprice product-price">'+priceHTML(p)+'</span><div class="pbtns"><button class="padd" type="button" data-add="'+esc(String(p.id))+'" aria-label="أضف للسلة">+</button><a class="pbtn" data-ord="1" data-ord-id="'+esc(String(p.id))+'" data-ord-count="1" data-ord-name="'+esc(cleanName(p.name))+'" href="'+waLink(orderText(p))+'">'+waIcon()+' اطلب</a></div></div></div>';
 }
 function chipsHTML(){
   document.getElementById('chips').innerHTML=GROUPS.map(function(g){
@@ -836,8 +914,16 @@ function renderKit(){
   items.forEach(function(p){var c=cur(p);msg+='• '+cleanName(p.name)+(c.now?' — '+fmt(c.now):'')+'\nhttps://aldawly-website.pages.dev/product?id='+p.id+'\n'});
   if(now)msg+='\nإجمالي القطع: '+fmt(now);
   document.getElementById('kitOrder').onclick=function(){
-   try{if(typeof window.DAWLY_TRACK_CONVERSION==='function'){window.DAWLY_TRACK_CONVERSION('whatsapp_order',{itemCount:items.length,productNames:items.map(function(p){return cleanName(p.name)})})}}catch(e){}
-   location.href=waLink(msg);
+   var orderItems=items.map(function(p){
+     var c=cur(p);
+     return {name:cleanName(p.name),qty:1,unitPrice:c.now===null?'عند الاستفسار':moneyAr(c.now),unitPriceAmount:c.now,
+       unitBasePrice:c.base,discountPercent:c.pct,
+       image:imgOf(p)?'https://aldawly-website.pages.dev'+imgOf(p):'',imageId:p.imageId?String(p.imageId):'',
+       code:pCode(p),brand:pBrand(p)};
+   });
+   quickOrderOpen({items:orderItems,summary:'طقم '+k.name+' — '+arDig(items.length)+' قطع',
+     totalText:now?'إجمالي المنتجات: '+moneyAr(now):'الإجمالي النهائي بعد تأكيد الأسعار',
+     productSubtotal:now||0,totalIsComplete:now>0,url:waLink(msg)});
   };
 }
 /* Keep the floating quick-menu button off the kit total and its order button:
@@ -1262,9 +1348,21 @@ window.DAWLY_TRACK_CONVERSION=function(t,payload){
 };
 document.addEventListener('click',function(e){
  var a=e.target&&e.target.closest?e.target.closest('a[data-ord]'):null;
- if(!a||typeof window.DAWLY_TRACK_CONVERSION!=='function')return;
- var nm=a.getAttribute('data-ord-name')||'';
- try{window.DAWLY_TRACK_CONVERSION('whatsapp_order',{itemCount:Number(a.getAttribute('data-ord-count')||1)||1,productNames:nm?[nm]:[]})}catch(err){}
+ if(!a)return;
+ var id=a.getAttribute('data-ord-id')||'';
+ var p=id?byId[id]:null;
+ if(!p)return;                       /* لو مفيش منتج معروف، اللينك يشتغل زي ما هو */
+ e.preventDefault();
+ var c=cur(p);
+ quickOrderOpen({
+   items:[{name:cleanName(p.name),qty:1,unitPrice:c.now===null?'عند الاستفسار':moneyAr(c.now),unitPriceAmount:c.now,
+     unitBasePrice:c.base,discountPercent:c.pct,
+     image:imgOf(p)?'https://aldawly-website.pages.dev'+imgOf(p):'',imageId:p.imageId?String(p.imageId):'',
+     code:pCode(p),brand:pBrand(p)}],
+   summary:'منتج واحد: '+cleanName(p.name),
+   totalText:c.now?'إجمالي المنتجات: '+moneyAr(c.now):'الإجمالي النهائي بعد تأكيد الأسعار',
+   productSubtotal:c.now||0,totalIsComplete:c.now!==null,url:a.href
+ });
 },true);
 function aldRecord(st){
  if(st.admin)return;

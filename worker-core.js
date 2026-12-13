@@ -2010,7 +2010,10 @@ async function handleOrderSave(request, env) {
   const customerName = String(body.customerName || "").trim().slice(0, 80);
   const customerPhone = String(body.customerPhone || "").replace(/[^0-9]/g, "").slice(0, 15);
   const customerAddress = String(body.customerAddress || "").trim().slice(0, 300);
-  if (!customerName || !/^[0-9]{8,15}$/.test(customerPhone) || !customerAddress) {
+  /* Name and phone are the two things an order cannot be without: the phone is how he reaches
+     the customer. The address is optional, because the quick order buttons (a kit, a single
+     card) ask for name and phone only and the customer sends the address in WhatsApp. */
+  if (!customerName || !/^[0-9]{8,15}$/.test(customerPhone)) {
     return visitJson({ error: "بيانات الطلب غير مكتملة." }, 400, request);
   }
   const items = Array.isArray(body.items) ? body.items.slice(0, 50).map(cleanOrderItem) : [];
