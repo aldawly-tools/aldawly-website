@@ -7617,5 +7617,5 @@ html body > aside#cartDrawer.cart-drawer>.cdhead{position:sticky !important;top:
 /* على الموبايل: مساحة زيادة في آخر الصفحة، عشان آخر صف في الشبكة يقدر يطلع فوق الزر
    العائم للسلة وميقفش تحته. */
 @media(max-width:700px){
-  html body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
+  html body{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))!important}
 }
