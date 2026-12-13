@@ -2035,12 +2035,28 @@ function codesCard() {
   }).join("");
   return '<div class="card-block"><div class="dhead"><h2>أكواد الخصم</h2><span class="hint">العميل بيكتبه في السلة</span></div>' +
     (state.codesReady ? (rows || '<p class="hint">مفيش أكواد لسه.</p>') : '<p class="hint">بنجيب الأكواد…</p>') +
-    '<div class="grid2"><div><label class="flabel" for="codeText">الكود</label><div class="codegen-row"><input class="finput" id="codeText" type="text" placeholder="مثال: WELCOME10" maxlength="24" autocomplete="off"><button class="btn ghost" id="genCode" type="button" title="كود عشوائي تقدر تعدله">توليد كود</button></div><p class="hint" style="margin:6px 0 0">زر «توليد كود» بيحط كود جاهز في الخانة، وتقدر تعدله قبل الحفظ. مفيش كود بيتحفظ غير لما تدوس «أضف الكود».</p></div>' +
-      '<div><label class="flabel" for="codeKind">النوع</label><select class="finput" id="codeKind"><option value="percent">نسبة ٪</option><option value="amount">مبلغ ثابت ج.م</option></select></div></div>' +
-    '<div class="grid2"><div><label class="flabel" for="codeValue">القيمة</label><input class="finput" id="codeValue" type="number" min="1" step="1" inputmode="numeric"></div>' +
-      '<div><label class="flabel" for="codeMin">أقل طلب (اختياري)</label><input class="finput" id="codeMin" type="number" min="0" step="1" inputmode="numeric"></div></div>' +
-    '<div class="grid2"><div><label class="flabel" for="codeExpiry">ينتهي في (اختياري)</label><input class="finput" id="codeExpiry" type="date"></div>' +
-      '<div><label class="flabel" for="codeLimit">أقصى استخدام (اختياري)</label><input class="finput" id="codeLimit" type="number" min="1" step="1" inputmode="numeric"></div></div>' +
+    '<div class="code-simple">' +
+      '<label class="flabel" for="codeText">الكود</label>' +
+      '<div class="codegen-row"><input class="finput" id="codeText" type="text" placeholder="مثال: ALDAWLY-4821" maxlength="24" autocomplete="off">' +
+      '<button class="btn ghost" id="genCode" type="button" title="كود جاهز تقدر تعدله">توليد كود</button></div>' +
+    '</div>' +
+    '<div class="grid2"><div><label class="flabel" for="codeKind">النوع</label><select class="finput" id="codeKind"><option value="percent">نسبة ٪</option><option value="amount">مبلغ ثابت ج.م</option></select></div>' +
+      '<div><label class="flabel" for="codeValue">القيمة</label><input class="finput" id="codeValue" type="number" min="1" step="1" inputmode="numeric" placeholder="10"></div></div>' +
+    '<div class="code-duration"><span class="flabel">المدة</span>' +
+      '<div class="durrow">' +
+        '<button class="durbtn" type="button" data-days="1">يوم</button>' +
+        '<button class="durbtn" type="button" data-days="3">٣ أيام</button>' +
+        '<button class="durbtn" type="button" data-days="7">أسبوع</button>' +
+        '<button class="durbtn" type="button" data-days="30">شهر</button>' +
+        '<button class="durbtn is-on" type="button" data-days="0">من غير حد</button>' +
+      '</div>' +
+      '<input type="hidden" id="codeExpiry" value="">' +
+      '<p class="hint" id="codeDurationNote" style="margin:6px 0 0">الكود شغّال من غير تاريخ انتهاء.</p>' +
+    '</div>' +
+    '<details class="moreopts"><summary>خيارات أكتر</summary>' +
+      '<div class="grid2"><div><label class="flabel" for="codeMin">أقل طلب (اختياري)</label><input class="finput" id="codeMin" type="number" min="0" step="1" inputmode="numeric"><p class="hint">أقل مبلغ لازم يكون فى السلة عشان الكود يشتغل.</p></div>' +
+      '<div><label class="flabel" for="codeLimit">أقصى استخدام (اختياري)</label><input class="finput" id="codeLimit" type="number" min="1" step="1" inputmode="numeric"><p class="hint">عدد المرات اللى الكود يشتغل فيها وبعدها يقف لوحده.</p></div></div>' +
+    '</details>' +
     '<div class="editor-actions"><button class="btn primary wide" id="addCode" type="button">أضف الكود</button></div>' +
     '<p class="status" id="codeStatus"></p></div>';
 }
@@ -2127,6 +2143,26 @@ function wireDiscounts() {
     field.value = code;
     field.focus();
     field.select?.();
+  });
+  document.querySelectorAll(".durbtn").forEach((button) => {
+    button.addEventListener("click", () => {
+      const days = Number(button.dataset.days || 0);
+      document.querySelectorAll(".durbtn").forEach((other) => other.classList.toggle("is-on", other === button));
+      const field = $("#codeExpiry");
+      const note = $("#codeDurationNote");
+      if (field) {
+        if (!days) field.value = "";
+        else {
+          const until = new Date(Date.now() + days * 24 * 60 * 60 * 1000);
+          field.value = until.toISOString().slice(0, 10);
+        }
+      }
+      if (note) {
+        note.textContent = !days
+          ? "الكود شغّال من غير تاريخ انتهاء."
+          : (days === 1 ? "الكود شغّال لحد بكره." : days === 3 ? "الكود شغّال ٣ أيام من النهاردة." : days === 7 ? "الكود شغّال أسبوع من النهاردة." : "الكود شغّال شهر من النهاردة.");
+      }
+    });
   });
   $$("[data-code-toggle]").forEach(button => button.addEventListener("click", async () => {
     const code = button.dataset.codeToggle;

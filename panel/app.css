@@ -936,3 +936,19 @@ button.metric.metric-btn .metric-go{position:absolute;inset-inline-end:10px;top:
 .coderow .switchish{border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font-family:inherit;font-size:11.5px;font-weight:900;padding:6px 12px}
 .coderow .switchish[data-on="1"]{border-color:#b7e2c6;background:#eefaf2;color:#147a3e}
 .coderow .cdel{border:0;background:var(--red-soft);color:var(--red);width:24px;height:24px;border-radius:50%;font-weight:900;font-size:12px}
+
+/* كود الخصم: فورم خفيف — كود، نوع، قيمة، مدة. الباقى مخفى تحت «خيارات أكتر». */
+.codegen-row{display:flex;gap:8px;align-items:stretch}
+.codegen-row .finput{flex:1 1 auto;min-width:0}
+.codegen-row .btn{flex:0 0 auto;white-space:nowrap}
+.code-duration{margin-top:10px}
+.durrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.durbtn{border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font-family:inherit;font-size:12.5px;font-weight:800;padding:8px 14px;cursor:pointer}
+.durbtn.is-on{background:var(--red);border-color:var(--red);color:#fff}
+.moreopts{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--card)}
+.moreopts>summary{cursor:pointer;padding:11px 0;font-size:13px;font-weight:900;color:var(--ink);list-style:none}
+.moreopts>summary::-webkit-details-marker{display:none}
+.moreopts>summary::before{content:"＋ ";color:var(--muted)}
+.moreopts[open]>summary::before{content:"− "}
+.moreopts .grid2{padding-bottom:10px}
+.moreopts .hint{margin:5px 0 0}
