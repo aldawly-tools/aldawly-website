@@ -917,10 +917,10 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     overlay.style.cssText = "position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;padding:20px";
     overlay.innerHTML =
       '<div role="dialog" aria-modal="true" aria-labelledby="dawlyWhatsAppTitle" style="width:min(100%,370px);background:#fff;border-radius:18px;padding:22px;box-shadow:0 18px 60px rgba(0,0,0,.28);text-align:center;color:#18212b">' +
-      '<h3 id="dawlyWhatsAppTitle" style="margin:0 0 8px;font-size:19px">إرسال استفسار المنتج</h3>' +
-      '<p style="margin:0 0 16px;color:#667085;font-size:13px">اختار طريقة الإرسال</p>' +
+      '<h3 id="dawlyWhatsAppTitle" style="margin:0 0 8px;font-size:19px;color:#18212b !important;-webkit-text-fill-color:#18212b !important">إرسال استفسار المنتج</h3>' +
+      '<p style="margin:0 0 16px;color:#667085 !important;-webkit-text-fill-color:#667085 !important;font-size:13px">اختار طريقة الإرسال</p>' +
       '<button type="button" data-wa-image-share style="display:block;width:100%;padding:14px;margin:9px 0;border:0;border-radius:12px;background:#c8101e;color:#fff;font-size:15px;font-weight:800">📷 إرسال الصورة والرسالة</button>' +
-      '<p style="margin:0 0 12px;color:#667085;font-size:11px">بعد الضغط هتختار واتساب العادي أو Business من قائمة المشاركة</p>' +
+      '<p style="margin:0 0 12px;color:#667085 !important;-webkit-text-fill-color:#667085 !important;font-size:11px">بعد الضغط هتختار واتساب العادي أو Business من قائمة المشاركة</p>' +
       '<button type="button" data-wa-app="com.whatsapp" style="display:block;width:100%;padding:12px;margin:8px 0;border:0;border-radius:12px;background:#20b95a;color:#fff;font-size:15px;font-weight:800">WhatsApp العادي — رسالة ورابط</button>' +
       '<button type="button" data-wa-app="com.whatsapp.w4b" style="display:block;width:100%;padding:12px;margin:8px 0;border:0;border-radius:12px;background:#087f5b;color:#fff;font-size:15px;font-weight:800">WhatsApp Business — رسالة ورابط</button>' +
       '<button type="button" data-wa-cancel style="display:block;width:100%;padding:10px;margin-top:8px;border:1px solid #e5e7eb;border-radius:12px;background:#fff;color:#475467;font-size:14px">إلغاء</button>' +

@@ -723,6 +723,11 @@ function quickOrderSend(){
   try{ if(typeof window.DAWLY_TRACK_CONVERSION==='function'){ window.DAWLY_TRACK_CONVERSION('whatsapp_order',{itemCount:QO.items.length,productNames:QO.items.map(function(i){return i.name})}); } }catch(e){}
   fetch('/api/order',{method:'POST',keepalive:true,headers:{'content-type':'application/json','accept':'application/json'},body:JSON.stringify(body)}).catch(function(){});
   var url = QO.url;
+  try{
+    var link=new URL(QO.url);
+    link.searchParams.set('text',(link.searchParams.get('text')||'')+'\nالاسم: '+name+'\nالموبايل: '+phone);
+    url=link.toString();
+  }catch(e){}
   var win = window.open(url,'_blank');
   if(win){ try{ win.opener=null; }catch(e){} } else { location.href = url; }
   btn.disabled = false; btn.textContent = 'ابعت الطلب على واتساب';

@@ -109,7 +109,16 @@
       }
     } catch (_) {}
     fetch("/api/order", { method: "POST", keepalive: true, headers: { "content-type": "application/json", accept: "application/json" }, body: JSON.stringify(body) }).catch(function () {});
-    var win = window.open(current.url, "_blank");
+    /* The shop reads the order from the chat, so the name and the number go in the message
+       itself, not only in the saved order behind it. */
+    var finalUrl = current.url;
+    try {
+      var link = new URL(current.url);
+      var text = link.searchParams.get("text") || "";
+      link.searchParams.set("text", text + "\nالاسم: " + name + "\nالموبايل: " + phone);
+      finalUrl = link.toString();
+    } catch (_) {}
+    var win = window.open(finalUrl, "_blank");
     if (win) { try { win.opener = null; } catch (_) {} } else { location.href = current.url; }
     button.disabled = false;
     button.textContent = "ابعت الطلب على واتساب";
