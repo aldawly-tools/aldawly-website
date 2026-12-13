@@ -547,13 +547,17 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       if (productPricing(product).current === null) return false;
       return true;
     }
+    /* How many real orders this product shared with each other product. */
+    function bundlePairCounts() {
+      const pairsRow = (bundleSignals && bundleSignals.pairs && bundleSignals.pairs[String(item.id)]) || [];
+      return new Map(pairsRow.map(function (entry) { return [String(entry[0]), Number(entry[1]) || 0]; }));
+    }
     function bundleAutoPicks() {
       const selfKind = bundleKindOf(item);
       const targets = (BUNDLE_AFFINITY[selfKind] || []).slice();
       const group = String(item.catGroup || "");
       const cat = String(item.cat || "");
-      const pairsRow = (bundleSignals && bundleSignals.pairs && bundleSignals.pairs[String(item.id)]) || [];
-      const pairCount = new Map(pairsRow.map(function (entry) { return [String(entry[0]), Number(entry[1]) || 0]; }));
+      const pairCount = bundlePairCounts();
       const salesOf = function (id) {
         return Number((bundleSignals && bundleSignals.sales && bundleSignals.sales[id]) || 0);
       };
@@ -621,9 +625,25 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
         '<span class="bundle-txt"><strong>' + escapeHtml(name) + '</strong>' + bundlePriceHtml(product) + '</span>' +
         '</label>';
     }
+    /* «عادة ما يتم شراؤها معًا» is a claim about what customers bought, so it is used only
+       when the pair really came out of his orders. A pair the shop matched from the tool kinds
+       says so instead: «منتجات تكمّل بعضها». His own picks keep the first title. */
+    function bundleHeading(picks) {
+      if (bundleManualPicks.length) {
+        return { title: "عادة ما يتم شراؤها معًا", note: "اختار اللي تحبه، والإجمالي بيتحسب على طول" };
+      }
+      const pairCount = bundlePairCounts();
+      const fromOrders = picks.length > 0 && picks.every(function (product) {
+        return (pairCount.get(String(product.id)) || 0) > 0;
+      });
+      return fromOrders
+        ? { title: "عادة ما يتم شراؤها معًا", note: "اختار اللي تحبه، والإجمالي بيتحسب على طول" }
+        : { title: "منتجات تكمّل بعضها", note: "منتجات بتتستخدم مع بعض — اختار اللي تحبه والإجمالي بيتحسب على طول" };
+    }
     function bundleBlockHtml(picks) {
       if (!picks.length) return "";
-      return '<section class="bundle-block" id="bundleBlock"><div class="bundle-head"><h2>عادة ما يتم شراؤها معًا</h2><p>اختار اللي تحبه، والإجمالي بيتحسب على طول</p></div>' +
+      const heading = bundleHeading(picks);
+      return '<section class="bundle-block" id="bundleBlock"><div class="bundle-head"><h2>' + escapeHtml(heading.title) + '</h2><p>' + escapeHtml(heading.note) + '</p></div>' +
         '<div class="bundle-items">' + bundleCard(item, true) +
         picks.map(function (product) { return '<span class="bundle-plus" aria-hidden="true">+</span>' + bundleCard(product, false); }).join("") +
         '</div><div class="bundle-foot"><div class="bundle-total"><span>الإجمالي</span><b data-bundle-total>—</b></div>' +
