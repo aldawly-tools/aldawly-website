@@ -2136,23 +2136,50 @@ function itemPrice(item) {
 
 function sheetHtml(order) {
   const items = Array.isArray(order.items) ? order.items : [];
+  /* Every line is printed with its arithmetic: the unit price before the discount, the
+     percentage, the money the discount took off, and the line total after it. */
+  const lineOf = item => {
+    const qty = Math.max(1, Number(item.qty) || 1);
+    const unit = itemPrice(item);
+    const baseRaw = Number(item.unitBasePrice);
+    const base = Number.isFinite(baseRaw) && baseRaw > 0 ? baseRaw : null;
+    const percent = Math.max(0, Math.min(90, Number(item.discountPercent) || 0));
+    const before = base != null ? base : unit;
+    const lineTotal = unit != null ? unit * qty : null;
+    const lineBefore = before != null ? before * qty : null;
+    const saved = lineBefore != null && lineTotal != null ? Math.max(0, lineBefore - lineTotal) : 0;
+    return { qty: qty, unit: unit, base: before, percent: percent, lineTotal: lineTotal, lineBefore: lineBefore, saved: saved };
+  };
   const rows = items.map((item, index) => {
-    const price = itemPrice(item);
-    const qty = Number(item.qty || 1);
-    return "<tr><td>" + (index + 1) + "</td><td>" + esc(item.name || ("منتج " + (item.id || ""))) + "</td><td>" + esc(qty) +
-      "</td><td>" + (price != null ? money(price) : "—") + "</td><td>" + (price != null ? money(price * qty) : "—") + "</td></tr>";
+    const line = lineOf(item);
+    return "<tr>" +
+      '<td class="c-num">' + (index + 1) + "</td>" +
+      '<td class="c-name">' + esc(item.name || ("منتج " + (item.id || ""))) + "</td>" +
+      '<td class="c-qty">' + esc(line.qty) + "</td>" +
+      '<td class="c-before">' + (line.base != null ? money(line.base) : "—") + "</td>" +
+      '<td class="c-pct">' + (line.percent > 0 ? money(line.percent) + "٪" : "—") + "</td>" +
+      '<td class="c-saved">' + (line.saved > 0 ? money(line.saved) : "—") + "</td>" +
+      '<td class="c-total">' + (line.lineTotal != null ? money(line.lineTotal) : "عند الاستفسار") + "</td>" +
+    "</tr>";
   }).join("");
-  const total = items.reduce((sum, item) => { const price = itemPrice(item); return sum + (price != null ? price * Number(item.qty || 1) : 0); }, 0);
+  const totals = items.reduce((sum, item) => {
+    const line = lineOf(item);
+    if (line.lineTotal != null) sum.total += line.lineTotal;
+    if (line.lineBefore != null) sum.before += line.lineBefore;
+    sum.saved += line.saved;
+    return sum;
+  }, { total: 0, before: 0, saved: 0 });
   /* The site writes the total as a sentence ("إجمالي المنتجات: ٧٬٥٩١ ج.م"); the sheet has its
      own label for that row, so keep only the amount. */
   const rawTotal = String(order.totalText || "").trim();
   const totalMatch = rawTotal.match(/إجمالي المنتجات\s*:\s*(.+)$/);
-  const totalText = totalMatch ? totalMatch[1].trim() : (rawTotal || (total ? money(total) + " ج.م" : "يحدد عند التأكيد"));
+  const totalText = totalMatch ? totalMatch[1].trim() : (rawTotal || (totals.total ? money(totals.total) + " ج.م" : "يحدد عند التأكيد"));
   const phone = String(order.customerPhone || "").replace(/[^0-9]/g, "");
   return '<div class="sheet-tools"><button class="btn primary" type="button" id="doPrint">اطبع</button><button class="btn ghost" type="button" id="closeSheet">إغلاق</button><span>معاينة الورقة زي ما هتطلع على A4</span></div>' +
     '<article class="sheet' + (items.length > 12 ? " dense" : "") + '" dir="rtl">' +
       '<header class="sheet-head">' +
-        '<div class="sheet-brand"><span class="sheet-mark">الدولي</span><small>أدوات ألمانية أصلية · طنطا</small></div>' +
+        '<div class="sheet-brand"><span class="sheet-mark">الدولي</span><small>أدوات ألمانية أصلية · طنطا</small>' +
+          '<span class="sheet-shop-phone">ت: 0102 478 7222 · واتساب</span></div>' +
         '<div class="sheet-meta"><b>ملخص طلب</b><span>رقم الطلب: ' + esc(order.orderNumber || order.id) + "</span><span>التاريخ: " + esc(dateText(order.createdAt)) + "</span></div>" +
       "</header>" +
       '<section class="sheet-customer">' +
@@ -2160,10 +2187,15 @@ function sheetHtml(order) {
         '<div><small>الهاتف</small><b>' + (phone || "—") + "</b></div>" +
         (order.customerAddress ? '<div class="wide"><small>العنوان</small><b>' + esc(order.customerAddress) + "</b></div>" : "") +
       "</section>" +
-      '<table class="sheet-table"><thead><tr><th>#</th><th>المنتج</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th></tr></thead><tbody>' +
-        (rows || '<tr><td colspan="5">مفيش أصناف مسجلة على الطلب.</td></tr>') +
+      '<table class="sheet-table"><thead><tr>' +
+        '<th class="c-num">#</th><th class="c-name">المنتج</th><th class="c-qty">الكمية</th>' +
+        '<th class="c-before">السعر قبل الخصم</th><th class="c-pct">الخصم</th><th class="c-saved">قيمة الخصم</th><th class="c-total">الإجمالي بعد الخصم</th>' +
+      "</tr></thead><tbody>" +
+        (rows || '<tr><td colspan="7">مفيش أصناف مسجلة على الطلب.</td></tr>') +
       "</tbody></table>" +
-      '<div class="sheet-total"><span>الإجمالي</span><b>' + esc(totalText) + "</b></div>" +
+      '<div class="sheet-total"><div class="sheet-sum"><span>قبل الخصم</span><b>' + money(totals.before) + " ج.م</b></div>" +
+        '<div class="sheet-sum is-saved"><span>وفّرت بالخصم</span><b>' + money(totals.saved) + " ج.م</b></div>" +
+        '<div class="sheet-sum is-grand"><span>الإجمالي</span><b>' + esc(totalText) + "</b></div></div>" +
       '<section class="sheet-thanks"><b>شكرًا لثقتك في الدولي.</b>' +
         "<p>طلبك وصلنا، وهنراجعه ونكلمك لتأكيد التفاصيل والتوصيل. لو محتاج أي مساعدة في التركيب أو الاستخدام، إحنا موجودين.</p></section>" +
       '<footer class="sheet-foot">الأسعار بالجنيه المصري.</footer>' +
