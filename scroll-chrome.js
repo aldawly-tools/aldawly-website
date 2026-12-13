@@ -3,10 +3,13 @@
    they come back. They share one timer, so neither lags behind the other.
 
    The header is pinned once the page has scrolled past it, with a spacer holding its
-   height, so hiding it reveals the page instead of leaving a gap and nothing jumps up
-   when it returns. It never hides while the reader is typing in it, an open menu is
-   closed rather than left hanging off a hidden header, and a reader who asked for
-   reduced motion keeps a still header and dock. */
+   full height, so hiding it reveals the page instead of leaving a gap and nothing jumps
+   up when it returns. While pinned it slims down to a single compact band: a small logo,
+   a short search box and the nav as one scrolling row. It is painted with the page's own
+   colour, fully opaque, so no card ever shows through it, and it appears without sliding
+   so nothing is ever drawn above it. It never hides while the reader is typing in it, an
+   open menu is closed rather than left hanging off a hidden header, and a reader who
+   asked for reduced motion keeps a still, full-size header and dock. */
 (function(){
 "use strict";
 if(window.__dawlyScrollChrome)return;
@@ -15,7 +18,75 @@ var reduce=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: red
 var header=document.querySelector("header.masthead")||document.querySelector("header.head")||document.querySelector("header");
 if(!header)return;
 var dock=document.querySelector(".dawly-app-dock");
-var spacer=null,pinned=false,timer=null,away=false,lastY=0;
+var spacer=null,pinned=false,timer=null,away=false;
+
+/* the page colour, so the band is exactly the page and nothing else */
+function pageColour(){
+  var b=getComputedStyle(document.body).backgroundColor;
+  if(!b||b==="transparent"||/rgba\(\s*0,\s*0,\s*0,\s*0\s*\)/.test(b))b="#0b0d10";
+  return b;
+}
+/* one rule, written twice: plainly, and with the id weight the storefront stylesheets use */
+function rule(sel,body){
+  return sel+"{"+body+"}\nhtml body#v3root#v3root#v3root "+sel+"{"+body+"}\n";
+}
+function addStyles(){
+  if(document.getElementById("dawly-scroll-chrome-style"))return;
+  var bg=pageColour();
+  var css="";
+  css+=rule("header.masthead.dawly-header-pinned,header.head.dawly-header-pinned",
+    "position:fixed!important;top:0!important;left:0!important;right:0!important;z-index:10050!important;"+
+    "background:"+bg+"!important;background-image:none!important;backdrop-filter:none!important;"+
+    "box-shadow:0 1px 0 #1f2730,0 10px 26px rgba(0,0,0,.55)!important;"+
+    "padding-top:env(safe-area-inset-top,0px)!important;box-sizing:border-box!important;"+
+    "transition:none!important;transform:none!important");
+  css+=rule("header.masthead.dawly-scroll-away,header.head.dawly-scroll-away",
+    "transform:translateY(-102%)!important;transition:transform .22s ease!important");
+  css+=rule("header.masthead.dawly-header-pinned::before,header.head.dawly-header-pinned::before",
+    "content:\"\";position:absolute;left:0;right:0;top:-2px;height:2px;background:"+bg+";pointer-events:none");
+  /* ---- the slim pinned band (storefront header) ---- */
+  css+=rule("header.masthead.dawly-header-pinned .masthead-grid",
+    "display:grid!important;grid-template-columns:auto minmax(0,1fr) auto!important;"+
+    "grid-template-areas:\"brand search actions\" \"nav nav nav\"!important;"+
+    "align-items:center!important;gap:6px 8px!important;padding:6px 10px!important;height:auto!important;min-height:0!important");
+  css+=rule("header.masthead.dawly-header-pinned .brand","grid-area:brand!important;gap:0!important");
+  css+=rule("header.masthead.dawly-header-pinned .brand-mark","display:none!important");
+  css+=rule("header.masthead.dawly-header-pinned .brand-copy small,header.masthead.dawly-header-pinned .logo-sub","display:none!important");
+  css+=rule("header.masthead.dawly-header-pinned .brand-copy,header.masthead.dawly-header-pinned .brand-copy b",
+    "font-size:18px!important;line-height:1!important;white-space:nowrap!important");
+  css+=rule("header.masthead.dawly-header-pinned .search-form",
+    "grid-area:search!important;height:34px!important;min-height:34px!important;max-height:34px!important;padding:0 8px!important;border-radius:10px!important");
+  css+=rule("header.masthead.dawly-header-pinned .search-form input",
+    "height:32px!important;min-height:32px!important;font-size:12px!important;padding:0 4px!important");
+  css+=rule("header.masthead.dawly-header-pinned .search-form button,header.masthead.dawly-header-pinned .search-form .dawly-voice-search",
+    "height:24px!important;min-height:24px!important;width:auto!important;padding:0 4px!important");
+  css+=rule("header.masthead.dawly-header-pinned .head-actions",
+    "grid-area:actions!important;gap:6px!important;height:34px!important");
+  css+=rule("header.masthead.dawly-header-pinned .head-actions .head-action,header.masthead.dawly-header-pinned .head-actions .cart-button,header.masthead.dawly-header-pinned .head-actions .mobile-menu-trigger,header.masthead.dawly-header-pinned .head-actions .v2-menu-btn",
+    "width:34px!important;height:34px!important;min-height:34px!important;padding:0!important;border-radius:10px!important");
+  css+=rule("header.masthead.dawly-header-pinned .cart-button>span:not(.cart-icon),header.masthead.dawly-header-pinned .head-action>span,header.masthead.dawly-header-pinned .mobile-menu-trigger>span",
+    "display:none!important");
+  css+=rule("header.masthead.dawly-header-pinned .main-nav",
+    "grid-area:nav!important;height:30px!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important");
+  css+=rule("header.masthead.dawly-header-pinned .nav-row",
+    "display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:4px!important;"+
+    "height:30px!important;min-height:0!important;padding:0!important;margin:0!important;"+
+    "overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none!important;-webkit-overflow-scrolling:touch");
+  css+="html body#v3root#v3root#v3root header.masthead.dawly-header-pinned .nav-row::-webkit-scrollbar{display:none}\n";
+  css+=rule("header.masthead.dawly-header-pinned .nav-link",
+    "flex:0 0 auto!important;min-height:0!important;padding:5px 9px!important;font-size:11px!important;"+
+    "line-height:1.15!important;white-space:nowrap!important;border-radius:8px!important;gap:4px!important");
+  css+=rule("header.masthead.dawly-header-pinned .nav-link svg","width:13px!important;height:13px!important;flex:none!important");
+  /* ---- the slim pinned band (home header) ---- */
+  css+=rule("header.head.dawly-header-pinned .hrow","height:42px!important;gap:8px!important");
+  css+=rule("header.head.dawly-header-pinned .logo","font-size:20px!important");
+  css+=rule("header.head.dawly-header-pinned .logo-sub","display:none!important");
+  css+=rule("header.head.dawly-header-pinned .dawly-fav-entry","width:34px!important;height:34px!important");
+  var s=document.createElement("style");
+  s.id="dawly-scroll-chrome-style";
+  s.textContent=css;
+  document.head.appendChild(s);
+}
 
 function ensureSpacer(){
   if(spacer)return spacer;
@@ -32,7 +103,8 @@ function pin(){
   var height=header.offsetHeight;
   header.classList.add("dawly-header-pinned");
   /* Only hold the height once the header has really left the flow, otherwise the
-     spacer would push the page down instead of keeping it still. */
+     spacer would push the page down instead of keeping it still. The spacer keeps the
+     full height of the header as the page first met it, so nothing moves when it slims. */
   if(window.getComputedStyle(header).position==="fixed"){
     sp.style.height=height+"px";
     sp.style.display="block";
@@ -83,15 +155,14 @@ function settle(){
   if(y>header.offsetHeight)pin();else unpin();
 }
 function onScroll(){
-  var y=window.scrollY||window.pageYOffset||0;
   settle();
   if(!reduce&&!typingInHeader())hide();
   if(timer)clearTimeout(timer);
   timer=setTimeout(show,400);
-  lastY=y;
 }
-if(reduce){settle();return;}
+if(reduce){addStyles();settle();return;}
+addStyles();
 window.addEventListener("scroll",onScroll,{passive:true});
-window.addEventListener("resize",function(){if(pinned){var sp=ensureSpacer();sp.style.height=header.offsetHeight+"px";}},{passive:true});
+window.addEventListener("resize",function(){if(pinned){var sp=ensureSpacer();sp.style.height=(header.offsetHeight)+"px";}},{passive:true});
 settle();
 })();
