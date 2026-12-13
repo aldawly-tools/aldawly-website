@@ -480,6 +480,8 @@ header.head.dawly-header-pinned.dawly-scroll-away{transform:translateY(-100%)!im
    above every floating control, and the banner must step aside while it is open. */
 html body .cartov{z-index:10060!important}
 html body .cartdrawer{z-index:10100!important;top:0!important;bottom:0!important;height:100dvh!important}
+html body .cartdrawer.open,html body .cartdrawer.on{transform:none!important}
+html body .cartov.open{opacity:1!important;pointer-events:auto!important}
 html body .cartdrawer>.drawer-head,html body .cartdrawer>.cdhead{z-index:3!important}
 body.cart-open .head,body.cart-open .bar,body:has(.cartdrawer.on) .head,body:has(.cartdrawer.on) .bar{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
 html body aside#cartDrawer.cart-drawer{
