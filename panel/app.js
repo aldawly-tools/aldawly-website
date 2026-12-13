@@ -2324,7 +2324,9 @@ function sheetHtml(order) {
     '<article class="sheet' + (items.length > 12 ? " dense" : "") + '" dir="rtl">' +
       '<header class="sheet-head">' +
         '<div class="sheet-brand"><span class="sheet-mark">الدولي</span><small>أدوات ألمانية أصلية</small>' +
-          '<span class="sheet-shop-phone">ت: <span class="num-ltr" dir="ltr">01024787222</span></span></div>' +
+          '<span class="sheet-shop-phone">ت: <span class="num-ltr" dir="ltr">01024787222</span>' +
+            '<span class="num-sep" aria-hidden="true">·</span>' +
+            '<span class="num-ltr" dir="ltr">01002878301</span></span></div>' +
         '<div class="sheet-meta"><b>ملخص طلب</b><span>رقم الطلب: <span class="num-ltr" dir="ltr">' + esc(order.orderNumber || order.id) + '</span></span><span>التاريخ: ' + esc(dateText(order.createdAt)) + "</span></div>" +
       "</header>" +
       '<section class="sheet-customer">' +
