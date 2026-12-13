@@ -2913,7 +2913,10 @@ function cartOrderState(row) {
   const visitor = String((row && row.visitor) || "");
   const orders = Array.isArray(state.orders) ? state.orders : [];
   if (!visitor) return { kind: "unknown" };
-  const hit = orders.find(order => String(order.visitorId || "").slice(0, 8) === visitor);
+  /* The order must come after the add: a row cannot have become an order placed before it. */
+  const rowAt = new Date(row.createdAt || 0).getTime() || 0;
+  const hit = orders.find(order => String(order.visitorId || "").slice(0, 8) === visitor &&
+    (new Date(order.createdAt || 0).getTime() || 0) >= rowAt);
   if (hit) return { kind: "order", number: String(hit.orderNumber || hit.id || "") };
   /* An order placed before this build has no visitor id at all, so a cart row cannot be
      cleared of it. Only say «لسه» when every order in the window can be compared. */
