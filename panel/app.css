@@ -779,3 +779,20 @@ button.metric.metric-btn .metric-go{position:absolute;inset-inline-end:10px;top:
 .pd-row.is-dirty .pd-input{border-color:var(--red);box-shadow:0 0 0 3px rgba(200,16,30,.1)}
 .pd-save{height:34px;padding:0 10px;border-radius:10px;background:var(--red);color:#fff;font-size:12px;font-weight:900}
 .pd-save-all{margin-top:12px}
+
+/* ---------- duplicate warning before publishing a new product ----------
+   It sits above the editor form, says what already exists and why it matched, and offers the
+   three ways out. Red-tinted like the store-closed card, because it is a stop, not a hint. */
+.dup-warn{border-color:#f0c6c9;background:#fffafa;margin-bottom:12px}
+.dup-warn h2{color:#7d1017}
+.dup-list{margin-top:4px}
+.dup-row{padding:10px 0;border-top:1px solid #f3dcdd}
+.dup-row:first-child{border-top:0;padding-top:4px}
+.dup-main b{display:block;font-size:13px;font-weight:800;line-height:1.45}
+.dup-meta,.dup-why{display:block;margin-top:3px;font-size:11.5px;font-weight:700;color:#5b5b56}
+.dup-why{color:#7d1017}
+.dup-badge{display:inline-block;margin-top:6px;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:800}
+.dup-badge.is-live{background:var(--ok-soft);color:var(--ok)}
+.dup-badge.is-hidden{background:#eeece8;color:#5b5b56}
+.dup-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+.dup-warn .btn.primary{margin-top:12px}

@@ -89,6 +89,70 @@ function norm(value) {
     .replace(/[أإآٱةىئؤ]/g, ch => AR_MAP[ch] || ch)
     .toLowerCase().replace(/\s+/g, " ").trim();
 }
+/* Names reach the panel typed by hand, so "بوكليز 150" and "بوكليز. ١٥٠" have to look the
+   same before they can be compared: the Arabic letters are unified, the Arabic-Indic digits
+   become Latin, the punctuation and the extra spaces go. */
+const AR_DIGITS = "٠١٢٣٤٥٦٧٨٩";
+function dupKey(value) {
+  return norm(String(value == null ? "" : value)
+    .replace(/[٠-٩]/g, digit => String(AR_DIGITS.indexOf(digit)))
+    .replace(/[۰-۹]/g, digit => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit))))
+    .replace(/[^a-z0-9\u0600-\u06FF ]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/* The model number as it is written in the name: "PEG 312" is one model, "312" alone is not
+   enough to call two products the same, and a bare "5" never counts. A number followed by a
+   unit is a measurement ("150 مم"), not a model, so two products of the same brand are not
+   called duplicates just because they are both 150 mm long. */
+const DUP_UNITS = new Set(["مم", "ملم", "ملي", "ملى", "مل", "سم", "متر", "لتر", "بوصه", "بوص", "كجم", "كيلو", "جرام", "وات", "فولت", "امبير", "بار", "قطعه", "قطع", "حبه", "عدد", "طن"]);
+function dupModels(name) {
+  const tokens = dupKey(name).split(" ").filter(Boolean);
+  const models = new Set();
+  tokens.forEach((token, index) => {
+    if (!/\d/.test(token) || !/^[a-z0-9-]+$/.test(token)) return;
+    const letters = /[a-z]/.test(token);
+    const digits = token.replace(/[^0-9]/g, "");
+    if (!letters && digits.length < 3) return;
+    if (token.length < 3) return;
+    const previous = tokens[index - 1] || "";
+    const next = tokens[index + 1] || "";
+    if (letters && /^[a-z][a-z0-9-]*$/.test(previous)) models.add(previous + token);
+    if (!letters && DUP_UNITS.has(next)) return;
+    models.add(token);
+  });
+  return models;
+}
+
+/* Anything that looks like the same product: the same normalised name, a name that contains
+   the whole other name, or the same model number under the same brand. */
+function findDuplicateProducts(candidate) {
+  const nameKey = dupKey(candidate && candidate.name);
+  const brandKey = dupKey(candidate && candidate.brand);
+  const models = dupModels(candidate && candidate.name);
+  const ownId = String((candidate && candidate.id) || "");
+  const found = [];
+  state.products.forEach(product => {
+    if (idOf(product) === ownId) return;
+    const productName = dupKey(product.name);
+    const reasons = [];
+    if (nameKey && productName && productName === nameKey) reasons.push("نفس الاسم");
+    else if (nameKey && nameKey.split(" ").length >= 3 && productName.includes(nameKey)) reasons.push("الاسم جوّه اسم منتج موجود");
+    else if (nameKey && productName.split(" ").length >= 3 && nameKey.includes(productName)) reasons.push("اسم منتج موجود جوّه الاسم الجديد");
+    const productModels = dupModels(product.name);
+    let shared = "";
+    models.forEach(model => { if (!shared && productModels.has(model)) shared = model; });
+    if (shared && brandKey && dupKey(product.brand) === brandKey) reasons.push("نفس الموديل " + shared + " ونفس الماركة");
+    if (!reasons.length) return;
+    const productBarcode = String(product.barcode || "").trim();
+    const candidateBarcode = String(candidate && candidate.barcode || "").trim();
+    if (productBarcode && candidateBarcode && productBarcode === candidateBarcode) reasons.push("نفس الباركود");
+    found.push({ product: product, reasons: reasons });
+  });
+  return found.slice(0, 3);
+}
+
 function esc(value) {
   return String(value == null ? "" : value)
     .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
@@ -509,6 +573,37 @@ function productsScreen() {
 
 /* ---------------- product editor ---------------- */
 
+/* The warning he sees before a duplicate would be published: what already exists, why it
+   matched, and the three ways out. Nothing has been written at this point. */
+function dupWarning(editor) {
+  const duplicates = editor && editor.duplicates;
+  if (!duplicates || !duplicates.length) return "";
+  const rows = duplicates.map(entry => {
+    const product = entry.product;
+    const price = priceOf(product);
+    const priceText = price.kind === "inquiry" ? "عند الاستفسار" : money(price.base) + " ج.م";
+    const models = Array.from(dupModels(product.name)).slice(0, 2).join(" · ");
+    const live = !product.hiddenFromStore;
+    return '<div class="dup-row">' +
+      '<div class="dup-main">' +
+        '<b>' + esc(String(product.name || "").slice(0, 70)) + "</b>" +
+        '<span class="dup-meta">' + [product.brand ? esc(String(product.brand).slice(0, 20)) : "", models ? esc(models) : "", priceText].filter(Boolean).join(" · ") + "</span>" +
+        '<span class="dup-why">' + esc(entry.reasons.join(" · ")) + "</span>" +
+        '<span class="dup-badge ' + (live ? "is-live" : "is-hidden") + '">' + (live ? "ظاهر في المتجر" : "مخفي من المتجر") + "</span>" +
+      "</div>" +
+      '<div class="dup-actions">' +
+        '<button class="btn ghost small" type="button" data-dup-open="' + esc(idOf(product)) + '">افتحه وعدّله</button>' +
+        '<button class="btn ghost small" type="button" data-dup-price="' + esc(idOf(product)) + '">حدّث سعره</button>' +
+      "</div></div>";
+  }).join("");
+  return '<div class="card-block dup-warn" id="dupWarn">' +
+    '<h2>المنتج ده موجود بالفعل</h2>' +
+    '<p class="hint">لقيت منتج قريب من اللي بتضيفه. راجعه قبل النشر عشان مايبقاش عندك نسختين. مفيش حاجة اتنشرت لحد دلوقتي.</p>' +
+    '<div class="dup-list">' + rows + "</div>" +
+    '<button class="btn primary wide" type="button" data-dup-publish>انشر برغم كده (منتج مختلف)</button>' +
+  "</div>";
+}
+
 function editorScreen() {
   const editor = state.editor;
   if (!editor) return "";
@@ -538,6 +633,7 @@ function editorScreen() {
        so the way back is on screen at any scroll position, whatever the page's layout does. */
     '<button class="back-fab" type="button" id="backFab" aria-label="رجوع للوحة"><span aria-hidden="true">‹</span><b>رجوع</b></button>' +
 
+    dupWarning(editor) +
     '<div class="editor-cols"><aside class="preview-col">' + previewCard(product, editor) + "</aside><div class=\"form-col\">" +
     '<div class="card-block import-card"><h2>جيب بيانات المنتج من اللينك</h2>' +
       '<p class="hint">افتح صفحة المنتج في المتصفح، اضغط Ctrl+A بعدين Ctrl+C، والصقها تحت. أو حط اللينك على طول لو الصفحة بتفتح.</p>' +
@@ -741,7 +837,9 @@ function openEditor(product) {
     imageUrl: product ? String(product.image || "") : "",
     imported: [],
     pastedHtml: "",
-    original: null
+    original: null,
+    duplicates: null,
+    dupAck: false
   };
   /* One history entry per open editor: the phone's back button then returns to the panel
      instead of leaving the page. closeEditor() consumes it, so the two never fight. */
@@ -803,6 +901,28 @@ function wireEditor() {
     }, { rootMargin: "-4px 0px 0px 0px" }).observe(head);
   } else if (fab) {
     fab.classList.add("is-on");
+  }
+  const dupWarn = $("#dupWarn");
+  if (dupWarn) {
+    dupWarn.addEventListener("click", event => {
+      const open = event.target.closest("[data-dup-open]");
+      if (open) {
+        const existing = state.products.find(product => idOf(product) === open.dataset.dupOpen);
+        if (existing) openEditor(existing);
+        return;
+      }
+      const price = event.target.closest("[data-dup-price]");
+      if (price) { adoptDuplicatePrice(price.dataset.dupPrice); return; }
+      if (event.target.closest("[data-dup-publish]")) {
+        if (!state.editor) return;
+        state.editor.dupAck = true;
+        state.editor.duplicates = null;
+        const save = $("#saveProduct");
+        if (save) save.click();
+        else { render(); }
+        return;
+      }
+    });
   }
   const status = $("#editorStatus");
   const setStatus = (text, kind) => {
@@ -1264,15 +1384,63 @@ async function flushPendingCatalogueSync() {
   if (synced) toast("تم تحديث ملف المتجر", "ok");
 }
 
+/* "حدّث سعره": the price he typed in the new draft is written onto the product that already
+   exists, through the same catalogue path as every other save. The draft stays open and is not
+   published, so nothing is duplicated. */
+async function adoptDuplicatePrice(id) {
+  const editor = state.editor;
+  if (!editor || state.busy) return;
+  const status = $("#editorStatus");
+  const setStatus = (text, kind) => { if (status) { status.textContent = text || ""; status.className = "status" + (kind ? " " + kind : ""); } };
+  const existing = state.products.find(product => idOf(product) === id);
+  if (!existing) return;
+  const priceText = String($("#ePrice")?.value || "").trim().replace(/[^0-9]/g, "");
+  if (!priceText) { setStatus("اكتب السعر الجديد في خانة السعر الأول، وبعدين اضغط حدّث سعره.", "err"); return; }
+  const oldPrice = priceOf(existing);
+  const label = "أحدّث سعر «" + String(existing.name || "").slice(0, 40) + "» من " +
+    (oldPrice.kind === "inquiry" ? "عند الاستفسار" : money(oldPrice.base) + " ج.م") + " إلى " + money(Number(priceText)) + " ج.م؟";
+  if (!window.confirm(label)) return;
+  state.busy = true;
+  setStatus("جارٍ تحديث السعر…");
+  try {
+    await commitCatalogueUpdate({ patches: [{ id: id, fields: { price: priceText } }], message: "Price update on existing product " + id });
+    try {
+      const batch = writeBatch(db);
+      batch.update(doc(db, "products", id), { price: priceText, updatedAt: serverTimestamp() });
+      await batch.commit();
+    } catch (error) { console.warn("Firestore mirror skipped for price update", error); }
+    try { await markCatalogChanged(true); } catch (_) {}
+    state.products = state.products.map(product => idOf(product) === id ? Object.assign({}, product, { price: priceText }) : product);
+    if (state.editor) state.editor.duplicates = null;
+    render();
+    toast("اتحدّث سعر المنتج الموجود", "ok");
+  } catch (error) {
+    setStatus("تعذر تحديث السعر: " + errorText(error), "err");
+  } finally {
+    state.busy = false;
+  }
+}
+
 async function saveEditor(setStatus) {
   const editor = state.editor;
   if (!editor || state.busy) return;
   const name = String($("#eName").value || "").trim();
   if (!name) { setStatus("اكتب اسم المنتج أولًا.", "err"); $("#eName").focus(); return; }
   const brand = String($("#eBrand").value || "").trim();
-  const duplicate = state.products.find(product => idOf(product) !== String(editor.id || "") &&
-    norm(product.name) === norm(name) && norm(product.brand) === norm(brand));
-  if (duplicate) { setStatus("فيه منتج بنفس الاسم والماركة بالفعل. افتحه وعدّله بدل ما تضيفه تاني.", "err"); return; }
+  /* Before a new product is published it is checked against the whole catalogue. The check
+     warns and stops the publish, it never blocks his work: he can open the product that is
+     already there, update its price, or publish anyway in one tap. */
+  if (!editor.id && !editor.dupAck) {
+    const duplicates = findDuplicateProducts({ name: name, brand: brand, id: "" });
+    if (duplicates.length) {
+      state.editor.duplicates = duplicates;
+      render();
+      const warn = $("#dupWarn");
+      if (warn && warn.scrollIntoView) { try { warn.scrollIntoView({ block: "start", behavior: "smooth" }); } catch (_) {} }
+      setStatus("");
+      return;
+    }
+  }
 
   state.busy = true;
   const button = $("#saveProduct");
