@@ -614,12 +614,39 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
            so the order is recorded and the name and number are collected first. */
         const orderLink = event.target.closest("[data-bundle-wa]");
         if (orderLink) {
-          const orderIds = tickedRows().map(function (row) { return String(row.dataset.bundleId); }).filter(Boolean);
-          if (!orderIds.length) { event.preventDefault(); return; }
           event.preventDefault();
-          if (typeof window.DAWLY_ADD_BUNDLE_TO_CART === "function") window.DAWLY_ADD_BUNDLE_TO_CART(orderIds);
-          const opener = document.getElementById("openCart") || document.getElementById("floatingHomeCart");
-          if (opener) opener.click();
+          const rows = tickedRows();
+          if (!rows.length) return;
+          /* The same name-and-mobile form as «اطلب» on a card, carrying the ticked lines and
+             their prices, then the WhatsApp message for them. It is the form path, not the
+             cart path. */
+          if (typeof window.quickOrderOpen !== "function") {
+            if (orderLink.getAttribute("href")) window.open(orderLink.getAttribute("href"), "_blank");
+            return;
+          }
+          let sum = 0, priced = 0, inquiry = false;
+          const items = rows.map(function (row) {
+            const name = String(row.dataset.bundleName || "").trim();
+            const raw = String(row.dataset.bundlePrice == null ? "" : row.dataset.bundlePrice).trim();
+            const amount = raw ? Number(raw) : NaN;
+            const pricedRow = row.dataset.bundleInquiry !== "1" && Number.isFinite(amount) && amount > 0;
+            if (pricedRow) { sum += amount; priced += 1; } else { inquiry = true; }
+            return {
+              name: name, qty: 1,
+              unitPrice: pricedRow ? money(amount) : "عند الاستفسار",
+              unitPriceAmount: pricedRow ? amount : null,
+              unitBasePrice: pricedRow ? amount : null,
+              discountPercent: 0, image: "", imageId: "", code: "", brand: ""
+            };
+          }).filter(function (item) { return item.name; });
+          window.quickOrderOpen({
+            items: items,
+            summary: items.length > 1 ? "الطلب: " + items.length + " أصناف" : "منتج واحد: " + (items[0] ? items[0].name : ""),
+            totalText: priced ? "إجمالي المنتجات: " + money(sum) : "الإجمالي النهائي بعد تأكيد الأسعار",
+            productSubtotal: priced ? sum : 0,
+            totalIsComplete: !inquiry,
+            url: orderLink.getAttribute("href") || ""
+          });
           return;
         }
         if (!event.target.closest("[data-bundle-add]")) return;
