@@ -1960,11 +1960,11 @@ function visitGeoBlock() {
     return head + switcher +
       '<div class="empty"><b>لسه مفيش زيارات متسجلة</b>العدّ بدأ من دلوقتي. أول ما حد يفتح الموقع هيتكتب هنا المحافظة اللي دخل منها.</div>' + note;
   }
-  const max = Math.max(1, ...areas.map(area => Number(area.visitors) || 0));
   const rows = areas.map(area => {
     const cities = Array.isArray(area.cities) ? area.cities : [];
     const open = state.geoOpen === area.key;
-    const width = Math.max(6, Math.round((Number(area.visitors) || 0) / max * 100));
+    /* The bar is the same number as the share beside it, so the two cannot disagree. */
+    const width = Math.max(4, Number(area.share) || 0);
     const rowHead = '<button type="button" class="geohead" data-geo-area="' + esc(area.key) + '"' +
         (cities.length ? ' aria-expanded="' + (open ? "true" : "false") + '"' : ' tabindex="-1"') + ">" +
         '<span class="geoname">' + esc(geoAreaLabel(area)) + "</span>" +
