@@ -10,7 +10,9 @@
 import worker from "../worker-core.js";
 
 export const onRequest = async (context) => {
+  /* The Merchant Center feed is its own function: it never goes through the store worker. */
   try {
+    if (new URL(context.request.url).pathname === "/feed.xml") return context.next();
     return await worker.fetch(context.request, context.env, context);
   } catch (error) {
     console.error("worker-core fetch failed:", error && (error.stack || error.message) || String(error));
