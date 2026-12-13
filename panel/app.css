@@ -682,3 +682,13 @@ button.metric.metric-btn .metric-go{position:absolute;inset-inline-end:10px;top:
 .clearrow:hover{border-color:#f0c9cc;color:#b70e1b}
 .clears{margin-top:12px;padding-top:10px;border-top:1px dashed #ececec}
 .clears .hint{margin:0 0 6px}
+
+/* ---------- desktop width: the panel was pinned to 920px, which left wide empty
+   gutters on a laptop. Use the screen; phone and tablet rules are untouched. ---------- */
+@media (min-width:1100px){
+  .topbar-in{max-width:1560px}
+  .wrap{max-width:1560px}
+}
+@media (min-width:1500px){
+  .plist{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
