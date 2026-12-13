@@ -958,14 +958,20 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
         .map(function(value){ return normalizeSearchText(value).replace(/\s/g, ""); });
       const searchMatch = scannedBarcode
         ? exactCodes.includes(normalizeSearchText(scannedBarcode).replace(/\s/g, ""))
-        : (!terms.length || terms.every(function (term) {
-            return searchable.nameWords.some(function (word) {
-              return word.startsWith(term) || term.startsWith(word);
-            }) || brandSearchMatches(term, searchable.brand);
-          }));
+        : (!terms.length || (window.DAWLY_SEARCH
+            ? window.DAWLY_SEARCH.score(item, query).hit
+            : terms.every(function (term) {
+                return searchable.nameWords.some(function (word) {
+                  return word.startsWith(term) || term.startsWith(word);
+                }) || brandSearchMatches(term, searchable.brand);
+              })));
       return categoryMatch && brandMatch && searchMatch;
     });
-    if (terms.length) {
+    if (terms.length && window.DAWLY_SEARCH) {
+      /* one rule for every page: the shared matcher already knows the words, the brand and
+         the description, so its score is the order */
+      filtered.sort(function (a, b) { return window.DAWLY_SEARCH.score(b, query).score - window.DAWLY_SEARCH.score(a, query).score; });
+    } else if (terms.length) {
       function relevance(item) {
         const name = normalizeSearchText(item.name);
         const brand = normalizeSearchText(productBrand(item));

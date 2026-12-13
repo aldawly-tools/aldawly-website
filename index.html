@@ -790,7 +790,7 @@ document.addEventListener('keydown', function(e){ if(e.key==='Escape' && QO) qui
   <div class="frow"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 4h4l2 5-2.4 1.6a12.4 12.4 0 0 0 4.8 4.8L15 13l5 2v4a1 1 0 0 1-1.1 1A16.2 16.2 0 0 1 4 5.1 1 1 0 0 1 5 4z"/></svg><span dir="ltr" style="text-align:right">01024787222 · 01002878301</span></div>
 </div></footer>
 
-<script src="/firebase-config.js?v=1b44a628" defer></script><script src="/onesignal-init.js?v=9f8de5df" defer></script><script src="/voice-search.js?v=bdb8c3ba" defer></script><script src="/order-review-ask.js?v=ba917a8e" defer></script><script src="/favorites.js?v=183ae48c" defer></script><script src="/assistant-widget.js?v=8a1f3c7" defer></script><script type="module" src="/product-inline-piece.js?v=af119fe6"></script><script>
+<script src="/firebase-config.js?v=1b44a628" defer></script><script src="/onesignal-init.js?v=9f8de5df" defer></script><script src="/voice-search.js?v=bdb8c3ba" defer></script><script src="/search-core.js?v=01509b5c" defer></script><script src="/order-review-ask.js?v=ba917a8e" defer></script><script src="/favorites.js?v=183ae48c" defer></script><script src="/assistant-widget.js?v=8a1f3c7" defer></script><script type="module" src="/product-inline-piece.js?v=af119fe6"></script><script>
 var CATALOG='/products.json';
 var WA='201024787222';
 var IMG='/assets/products/';
@@ -1063,9 +1063,14 @@ function refresh(){
   var list=ALL.filter(function(p){
     if(group&&p.catGroup!==group)return false;
     if(!words.length)return true;
+    /* The shared matcher: Arabic normalised on both sides, the words people actually say
+       mapped to the words the catalogue uses, and the name, description, brand and category
+       all searched, not just the name. */
+    if(window.DAWLY_SEARCH) return window.DAWLY_SEARCH.score(p,q).hit;
     var hay=norm(cleanName(p.name)+' '+(p.brand||'')+' '+(p.cat||'')+' '+(p.catGroup||''));
     return words.every(function(w){return hay.indexOf(w)>-1});
   });
+  if(q&&window.DAWLY_SEARCH) list=list.slice().sort(function(a,b){return window.DAWLY_SEARCH.score(b,q).score-window.DAWLY_SEARCH.score(a,q).score});
   document.getElementById('count').textContent=(q?'نتيجة البحث: ':'')+list.length+' أداة';
   document.getElementById('sortLbl').textContent=group?LABEL[group]:'كل الأقسام';
   var box=document.getElementById('results');
