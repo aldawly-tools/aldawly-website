@@ -508,7 +508,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
           ? '<img data-bundle-image="' + escapeHtml(product.imageId) + '" alt="' + escapeHtml(name) + '" loading="lazy">'
           : '<span aria-hidden="true">' + escapeHtml(product.icon || "🔧") + '</span>';
       const pricing = productPricing(product);
-      return '<label class="bundle-item' + (isMain ? " is-main" : "") + '" data-bundle-item data-bundle-id="' + escapeHtml(product.id) + '" data-bundle-price="' + (pricing.current === null ? "" : pricing.current) + '">' +
+      return '<label class="bundle-item' + (isMain ? " is-main" : "") + '" data-bundle-item data-bundle-id="' + escapeHtml(product.id) + '" data-bundle-name="' + escapeHtml(name) + '" data-bundle-price="' + (pricing.current === null ? "" : pricing.current) + '"' + (pricing.current === null ? ' data-bundle-inquiry="1"' : "") + '>' +
         '<input type="checkbox" data-bundle-check checked aria-label="' + escapeHtml(name) + '">' +
         '<span class="bundle-thumb">' + image + '</span>' +
         '<span class="bundle-txt"><strong>' + escapeHtml(name) + '</strong>' + bundlePriceHtml(product) + '</span>' +
@@ -536,7 +536,8 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
         '<div class="bundle-items">' + bundleCard(item, true) +
         picks.map(function (product) { return '<span class="bundle-plus" aria-hidden="true">+</span>' + bundleCard(product, false); }).join("") +
         '</div><div class="bundle-foot"><div class="bundle-total"><span>الإجمالي</span><b data-bundle-total>—</b></div>' +
-        '<button type="button" class="bundle-add" data-bundle-add>أضف المختار للسلة</button></div></section>';
+        '<div class="bundle-actions"><button type="button" class="bundle-add" data-bundle-add>أضف المختار للسلة</button>' +
+        '<a class="bundle-wa" data-bundle-wa target="_blank" rel="noopener" href="https://wa.me/201024787222">اطلب على واتساب</a></div></div></section>';
     }
     const bundleHtml = '<div id="bundleSlot">' + bundleBlockHtml(bundlePicks) + '</div>';
     /* One tap adds every ticked line through the shop's own add-to-cart path, so stock
@@ -567,15 +568,39 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       }
       function refreshBundle() {
         const rows = tickedRows();
-        let sum = 0, inquiry = false;
+        let sum = 0, inquiry = false, priced = 0;
         rows.forEach(function (row) {
-          const price = Number(row.dataset.bundlePrice);
-          if (Number.isFinite(price) && price > 0) sum += price; else inquiry = true;
+          /* A row whose price is «السعر عند الاستفسار» carries no amount at all: the total is
+             the sum of the prices the customer can actually see, never a stored figure behind
+             the words. */
+          const raw = String(row.dataset.bundlePrice == null ? "" : row.dataset.bundlePrice).trim();
+          const price = raw ? Number(raw) : NaN;
+          if (row.dataset.bundleInquiry === "1" || !Number.isFinite(price) || price <= 0) { inquiry = true; return; }
+          sum += price;
+          priced += 1;
         });
         if (totalNode) {
-          totalNode.innerHTML = sum
-            ? escapeHtml(money(sum)) + (inquiry ? ' <small>+ أصناف بسعر الاستفسار</small>' : "")
+          totalNode.innerHTML = priced
+            ? escapeHtml(money(sum)) + (inquiry ? ' <small>+ بنود بسعر الاستفسار</small>' : "")
             : (inquiry ? "عند الاستفسار" : "—");
+        }
+        const waLink = block.querySelector("[data-bundle-wa]");
+        if (waLink) {
+          const lines = rows.map(function (row) {
+            const name = String(row.dataset.bundleName || "").trim();
+            if (!name) return "";
+            const raw = String(row.dataset.bundlePrice == null ? "" : row.dataset.bundlePrice).trim();
+            const price = raw ? Number(raw) : NaN;
+            const shown = (row.dataset.bundleInquiry === "1" || !Number.isFinite(price) || price <= 0)
+              ? "السعر عند الاستفسار" : money(price) + " ج.م";
+            return "• " + name + " × 1 — " + shown;
+          }).filter(Boolean);
+          const text = ["السلام عليكم، عايز أطلب من الدولي:"] .concat(lines)
+            .concat([priced ? "الإجمالي: " + money(sum) + " ج.م" : "الإجمالي: بعد تأكيد الأسعار"])
+            .concat(inquiry ? ["+ فيه بنود سعرها عند الاستفسار — ياريت تأكدولي سعرها."] : [])
+            .join("\n");
+          waLink.href = "https://wa.me/201024787222?text=" + encodeURIComponent(text);
+          waLink.style.display = rows.length ? "" : "none";
         }
         if (addButton) {
           addButton.disabled = !rows.length;

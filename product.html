@@ -896,6 +896,14 @@
 #v3root#v3root .bundle-total b small{font-size:11px;font-weight:700;color:#6b737b !important;-webkit-text-fill-color:#6b737b !important}
 #v3root#v3root .bundle-add{background:#d71920;color:#fff !important;-webkit-text-fill-color:#fff !important;border:0;border-radius:11px;padding:13px 20px;font-size:14.5px;font-weight:900;font-family:inherit;cursor:pointer}
 #v3root#v3root .bundle-add[disabled]{background:#dfe2e6;color:#8b939b !important;-webkit-text-fill-color:#8b939b !important;cursor:default}
+#v3root#v3root .bundle-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+#v3root#v3root .bundle-wa{display:inline-flex;align-items:center;gap:7px;border:1.5px solid #1faa59;border-radius:11px;padding:11px 18px;font-size:14px;font-weight:900;color:#12803f !important;-webkit-text-fill-color:#12803f !important;text-decoration:none;background:#f2fbf6;font-family:inherit}
+#v3root#v3root .bundle-wa::before{content:"💬";font-size:14px}
+#v3root#v3root .bundle-wa:active{background:#e6f7ed}
+@media (max-width:430px){
+  #v3root#v3root .bundle-actions{width:100%}
+  #v3root#v3root .bundle-add,#v3root#v3root .bundle-wa{flex:1 1 auto;justify-content:center;padding:12px 14px;font-size:13.5px}
+}
 @media (min-width:761px){
   #v3root#v3root .bundle-block{padding:22px 24px}
   #v3root#v3root .bundle-items{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);align-items:stretch;gap:10px}
@@ -1281,7 +1289,7 @@ var categories=document.getElementById('dawlyDockCategories');if(categories)cate
 </script>
   
 <script src="barcode-utils.js?v=3903affe"></script>
-<script src="tool-families.js?v=cd9719d5"></script><script src="product-detail.js?v=12db53de"></script><script src="product-editorial-v1.js?v=09eb3208"></script>
+<script src="tool-families.js?v=cd9719d5"></script><script src="product-detail.js?v=280366f2"></script><script src="product-editorial-v1.js?v=09eb3208"></script>
 <script type="module" src="product-quick-price.js?v=0fc9ed87"></script>
 <script type="module" src="product-reviews.js?v=4132901b"></script>
 <script src="/scroll-chrome.js?v=fe15d6d8" defer></script>
