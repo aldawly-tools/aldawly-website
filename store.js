@@ -1227,7 +1227,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       '<label class="cart-code-label" for="cartCode">كود الخصم</label>' +
       '<div class="cart-code-row"><input class="cart-code-input" id="cartCode" type="text" autocomplete="off" placeholder="اكتب الكود" spellcheck="false" style="background:#12161b!important;color:#f2f5f8!important;-webkit-text-fill-color:#f2f5f8!important;caret-color:#f2f5f8!important;border:1px solid #2a333d!important" value="' + escapeHtml(appliedCode ? appliedCode.code : "") + '">' +
       '<button class="cart-code-apply" id="applyCode" type="button">تطبيق</button></div>' +
-      '<p class="cart-code-msg" id="cartCodeMsg">' + (pricing.codeDiscount > 0 ? "الكود " + escapeHtml(pricing.code) + " مطبق — خصم " + escapeHtml(money(pricing.codeDiscount)) + " ج.م" : "") + '</p></div>';
+      '<p class="cart-code-msg" id="cartCodeMsg">' + (pricing.codeDiscount > 0 ? "الكود " + escapeHtml(pricing.code) + " مطبق — خصم " + escapeHtml(money(pricing.codeDiscount)) : "") + '</p></div>';
     const codeRow = pricing.codeDiscount > 0
       ? '<div class="cart-total-row"><span>خصم كود ' + escapeHtml(pricing.code) + '</span><strong>- ' + escapeHtml(money(pricing.codeDiscount)) + '</strong></div>'
       : "";
