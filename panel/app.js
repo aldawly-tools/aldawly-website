@@ -2111,13 +2111,20 @@ function wireDiscounts() {
   $("#genCode")?.addEventListener("click", () => {
     const field = $("#codeText");
     if (!field) return;
-    /* readable on purpose: no 0/O, no 1/I/L, so he can say it on the phone */
-    const alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
-    let body = "";
+    /* the shop's name first, then four digits, so he can read it out on the phone.
+       Nothing is saved here; he can edit the text before pressing «أضف الكود». */
+    const taken = new Set((state.codes || []).map((entry) => String(entry.code || "").toUpperCase()));
+    const digits = "0123456789";
+    let code = "";
     const bytes = new Uint8Array(4);
-    (window.crypto || {}).getRandomValues ? window.crypto.getRandomValues(bytes) : bytes.set([7, 11, 19, 23]);
-    for (let i = 0; i < 4; i += 1) body += alphabet[bytes[i] % alphabet.length];
-    field.value = "SALE-" + body;
+    for (let attempt = 0; attempt < 40; attempt += 1) {
+      let tail = "";
+      (window.crypto || {}).getRandomValues ? window.crypto.getRandomValues(bytes) : bytes.set([3, 7, 11, 19]);
+      for (let i = 0; i < 4; i += 1) tail += digits[bytes[i] % digits.length];
+      code = "ALDAWLY-" + tail;
+      if (!taken.has(code)) break;
+    }
+    field.value = code;
     field.focus();
     field.select?.();
   });
