@@ -2797,6 +2797,9 @@ async function changeOrderStatus(select) {
   const order = state.orders.find(item => item.id === id);
   if (!order) return;
   const previousStatus = order.status || "new";
+  /* The control is bound to a click, so opening the menu used to rewrite the status it
+     already had — including on an order nobody touched. Only a real change is saved. */
+  if (statusValue === previousStatus) return;
   const needsDeduction = statusValue === "confirmed" && previousStatus !== "confirmed" && (!order.inventoryDeducted || order.inventoryRestored);
   const needsRestock = statusValue === "cancelled" && previousStatus === "confirmed" && order.inventoryDeducted && !order.inventoryRestored;
   if (needsDeduction && !window.confirm("تأكيد الطلب هيخصم الكميات من المخزون. نكمل؟")) { render(); return; }
