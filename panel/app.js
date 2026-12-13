@@ -1893,6 +1893,19 @@ function geoAreaLabel(area) {
   return countryName(area && area.country);
 }
 
+/* A Cairo day key ("2026-12-13") reads badly inside Arabic text, where it reverses on screen.
+   The panel says the day in the same words it says everything else. */
+function arabicDay(day) {
+  const match = String(day || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!match) return String(day || "");
+  try {
+    return new Intl.DateTimeFormat("ar-EG", {day: "numeric", month: "long", year: "numeric"})
+      .format(new Date(match[1] + "-" + match[2] + "-" + match[3] + "T12:00:00Z"));
+  } catch (_) {
+    return String(day || "");
+  }
+}
+
 async function loadVisitGeo() {
   if (state.geoLoading) return;
   state.geoLoading = true;
@@ -1965,8 +1978,8 @@ function visitGeoBlock() {
       '<div class="geobar"><i style="width:' + width + '%"></i></div>' + cityList + "</div>";
   }).join("");
   const foot = '<div class="geofoot"><span>إجمالي الزوار في الفترة</span><b>' + money(geo.total) + "</b></div>";
-  const since = geo.since ? '<p class="hint">العدّ شغال من ' + esc(String(geo.since)) + "، وأي زيارة قبله مش محسوبة هنا.</p>" : "";
-  const missing = Number(geo.missing) > 0 ? '<p class="hint">وفي ' + money(geo.missing) + " زائر من غير مكان معروف (زيارات حصلت قبل ما الفصل ده يتشغّل).</p>" : "";
+  const since = geo.since ? '<p class="hint">العدّ شغال من يوم ' + esc(arabicDay(geo.since)) + "، وأي زيارة قبله مش محسوبة هنا.</p>" : "";
+  const missing = Number(geo.missing) > 0 ? '<p class="hint">وفي ' + money(geo.missing) + " زائر من قبل ما الفصل ده يتشغّل، مكانهم مش متسجل.</p>" : "";
   return head + switcher + '<div class="geolist">' + rows + "</div>" + foot + since + missing + note;
 }
 
