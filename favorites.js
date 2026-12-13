@@ -10,7 +10,15 @@ var reduceMotion=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motio
 
 function read(){try{var v=JSON.parse(localStorage.getItem(KEY)||"[]");return Array.isArray(v)?v:[]}catch(e){return[]}}
 function clean(s){return String(s||"").trim()}
-function idOf(x){return String((x&&x.id)||"")}
+/* one product, one id, whichever page saved it: the products page keeps the bare id,
+   the home cards carry it inside the /product?id= link */
+function normId(v){
+ var s=String(v==null?"":v);
+ var m=s.match(/[?&]id=([^&#]+)/);
+ if(m){try{return decodeURIComponent(m[1])}catch(e){return m[1]}}
+ return s.trim();
+}
+function idOf(x){return normId(x&&x.id)}
 function count(){return read().length}
 
 /* one entry per product, newest first */
@@ -350,8 +358,17 @@ function refreshAll(){
  syncBadges(false);
  scan();
 }
+function migrateIds(){
+ var list=read(),changed=false;
+ for(var i=0;i<list.length;i++){
+  var n=idOf(list[i]);
+  if(String(list[i].id)!==n){list[i].id=n;changed=true}
+ }
+ if(changed)write(list);
+}
 function boot(){
  addStyles();
+ migrateIds();
  watchEntryScroll();
  mountDock();
  mountMenuBadge();
