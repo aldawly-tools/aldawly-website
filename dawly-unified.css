@@ -12117,3 +12117,21 @@ html body#v3root#v3root#v3root header.masthead.dawly-header-pinned{
 html body#v3root#v3root#v3root header.masthead.dawly-header-pinned.dawly-scroll-away{transform:translateY(-100%)!important}
 @media(prefers-reduced-motion:reduce){
   html body#v3root#v3root#v3root header.masthead.dawly-header-pinned{transition:none!important}}
+
+
+/* The cart drawer starts where the site header ends, so its close row is never painted under the
+   header (the header paints above the drawer). store.js measures the band covering the top edge
+   as the drawer opens and while it stays open; with the header scrolled away the offset is 0. */
+html body aside#cartDrawer.cart-drawer{
+  top: var(--dawly-drawer-top, 0px) !important;
+  bottom: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+}
+html body aside#cartDrawer.cart-drawer>.drawer-head,
+html body aside#cartDrawer.cart-drawer>.cdhead{
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 3 !important;
+  background: inherit !important;
+}
