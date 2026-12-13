@@ -2542,6 +2542,23 @@ async function handleAdminReviewLink(request, env) {
     return visitJson({ error: "تعذر تجهيز لينك التقييم: " + safeErrorMessage(error) }, 503, request);
   }
 }
+/* DELETE /api/admin/review-link?order=DW-… — owner only. Revokes an order's rating link, so a
+   link that went to the wrong person can be killed. */
+async function handleAdminReviewLinkDelete(request, env, url) {
+  const auth = await adminEmailFromRequest(request);
+  if (auth.error) return visitJson({ error: auth.error }, auth.status || 401, request);
+  const orderNumber = String(url.searchParams.get("order") || "").trim();
+  if (!/^DW-[0-9]{8}$/.test(orderNumber)) return visitJson({ error: "رقم الطلب مش صحيح." }, 400, request);
+  const db = await ensureReviewTokens(env).catch(function () { return null; });
+  if (!db) return visitJson({ error: "التخزين مش متاح دلوقتي." }, 503, request);
+  try {
+    await db.prepare("DELETE FROM review_tokens WHERE order_number = ?").bind(orderNumber).run();
+    return visitJson({ ok: true }, 200, request);
+  } catch (error) {
+    return visitJson({ error: safeErrorMessage(error) }, 503, request);
+  }
+}
+
 /* GET /api/review?t= — public, one token only. It says what the order contained and whether
    the link is still unused; nothing about the customer except the name they can see. */
 async function handleReviewInfo(request, env, url) {
@@ -4903,7 +4920,7 @@ async function serveStore(request, env, ctx) {
     if (url.pathname === "/api/discount-code") return handleDiscountCode(request, env, url);
     if (url.pathname === "/api/admin/auto-discounts") return handleAdminAutoDiscounts(request, env);
     if (url.pathname === "/api/auto-discounts") return handlePublicAutoDiscounts(request, env);
-    if (url.pathname === "/api/admin/review-link") return handleAdminReviewLink(request, env);
+    if (url.pathname === "/api/admin/review-link") return request.method === "DELETE" ? handleAdminReviewLinkDelete(request, env, url) : handleAdminReviewLink(request, env);
     if (url.pathname === "/api/review") return request.method === "POST" ? handleReviewSubmit(request, env) : handleReviewInfo(request, env, url);
     if (url.pathname === "/api/traffic-source") return handleTrafficSource(request, env);
     if (url.pathname === "/api/store-events") return handleStoreEvents(request, env);
