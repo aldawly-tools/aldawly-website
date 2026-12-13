@@ -2204,7 +2204,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       alert("تعذر تحميل بيانات أحد المنتجات. حدّث الصفحة ثم راجع طلبك.");
       return null;
     }
-    const codeLine = pricing.codeDiscount > 0 ? "كود الخصم: " + pricing.code + "\nقيمة الخصم: " + money(pricing.codeDiscount) + " ج.م\n" : "";
+    const codeLine = pricing.codeDiscount > 0 ? "كود الخصم: " + pricing.code + "\nقيمة الخصم: " + money(pricing.codeDiscount) + "\n" : "";
     const totalText = codeLine + (pricing.pricedCount === pricing.itemCount
       ? "إجمالي المنتجات: " + money(pricing.total)
       : pricing.pricedCount ? "مجموع المنتجات المسعّرة: " + money(pricing.total) + "\nبعض المنتجات سعرها عند الاستفسار"
