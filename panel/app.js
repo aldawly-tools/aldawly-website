@@ -55,6 +55,11 @@ const state = {
   numbers: null,
   numbersReady: false,
   numbersError: null,
+  geo: null,
+  geoDays: "7",
+  geoOpen: null,
+  geoLoading: false,
+  geoError: null,
   editor: null,
   busy: false
 };
@@ -1862,7 +1867,106 @@ async function loadNumbers() {
   } finally {
     state.numbersReady = true;
     render();
+    if (!state.geo && !state.geoLoading) loadVisitGeo();
   }
+}
+
+/* ---------------- visits: where from ----------------
+   The geography is read from the same pageview table the visits block above uses, through
+   its own owner-only endpoint, so the two blocks always describe the same visits. The
+   period is a switch rather than a second screen: he reads this on a phone, in one thumb. */
+
+const GEO_PERIODS = [["1", "اليوم"], ["7", "٧ أيام"], ["30", "٣٠ يوم"]];
+
+/* A country outside Egypt is shown by its name, in Arabic, without a table to maintain. */
+function countryName(code) {
+  try {
+    const names = new Intl.DisplayNames(["ar"], {type: "region"});
+    return names.of(String(code || "")) || String(code || "");
+  } catch (_) {
+    return String(code || "");
+  }
+}
+
+function geoAreaLabel(area) {
+  if (area && area.egypt) return area.label || "مصر — محافظة غير معروفة";
+  return countryName(area && area.country);
+}
+
+async function loadVisitGeo() {
+  if (state.geoLoading) return;
+  state.geoLoading = true;
+  state.geoError = null;
+  try {
+    const headers = {accept: "application/json", authorization: "Bearer " + await token()};
+    const response = await fetchWithTimeout("/api/admin/visit-geo?days=" + encodeURIComponent(String(state.geoDays || "7")), {cache: "no-store", headers}, 9000);
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    state.geo = await response.json();
+  } catch (error) {
+    state.geoError = error && error.message ? error.message : "تعذر تحميل أماكن الزيارات";
+  } finally {
+    state.geoLoading = false;
+    render();
+  }
+}
+
+function setGeoPeriod(value) {
+  const next = String(value || "7");
+  if (String(state.geoDays) === next) return;
+  state.geoDays = next;
+  state.geoOpen = null;
+  state.geo = null;
+  loadVisitGeo();
+  render();
+}
+
+function toggleGeoArea(key) {
+  const areas = state.geo && Array.isArray(state.geo.areas) ? state.geo.areas : [];
+  const area = areas.find(item => item.key === key);
+  if (!area || !Array.isArray(area.cities) || !area.cities.length) return;
+  state.geoOpen = state.geoOpen === key ? null : key;
+  render();
+}
+
+function visitGeoBlock() {
+  const days = String(state.geoDays || "7");
+  const switcher = '<div class="geoswitch" role="group" aria-label="المدة">' +
+    GEO_PERIODS.map(item => '<button type="button"' + (days === item[0] ? ' class="is-on"' : "") +
+      ' data-geo-period="' + item[0] + '" aria-pressed="' + (days === item[0] ? "true" : "false") + '">' + item[1] + "</button>").join("") +
+    "</div>";
+  /* The block says what its numbers are, in the block itself: "governorate" reads as exact
+     to someone who does not know the data comes from the visitor's network. */
+  const note = '<p class="hint">الأماكن دي تقريبية من شبكة الزائر: البلد والمحافظة والمدينة اللي شبكة الدخول متسجلة عليها، مش GPS ومش عنوان. الزائر بيتحسب مرة واحدة في اليوم.</p>';
+  const head = '<div class="block-head"><h2>زيارات الموقع — من أين</h2></div>';
+  if (state.geoError) return head + switcher + '<div class="err">أماكن الزيارات مش راجعة دلوقتي.<br><button type="button" id="retryGeo">حاول تاني</button></div>' + note;
+  const geo = state.geo;
+  if (!geo) return head + switcher + skeleton(3) + note;
+  const areas = Array.isArray(geo.areas) ? geo.areas : [];
+  if (!areas.length) {
+    return head + switcher +
+      '<div class="empty"><b>لسه مفيش زيارات متسجلة</b>العدّ بدأ من دلوقتي. أول ما حد يفتح الموقع هيتكتب هنا المحافظة اللي دخل منها.</div>' + note;
+  }
+  const max = Math.max(1, ...areas.map(area => Number(area.visitors) || 0));
+  const rows = areas.map(area => {
+    const cities = Array.isArray(area.cities) ? area.cities : [];
+    const open = state.geoOpen === area.key;
+    const width = Math.max(6, Math.round((Number(area.visitors) || 0) / max * 100));
+    const rowHead = '<button type="button" class="geohead" data-geo-area="' + esc(area.key) + '"' +
+        (cities.length ? ' aria-expanded="' + (open ? "true" : "false") + '"' : ' tabindex="-1"') + ">" +
+        '<span class="geoname">' + esc(geoAreaLabel(area)) + "</span>" +
+        '<span class="geonum">' + money(area.visitors) + "</span>" +
+        '<span class="geoshare">' + (Number(area.share) || 0) + "%</span>" +
+        '<i class="geocaret" aria-hidden="true">' + (cities.length ? (open ? "▴" : "▾") : "") + "</i>" +
+      "</button>";
+    const cityList = open && cities.length ? '<div class="geocities">' + cities.map(city =>
+      '<div class="geocity"><span>' + esc(city.name) + "</span><b>" + money(city.visitors) + "</b></div>").join("") + "</div>" : "";
+    return '<div class="georow' + (open ? " is-open" : "") + '">' + rowHead +
+      '<div class="geobar"><i style="width:' + width + '%"></i></div>' + cityList + "</div>";
+  }).join("");
+  const foot = '<div class="geofoot"><span>إجمالي الزوار في الفترة</span><b>' + money(geo.total) + "</b></div>";
+  const since = geo.since ? '<p class="hint">العدّ شغال من ' + esc(String(geo.since)) + "، وأي زيارة قبله مش محسوبة هنا.</p>" : "";
+  const missing = Number(geo.missing) > 0 ? '<p class="hint">وفي ' + money(geo.missing) + " زائر من غير مكان معروف (زيارات حصلت قبل ما الفصل ده يتشغّل).</p>" : "";
+  return head + switcher + '<div class="geolist">' + rows + "</div>" + foot + since + missing + note;
 }
 
 /* Clearing asks first, and says what it does and does not touch. It hides numbers from the
@@ -1977,6 +2081,7 @@ function numbersScreen() {
       metric("ضغطات واتساب", money(whatsappOrders), "آخر 30 يوم") +
     "</div>" +
     '<div class="card-block" id="stat-visits"><h2>الزيارات — آخر 14 يوم</h2><div class="chart">' + (bars || '<p class="hint">مفيش بيانات بعد.</p>') + "</div></div>" +
+    '<div class="card-block" id="stat-geo">' + visitGeoBlock() + "</div>" +
     '<div class="card-block"><h2>مصادر الزيارات</h2>' + (sourceRows || '<p class="hint">مفيش بيانات.</p>') + "</div>" +
     '<div class="card-block"><h2>أكتر منتجات اتشافت</h2>' + (viewRows || '<p class="hint">مفيش بيانات.</p>') + "</div>" +
     '<div class="card-block"><h2>أكتر صفحات</h2>' + (pageRows || '<p class="hint">مفيش بيانات.</p>') + "</div>" +
@@ -2216,6 +2321,11 @@ $("#view").addEventListener("click", event => {
   if (target.closest("#retryOrders")) { state.ordersReady = false; loadOrders(); return; }
   if (target.closest("#retryReviews")) { state.reviewsReady = false; loadReviews(); return; }
   if (target.closest("#retryNumbers")) { state.numbersReady = false; loadNumbers(); return; }
+  if (target.closest("#retryGeo")) { loadVisitGeo(); return; }
+  const geoPeriod = target.closest("[data-geo-period]");
+  if (geoPeriod) { setGeoPeriod(geoPeriod.dataset.geoPeriod); return; }
+  const geoArea = target.closest("[data-geo-area]");
+  if (geoArea) { toggleGeoArea(geoArea.dataset.geoArea); return; }
   const ofilter = target.closest("[data-ofilter]");
   if (ofilter) { orderFilter = ofilter.dataset.ofilter; render(); return; }
   const dropImage = target.closest("[data-drop-image]");

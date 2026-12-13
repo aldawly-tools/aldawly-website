@@ -1297,6 +1297,59 @@ async function ensurePageviewTable(env) {
   return db;
 }
 
+/* ---- Where a visit came from -------------------------------------------------
+   Cloudflare resolves the visitor's network to a country, a first-level region (the
+   governorate in Egypt), a city, and the colo that served the request. Those values ride
+   along on the pageview row that is written anyway, so the geography costs no extra write
+   and nothing extra on the page load. None of it is an IP address or a GPS position: the
+   row keeps the same daily visitor hash, and the place is the one shared by everyone on
+   that network. */
+const PAGEVIEW_GEO_COLUMNS = [["country", "TEXT"], ["region", "TEXT"], ["region_code", "TEXT"], ["city", "TEXT"], ["colo", "TEXT"]];
+let pageviewGeoReady = null;
+
+async function ensurePageviewGeoColumns(db) {
+  if (pageviewGeoReady !== null) return pageviewGeoReady;
+  let have = null;
+  try {
+    const info = await db.prepare("SELECT name FROM pragma_table_info('site_pageviews')").all();
+    have = new Set((info.results || []).map(row => String(row.name)));
+  } catch (error) {
+    /* Some D1 versions do not answer the pragma. The ALTERs below still say what exists,
+       because a column that is already there reports itself as a duplicate. */
+    have = null;
+  }
+  let ok = true;
+  for (const column of PAGEVIEW_GEO_COLUMNS) {
+    if (have && have.has(column[0])) continue;
+    try {
+      await db.prepare("ALTER TABLE site_pageviews ADD COLUMN " + column[0] + " " + column[1]).run();
+    } catch (error) {
+      const message = String(error && error.message || "");
+      if (!/duplicate column/i.test(message)) {
+        ok = false;
+        console.error("Pageview geo column failed:", column[0], message);
+      }
+    }
+  }
+  pageviewGeoReady = ok;
+  return pageviewGeoReady;
+}
+
+function pageviewGeo(request) {
+  const cf = request && request.cf;
+  if (!cf) return null;
+  const clean = input => String(input == null ? "" : input).replace(/\s+/g, " ").trim().slice(0, 60);
+  const country = clean(cf.country).toUpperCase();
+  if (!country) return null;
+  return {
+    country: country,
+    region: clean(cf.region),
+    regionCode: clean(cf.regionCode).toUpperCase(),
+    city: clean(cf.city),
+    colo: clean(cf.colo).toUpperCase()
+  };
+}
+
 // Fire-and-forget: the page response never waits for this write.
 function recordPageview(request, env, ctx, url, response) {
   try {
@@ -1315,6 +1368,13 @@ function recordPageview(request, env, ctx, url, response) {
       const visitor = await pageviewVisitorKey(day, request, env);
       const db = await ensurePageviewTable(env);
       if (!db) return;
+      const geo = pageviewGeo(request);
+      if (geo && await ensurePageviewGeoColumns(db)) {
+        await db.prepare(
+          "INSERT INTO site_pageviews (day, path, visitor, views, updated_at, country, region, region_code, city, colo) VALUES (?, ?, ?, 1, ?, ?, ?, ?, ?, ?) ON CONFLICT(day, path, visitor) DO UPDATE SET views = views + 1, updated_at = excluded.updated_at, country = excluded.country, region = excluded.region, region_code = excluded.region_code, city = excluded.city, colo = excluded.colo"
+        ).bind(day, pageviewPathKey(path), visitor, Date.now(), geo.country, geo.region, geo.regionCode, geo.city, geo.colo).run();
+        return;
+      }
       await db.prepare(
         "INSERT INTO site_pageviews (day, path, visitor, views, updated_at) VALUES (?, ?, ?, 1, ?) ON CONFLICT(day, path, visitor) DO UPDATE SET views = views + 1, updated_at = excluded.updated_at"
       ).bind(day, pageviewPathKey(path), visitor, Date.now()).run();
@@ -1373,6 +1433,173 @@ async function handleAdminVisits(request, env) {
   } catch (error) {
     console.error("Admin visits failed:", error && error.message);
     return new Response(JSON.stringify({error:"تعذر تحميل الزيارات حاليًا."}), {status:503, headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});
+  }
+}
+
+/* The region Cloudflare returns for Egypt is the governorate, named in English and coded
+   with its ISO 3166-2 code. The panel is Arabic, so the code and the usual English
+   spellings both resolve to the governorate's Arabic name; a name neither list knows is
+   shown exactly as it arrived instead of being dropped or guessed at. */
+const EG_GOVERNORATES = {
+  ALX:"الإسكندرية", ASN:"أسوان", AST:"أسيوط", BA:"البحر الأحمر", BH:"البحيرة", BNS:"بني سويف",
+  C:"القاهرة", DK:"الدقهلية", DT:"دمياط", FYM:"الفيوم", GH:"الغربية", GZ:"الجيزة", IS:"الإسماعيلية",
+  JS:"جنوب سيناء", KB:"القليوبية", KFS:"كفر الشيخ", KN:"قنا", LX:"الأقصر", MN:"المنيا",
+  MNF:"المنوفية", MT:"مطروح", PTS:"بورسعيد", SHG:"سوهاج", SHR:"الشرقية", SIN:"شمال سيناء",
+  SUZ:"السويس", WAD:"الوادي الجديد"
+};
+const EG_GOVERNORATE_ALIASES = {
+  "alexandria":"ALX", "al iskandariyah":"ALX", "iskandariyah":"ALX", "al iskandariya":"ALX", "alex":"ALX",
+  "aswan":"ASN", "asyut":"AST", "assiut":"AST", "as yut":"AST",
+  "red sea":"BA", "al bahr al ahmar":"BA", "bahr al ahmar":"BA",
+  "beheira":"BH", "el beheira":"BH", "behera":"BH", "al buhayrah":"BH", "buhayrah":"BH",
+  "beni suef":"BNS", "bani suwayf":"BNS", "bani sweif":"BNS",
+  "cairo":"C", "al qahirah":"C", "qahirah":"C", "al qahira":"C",
+  "dakahlia":"DK", "ad daqahliyah":"DK", "daqahliyah":"DK", "daqahlia":"DK",
+  "damietta":"DT", "dumyat":"DT", "domyat":"DT",
+  "faiyum":"FYM", "fayoum":"FYM", "fayyum":"FYM", "al fayyum":"FYM",
+  "gharbia":"GH", "gharbiya":"GH", "el gharbia":"GH", "al gharbiyah":"GH", "gharbiyah":"GH",
+  "giza":"GZ", "al jizah":"GZ", "jizah":"GZ",
+  "ismailia":"IS", "ismailiya":"IS", "al ismailiyah":"IS", "al isma iliyah":"IS", "isma iliyah":"IS",
+  "south sinai":"JS", "janub sina":"JS", "sinai janub":"JS",
+  "qalyubia":"KB", "qalyubiya":"KB", "kalyoubia":"KB", "al qalyubiyah":"KB", "qalyubiyah":"KB",
+  "kafr el sheikh":"KFS", "kafr elsheikh":"KFS", "kafr ash shaykh":"KFS", "kafr al shaykh":"KFS",
+  "qena":"KN", "qina":"KN", "kena":"KN",
+  "luxor":"LX", "al uqsur":"LX", "uqsur":"LX",
+  "minya":"MN", "el minya":"MN", "al minya":"MN", "minia":"MN",
+  "monufia":"MNF", "menoufia":"MNF", "menofia":"MNF", "al minufiyah":"MNF", "minufiyah":"MNF",
+  "matrouh":"MT", "matruh":"MT", "marsa matruh":"MT",
+  "port said":"PTS", "portsaid":"PTS", "bur said":"PTS", "bur sa id":"PTS",
+  "sohag":"SHG", "suhag":"SHG", "suhaj":"SHG",
+  "sharqia":"SHR", "sharkia":"SHR", "el sharkia":"SHR", "ash sharqiyah":"SHR", "sharqiyah":"SHR",
+  "north sinai":"SIN", "shamal sina":"SIN",
+  "suez":"SUZ", "as suways":"SUZ", "suways":"SUZ",
+  "new valley":"WAD", "al wadi al jadid":"WAD", "wadi al jadid":"WAD", "wadi el gedid":"WAD"
+};
+/* Only names that mean one place are translated. Anything else keeps the name Cloudflare
+   sent, which is honest about the area instead of turning it into a wrong Arabic city. */
+const EG_CITY_NAMES = {
+  "cairo":"القاهرة", "al qahirah":"القاهرة", "new cairo":"القاهرة الجديدة",
+  "alexandria":"الإسكندرية", "al iskandariyah":"الإسكندرية", "giza":"الجيزة", "al jizah":"الجيزة",
+  "tanta":"طنطا", "el mahalla el kubra":"المحلة الكبرى", "mahalla el kubra":"المحلة الكبرى",
+  "al mahallah al kubra":"المحلة الكبرى", "mahallah al kubra":"المحلة الكبرى",
+  "mansoura":"المنصورة", "el mansoura":"المنصورة", "al mansurah":"المنصورة",
+  "talkha":"طلخا", "mit ghamr":"ميت غمر",
+  "samannoud":"سمنود", "kafr el zayat":"كفر الزيات", "zifta":"زفتى", "desouk":"دسوق",
+  "zagazig":"الزقازيق", "az zaqaziq":"الزقازيق", "bilbeis":"بلبيس", "10th of ramadan":"العاشر من رمضان",
+  "port said":"بورسعيد", "bur said":"بورسعيد", "suez":"السويس", "as suways":"السويس",
+  "ismailia":"الإسماعيلية", "al ismailiyah":"الإسماعيلية", "aswan":"أسوان",
+  "luxor":"الأقصر", "al uqsur":"الأقصر", "asyut":"أسيوط", "sohag":"سوهاج", "suhaj":"سوهاج",
+  "qena":"قنا", "qina":"قنا", "minya":"المنيا", "al minya":"المنيا",
+  "beni suef":"بني سويف", "bani suwayf":"بني سويف",
+  "fayoum":"الفيوم", "faiyum":"الفيوم", "al fayyum":"الفيوم", "damietta":"دمياط", "dumyat":"دمياط",
+  "damanhur":"دمنهور", "kafr el sheikh":"كفر الشيخ", "kafr ash shaykh":"كفر الشيخ",
+  "shibin el kom":"شبين الكوم", "shibin al kawm":"شبين الكوم", "banha":"بنها",
+  "hurghada":"الغردقة", "sharm el sheikh":"شرم الشيخ", "marsa matruh":"مرسى مطروح",
+  "obour":"العبور", "sadat city":"مدينة السادات", "borg el arab":"برج العرب"
+};
+
+function placeKey(input) {
+  return String(input == null ? "" : input)
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/['’`]/g, "")
+    .replace(/[-_]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function egyptGovernorateLabel(regionCode, region) {
+  const code = String(regionCode || "").toUpperCase().replace(/^EG-/, "");
+  if (code && EG_GOVERNORATES[code]) return EG_GOVERNORATES[code];
+  const alias = EG_GOVERNORATE_ALIASES[placeKey(region)];
+  if (alias && EG_GOVERNORATES[alias]) return EG_GOVERNORATES[alias];
+  return String(region || "").trim();
+}
+
+function egyptCityLabel(city) {
+  const key = placeKey(city);
+  return EG_CITY_NAMES[key] || String(city || "").trim();
+}
+
+/* GET /api/admin/visit-geo?days=1|7|30 — owner only. Where the visits came from: every
+   governorate with the cities under it, and any country outside Egypt as its country name.
+   The measure is the one the visits block already uses — distinct visitors per Cairo day,
+   so a visitor who opens five pages counts once — and it is the same pageview table, not a
+   second counter. Nothing before the geography columns existed is invented or backfilled. */
+async function handleAdminVisitGeo(request, env, url) {
+  const json = (data, status) => new Response(JSON.stringify(data), {status: status || 200, headers:{"content-type":"application/json; charset=utf-8", "cache-control":"no-store"}});
+  const auth = await adminEmailFromRequest(request);
+  if (auth.error) return json({error: auth.error}, auth.status || 401);
+  const db = env && env.VISITS_DB;
+  if (!db) return json({error:"Storage unavailable."}, 503);
+  const asked = Number(url.searchParams.get("days") || 7);
+  const days = asked === 1 || asked === 30 ? asked : 7;
+  try {
+    await ensurePageviewTable(env);
+    if (!await ensurePageviewGeoColumns(db)) return json({days, ready:false, areas:[], total:0, missing:0, since:""});
+    const today = cairoDayKey(new Date());
+    const shift = offset => { const d = new Date(today + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + offset); return d.toISOString().slice(0, 10); };
+    const from = shift(-(days - 1));
+    const where = "day >= ? AND day <= ? AND country IS NOT NULL AND country <> ''";
+    const [areaRows, cityRows, missingRow, sinceRow] = await Promise.all([
+      db.prepare("SELECT country, region, region_code, COUNT(DISTINCT visitor) AS visitors, COALESCE(SUM(views),0) AS views FROM site_pageviews WHERE " + where + " GROUP BY country, region, region_code").bind(from, today).all(),
+      db.prepare("SELECT country, region, region_code, city, COUNT(DISTINCT visitor) AS visitors FROM site_pageviews WHERE " + where + " AND city IS NOT NULL AND city <> '' GROUP BY country, region, region_code, city").bind(from, today).all(),
+      db.prepare("SELECT COUNT(DISTINCT visitor) AS count FROM site_pageviews WHERE day >= ? AND day <= ? AND (country IS NULL OR country = '')").bind(from, today).first(),
+      db.prepare("SELECT MIN(day) AS since FROM site_pageviews WHERE country IS NOT NULL AND country <> ''").first()
+    ]);
+    const keyOf = row => {
+      const country = String(row.country || "").toUpperCase();
+      const code = String(row.region_code || "").toUpperCase().replace(/^EG-/, "");
+      const region = String(row.region || "");
+      return {country, code, region, key: country === "EG" ? "EG:" + (code || region || "?") : country};
+    };
+    const areas = new Map();
+    for (const row of (areaRows.results || [])) {
+      const found = keyOf(row);
+      if (!areas.has(found.key)) {
+        areas.set(found.key, {
+          key: found.key,
+          country: found.country,
+          egypt: found.country === "EG",
+          label: found.country === "EG" ? egyptGovernorateLabel(found.code, found.region) : "",
+          visitors: 0,
+          views: 0,
+          cities: []
+        });
+      }
+      const area = areas.get(found.key);
+      area.visitors += Number(row.visitors) || 0;
+      area.views += Number(row.views) || 0;
+    }
+    for (const row of (cityRows.results || [])) {
+      const area = areas.get(keyOf(row).key);
+      if (!area) continue;
+      area.cities.push({name: area.egypt ? egyptCityLabel(row.city) : String(row.city || "").trim(), visitors: Number(row.visitors) || 0});
+    }
+    const list = Array.from(areas.values()).sort((a, b) => b.visitors - a.visitors);
+    const total = list.reduce((sum, area) => sum + area.visitors, 0);
+    return json({
+      days: days,
+      from: from,
+      to: today,
+      ready: true,
+      total: total,
+      missing: Number(missingRow && missingRow.count) || 0,
+      since: String((sinceRow && sinceRow.since) || ""),
+      areas: list.slice(0, 40).map(area => ({
+        key: area.key,
+        country: area.country,
+        egypt: area.egypt,
+        label: area.label,
+        visitors: area.visitors,
+        views: area.views,
+        share: total ? Math.round(area.visitors / total * 100) : 0,
+        cities: area.cities.sort((a, b) => b.visitors - a.visitors).slice(0, 12)
+      }))
+    });
+  } catch (error) {
+    console.error("Admin visit geography failed:", error && error.message);
+    return json({error:"تعذر تحميل أماكن الزيارات."}, 503);
   }
 }
 
@@ -3939,6 +4166,7 @@ async function serveStore(request, env, ctx) {
       }
     }
     if (url.pathname === "/api/admin/visits") return handleAdminVisits(request, env);
+    if (url.pathname === "/api/admin/visit-geo") return handleAdminVisitGeo(request, env, url);
     if (url.pathname === "/api/visit-counts") return handleVisitCounts(request, env, ctx);
     if (url.pathname === "/api/notify-order") return handleNotifyOrder(request, env, ctx);
     if (url.pathname === "/api/order") return handleOrderSave(request, env);
