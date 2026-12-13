@@ -12077,3 +12077,14 @@ html body#v3root#v3root#v3root .floating-home-cart-count[data-empty="1"]{display
   html body#v3root#v3root#v3root .footer-whatsapp-row{gap:8px!important;margin-top:0!important}
   html body#v3root#v3root#v3root .footer-whatsapp-row .button-primary{padding:9px 14px!important;min-height:0!important;font-size:12px!important}
 }
+
+/* The footer's inner container was also reserving 100px at the bottom for the dock, on
+   top of the space the body already reserves, so the footer carried an empty block of
+   its own. One reservation is enough. */
+@media(max-width:700px){
+  html body#v3root#v3root#v3root .footer>.container{padding-top:10px!important;padding-bottom:10px!important}
+  html body#v3root#v3root#v3root .footer-brand h3{margin:0!important}
+}
+@media(min-width:701px){
+  html body#v3root#v3root#v3root .footer>.container{padding-top:0!important;padding-bottom:0!important}
+}
