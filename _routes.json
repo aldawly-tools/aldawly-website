@@ -21,7 +21,15 @@
     "/go/*",
     "/product",
     "/sitemap.xml",
-    "/feed.xml"
+    "/feed.xml",
+    "/products",
+    "/favorites",
+    "/scan",
+    "/advisor",
+    "/assistant",
+    "/offline",
+    "/push-optin",
+    "/ai-catalog"
   ],
   "exclude": [
     "/apps/*"
