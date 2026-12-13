@@ -609,6 +609,19 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       }
       block.addEventListener("change", refreshBundle);
       block.addEventListener("click", function (event) {
+        /* «اطلب على واتساب» takes the ticked lines into the shop's own three-step sheet —
+           review, delivery details, WhatsApp — the same path as every other order on the site,
+           so the order is recorded and the name and number are collected first. */
+        const orderLink = event.target.closest("[data-bundle-wa]");
+        if (orderLink) {
+          const orderIds = tickedRows().map(function (row) { return String(row.dataset.bundleId); }).filter(Boolean);
+          if (!orderIds.length) { event.preventDefault(); return; }
+          event.preventDefault();
+          if (typeof window.DAWLY_ADD_BUNDLE_TO_CART === "function") window.DAWLY_ADD_BUNDLE_TO_CART(orderIds);
+          const opener = document.getElementById("openCart") || document.getElementById("floatingHomeCart");
+          if (opener) opener.click();
+          return;
+        }
         if (!event.target.closest("[data-bundle-add]")) return;
         const ids = tickedRows().map(function (row) { return String(row.dataset.bundleId); }).filter(Boolean);
         if (!ids.length) return;
