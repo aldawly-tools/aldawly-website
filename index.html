@@ -496,6 +496,14 @@ html body aside#cartDrawer.cart-drawer>.cdhead{
 <link rel="stylesheet" href="/catalog-card-text.css?v=4">
 <link rel="stylesheet" href="/recent-strip.css?v=3">
 <link rel="stylesheet" href="/order-drawer-contrast.css?v=3">
+<style>/* While the cart is open the site's top banner steps aside, so nothing sits over the sheet and
+   the close control is the first thing on screen. It comes back the moment the cart closes. */
+body.cart-open header.masthead,
+body.cart-open header.head,
+body.cart-open .masthead,
+body.cart-open .head{
+  display: none !important;
+}</style>
 </head>
 <body>
 

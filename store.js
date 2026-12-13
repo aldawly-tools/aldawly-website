@@ -619,6 +619,9 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
   function setDrawer(open) {
     cartDrawer.classList.toggle("open", open);
     cartOverlay.classList.toggle("open", open);
+    /* The site's top banner is what makes the cart feel closed-in, so it steps aside while the
+       cart is open and comes straight back when it closes. */
+    document.body.classList.toggle("cart-open", open);
     document.body.style.overflow = open ? "hidden" : "";
     if (open) document.getElementById("closeCart").focus();
   }
