@@ -2047,7 +2047,14 @@ async function loadOrders() {
     const firestoreOrders = snapshot.docs.map(item => Object.assign({ id: item.id }, item.data()));
     const seen = new Set(firestoreOrders.map(order => String(order.orderNumber || "")));
     const extras = fromLog.filter(order => !seen.has(String(order.orderNumber || "")));
-    state.orders = sortOrders(firestoreOrders.concat(extras));
+    /* The site's own log owns the status: an order that exists in both copies keeps the status
+       he set on the log, and its dropdown keeps writing there. */
+    const logStatus = new Map(fromLog.map(order => [String(order.orderNumber), String(order.status || "new")]));
+    state.orders = sortOrders(firestoreOrders.concat(extras)).map(order => {
+      const key = String(order.orderNumber || "");
+      if (!logStatus.has(key)) return order;
+      return Object.assign({}, order, { hasLog: true, logStatus: logStatus.get(key) });
+    });
   } catch (error) {
     if (!logOk) state.ordersError = error && error.message ? error.message : "تعذر تحميل الطلبات";
     else state.ordersMirrorError = true;
@@ -2055,6 +2062,13 @@ async function loadOrders() {
     state.ordersReady = true;
     render();
   }
+}
+
+/* The status he should see and change: the log's when the order is in the log, otherwise the
+   Firebase copy's. */
+function orderStatusOf(order) {
+  if (order.hasLog) return String(order.logStatus || order.status || "new");
+  return String(order.status || "new");
 }
 
 function orderCard(order) {
@@ -2083,11 +2097,12 @@ function orderCard(order) {
   }).join("");
   const phone = String(order.customerPhone || "").replace(/[^0-9]/g, "");
   const wa = phone ? "https://wa.me/" + (phone.startsWith("0") ? "2" + phone : phone) : "";
-  const options = Object.keys(ORDER_LABELS).map(key => '<option value="' + key + '"' + ((order.status || "new") === key ? " selected" : "") + ">" + ORDER_LABELS[key] + "</option>").join("");
+  const currentStatus = orderStatusOf(order);
+  const options = Object.keys(ORDER_LABELS).map(key => '<option value="' + key + '"' + (currentStatus === key ? " selected" : "") + ">" + ORDER_LABELS[key] + "</option>").join("");
   return '<article class="ocard">' +
     '<div class="ohead"><div><strong>' + esc(order.orderNumber || order.id) + "</strong><small>" + esc(dateText(order.createdAt)) + "</small></div>" +
       '<span class="osource' + (fromWhatsApp ? " is-wa" : "") + '">' + (fromWhatsApp ? "جاي من واتساب" : "من الموقع") + "</span>" +
-      '<span class="pill ' + esc(order.status || "new") + '">' + esc(ORDER_LABELS[order.status] || "جديد") + "</span></div>" +
+      '<span class="pill ' + esc(currentStatus) + '">' + esc(ORDER_LABELS[currentStatus] || "جديد") + "</span></div>" +
     '<div class="ocustomer"><span>' + esc(order.customerName || "بدون اسم") + "</span>" +
       (phone ? '<a href="tel:' + esc(phone) + '">' + esc(phone) + "</a>" : "") + "</div>" +
     (order.customerAddress ? '<p class="oaddr">' + esc(order.customerAddress) + "</p>" : "") +
@@ -2095,7 +2110,7 @@ function orderCard(order) {
     '<div class="ototal"><span>الإجمالي</span><b>' + esc(order.totalText || "يحدد عند التأكيد") + "</b></div>" +
     (order.notes ? '<p class="onote">' + esc(order.notes) + "</p>" : "") +
     '<div class="oactions">' +
-      (order.d1Only
+      (order.d1Only || order.hasLog
         ? '<select class="finput ostatus" data-order-log-status="' + esc(order.orderNumber || "") + '">' + options + "</select>"
         : '<select class="finput ostatus" data-order-status="' + esc(order.id) + '">' + options + "</select>") +
       '<button class="btn ghost small" type="button" data-print-order="' + esc(order.id) + '">اطبع للعميل</button>' +
@@ -2106,8 +2121,8 @@ function orderCard(order) {
 
 function ordersScreen() {
   const counts = { all: state.orders.length };
-  Object.keys(ORDER_LABELS).forEach(key => { counts[key] = state.orders.filter(order => (order.status || "new") === key).length; });
-  const list = orderFilter === "all" ? state.orders : state.orders.filter(order => (order.status || "new") === orderFilter);
+  Object.keys(ORDER_LABELS).forEach(key => { counts[key] = state.orders.filter(order => orderStatusOf(order) === key).length; });
+  const list = orderFilter === "all" ? state.orders : state.orders.filter(order => orderStatusOf(order) === orderFilter);
   const chips = ['<button class="chip' + (orderFilter === "all" ? " is-on" : "") + '" type="button" data-ofilter="all">الكل <b>' + counts.all + "</b></button>"]
     .concat(Object.keys(ORDER_LABELS).map(key => '<button class="chip' + (orderFilter === key ? " is-on" : "") + '" type="button" data-ofilter="' + key + '">' + ORDER_LABELS[key] + " <b>" + counts[key] + "</b></button>")).join("");
   let body;
@@ -2254,7 +2269,7 @@ async function changeLogOrderStatus(select) {
     }, 10000);
     const payload = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(payload.error || ("HTTP " + response.status));
-    state.orders = state.orders.map(item => String(item.orderNumber) === String(orderNumber) ? Object.assign({}, item, { status: statusValue }) : item);
+    state.orders = state.orders.map(item => String(item.orderNumber) === String(orderNumber) ? Object.assign({}, item, { status: statusValue, logStatus: statusValue }) : item);
     toast("اتحفظت حالة الطلب " + orderNumber + " — " + (ORDER_LABELS[statusValue] || statusValue), "ok");
   } catch (error) {
     toast("تعذر حفظ حالة الطلب: " + errorText(error), "err");

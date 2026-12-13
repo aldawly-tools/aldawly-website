@@ -1175,10 +1175,6 @@ function submitOrder(){
 
   var body={orderNumber:order.number,customerName:order.customerName,customerPhone:order.customerPhone,customerAddress:order.customerAddress,
     items:order.orderItems,totalText:order.totalText,productSubtotal:order.productSubtotal,totalIsComplete:order.totalIsComplete};
-  /* The home page checkout hands the order to the same Firebase mirror the catalog pages use,
-     so the panel has both copies and not only the site's own log. Best effort: the log is the
-     record, and a mirror that fails costs nothing. */
-  try{window.dispatchEvent(new CustomEvent('dawly:order-ready',{detail:body}))}catch(e){}
   function done(ok){
     if(btn){btn.disabled=false;btn.textContent='إرسال الطلب عبر واتساب'}
     var s=document.getElementById('checkoutWhatsappSummary');
