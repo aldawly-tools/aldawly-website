@@ -442,6 +442,12 @@ html #cartDrawer #dawlyReviewAsk .dra-hint{color:#7c8894!important;-webkit-text-
  body.has-quickbar #floatingHomeCart{opacity:0!important;pointer-events:none!important}
 }
 @media(min-width:701px){#floatingHomeCart{display:none!important}}
+/* على الموبايل: مساحة زيادة في آخر الصفحة، عشان آخر صف في الشبكة يقدر يطلع فوق الزر
+   العائم للسلة وميقفش تحته. */
+@media(max-width:700px){
+  html body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
+}
+
  /* keep the floating controls clear of the bar */
  .fabwrap{bottom:calc(78px + env(safe-area-inset-bottom,0px))!important}
  #dawlyBotLauncher{bottom:calc(78px + env(safe-area-inset-bottom,0px))!important}
