@@ -3889,8 +3889,12 @@ async function setStoreClosed(closed, untilMs) {
 
 /* شريط حالة المتجر: سطر واحد رفيع في أول اللوحة، بنقطة ملوّنة، بيقرا نفس الحالة اللي
    الموقع بيشتغل بيها فعليًا. الضغط عليه بيفتح شيت بالقفل والفتح. */
+function adigits(value) {
+  try { return new Intl.NumberFormat("ar-EG", { maximumFractionDigits: 0, useGrouping: false }).format(Number(value) || 0); }
+  catch (_) { return String(value); }
+}
 function arabicMinutes(n) {
-  return n + (n === 1 ? " دقيقة" : n === 2 ? " دقيقتين" : n <= 10 ? " دقايق" : " دقيقة");
+  return adigits(n) + (n === 1 ? " دقيقة" : n === 2 ? " دقيقتين" : n <= 10 ? " دقايق" : " دقيقة");
 }
 function storeTimeLeft() {
   const info = state.storeState || {};
@@ -3900,7 +3904,7 @@ function storeTimeLeft() {
   const mins = Math.ceil(left / 60000);
   if (mins < 60) return "هيفتح بعد " + arabicMinutes(mins);
   const hours = Math.floor(mins / 60), rest = mins % 60;
-  return "هيفتح بعد " + hours + (hours === 1 ? " ساعة" : " ساعات") + (rest ? " و" + arabicMinutes(rest) : "");
+  return "هيفتح بعد " + adigits(hours) + (hours === 1 ? " ساعة" : " ساعات") + (rest ? " و" + arabicMinutes(rest) : "");
 }
 function storeStrip() {
   const info = state.storeState;
