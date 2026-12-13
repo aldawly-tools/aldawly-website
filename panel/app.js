@@ -2928,7 +2928,9 @@ function cartStateBadge(row) {
   const found = cartOrderState(row);
   if (found.kind === "order") return '<span class="ce-state is-order">بقى طلب ' + esc(found.number) + "</span>";
   if (found.kind === "none") return '<span class="ce-state is-pending">لسه</span>';
-  return '<span class="ce-state is-unknown" title="مفيش رقم زائر على الصف أو على الطلبات، فمش ممكن نتأكد.">مش واضح</span>';
+  /* «قديم» reads as a fact about the row, not a question he has to answer: the add is older
+     than the day orders started carrying a visitor id. */
+  return '<span class="ce-state is-unknown" title="الصف ده أقدم من التتبع الجديد: مفيش رقم زائر على الطلب اللي جنبه، فمش ممكن نتأكد لو بقى طلب.">قديم</span>';
 }
 
 function cartScreen() {
