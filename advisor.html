@@ -7,13 +7,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#111827">
 <meta name="description" content="مساعد الدولي لاختيار العدد والأدوات الصناعية المناسبة حسب المهمة والخامة ومعدل الاستخدام. إرشادات لاختيار العدد اليدوية والكهربائية من متجر الدولي في طنطا، مصر.">
-<link rel="canonical" href="https://aldawly-website.pages.dev/assistant.html">
+<link rel="canonical" href="https://aldawly-website.pages.dev/assistant">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ar_EG">
 <meta property="og:site_name" content="الدولي — عدد أصلية ومستوردة">
 <meta property="og:title" content="الدولي — عدد أصلية ومستوردة | مساعد اختيار العدد">
 <meta property="og:description" content="استخدم مرشد اختيار العدد من الدولي لتحديد الأداة المناسبة حسب المهمة والخامة ومعدل الاستخدام، ثم تواصل مع المتجر.">
-<meta property="og:url" content="https://aldawly-website.pages.dev/assistant.html">
+<meta property="og:url" content="https://aldawly-website.pages.dev/assistant">
 <meta property="og:image" content="https://aldawly-website.pages.dev/assets/store-hero.png">
 <meta name="twitter:card" content="summary_large_image">
 <title>الدولي — عدد أصلية ومستوردة | مساعد اختيار العدد</title>
@@ -59,12 +59,12 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 <script>if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(error => console.warn("App offline support:", error))); }</script>
  <script src="site-routing.js?v=92d220a5"></script>
 <link rel="stylesheet" href="assistant-widget.css?v=07be06fe">
-<meta http-equiv="refresh" content="0;url=assistant.html"><script>window.location.replace("assistant.html");</script>
+<meta http-equiv="refresh" content="0;url=/assistant"><script>window.location.replace("/assistant");</script>
 <link rel="stylesheet" href="dawly-nexus.css?v=b040a9f1">
 </head>
 <body class="dawly-assistant-page" data-assistant-page="true">
 <header><div class="wrap">
-<div class="top"><div class="brand"><span class="brand-main">الدولي</span><span class="brand-tagline">عدد أصلية ومستوردة</span></div><span class="tag">مساعد اختيار العدد الذكي</span><a href="products.html" style="color:#fff;text-decoration:underline">العودة للمتجر</a></div>
+<div class="top"><div class="brand"><span class="brand-main">الدولي</span><span class="brand-tagline">عدد أصلية ومستوردة</span></div><span class="tag">مساعد اختيار العدد الذكي</span><a href="/products" style="color:#fff;text-decoration:underline">العودة للمتجر</a></div>
 <h1>اختار العِدّة المناسبة لشغلك</h1>
 <p>جاوب على كام سؤال بسيط، وخد ترشيح مبدئي لنوع الأداة والمواصفات اللي تدور عليها قبل الشراء.</p>
 </div></header>
@@ -158,7 +158,7 @@ const catalog=Array.isArray(window.DAWLY_PRODUCTS)?window.DAWLY_PRODUCTS:[];
  const matched=scored.map(entry=>entry.item);
  const productBox=document.getElementById('matchedProducts'); productBox.style.display='block';
  productBox.innerHTML=matched.length
- ? `<h3>منتجات من كتالوج الدولي الأقرب لاحتياجك</h3><div class="matched-grid">${matched.map(item=>`<div class="matched-item"><b>${escapeHTML(cleanProductName(item.name))}</b><small>${escapeHTML(item.cat)} · ${escapeHTML(cleanProductCopy(item.desc).slice(0,130))}</small><strong>${escapeHTML(formatAdvisorPrice(item.price||'السعر عند الاستفسار'))}</strong><br><a href="product.html?id=${encodeURIComponent(item.id)}">عرض المنتج في المتجر</a></div>`).join('')}</div>`
+ ? `<h3>منتجات من كتالوج الدولي الأقرب لاحتياجك</h3><div class="matched-grid">${matched.map(item=>`<div class="matched-item"><b>${escapeHTML(cleanProductName(item.name))}</b><small>${escapeHTML(item.cat)} · ${escapeHTML(cleanProductCopy(item.desc).slice(0,130))}</small><strong>${escapeHTML(formatAdvisorPrice(item.price||'السعر عند الاستفسار'))}</strong><br><a href="/product?id=${encodeURIComponent(item.id)}">عرض المنتج في المتجر</a></div>`).join('')}</div>`
  : '<b>لم نجد منتجًا مطابقًا بدرجة كافية في الكتالوج الحالي. أرسل احتياجك للدولي لمساعدتك في اختيار البديل.</b><p><a href="https://wa.me/201024787222">اسألنا على واتساب</a></p>';
  document.getElementById('copy').addEventListener('click',async()=>{
 const t=`احتياجي من الدولي:\nالأداة المقترحة: ${r.name}\nنوع الشغل: ${document.getElementById('task').selectedOptions[0].text}\nالخامة: ${material}\nمعدل الاستخدام: ${document.getElementById('frequency').selectedOptions[0].text}\nالتشغيل: ${p}\nالميزانية: ${budget||'غير محددة'}\nتفاصيل: ${details||'لا يوجد'}`;
@@ -170,7 +170,7 @@ if (Array.isArray(event.detail)) window.DAWLY_PRODUCTS = event.detail;
 });
 </script>
 <script type="module" src="product-cloud.js?v=7775975f"></script>
-<script src="assistant-widget.js?v=8a1f3c7"></script>
+<script src="assistant-widget.js?v=fc10c9f7"></script>
 <script type="module" src="visitor-counter.js?v=d36d0c6f"></script>
 <script src="/scroll-chrome.js?v=fe15d6d8" defer></script>
 </body></html>

@@ -48,7 +48,7 @@ function card(p){
  var url=/^https?:\/\//i.test(String(rawUrl))?String(rawUrl):"";
  var ids=Array.isArray(p.imageIds)?p.imageIds:[];
  var iid=p.imageId||p.imageID||ids.find(Boolean)||p._docId||p.id||"";
- var href="product.html?id="+encodeURIComponent(p.id);
+ var href="/product?id="+encodeURIComponent(p.id);
  var im=url?'<img src="'+esc(url)+'" alt="'+name+'" loading="eager">':iid?'<img data-bot-image="'+esc(iid)+'" alt="'+name+'" loading="eager">':'<span class="dawly-bot-image-missing">صورة المنتج غير مسجلة</span>';
  return '<a class="dawly-bot-product" href="'+href+'" target="_blank" rel="noopener noreferrer" aria-label="عرض تفاصيل '+name+'"><div class="dawly-bot-product-img">'+im+'</div><div class="dawly-bot-product-info"><strong>'+name+'</strong><small>'+esc(p.brand||p.cat||"من كتالوج الدولي")+'</small><b>'+price(p)+'</b><span class="dawly-bot-product-open">عرض المنتج ←</span></div></a>';
 }
@@ -213,11 +213,11 @@ if(contactPanel){
   syncContactMenu();
 }
 if(!fullPage){
-  launcher.addEventListener("click",function(){window.location.href="assistant.html";});
+  launcher.addEventListener("click",function(){window.location.href="/assistant";});
   launcher.classList.add("dawly-prompt-visible");
 
 }
-document.getElementById("dawlyBotClose").addEventListener("click",function(){if(fullPage){window.location.href="index.html";return;}opened=false;panel.hidden=true;});
+document.getElementById("dawlyBotClose").addEventListener("click",function(){if(fullPage){window.location.href="/";return;}opened=false;panel.hidden=true;});
 document.getElementById("dawlyBotForm").addEventListener("submit",function(e){e.preventDefault();send(document.getElementById("dawlyBotInput").value);});
 /* Voice input using the browser's Arabic speech recognition. */
 var mic=document.getElementById("dawlyBotMic"),imageButton=document.getElementById("dawlyBotCamera"),imageInput=document.getElementById("dawlyBotImageInput");

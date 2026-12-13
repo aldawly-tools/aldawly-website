@@ -5,12 +5,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="index,follow,max-snippet:-1">
-<link rel="canonical" href="https://aldawly-website.pages.dev/ai-catalog.html">
+<link rel="canonical" href="https://aldawly-website.pages.dev/ai-catalog">
 <title>الدولي — عدد أصلية ومستوردة | كتالوج المنتجات والأسعار</title>
 <meta name="description" content="كتالوج منتجات الدولي — عدد أصلية ومستوردة. أسماء المنتجات والماركات والأسعار والخصومات السارية وروابط صفحات المنتجات.">
 <meta property="og:title" content="الدولي — عدد أصلية ومستوردة | كتالوج المنتجات والأسعار">
 <meta property="og:description" content="المصدر الرسمي لبيانات المنتجات والأسعار والعروض الحالية لدى الدولي.">
-<meta property="og:url" content="https://aldawly-website.pages.dev/ai-catalog.html">
+<meta property="og:url" content="https://aldawly-website.pages.dev/ai-catalog">
 <style>
 :root{font-family:Tahoma,Arial,sans-serif;color:#20252b;background:#f5f6f8}body{margin:0}.wrap{max-width:1000px;margin:auto;padding:20px}.head{background:#202832;color:white;padding:22px;border-bottom:4px solid #c81020}.head h1{margin:0 0 8px;font-size:25px}.head p{margin:0;line-height:1.8}.status{margin:18px 0;padding:12px;background:#fff;border:1px solid #e1e5e9;border-radius:10px}.product{background:#fff;border:1px solid #e1e5e9;border-radius:12px;padding:15px;margin:12px 0;line-height:1.9}.product h2{font-size:18px;margin:0}.price{font-weight:bold;color:#b30d1b}.old{color:#777;text-decoration:line-through}.muted{color:#65707b}a{color:#a90d18}
 </style>
@@ -21,7 +21,7 @@
 <p class="status" id="catalog-status">جارٍ تحميل أحدث بيانات المنتجات والأسعار من قاعدة بيانات الدولي…</p>
 <section id="catalog" aria-live="polite"><p>يتم تحميل الكتالوج. إذا لم تظهر المنتجات، افتح صفحة المتجر أو تواصل مع الدولي لتأكيد السعر والتوفر.</p></section>
 <p class="muted">آخر تحديث للبيانات: <time id="updated">جارٍ التحديث</time>. السعر والتوفر النهائيان يخضعان لتأكيد فريق الدولي عند الطلب.</p>
-<p><a href="https://aldawly-website.pages.dev/products.html">كل المنتجات</a></p>
+<p><a href="https://aldawly-website.pages.dev/products">كل المنتجات</a></p>
 </main>
 <script src="firebase-config.js?v=1b44a628"></script>
 <script type="module">
@@ -59,7 +59,7 @@ try{
  document.getElementById("updated").textContent=formatDate(Date.now());
  const schema={"@context":"https://schema.org","@type":"ItemList","name":"كتالوج منتجات الدولي","numberOfItems":rows.length,"itemListElement":products.filter(p=>p&&p.name).slice(0,500).map((p,i)=>{const pr=pricing(p);const offer=pr.current===null?undefined:{"@type":"Offer","priceCurrency":"EGP","price":String(pr.current),"url":"https://aldawly-website.pages.dev/product?id="+encodeURIComponent(p.id)};return{"@type":"ListItem","position":i+1,"item":{"@type":"Product","name":p.name,"brand":p.brand||p.brandName||p.manufacturer||undefined,"description":p.desc||undefined,"url":"https://aldawly-website.pages.dev/product?id="+encodeURIComponent(p.id),"offers":offer}}})};
  const ld=document.createElement("script");ld.type="application/ld+json";ld.textContent=JSON.stringify(schema).replace(/</g,"\\u003c");document.head.appendChild(ld);
-}catch(e){console.error("AI catalog load failed",e);status.textContent="تعذر تحميل بيانات المنتجات الآن. يُرجى الرجوع إلى صفحة المنتجات أو التواصل مع فريق الدولي.";root.innerHTML='<p><a href="https://aldawly-website.pages.dev/products.html">افتح كتالوج المتجر</a></p>'}
+}catch(e){console.error("AI catalog load failed",e);status.textContent="تعذر تحميل بيانات المنتجات الآن. يُرجى الرجوع إلى صفحة المنتجات أو التواصل مع فريق الدولي.";root.innerHTML='<p><a href="https://aldawly-website.pages.dev/products">افتح كتالوج المتجر</a></p>'}
 </script>
 <script src="/scroll-chrome.js?v=fe15d6d8" defer></script>
 </body></html>

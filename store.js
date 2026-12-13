@@ -657,7 +657,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       const key=entry[0], label=entry[1];
       const link=templates.has(key)?templates.get(key):document.createElement("a");
       link.className="brand-word brand-tile";
-      link.href=brandPageFor(label)||("products.html?brand="+encodeURIComponent(label)+"#productGrid");
+      link.href=brandPageFor(label)||("/products?brand="+encodeURIComponent(label)+"#productGrid");
       link.dataset.brandTarget=link.href;
       link.setAttribute("aria-label","منتجات "+label);
       link.removeAttribute("aria-disabled");
@@ -736,7 +736,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       // wait until the row is actually in view (see observeCloudImages).
       const eagerImage = index < 4 ? 'src="' + escapeHtml(cloudImageSrc(getProductImageId(item))) + '" ' : '';
       const name = cleanProductName(item.name);
-      const url = "product.html?id=" + encodeURIComponent(String(item.id));
+      const url = "/product?id=" + encodeURIComponent(String(item.id));
       const rissFallback = normalizeBrand(productBrand(item)) === "riss" ? "assets/brands/riss.webp" : "";
       const image = item.image
         ? '<img src="' + escapeHtml(item.image) + '"' + (getProductImageId(item) ? ' data-cloud-image="' + escapeHtml(getProductImageId(item)) + '"' : '') + ' alt="' + escapeHtml(name) + '" width="300" height="300" '+imagePriority+' decoding="async" draggable="false">'
@@ -1106,7 +1106,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
         + '<p style="margin:0;max-width:54ch;font:600 14.5px/1.9 Cairo,Arial,sans-serif;color:#4b5563">قائمة منتجات ' + escapeHtml(emptyBrandLabel) + ' بتتزامن مع المتجر حاليًا وبتظهر هنا أول ما تخلص. لو مستعجل على حاجة من ' + escapeHtml(emptyBrandLabel) + '، كلّمنا على واتساب ونسأل لك عليها.</p>'
         + '<div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center">'
         + '<a class="button-primary" href="https://wa.me/201024787222?text=' + encodeURIComponent("أنا عايز أستفسر عن منتجات " + emptyBrandLabel) + '" target="_blank" rel="noopener">اسأل عن ' + escapeHtml(emptyBrandLabel) + ' على واتساب</a>'
-        + '<a class="brand-hero-secondary" href="products.html">كل المنتجات</a>'
+        + '<a class="brand-hero-secondary" href="/products">كل المنتجات</a>'
         + '</div></div>'
       : '<p class="empty-cart">' + emptyMessage + '</p>';
     const shown = filtered.slice(0, visibleProductCount);
@@ -1127,7 +1127,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
           : rissFallback
             ? '<img src="' + rissFallback + '" alt="RISS German Technology" width="300" height="300" '+imagePriority+' decoding="async" draggable="false" class="brand-product-fallback">'
             : '<span class="product-placeholder" aria-hidden="true">' + escapeHtml(item.icon || "🔧") + '</span>';
-      const detailUrl = "product.html?id=" + encodeURIComponent(String(item.id));
+      const detailUrl = "/product?id=" + encodeURIComponent(String(item.id));
       const pricing = productPricing(item);
       const legacyCompare = parsePrice(item.oldPrice ?? item.compareAtPrice ?? item.originalPrice);
       const currentPrice = pricing.current;
@@ -1178,7 +1178,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       offersGrid.innerHTML = activeOffers.map(function(item) {
         const name = cleanProductName(item.name);
         const pricing = productPricing(item);
-        const detailUrl = "product.html?id=" + encodeURIComponent(String(item.id));
+        const detailUrl = "/product?id=" + encodeURIComponent(String(item.id));
         const visual = item.image
           ? '<img src="' + escapeHtml(item.image) + '" alt="' + escapeHtml(name) + '" width="300" height="300" loading="lazy" decoding="async">'
           : getProductImageId(item)
@@ -1640,7 +1640,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     }
     if (productPricing(item).current === null) {
       alert("سعر «" + cleanProductName(item.name) + "» عند الاستفسار. اطلبه بالتواصل معانا وهنأكدلك السعر.");
-      window.location.href = "product.html?id=" + encodeURIComponent(String(item.id));
+      window.location.href = "/product?id=" + encodeURIComponent(String(item.id));
       return;
     }
     if (Number.isInteger(item.stock) && item.stock >= 0 && item.stock === 0) {
@@ -1781,7 +1781,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     const id = String(button.dataset.shareProduct || "");
     const item = products.find(function (entry) { return String(entry.id) === id; });
     if (!item) return;
-    const url = new URL("product.html?id=" + encodeURIComponent(id), window.location.href).toString();
+    const url = new URL("/product?id=" + encodeURIComponent(id), window.location.href).toString();
     window.DAWLY_PREPARE_PRODUCT_SHARE(item, url, button);
   }, {passive:true});
 
@@ -1822,7 +1822,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
         '<p class="quick-view-description">' + escapeHtml(description) + '</p>' +
         (specs ? '<div class="quick-view-specs">' + escapeHtml(specs) + '</div>' : '') +
         '<div class="quick-view-price">' + (productPricing(item).percent ? '<strong>'+escapeHtml(money(productPricing(item).current))+'</strong><del>'+escapeHtml(money(productPricing(item).base))+'</del><em class="product-discount">خصم '+arabicDigits(productPricing(item).percent)+'٪</em>' : escapeHtml(formatPrice(item.price))) + (item.saleByPiece === true ? '<small class="product-price-note" style="display:inline-block;margin-inline-start:8px;padding:5px 9px;border:1px solid #f2c4c8;border-radius:8px;background:#fff3f4;color:#b20f1b;font-size:12px;font-weight:900">متاح البيع بالقطعة</small>' : '') + '</div>' +
-        '<div class="quick-view-actions"><a class="quick-view-details" href="product.html?id=' + encodeURIComponent(String(item.id)) + '">عرض التفاصيل الكاملة</a>' +
+        '<div class="quick-view-actions"><a class="quick-view-details" href="/product?id=' + encodeURIComponent(String(item.id)) + '">عرض التفاصيل الكاملة</a>' +
         '<button class="button-primary" type="button" data-add="' + escapeHtml(item.id) + '"' + (soldOut ? ' disabled' : '') + '>' + (soldOut ? 'غير متاح حاليًا' : 'أضف إلى السلة') + '</button></div></div>';
       modal.classList.add("is-open");
       document.body.classList.add("quick-view-open");
@@ -1841,7 +1841,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       const id = String(shareButton.dataset.shareProduct || "");
       const item = products.find(function (entry) { return String(entry.id) === id; });
       if (!item) { alert("تعذر تحميل بيانات المنتج للمشاركة. حدّث الصفحة وحاول مرة أخرى."); return; }
-      const productUrl = new URL("product.html?id=" + encodeURIComponent(id), window.location.href).toString();
+      const productUrl = new URL("/product?id=" + encodeURIComponent(id), window.location.href).toString();
       const name = cleanProductName(item.name);
       const description = cleanProductCopy(item.desc || item.specs || "للاستفسار عن المواصفات والتوفر تواصل مع متجر الدولي.");
       const caption = [
@@ -2409,7 +2409,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
         return String(entry.id) === String(line.id) || (entry._docId !== undefined && String(entry._docId) === String(line.id));
       });
       if (!item) return "";
-      const productUrl = new URL("product.html?id=" + encodeURIComponent(item.id), window.location.href).toString();
+      const productUrl = new URL("/product?id=" + encodeURIComponent(item.id), window.location.href).toString();
       const itemPricing = cartLinePricing(item, line);
       const price = itemPricing.current;
       const brand = productBrand(item);

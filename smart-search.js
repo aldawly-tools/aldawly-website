@@ -236,7 +236,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
   }
   function go(p) {
     if(!p) return;
-    window.location.href="product.html?id="+encodeURIComponent(String(p.id));
+    window.location.href="/product?id="+encodeURIComponent(String(p.id));
   }
   function render() {
     var terms=norm(input.value).split(" ").filter(Boolean);

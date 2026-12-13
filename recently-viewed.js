@@ -58,7 +58,7 @@ function render(){
   const brand=(p&&(p.brand||p.catGroup||p.cat))||x.brand||x.cat||"منتجات";
   const image=(p&&p.image)||x.image||"";
   const imageId=(p&&p.imageId)||x.imageId||"";
-  const url="product.html?id="+encodeURIComponent(x.id);
+  const url="/product?id="+encodeURIComponent(x.id);
   const img=image?'<img src="'+esc(image)+'" alt="'+esc(name)+'" loading="lazy">':imageId?'<img data-recent-cloud-image="'+esc(imageId)+'" alt="'+esc(name)+'" loading="lazy">':'<span class="recent-view-placeholder">🧰</span>';
   return '<a class="recent-view-card" href="'+url+'"><span class="recent-view-image">'+img+'</span><span class="recent-view-info"><small>'+esc(brand)+'</small><strong>'+esc(name)+'</strong>'+priceHTML(p,x)+'</span></a>';
  }).join("");

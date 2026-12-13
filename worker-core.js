@@ -974,13 +974,13 @@ body{margin:0;font-family:Cairo,Tahoma,Arial,sans-serif;background:#f4f6f8;color
 <body>
 <header class="nf-head"><div class="nf-wrap">
 <a class="nf-brand" href="/"><b>الدولي</b><small>عدد أصلية ومستوردة</small></a>
-<nav class="nf-nav"><a href="/">الرئيسية</a><a href="/products.html">المنتجات</a><a href="/advisor.html">الدعم الفني</a></nav>
+<nav class="nf-nav"><a href="/">الرئيسية</a><a href="/products">المنتجات</a><a href="/advisor">الدعم الفني</a></nav>
 </div></header>
 <main class="nf-main"><div class="nf-card">
 <div class="nf-icon" aria-hidden="true">🔧</div>
 <h1>المنتج ده مش موجود</h1>
 <p>يمكن الرابط قديم أو المنتج اتشال من المتجر. تصفح باقي المنتجات، أو اسألنا على واتساب وهنساعدك تلاقي البديل.</p>
-<div class="nf-actions"><a class="nf-btn" href="/products.html">تصفح كل المنتجات</a><a class="nf-btn nf-btn-wa" href="https://wa.me/201024787222" target="_blank" rel="noopener">اسألنا على واتساب</a></div>
+<div class="nf-actions"><a class="nf-btn" href="/products">تصفح كل المنتجات</a><a class="nf-btn nf-btn-wa" href="https://wa.me/201024787222" target="_blank" rel="noopener">اسألنا على واتساب</a></div>
 </div></main>
 <footer class="nf-foot">الدولي — عدد أصلية ومستوردة — طنطا، الغربية</footer>
 </body></html>`;
@@ -1197,7 +1197,7 @@ function productImageUrls(product) {
 function buildProductSitemap(products) {
   const fixed = [
     SITE + "/",
-    SITE + "/products.html",
+    SITE + "/products",
     SITE + "/assistant",
     SITE + "/brands",
     SITE + "/brands/wurth",
@@ -4933,13 +4933,23 @@ function json(body, status) {
 
 async function serveStore(request, env, ctx) {
     const url = new URL(request.url);
+    /* لينك قديم بصيغة .html (بوكمارك، QR مطبوع، لينك على فيسبوك): سيرفر Pages بيرد 308،
+       والمتصفح اللي لسه عليه نسخة قديمة من الـ service worker بيفشل معاها (ERR_FAILED).
+       فبنجيب الصفحة النضيفة هنا وبنرجّعها 200 على نفس اللينك. */
+    if (/\.html$/i.test(url.pathname) && !/^\/(admin|panel)(\/|\.html$)/i.test(url.pathname)) {
+      const pretty = url.pathname.replace(/\/index\.html$/i, "/").replace(/\.html$/i, "");
+      try {
+        const direct = await env.ASSETS.fetch(new Request(new URL(pretty + url.search, url.origin).toString(), request));
+        if (direct && direct.status === 200) return direct;
+      } catch (_) {}
+    }
     if (url.pathname.startsWith("/go/")) {
       let id = "";
       try { id = decodeURIComponent(url.pathname.slice(4)); } catch (_) {}
       if (!id || id.length > 120 || id.includes("/") || id === "." || id === "..") {
         return new Response("QR link not valid", {status:404, headers:{"content-type":"text/plain; charset=utf-8","cache-control":"no-store"}});
       }
-      const target = new URL("/product.html", url.origin);
+      const target = new URL("/product", url.origin);
       target.searchParams.set("id", id);
       return new Response(null, {status:302, headers:{"location":target.toString(),"cache-control":"no-store"}});
     }

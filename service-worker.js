@@ -1,10 +1,8 @@
-const CACHE_NAME = "aldawly-tools-v38-maint-lite";
+const CACHE_NAME = "aldawly-tools-v39-pretty-links";
 const APP_SHELL = [
   "/",
-  "/index.html",
-  "/products.html",
+  "/products",
   "/offline",
-  "/offline.html",
   "/assets/app-icon-192.png",
   "/assets/app-icon-512.png",
   "/assets/app-icon-maskable-512.png"
