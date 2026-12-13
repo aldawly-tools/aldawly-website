@@ -3842,10 +3842,21 @@ function loadHomeData() {
 /* The switch he uses to close the shop while he works on the site. It is stored on the
    server, so it holds for every visitor and for as long as he leaves it on; this panel is
    never closed by it, which is how he opens the shop again. */
+/* الحالة اللي الموقع نفسه بيشتغل بيها فعليًا — من غير كاش ولا نسخة قديمة. */
+async function publicStoreState() {
+  const response = await fetchWithTimeout("/api/store-status?t=" + Date.now(), {
+    cache: "no-store",
+    headers: { accept: "application/json" }
+  }, 8000);
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(payload.error || ("HTTP " + response.status));
+  return { closed: !!payload.closed, until: Number(payload.until) || 0, updatedAt: Number(payload.updatedAt) || 0 };
+}
+
 async function loadStoreState() {
   state.storeStateError = null;
   try {
-    const response = await fetchWithTimeout("/api/admin/store-status", {
+    const response = await fetchWithTimeout("/api/admin/store-status?t=" + Date.now(), {
       cache: "no-store",
       headers: { accept: "application/json", authorization: "Bearer " + await token() }
     }, 8000);
@@ -3860,12 +3871,17 @@ async function loadStoreState() {
   }
 }
 
+/* مفيش "اتقفل" قبل ما الموقع يبقى مقفول فعلًا: بنسجّل الحالة، وبعدين بنسأل الرابط العام
+   (من غير كاش) لحد ما يجاوب بالحالة الجديدة، والشريط بيفضل على "بيتغيّر" في الوقت ده. */
 async function setStoreClosed(closed, untilMs) {
   if (state.storeBusy) return;
   state.storeBusy = true;
+  state.storePending = { closed: !!closed, until: closed && untilMs ? Number(untilMs) : 0 };
+  state.storeSheet = false;
   render();
+  let served = null;
   try {
-    const response = await fetchWithTimeout("/api/admin/store-status", {
+    const response = await fetchWithTimeout("/api/admin/store-status?t=" + Date.now(), {
       method: "POST",
       cache: "no-store",
       headers: { "content-type": "application/json", accept: "application/json", authorization: "Bearer " + await token() },
@@ -3873,14 +3889,26 @@ async function setStoreClosed(closed, untilMs) {
     }, 12000);
     const payload = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(payload.error || ("HTTP " + response.status));
-    state.storeState = { closed: !!payload.closed, until: Number(payload.until) || 0, updatedAt: Number(payload.updatedAt) || 0 };
+    for (let i = 0; i < 14; i++) {
+      try { served = await publicStoreState(); } catch (_) { served = null; }
+      if (served && served.closed === !!closed) break;
+      await new Promise(resolve => setTimeout(resolve, 400));
+    }
     state.storeConfirm = false;
-    state.storeSheet = false;
+    if (served && served.closed === !!closed) {
+      state.storeState = served;
+      state.storeStateError = null;
+      toast(closed ? "المتجر مقفول دلوقتي — الموقع بيقول كده" : "المتجر رجع يفتح — الموقع بيقول كده", closed ? "err" : "ok");
+    } else {
+      if (served) state.storeState = served;
+      state.storeStateError = "الحالة اتسجلت بس الموقع لسه بيرد بالحالة القديمة";
+      toast("اتسجلت، بس الموقع لسه بيجيب الحالة القديمة", "err");
+    }
     scheduleStoreTicker();
-    toast(closed ? "المتجر مقفول دلوقتي" : "المتجر رجع يفتح", closed ? "err" : "ok");
   } catch (error) {
     toast("تعذر تغيير حالة المتجر: " + errorText(error), "err");
   } finally {
+    state.storePending = null;
     state.storeBusy = false;
     state.storeStateReady = true;
     render();
@@ -3910,8 +3938,11 @@ function storeStrip() {
   const info = state.storeState;
   const known = state.storeStateReady || !!state.storeStateError;
   const closed = !!(info && info.closed);
-  const dot = !known ? "#8b96a2" : closed ? "#d71920" : "#16834a";
-  const text = !known
+  const pending = state.storePending;
+  const dot = pending ? "#c98a12" : !known ? "#8b96a2" : closed ? "#d71920" : "#16834a";
+  const text = pending
+    ? (pending.closed ? "بنقفل المتجر…" : "بنفتح المتجر…") + " بنتأكد من الموقع"
+    : !known
     ? "بنجيب حالة المتجر…"
     : closed
       ? "المتجر مقفول — " + (info && info.until ? (storeTimeLeft() || "هيفتح دلوقتي") : "مقفول لحد ما تفتحه")
@@ -4272,7 +4303,7 @@ $("#view").addEventListener("click", event => {
     if (product) openEditor(product);
     return;
   }
-  if (target.closest("#storeStrip")) { state.storeSheet = !state.storeSheet; render(); return; }
+  if (target.closest("#storeStrip")) { if (state.storeBusy) return; state.storeSheet = !state.storeSheet; render(); return; }
   if (target.closest("#storeRetry")) { state.storeStateReady = false; state.storeStateError = null; render(); loadStoreState(); return; }
   if (target.closest("#addProduct") || target.closest("#homeAddProduct")) { openEditor(null); return; }
   const goto = target.closest("[data-goto-tab]");

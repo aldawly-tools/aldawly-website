@@ -1,4 +1,4 @@
-const CACHE_NAME = "aldawly-tools-v36-closed-shop";
+const CACHE_NAME = "aldawly-tools-v37-maint-lite";
 const APP_SHELL = [
   "/",
   "/index.html",
@@ -71,7 +71,9 @@ self.addEventListener("fetch", event => {
   if (requestUrl.pathname === "/push-optin" || requestUrl.pathname === "/push-optin.html") return;
   // Respect the site's Cache-Control headers so versioned JS/CSS and images
   // can use the browser HTTP cache on repeat visits.
-  const networkRequest = request.mode === "navigate" ? new Request(request, { cache: "no-store" }) : request;
+  /* redirect:"follow" مقصودة: نسخة طلب التنقّل بتاخد redirect:"manual" من المتصفح،
+     والرد بيبقى opaqueredirect من غير أي محتوى، فالصفحة تطلع "مفيش استجابة". */
+  const networkRequest = request.mode === "navigate" ? new Request(request, { cache: "no-store", redirect: "follow" }) : request;
   if (request.mode === "navigate") {
     event.respondWith((async () => {
       if (await storeIsClosedNow()) {
@@ -86,7 +88,7 @@ self.addEventListener("fetch", event => {
       return fetch(networkRequest).then(response => {
         if (response && response.ok) {
           const copy = response.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+          caches.open(CACHE_NAME).then(cache => cache.put(request, copy)).catch(() => {});
         }
         return response;
       }).catch(async () => {
@@ -106,7 +108,7 @@ self.addEventListener("fetch", event => {
   event.respondWith(fetch(networkRequest).then(response => {
     if (response && response.ok) {
       const copy = response.clone();
-      caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+      caches.open(CACHE_NAME).then(cache => cache.put(request, copy)).catch(() => {});
     }
     return response;
   }).catch(async () => {

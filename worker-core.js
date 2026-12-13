@@ -2109,10 +2109,16 @@ const STORE_PHONE_LOCAL = "0102 478 7222";
 const STORE_PHONE_SECOND = "201002878301";
 let storeStateCache = null;
 
+let siteStateTableReady = null;
 async function ensureSiteStateTable(env) {
   if (!env || !env.VISITS_DB) return null;
-  await env.VISITS_DB.prepare("CREATE TABLE IF NOT EXISTS site_state (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at INTEGER NOT NULL, updated_by TEXT)").run();
-  return env.VISITS_DB;
+  /* مرة واحدة لكل نسخة شغالة: الجدول موجود خلاص، وطلب القفل بيتقرأ طازة في كل مرة. */
+  if (!siteStateTableReady) {
+    siteStateTableReady = env.VISITS_DB.prepare("CREATE TABLE IF NOT EXISTS site_state (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at INTEGER NOT NULL, updated_by TEXT)").run()
+      .then(() => env.VISITS_DB)
+      .catch(() => { siteStateTableReady = null; return env.VISITS_DB; });
+  }
+  return siteStateTableReady;
 }
 
 /* القيمة المخزنة: "open" | "closed" (مقفول لحد ما يفتحه) | "closed:<ms>" (مقفول لحد وقت معين).
@@ -2167,8 +2173,10 @@ async function writeStoreState(env, closed, until, email) {
 }
 
 async function storeIsClosed(env) {
+  /* طازة في كل طلب: مفيش ثانية واحدة المتجر فيها مقفول في اللوحة وشغال في الموقع
+     (أو العكس). القراءة من D1 بتكلفة أقل من ميلي ثانية داخل كلاودفلير. */
   try {
-    const state = await readStoreState(env, false);
+    const state = await readStoreState(env, true);
     return !!(state && state.closed);
   } catch (_) {
     return false;
@@ -2177,6 +2185,22 @@ async function storeIsClosed(env) {
 
 /* Which requests are a storefront page. Only documents: the panel, the API, images, assets
    and the search-engine files keep answering while the shop is closed. */
+/* صفحات المتجر من غير كاش في المتصفح: القفل والفتح لازم يبانوا في أول تحميل بعد الضغط.
+   الصور والملفات المساعدة زي ما هي. */
+function withFreshDocumentCache(response) {
+  try {
+    if (!response || !response.headers) return response;
+    const type = String(response.headers.get("content-type") || "").toLowerCase();
+    if (!type.includes("text/html")) return response;
+    const headers = new Headers(response.headers);
+    headers.set("cache-control", "no-store, max-age=0");
+    headers.delete("expires");
+    return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+  } catch (_) {
+    return response;
+  }
+}
+
 function isStorefrontPageRequest(request, url) {
   const method = String(request.method || "GET").toUpperCase();
   if (method !== "GET" && method !== "HEAD") return false;
@@ -2197,45 +2221,80 @@ function isStorefrontPageRequest(request, url) {
 
 function closedStorePage() {
   const wa = "https://wa.me/" + STORE_PHONE + "?text=" + encodeURIComponent("السلام عليكم، المتجر مقفول للصيانة وعايز أستفسر عن عدد من الدولي");
-  const poster = "/assets/maint/maintenance-poster.jpg";
-  const video = "/assets/maint/maintenance-loop.mp4";
-  /* الصفحة هي الفيديو: في النص، ارتفاع كامل، من غير قص، بنفس أرضية الكليب الفاتحة. */
-  const box = "width:min(100vw,56.25vh);max-height:100vh;";
+  /* الصفحة دي بتتفتح على نت الموبايل الضعيف: مفيش حاجة تقيلة في طريقها.
+     البوستر ٨ كيلو، والكليب ١٠٠ كيلو وبيتحمّل بعد ما الصفحة تخلص ولو النت يستحمل،
+     وكل حاجة (الكلام والزرارين ولينك المتجر) بتترسم من الـ HTML نفسه قبل أي صورة. */
+  const posterJpg = "/assets/maint/maint-poster-420.jpg";
+  const posterWebp = "/assets/maint/maint-poster-420.webp";
+  const clip = "/assets/maint/maintenance-loop-480.mp4";
+  const css = [
+    '*{box-sizing:border-box}',
+    'html,body{margin:0;padding:0}',
+    'body{min-height:100vh;min-height:100dvh;background:#f4f5f7;color:#17191d;font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}',
+    'main{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px))}',
+    '.clip{position:relative;height:clamp(140px,calc(100dvh - 305px),calc(92vw * 16 / 9));aspect-ratio:9/16;border-radius:18px;overflow:hidden;background:#eceef2;flex:0 0 auto}',
+    '.clip::before{content:"الدولي";position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-size:clamp(24px,8vw,40px);font-weight:900;color:#d71920}',
+    '.clip img,.clip video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;border:0}',
+    '.clip video{opacity:0;transition:opacity .4s ease}',
+    '.clip video.on{opacity:1}',
+    '.line{margin:0;font-size:15.5px;font-weight:900;color:#3f4854}',
+    '.hint{margin:0;font-size:12px;font-weight:800;color:#7a838f;text-align:center}',
+    '.actions{display:flex;flex-direction:column;gap:8px;width:min(100%,420px);margin-top:2px}',
+    '.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border-radius:14px;font-size:14.5px;font-weight:900;text-decoration:none;border:1px solid transparent}',
+    '.btn.wa{background:#25d366;color:#06240f}',
+    '.btn.tel{background:#fff;color:#17191d;border-color:#d9dde3}',
+    '.enter{width:min(100%,420px);min-height:46px;border-radius:14px;border:1px dashed #c3c9d1;background:transparent;color:#414b57;font-family:inherit;font-size:13.5px;font-weight:900;cursor:pointer}',
+    '@media (prefers-reduced-motion:reduce){.clip video{display:none}}'
+  ].join('');
+  /* المتجر بيفتح تاني لوحده: الصفحة بتسأل السيرفر كل ٦ ثواني وبتحمّل المتجر أول ما يفتح،
+     وبترجع تسأل أول ما الشاشة ترجع تبان (لو الموبايل كان في الباكجراوند). */
+  const js = '<script>(function(){' +
+    'var p=location.pathname+location.search;' +
+    'function go(){location.replace(p)}' +
+    'var b=document.getElementById("enter");if(b){b.addEventListener("click",go)}' +
+    'var busy=false;' +
+    'function check(){if(busy){return}busy=true;' +
+      'fetch("/api/store-status",{cache:"no-store",headers:{accept:"application/json"}})' +
+      '.then(function(r){return r.json()})' +
+      '.then(function(d){if(d&&d.closed===false){go()}})' +
+      '.catch(function(){})' +
+      '.then(function(){busy=false})}' +
+    'setInterval(check,6000);' +
+    'document.addEventListener("visibilitychange",function(){if(!document.hidden){check()}});' +
+    'window.addEventListener("pageshow",function(e){if(e.persisted){check()}});' +
+    'window.addEventListener("online",check);' +
+    'var c=navigator.connection||{};' +
+    'var good=!c.saveData&&!/^(slow-)?2g$/.test(c.effectiveType||"")&&(c.downlink===undefined||c.downlink>=1.2);' +
+    'var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;' +
+    'if(good&&!reduced){window.addEventListener("load",function(){' +
+      'var v=document.getElementById("vid");if(!v){return}' +
+      'v.src="' + clip + '";' +
+      'var pl=v.play();if(pl&&pl.catch){pl.catch(function(){})}' +
+      'v.addEventListener("playing",function(){v.className="on"})' +
+    '})}' +
+  '})();<\/script>';
+  const waIcon = '<svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.2-1.8-.9-2-1-.3-.1-.5-.2-.7.1-.2.3-.8 1-.9 1.2-.2.2-.4.2-.6.1-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6.1-.1.3-.4.5-.5.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5-.1-.2-.7-1.6-.9-2.2-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.2.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.4M12 21.8h-.01a9.9 9.9 0 0 1-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4A9.9 9.9 0 0 1 2.1 12c0-5.4 4.4-9.9 9.9-9.9 2.6 0 5.1 1 7 2.9a9.8 9.8 0 0 1 2.9 7c0 5.4-4.4 9.8-9.9 9.8M20.5 3.5A11.8 11.8 0 0 0 12 0C5.5 0 .2 5.3 .2 11.9c0 2.1.5 4.1 1.6 5.9L0 24l6.3-1.6a11.9 11.9 0 0 0 5.7 1.4c6.5 0 11.9-5.3 11.9-11.9 0-3.2-1.2-6.2-3.4-8.4"/></svg>';
+  const telIcon = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M5 4h4l2 5-2.4 1.6a12.4 12.4 0 0 0 4.8 4.8L15 13l5 2v4a1 1 0 0 1-1.1 1A16.2 16.2 0 0 1 4 5.1 1 1 0 0 1 5 4z"/></svg>';
   return '<!doctype html><html lang="ar" dir="rtl"><head>' +
     '<meta charset="utf-8">' +
     '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">' +
     '<meta name="theme-color" content="#f4f5f7">' +
-    '<meta http-equiv="refresh" content="60">' +
+    '<meta name="robots" content="noindex">' +
+    '<meta http-equiv="refresh" content="45">' +
     '<title>المتجر تحت الصيانة · الدولي</title>' +
-    '<style>' +
-    '*{box-sizing:border-box}html,body{margin:0;padding:0}' +
-    'body{min-height:100vh;min-height:100dvh;background:#f4f5f7;color:#17191d;font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}' +
-    'main{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;padding:6px 0 16px}' +
-    '.clip{position:relative;' + box + '}' +
-    '.clip video,.clip img{width:100%;height:auto;max-height:100vh;display:block;background:#f4f5f7}' +
-    '.clip img{display:none}' +
-    '.line{margin:0;font-size:15px;font-weight:900;color:#4b5563;letter-spacing:.2px}' +
-    '.actions{display:flex;gap:10px;' + box + 'padding:0 10px}' +
-    '.btn{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border-radius:14px;font-size:14.5px;font-weight:900;text-decoration:none;border:1px solid transparent}' +
-    '.btn.wa{background:#25d366;color:#06240f}' +
-    '.btn.tel{background:#fff;color:#17191d;border-color:#d9dde3}' +
-    /* اللي طالب تقليل الحركة بيشوف البوستر بدل الفيديو */
-    '@media (prefers-reduced-motion: reduce){.clip video{display:none}.clip img{display:block}}' +
-    '</style></head><body><main>' +
+    '<style>' + css + '</style></head><body><main>' +
     '<div class="clip">' +
-      '<video src="' + video + '" poster="' + poster + '" autoplay muted loop playsinline preload="auto" aria-label="الدولي — عدد أصلية ومستوردة"></video>' +
-      '<img src="' + poster + '" alt="الدولي — عدد أصلية ومستوردة">' +
+      '<picture><source type="image/webp" srcset="' + posterWebp + '"><img src="' + posterJpg + '" alt="الدولي — عدد أصلية ومستوردة" width="420" height="747" decoding="async"></picture>' +
+      '<video id="vid" muted loop playsinline preload="none" poster="' + posterJpg + '" aria-hidden="true"></video>' +
     '</div>' +
     '<p class="line">راجعلك حالًا</p>' +
+    '<p class="hint">المتجر مقفول شوية للصيانة — هيرجع يفتح لوحده</p>' +
     '<div class="actions">' +
-      '<a class="btn wa" href="' + wa + '" rel="noopener">' +
-        '<svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.2-1.8-.9-2-1-.3-.1-.5-.2-.7.1-.2.3-.8 1-.9 1.2-.2.2-.4.2-.6.1-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6.1-.1.3-.4.5-.5.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5-.1-.2-.7-1.6-.9-2.2-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.2.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.4M12 21.8h-.01a9.9 9.9 0 0 1-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4A9.9 9.9 0 0 1 2.1 12c0-5.4 4.4-9.9 9.9-9.9 2.6 0 5.1 1 7 2.9a9.8 9.8 0 0 1 2.9 7c0 5.4-4.4 9.8-9.9 9.8M20.5 3.5A11.8 11.8 0 0 0 12 0C5.5 0 .2 5.3 .2 11.9c0 2.1.5 4.1 1.6 5.9L0 24l6.3-1.6a11.9 11.9 0 0 0 5.7 1.4c6.5 0 11.9-5.3 11.9-11.9 0-3.2-1.2-6.2-3.4-8.4"/></svg>' +
-        'كلمنا على واتساب</a>' +
-      '<a class="btn tel" href="tel:+' + STORE_PHONE_SECOND + '">' +
-        '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M5 4h4l2 5-2.4 1.6a12.4 12.4 0 0 0 4.8 4.8L15 13l5 2v4a1 1 0 0 1-1.1 1A16.2 16.2 0 0 1 4 5.1 1 1 0 0 1 5 4z"/></svg>' +
-        'اتصل بالمحل</a>' +
+      '<a class="btn wa" href="' + wa + '" rel="noopener">' + waIcon + 'كلمنا على واتساب</a>' +
+      '<a class="btn tel" href="tel:+' + STORE_PHONE_SECOND + '">' + telIcon + 'اتصل بالمحل</a>' +
     '</div>' +
-    '</main></body></html>';
+    '<button class="enter" id="enter" type="button">دخول المتجر</button>' +
+    '</main>' + js + '</body></html>';
 }
 
 function closedStoreResponse(request, url) {
@@ -2243,8 +2302,9 @@ function closedStoreResponse(request, url) {
   const headers = {
     "content-type": "text/html; charset=utf-8",
     "cache-control": "no-store, max-age=0",
-    "retry-after": "120",
+    "retry-after": "30",
     "x-store-closed": "1",
+    "x-robots-tag": "noindex",
     "x-content-type-options": "nosniff",
     "x-frame-options": "SAMEORIGIN",
     "referrer-policy": "strict-origin-when-cross-origin"
@@ -5075,7 +5135,7 @@ export default {
       const closed = closedStoreResponse(request, url);
       if (closed) return closed;
     }
-    const response = await serveStore(request, env, ctx);
+    const response = withFreshDocumentCache(await serveStore(request, env, ctx));
     // Counting never delays the page: the write runs after the response is on its way.
     recordPageview(request, env, ctx, url, response);
     return response;
