@@ -1,6 +1,6 @@
 {
  "generatedAt": "2026-12-13T07:00:00Z",
- "count": 205,
+ "count": 214,
  "images": [
   "100_1795196867058_0",
   "101_1795204757940_0",
@@ -199,13 +199,22 @@
   "brand_logo_beta",
   "brand_logo_bosch",
   "brand_logo_elora",
+  "brand_logo_gesipa",
   "brand_logo_hazet",
   "brand_logo_knipex",
+  "brand_logo_koken",
   "brand_logo_luxtools",
+  "brand_logo_modeco",
   "brand_logo_nes",
+  "brand_logo_nissad",
+  "brand_logo_normex",
+  "brand_logo_ozito",
   "brand_logo_riss",
+  "brand_logo_swag",
+  "brand_logo_te_tools",
   "brand_logo_usag",
   "brand_logo_wera",
+  "brand_logo_workpro",
   "brand_logo_wurth"
  ],
  "logos": {
