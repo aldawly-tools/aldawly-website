@@ -97,7 +97,7 @@ const D1_CATALOG_ID = "repo-v1";
    at most ~24 times a day instead of on every request. An admin change never waits for it:
    the purge and the product-save endpoint call loadProducts with force, which skips both the
    D1 copy and the edge copy. */
-const D1_CATALOG_TRUST_MS = 60 * 60 * 1000;
+const D1_CATALOG_TRUST_MS = 5 * 60 * 1000;
 /* Every key the catalogue can be cached under. The versions are bumped when the shape of the
    catalogue changes, so a stuck entry under an old version cannot pin the shop to an old
    catalogue. */
@@ -139,6 +139,17 @@ async function writeD1Catalog(env, products) {
   }
   await env.DB.prepare("INSERT INTO catalog_blob (id, synced_at, product_count, data_json) VALUES (?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET synced_at = excluded.synced_at, product_count = excluded.product_count, data_json = excluded.data_json").bind(D1_CATALOG_ID, Date.now(), products.length, body).run();
   return true;
+}
+/* The revision of the catalogue the shop is serving. It is the moment the D1 copy was
+   written, and it changes on every save, so a cache key built from it can never outlive a
+   price change (the edge cache is per-datacentre, so clearing it on save was never enough).
+   One single-row read, and the caller gets a number it can also hand to the browser. */
+async function catalogRevision(env) {
+  try {
+    if (!env || !env.DB) return 0;
+    const row = await env.DB.prepare("SELECT synced_at FROM catalog_blob WHERE id = ?").bind(D1_CATALOG_ID).first();
+    return Number(row && row.synced_at) || 0;
+  } catch (_) { return 0; }
 }
 /* Reads the catalogue file that ships with the site. Pages serves products.json as a plain
    asset, and env.ASSETS is the in-worker path to it, so this costs no subrequest and touches
@@ -306,6 +317,12 @@ function catalogFingerprint(products) {
 async function publishCatalogSnapshot(env, products, origin) {
   const cache = caches.default;
   const list = Array.isArray(products) ? products : [];
+  /* D1 first: it carries the revision, and the revision is what the public cache keys are
+     built from. Writing it before the caches means the entry the shop reads next is already
+     filed under the new revision. */
+  let d1WriteError = null;
+  try { await writeD1Catalog(env, list); } catch (error) { d1WriteError = safeErrorMessage(error); }
+  const rev = await catalogRevision(env);
   const publicPayload = JSON.stringify({products:list, updatedAt:Date.now()});
   const publicResponse = () => new Response(publicPayload, {status:200, headers:{
     "content-type":"application/json; charset=utf-8",
@@ -318,6 +335,8 @@ async function publishCatalogSnapshot(env, products, origin) {
     new Request(origin + CATALOG_PUBLIC_KEY),
     new Request(origin + CATALOG_PUBLIC_VERSION_KEY),
     new Request(origin + CATALOG_PUBLIC_STALE_KEY),
+    new Request(origin + CATALOG_PUBLIC_VERSION_KEY + "&rev=" + rev),
+    new Request(origin + CATALOG_PUBLIC_STALE_KEY + "&rev=" + rev),
     new Request(SITE + CATALOG_FRESH_KEY),
     new Request(SITE + CATALOG_STALE_KEY)
   ];
@@ -329,12 +348,12 @@ async function publishCatalogSnapshot(env, products, origin) {
     cache.put(keys[0], publicResponse()),
     cache.put(keys[1], publicResponse()),
     cache.put(keys[2], publicResponse()),
-    cache.put(keys[3], new Response(internal, {headers:{"content-type":"application/json","cache-control":"public, max-age=300"}})),
-    cache.put(keys[4], new Response(internal, {headers:{"content-type":"application/json","cache-control":"public, max-age=86400"}}))
+    cache.put(keys[3], publicResponse()),
+    cache.put(keys[4], publicResponse()),
+    cache.put(keys[5], new Response(internal, {headers:{"content-type":"application/json","cache-control":"public, max-age=300"}})),
+    cache.put(keys[6], new Response(internal, {headers:{"content-type":"application/json","cache-control":"public, max-age=86400"}}))
   ]);
-  let d1WriteError = null;
-  try { await writeD1Catalog(env, list); } catch (error) { d1WriteError = safeErrorMessage(error); }
-  return {cleared: cleared.filter(Boolean).length, catalogCount: list.length, rebuildError: null, d1WriteError, source:"admin-commit"};
+  return {cleared: cleared.filter(Boolean).length, catalogCount: list.length, rebuildError: null, d1WriteError, rev, source:"admin-commit"};
 }
 
 async function loadProducts(apiKey, env, options) {
@@ -3390,13 +3409,20 @@ async function purgeAndRebuildCatalog(env, url) {
   let catalogCount = null;
   let rebuildError = null;
   let d1WriteError = null;
-  const report = {};
+  let rev = 0;
   try {
-    const products = await loadProducts(env.FIRESTORE_API_KEY || FIREBASE_WEB_API_KEY, env, {force:true, report});
-    catalogCount = Array.isArray(products) ? products.length : null;
-    /* loadProducts writes the D1 copy itself but swallows a failure. Retry it here so the
-       owner-only response can say why the fast copy is stale instead of hiding it. */
-    try { await writeD1Catalog(env, products); } catch (writeError) { d1WriteError = safeErrorMessage(writeError); }
+    /* The repository file is the catalogue, and the GitHub read is current the moment the
+       panel's commit lands. The deployed copy of products.json is up to a minute behind it,
+       and rebuilding from that copy used to write the old prices back into D1 for the whole
+       trust window: a bulk change or a delete looked applied in the panel while the shop kept
+       the old numbers. Read the commit, publish that, and leave D1 alone if the read fails. */
+    const stored = await readCatalogFromGitHub(env);
+    const products = stored.products.filter(item => item && String(item.name || "").trim());
+    products.sort((a,b) => String(a.name).localeCompare(String(b.name), "ar"));
+    catalogCount = products.length;
+    const published = await publishCatalogSnapshot(env, products, url.origin);
+    d1WriteError = published.d1WriteError;
+    rev = published.rev || 0;
   } catch (error) {
     rebuildError = safeErrorMessage(error);
     console.warn("Catalog rebuild failed", rebuildError);
@@ -3408,7 +3434,7 @@ async function purgeAndRebuildCatalog(env, url) {
     const cached = await readD1Catalog(env);
     if (cached) d1 = {cached:true, products:cached.products.length, syncedAt:cached.syncedAt};
   } catch (_) {}
-  return {cleared: cleared.filter(Boolean).length, catalogCount, rebuildError, d1, d1WriteError, source: report.source || "unknown", sourceError: report.error || null};
+  return {cleared: cleared.filter(Boolean).length, catalogCount, rebuildError, rev, d1, d1WriteError, source: rebuildError ? "failed" : "github", sourceError: rebuildError};
 }
 
 /* POST /api/admin/catalog-purge - owner only. Called by the admin panel after any
@@ -5048,11 +5074,25 @@ async function serveStore(request, env, ctx) {
         return new Response(JSON.stringify({ok:false, error:safeErrorMessage(error)}), {status:500, headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});
       }
     }
+    /* The catalogue revision on its own, a few bytes, so an open page can tell in one cheap
+       request whether a price changed under it. */
+    if (url.pathname === "/api/catalog-rev") {
+      const rev = await catalogRevision(env);
+      return new Response(JSON.stringify({rev}), {status:200, headers:{
+        "content-type":"application/json; charset=utf-8",
+        "cache-control":"no-store",
+        "access-control-allow-origin":"*",
+        "x-content-type-options":"nosniff"
+      }});
+    }
     if (url.pathname === "/api/catalog") {
       /* The keys are versioned so a stuck cache entry cannot pin the shop to an old
-         catalog; bump the version whenever the catalog shape changes. */
-      const cacheKey = new Request(url.origin + CATALOG_PUBLIC_VERSION_KEY, {method:"GET"});
-      const staleKey = new Request(url.origin + CATALOG_PUBLIC_STALE_KEY, {method:"GET"});
+         catalog; bump the version whenever the catalog shape changes. The revision is part
+         of the key as well: a save bumps it, so no datacentre can keep serving a price the
+         owner has already changed (clearing the cache only ever reached one datacentre). */
+      const rev = await catalogRevision(env);
+      const cacheKey = new Request(url.origin + CATALOG_PUBLIC_VERSION_KEY + "&rev=" + rev, {method:"GET"});
+      const staleKey = new Request(url.origin + CATALOG_PUBLIC_STALE_KEY + "&rev=" + rev, {method:"GET"});
       const cache = caches.default;
       const cached = await cache.match(cacheKey);
       if (cached) return cached;
@@ -5065,6 +5105,7 @@ async function serveStore(request, env, ctx) {
           "content-type":"application/json; charset=utf-8",
           "cache-control":"public, max-age=30, s-maxage=600, stale-while-revalidate=3600",
           "x-content-type-options":"nosniff",
+          "x-catalog-rev": String(rev),
           "x-catalog-source": String(sourceReport.source || "unknown")
         }});
         await cache.put(cacheKey, response.clone());

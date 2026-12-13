@@ -1473,6 +1473,20 @@ async function discardProductImage(imageId) {
 }
 /* Firestore is a mirror here, so a failure is a warning, never a failed save: the change is
    already committed to products.json by the time this runs. Returns a warning to show, or "". */
+/* The save is only "live" once the shop itself serves the new price. Read the public
+   catalogue back through the same route the storefront uses, and let the panel say plainly
+   when the site has not caught up yet instead of showing a saved price that nobody can buy. */
+async function verifyLivePrice(id, price) {
+  const response = await fetch("/api/catalog?t=" + Date.now(), {cache: "no-store", headers: {accept: "application/json"}});
+  if (!response.ok) return {ok:false, shown:"", error:"HTTP " + response.status};
+  const payload = await response.json().catch(() => null);
+  const list = payload && Array.isArray(payload.products) ? payload.products : [];
+  const item = list.find(entry => String(entry.id) === String(id));
+  if (!item) return {ok:false, shown:"", error:"missing"};
+  const shown = String(item.price == null ? "" : item.price).trim();
+  const wanted = String(price == null ? "" : price).trim();
+  return {ok: shown === wanted, shown, error:""};
+}
 async function markCatalogChanged(skipPurge, options) {
   let warning = "";
   try {
@@ -1867,6 +1881,14 @@ async function saveEditor(setStatus) {
     render();
     toast(previous ? "تم تحديث المنتج ونشره" : "تمت إضافة المنتج ونشره", "ok");
     if (warning) setStatus(warning, "err");
+    /* Say when the shop is still showing the old numbers: a saved price that no customer can
+       buy yet must never look like a finished change. */
+    try {
+      const live = await verifyLivePrice(String(id), product.price);
+      if (!live.ok) {
+        setStatus("اتحفظ في المتجر، لكن الموقع لسه بيوري " + (live.shown ? "«" + live.shown + "»" : "سعر قديم") + ". حدّث الصفحة بعد لحظة، ولو فضل زي ما هو قوللي.", "err");
+      }
+    } catch (_) {}
   } catch (error) {
     /* An image uploaded for a product that was never saved is dead weight; an image
        belonging to a product that IS saved must stay. */

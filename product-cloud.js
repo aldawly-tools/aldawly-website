@@ -204,26 +204,31 @@ if (!config.apiKey || !config.projectId) {
            Function invocation and does not depend on the worker running at all. /api/catalog
            stays as the fallback for the case where the file is missing or unreadable. */
         let payload = null;
+        /* /api/catalog first: it is the worker's copy of the catalogue, rewritten the moment
+           the owner saves a price. products.json is the deployed file, up to a minute behind a
+           save, so it is the fallback for when the API cannot be reached, not the first read. */
         try {
-          const staticResponse = await fetch("/products.json", {
-            cache:"no-store",
-            headers:{"accept":"application/json"}
-          });
-          if (staticResponse.ok) {
-            const parsed = await staticResponse.json();
-            const list = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.products) ? parsed.products : null);
-            if (list && list.length) payload = {products:list, version:0};
-          }
-        } catch (staticError) {
-          console.warn("products.json unreadable, falling back to /api/catalog:", staticError);
-        }
-        if (!payload) {
           const response = await fetch("/api/catalog", {
             cache:"no-store",
             headers:{"accept":"application/json"}
           });
-          if (!response.ok) throw new Error("Catalog API returned " + response.status);
-          payload = await response.json();
+          if (response.ok) {
+            const parsed = await response.json();
+            if (parsed && Array.isArray(parsed.products) && parsed.products.length) payload = parsed;
+          }
+        } catch (apiError) {
+          console.warn("Catalog API unreadable, falling back to products.json:", apiError);
+        }
+        if (!payload) {
+          const staticResponse = await fetch("/products.json", {
+            cache:"no-store",
+            headers:{"accept":"application/json"}
+          });
+          if (!staticResponse.ok) throw new Error("products.json returned " + staticResponse.status);
+          const parsed = await staticResponse.json();
+          const list = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.products) ? parsed.products : null);
+          if (!list || !list.length) throw new Error("products.json holds no products");
+          payload = {products:list, version:0};
         }
         if (!payload || !Array.isArray(payload.products)) throw new Error("Catalog API returned invalid data");
         const products = payload.products.map(function (item) {
