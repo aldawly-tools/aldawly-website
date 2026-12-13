@@ -2857,6 +2857,11 @@ async function deleteOrder(id) {
        reported rather than hidden. */
     if (!String(id).startsWith("d1-")) {
       await deleteDoc(doc(db, "orders", id));
+    } else if (number) {
+      /* The D1 copy is the site's own record, but the Firestore document written by the
+         checkout is still there and the panel merges both — so deleting only the D1 row
+         made the order come back on the next reload. */
+      await deleteDoc(doc(db, "orders", number));
     }
     state.orders = state.orders.filter(item => item.id !== id);
     render();

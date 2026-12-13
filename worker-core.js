@@ -1767,6 +1767,7 @@ async function notifyNewVisit(env) {
   return await sendAdminPush(env, {
     title: "\u{1F440} زوار على متجر الدولي",
     body: pending === 1 ? "زائر جديد دخل الموقع الآن." : "دخل " + pending + " زوار جدد على الموقع في آخر ١٠ دقائق.",
+    url: SITE + "/admin#numbers",
     data: { kind: "visit", count: pending }
   });
 }
@@ -1941,7 +1942,8 @@ async function handleOneSignalKey(request, env) {
   if (body && body.test === true) {
     const push = await sendAdminPush(env, {
       title: "اختبار إشعارات الدولي",
-      body: "الإشعارات تعمل على هذا الجهاز.",
+      body: "الإشعارات تعمل على هذا الجهاز. اضغط تفتح «الطلبات».",
+      url: SITE + "/admin#orders",
       data: { kind: "test" }
     });
     return visitJson({ ok: true, push }, 200, request);
@@ -2070,6 +2072,7 @@ async function handleOrderSave(request, env) {
       push = await sendAdminPush(env, {
         title: "\u{1F6D2} طلب جديد من متجر الدولي",
         body: "الطلب " + orderNumber + " — " + customerName + (payload.totalText ? " — " + payload.totalText.slice(0, 80) : ""),
+        url: SITE + "/admin#orders",
         data: { kind: "order", orderNumber }
       });
     }
@@ -2522,6 +2525,7 @@ async function handleNotifyOrder(request, env, ctx) {
     const push = await sendAdminPush(env, {
       title: "\u{1F6D2} طلب جديد من متجر الدولي",
       body: "الطلب " + orderNumber + (customer ? " — " + customer : "") + (total ? " — " + total : ""),
+      url: SITE + "/admin#orders",
       data: { kind: "order", orderNumber }
     });
     return visitJson({ ok: true, push }, 200, request);

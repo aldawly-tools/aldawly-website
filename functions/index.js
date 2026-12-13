@@ -59,7 +59,7 @@ exports.notifyNewProductOnOneSignal = onDocumentCreated(
     await sendStorePush(
       "🆕 منتج جديد في متجر الدولي",
       name + (brand ? " — " + brand : "") + " أصبح متاحًا في المتجر.",
-      "https://aldawly-website.pages.dev/products.html"
+      "https://aldawly-website.pages.dev/admin#products"
     );
   }
 );
@@ -87,7 +87,7 @@ exports.notifyConfirmedOrderOnOneSignal = onDocumentUpdated(
     await sendStorePush(
       "✅ تم تأكيد طلب من متجر الدولي",
       "تم تأكيد الطلب " + orderNumber + (customer ? " للعميل " + customer : "") + ". افتح لوحة الإدارة لمتابعته.",
-      "https://aldawly-website.pages.dev/admin.html"
+      "https://aldawly-website.pages.dev/admin#orders"
     );
 
     // Mark successful delivery; the status-transition guard prevents repeat sends
@@ -369,7 +369,7 @@ exports.notifySiteVisit = onRequest(
       await sendStorePush(
         "👀 زيارة جديدة لمتجر الدولي",
         "زائر جديد فتح الموقع اليوم. الصفحة: " + (page || "الرئيسية") + " — " + day,
-        "https://aldawly-website.pages.dev/admin.html"
+        "https://aldawly-website.pages.dev/admin#orders"
       );
       await visitRef.update({ status: "sent", sentAt: FieldValue.serverTimestamp() });
       res.status(200).json({ ok: true, notified: true });
