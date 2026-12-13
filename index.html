@@ -422,7 +422,7 @@ html #cartDrawer #dawlyReviewAsk .dra-hint{color:#7c8894!important;-webkit-text-
 /* على الموبايل: سلة واحدة بس — زر عائم فوق الشريط السفلي، من غير أيقونة في الهيدر
    ومن غير تبويب سلة في الشريط. الفاضي مش بيظهر خالص. */
 @media(max-width:700px){
- #cartBtn,#dawlyDockCart{display:none!important}
+ html body #cartBtn,html body #dawlyDockCart{display:none!important}
  html body .dawly-app-dock{grid-template-columns:repeat(4,minmax(0,1fr))!important}
  html body .dawly-app-dock.has-fav-dock{grid-template-columns:repeat(5,minmax(0,1fr))!important}
  #floatingHomeCart{
