@@ -2106,6 +2106,7 @@ const STORE_STATE_ROW = "storefront";
 const STORE_STATE_TTL_MS = 5000;
 const STORE_PHONE = "201024787222";
 const STORE_PHONE_LOCAL = "0102 478 7222";
+const STORE_PHONE_SECOND = "201002878301";
 let storeStateCache = null;
 
 async function ensureSiteStateTable(env) {
@@ -2196,47 +2197,44 @@ function isStorefrontPageRequest(request, url) {
 
 function closedStorePage() {
   const wa = "https://wa.me/" + STORE_PHONE + "?text=" + encodeURIComponent("السلام عليكم، المتجر مقفول للصيانة وعايز أستفسر عن عدد من الدولي");
-  return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">' +
+  const poster = "/assets/maint/maintenance-poster.jpg";
+  const video = "/assets/maint/maintenance-loop.mp4";
+  /* الصفحة هي الفيديو: في النص، ارتفاع كامل، من غير قص، بنفس أرضية الكليب الفاتحة. */
+  const box = "width:min(100vw,56.25vh);max-height:100vh;";
+  return '<!doctype html><html lang="ar" dir="rtl"><head>' +
+    '<meta charset="utf-8">' +
     '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">' +
-    '<meta name="theme-color" content="#0b0d10">' +
+    '<meta name="theme-color" content="#f4f5f7">' +
     '<meta http-equiv="refresh" content="60">' +
     '<title>المتجر تحت الصيانة · الدولي</title>' +
     '<style>' +
     '*{box-sizing:border-box}html,body{margin:0;padding:0}' +
-    'body{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px 18px;' +
-    'background:#0b0d10;color:#eef1f4;font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;' +
-    '-webkit-font-smoothing:antialiased}' +
-    '.box{width:100%;max-width:420px;text-align:center}' +
-    '.brand{display:flex;align-items:baseline;justify-content:center;gap:2px;font-size:26px;font-weight:900;letter-spacing:.2px}' +
-    '.brand i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#c8101e;margin-inline-start:3px}' +
-    '.sub{display:block;margin-top:2px;font-size:12px;font-weight:700;color:#8b96a2;letter-spacing:.4px}' +
-    '.icon{width:64px;height:64px;margin:26px auto 14px;display:flex;align-items:center;justify-content:center;' +
-    'border-radius:50%;background:#161b22;border:1px solid #222a33;color:#c8101e}' +
-    'h1{margin:0;font-size:22px;font-weight:900;line-height:1.35}' +
-    'p{margin:10px 0 0;font-size:14px;line-height:1.75;color:#b6bfc9}' +
-    '.num{margin-top:6px;font-size:15px;font-weight:800;color:#eef1f4;direction:ltr}' +
-    '.actions{display:grid;gap:10px;margin-top:22px}' +
-    '.btn{display:flex;align-items:center;justify-content:center;gap:9px;min-height:52px;border-radius:14px;' +
-    'font-size:15px;font-weight:900;text-decoration:none;border:1px solid transparent}' +
+    'body{min-height:100vh;min-height:100dvh;background:#f4f5f7;color:#17191d;font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}' +
+    'main{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;padding:6px 0 16px}' +
+    '.clip{position:relative;' + box + '}' +
+    '.clip video,.clip img{width:100%;height:auto;max-height:100vh;display:block;background:#f4f5f7}' +
+    '.clip img{display:none}' +
+    '.line{margin:0;font-size:15px;font-weight:900;color:#4b5563;letter-spacing:.2px}' +
+    '.actions{display:flex;gap:10px;' + box + 'padding:0 10px}' +
+    '.btn{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border-radius:14px;font-size:14.5px;font-weight:900;text-decoration:none;border:1px solid transparent}' +
     '.btn.wa{background:#25d366;color:#06240f}' +
-    '.btn.tel{background:#161b22;color:#eef1f4;border-color:#28303a}' +
-    '.foot{margin-top:18px;font-size:11.5px;font-weight:600;color:#6d7885}' +
-    '@media (max-width:380px){h1{font-size:20px}.brand{font-size:23px}}' +
-    '</style></head><body><main class="box">' +
-    '<div class="brand">الدولي<i></i></div><span class="sub">عدد أصلية ومستوردة</span>' +
-    '<div class="icon"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 1 5 5L19 12l-6.6 6.6a2.4 2.4 0 0 1-3.4 0l-2.6-2.6a2.4 2.4 0 0 1 0-3.4L12 7z"/><path d="M7.5 16.5h.01"/></svg></div>' +
-    '<h1>المتجر تحت الصيانة</h1>' +
-    '<p>إحنا بنعمل تحديث في المتجر دلوقتي، وهيشتغل تاني في أقرب وقت إن شاء الله.<br>لو محتاج حاجة، كلمنا على واتساب أو اتصل بينا.</p>' +
-    '<p class="num">' + STORE_PHONE_LOCAL + '</p>' +
-    '<div class="actions">' +
-    '<a class="btn wa" href="' + wa + '" rel="noopener">' +
-    '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.2-1.8-.9-2-1-.3-.1-.5-.2-.7.1-.2.3-.8 1-.9 1.2-.2.2-.4.2-.6.1-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6.1-.1.3-.4.5-.5.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5-.1-.2-.7-1.6-.9-2.2-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.2.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.4M12 21.8h-.01a9.9 9.9 0 0 1-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4A9.9 9.9 0 0 1 2.1 12c0-5.4 4.4-9.9 9.9-9.9 2.6 0 5.1 1 7 2.9a9.8 9.8 0 0 1 2.9 7c0 5.4-4.4 9.8-9.9 9.8M20.5 3.5A11.8 11.8 0 0 0 12 0C5.5 0 .2 5.3.2 11.9c0 2.1.5 4.1 1.6 5.9L0 24l6.3-1.6a11.9 11.9 0 0 0 5.7 1.4c6.5 0 11.9-5.3 11.9-11.9 0-3.2-1.2-6.2-3.4-8.4"/></svg>' +
-    'كلمنا على واتساب</a>' +
-    '<a class="btn tel" href="tel:+' + STORE_PHONE + '">' +
-    '<svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M5 4h4l2 5-2.4 1.6a12.4 12.4 0 0 0 4.8 4.8L15 13l5 2v4a1 1 0 0 1-1.1 1A16.2 16.2 0 0 1 4 5.1 1 1 0 0 1 5 4z"/></svg>' +
-    'اتصل بالمحل</a>' +
+    '.btn.tel{background:#fff;color:#17191d;border-color:#d9dde3}' +
+    /* اللي طالب تقليل الحركة بيشوف البوستر بدل الفيديو */
+    '@media (prefers-reduced-motion: reduce){.clip video{display:none}.clip img{display:block}}' +
+    '</style></head><body><main>' +
+    '<div class="clip">' +
+      '<video src="' + video + '" poster="' + poster + '" autoplay muted loop playsinline preload="auto" aria-label="الدولي — عدد أصلية ومستوردة"></video>' +
+      '<img src="' + poster + '" alt="الدولي — عدد أصلية ومستوردة">' +
     '</div>' +
-    '<p class="foot">الصفحة بتتحدّث لوحدها أول ما المتجر يرجع يفتح.</p>' +
+    '<p class="line">راجعلك حالًا</p>' +
+    '<div class="actions">' +
+      '<a class="btn wa" href="' + wa + '" rel="noopener">' +
+        '<svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.2-1.8-.9-2-1-.3-.1-.5-.2-.7.1-.2.3-.8 1-.9 1.2-.2.2-.4.2-.6.1-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6.1-.1.3-.4.5-.5.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5-.1-.2-.7-1.6-.9-2.2-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.2.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.4M12 21.8h-.01a9.9 9.9 0 0 1-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4A9.9 9.9 0 0 1 2.1 12c0-5.4 4.4-9.9 9.9-9.9 2.6 0 5.1 1 7 2.9a9.8 9.8 0 0 1 2.9 7c0 5.4-4.4 9.8-9.9 9.8M20.5 3.5A11.8 11.8 0 0 0 12 0C5.5 0 .2 5.3 .2 11.9c0 2.1.5 4.1 1.6 5.9L0 24l6.3-1.6a11.9 11.9 0 0 0 5.7 1.4c6.5 0 11.9-5.3 11.9-11.9 0-3.2-1.2-6.2-3.4-8.4"/></svg>' +
+        'كلمنا على واتساب</a>' +
+      '<a class="btn tel" href="tel:+' + STORE_PHONE_SECOND + '">' +
+        '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M5 4h4l2 5-2.4 1.6a12.4 12.4 0 0 0 4.8 4.8L15 13l5 2v4a1 1 0 0 1-1.1 1A16.2 16.2 0 0 1 4 5.1 1 1 0 0 1 5 4z"/></svg>' +
+        'اتصل بالمحل</a>' +
+    '</div>' +
     '</main></body></html>';
 }
 
