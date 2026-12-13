@@ -67,6 +67,7 @@ const state = {
   cartReady: false,
   cartError: null,
   cartLoadingMore: false,
+  pdQuery: "",
   geo: null,
   geoDays: "7",
   geoOpen: null,
@@ -1433,6 +1434,145 @@ function discountTargets() {
   return pool;
 }
 
+/* ---------------- a discount on one product at a time ---------------- */
+
+/* He sets these himself, product by product: the field shows the value the shop has now, and
+   nothing is written until he saves. Several rows can be edited and saved in one pass, and the
+   screen never reloads between them. */
+const pdEdits = new Map();
+
+function pdPreview(product, percent) {
+  const price = priceOf({ price: product.price, discountPercent: percent });
+  if (price.kind === "inquiry") return "عند الاستفسار";
+  if (price.kind === "sale") return "<s>" + money(price.base) + "</s> " + money(price.after) + " ج.م";
+  return money(price.base) + " ج.م";
+}
+
+function pdProducts() {
+  const query = String(state.pdQuery || "").trim().toLowerCase();
+  const priced = pricedProducts();
+  const pool = query
+    ? priced.filter(product => (String(product.name || "") + " " + String(product.brand || "") + " " + String(product.cat || "")).toLowerCase().includes(query))
+    : priced;
+  /* Products that already carry a discount come first: they are the ones he is most likely to
+     come back to change. */
+  return pool.slice().sort((a, b) => {
+    const diff = (Number(b.discountPercent) || 0) - (Number(a.discountPercent) || 0);
+    return diff !== 0 ? diff : String(a.name || "").localeCompare(String(b.name || ""), "ar");
+  });
+}
+
+function pdRow(product) {
+  const id = idOf(product);
+  const current = Number(product.discountPercent) || 0;
+  const draft = pdEdits.has(id) ? pdEdits.get(id) : current;
+  const endsAt = product.bulkDiscountEndsAt ? Date.parse(product.bulkDiscountEndsAt) : 0;
+  const windowNote = endsAt && endsAt > Date.now() ? ' · مجدول حتى ' + esc(dateText(product.bulkDiscountEndsAt)) : "";
+  return '<div class="pd-row' + (pdEdits.has(id) ? " is-dirty" : "") + '" data-pd-id="' + esc(id) + '">' +
+    '<div class="pd-main">' +
+      '<span class="pd-name">' + esc(String(product.name || "").slice(0, 70)) + "</span>" +
+      '<span class="pd-price">' + (current > 0 ? '<b class="pd-now">حاليًا ' + money(current) + "٪</b> " : "") + '<span class="pd-prev">' + pdPreview(product, draft) + "</span>" + windowNote + "</span>" +
+    "</div>" +
+    '<div class="pd-ctrl">' +
+      '<span class="pd-field"><input class="pd-input" type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="90" step="1" value="' + draft + '" aria-label="نسبة الخصم على ' + esc(String(product.name || "").slice(0, 40)) + '"><i>٪</i></span>' +
+      '<button class="pd-save" type="button" data-pd-save="' + esc(id) + '"' + (pdEdits.has(id) ? "" : " hidden") + ">حفظ</button>" +
+    "</div>" +
+  "</div>";
+}
+
+function pdCard() {
+  const list = pdProducts();
+  const shown = list.slice(0, 40);
+  const rows = shown.map(pdRow).join("");
+  const changed = pdEdits.size;
+  return '<div class="card-block" id="pdCard">' +
+    '<div class="dhead"><h2>خصم لكل منتج</h2><span class="hint">' + money(list.length) + " منتج مسعّر</span></div>" +
+    '<p class="hint">النسبة دي على المنتج لوحده. اكتب النسبة جنب أي منتج واحفظ، وتقدر تعدّل كذا منتج وتحفظهم مرة واحدة.</p>' +
+    '<input class="finput pd-search" id="pdQuery" type="search" placeholder="دوّر على منتج أو ماركة…" value="' + esc(state.pdQuery || "") + '">' +
+    '<div class="pd-list">' + (rows || '<p class="hint">مفيش منتج بالاسم ده.</p>') + "</div>" +
+    (list.length > shown.length ? '<p class="hint">بنعرض ' + shown.length + " من " + money(list.length) + "، دوّر بالاسم توصل لباقيهم.</p>" : "") +
+    '<button class="btn primary wide pd-save-all" id="pdSaveAll" type="button"' + (changed ? "" : " disabled") + ">" + (changed ? "حفظ التعديلات (" + changed + ")" : "حفظ التعديلات") + "</button>" +
+  "</div>";
+}
+
+/* The row's own price preview and save button, updated in place so typing never re-renders the
+   screen and never loses the caret. */
+function pdRefreshRow(id) {
+  const row = document.querySelector('.pd-row[data-pd-id="' + String(id).replace(/"/g, "") + '"]');
+  if (!row) return;
+  const product = state.products.find(item => idOf(item) === id);
+  if (!product) return;
+  const draft = pdEdits.has(id) ? pdEdits.get(id) : (Number(product.discountPercent) || 0);
+  const prev = row.querySelector(".pd-prev");
+  if (prev) prev.innerHTML = pdPreview(product, draft);
+  row.classList.toggle("is-dirty", pdEdits.has(id));
+  const save = row.querySelector(".pd-save");
+  if (save) save.hidden = !pdEdits.has(id);
+}
+
+function pdRefreshBar() {
+  const button = $("#pdSaveAll");
+  if (!button) return;
+  const changed = pdEdits.size;
+  button.textContent = changed ? "حفظ التعديلات (" + changed + ")" : "حفظ التعديلات";
+  button.disabled = !changed || state.busy;
+}
+
+async function savePerProductDiscounts(setStatus, ids) {
+  if (state.busy) return;
+  const wanted = (Array.isArray(ids) && ids.length ? ids : Array.from(pdEdits.keys())).filter(id => pdEdits.has(id));
+  if (!wanted.length) return;
+  const patches = [];
+  const changes = [];
+  for (const id of wanted) {
+    const product = state.products.find(item => idOf(item) === id);
+    if (!product) continue;
+    const percent = Math.max(0, Math.min(90, Math.round(Number(pdEdits.get(id)) || 0)));
+    const fields = { discountPercent: percent };
+    /* A discount window that has already ended would swallow the new percentage, so it goes
+       with the save. A window that is still running is left exactly as it is. */
+    const endsAt = product.bulkDiscountEndsAt ? Date.parse(product.bulkDiscountEndsAt) : 0;
+    if (endsAt && endsAt < Date.now()) { fields.bulkDiscountStartsAt = null; fields.bulkDiscountEndsAt = null; }
+    patches.push({ id: id, fields: fields });
+    changes.push({ id: id, percent: percent, fields: fields });
+  }
+  if (!patches.length) return;
+  state.busy = true;
+  pdRefreshBar();
+  setStatus("جارٍ حفظ خصم " + patches.length + " منتج…");
+  try {
+    for (let index = 0; index < patches.length; index += 400) {
+      await commitCatalogueUpdate({
+        patches: patches.slice(index, index + 400),
+        message: "Per-product discount on " + patches.length + " products"
+      });
+    }
+    try {
+      for (let index = 0; index < changes.length; index += 400) {
+        const batch = writeBatch(db);
+        changes.slice(index, index + 400).forEach(change => {
+          batch.update(doc(db, "products", change.id), Object.assign({}, change.fields, { updatedAt: serverTimestamp() }));
+        });
+        await batch.commit();
+      }
+    } catch (error) { console.warn("Firestore mirror skipped for per-product discounts", error); }
+    try { await markCatalogChanged(true); } catch (_) {}
+    const byId = new Map(changes.map(change => [change.id, change]));
+    state.products = state.products.map(product => {
+      const change = byId.get(idOf(product));
+      return change ? Object.assign({}, product, change.fields) : product;
+    });
+    changes.forEach(change => pdEdits.delete(change.id));
+    setStatus("");
+    toast("اتحفظ خصم " + changes.length + (changes.length === 1 ? " منتج" : " منتجات"), "ok");
+  } catch (error) {
+    setStatus("تعذر حفظ الخصم: " + errorText(error), "err");
+  } finally {
+    state.busy = false;
+    render();
+  }
+}
+
 function discountsScreen() {
   const targets = discountTargets();
   const cats = categories().filter(cat => cat.name !== "بدون قسم");
@@ -1444,8 +1584,10 @@ function discountsScreen() {
       '<span class="dprice">' + (price.kind === "sale" ? money(price.after) + " ج.م" : "—") + "</span></div>";
   }).join("");
   return '<section class="wrap">' +
-    '<div class="screen-head"><h1>الخصومات</h1><p>خصم على كل المنتجات أو قسم واحد. السعر الأصلي مش بيتغير، والعميل بيشوف القديم مشطوب.</p></div>' +
-    '<div class="card-block"><label class="flabel">نسبة الخصم: <b id="dPercentValue">' + discountDraft.percent + "%</b></label>" +
+    '<div class="screen-head"><h1>الخصومات</h1><p>خصم على منتج واحد، أو خصم واحد على كل المنتجات أو قسم. السعر الأصلي مش بيتغير، والعميل بيشوف القديم مشطوب.</p></div>' +
+    pdCard() +
+    '<div class="card-block"><div class="dhead"><h2>خصم جماعي</h2><span class="hint">قسم واحد أو الكل</span></div>' +
+      '<label class="flabel">نسبة الخصم: <b id="dPercentValue">' + discountDraft.percent + "%</b></label>" +
       '<input class="range" id="dPercent" type="range" min="1" max="90" step="1" value="' + discountDraft.percent + '">' +
       '<label class="flabel" for="dScope">يطبق على</label>' +
       '<select class="finput" id="dScope"><option value="all"' + (discountDraft.scope === "all" ? " selected" : "") + ">كل المنتجات المسعّرة (" + pricedProducts().length + ")</option>" +
@@ -1472,6 +1614,38 @@ function wireDiscounts() {
   $("#dScope")?.addEventListener("change", event => { discountDraft.scope = event.target.value; render(); });
   $("#dStart")?.addEventListener("change", event => { discountDraft.startsAt = event.target.value; });
   $("#dEnd")?.addEventListener("change", event => { discountDraft.endsAt = event.target.value; });
+  const card = $("#pdCard");
+  if (card) {
+    card.addEventListener("input", event => {
+      const input = event.target.closest(".pd-input");
+      if (!input) return;
+      const row = input.closest(".pd-row");
+      const id = row ? row.dataset.pdId : "";
+      const product = state.products.find(item => idOf(item) === id);
+      if (!product) return;
+      const raw = String(input.value || "").replace(/[^0-9]/g, "");
+      const value = Math.max(0, Math.min(90, Number(raw) || 0));
+      if (value === (Number(product.discountPercent) || 0)) pdEdits.delete(id);
+      else pdEdits.set(id, value);
+      pdRefreshRow(id);
+      pdRefreshBar();
+    });
+    card.addEventListener("click", event => {
+      const save = event.target.closest("[data-pd-save]");
+      if (save) { savePerProductDiscounts(setStatus, [save.dataset.pdSave]); return; }
+    });
+  }
+  $("#pdSaveAll")?.addEventListener("click", () => savePerProductDiscounts(setStatus));
+  $("#pdQuery")?.addEventListener("input", event => {
+    state.pdQuery = event.target.value;
+    render();
+    /* Rendering the list again replaces the field, so the caret is put back where it was. */
+    const field = $("#pdQuery");
+    if (field) {
+      field.focus();
+      try { field.setSelectionRange(field.value.length, field.value.length); } catch (_) {}
+    }
+  });
   $("#applyDiscount")?.addEventListener("click", () => applyDiscount(setStatus, false));
   $("#clearDiscount")?.addEventListener("click", () => applyDiscount(setStatus, true));
 }

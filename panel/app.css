@@ -757,3 +757,25 @@ button.metric.metric-btn .metric-go{position:absolute;inset-inline-end:10px;top:
 .ce-meta .ce-brand{color:var(--muted);font-weight:700}
 .ce-meta .ce-visitor{color:var(--muted);font-weight:600}
 .ce-more{display:block;width:100%;margin-top:12px}
+
+/* ---------- a discount on one product (الخصومات) ----------
+   One row per product: what the shop has now, the price it produces, and a small number
+   field with the percentage. Dirty rows are marked in red and get their own save button;
+   several rows can also be saved together with one button at the bottom. */
+.pd-search{margin:10px 0 4px}
+.pd-list{margin-top:2px}
+.pd-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line-2)}
+.pd-row:first-child{border-top:0}
+.pd-main{min-width:0;flex:1 1 auto}
+.pd-name{display:block;font-size:12.5px;font-weight:800;line-height:1.45}
+.pd-price{display:block;margin-top:2px;font-size:11.5px;font-weight:700;color:#5b5b56}
+.pd-price s{color:var(--muted);font-weight:600;margin-inline-end:4px}
+.pd-now{color:var(--red);font-weight:900}
+.pd-ctrl{flex:0 0 auto;display:flex;align-items:center;gap:6px}
+.pd-field{position:relative;display:inline-flex;align-items:center}
+.pd-input{width:64px;height:40px;border:1px solid var(--line);border-radius:10px;background:#fff;font-family:inherit;font-size:15px;font-weight:800;text-align:center;padding:0 6px 0 18px;color:var(--ink);-moz-appearance:textfield}
+.pd-input::-webkit-outer-spin-button,.pd-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.pd-field i{position:absolute;inset-inline-end:7px;font-style:normal;font-size:11px;font-weight:800;color:var(--muted);pointer-events:none}
+.pd-row.is-dirty .pd-input{border-color:var(--red);box-shadow:0 0 0 3px rgba(200,16,30,.1)}
+.pd-save{height:34px;padding:0 10px;border-radius:10px;background:var(--red);color:#fff;font-size:12px;font-weight:900}
+.pd-save-all{margin-top:12px}
