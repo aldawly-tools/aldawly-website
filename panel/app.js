@@ -2103,10 +2103,13 @@ function orderCard(order) {
     const unitText = unit != null ? money(unit) : "عند الاستفسار";
     const lineText = lineTotal != null ? money(lineTotal) + " ج.م" : "عند الاستفسار";
     return '<li class="oitem">' +
-      '<div class="oitem-top"><span class="oitem-name">' + esc(item.name || ("منتج " + (item.id || ""))) + "</span>" +
-        '<b class="oitem-line">' + lineText + "</b></div>" +
-      '<div class="oitem-sub"><span>' + esc(qty) + " × " + unitText + "</span>" +
-        (percent > 0 && lineBase != null ? "<s>" + money(lineBase) + "</s>" + '<i class="odisc">خصم ' + money(percent) + "٪</i>" : "") +
+      orderLineThumb(item) +
+      '<div class="oitem-main">' +
+        '<div class="oitem-top"><span class="oitem-name">' + esc(item.name || ("منتج " + (item.id || ""))) + "</span>" +
+          '<b class="oitem-line">' + lineText + "</b></div>" +
+        '<div class="oitem-sub"><span>' + esc(qty) + " × " + unitText + "</span>" +
+          (percent > 0 && lineBase != null ? "<s>" + money(lineBase) + "</s>" + '<i class="odisc">خصم ' + money(percent) + "٪</i>" : "") +
+        "</div>" +
       "</div></li>";
   }).join("");
   const phone = String(order.customerPhone || "").replace(/[^0-9]/g, "");
@@ -2251,13 +2254,27 @@ function itemPrice(item) {
 
 /* The product picture on the printed line: small, on a white tile, and in print it is pulled
    towards grey so a dark tool photo does not print as a blob. */
-function sheetThumb(item) {
+/* The picture the customer saw on the line, from the order itself: the address the product
+   page used, or the image id looked up against the catalogue. Empty when the line has none. */
+function lineImageSrc(item) {
   const direct = String((item && item.image) || "").trim();
   const imageId = String((item && item.imageId) || "").trim();
-  let src = "";
-  if (direct && /^(https?:)?\/\//.test(direct)) src = direct;
-  else if (direct && direct.startsWith("/")) src = direct;
-  else if (imageId) src = imageFor({ imageIds: [imageId], imageId: imageId });
+  if (direct && /^(https?:)?\/\//.test(direct)) return direct;
+  if (direct && direct.startsWith("/")) return direct;
+  if (imageId) return imageFor({ imageIds: [imageId], imageId: imageId });
+  return "";
+}
+
+/* Small square photo on the order card, so he sees at a glance what was ordered. A line with
+   no picture gets a neutral tile instead of a hole. */
+function orderLineThumb(item) {
+  const src = lineImageSrc(item);
+  if (!src) return '<span class="oitem-thumb is-empty" aria-hidden="true"></span>';
+  return '<img class="oitem-thumb" src="' + esc(src) + '" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=\'' + PLACEHOLDER + '\'">';
+}
+
+function sheetThumb(item) {
+  const src = lineImageSrc(item);
   if (!src) return '<span class="c-thumb is-empty" aria-hidden="true"></span>';
   return '<img class="c-thumb" src="' + esc(src) + '" alt="" loading="lazy" decoding="async" onerror="this.style.visibility=\'hidden\'">';
 }
