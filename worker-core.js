@@ -1351,10 +1351,18 @@ function pageviewGeo(request) {
 }
 
 // Fire-and-forget: the page response never waits for this write.
+/* «متحسبش زياراتى»: المفتاح في الأرقام بيحط كوكي على الجهاز ده، والعدّ بيحصل هنا على السيرفر
+   قبل ما المتصفح يعرف حاجة — فالكوكي هو الطريقة الوحيدة اللي تمنع زيارات الجهاز من غير ما
+   نخمّن مين صاحب الجهاز. */
+function deviceAsksNotToCount(request) {
+  const cookies = String((request && request.headers && request.headers.get("cookie")) || "");
+  return /(?:^|;\s*)dawly_no_count=1(?:;|$)/.test(cookies);
+}
 function recordPageview(request, env, ctx, url, response) {
   try {
     if (!env || !env.VISITS_DB) return;
     if (request.method !== "GET") return;
+    if (deviceAsksNotToCount(request)) return;
     const path = url.pathname;
     if (path === "/admin" || path.indexOf("/admin/") === 0 || path === "/admin.html") return;
     if (path.indexOf("/api/") === 0) return;
@@ -2796,6 +2804,7 @@ async function handleVisitCounts(request, env, ctx) {
     let body;
     try { body = await request.json(); }
     catch { return visitJson({ error: "Invalid JSON." }, 400, request); }
+    if (deviceAsksNotToCount(request)) return visitJson({ ok: true, skipped: true }, 200, request);
     const visitorId = String(body.visitorId || "");
     const day = String(body.day || "");
     if (!/^[A-Za-z0-9-]{16,80}$/.test(visitorId) || !validVisitDay(day)) {

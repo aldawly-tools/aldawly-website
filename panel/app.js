@@ -3694,6 +3694,14 @@ function toggleMyVisits() {
     if (hidden) localStorage.removeItem("dawly_hide_my_visits_v1");
     else localStorage.setItem("dawly_hide_my_visits_v1", "1");
   } catch (_) {}
+  /* The pageviews he reads in الأرقام are counted on the server, before any page script runs,
+     so the device has to say so on every request: a first-party cookie does that, and the
+     worker skips counting any request that carries it. */
+  try {
+    document.cookie = hidden
+      ? "dawly_no_count=; path=/; max-age=0; samesite=lax"
+      : "dawly_no_count=1; path=/; max-age=31536000; samesite=lax";
+  } catch (_) {}
   render();
   toast(hidden ? "الجهاز ده هيرجع يتحدد في الزيارات." : "الجهاز ده مش هيتحسب في الزيارات من دلوقتي.", "ok");
 }
