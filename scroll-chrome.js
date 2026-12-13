@@ -62,8 +62,10 @@ function addStyles(){
     "grid-area:search!important;height:34px!important;min-height:34px!important;max-height:34px!important;padding:0 8px!important;border-radius:10px!important");
   css+=rule("header.masthead.dawly-header-pinned .search-form input",
     "height:32px!important;min-height:32px!important;font-size:12px!important;padding:0 4px!important");
-  css+=rule("header.masthead.dawly-header-pinned .search-form button,header.masthead.dawly-header-pinned .search-form .dawly-voice-search",
+  css+=rule("header.masthead.dawly-header-pinned .search-form>button,header.masthead.dawly-header-pinned .search-form>.dawly-voice-search",
     "height:24px!important;min-height:24px!important;width:auto!important;padding:0 4px!important");
+  css+=rule("header.masthead.dawly-header-pinned #dawlySearchSuggestions .dawly-search-suggestion,header.masthead.dawly-header-pinned .dawly-search-suggestions .dawly-search-suggestion",
+    "height:auto!important;min-height:46px!important");
   css+=rule("header.masthead.dawly-header-pinned .head-actions",
     "grid-area:actions!important;gap:6px!important;height:34px!important");
   css+=rule("header.masthead.dawly-header-pinned .head-actions .head-action,header.masthead.dawly-header-pinned .head-actions .cart-button,header.masthead.dawly-header-pinned .head-actions .mobile-menu-trigger,header.masthead.dawly-header-pinned .head-actions .v2-menu-btn",
