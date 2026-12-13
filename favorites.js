@@ -110,7 +110,7 @@ function toastNode(){
  el.className="dawly-fav-toast";
  el.setAttribute("role","status");
  el.setAttribute("aria-live","polite");
- el.innerHTML='<a href="/favorites.html"><span class="dawly-fav-toast-heart" aria-hidden="true">♥</span>'+
+ el.innerHTML='<a href="/favorites"><span class="dawly-fav-toast-heart" aria-hidden="true">♥</span>'+
   '<span class="dawly-fav-toast-copy"><b></b><i></i></span>'+
   '<span class="dawly-fav-toast-cta" aria-hidden="true">شوف المفضلة ‹</span></a>';
  document.body.appendChild(el);
@@ -154,7 +154,7 @@ function mountDock(){
  if(!dock||dock.querySelector("a.dawly-dock-fav"))return;
  var link=document.createElement("a");
  link.className="dawly-dock-fav";
- link.href="/favorites.html";
+ link.href="/favorites";
  link.setAttribute("aria-label","المفضلة");
  link.innerHTML='<span class="dawly-dock-fav-icon"><svg viewBox="0 0 24 24">'+
   '<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/>'+
@@ -167,7 +167,7 @@ function mountDock(){
 }
 
 function mountMenuBadge(){
- var links=document.querySelectorAll('#mobileMenuDrawer a[href$="favorites.html"],.mobile-menu-drawer a[href$="favorites.html"]');
+ var links=document.querySelectorAll('#mobileMenuDrawer a[href$="/favorites"],.mobile-menu-drawer a[href$="/favorites"]');
  for(var i=0;i<links.length;i++){
   var link=links[i];
   if(link.querySelector(".dawly-menu-fav-count"))continue;
@@ -181,7 +181,7 @@ function mountMenuBadge(){
 
 /* ---------- the heart on product cards ---------- */
 function snapshot(card){
- var link=card.querySelector('a[href*="product.html"],a[href*="product/"],a.product-card-link,a');
+ var link=card.querySelector('a[href*="/product"],a[href*="product/"],a.product-card-link,a');
  var img=card.querySelector(".product-visual img, img");
  var name=card.querySelector(".product-name,.pname,h3,h2,strong");
  var desc=card.querySelector(".product-description");

@@ -12,7 +12,7 @@ export async function onRequest() {
     const urls = [
       { loc: ORIGIN + "/", changefreq: "daily", priority: "1.0" },
       { loc: ORIGIN + "/products", changefreq: "daily", priority: "0.9" },
-      { loc: ORIGIN + "/assistant.html", changefreq: "monthly", priority: "0.6" }
+      { loc: ORIGIN + "/assistant", changefreq: "monthly", priority: "0.6" }
     ];
 
     products.forEach(product => {
