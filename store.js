@@ -162,8 +162,26 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     if (key && index && typeof index.has === "function" && index.has(key)) {
       return "/assets/products/" + encodeURIComponent(key) + ".webp";
     }
+    /* Before the index has loaded, a product image id still goes to the static file: the
+       naming is fixed, and a miss costs a free 404 on Pages instead of a function call.
+       The error hook below swaps it to the proxy for an image uploaded since the export. */
+    if (/^[A-Za-z0-9]+_\d+_\d+$/.test(key)) {
+      return "/assets/products/" + encodeURIComponent(key) + ".webp";
+    }
     return "/fb-product-image?id=" + encodeURIComponent(key);
   }
+
+  /* A product image added after the last export has no static file yet: the first miss
+     swaps that image to the proxy once, and never loops. */
+  document.addEventListener("error", function (event) {
+    const image = event.target;
+    if (!image || image.tagName !== "IMG") return;
+    const source = String(image.currentSrc || image.src || "");
+    const match = source.match(/\/assets\/products\/([^/?#]+)\.webp/);
+    if (!match || image.dataset.imageProxyTried === "1") return;
+    image.dataset.imageProxyTried = "1";
+    image.src = "/fb-product-image?id=" + encodeURIComponent(decodeURIComponent(match[1]));
+  }, true);
 
   function showProductImageFallback(image) {
     if (!image || !image.parentNode) return;
