@@ -86,7 +86,8 @@ function addStyles(){
   /* the search suggestions drop below the whole slim band, not over its nav row */
   css+=rule("header.masthead.dawly-header-pinned #dawlySearchSuggestions,header.masthead.dawly-header-pinned .dawly-search-suggestions",
     "position:fixed!important;top:calc(var(--dawly-hdr-h,0px) + 6px)!important;"+
-    "left:12px!important;right:12px!important;width:auto!important;max-width:none!important;z-index:10060!important");
+    "left:0!important;right:0!important;margin-inline:auto!important;"+
+    "width:min(520px,calc(100vw - 24px))!important;max-width:none!important;z-index:10060!important");
   /* ---- the slim pinned band (home header) ---- */
   css+=rule("header.head.dawly-header-pinned .hrow","height:42px!important;gap:8px!important");
   css+=rule("header.head.dawly-header-pinned .logo","font-size:20px!important");
