@@ -812,3 +812,7 @@ button.metric.metric-btn .metric-go{position:absolute;inset-inline-end:10px;top:
 .ba-text b{color:var(--ink);font-weight:900}
 .ba-link{font-size:11.5px;font-weight:800;color:var(--red);text-decoration:none}
 .ba-clear{margin-inline-start:auto;font-size:11.5px;font-weight:800;color:var(--muted);background:none;border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+
+/* The photo, because he knows the products by their picture: small and square at the start of
+   the row so the name and the percentage field keep their room at 390. */
+.pd-thumb{width:46px;height:46px;border-radius:10px;object-fit:contain;background:var(--stage);border:1px solid var(--line-2);flex:0 0 auto}

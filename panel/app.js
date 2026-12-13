@@ -1755,6 +1755,7 @@ function pdRow(product) {
   const endsAt = product.bulkDiscountEndsAt ? Date.parse(product.bulkDiscountEndsAt) : 0;
   const windowNote = endsAt && endsAt > Date.now() ? ' · مجدول حتى ' + esc(dateText(product.bulkDiscountEndsAt)) : "";
   return '<div class="pd-row' + (pdEdits.has(id) ? " is-dirty" : "") + '" data-pd-id="' + esc(id) + '">' +
+    '<img class="pd-thumb" src="' + esc(imageFor(product)) + '" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=\'' + PLACEHOLDER + '\'">' +
     '<div class="pd-main">' +
       '<span class="pd-name">' + esc(String(product.name || "").slice(0, 70)) + "</span>" +
       '<span class="pd-price">' + (current > 0 ? '<b class="pd-now">حاليًا ' + money(current) + "٪</b> " : "") + '<span class="pd-prev">' + pdPreview(product, draft) + "</span>" + windowNote + "</span>" +
