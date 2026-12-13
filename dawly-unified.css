@@ -11974,11 +11974,18 @@ html body#v3root#v3root#v3root header.masthead .brand-name::after{position:relat
 
 /* ---- v15: nav links glow soft white under the pointer, same treatment as the brand tiles ---- */
 @media (hover:hover) and (pointer:fine){
-  html body .masthead .main-nav .nav-link{transition:color .18s ease,background .18s ease,box-shadow .18s ease!important;border-radius:9px}
-  html body .masthead .main-nav .nav-link:hover{box-shadow:0 0 0 1px rgba(255,255,255,.55),0 0 18px rgba(255,255,255,.30)!important}
-  html body .masthead .main-nav .nav-link.active:hover{box-shadow:0 0 0 1px rgba(255,255,255,.75),0 0 22px rgba(255,255,255,.35),0 4px 10px rgba(200,16,30,.28)!important}
+  html body#v3root#v3root#v3root .masthead .main-nav .nav-link{
+    transition:color .18s ease,background .18s ease,box-shadow .18s ease,outline-color .18s ease!important;
+    border-radius:10px!important;outline:1px solid transparent!important;outline-offset:6px!important}
+  html body#v3root#v3root#v3root .masthead .main-nav .nav-link:hover,
+  html body#v3root#v3root#v3root .masthead .main-nav .nav-link:focus-visible{
+    outline-color:rgba(255,255,255,.45)!important;
+    box-shadow:0 0 16px rgba(255,255,255,.28)!important}
+  html body#v3root#v3root#v3root .masthead .main-nav .nav-link.active:hover,
+  html body#v3root#v3root#v3root .masthead .main-nav .nav-link.active:focus-visible{
+    outline-color:rgba(255,255,255,.75)!important;
+    box-shadow:0 0 20px rgba(255,255,255,.34)!important}
 }
 @media (hover:none),(pointer:coarse){
-  html body .masthead .main-nav .nav-link{transition:none!important}
-  html body .masthead .main-nav .nav-link:hover{box-shadow:none!important}
+  html body#v3root#v3root#v3root .masthead .main-nav .nav-link{outline:none!important;box-shadow:none!important}
 }
