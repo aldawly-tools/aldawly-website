@@ -486,6 +486,12 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       if (!window.DAWLY_TOOL_FAMILIES || typeof window.DAWLY_TOOL_FAMILIES.choosePair !== "function") return [];
       return window.DAWLY_TOOL_FAMILIES.choosePair(allProducts, item, bundleSignals) || [];
     }
+    /* How many real orders this product shared with each other product: that, and only that,
+       is what allows the block to say «عادة ما يتم شراؤها معًا». */
+    function bundlePairCounts() {
+      const pairsRow = (bundleSignals && bundleSignals.pairs && bundleSignals.pairs[String(item.id)]) || [];
+      return new Map(pairsRow.map(function (entry) { return [String(entry[0]), Number(entry[1]) || 0]; }));
+    }
     let bundlePicks = bundleManualPicks.length ? bundleManualPicks : bundleDerivedPicks();
     function bundlePriceHtml(product) {
       const pricing = productPricing(product);
