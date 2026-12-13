@@ -1138,7 +1138,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       const price = itemPricing.current;
       const cartPriceHtml = itemPricing.percent > 0
         ? '<small class="cart-original-price" style="display:block;color:#747b84;text-decoration:line-through;font-weight:700">قبل الخصم: ' + escapeHtml(money(itemPricing.base)) + '</small><strong class="cart-current-price" style="display:block;color:#b70e1b;font-size:15px;font-weight:1000">بعد الخصم: ' + escapeHtml(money(price)) + '</strong><span class="cart-discount-badge" style="display:inline-block;margin:3px 0 5px;padding:3px 8px;border-radius:7px;background:#fff0f1;color:#b70e1b;font-size:12px;font-weight:1000">خصم ' + arabicDigits(itemPricing.percent) + '٪</span>'
-        : '<small class="cart-regular-price">' + escapeHtml(formatPrice(item.price)) + '</small>';
+        : '<small class="cart-regular-price">' + escapeHtml(price === null ? "السعر عند الاستفسار" : formatPrice(item.price)) + '</small>';
       const lineTotal = price === null ? "" : '<small class="cart-line-total">مجموع هذا المنتج: ' + escapeHtml(money(price * line.qty)) + '</small>' +
         (itemPricing.percent > 0 ? '<small class="cart-line-saving" style="display:block;color:#16834a;font-weight:900">وفرت ' + escapeHtml(money((itemPricing.base - price) * line.qty)) + '</small>' : '');
       const cartDescription = cleanProductCopy(item.desc || item.description || item.details || item.specs || item.title || "");

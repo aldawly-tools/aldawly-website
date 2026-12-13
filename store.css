@@ -7522,7 +7522,7 @@ article.product-card.home-shelf-card .product-info,
    the drawer's own scroll below it. Nothing the site header does — its height, whether it is
    pinned, where the page is scrolled — can cover the close button any more. */
 html body aside#cartDrawer.cart-drawer{
-  z-index: 10050 !important;
+  z-index: 10100 !important;
   top: 0 !important;
   bottom: 0 !important;
   height: 100vh !important;
@@ -7541,6 +7541,9 @@ html body aside#cartDrawer.cart-drawer>.cdhead{
 
 /* While the cart is open the site's top banner steps aside, so nothing sits over the sheet and
    the close control is the first thing on screen. It comes back the moment the cart closes. */
+body.cart-open .dawly-app-dock,
+body.cart-open #homeDock,
+body.cart-open .fabwrap,
 body.cart-open header.masthead,
 body.cart-open header.head,
 body.cart-open .masthead,
