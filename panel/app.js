@@ -2323,13 +2323,13 @@ function sheetHtml(order) {
   return '<div class="sheet-tools"><button class="btn primary" type="button" id="doPrint">اطبع</button><button class="btn ghost" type="button" id="closeSheet">إغلاق</button><span>معاينة الورقة زي ما هتطلع على A4</span></div>' +
     '<article class="sheet' + (items.length > 12 ? " dense" : "") + '" dir="rtl">' +
       '<header class="sheet-head">' +
-        '<div class="sheet-brand"><span class="sheet-mark">الدولي</span><small>أدوات ألمانية أصلية · طنطا</small>' +
-          '<span class="sheet-shop-phone">ت: 0102 478 7222 · واتساب</span></div>' +
-        '<div class="sheet-meta"><b>ملخص طلب</b><span>رقم الطلب: ' + esc(order.orderNumber || order.id) + "</span><span>التاريخ: " + esc(dateText(order.createdAt)) + "</span></div>" +
+        '<div class="sheet-brand"><span class="sheet-mark">الدولي</span><small>أدوات ألمانية أصلية</small>' +
+          '<span class="sheet-shop-phone">ت: <span class="num-ltr" dir="ltr">01024787222</span></span></div>' +
+        '<div class="sheet-meta"><b>ملخص طلب</b><span>رقم الطلب: <span class="num-ltr" dir="ltr">' + esc(order.orderNumber || order.id) + '</span></span><span>التاريخ: ' + esc(dateText(order.createdAt)) + "</span></div>" +
       "</header>" +
       '<section class="sheet-customer">' +
         '<div><small>العميل</small><b>' + esc(order.customerName || "بدون اسم") + "</b></div>" +
-        '<div><small>الهاتف</small><b>' + (phone || "—") + "</b></div>" +
+        '<div><small>الهاتف</small><b><span class="num-ltr" dir="ltr">' + (esc(phone) || "—") + "</span></b></div>" +
         (order.customerAddress ? '<div class="wide"><small>العنوان</small><b>' + esc(order.customerAddress) + "</b></div>" : "") +
       "</section>" +
       '<table class="sheet-table"><thead><tr>' +
