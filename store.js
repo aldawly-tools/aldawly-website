@@ -1469,26 +1469,40 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     const count = cart.reduce(function (sum, entry) { return sum + (Number(entry.qty) || 0); }, 0);
     const total = pricing.pricedCount ? money(pricing.total) : "";
     const picture = line && line.image
-      ? '<img src="' + escapeHtml(line.image) + '" alt="" style="width:46px;height:46px;border-radius:11px;object-fit:cover;background:#11161b;flex:0 0 auto">'
+      ? '<img src="' + escapeHtml(line.image) + '" alt="" style="width:40px;height:40px;border-radius:10px;object-fit:cover;background:#11161b;flex:0 0 auto">'
       : "";
     return picture +
-      '<span class="cart-quickbar-copy" style="flex:1 1 auto;min-width:0">' +
+      '<span class="cart-quickbar-copy" style="flex:1 1 auto;min-width:0;overflow:hidden">' +
         '<strong style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + escapeHtml(line && line.name ? line.name : "اتضاف للسلة") + "</strong>" +
         "<span>" + arabicDigits(count) + " في السلة" + (total ? " · " + total : "") + "</span>" +
       "</span>" +
-      '<button type="button" id="cartQuickbarOpen" style="flex:0 0 auto">السلة</button>' +
-      '<button type="button" data-qb-checkout style="flex:0 0 auto;background:#16834a!important">إتمام الطلب</button>' +
-      '<button type="button" data-qb-close aria-label="إغلاق الشريط" style="flex:0 0 auto;background:transparent!important;border:1px solid #384553!important;padding:9px 10px!important">✕</button>';
+      '<button type="button" id="cartQuickbarOpen" style="flex:0 0 auto;padding:9px 11px!important">السلة</button>' +
+      '<button type="button" data-qb-checkout style="flex:0 0 auto;background:#16834a!important;padding:9px 11px!important">إتمام الطلب</button>' +
+      '<button type="button" data-qb-close aria-label="إغلاق الشريط" style="flex:0 0 auto;background:transparent!important;border:1px solid #384553!important;padding:7px 9px!important">✕</button>';
   }
   function showCartQuickbar(line) {
     var bar = document.getElementById("cartQuickbar");
     if (!bar) return;
     if (typeof line === "string") line = { name: line };
     bar.innerHTML = quickbarMarkup(line);
-    /* On a phone the bar sits above the floating buttons instead of on top of them. */
-    bar.style.bottom = window.matchMedia("(max-width: 700px)").matches
-      ? "calc(92px + env(safe-area-inset-bottom))"
-      : "";
+    /* The site's own pill rule for #cartQuickbar is !important, so these have to be too:
+       the bar sits above the app dock and the WhatsApp button instead of under them. */
+    var phone = window.matchMedia("(max-width: 700px)").matches;
+    bar.style.setProperty("bottom", phone ? "calc(96px + env(safe-area-inset-bottom))" : "20px", "important");
+    bar.style.setProperty("left", phone ? "12px" : "auto", "important");
+    bar.style.setProperty("right", phone ? "12px" : "24px", "important");
+    bar.style.setProperty("transform", "none", "important");
+    bar.style.setProperty("width", phone ? "auto" : "min(420px, calc(100vw - 48px))", "important");
+    bar.style.setProperty("max-width", "none", "important");
+    bar.style.setProperty("border-radius", "14px", "important");
+    bar.style.setProperty("background", "#202832", "important");
+    bar.style.setProperty("border", "1px solid #384553", "important");
+    bar.style.setProperty("color", "#fff", "important");
+    bar.style.setProperty("padding", "8px 10px", "important");
+    bar.style.setProperty("gap", "6px", "important");
+    bar.style.setProperty("justify-content", "space-between", "important");
+    bar.style.setProperty("flex-wrap", "nowrap", "important");
+    bar.style.setProperty("align-items", "center", "important");
     bar.hidden = false;
     document.body.classList.add("has-quickbar");
     requestAnimationFrame(function () { bar.classList.add("is-visible"); });
