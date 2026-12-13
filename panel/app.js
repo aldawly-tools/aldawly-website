@@ -153,6 +153,109 @@ function findDuplicateProducts(candidate) {
   return found.slice(0, 3);
 }
 
+/* ---------------- the brand, read from the product name ---------------- */
+
+/* Every brand the shop carries, with the spellings he and his customers actually type:
+   the Latin name, the Arabic transliteration, and the misspellings that turn up. The first
+   entry is the brand written the way the shop writes it, and page is the brand page when one
+   exists. Nothing is invented here: the logo is whatever the site already stores for that
+   brand. */
+const BRAND_ALIASES = [
+  { brand: "WÜRTH", page: "/brands/wurth.html", words: ["wurth", "würth", "wuerth", "wuert", "wirth", "worth", "wurthg", "ويرث", "ورث", "ويرت", "فيرث", "ورثة", "ويرثة", "وورث", "وارث", "ورز"] },
+  { brand: "KNIPEX", page: "/brands/knipex.html", words: ["knipex", "knipx", "knipes", "knipex", "نيبكس", "كنيبكس", "كنيكس", "نيبيكس", "نبكس", "نوبكس", "كنبكس", "نيبكيس", "كليبكس"] },
+  { brand: "BOSCH", page: "/brands/bosch.html", words: ["bosch", "bosh", "boshe", "بوش", "بوشة", "بوشه", "بوشي", "بوشك"] },
+  { brand: "HAZET", page: "/brands/hazet.html", words: ["hazet", "hazzet", "hazit", "هازيت", "هازت", "هزيت", "هزت", "حازيت"] },
+  { brand: "GESIPA", page: "/brands/gesipa.html", words: ["gesipa", "gesiba", "gespa", "جيسيبا", "جيسبا", "جسيبا", "جسبا", "جيسيپا"] },
+  { brand: "KOKEN", page: "/brands/koken.html", words: ["koken", "kokin", "كوكين", "كوكن", "كوكينج", "كوكِن"] },
+  { brand: "WERA", page: "/brands/wera.html", words: ["wera", "vera", "ويرا", "فيرا", "ويره", "فيرا"] },
+  { brand: "BAHCO", page: "/brands/bahco.html", words: ["bahco", "baco", "bahko", "باهكو", "باهكوا", "بهكو", "باهكو"] },
+  { brand: "BETA", page: "/brands/beta.html", words: ["beta", "بيتا", "بيته", "بيتا"] },
+  { brand: "USAG", page: "/brands/usag.html", words: ["usag", "يوساج", "اوساج", "يوزاج", "اوساك"] },
+  { brand: "ELORA", page: "/brands/elora.html", words: ["elora", "الورا", "ايلورا", "الورى", "ايلورى"] },
+  { brand: "RISS", page: "/brands/riss.html", words: ["riss", "ريس", "ريز", "ريسا"] },
+  { brand: "NORMEX", page: "/brands/normex.html", words: ["normex", "نورمكس", "نورميكس", "نورمس"] },
+  { brand: "MODECO", page: "/brands/modeco.html", words: ["modeco", "موديكو", "مودكو", "موديكوا"] },
+  { brand: "OZITO", page: "/brands/ozito.html", words: ["ozito", "اوزيتو", "أوزيتو", "اوزيتوا", "اوزيتو"] },
+  { brand: "NES", page: "/brands/nes.html", words: ["nes", "نيس", "نيسة", "نيسه"] },
+  { brand: "SWAG", page: "/brands/swag.html", words: ["swag", "سواج", "سواب", "سواج", "سواق"] },
+  { brand: "T&E TOOLS", page: "/brands/te-tools.html", words: ["t&e", "te tools", "t and e", "تي اند اي", "تى اند اى", "تي أند إي"] },
+  { brand: "Lux tools", page: "/brands/lux-tools.html", words: ["lux tools", "lux", "لوكس", "لوكس تولز", "لوكستولز"] },
+  { brand: "WORKPRO", page: "/brands/workpro.html", words: ["workpro", "ورك برو", "وركبرو", "ورك برو"] },
+  { brand: "NISSAD", page: "/brands/nissad.html", words: ["nissad", "nissat", "نيساد", "نساد", "نيساد"] }
+];
+
+/* The brand whose name appears in the product name, as a whole word, or glued to it when the
+   spelling is long enough to be safe. Nothing is returned when nothing matches: a guess is
+   worse than an empty field. */
+function detectBrandInName(name) {
+  const flat = " " + dupKey(name) + " ";
+  if (!flat.trim()) return null;
+  let best = null;
+  BRAND_ALIASES.forEach(entry => {
+    entry.words.forEach(word => {
+      const alias = dupKey(word);
+      if (!alias) return;
+      const hit = flat.includes(" " + alias + " ") || (alias.length >= 5 && flat.includes(alias));
+      if (!hit) return;
+      if (!best || alias.length > best.length) best = { entry: entry, length: alias.length };
+    });
+  });
+  return best ? best.entry : null;
+}
+
+/* The logo the site already keeps for a brand, shown the moment the brand is filled in. */
+function refreshLogoPreview(brand) {
+  const img = $("#logoPreview");
+  const hint = $("#logoHint");
+  const src = brand ? logoPreviewSrc(brand) : "";
+  if (img) {
+    if (src) { img.src = src; img.style.display = ""; }
+    else { img.removeAttribute("src"); img.style.display = "none"; }
+  }
+  if (hint) hint.textContent = src ? "فيه لوجو محفوظ للماركة دي." : "مفيش لوجو محفوظ للماركة دي لسه.";
+}
+
+function showBrandChip(match) {
+  const chip = $("#brandAuto");
+  if (!chip) return;
+  const logo = logoPreviewSrc(match.brand);
+  chip.innerHTML = '<span class="ba-logo">' + (logo ? '<img src="' + esc(logo) + '" alt="">' : "") + "</span>" +
+    '<span class="ba-text">الماركة من الاسم: <b>' + esc(match.brand) + "</b></span>" +
+    (match.page ? '<a class="ba-link" href="' + esc(match.page) + '" target="_blank" rel="noopener">صفحة الماركة</a>' : "") +
+    '<button class="ba-clear" type="button" id="brandAutoClear">مسح</button>';
+  chip.hidden = false;
+}
+
+function hideBrandChip() {
+  const chip = $("#brandAuto");
+  if (chip) { chip.hidden = true; chip.innerHTML = ""; }
+}
+
+/* Fills the brand from the name while he types, without ever overwriting a brand he chose
+   himself: only an empty field, or one this detector filled a moment ago, is written to. */
+function applyDetectedBrand(name) {
+  const editor = state.editor;
+  const field = $("#eBrand");
+  if (!editor || !field) return;
+  const current = String(field.value || "").trim();
+  const auto = String(editor.brandAuto || "");
+  const mayFill = !current || (auto && norm(current) === norm(auto));
+  const match = detectBrandInName(name);
+  if (match && mayFill) {
+    if (norm(current) !== norm(match.brand)) field.value = match.brand;
+    editor.brandAuto = match.brand;
+    showBrandChip(match);
+    refreshLogoPreview(match.brand);
+    return;
+  }
+  if (!match && auto && norm(current) === norm(auto)) {
+    field.value = "";
+    editor.brandAuto = "";
+    refreshLogoPreview("");
+  }
+  if (!match) hideBrandChip();
+}
+
 function esc(value) {
   return String(value == null ? "" : value)
     .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
@@ -659,7 +762,8 @@ function editorScreen() {
       '<textarea class="finput" id="eName" rows="2" placeholder="اسم واضح للمنتج">' + esc(product.name || "") + "</textarea>" +
       '<div class="grid2">' +
         '<div><label class="flabel" for="eBrand">الماركة</label><input class="finput" id="eBrand" list="brandList" value="' + esc(product.brand || "") + '" placeholder="WÜRTH">' +
-          '<datalist id="brandList">' + brandList.map(brand => '<option value="' + esc(brand) + '">').join("") + "</datalist></div>" +
+          '<datalist id="brandList">' + brandList.map(brand => '<option value="' + esc(brand) + '">').join("") + "</datalist>" +
+          '<p class="brand-auto" id="brandAuto" hidden></p></div>' +
         '<div><label class="flabel" for="eCat">القسم</label><select class="finput" id="eCat">' +
           '<option value="">بدون قسم</option>' + catOptions.map(cat => '<option value="' + esc(cat) + '"' + (String(product.cat || "") === cat ? " selected" : "") + ">" + esc(cat) + "</option>").join("") +
         "</select></div>" +
@@ -737,6 +841,9 @@ const AVAIL_LABELS = { available: "متاح", unavailable: "غير متاح", pr
 function updatePreview() {
   if (!state.editor) return;
   const name = String($("#eName")?.value || "").trim();
+  /* The brand is read from the name before the preview is drawn, so a name he types fills the
+     brand and its logo in the same keystroke. */
+  applyDetectedBrand(name);
   const brand = String($("#eBrand")?.value || "").trim();
   const cat = String($("#eCat")?.value || "").trim();
   const priceText = String($("#ePrice")?.value || "").trim();
@@ -839,7 +946,8 @@ function openEditor(product) {
     pastedHtml: "",
     original: null,
     duplicates: null,
-    dupAck: false
+    dupAck: false,
+    brandAuto: ""
   };
   /* One history entry per open editor: the phone's back button then returns to the panel
      instead of leaving the page. closeEditor() consumes it, so the two never fight. */
@@ -992,6 +1100,16 @@ function wireEditor() {
       node.addEventListener("change", updatePreview);
     });
   updatePreview();
+
+  $("#brandAuto")?.addEventListener("click", event => {
+    if (!event.target.closest("#brandAutoClear")) return;
+    const field = $("#eBrand");
+    if (field) field.value = "";
+    if (state.editor) state.editor.brandAuto = "";
+    hideBrandChip();
+    refreshLogoPreview("");
+    updatePreview();
+  });
 
   const logoStatus = $("#logoStatus");
   const setLogoStatus = (text, kind) => { if (logoStatus) { logoStatus.textContent = text || ""; logoStatus.className = "status" + (kind ? " " + kind : ""); } };
