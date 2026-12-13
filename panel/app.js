@@ -3096,7 +3096,8 @@ function numbersScreen() {
   const pageList = Array.from(pageGroups.values()).sort((a, b) => b.opens - a.opens).slice(0, 8);
   const pageHead = '<div class="lrow is-head"><span>الصفحة</span><b>فتحات</b></div>';
   const pageRows = pageList.length ? pageHead + pageList.map(entry =>
-    '<div class="lrow"><span>' + esc(entry.label) + "</span><b>" + entry.opens + "</b></div>").join("") : "";
+    '<div class="lrow"' + (entry.raws && entry.raws.length ? ' title="' + esc(entry.raws.join(" · ")) + '"' : "") + '>' +
+      "<span>" + esc(entry.label) + "</span><b>" + entry.opens + "</b></div>").join("") : "";
   return '<section class="wrap">' +
     '<div class="screen-head"><h1>الأرقام</h1><p>آخر 30 يوم. اليوم بيتحسب بتوقيت القاهرة.</p></div>' +
     '<div class="metrics">' +
