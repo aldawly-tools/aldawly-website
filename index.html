@@ -483,7 +483,7 @@ html body .cartdrawer{z-index:10100!important;top:0!important;bottom:0!important
 html body .cartdrawer.open,html body .cartdrawer.on{transform:none!important}
 html body .cartov.open{opacity:1!important;pointer-events:auto!important}
 html body .cartdrawer>.drawer-head,html body .cartdrawer>.cdhead{z-index:3!important}
-body.cart-open .head,body.cart-open .bar,body:has(.cartdrawer.on) .head,body:has(.cartdrawer.on) .bar{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+body.cart-open .head,body.cart-open .bar,body.cartopen .head,body.cartopen .bar,body:has(.cartdrawer.on) .head,body:has(.cartdrawer.on) .bar{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
 html body aside#cartDrawer.cart-drawer{
   z-index: 10100 !important;
   top: 0 !important;
@@ -1239,6 +1239,8 @@ function addToCart(id){
   else CART.push({id:p.id,qty:1,unitBasePrice:c.base,unitPrice:c.now,discountPercent:c.pct,priceCapturedAt:Date.now()});
   cartSave(); renderCart();
   toast('أضفنا «'+cleanName(p.name).slice(0,28)+'» للسلة');
+  /* the item is in, so the cart sheet opens on the spot and the banner steps out of the way */
+  openCart('review');
   try{if(typeof window.DAWLY_TRACK_CONVERSION==='function')window.DAWLY_TRACK_CONVERSION('add_to_cart',{productId:String(p.id),productName:cleanName(p.name),brand:pBrand(p),itemCount:1})}catch(e){}
 }
 function showStep(s){
