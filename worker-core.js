@@ -2229,15 +2229,64 @@ async function handleAdminOrders(request, env) {
   if (!db) return visitJson({ error: "Storage unavailable.", detail: tableError }, 503, request);
   try {
     const result = await db.prepare("SELECT order_number, created_at, payload FROM web_orders ORDER BY created_at DESC LIMIT 200").all();
+    /* The status is read from its own table so it survives however the order was stored. */
+    const statuses = new Map();
+    try {
+      const stored = await ensureOrderStatusTable(env).then(table => table ? table.prepare("SELECT order_number, status FROM order_status").all() : null);
+      (stored && stored.results || []).forEach(row => statuses.set(String(row.order_number), String(row.status)));
+    } catch (error) {
+      console.warn("Order statuses unavailable:", safeErrorMessage(error));
+    }
     const items = (result.results || []).map(row => {
       let stored = {};
       try { stored = JSON.parse(String(row.payload || "{}")); } catch (_) {}
-      return Object.assign({}, stored, {orderNumber: String(row.order_number), createdAt: Number(row.created_at) || 0});
+      const number = String(row.order_number);
+      return Object.assign({}, stored, {
+        orderNumber: number,
+        createdAt: Number(row.created_at) || 0,
+        status: statuses.get(number) || String(stored.status || "new")
+      });
     });
     return visitJson({ items }, 200, request);
   } catch (error) {
     console.error("Admin orders read failed:", error && error.message);
     return visitJson({ error: "تعذر تحميل الطلبات المحفوظة." }, 503, request);
+  }
+}
+
+/* ---- the order status, kept in the site's own log ---------------------------
+   The status lives in D1 next to the order, not only in the Firebase mirror: an order that
+   exists only in the site log still gets a status he can change from the panel. */
+const ORDER_STATUSES = new Set(["new", "confirmed", "shipped", "delivered", "cancelled"]);
+
+async function ensureOrderStatusTable(env) {
+  if (!env || !env.VISITS_DB) return null;
+  await env.VISITS_DB.prepare("CREATE TABLE IF NOT EXISTS order_status (order_number TEXT PRIMARY KEY, status TEXT NOT NULL, updated_at INTEGER NOT NULL, updated_by TEXT)").run();
+  return env.VISITS_DB;
+}
+
+/* POST /api/admin/order-status — owner only. Body: {"orderNumber":"DW-12345678","status":"shipped"} */
+async function handleAdminOrderStatus(request, env) {
+  if (request.method !== "POST") return visitJson({ error: "Method not allowed" }, 405, request);
+  const auth = await adminEmailFromRequest(request);
+  if (auth.error) return visitJson({ error: auth.error }, auth.status || 401, request);
+  let body;
+  try { body = await request.json(); } catch { return visitJson({ error: "Invalid JSON" }, 400, request); }
+  const orderNumber = String(body && body.orderNumber || "").trim();
+  const status = String(body && body.status || "").trim();
+  if (!/^DW-[0-9]{8}$/.test(orderNumber)) return visitJson({ error: "Invalid order number" }, 400, request);
+  if (!ORDER_STATUSES.has(status)) return visitJson({ error: "Invalid status" }, 400, request);
+  try {
+    const db = await ensureOrderStatusTable(env);
+    if (!db) return visitJson({ error: "Storage unavailable." }, 503, request);
+    const exists = await db.prepare("SELECT order_number FROM web_orders WHERE order_number = ?").bind(orderNumber).first();
+    if (!exists) return visitJson({ error: "الطلب مش موجود في سجل الموقع." }, 404, request);
+    await db.prepare("INSERT INTO order_status (order_number, status, updated_at, updated_by) VALUES (?, ?, ?, ?) ON CONFLICT(order_number) DO UPDATE SET status = excluded.status, updated_at = excluded.updated_at, updated_by = excluded.updated_by")
+      .bind(orderNumber, status, Date.now(), String(auth.email || "")).run();
+    return visitJson({ ok: true, orderNumber, status }, 200, request);
+  } catch (error) {
+    console.error("Order status write failed:", safeErrorMessage(error));
+    return visitJson({ error: "تعذر حفظ حالة الطلب." }, 503, request);
   }
 }
 
@@ -4392,6 +4441,7 @@ async function serveStore(request, env, ctx) {
     if (url.pathname === "/api/order") return handleOrderSave(request, env);
     if (url.pathname === "/api/admin/orders") return handleAdminOrders(request, env);
     if (url.pathname === "/api/admin/cart-events") return handleAdminCartEvents(request, env, url);
+    if (url.pathname === "/api/admin/order-status") return handleAdminOrderStatus(request, env);
     if (url.pathname === "/api/admin/order") return handleAdminOrderDelete(request, env);
     if (url.pathname === "/api/admin/onesignal-key") return handleOneSignalKey(request, env);
     if (url.pathname === "/api/product-view-count") return handleProductViewCount(request, env);

@@ -2076,8 +2076,9 @@ function orderCard(order) {
     '<div class="ototal"><span>الإجمالي</span><b>' + esc(order.totalText || "يحدد عند التأكيد") + "</b></div>" +
     (order.notes ? '<p class="onote">' + esc(order.notes) + "</p>" : "") +
     '<div class="oactions">' +
-      (order.d1Only ? '<span class="hint">مسجّل في سجل الموقع</span>' :
-        '<select class="finput ostatus" data-order-status="' + esc(order.id) + '">' + options + "</select>") +
+      (order.d1Only
+        ? '<select class="finput ostatus" data-order-log-status="' + esc(order.orderNumber || "") + '">' + options + "</select>"
+        : '<select class="finput ostatus" data-order-status="' + esc(order.id) + '">' + options + "</select>") +
       '<button class="btn ghost small" type="button" data-print-order="' + esc(order.id) + '">اطبع للعميل</button>' +
       (wa ? '<a class="btn ghost small" href="' + esc(wa) + '" target="_blank" rel="noopener">واتساب</a>' : "") +
       '<button class="btn ghost small danger-text" type="button" data-delete-order="' + esc(order.id) + '">حذف</button>' +
@@ -2170,6 +2171,33 @@ function closeSheet() {
 }
 
 /* ---------------- order actions ---------------- */
+
+/* An order that lives in the site's own log only: its status is written back to the same log,
+   so the dropdown works with no Firebase copy involved. Inventory is not touched here, because
+   the log does not carry product ids. */
+async function changeLogOrderStatus(select) {
+  const orderNumber = select.dataset.orderLogStatus;
+  const statusValue = select.value;
+  const order = state.orders.find(item => String(item.orderNumber) === String(orderNumber));
+  if (!order) return;
+  select.disabled = true;
+  try {
+    const response = await fetchWithTimeout("/api/admin/order-status", {
+      method: "POST",
+      cache: "no-store",
+      headers: { "content-type": "application/json", accept: "application/json", authorization: "Bearer " + await token() },
+      body: JSON.stringify({ orderNumber: orderNumber, status: statusValue })
+    }, 10000);
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(payload.error || ("HTTP " + response.status));
+    state.orders = state.orders.map(item => String(item.orderNumber) === String(orderNumber) ? Object.assign({}, item, { status: statusValue }) : item);
+    toast("اتحفظت حالة الطلب " + orderNumber + " — " + (ORDER_LABELS[statusValue] || statusValue), "ok");
+  } catch (error) {
+    toast("تعذر حفظ حالة الطلب: " + errorText(error), "err");
+  } finally {
+    render();
+  }
+}
 
 async function changeOrderStatus(select) {
   const id = select.dataset.orderStatus;
@@ -3049,7 +3077,9 @@ $("#view").addEventListener("click", event => {
 
 $("#view").addEventListener("change", event => {
   const status = event.target.closest("[data-order-status]");
-  if (status && status.tagName === "SELECT") changeOrderStatus(status);
+  if (status && status.tagName === "SELECT") { changeOrderStatus(status); return; }
+  const logStatus = event.target.closest("[data-order-log-status]");
+  if (logStatus && logStatus.tagName === "SELECT") changeLogOrderStatus(logStatus);
 });
 
 $("#tabbar")?.addEventListener("click", event => {
