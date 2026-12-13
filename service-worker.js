@@ -1,4 +1,4 @@
-const CACHE_NAME = "aldawly-tools-v37-maint-lite";
+const CACHE_NAME = "aldawly-tools-v38-maint-lite";
 const APP_SHELL = [
   "/",
   "/index.html",
@@ -47,9 +47,11 @@ self.addEventListener("notificationclick", event => {
 let storeStatusMemo = { closed: false, at: 0 };
 async function storeIsClosedNow() {
   const now = Date.now();
-  if (now - storeStatusMemo.at < 8000) return storeStatusMemo.closed;
+  /* ثانيتين بس: الحالة بتتقرأ من الشبكة (من غير كاش، وباراميتر بيكسر أي كاش قديم)
+     فمفيش موبايل بيتصرف على نسخة قديمة من حالة المتجر. */
+  if (now - storeStatusMemo.at < 2500) return storeStatusMemo.closed;
   try {
-    const response = await fetch(new Request("/api/store-status", { cache: "no-store" }));
+    const response = await fetch(new Request("/api/store-status?t=" + now, { cache: "no-store" }));
     const payload = await response.json();
     storeStatusMemo = { closed: !!(payload && payload.closed), at: now };
   } catch (_) {
