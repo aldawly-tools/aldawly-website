@@ -65,7 +65,7 @@ function addStyles(){
  '.dawly-app-dock a.dawly-dock-fav.has-items{color:#c8101e!important}',
  '.dawly-app-dock a.dawly-dock-fav.has-items svg{fill:#e11d26!important;stroke:#e11d26!important}',
  '.dawly-app-dock .dawly-dock-fav-count[hidden]{display:none!important}',
- '.dawly-menu-fav-count{margin-inline-start:2px;min-width:20px;padding:2px 6px;border-radius:999px;background:#fdeceb;color:#c8101e;font:900 12px/1.4 Cairo,Tahoma,Arial,sans-serif;text-align:center}',
+ '.dawly-menu-fav-count{margin-inline-start:2px;min-width:22px;padding:2px 6px;border-radius:999px;background:#c8101e!important;color:#fff!important;-webkit-text-fill-color:#fff!important;font:900 12px/1.4 Cairo,Tahoma,Arial,sans-serif;text-align:center}',
  '.dawly-menu-fav-count[hidden]{display:none!important}',
  '.dawly-fav-bump{animation:dawlyFavBump .42s ease}',
  '@keyframes dawlyFavBump{0%{transform:scale(1)}40%{transform:scale(1.45)}100%{transform:scale(1)}}',
