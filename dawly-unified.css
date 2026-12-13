@@ -12022,3 +12022,9 @@ html body#v3root#v3root#v3root .qs-badge[hidden],
 html body#v3root#v3root#v3root .qs-badge[data-empty="1"],
 html body#v3root#v3root#v3root .floating-home-cart-count[hidden],
 html body#v3root#v3root#v3root .floating-home-cart-count[data-empty="1"]{display:none!important}
+
+/* The bottom dock steps aside while the page is scrolling and comes back about 400ms
+   after the last scroll, so the favorites item inside it cannot behave differently from
+   one page to the next. The slide is short and eased, nothing shifts layout. */
+.dawly-app-dock{transition:transform .22s ease,opacity .22s ease!important}
+@media(prefers-reduced-motion:reduce){.dawly-app-dock{transition:none!important}}

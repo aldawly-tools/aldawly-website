@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400..900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="dawly-unified.css?v=c5e2a297">
+<link rel="stylesheet" href="dawly-unified.css?v=befc7b05">
 <link rel="stylesheet" href="/catalog-card-text.css?v=4">
 <link rel="stylesheet" href="/order-drawer-contrast.css?v=3">
 <link rel="stylesheet" href="/cart-quickbar.css?v=1">
@@ -455,7 +455,7 @@
 <script id="dawly-app-dock-actions">
 (function(){
 if(!window.matchMedia('(max-width: 700px)').matches)return;
-var dock=document.querySelector('.dawly-app-dock');if(dock){var lastY=window.scrollY||0;var ticking=false;function updateDock(){var y=window.scrollY||0;var delta=y-lastY;if(y<45){dock.classList.remove('dawly-dock-hidden');}else if(delta>7){dock.classList.add('dawly-dock-hidden');}else if(delta< -7){dock.classList.remove('dawly-dock-hidden');}lastY=y;ticking=false;}window.addEventListener('scroll',function(){if(!ticking){ticking=true;window.requestAnimationFrame(updateDock);}},{passive:true});}
+var dock=document.querySelector('.dawly-app-dock');if(dock){var dockTimer=null,dockAway=false;function dockShow(){dockAway=false;dock.classList.remove('dawly-dock-hidden');}function dockHide(){if(dockAway)return;dockAway=true;dock.classList.add('dawly-dock-hidden');}window.addEventListener('scroll',function(){dockHide();if(dockTimer)clearTimeout(dockTimer);dockTimer=setTimeout(dockShow,400);},{passive:true});}
 var categories=document.getElementById('dawlyDockCategories');if(categories)categories.addEventListener('click',function(){var opener=document.getElementById('openMobileMenu');if(opener)opener.click();});var dockCart=document.getElementById('dawlyDockCart');if(dockCart)dockCart.addEventListener('click',function(){var opener=document.getElementById('openCart');if(opener)opener.click();});function syncDockCart(){var source=document.getElementById('cartCount'),target=document.getElementById('dawlyDockCartCount');if(source&&target){var v=source.textContent||'0';target.textContent=v;var empty=!(parseInt(v,10)>0);target.hidden=empty;target.setAttribute('data-empty',empty?'1':'0');}}syncDockCart();var count=document.getElementById('cartCount');if(count&&window.MutationObserver)new MutationObserver(syncDockCart).observe(count,{childList:true,characterData:true,subtree:true});})();
 
 /* dawly-dock-scroll-behavior */
