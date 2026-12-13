@@ -5895,7 +5895,7 @@ body:has(.cart-drawer.open) .dawly-mini-cart-launcher{opacity:0!important;pointe
  html body #dawlyBotLauncher,
  html body #dawlyBotLauncher.dawly-prompt-visible{
   position:fixed!important;left:14px!important;right:auto!important;top:auto!important;
-  bottom:calc(16px + env(safe-area-inset-bottom,0px))!important;
+  bottom:calc(86px + env(safe-area-inset-bottom,0px))!important;
   width:56px!important;min-width:56px!important;max-width:56px!important;
   height:56px!important;min-height:56px!important;max-height:56px!important;
   padding:0!important;margin:0!important;display:grid!important;place-items:center!important;
