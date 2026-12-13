@@ -1698,7 +1698,9 @@ async function saveEditor(setStatus) {
       imageId: imageIds[0] || null,
       imageIds,
       tasks: previous && Array.isArray(previous.tasks) ? previous.tasks : [],
-      boughtWith: Array.isArray(editor.boughtWith) && editor.boughtWith.length
+      /* An empty pick is a real answer ("none beside this product"), so it must be written
+         as empty, never filled back from the previous copy. */
+      boughtWith: Array.isArray(editor.boughtWith)
         ? editor.boughtWith.map(String).filter(Boolean).slice(0, 2)
         : (previous && Array.isArray(previous.boughtWith) ? previous.boughtWith : []),
       updatedAt: serverTimestamp()
