@@ -1988,6 +1988,9 @@ function cleanOrderItem(item) {
        the line total. */
     unitBasePrice: numberOrNull(item && item.unitBasePrice),
     discountPercent: Math.max(0, Math.min(90, Number(item && item.discountPercent) || 0)),
+    /* The picture the customer saw on the line, so the printed sheet can show it too. */
+    image: String(item && item.image || "").slice(0, 300),
+    imageId: String(item && item.imageId || "").slice(0, 120),
     code: String(item && item.code || "").slice(0, 80),
     brand: String(item && item.brand || "").slice(0, 80)
   };

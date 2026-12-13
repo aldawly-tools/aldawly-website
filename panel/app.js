@@ -2134,6 +2134,19 @@ function itemPrice(item) {
   return digits(item.price != null ? item.price : (item.unitPrice != null ? item.unitPrice : item.priceText));
 }
 
+/* The product picture on the printed line: small, on a white tile, and in print it is pulled
+   towards grey so a dark tool photo does not print as a blob. */
+function sheetThumb(item) {
+  const direct = String((item && item.image) || "").trim();
+  const imageId = String((item && item.imageId) || "").trim();
+  let src = "";
+  if (direct && /^(https?:)?\/\//.test(direct)) src = direct;
+  else if (direct && direct.startsWith("/")) src = direct;
+  else if (imageId) src = imageFor({ imageIds: [imageId], imageId: imageId });
+  if (!src) return '<span class="c-thumb is-empty" aria-hidden="true"></span>';
+  return '<img class="c-thumb" src="' + esc(src) + '" alt="" loading="lazy" decoding="async" onerror="this.style.visibility=\'hidden\'">';
+}
+
 function sheetHtml(order) {
   const items = Array.isArray(order.items) ? order.items : [];
   /* Every line is printed with its arithmetic: the unit price before the discount, the
@@ -2154,7 +2167,7 @@ function sheetHtml(order) {
     const line = lineOf(item);
     return "<tr>" +
       '<td class="c-num">' + (index + 1) + "</td>" +
-      '<td class="c-name">' + esc(item.name || ("منتج " + (item.id || ""))) + "</td>" +
+      '<td class="c-name"><div class="c-name-in">' + sheetThumb(item) + "<span>" + esc(item.name || ("منتج " + (item.id || ""))) + "</span></div></td>" +
       '<td class="c-qty">' + esc(line.qty) + "</td>" +
       '<td class="c-before">' + (line.base != null ? money(line.base) : "—") + "</td>" +
       '<td class="c-pct">' + (line.percent > 0 ? money(line.percent) + "٪" : "—") + "</td>" +
