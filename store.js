@@ -1469,16 +1469,16 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     const count = cart.reduce(function (sum, entry) { return sum + (Number(entry.qty) || 0); }, 0);
     const total = pricing.pricedCount ? money(pricing.total) : "";
     const picture = line && line.image
-      ? '<img src="' + escapeHtml(line.image) + '" alt="" style="width:40px;height:40px;border-radius:10px;object-fit:cover;background:#11161b;flex:0 0 auto">'
+      ? '<img src="' + escapeHtml(line.image) + '" alt="" style="width:36px;height:36px;border-radius:9px;object-fit:cover;background:#11161b;flex:0 0 auto">'
       : "";
     return picture +
       '<span class="cart-quickbar-copy" style="flex:1 1 auto;min-width:0;overflow:hidden">' +
-        '<strong style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + escapeHtml(line && line.name ? line.name : "اتضاف للسلة") + "</strong>" +
-        "<span>" + arabicDigits(count) + " في السلة" + (total ? " · " + total : "") + "</span>" +
+        '<strong style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;line-height:1.35">' + escapeHtml(line && line.name ? line.name : "اتضاف للسلة") + "</strong>" +
+        "<span style='display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;line-height:1.3'>" + arabicDigits(count) + " في السلة" + (total ? " · " + total : "") + "</span>" +
       "</span>" +
-      '<button type="button" id="cartQuickbarOpen" style="flex:0 0 auto;padding:9px 11px!important">السلة</button>' +
-      '<button type="button" data-qb-checkout style="flex:0 0 auto;background:#16834a!important;padding:9px 11px!important">إتمام الطلب</button>' +
-      '<button type="button" data-qb-close aria-label="إغلاق الشريط" style="flex:0 0 auto;background:transparent!important;border:1px solid #384553!important;padding:7px 9px!important">✕</button>';
+      '<button type="button" id="cartQuickbarOpen" style="flex:0 0 auto;padding:8px 10px!important;font-size:11.5px!important">السلة</button>' +
+      '<button type="button" data-qb-checkout style="flex:0 0 auto;background:#16834a!important;padding:8px 10px!important;font-size:11.5px!important">إتمام الطلب</button>' +
+      '<button type="button" data-qb-close aria-label="إغلاق الشريط" style="flex:0 0 auto;background:transparent!important;border:1px solid #384553!important;padding:6px 8px!important;font-size:11px!important">✕</button>';
   }
   function showCartQuickbar(line) {
     var bar = document.getElementById("cartQuickbar");

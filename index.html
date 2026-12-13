@@ -1321,13 +1321,13 @@ var homeQuickbarTimer=null;
 function showHomeQuickbar(p){
   var bar=document.getElementById('cartQuickbar'); if(!bar)return;
   var t=cartTotals();
-  var img=p&&imgOf(p)?'<img src="'+esc(imgOf(p))+'" alt="" style="width:40px;height:40px;border-radius:10px;object-fit:cover;background:#11161b;flex:0 0 auto">':'';
+  var img=p&&imgOf(p)?'<img src="'+esc(imgOf(p))+'" alt="" style="width:36px;height:36px;border-radius:9px;object-fit:cover;background:#11161b;flex:0 0 auto">':'';
   bar.innerHTML=img+
-    '<span class="cart-quickbar-copy" style="flex:1 1 auto;min-width:0;overflow:hidden"><strong style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(cleanName(p?p.name:''))+'</strong>'+
-    '<span>'+arDig(t.units)+' في السلة'+(t.priced?' · '+moneyAr(t.total):'')+'</span></span>'+
-    '<button type="button" id="cartQuickbarOpen" style="padding:9px 11px">السلة</button>'+
-    '<button type="button" data-qb-checkout style="background:#16834a!important;padding:9px 11px">إتمام الطلب</button>'+
-    '<button type="button" data-qb-close aria-label="إغلاق الشريط" style="padding:7px 9px">✕</button>';
+    '<span class="cart-quickbar-copy" style="flex:1 1 auto;min-width:0;overflow:hidden"><strong style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;line-height:1.35">'+esc(cleanName(p?p.name:''))+'</strong>'+
+    '<span style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;line-height:1.3">'+arDig(t.units)+' في السلة'+(t.priced?' · '+moneyAr(t.total):'')+'</span></span>'+
+    '<button type="button" id="cartQuickbarOpen" style="padding:8px 10px;font-size:11.5px">السلة</button>'+
+    '<button type="button" data-qb-checkout style="background:#16834a!important;padding:8px 10px;font-size:11.5px">إتمام الطلب</button>'+
+    '<button type="button" data-qb-close aria-label="إغلاق الشريط" style="padding:6px 8px;font-size:11px">✕</button>';
     /* The site's own pill rule for #cartQuickbar is !important, so these have to be too:
        the bar sits above the app dock and the WhatsApp button instead of under them. */
     var phone = window.matchMedia("(max-width: 700px)").matches;
