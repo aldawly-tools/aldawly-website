@@ -3770,6 +3770,14 @@ function numbersScreen() {
      اللابتوب). مسجل الدخول أصلاً مستثنى من العدّ؛ المفتاح ده بيغطي الجهاز اللي بيفتح فيه
      المتجر من غير تسجيل دخول. */
   const selfHidden = (() => { try { return localStorage.getItem("dawly_hide_my_visits_v1") === "1"; } catch (_) { return false; } })();
+  /* The device mark and the cookie that stops the server-side count must never disagree: a
+     mark written before this update, or a cookie the phone dropped, would leave him counted
+     while the switch says otherwise. Opening الأرقام puts the two back in step. */
+  try {
+    const hasCookie = document.cookie.indexOf("dawly_no_count=1") > -1;
+    if (selfHidden && !hasCookie) document.cookie = "dawly_no_count=1; path=/; max-age=31536000; samesite=lax";
+    else if (!selfHidden && hasCookie) document.cookie = "dawly_no_count=; path=/; max-age=0; samesite=lax";
+  } catch (_) {}
   const selfCard = '<div class="card-block selfvisits"><div class="dhead"><h2>متحسبش زياراتى</h2>' +
     '<button class="switchish" type="button" id="hideMyVisits" data-on="' + (selfHidden ? "1" : "0") + '">' + (selfHidden ? "الجهاز ده مش بيتحسب" : "الجهاز ده بيتحسب") + "</button></div>" +
     '<p class="hint">' + (selfHidden
