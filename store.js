@@ -1461,18 +1461,39 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
   }
 
   var quickbarTimer = null;
-  // A short confirmation, not a permanent bar: the name of what was just added and one
-  // way into the cart. It fades out on its own, like the home page one.
-  function showCartQuickbar(name) {
+  /* الشريط السفلي على الموبايل: بيقول إيه اللي اتضاف، وكام حاجة في السلة، والإجمالي، وفيه طريقين
+     واضحين — «السلة» تفتح الدرج، و«إتمام الطلب» تروح على بيانات التوصيل. شريط واحد بس، بيتحدث
+     في مكانه مهما أضاف ورا بعضه، وبيقعد ثواني وبيختفي لوحده أو لما يدوس في أي حتة تانية. */
+  function quickbarMarkup(line) {
+    const pricing = cartPricing();
+    const count = cart.reduce(function (sum, entry) { return sum + (Number(entry.qty) || 0); }, 0);
+    const total = pricing.pricedCount ? money(pricing.total) : "";
+    const picture = line && line.image
+      ? '<img src="' + escapeHtml(line.image) + '" alt="" style="width:46px;height:46px;border-radius:11px;object-fit:cover;background:#11161b;flex:0 0 auto">'
+      : "";
+    return picture +
+      '<span class="cart-quickbar-copy" style="flex:1 1 auto;min-width:0">' +
+        '<strong style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + escapeHtml(line && line.name ? line.name : "اتضاف للسلة") + "</strong>" +
+        "<span>" + arabicDigits(count) + " في السلة" + (total ? " · " + total : "") + "</span>" +
+      "</span>" +
+      '<button type="button" id="cartQuickbarOpen" style="flex:0 0 auto">السلة</button>' +
+      '<button type="button" data-qb-checkout style="flex:0 0 auto;background:#16834a!important">إتمام الطلب</button>' +
+      '<button type="button" data-qb-close aria-label="إغلاق الشريط" style="flex:0 0 auto;background:transparent!important;border:1px solid #384553!important;padding:9px 10px!important">✕</button>';
+  }
+  function showCartQuickbar(line) {
     var bar = document.getElementById("cartQuickbar");
     if (!bar) return;
-    var label = document.getElementById("cartQuickbarName");
-    if (label) label.textContent = name || "";
+    if (typeof line === "string") line = { name: line };
+    bar.innerHTML = quickbarMarkup(line);
+    /* On a phone the bar sits above the floating buttons instead of on top of them. */
+    bar.style.bottom = window.matchMedia("(max-width: 700px)").matches
+      ? "calc(92px + env(safe-area-inset-bottom))"
+      : "";
     bar.hidden = false;
     document.body.classList.add("has-quickbar");
     requestAnimationFrame(function () { bar.classList.add("is-visible"); });
     if (quickbarTimer) clearTimeout(quickbarTimer);
-    quickbarTimer = setTimeout(hideCartQuickbar, 4000);
+    quickbarTimer = setTimeout(hideCartQuickbar, 6000);
   }
   function hideCartQuickbar() {
     var bar = document.getElementById("cartQuickbar");
@@ -1484,6 +1505,22 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       if (!bar.classList.contains("is-visible")) bar.hidden = true;
     }, 300);
   }
+  /* One listener for the whole bar: «السلة», «إتمام الطلب», الإغلاق، والدوس بره بيخفيها. */
+  document.addEventListener("click", function (event) {
+    var bar = document.getElementById("cartQuickbar");
+    if (!bar || bar.hidden || !bar.classList.contains("is-visible")) return;
+    if (event.target.closest("[data-qb-close]")) { hideCartQuickbar(); return; }
+    if (event.target.closest("[data-qb-checkout]")) {
+      hideCartQuickbar();
+      setCheckoutStep("details");
+      setDrawer(true);
+      return;
+    }
+    if (event.target.closest("#cartQuickbar")) return;
+    /* الضغط على «أضف للسلة» نفسه مش «دوسة بره»: الشريط بيتحدث مكان ما هو. */
+    if (event.target.closest("[data-add], .padd, [data-quick-add], #openCart")) return;
+    hideCartQuickbar();
+  });
 
   function openDrawerAfterAdd() {
     if (typeof setDrawer === "function") { setDrawer(true); return; }
@@ -1534,7 +1571,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     }
     // Keep the catalog visible after adding; the cart opens only when the shopper taps its button.
     setDrawer(false);
-    showCartQuickbar(cleanProductName(item.name));
+    showCartQuickbar({ name: cleanProductName(item.name), image: item.image || (getProductImageId(item) ? cloudImageSrc(getProductImageId(item)) : "") });
   }
 
   /* A bundle («عادة ما يتم شراؤها معًا») is just several lines added at once: every line goes

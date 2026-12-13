@@ -790,6 +790,16 @@ document.addEventListener('keydown', function(e){ if(e.key==='Escape' && QO) qui
 </div>
 <div class="toast" id="toast" aria-live="polite"></div>
 
+<style>/* الشريط السفلي بعد الإضافة على الموبايل: مش الدرج الكامل، شريط رفيع بيقول إيه اللي اتضاف */
+.cart-quickbar{position:fixed;z-index:60;inset:auto 12px auto;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;background:#202832;color:#fff;border:1px solid #384553;border-radius:14px;box-shadow:0 10px 32px #11182740;direction:rtl;transition:opacity .22s,transform .22s;opacity:0;transform:translateY(14px)}
+.cart-quickbar.is-visible{opacity:1;transform:none}
+.cart-quickbar[hidden]{display:none!important}
+.cart-quickbar .cart-quickbar-copy strong{font-size:13px;font-weight:900}
+.cart-quickbar .cart-quickbar-copy span{font-size:11px;color:#d5dce3;font-weight:700}
+.cart-quickbar button{flex:0 0 auto;border:0;border-radius:9px;background:#d71920;color:#fff;padding:10px 13px;font:900 12.5px "Cairo",sans-serif;cursor:pointer}
+.cart-quickbar button[data-qb-close]{background:transparent!important;border:1px solid #384553!important;padding:8px 10px!important}
+</style>
+<div class="cart-quickbar" id="cartQuickbar" hidden></div>
 <footer><div class="wrap">
   <p class="fabout">الدولي — عدد أصلية ومستوردة: عدد يدوية وعدد كهربائية وأدوات قياس ومستلزمات ورش، أصلية ومستوردة من ماركات زي <bdi dir="ltr">WÜRTH · WERA · KNIPEX · BETA · USAG · HAZET</bdi></p>
   <p class="fabout">بنشحن لكل محافظات مصر، والطلب والاستفسار على واتساب.</p>
@@ -1302,10 +1312,43 @@ function addToCart(id){
   else CART.push({id:p.id,qty:1,unitBasePrice:c.base,unitPrice:c.now,discountPercent:c.pct,priceCapturedAt:Date.now()});
   cartSave(); renderCart();
   toast('أضفنا «'+cleanName(p.name).slice(0,28)+'» للسلة');
-  /* the item is in, so the cart sheet opens on the spot and the banner steps out of the way */
-  openCart('review');
+  /* على الموبايل: شريط صغير تحت بدل ما الدرج الكامل يغطي الصفحة. على الديسكتوب: الدرج زي ما هو. */
+  if(window.matchMedia('(max-width:700px)').matches) showHomeQuickbar(p);
+  else openCart('review');
   try{if(typeof window.DAWLY_TRACK_CONVERSION==='function')window.DAWLY_TRACK_CONVERSION('add_to_cart',{productId:String(p.id),productName:cleanName(p.name),brand:pBrand(p),itemCount:1})}catch(e){}
 }
+var homeQuickbarTimer=null;
+function showHomeQuickbar(p){
+  var bar=document.getElementById('cartQuickbar'); if(!bar)return;
+  var t=cartTotals();
+  var img=p&&imgOf(p)?'<img src="'+esc(imgOf(p))+'" alt="" style="width:46px;height:46px;border-radius:11px;object-fit:cover;background:#11161b;flex:0 0 auto">':'';
+  bar.innerHTML=img+
+    '<span class="cart-quickbar-copy" style="flex:1 1 auto;min-width:0"><strong style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(cleanName(p?p.name:''))+'</strong>'+
+    '<span>'+arDig(t.units)+' في السلة'+(t.priced?' · '+moneyAr(t.total):'')+'</span></span>'+
+    '<button type="button" id="cartQuickbarOpen">السلة</button>'+
+    '<button type="button" data-qb-checkout style="background:#16834a!important">إتمام الطلب</button>'+
+    '<button type="button" data-qb-close aria-label="إغلاق الشريط">✕</button>';
+  bar.style.bottom='calc(92px + env(safe-area-inset-bottom))';
+  bar.hidden=false;
+  requestAnimationFrame(function(){bar.classList.add('is-visible')});
+  if(homeQuickbarTimer)clearTimeout(homeQuickbarTimer);
+  homeQuickbarTimer=setTimeout(hideHomeQuickbar,6000);
+}
+function hideHomeQuickbar(){
+  var bar=document.getElementById('cartQuickbar'); if(homeQuickbarTimer){clearTimeout(homeQuickbarTimer);homeQuickbarTimer=null;}
+  if(!bar)return;
+  bar.classList.remove('is-visible');
+  setTimeout(function(){if(!bar.classList.contains('is-visible'))bar.hidden=true},300);
+}
+document.addEventListener('click',function(e){
+  var bar=document.getElementById('cartQuickbar');
+  if(!bar||bar.hidden||!bar.classList.contains('is-visible'))return;
+  if(e.target.closest('[data-qb-close]')){hideHomeQuickbar();return}
+  if(e.target.closest('[data-qb-checkout]')){hideHomeQuickbar();openCart('details');return}
+  if(e.target.closest('#cartQuickbar'))return;
+  if(e.target.closest('[data-add], #cartQuickbarOpen'))return;
+  hideHomeQuickbar();
+});
 function showStep(s){
   ['review','details','wa'].forEach(function(k){var el=document.getElementById('step-'+k);if(el)el.hidden=(k!==s)});
   Array.prototype.forEach.call(document.querySelectorAll('#cdSteps span'),function(el){el.classList.toggle('on',el.getAttribute('data-s')===s)});
