@@ -4234,18 +4234,11 @@ function switchTab(tab) {
   if (tab === "numbers" && !state.numbersReady) loadNumbers();
 }
 
-$("#view").addEventListener("click", event => {
+/* شيت حالة المتجر بيتحط في <body> مش جوّه #view، فلازم ليه مستمع على المستند كله. */
+document.addEventListener("click", event => {
   const target = event.target;
-  const priceEdit = target.closest("[data-price-edit]");
-  if (priceEdit) { openPriceSheet(priceEdit.dataset.priceEdit); return; }
-  const edit = target.closest("[data-edit]");
-  if (edit) {
-    const product = state.products.find(item => idOf(item) === edit.dataset.edit);
-    if (product) openEditor(product);
-    return;
-  }
-  if (target.closest("#storeStrip")) { state.storeSheet = !state.storeSheet; render(); return; }
-  if (target.closest("#storeSheetClose") || target.id === "storeSheetWrap") { state.storeSheet = false; render(); return; }
+  if (!target || !target.closest) return;
+  if (target.id === "storeSheetWrap" || target.closest("#storeSheetClose")) { state.storeSheet = false; render(); return; }
   const closeFor = target.closest("[data-store-close]");
   if (closeFor) {
     if (state.storeBusy) return;
@@ -4263,6 +4256,19 @@ $("#view").addEventListener("click", event => {
     return;
   }
   if (target.closest("[data-store-open]")) { if (!state.storeBusy) setStoreClosed(false); return; }
+});
+
+$("#view").addEventListener("click", event => {
+  const target = event.target;
+  const priceEdit = target.closest("[data-price-edit]");
+  if (priceEdit) { openPriceSheet(priceEdit.dataset.priceEdit); return; }
+  const edit = target.closest("[data-edit]");
+  if (edit) {
+    const product = state.products.find(item => idOf(item) === edit.dataset.edit);
+    if (product) openEditor(product);
+    return;
+  }
+  if (target.closest("#storeStrip")) { state.storeSheet = !state.storeSheet; render(); return; }
   if (target.closest("#storeRetry")) { state.storeStateReady = false; state.storeStateError = null; render(); loadStoreState(); return; }
   if (target.closest("#addProduct") || target.closest("#homeAddProduct")) { openEditor(null); return; }
   const goto = target.closest("[data-goto-tab]");
