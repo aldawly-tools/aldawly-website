@@ -13,7 +13,7 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js?v=7d2e94b">
-<link rel="stylesheet" href="/panel/app.css?v=c9c68366">
+<link rel="stylesheet" href="/panel/app.css?v=9c673860">
 
 </head>
 <body>
@@ -59,6 +59,10 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 7a3 3 0 0 1 6 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       <span>الطلبات</span>
     </button>
+    <button class="tab" type="button" data-tab="cart">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.2 8h11.6l-1 11.2a1.6 1.6 0 0 1-1.6 1.4H8.8a1.6 1.6 0 0 1-1.6-1.4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9.2 8V6.4a2.8 2.8 0 0 1 5.6 0V8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <span>السلة</span>
+    </button>
     <button class="tab" type="button" data-tab="reviews">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.6l2.3 4.7 5.2.7-3.8 3.6.9 5.1-4.6-2.5-4.6 2.5.9-5.1L4.5 10l5.2-.7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
       <span>التقييمات</span>
@@ -78,7 +82,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="/firebase-config.js"></script>
-<script type="module" src="/panel/app.js?v=281c31aa"></script>
+<script type="module" src="/panel/app.js?v=cc3385ae"></script>
 <script>
 /* The page puts the scroll back where it was when the customer comes back to it.
    The filters live in the address, so the address is also the key: the same view

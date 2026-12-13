@@ -60,6 +60,13 @@ const state = {
   storeStateError: null,
   storeConfirm: false,
   storeBusy: false,
+  cartEvents: [],
+  cartToday: null,
+  cartTotal: 0,
+  cartNext: null,
+  cartReady: false,
+  cartError: null,
+  cartLoadingMore: false,
   geo: null,
   geoDays: "7",
   geoOpen: null,
@@ -2054,6 +2061,89 @@ function clearsFoot(report) {
     list + "</div>";
 }
 
+/* ---------------- cart adds (السلة) ---------------- */
+
+/* Every add-to-cart is its own row on the server, so this screen shows the real date and
+   the exact time (to the minute) of each one, newest first, and pages further back. */
+function cartStamp(value) {
+  const date = new Date(value);
+  if (!date || isNaN(date.getTime())) return "";
+  try {
+    return new Intl.DateTimeFormat("ar-EG", {
+      timeZone: "Africa/Cairo", weekday: "short", day: "numeric", month: "long", hour: "numeric", minute: "2-digit"
+    }).format(date);
+  } catch (_) {
+    return date.toISOString().slice(0, 16).replace("T", " ");
+  }
+}
+
+async function loadCartEvents(more) {
+  if (more && (!state.cartNext || state.cartLoadingMore)) return;
+  if (more) state.cartLoadingMore = true;
+  else state.cartError = null;
+  if (!more) state.cartReady = false;
+  render();
+  try {
+    const params = new URLSearchParams({ limit: "40" });
+    if (more && state.cartNext) {
+      params.set("before", state.cartNext.before);
+      params.set("beforeId", state.cartNext.id);
+    }
+    const response = await fetchWithTimeout("/api/admin/cart-events?" + params.toString(), {
+      cache: "no-store",
+      headers: { accept: "application/json", authorization: "Bearer " + await token() }
+    }, 9000);
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(payload.error || ("HTTP " + response.status));
+    const rows = Array.isArray(payload.rows) ? payload.rows : [];
+    state.cartEvents = more ? state.cartEvents.concat(rows) : rows;
+    state.cartToday = payload.today || { count: 0, visitors: 0 };
+    state.cartTotal = Number(payload.total) || 0;
+    state.cartNext = payload.nextBefore ? { before: payload.nextBefore, id: payload.nextBeforeId || "" } : null;
+  } catch (error) {
+    if (!more) state.cartError = errorText(error);
+    else toast("تعذر تحميل الأقدم: " + errorText(error), "err");
+  } finally {
+    state.cartReady = true;
+    state.cartLoadingMore = false;
+    render();
+  }
+}
+
+function cartScreen() {
+  const head = '<div class="screen-head"><h1>السلة</h1><p>كل مرة حد يضيف منتج للسلة، بتاريخها وساعتها. التوقيت بتوقيت القاهرة.</p></div>';
+  if (!state.cartReady) return '<section class="wrap">' + head + skeleton(4) + "</section>";
+  if (state.cartError) {
+    return '<section class="wrap">' + head +
+      '<div class="err"><b>إضافات السلة مش راجعة دلوقتي.</b><br>' + esc(state.cartError) +
+      '<br><button type="button" id="retryCart">حاول تاني</button></div></section>';
+  }
+  const today = state.cartToday || { count: 0, visitors: 0 };
+  const metric = (label, value, note) => '<div class="metric"><span>' + label + "</span><strong>" + value + "</strong>" + (note ? "<small>" + note + "</small>" : "") + "</div>";
+  const rows = state.cartEvents.map(row => {
+    const name = String(row.productName || "").trim() || ("منتج " + (row.productId || ""));
+    return '<div class="ce-row">' +
+      '<div class="ce-main"><b>' + esc(name.slice(0, 90)) + '</b><span class="ce-qty">×' + money(row.itemCount || 1) + "</span></div>" +
+      '<div class="ce-meta"><span class="ce-stamp">' + esc(cartStamp(row.createdAt)) + "</span>" +
+        (row.brand ? '<span class="ce-brand">' + esc(String(row.brand).slice(0, 24)) + "</span>" : "") +
+        (row.visitor ? '<span class="ce-visitor">زائر ' + esc(row.visitor) + "</span>" : "") +
+      "</div></div>";
+  }).join("");
+  const empty = state.cartEvents.length
+    ? ""
+    : '<p class="hint">مفيش إضافات للسلة متسجلة لسه. أول ما حد يضيف منتج هتلاقيه هنا بتاريخه وساعته.</p>';
+  const more = state.cartNext
+    ? '<button class="btn ghost ce-more" type="button" id="cartMore"' + (state.cartLoadingMore ? " disabled" : "") + ">" + (state.cartLoadingMore ? "بنجيب الأقدم…" : "شوف الأقدم") + "</button>"
+    : (state.cartEvents.length ? '<p class="hint">دي كل الإضافات المسجلة.</p>' : "");
+  return '<section class="wrap">' + head +
+    '<div class="metrics">' +
+      metric("إضافات النهاردة", money(today.count || 0), today.visitors ? today.visitors + " زائر" : "") +
+      metric("إجمالي المسجّل", money(state.cartTotal || 0)) +
+    "</div>" +
+    '<div class="card-block"><h2>آخر الإضافات</h2>' + rows + empty + more + "</div>" +
+  "</section>";
+}
+
 function numbersScreen() {
   if (!state.numbersReady) return '<section class="wrap"><div class="screen-head"><h1>الأرقام</h1></div>' + skeleton(4) + "</section>";
   if (state.numbersError) return '<section class="wrap"><div class="screen-head"><h1>الأرقام</h1></div><div class="err"><b>الأرقام مش راجعة دلوقتي.</b><br>خدمة العدّ اللي بتقرا منها اللوحة القديمة مش بترد حاليًا، فمفيش أرقام أعرضها. البيانات نفسها مش ضايعة، وهترجع تظهر لوحدها أول ما الخدمة ترجع.<br><button type="button" id="retryNumbers">حاول تاني</button></div></section>';
@@ -2264,7 +2354,7 @@ function homeScreen() {
 
 /* ---------------- render + wiring ---------------- */
 
-const TAB_TITLES = { home: "الرئيسية", products: "المنتجات", discounts: "الخصومات", orders: "الطلبات", reviews: "التقييمات", numbers: "الأرقام" };
+const TAB_TITLES = { home: "الرئيسية", products: "المنتجات", discounts: "الخصومات", orders: "الطلبات", cart: "السلة", reviews: "التقييمات", numbers: "الأرقام" };
 
 function render() {
   const view = $("#view");
@@ -2287,6 +2377,7 @@ function render() {
   else if (state.tab === "products") view.innerHTML = productsScreen();
   else if (state.tab === "discounts") { view.innerHTML = discountsScreen(); wireDiscounts(); }
   else if (state.tab === "orders") view.innerHTML = ordersScreen();
+  else if (state.tab === "cart") view.innerHTML = cartScreen();
   else if (state.tab === "reviews") view.innerHTML = reviewsScreen();
   else view.innerHTML = numbersScreen();
   $$(".tab").forEach(button => button.classList.toggle("is-on", button.dataset.tab === state.tab));
@@ -2361,7 +2452,7 @@ function applyPanelHash() {
   /* An entry with no hash is the panel's own front door: home. */
   if (!raw) { state.tab = "home"; return true; }
   const [tab, query] = raw.split("?");
-  const tabs = ["home", "products", "discounts", "orders", "reviews", "numbers"];
+  const tabs = ["home", "products", "discounts", "orders", "cart", "reviews", "numbers"];
   if (!tabs.includes(tab)) return false;
   state.tab = tab;
   if (tab === "products") {
@@ -2387,6 +2478,7 @@ function switchTab(tab) {
   window.scrollTo({ top: 0 });
   if (tab === "home") loadHomeData();
   if (tab === "orders" && !state.ordersReady) loadOrders();
+  if (tab === "cart" && !state.cartReady) loadCartEvents();
   if (tab === "reviews" && !state.reviewsReady) loadReviews();
   if (tab === "numbers" && !state.numbersReady) loadNumbers();
 }
@@ -2431,6 +2523,8 @@ $("#view").addEventListener("click", event => {
   if (target.closest("#clearQ")) { state.q = ""; render(); $("#q")?.focus(); return; }
   if (target.closest("#retryBtn")) { loadProducts(); return; }
   if (target.closest("#retryOrders")) { state.ordersReady = false; loadOrders(); return; }
+  if (target.closest("#cartMore")) { loadCartEvents(true); return; }
+  if (target.closest("#retryCart")) { loadCartEvents(false); return; }
   if (target.closest("#retryReviews")) { state.reviewsReady = false; loadReviews(); return; }
   if (target.closest("#retryNumbers")) { state.numbersReady = false; loadNumbers(); return; }
   if (target.closest("#retryGeo")) { loadVisitGeo(); return; }
@@ -2488,6 +2582,7 @@ $("#refreshBtn")?.addEventListener("click", async event => {
     loadHomeData();
   }
   if (state.tab === "orders") { state.ordersReady = false; await loadOrders(); }
+  if (state.tab === "cart") { state.cartReady = false; state.cartNext = null; await loadCartEvents(false); }
   if (state.tab === "reviews") { state.reviewsReady = false; await loadReviews(); }
   if (state.tab === "numbers") { state.numbersReady = false; await loadNumbers(); }
   setTimeout(() => button.classList.remove("spin"), 400);

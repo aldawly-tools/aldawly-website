@@ -2556,6 +2556,9 @@ async function handleStoreEvents(request, env) {
       try { body = await request.json(); }
       catch { return visitJson({ error: "Invalid JSON." }, 400, request); }
       const eventType = String(body.eventType || "");
+      /* While the shop is closed nobody can order, so a cart add from a tab that was already
+         open is not a real one and is not recorded. Answered 200 so the page never retries. */
+      if (eventType === "add_to_cart" && await storeIsClosed(env)) return visitJson({ ok: true, skipped: "closed" }, 200, request);
       const visitorId = String(body.visitorId || "");
       const day = String(body.day || "");
       if (!STORE_EVENT_TYPES.has(eventType) || !/^[A-Za-z0-9-]{16,80}$/.test(visitorId) || !validVisitDay(day)) {
@@ -2611,6 +2614,48 @@ async function handleStoreEvents(request, env) {
   }
 }
 
+
+/* GET /api/admin/cart-events — owner only. Every add-to-cart on its own row, newest first,
+   with the server time the event was written, so the panel can put a date and an exact time
+   next to each one. ?before=<created_at>&beforeId=<id> pages further back. */
+async function handleAdminCartEvents(request, env, url) {
+  if (request.method !== "GET") return visitJson({ error: "Method not allowed" }, 405, request);
+  const auth = await adminEmailFromRequest(request);
+  if (auth.error) return visitJson({ error: auth.error }, auth.status || 401, request);
+  if (!env || !env.VISITS_DB) return visitJson({ error: "Storage unavailable." }, 503, request);
+  const limit = Math.max(1, Math.min(100, Number(url.searchParams.get("limit")) || 40));
+  const before = String(url.searchParams.get("before") || "").slice(0, 40);
+  const beforeId = String(url.searchParams.get("beforeId") || "").slice(0, 60);
+  try {
+    await ensureAnalyticsTables(env);
+    const today = cairoDayKey(new Date());
+    const todayRow = await env.VISITS_DB.prepare("SELECT COUNT(*) AS count, COUNT(DISTINCT visitor_id) AS visitors FROM store_events WHERE event_type = 'add_to_cart' AND visit_day = ?").bind(today).first();
+    const totalRow = await env.VISITS_DB.prepare("SELECT COUNT(*) AS count FROM store_events WHERE event_type = 'add_to_cart'").first();
+    const page = before
+      ? await env.VISITS_DB.prepare("SELECT id, product_id, product_name, brand, item_count, created_at, visitor_id FROM store_events WHERE event_type = 'add_to_cart' AND (created_at < ? OR (created_at = ? AND id < ?)) ORDER BY created_at DESC, id DESC LIMIT ?").bind(before, before, beforeId, limit).all()
+      : await env.VISITS_DB.prepare("SELECT id, product_id, product_name, brand, item_count, created_at, visitor_id FROM store_events WHERE event_type = 'add_to_cart' ORDER BY created_at DESC, id DESC LIMIT ?").bind(limit).all();
+    const rows = (page.results || []).map(row => ({
+      id: String(row.id || ""),
+      productId: String(row.product_id || ""),
+      productName: String(row.product_name || ""),
+      brand: String(row.brand || ""),
+      itemCount: Math.max(1, Number(row.item_count) || 1),
+      createdAt: String(row.created_at || ""),
+      visitor: String(row.visitor_id || "").slice(0, 8)
+    }));
+    const last = rows[rows.length - 1];
+    return visitJson({
+      today: { count: Number(todayRow && todayRow.count) || 0, visitors: Number(todayRow && todayRow.visitors) || 0, day: today },
+      total: Number(totalRow && totalRow.count) || 0,
+      rows,
+      nextBefore: rows.length >= limit && last ? last.createdAt : "",
+      nextBeforeId: rows.length >= limit && last ? last.id : ""
+    }, 200, request);
+  } catch (error) {
+    console.error("Cart events read failed:", safeErrorMessage(error));
+    return visitJson({ error: "تعذر تحميل إضافات السلة." }, 503, request);
+  }
+}
 
 async function handleProductViewCount(request, env) {
   if (request.method === "OPTIONS") {
@@ -4344,6 +4389,7 @@ async function serveStore(request, env, ctx) {
     if (url.pathname === "/api/admin/store-status") return handleAdminStoreStatus(request, env);
     if (url.pathname === "/api/order") return handleOrderSave(request, env);
     if (url.pathname === "/api/admin/orders") return handleAdminOrders(request, env);
+    if (url.pathname === "/api/admin/cart-events") return handleAdminCartEvents(request, env, url);
     if (url.pathname === "/api/admin/order") return handleAdminOrderDelete(request, env);
     if (url.pathname === "/api/admin/onesignal-key") return handleOneSignalKey(request, env);
     if (url.pathname === "/api/product-view-count") return handleProductViewCount(request, env);
