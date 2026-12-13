@@ -1854,8 +1854,9 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       const quickModal = document.getElementById("quickViewModal");
       if (quickModal && quickModal.classList.contains("is-open")) { quickModal.classList.remove("is-open"); document.body.classList.remove("quick-view-open"); }
       addToCart(add.dataset.add);
-      /* the item is in, so the cart opens on the spot and the banner steps out of the way */
-      openDrawerAfterAdd();
+      /* On a phone the slim bottom bar reports the add; the drawer opens only when it is asked
+         for. On a desktop the drawer still opens on the spot. */
+      if (!window.matchMedia("(max-width: 700px)").matches) openDrawerAfterAdd();
       return;
     }
     const detailsToggle = event.target.closest("[data-cart-details]");
