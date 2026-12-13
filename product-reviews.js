@@ -29,7 +29,15 @@ import {
       <button class="button-primary" type="submit" id="submitReview" disabled>إرسال التقييم</button>
       <p class="review-status" id="reviewStatus" aria-live="polite">اختر عدد النجوم أولًا. التقييمات عامة وغير مرتبطة بعملية شراء مؤكدة.</p>
     </form>`;
-  root.appendChild(section);
+  /* The section is built here but only attached once there is something to show: a product
+     with no ratings must look exactly as it did before this feature existed. It is attached
+     after the product itself has painted, because the detail view replaces its own contents
+     when the product arrives. */
+  function attach() {
+    const host = document.getElementById("productDetail");
+    if (!host || section.isConnected) return;
+    host.appendChild(section);
+  }
 
   let selectedRating = 0;
   const stars = section.querySelectorAll("[data-rating]");
@@ -53,10 +61,13 @@ import {
   }
   function renderReviews(items) {
     if (!items.length) {
-      summary.textContent = "لا توجد تقييمات بعد";
-      list.innerHTML = '<p class="reviews-empty">كن أول من يقيّم هذا المنتج ⭐</p>';
+      /* Nothing at all: no stars, no count, no empty box. */
+      section.remove();
       return;
     }
+    attach();
+    window.setTimeout(attach, 900);
+    window.setTimeout(attach, 2200);
     const average = items.reduce((sum, item) => sum + Number(item.rating || 0), 0) / items.length;
     summary.innerHTML = '<strong>' + average.toFixed(1) + ' ★</strong><span>' + items.length + ' تقييم</span>';
     /* The page shows the newest few comments, not the whole archive: the stars and the count
