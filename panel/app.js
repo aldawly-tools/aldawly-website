@@ -2346,23 +2346,28 @@ async function changeOrderStatus(select) {
 async function deleteOrder(id) {
   const order = state.orders.find(item => item.id === id);
   if (!order) return;
-  if (!window.confirm("حذف الطلب " + (order.orderNumber || id) + "؟")) return;
+  const number = String(order.orderNumber || "");
+  if (!window.confirm("حذف الطلب " + (number || id) + "؟")) return;
   try {
-    if (String(id).startsWith("d1-")) {
-      await fetch("/api/admin/order?number=" + encodeURIComponent(order.orderNumber), {
-        method: "DELETE", headers: { accept: "application/json", authorization: "Bearer " + await token() }
-      });
-    } else {
+    /* The site's own log is deleted first and its answer is checked: a delete that did not
+       happen must not disappear from the screen only to come back on the next reload. */
+    if (number) {
+      const response = await fetchWithTimeout("/api/admin/order?number=" + encodeURIComponent(number), {
+        method: "DELETE",
+        cache: "no-store",
+        headers: { accept: "application/json", authorization: "Bearer " + await token() }
+      }, 10000);
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload.error || ("HTTP " + response.status));
+    }
+    /* The Firebase copy is the mirror: it goes too when there is one, and a failure there is
+       reported rather than hidden. */
+    if (!String(id).startsWith("d1-")) {
       await deleteDoc(doc(db, "orders", id));
-      try {
-        await fetch("/api/admin/order?number=" + encodeURIComponent(order.orderNumber || ""), {
-          method: "DELETE", headers: { accept: "application/json", authorization: "Bearer " + await token() }
-        });
-      } catch (_) {}
     }
     state.orders = state.orders.filter(item => item.id !== id);
     render();
-    toast("تم حذف الطلب", "ok");
+    toast("تم حذف الطلب " + (number || ""), "ok");
   } catch (error) {
     if (isQuotaError(error)) toast(blockOnQuota(error, "أحذف الطلب"), "err");
     else toast("تعذر حذف الطلب: " + (error && error.message ? error.message : "خطأ"), "err");

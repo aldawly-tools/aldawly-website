@@ -2309,8 +2309,17 @@ async function handleAdminOrderDelete(request, env) {
   const db = await ensureOrderTable(env).catch(() => null);
   if (!db) return visitJson({ error: "Storage unavailable." }, 503, request);
   try {
-    await db.prepare("DELETE FROM web_orders WHERE order_number = ?").bind(number).run();
-    return visitJson({ ok: true, orderNumber: number }, 200, request);
+    const result = await db.prepare("DELETE FROM web_orders WHERE order_number = ?").bind(number).run();
+    /* The status row goes with the order, so a later order that reuses the number cannot
+       inherit it. A missing table is not a reason to fail the delete. */
+    try {
+      const statusTable = await ensureOrderStatusTable(env);
+      if (statusTable) await statusTable.prepare("DELETE FROM order_status WHERE order_number = ?").bind(number).run();
+    } catch (error) {
+      console.warn("Order status cleanup skipped:", safeErrorMessage(error));
+    }
+    const removed = Number(result && result.meta && result.meta.changes) || 0;
+    return visitJson({ ok: true, orderNumber: number, removed: removed }, 200, request);
   } catch (error) {
     return visitJson({ error: "تعذر حذف الطلب." }, 503, request);
   }
