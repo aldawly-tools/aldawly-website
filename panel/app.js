@@ -2290,6 +2290,31 @@ function wireAutoDiscounts() {
   const say = (text, kind) => { if (status) { status.textContent = text || ""; status.className = "status" + (kind ? " " + kind : ""); } };
   const draft = () => { if (!state.adDraft) state.adDraft = adCopy(state.autoDiscounts); return state.adDraft; };
   const clamp = value => Math.max(0, Math.min(90, Math.round(Number(String(value).replace(/[^0-9]/g, "")) || 0)));
+  /* A rule whose percentage is taken away stops being on, and the row has to say so at once
+     instead of waiting for the next render. */
+  const paint = () => {
+    const current = draft();
+    const running = adSummary(current);
+    const summary = document.querySelector(".ad-summary");
+    if (summary) {
+      summary.textContent = running.length
+        ? "شغّال دلوقتى: " + running.join(" · ")
+        : "مفيش خصم تلقائى شغّال دلوقتى: كل الحقول فاضية وكل المفاتيح مقفولة، والسلة ما بتتغيرش خالص.";
+      summary.classList.toggle("is-off", !running.length);
+    }
+    $$("[data-ad-toggle]").forEach(button => {
+      const key = String(button.dataset.adToggle || "");
+      let on = false;
+      if (key === "total") on = !!(current.total && current.total.enabled);
+      else {
+        const items = Number(key.split(":")[1]);
+        const tier = current.qty.filter(entry => Number(entry.items) === items)[0];
+        on = !!(tier && tier.enabled);
+      }
+      button.dataset.on = on ? "1" : "0";
+      button.textContent = on ? "شغّال" : "موقوف";
+    });
+  };
   $$("[data-ad-qty]").forEach(input => input.addEventListener("input", () => {
     const items = Number(input.dataset.adQty);
     const tier = draft().qty.filter(entry => Number(entry.items) === items)[0];
@@ -2297,16 +2322,19 @@ function wireAutoDiscounts() {
     tier.percent = clamp(input.value);
     /* a number taken away from a running rule stops the rule: no percentage, no discount */
     if (!tier.percent) tier.enabled = false;
+    paint();
   }));
   $("#adTotalMin")?.addEventListener("input", event => {
     const total = draft().total;
     total.minAmount = Math.max(0, Math.round(Number(String(event.target.value).replace(/[^0-9]/g, "")) || 0));
     if (!total.minAmount) total.enabled = false;
+    paint();
   });
   $("#adTotalPct")?.addEventListener("input", event => {
     const total = draft().total;
     total.percent = clamp(event.target.value);
     if (!total.percent) total.enabled = false;
+    paint();
   });
   $$("[data-ad-toggle]").forEach(button => button.addEventListener("click", () => {
     const key = String(button.dataset.adToggle || "");
