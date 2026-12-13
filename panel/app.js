@@ -49,6 +49,7 @@ const state = {
   orders: [],
   ordersReady: false,
   ordersError: null,
+  ordersMirrorError: false,
   reviews: [],
   reviewsReady: false,
   reviewsError: null,
@@ -2013,35 +2014,43 @@ let orderFilter = "all";
 
 async function loadOrders() {
   state.ordersError = null;
+  state.ordersMirrorError = false;
+  /* The site's own order log comes first, on its own: the worker writes it the moment the
+     customer hands the order to WhatsApp, so it does not depend on Firebase at all. A
+     Firebase problem must never leave this screen empty. */
+  let logRows = [];
+  let logOk = false;
+  try {
+    const response = await fetchWithTimeout("/api/admin/orders", {
+      cache: "no-store",
+      headers: { accept: "application/json", authorization: "Bearer " + await token() }
+    }, 7000);
+    const isJson = String(response.headers.get("content-type") || "").includes("json");
+    if (response.ok && isJson) {
+      const payload = await response.json();
+      logRows = Array.isArray(payload.items) ? payload.items : [];
+      logOk = true;
+    }
+  } catch (_) { logOk = false; }
+  state.ordersLogMissing = !logOk;
+  const sortOrders = list => list.sort((a, b) => {
+    const at = a.createdAt && a.createdAt.seconds ? a.createdAt.seconds * 1000 : new Date(a.createdAt || 0).getTime();
+    const bt = b.createdAt && b.createdAt.seconds ? b.createdAt.seconds * 1000 : new Date(b.createdAt || 0).getTime();
+    return (bt || 0) - (at || 0);
+  });
+  const fromLog = logRows.map(order => Object.assign({}, order, { id: "d1-" + order.orderNumber, d1Only: true }));
+  state.orders = sortOrders(fromLog.slice());
+  state.ordersReady = true;
+  render();
   try {
     const snapshot = await getDocs(query(collection(db, "orders"), orderBy("createdAt", "desc"), limit(200)));
     const firestoreOrders = snapshot.docs.map(item => Object.assign({ id: item.id }, item.data()));
-    const sortOrders = list => list.sort((a, b) => {
-      const at = a.createdAt && a.createdAt.seconds ? a.createdAt.seconds * 1000 : new Date(a.createdAt || 0).getTime();
-      const bt = b.createdAt && b.createdAt.seconds ? b.createdAt.seconds * 1000 : new Date(b.createdAt || 0).getTime();
-      return (bt || 0) - (at || 0);
-    });
-    /* The orders that live in the database alone are enough to show the screen; the site's own
-       order log is slower and only adds rows, so it must not hold the list back. */
-    state.orders = sortOrders(firestoreOrders.slice());
-    state.ordersReady = true;
-    render();
-    let d1 = [];
-    state.ordersLogMissing = false;
-    try {
-      const response = await fetchWithTimeout("/api/admin/orders", { cache: "no-store", headers: { accept: "application/json", authorization: "Bearer " + await token() } }, 6000);
-      const isJson = String(response.headers.get("content-type") || "").includes("json");
-      if (response.ok && isJson) {
-        const payload = await response.json();
-        d1 = Array.isArray(payload.items) ? payload.items : [];
-      } else state.ordersLogMissing = true;
-    } catch (_) { state.ordersLogMissing = true; }
     const seen = new Set(firestoreOrders.map(order => String(order.orderNumber || "")));
-    const extras = d1.filter(order => !seen.has(String(order.orderNumber || "")))
-      .map(order => Object.assign({}, order, { id: "d1-" + order.orderNumber, d1Only: true }));
+    const extras = fromLog.filter(order => !seen.has(String(order.orderNumber || "")));
     state.orders = sortOrders(firestoreOrders.concat(extras));
   } catch (error) {
-    state.ordersError = error && error.message ? error.message : "تعذر تحميل الطلبات";
+    if (!logOk) state.ordersError = error && error.message ? error.message : "تعذر تحميل الطلبات";
+    else state.ordersMirrorError = true;
   } finally {
     state.ordersReady = true;
     render();
@@ -2050,12 +2059,15 @@ async function loadOrders() {
 
 function orderCard(order) {
   const items = Array.isArray(order.items) ? order.items : [];
+  /* Every order on this site finishes in WhatsApp; the flag says so on the card. */
+  const fromWhatsApp = order.source === "whatsapp" || !!order.whatsappStatus;
   const rows = items.map(item => '<li><span>' + esc(item.name || ("منتج " + (item.id || ""))) + "</span><b>×" + esc(item.qty || 1) + "</b></li>").join("");
   const phone = String(order.customerPhone || "").replace(/[^0-9]/g, "");
   const wa = phone ? "https://wa.me/" + (phone.startsWith("0") ? "2" + phone : phone) : "";
   const options = Object.keys(ORDER_LABELS).map(key => '<option value="' + key + '"' + ((order.status || "new") === key ? " selected" : "") + ">" + ORDER_LABELS[key] + "</option>").join("");
   return '<article class="ocard">' +
     '<div class="ohead"><div><strong>' + esc(order.orderNumber || order.id) + "</strong><small>" + esc(dateText(order.createdAt)) + "</small></div>" +
+      '<span class="osource' + (fromWhatsApp ? " is-wa" : "") + '">' + (fromWhatsApp ? "جاي من واتساب" : "من الموقع") + "</span>" +
       '<span class="pill ' + esc(order.status || "new") + '">' + esc(ORDER_LABELS[order.status] || "جديد") + "</span></div>" +
     '<div class="ocustomer"><span>' + esc(order.customerName || "بدون اسم") + "</span>" +
       (phone ? '<a href="tel:' + esc(phone) + '">' + esc(phone) + "</a>" : "") + "</div>" +
@@ -2064,7 +2076,7 @@ function orderCard(order) {
     '<div class="ototal"><span>الإجمالي</span><b>' + esc(order.totalText || "يحدد عند التأكيد") + "</b></div>" +
     (order.notes ? '<p class="onote">' + esc(order.notes) + "</p>" : "") +
     '<div class="oactions">' +
-      (order.d1Only ? '<span class="hint">طلب من الموقع، لسه مش متزامن</span>' :
+      (order.d1Only ? '<span class="hint">مسجّل في سجل الموقع</span>' :
         '<select class="finput ostatus" data-order-status="' + esc(order.id) + '">' + options + "</select>") +
       '<button class="btn ghost small" type="button" data-print-order="' + esc(order.id) + '">اطبع للعميل</button>' +
       (wa ? '<a class="btn ghost small" href="' + esc(wa) + '" target="_blank" rel="noopener">واتساب</a>' : "") +
@@ -2087,6 +2099,7 @@ function ordersScreen() {
     '<div class="screen-head"><h1>الطلبات</h1><p>الطلبات اللي جاية من الموقع، وحالتها.</p></div>' +
     '<div class="chips">' + chips + "</div>" +
     (state.ordersLogMissing ? '<p class="hint olog">سجل طلبات الموقع مش متاح دلوقتي، فالقائمة دي من قاعدة البيانات بس. الطلبات اللي جاية من الموقع هتظهر أول ما الخدمة ترجع.</p>' : "") +
+    (state.ordersMirrorError ? '<p class="hint olog">نسخة Firebase مش مقروءة دلوقتي، فالقائمة دي من سجل الموقع نفسه. الطلبات مش ضايعة.</p>' : "") +
     '<div class="olist">' + body + "</div></section>";
 }
 

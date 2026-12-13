@@ -2017,7 +2017,9 @@ async function handleOrderSave(request, env) {
     productSubtotal: Math.max(0, Number(body.productSubtotal) || 0),
     totalIsComplete: !!body.totalIsComplete,
     status: "new",
-    source: "website",
+    /* The site has one checkout: it hands the finished order to WhatsApp. Recording it here,
+       at the moment that hand-off happens, is what makes it visible in the panel. */
+    source: "whatsapp",
     whatsappStatus: "awaiting_customer_send"
   };
   const db = await ensureOrderTable(env).catch(error => { console.error("Order table unavailable:", error && error.message); return null; });

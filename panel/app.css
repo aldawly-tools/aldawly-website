@@ -816,3 +816,10 @@ button.metric.metric-btn .metric-go{position:absolute;inset-inline-end:10px;top:
 /* The photo, because he knows the products by their picture: small and square at the start of
    the row so the name and the percentage field keep their room at 390. */
 .pd-thumb{width:46px;height:46px;border-radius:10px;object-fit:contain;background:var(--stage);border:1px solid var(--line-2);flex:0 0 auto}
+
+/* ---------- where an order came from ----------
+   Every order on this site finishes in WhatsApp, so the card says so plainly next to the
+   status instead of leaving it to be guessed. */
+.osource{display:inline-block;margin-inline-start:auto;margin-inline-end:8px;border-radius:999px;padding:3px 9px;font-size:10.5px;font-weight:800;background:var(--line-2);color:var(--body);white-space:nowrap}
+.osource.is-wa{background:#e7f6ee;color:#0f7a4d}
+.ohead{display:flex;align-items:center;gap:6px;flex-wrap:wrap}

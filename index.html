@@ -1185,7 +1185,7 @@ function submitOrder(){
       s.textContent='تم فتح واتساب، لكن مش متأكدين إن الطلب رقم '+order.number+' اتسجل على السيرفر. السلة ما اتمسحتش. ابعت الرسالة على واتساب أو جرّب الإرسال تاني بعد لحظات.';
     }
   }
-  fetch('/api/order',{method:'POST',headers:{'content-type':'application/json','accept':'application/json'},body:JSON.stringify(body)})
+  fetch('/api/order',{method:'POST',keepalive:true,headers:{'content-type':'application/json','accept':'application/json'},body:JSON.stringify(body)})
     .then(function(r){return r.ok?r.json():null})
     .then(function(res){done(!!(res&&res.ok))})
     .catch(function(){done(false)});

@@ -2058,6 +2058,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
   function persistOrderBackup(order, totals) {
     return fetch("/api/order", {
       method: "POST",
+      keepalive: true,
       headers: {"content-type": "application/json", "accept": "application/json"},
       body: JSON.stringify({
         orderNumber: order.number,
