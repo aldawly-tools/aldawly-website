@@ -1413,7 +1413,7 @@ function aldInit(){
  var settled=false,finish=function(v){if(!settled){settled=true;aldRecord(v)}};
  setTimeout(function(){finish({ok:false,admin:false})},8000);
  Promise.all([
-  import('https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js?v=cc3b0b4b'),
+  import('https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js?v=08499af1'),
   import('https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js')
  ]).then(function(m){
   var app=m[0].getApps().length?m[0].getApps()[0]:m[0].initializeApp(window.DAWLY_FIREBASE_CONFIG);

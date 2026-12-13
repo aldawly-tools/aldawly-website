@@ -2519,20 +2519,37 @@ function closeSheet() {
 
 /* ---------------- order actions ---------------- */
 
-/* The one-line message he sends the customer after moving an order along, in his voice.
-   «جديد» has no message: a new order is answered from the WhatsApp order itself. */
+/* The message he sends the customer after moving an order along, in his voice, with what the
+   customer actually ordered: one bullet per line, the product name as it stands on the order and
+   its quantity, and the shop's closing line last. «جديد» has no message: a new order is answered
+   from the WhatsApp order itself. An order with no readable lines falls back to the plain line
+   rather than sending an empty list. */
 const STATUS_MESSAGES = {
-  confirmed: order => "طلبك رقم " + order + " اتأكد وهنبدأ نجهزه. شكراً لتواصلك معانا — الدولي",
-  shipped: order => "طلبك رقم " + order + " اتشحن النهاردة وهيبقى معاك قريب. شكراً لتواصلك معانا — الدولي",
-  delivered: order => "طلبك رقم " + order + " وصل. شكراً لتواصلك معانا، ونتمنى يعجبك — الدولي",
-  cancelled: order => "طلبك رقم " + order + " اتلغى. لو احتجت أى حاجة احنا تحت أمرك — الدولي"
+  confirmed: { head: order => "طلبك رقم " + order + " اتأكد وهنبدأ نجهزه", close: "شكراً لتواصلك معانا — الدولي" },
+  shipped: { head: order => "طلبك رقم " + order + " اتشحن النهاردة وهيبقى معاك قريب", close: "شكراً لتواصلك معانا — الدولي" },
+  delivered: { head: order => "طلبك رقم " + order + " وصل", close: "شكراً لتواصلك معانا، ونتمنى يعجبك — الدولي" },
+  cancelled: { head: order => "طلبك رقم " + order + " اتلغى", close: "لو احتجت أى حاجة احنا تحت أمرك — الدولي" }
 };
 
+/* One bullet per ordered line: the name exactly as the order carries it, and the quantity. */
+function statusMessageLines(order) {
+  const items = Array.isArray(order && order.items) ? order.items : [];
+  return items.map(item => {
+    const name = String((item && item.name) || "").trim();
+    if (!name) return "";
+    const qty = Math.max(1, Number(item && item.qty) || 1);
+    return "• " + name + " × " + qty;
+  }).filter(Boolean);
+}
+
 function statusMessageFor(order, status) {
-  const build = STATUS_MESSAGES[String(status || "")];
-  if (!build) return "";
+  const message = STATUS_MESSAGES[String(status || "")];
+  if (!message) return "";
   const number = String((order && (order.orderNumber || order.id)) || "").trim();
-  return number ? build(number) : "";
+  if (!number) return "";
+  const lines = statusMessageLines(order);
+  const head = message.head(number);
+  return lines.length ? head + ":\n" + lines.join("\n") + "\n" + message.close : head + ". " + message.close;
 }
 
 /* The chat with the message ready to send. Empty when the status has no message or the stored
