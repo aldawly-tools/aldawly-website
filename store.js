@@ -1013,7 +1013,8 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
         : '<span class="product-price"><strong>' + escapeHtml(money(currentPrice)) + '</strong>' +
           (cardBadge ? '<del>' + escapeHtml(money(compareAtPrice)) + '</del>' : '') + '</span>';
       return '<article class="product-card dy-card home-shelf-card catalog-card" id="product-' + encodeURIComponent(item.id) + '">' +
-        '<a class="product-visual product-open-link dy-card-media" href="' + detailUrl + '" aria-label="عرض تفاصيل المنتج: ' + escapeHtml(name) + '">' + visual + unavailableBadge + cardBadge + '</a>' +
+        unavailableBadge +
+        '<a class="product-visual product-open-link dy-card-media" href="' + detailUrl + '" aria-label="عرض تفاصيل المنتج: ' + escapeHtml(name) + '">' + visual + cardBadge + '</a>' +
         '<div class="product-info dy-card-body">' +
         '<h3 class="product-name"><a class="product-name-link" href="' + detailUrl + '">' + escapeHtml(name) + '</a></h3>' +
         '<p class="dy-card-specs">' + escapeHtml(cardSpecs) + '</p>' +

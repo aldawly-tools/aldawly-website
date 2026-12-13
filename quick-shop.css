@@ -1002,3 +1002,8 @@ html #v3root#v3root .home-shelf-add.is-ask{
   text-decoration:none !important;background:#0f1113 !important;color:#fff !important;
   -webkit-text-fill-color:#fff !important;font-weight:900 !important
 }
+/* the state badge sits on the card itself, outside the picture's clip, so it is never cut */
+html #v3root#v3root .dy-card > .dy-badge.is-unavailable{
+  position:absolute !important;top:8px !important;inset-inline-start:8px !important;left:auto !important;right:auto !important;
+  z-index:9 !important;display:inline-flex !important;align-items:center !important;
+}
