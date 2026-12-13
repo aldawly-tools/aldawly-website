@@ -7560,3 +7560,6 @@ body.cart-open .head{
 .cart-code-apply{flex:0 0 auto;height:42px;padding:0 16px;border:0;border-radius:11px;background:#0f1113;color:#fff;font-family:inherit;font-size:14px;font-weight:900}
 .cart-code-msg{margin:7px 0 0;min-height:15px;font-size:12px;font-weight:800;color:#16834a}
 .cart-code-msg.is-err{color:#b70e1b}
+
+/* Nothing between the drawer and the document may turn its fixed position into an absolute one. */
+html body > aside#cartDrawer.cart-drawer{position:fixed !important;inset-inline:auto 0 !important;top:0 !important;bottom:0 !important;height:100dvh !important;max-height:100dvh !important}

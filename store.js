@@ -13,6 +13,17 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
   const cartCount = document.getElementById("cartCount");
   const cartItems = document.getElementById("cartItems");
   const cartDrawer = document.getElementById("cartDrawer");
+  /* A position:fixed sheet only stays fixed while no ancestor carries a transform, filter,
+     will-change or contain — those turn fixed into absolute and the sheet scrolls away with the
+     page, taking its close button off-screen. The drawer and its dim layer are moved to the top
+     of the document once, so nothing above them can do that. */
+  (function detachCartFromLayout() {
+    try {
+      const overlay = document.getElementById("cartOverlay");
+      if (cartDrawer && cartDrawer.parentElement !== document.body) document.body.appendChild(cartDrawer);
+      if (overlay && overlay.parentElement !== document.body) document.body.appendChild(overlay);
+    } catch (_) {}
+  })();
   const cartOverlay = document.getElementById("cartOverlay");
   const checkout = document.getElementById("checkout");
   const mobileMenu = document.getElementById("mobileMenuDrawer");
