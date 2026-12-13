@@ -2385,10 +2385,10 @@ function closeSheet() {
 /* The one-line message he sends the customer after moving an order along, in his voice.
    «جديد» has no message: a new order is answered from the WhatsApp order itself. */
 const STATUS_MESSAGES = {
-  confirmed: order => "طلبك رقم " + order + " اتأكد وهنبدأ نجهزه. — الدولي",
-  shipped: order => "طلبك رقم " + order + " اتشحن النهاردة. — الدولي",
-  delivered: order => "طلبك رقم " + order + " وصل. شكراً ليك. — الدولي",
-  cancelled: order => "طلبك رقم " + order + " اتلغى. — الدولي"
+  confirmed: order => "طلبك رقم " + order + " اتأكد وهنبدأ نجهزه. شكراً لتواصلك معانا — الدولي",
+  shipped: order => "طلبك رقم " + order + " اتشحن النهاردة وهيبقى معاك قريب. شكراً لتواصلك معانا — الدولي",
+  delivered: order => "طلبك رقم " + order + " وصل. شكراً لتواصلك معانا، ونتمنى يعجبك — الدولي",
+  cancelled: order => "طلبك رقم " + order + " اتلغى. لو احتجت أى حاجة احنا تحت أمرك — الدولي"
 };
 
 function statusMessageFor(order, status) {
