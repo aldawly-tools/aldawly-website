@@ -1039,8 +1039,13 @@ function renderBest(){
     if(!list.length){row.innerHTML='';return}
     row.innerHTML=list.map(cardHTML).join('');
   }
-  fetch('/api/product-view-count?top=14',{headers:{accept:'application/json'},cache:'no-store'})
+  /* One request per ten minutes per session, not one per home view: this strip is a
+     nicety, and every call to it is a function request on the daily limit. */
+  var TOPKEY='dawly_top_views_v1', TOPTTL=10*60*1000, cachedTop=null;
+  try{var rawTop=sessionStorage.getItem(TOPKEY);if(rawTop){var parsedTop=JSON.parse(rawTop);if(parsedTop&&Date.now()-Number(parsedTop.at||0)<TOPTTL)cachedTop=parsedTop.data;}}catch(e){}
+  (cachedTop?Promise.resolve(cachedTop):fetch('/api/product-view-count?top=14',{headers:{accept:'application/json'}})
    .then(function(r){return r.ok?r.json():null})
+   .then(function(d){try{sessionStorage.setItem(TOPKEY,JSON.stringify({at:Date.now(),data:d}));}catch(e){}return d;}))
    .then(function(d){
      var items=(d&&d.items)||[];
      var list=items.map(function(it){return byId[String(it.productId)]}).filter(function(p){return p&&imgOf(p)&&cur(p).now!==null}).slice(0,10);

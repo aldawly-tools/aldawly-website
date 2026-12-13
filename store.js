@@ -1243,7 +1243,20 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     if (!code) { rememberCode(null); renderCartAndProductCards(); return; }
     const subtotal = cartPricing().productsTotal;
     try {
-      const response = await fetch("/api/discount-code?code=" + encodeURIComponent(code) + "&subtotal=" + encodeURIComponent(subtotal), { headers: { accept: "application/json" } });
+      /* One call when he applies the code; the answer is kept for the session, so pressing
+         «تطبيق» twice or reopening the cart never asks the function again. */
+      const cacheKey = "dawly_code_" + code + "_" + Math.round(Number(subtotal) || 0);
+      let response;
+      try {
+        const stored = sessionStorage.getItem(cacheKey);
+        if (stored) response = new Response(stored, { status: 200, headers: { "content-type": "application/json" } });
+      } catch (e) {}
+      if (!response) {
+        response = await fetch("/api/discount-code?code=" + encodeURIComponent(code) + "&subtotal=" + encodeURIComponent(subtotal), { headers: { accept: "application/json" } });
+        if (response.ok) {
+          try { const bodyText = await response.clone().text(); sessionStorage.setItem(cacheKey, bodyText); } catch (e) {}
+        }
+      }
       const result = await response.json().catch(function () { return {}; });
       if (result && result.ok) {
         rememberCode({ code: result.code, kind: result.kind, value: result.value });

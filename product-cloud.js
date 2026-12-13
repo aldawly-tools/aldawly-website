@@ -138,10 +138,28 @@ if (!config.apiKey || !config.projectId) {
           else { brandLogoMetaCache.delete(id); resolve(null); }
         });
       }
-      fetch("/api/brand-logos?ids=" + encodeURIComponent(ids.join(",")), {headers:{accept:"application/json"}})
+      /* brand logos never change mid-visit: one request per hour per session */
+      const logoKey = "dawly_brand_logos_v1";
+      const logoIds = ids.slice().sort().join(",");
+      let stored = null;
+      try {
+        const raw = sessionStorage.getItem(logoKey);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Date.now() - Number(parsed.at || 0) < 60 * 60 * 1000) stored = parsed;
+        }
+      } catch (e) {}
+      const known = stored && stored.logos ? stored.logos : {};
+      const missing = ids.filter(function(id) { return !known[id]; });
+      if (!missing.length) { settle(known); return; }
+      fetch("/api/brand-logos?ids=" + encodeURIComponent(missing.join(",")), {headers:{accept:"application/json"}})
         .then(function(response) { return response.ok ? response.json() : null; })
-        .then(function(payload) { settle(payload && payload.logos); })
-        .catch(function() { settle(null); });
+        .then(function(payload) {
+          const logos = Object.assign({}, known, (payload && payload.logos) || {});
+          try { sessionStorage.setItem(logoKey, JSON.stringify({at: Date.now(), ids: logoIds, logos: logos})); } catch (e) {}
+          settle(logos);
+        })
+        .catch(function() { settle(known); });
     }
     window.DAWLY_LOAD_BRAND_LOGO_META = function(id) {
       const key = String(id == null ? "" : id).trim();

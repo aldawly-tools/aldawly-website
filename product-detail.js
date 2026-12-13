@@ -444,12 +444,19 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
             : "v-" + Math.random().toString(36).slice(2) + Date.now().toString(36);
           try { localStorage.setItem("aldawly_visitor_id", visitorId); } catch (_) {}
         }
+        /* traffic-analytics.js already records this view once per visitor, product and Cairo
+           day. Asking again here doubled the call on every product page reload. */
+        const viewFlag = "aldawly_product_view_api_" + new Date().toLocaleDateString("en-CA", {timeZone:"Africa/Cairo"}) + "_" + String(item.id);
+        let alreadyRecorded = false;
+        try { alreadyRecorded = localStorage.getItem(viewFlag) === "1"; } catch (_) {}
+        if (alreadyRecorded) return;
         await fetch("/api/product-view-count", {
           method: "POST",
           headers: {"content-type":"application/json","accept":"application/json"},
           body: JSON.stringify({visitorId:visitorId, productId:String(item.id)}),
           keepalive: true
         });
+        try { localStorage.setItem(viewFlag, "1"); } catch (_) {}
       } catch (_) {}
     })();
 
@@ -701,10 +708,22 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       });
     }
     if (!bundleManualPicks.length && !bundleSignalsRequest) {
-      bundleSignalsRequest = fetch("/api/bundle-signals", { cache: "no-store", headers: { accept: "application/json" } })
+      /* the pairing signals change with orders, not with page views: keep them for half an
+         hour per session so a browse of ten products is one function request, not ten */
+      var BSKEY = "dawly_bundle_signals_v1", BSTTL = 30 * 60 * 1000, cachedSignals = null;
+      try {
+        var rawSignals = sessionStorage.getItem(BSKEY);
+        if (rawSignals) {
+          var parsedSignals = JSON.parse(rawSignals);
+          if (parsedSignals && Date.now() - Number(parsedSignals.at || 0) < BSTTL) cachedSignals = parsedSignals.data;
+        }
+      } catch (e) {}
+      if (cachedSignals) { bundleSignals = cachedSignals; repaintBundle(); bundleSignalsRequest = Promise.resolve(cachedSignals); }
+      else bundleSignalsRequest = fetch("/api/bundle-signals", { headers: { accept: "application/json" } })
         .then(function (response) { return response.ok ? response.json() : null; })
         .then(function (payload) {
           if (!payload || typeof payload !== "object") return;
+          try { sessionStorage.setItem(BSKEY, JSON.stringify({ at: Date.now(), data: payload })); } catch (e) {}
           bundleSignals = payload;
           repaintBundle();
         })
