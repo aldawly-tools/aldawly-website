@@ -1489,8 +1489,17 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
        the bar sits above the app dock and the WhatsApp button instead of under them. */
     var phone = window.matchMedia("(max-width: 700px)").matches;
     bar.style.setProperty("bottom", phone ? "calc(96px + env(safe-area-inset-bottom))" : "20px", "important");
+    /* لو فيه أزرار عايمة على اليمين (واتساب وغيره) الشريط بيقف جنبها مش فوقها */
+    var fabInset = 12;
+    var fab = document.getElementById("fabWrap");
+    if (phone && fab) {
+      var fr = fab.getBoundingClientRect();
+      if (fr.width && fr.height && fr.left > window.innerWidth / 2 && fr.bottom > window.innerHeight - 170) {
+        fabInset = Math.round(window.innerWidth - fr.left + 8);
+      }
+    }
     bar.style.setProperty("left", phone ? "12px" : "auto", "important");
-    bar.style.setProperty("right", phone ? "12px" : "24px", "important");
+    bar.style.setProperty("right", phone ? fabInset + "px" : "24px", "important");
     bar.style.setProperty("transform", "none", "important");
     bar.style.setProperty("width", phone ? "auto" : "min(420px, calc(100vw - 48px))", "important");
     bar.style.setProperty("max-width", "none", "important");
