@@ -424,6 +424,14 @@ html #cartDrawer #dawlyReviewAsk .dra-hint{color:#7c8894!important;-webkit-text-
  #dyOwnerAdminLink{bottom:calc(146px + env(safe-area-inset-bottom,0px))!important}
 }
 @media(prefers-reduced-motion:reduce){.dawly-app-dock{transition:none}}
+
+/* ---- the category chips glow under the pointer, the same feel as the nav links ---- */
+@media (hover:hover) and (pointer:fine){
+ .chips .chip{transition:background .18s ease,border-color .18s ease,color .18s ease,box-shadow .18s ease,outline-color .18s ease;outline:1px solid transparent;outline-offset:4px}
+ .chips .chip:hover,.chips .chip:focus-visible{outline-color:rgba(255,255,255,.45);box-shadow:0 0 16px rgba(255,255,255,.28)}
+ .chips .chip.on:hover,.chips .chip.on:focus-visible{outline-color:rgba(255,255,255,.75);box-shadow:0 0 20px rgba(255,255,255,.34)}
+}
+@media (hover:none),(pointer:coarse){.chips .chip{outline:none;box-shadow:none}}
 </style>
 <link rel="manifest" href="/manifest.webmanifest?v=png-real-20261113">
 <link rel="icon" href="/assets/app-icon-192.png" type="image/png" sizes="192x192">

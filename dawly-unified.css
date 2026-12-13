@@ -12028,3 +12028,23 @@ html body#v3root#v3root#v3root .floating-home-cart-count[data-empty="1"]{display
    one page to the next. The slide is short and eased, nothing shifts layout. */
 .dawly-app-dock{transition:transform .22s ease,opacity .22s ease!important}
 @media(prefers-reduced-motion:reduce){.dawly-app-dock{transition:none!important}}
+
+/* ---- v17: the category chips glow soft white under the pointer, the same feel and
+   timing as the nav links, so the site reads as one thing. The selected chip keeps its
+   red fill and its own shadow; the glow is only the hover / keyboard-focus state. ---- */
+@media (hover:hover) and (pointer:fine){
+  html body#v3root#v3root#v3root .filter-chip{
+    transition:background .18s ease,border-color .18s ease,color .18s ease,box-shadow .18s ease,outline-color .18s ease!important;
+    outline:1px solid transparent!important;outline-offset:4px!important}
+  html body#v3root#v3root#v3root .filter-chip:hover,
+  html body#v3root#v3root#v3root .filter-chip:focus-visible{
+    outline-color:rgba(255,255,255,.45)!important;
+    box-shadow:0 0 16px rgba(255,255,255,.28)!important}
+  html body#v3root#v3root#v3root .filter-chip.active:hover,
+  html body#v3root#v3root#v3root .filter-chip.active:focus-visible{
+    outline-color:rgba(255,255,255,.75)!important;
+    box-shadow:0 5px 14px rgba(215,25,32,.15),0 0 20px rgba(255,255,255,.34)!important}
+}
+@media (hover:none),(pointer:coarse){
+  html body#v3root#v3root#v3root .filter-chip{outline:none!important;box-shadow:none!important}
+}
