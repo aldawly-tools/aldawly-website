@@ -2747,13 +2747,19 @@ function whatsappMenuHtml(order) {
 async function askForReview(orderNumber) {
   const order = state.orders.find(item => String(item.orderNumber || item.id) === String(orderNumber));
   if (!order) return;
+  /* An order line carries the product's code, its picture id and the name the customer saw.
+     Any of the three is enough to know which product was bought, so a line still resolves when
+     the name was tidied on its way into the order. */
+  const flat = value => String(value || "").replace(/[^\p{L}\p{N}]+/gu, "").toLowerCase();
   const items = (Array.isArray(order.items) ? order.items : []).map(item => {
     const code = String(item.code || "").trim();
+    const imageId = String(item.imageId || "").trim();
     const name = String(item.name || "").trim();
     const product = state.products.find(product => {
       const codes = [product.sku, product.code, product.model, product.partNumber].map(value => String(value || "").trim()).filter(Boolean);
       if (code && codes.indexOf(code) !== -1) return true;
-      return name && String(product.name || "").trim() === name;
+      if (imageId && String(product.imageId || "").trim() === imageId) return true;
+      return !!name && flat(product.name) === flat(name);
     });
     return product ? { id: String(product.id), name: name || String(product.name || "") } : null;
   }).filter(Boolean);
