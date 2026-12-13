@@ -2047,13 +2047,22 @@ async function loadOrders() {
     const firestoreOrders = snapshot.docs.map(item => Object.assign({ id: item.id }, item.data()));
     const seen = new Set(firestoreOrders.map(order => String(order.orderNumber || "")));
     const extras = fromLog.filter(order => !seen.has(String(order.orderNumber || "")));
-    /* The site's own log owns the status: an order that exists in both copies keeps the status
-       he set on the log, and its dropdown keeps writing there. */
-    const logStatus = new Map(fromLog.map(order => [String(order.orderNumber), String(order.status || "new")]));
+    /* The site's own log is the record: an order that exists in both copies keeps the log's
+       items and prices (the ones the customer actually saw, discounts included) and the status
+       he set there. Firebase only adds what the log does not carry: its document id and the
+       inventory flags. */
+    const logByNumber = new Map(fromLog.map(order => [String(order.orderNumber), order]));
     state.orders = sortOrders(firestoreOrders.concat(extras)).map(order => {
       const key = String(order.orderNumber || "");
-      if (!logStatus.has(key)) return order;
-      return Object.assign({}, order, { hasLog: true, logStatus: logStatus.get(key) });
+      const logged = logByNumber.get(key);
+      if (!logged) return order;
+      return Object.assign({}, logged, {
+        id: order.id,
+        hasLog: true,
+        logStatus: String(logged.status || "new"),
+        inventoryDeducted: order.inventoryDeducted,
+        inventoryRestored: order.inventoryRestored
+      });
     });
   } catch (error) {
     if (!logOk) state.ordersError = error && error.message ? error.message : "تعذر تحميل الطلبات";
