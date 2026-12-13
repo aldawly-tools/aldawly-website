@@ -1663,14 +1663,35 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
        then WhatsApp — instead of jumping to a chat with no name, no number and no order.
        A product that cannot be sold from a cart (غير متاح، سعر عند الاستفسار) keeps its own
        answer from addToCart and lands on the product page. */
+    /* «اطلب» on a card is its own path: the name-and-mobile form for that one product, then the
+       WhatsApp message for it. It never goes through the cart, and the «+» button keeps adding
+       to the cart. The two routes stay separate. */
     const orderLink = event.target.closest("a[data-ord]");
-    if (orderLink) {
+    if (orderLink && typeof window.quickOrderOpen === "function") {
       const orderId = orderLink.getAttribute("data-ord-id") || "";
       const orderItem = orderId ? products.find(function (entry) { return String(entry.id) === String(orderId); }) : null;
       if (orderItem) {
         event.preventDefault();
-        addToCart(orderId);
-        if (cart.length) { setCheckoutStep("review"); setDrawer(true); }
+        const orderPricing = productPricing(orderItem);
+        const amount = orderPricing.current;
+        window.quickOrderOpen({
+          items: [{
+            name: cleanProductName(orderItem.name), qty: 1,
+            unitPrice: amount === null ? "عند الاستفسار" : money(amount),
+            unitPriceAmount: amount === null ? null : amount,
+            unitBasePrice: orderPricing.base,
+            discountPercent: orderPricing.percent || 0,
+            image: orderItem.image || "",
+            imageId: orderItem.imageId ? String(orderItem.imageId) : "",
+            code: orderItem.sku || orderItem.code || orderItem.model || "",
+            brand: productBrand(orderItem)
+          }],
+          summary: "منتج واحد: " + cleanProductName(orderItem.name),
+          totalText: amount === null ? "الإجمالي النهائي بعد تأكيد الأسعار" : "إجمالي المنتجات: " + money(amount),
+          productSubtotal: amount === null ? 0 : amount,
+          totalIsComplete: amount !== null,
+          url: orderLink.getAttribute("href") || ""
+        });
         return;
       }
     }
