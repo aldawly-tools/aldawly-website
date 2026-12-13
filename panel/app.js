@@ -2368,6 +2368,44 @@ function closeSheet() {
 
 /* ---------------- order actions ---------------- */
 
+/* The one-line message he sends the customer after moving an order along, in his voice.
+   «جديد» has no message: a new order is answered from the WhatsApp order itself. */
+const STATUS_MESSAGES = {
+  confirmed: order => "طلبك رقم " + order + " اتأكد وهنبدأ نجهزه. — الدولي",
+  shipped: order => "طلبك رقم " + order + " اتشحن النهاردة. — الدولي",
+  delivered: order => "طلبك رقم " + order + " وصل. شكراً ليك. — الدولي",
+  cancelled: order => "طلبك رقم " + order + " اتلغى. — الدولي"
+};
+
+function statusMessageFor(order, status) {
+  const build = STATUS_MESSAGES[String(status || "")];
+  if (!build) return "";
+  const number = String((order && (order.orderNumber || order.id)) || "").trim();
+  return number ? build(number) : "";
+}
+
+/* The chat with the message ready to send. Empty when the status has no message or the stored
+   number cannot be dialled, so nothing opens on a number that goes nowhere. */
+function statusWhatsAppUrl(order, status) {
+  const text = statusMessageFor(order, status);
+  const number = whatsappNumberFor(order && order.customerPhone);
+  if (!text || !number) return "";
+  return "https://wa.me/" + number + "?text=" + encodeURIComponent(text);
+}
+
+/* Send him to the customer's chat once the change is saved. A window the browser refused is
+   reported instead of silently doing nothing, and a number that cannot be dialled says so. */
+function openStatusChat(tab, url, dialable, statusValue) {
+  if (statusValue === "new") return;
+  if (!url) {
+    if (!dialable) toast("اتحفظت الحالة، بس رقم الواتساب ناقص فمفيش رسالة تفتح.", "err");
+    return;
+  }
+  if (tab && !tab.closed) { try { tab.location.href = url; return; } catch (_) {} }
+  const opened = window.open(url, "_blank");
+  if (!opened) toast("اتحفظت الحالة. المتصفح منع فتح واتساب — دوس زر واتساب جنب الطلب.", "err");
+}
+
 /* An order that lives in the site's own log only: its status is written back to the same log,
    so the dropdown works with no Firebase copy involved. Inventory is not touched here, because
    the log does not carry product ids. */
@@ -2376,7 +2414,13 @@ async function changeLogOrderStatus(select) {
   const statusValue = select.value;
   const order = state.orders.find(item => String(item.orderNumber) === String(orderNumber));
   if (!order) return;
+  /* The chat window is opened now, while the change still counts as his own tap; it is pointed
+     at WhatsApp only after the status is saved, so a blocked window can never cost the change. */
+  const waUrl = statusWhatsAppUrl(order, statusValue);
+  const waTab = waUrl ? window.open("about:blank", "_blank") : null;
+  const dialable = !!whatsappNumberFor(order.customerPhone);
   select.disabled = true;
+  let saved = false;
   try {
     const response = await fetchWithTimeout("/api/admin/order-status", {
       method: "POST",
@@ -2387,10 +2431,13 @@ async function changeLogOrderStatus(select) {
     const payload = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(payload.error || ("HTTP " + response.status));
     state.orders = state.orders.map(item => String(item.orderNumber) === String(orderNumber) ? Object.assign({}, item, { status: statusValue, logStatus: statusValue }) : item);
+    saved = true;
     toast("اتحفظت حالة الطلب " + orderNumber + " — " + (ORDER_LABELS[statusValue] || statusValue), "ok");
   } catch (error) {
     toast("تعذر حفظ حالة الطلب: " + errorText(error), "err");
   } finally {
+    if (!saved && waTab) { try { waTab.close(); } catch (_) {} }
+    if (saved) openStatusChat(waTab, waUrl, dialable, statusValue);
     render();
   }
 }
@@ -2405,7 +2452,13 @@ async function changeOrderStatus(select) {
   const needsRestock = statusValue === "cancelled" && previousStatus === "confirmed" && order.inventoryDeducted && !order.inventoryRestored;
   if (needsDeduction && !window.confirm("تأكيد الطلب هيخصم الكميات من المخزون. نكمل؟")) { render(); return; }
   if (needsRestock && !window.confirm("إلغاء الطلب هيرجع الكميات للمخزون. نكمل؟")) { render(); return; }
+  /* Same as the log path: the chat window is opened while his tap still counts, and pointed at
+     WhatsApp only after the status is written, so a blocked window never costs the change. */
+  const waUrl = statusWhatsAppUrl(order, statusValue);
+  const waTab = waUrl ? window.open("about:blank", "_blank") : null;
+  const dialable = !!whatsappNumberFor(order.customerPhone);
   select.disabled = true;
+  let saved = false;
   try {
     if (needsDeduction || needsRestock) {
       await runTransaction(db, async transaction => {
@@ -2443,10 +2496,14 @@ async function changeOrderStatus(select) {
       await updateDoc(doc(db, "orders", id), { status: statusValue, updatedAt: serverTimestamp() });
     }
     order.status = statusValue;
+    saved = true;
     render();
     toast("تم تحديث حالة الطلب", "ok");
   } catch (error) {
     toast("تعذر تحديث الحالة: " + (error && error.message ? error.message : "خطأ"), "err");
+  } finally {
+    if (!saved && waTab) { try { waTab.close(); } catch (_) {} }
+    if (saved) openStatusChat(waTab, waUrl, dialable, statusValue);
     render();
   }
 }
