@@ -2382,6 +2382,23 @@ function orderStatusOf(order) {
   return String(order.status || "new");
 }
 
+/* A total that is lower than the lines has to say why. The site sends the code on each
+   line it discounted and the final total as a sentence, so the difference is the discount:
+   shown as its own row, the card adds up instead of looking wrong. */
+function discountRow(order, items) {
+  const total = digits(String(order.totalText || "").replace(/^[^\d\u0660-\u0669]*/, ""));
+  if (total == null) return "";
+  const lines = items.reduce((sum, item) => {
+    const unit = itemPrice(item);
+    const qty = Math.max(1, Number(item.qty) || 1);
+    return unit != null ? sum + unit * qty : sum;
+  }, 0);
+  const off = Math.round((lines - total) * 100) / 100;
+  if (!(off > 0.5)) return "";
+  const code = (items.map(item => String(item.code || "").trim()).find(Boolean) || "").trim();
+  return '<div class="ototal odiscount"><span>' + (code ? "خصم كود " + esc(code) : "خصم") + "</span><b>− " + esc(money(off)) + " ج.م</b></div>";
+}
+
 function orderCard(order) {
   const items = Array.isArray(order.items) ? order.items : [];
   /* Every order on this site finishes in WhatsApp; the flag says so on the card. */
@@ -2422,6 +2439,7 @@ function orderCard(order) {
       (phone ? '<a href="tel:' + esc(phone) + '">' + esc(phone) + "</a>" : "") + "</div>" +
     (order.customerAddress ? '<p class="oaddr">' + esc(order.customerAddress) + "</p>" : "") +
     (rows ? '<ul class="oitems">' + rows + "</ul>" : "") +
+    discountRow(order, items) +
     '<div class="ototal"><span>الإجمالي</span><b>' + esc(order.totalText || "يحدد عند التأكيد") + "</b></div>" +
     (order.notes ? '<p class="onote">' + esc(order.notes) + "</p>" : "") +
     '<div class="oactions">' +

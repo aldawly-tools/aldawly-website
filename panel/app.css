@@ -952,3 +952,7 @@ button.metric.metric-btn .metric-go{position:absolute;inset-inline-end:10px;top:
 .moreopts[open]>summary::before{content:"− "}
 .moreopts .grid2{padding-bottom:10px}
 .moreopts .hint{margin:5px 0 0}
+
+/* سطر الخصم على كارت الطلب: لما الإجمالي أقل من مجموع السطور، الكارت بيقول السبب. */
+.ototal.odiscount span{color:#8a5a00}
+.ototal.odiscount b{color:#a86400}
