@@ -1242,8 +1242,12 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       pin("padding", "0 15px");
       pin("background", "#c8101e");
       pin("z-index", "10058");
+      /* الثيم بيخفي الزر ده بأنماط !important، فلازم يتثبت هو كمان. */
+      pin("opacity", count > 0 ? "1" : "0");
+      pin("visibility", count > 0 ? "visible" : "hidden");
+      pin("pointer-events", count > 0 ? "auto" : "none");
     } else {
-      ["position", "right", "bottom", "width", "height", "min-width", "border-radius", "display", "align-items", "justify-content", "gap", "padding", "background", "z-index"].forEach(function (prop) { btn.style.removeProperty(prop); });
+      ["position", "right", "bottom", "width", "height", "min-width", "max-width", "overflow", "font-size", "line-height", "white-space", "border-radius", "display", "align-items", "justify-content", "gap", "padding", "background", "z-index", "opacity", "visibility", "pointer-events"].forEach(function (prop) { btn.style.removeProperty(prop); });
     }
     /* المحتوى بيتبني هنا بأنماط inline، لأن ثيم الموقع بيصفّر خط الزر ده ويقفل أي كلاس جوّاه. */
     if (btn.dataset.fhcBuilt !== "1" || btn.dataset.fhcCount !== String(count) || btn.dataset.fhcTotal !== String(totalText || "")) {
