@@ -1949,7 +1949,10 @@ function visitGeoBlock() {
     "</div>";
   /* The block says what its numbers are, in the block itself: "governorate" reads as exact
      to someone who does not know the data comes from the visitor's network. */
-  const note = '<p class="hint">الأماكن دي تقريبية من شبكة الزائر: البلد والمحافظة والمدينة اللي شبكة الدخول متسجلة عليها، مش GPS ومش عنوان. الزائر بيتحسب مرة واحدة في اليوم.</p>';
+  const note = '<p class="hint">الأماكن دي تقريبية من شبكة الزائر: البلد والمحافظة والمدينة اللي شبكة الدخول متسجلة عليها، مش GPS ومش عنوان. الزائر بيتحسب مرة واحدة في اليوم.</p>' +
+    /* He will compare this total with the visits tile above it. They are the same visits, so
+       say which pages they are, or the two numbers will look like they disagree. */
+    '<p class="hint">والعدّ بيمشي على نفس الصفحات اللي عدّاد الزيارات بيمشي عليها (صفحات المنتجات)، مش كل صفحات الموقع.</p>';
   const head = '<div class="block-head"><h2>زيارات الموقع — من أين</h2></div>';
   if (state.geoError) return head + switcher + '<div class="err">أماكن الزيارات مش راجعة دلوقتي.<br><button type="button" id="retryGeo">حاول تاني</button></div>' + note;
   const geo = state.geo;
