@@ -59,7 +59,9 @@ import {
     }
     const average = items.reduce((sum, item) => sum + Number(item.rating || 0), 0) / items.length;
     summary.innerHTML = '<strong>' + average.toFixed(1) + ' ★</strong><span>' + items.length + ' تقييم</span>';
-    list.innerHTML = items.slice(0, 30).map(item =>
+    /* The page shows the newest few comments, not the whole archive: the stars and the count
+       carry the summary, and the wall of text is what he asked to keep short. */
+    list.innerHTML = items.slice(0, 3).map(item =>
       '<article class="review-item"><div class="review-item-head"><strong>' + safe(item.name || "عميل") + '</strong><span class="review-item-stars">' + "★".repeat(Math.max(0, Math.min(5, Number(item.rating) || 0))) + '</span></div>' +
       (item.text ? '<p>' + safe(item.text) + '</p>' : '') + '</article>'
     ).join("");

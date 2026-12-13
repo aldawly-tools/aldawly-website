@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>قيّم طلبك · الدولي</title>
+<link rel="icon" href="/assets/icon-192.png">
+<style>
+  :root{--ink:#f2f5f8;--muted:#9aa6b2;--line:#2a333d;--card:#12161b;--red:#d71920;--gold:#f5b301}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:#0b0f13;color:var(--ink);font-family:"Cairo",system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;align-items:center;justify-content:center;padding:18px}
+  .wrap{width:100%;max-width:520px}
+  .brand{display:flex;align-items:center;justify-content:space-between;margin:0 0 14px}
+  .brand b{font-size:20px;font-weight:900}
+  .brand small{display:block;color:var(--muted);font-size:11px;font-weight:700}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+  h1{margin:0 0 6px;font-size:19px;font-weight:900}
+  p.lead{margin:0 0 14px;color:var(--muted);font-size:13px;font-weight:700;line-height:1.9}
+  .items{margin:0 0 16px;padding:0;list-style:none;border-top:1px solid var(--line)}
+  .items li{padding:9px 0;border-bottom:1px solid var(--line);font-size:13px;font-weight:800;color:#dfe6ee}
+  .stars{display:flex;gap:8px;justify-content:center;direction:ltr;margin:6px 0 4px}
+  .star{background:none;border:0;font-size:40px;line-height:1;color:#3a444f;cursor:pointer;padding:0 2px;transition:transform .08s,color .12s}
+  .star:hover{transform:scale(1.06)}
+  .star.on{color:var(--gold)}
+  .hint{text-align:center;color:var(--muted);font-size:12px;font-weight:700;margin:6px 0 14px;min-height:18px}
+  label{display:block;font-size:12.5px;font-weight:800;margin:12px 0 6px}
+  input,textarea{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:#0e1216;color:var(--ink);font-family:inherit;font-size:14px}
+  textarea{min-height:86px;resize:vertical}
+  button.send{width:100%;margin-top:16px;padding:13px;border:0;border-radius:12px;background:var(--red);color:#fff;font-family:inherit;font-size:15px;font-weight:900;cursor:pointer}
+  button.send:disabled{opacity:.55;cursor:default}
+  .status{margin:12px 0 0;font-size:12.5px;font-weight:800;min-height:18px}
+  .status.err{color:#ff8a90}
+  .status.ok{color:#5bd18b}
+  .done{text-align:center;padding:8px 0 4px}
+  .done .big{font-size:42px;line-height:1}
+  .muted{color:var(--muted);font-size:12px;font-weight:700}
+  a.home{display:inline-block;margin-top:14px;color:var(--ink);font-weight:900;font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">
+    <div><b>الدولي</b><small>عدد أصلية ومستوردة</small></div>
+    <img src="/assets/icon-192.png" alt="" width="38" height="38" style="border-radius:10px">
+  </div>
+  <div class="card" id="card">
+    <p class="lead" id="lead">بنجهّز صفحة التقييم…</p>
+  </div>
+</div>
+<script src="/firebase-config.js?v=1b44a628"></script>
+<script type="module">
+const params = new URLSearchParams(location.search);
+const token = String(params.get("t") || "").trim();
+const card = document.getElementById("card");
+const lead = document.getElementById("lead");
+const esc = value => String(value == null ? "" : value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function say(text, kind) {
+  const node = document.getElementById("rateStatus");
+  if (!node) return;
+  node.textContent = text || "";
+  node.className = "status" + (kind ? " " + kind : "");
+}
+function thanks() {
+  card.innerHTML = '<div class="done"><div class="big">🌟</div><h1>شكراً لك</h1>' +
+    '<p class="lead">تقييمك وصل، وبيساعد العملاء اللي بعدك يختاروا صح.</p>' +
+    '<a class="home" href="/">رجوع للمتجر ←</a></div>';
+}
+function dead(text) {
+  card.innerHTML = '<h1>الرابط مش شغّال</h1><p class="lead">' + esc(text) + '</p><a class="home" href="/">رجوع للمتجر ←</a>';
+}
+
+if (!token) {
+  dead("الرابط ناقص. افتح اللينك اللي وصلك في واتساب من المتجر.");
+} else {
+  boot();
+}
+
+async function boot() {
+  let info = null;
+  try {
+    const response = await fetch("/api/review?t=" + encodeURIComponent(token), { headers: { accept: "application/json" }, cache: "no-store" });
+    info = await response.json().catch(() => null);
+  } catch (_) {}
+  if (!info || !info.ok) {
+    return dead("الرابط مش معروف عندنا. لو وصلك من المتجر تواصل معانا على واتساب.");
+  }
+  if (info.used) {
+    card.innerHTML = '<div class="done"><div class="big">✅</div><h1>التقييم اتسجل قبل كده</h1>' +
+      '<p class="lead">الرابط ده بيشتغل مرة واحدة، وطلبك رقم ' + esc(info.orderNumber) + ' خد تقييمه. شكراً لك.</p>' +
+      '<a class="home" href="/">رجوع للمتجر ←</a></div>';
+    return;
+  }
+  const items = Array.isArray(info.products) ? info.products : [];
+  lead.textContent = "طلبك رقم " + info.orderNumber + " وصل. اختار النجوم اللي تستحقها تجربتك، ولو حبيت اكتب سطر أو اتنين.";
+  card.innerHTML =
+    '<h1>قيّم طلبك</h1>' +
+    '<p class="lead">طلبك رقم ' + esc(info.orderNumber) + ' — اختار من نجمة لخمس نجوم، والملاحظة اختيارية.</p>' +
+    (items.length ? '<ul class="items">' + items.slice(0, 20).map(item => '<li>' + esc(item.name || ("منتج " + item.id)) + '</li>').join("") + '</ul>' : "") +
+    '<div class="stars" role="radiogroup" aria-label="عدد النجوم">' +
+      [1,2,3,4,5].map(n => '<button class="star" type="button" data-star="' + n + '" aria-label="' + n + ' نجوم" aria-pressed="false">★</button>').join("") +
+    '</div>' +
+    '<p class="hint" id="starHint">اختار النجوم الأول.</p>' +
+    '<label for="rateName">اسمك (اختياري)</label><input id="rateName" maxlength="40" autocomplete="name" placeholder="الاسم اللي يظهر مع التقييم">' +
+    '<label for="rateComment">ملاحظتك (اختياري)</label><textarea id="rateComment" maxlength="500" placeholder="إيه اللي عجبك أو محتاج يتحسن؟"></textarea>' +
+    '<button class="send" id="sendRate" type="button" disabled>إرسال التقييم</button>' +
+    '<p class="status" id="rateStatus"></p>';
+
+  let stars = 0;
+  const starButtons = [...card.querySelectorAll("[data-star]")];
+  const hint = document.getElementById("starHint");
+  const send = document.getElementById("sendRate");
+  const word = n => (n === 1 ? "نجمة" : n === 2 ? "نجمتين" : n + " نجوم");
+  starButtons.forEach(button => button.addEventListener("click", () => {
+    stars = Number(button.dataset.star);
+    starButtons.forEach(other => {
+      const on = Number(other.dataset.star) <= stars;
+      other.classList.toggle("on", on);
+      other.setAttribute("aria-pressed", String(Number(other.dataset.star) === stars));
+    });
+    hint.textContent = "اخترت " + word(stars) + ".";
+    send.disabled = false;
+  }));
+
+  send.addEventListener("click", async () => {
+    if (!stars) return;
+    send.disabled = true;
+    say("بنسجّل تقييمك…");
+    const name = String(document.getElementById("rateName").value || "").trim().slice(0, 40);
+    const comment = String(document.getElementById("rateComment").value || "").trim().slice(0, 500);
+    let result = null;
+    try {
+      const response = await fetch("/api/review", {
+        method: "POST",
+        headers: { "content-type": "application/json", accept: "application/json" },
+        body: JSON.stringify({ token: token, stars: stars, comment: comment, name: name })
+      });
+      result = await response.json().catch(() => null);
+      if (response.status === 409) {
+        card.innerHTML = '<div class="done"><div class="big">✅</div><h1>التقييم اتسجل قبل كده</h1>' +
+          '<p class="lead">الرابط ده بيشتغل مرة واحدة. شكراً لك.</p><a class="home" href="/">رجوع للمتجر ←</a></div>';
+        return;
+      }
+    } catch (_) {}
+    if (!result || !result.ok) {
+      say((result && result.error) || "تعذر تسجيل التقييم. جرّب تاني بعد لحظات.", "err");
+      send.disabled = false;
+      return;
+    }
+    /* The rating is kept in the shop's own reviews collection, exactly where the product page
+       reads from, and it waits for his approval the same way every review does. */
+    await saveToReviews(result.products || items, stars, name, comment);
+    thanks();
+  });
+}
+
+async function saveToReviews(products, stars, name, comment) {
+  try {
+    const [{ getApps, getApp, initializeApp }, { getFirestore, collection, doc, setDoc, serverTimestamp }] = await Promise.all([
+      import("https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js"),
+      import("https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js")
+    ]);
+    const config = window.DAWLY_FIREBASE_CONFIG || {};
+    if (!config.apiKey || !config.projectId) return;
+    const app = getApps().length ? getApp() : initializeApp(config);
+    const db = getFirestore(app);
+    for (const product of products) {
+      const productId = String((product && product.id) || "");
+      if (!productId) continue;
+      const reviewRef = doc(collection(db, "productReviews", productId, "reviews"));
+      await setDoc(reviewRef, { rating: stars, name: name, text: comment, approved: false, createdAt: serverTimestamp() });
+      await setDoc(doc(db, "pendingReviews", productId + "__" + reviewRef.id), {
+        productId: productId, reviewId: reviewRef.id, rating: stars, name: name, text: comment, createdAt: serverTimestamp()
+      }).catch(() => {});
+    }
+  } catch (error) {
+    console.warn("Review could not be written to the shop's reviews:", error);
+  }
+}
+</script>
+</body>
+</html>

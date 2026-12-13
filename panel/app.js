@@ -2713,6 +2713,7 @@ function orderCard(order) {
         : '<select class="finput ostatus" data-order-status="' + esc(order.id) + '">' + options + "</select>") +
       '<button class="btn ghost small" type="button" data-print-order="' + esc(order.id) + '">اطبع للعميل</button>' +
       (wa ? whatsappMenuHtml(order) : '<span class="btn ghost small is-off" title="رقم الموبايل المخزن مش مكتمل، فمفيش محادثة تفتح عليه.">رقم الواتساب ناقص</span>') +
+      (currentStatus === "delivered" ? '<button class="btn primary small" type="button" data-review-ask="' + esc(order.orderNumber || order.id) + '">اطلب تقييم</button>' : "") +
       '<button class="btn ghost small danger-text" type="button" data-delete-order="' + esc(order.id) + '">حذف</button>' +
     "</div></article>";
 }
@@ -2739,6 +2740,40 @@ function whatsappMenuHtml(order) {
   if (!rows) return "";
   return '<button class="btn ghost small wabtn" type="button" data-wa-menu="' + esc(key) + '" aria-haspopup="true" aria-expanded="false">واتساب</button>' +
     '<div class="wamenu" hidden>' + rows + "</div>";
+}
+
+/* «اطلب تقييم» على طلب متسلّم: بيجهّز اللينك على السيرفر، وبيفتح واتساب العميل بالرسالة
+   جاهزة. هو اللي بيبعت، ومفيش رسالة بتخرج لوحدها. */
+async function askForReview(orderNumber) {
+  const order = state.orders.find(item => String(item.orderNumber || item.id) === String(orderNumber));
+  if (!order) return;
+  const items = (Array.isArray(order.items) ? order.items : []).map(item => {
+    const code = String(item.code || "").trim();
+    const name = String(item.name || "").trim();
+    const product = state.products.find(product => {
+      const codes = [product.sku, product.code, product.model, product.partNumber].map(value => String(value || "").trim()).filter(Boolean);
+      if (code && codes.indexOf(code) !== -1) return true;
+      return name && String(product.name || "").trim() === name;
+    });
+    return product ? { id: String(product.id), name: name || String(product.name || "") } : null;
+  }).filter(Boolean);
+  if (!items.length) { toast("مش لاقي منتجات الطلب في الكتالوج، فمفيش تقييم يتعلق بيها.", "err"); return; }
+  try {
+    const response = await fetch("/api/admin/review-link", {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: "Bearer " + await token() },
+      body: JSON.stringify({ orderNumber: String(orderNumber), phone: order.customerPhone, name: order.customerName, items: items })
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok || !payload.ok) throw new Error(payload.error || ("HTTP " + response.status));
+    if (!payload.whatsapp) { toast("رقم الموبايل المخزن مش مكتمل، فمفيش محادثة واتساب تفتح عليه.", "err"); return; }
+    window.open(payload.whatsapp, "_blank", "noopener");
+    toast(payload.alreadyRated
+      ? "العميل قيّم الطلب قبل كده، واللينك هو نفسه — لو حب يعدّل تقييمه."
+      : "اتفتح واتساب برسالة التقييم واللينك — ابعت الرسالة بنفسك.", "ok");
+  } catch (error) {
+    toast("تعذر تجهيز لينك التقييم: " + (error && error.message ? error.message : "خطأ"), "err");
+  }
 }
 
 function orderChipsHtml() {
@@ -4208,6 +4243,8 @@ $("#view").addEventListener("click", event => {
   document.querySelectorAll(".wamenu").forEach(other => { other.hidden = true; });
   const deleteOrderButton = target.closest("[data-delete-order]");
   if (deleteOrderButton) { deleteOrder(deleteOrderButton.dataset.deleteOrder); return; }
+  const reviewAsk = target.closest("[data-review-ask]");
+  if (reviewAsk) { askForReview(reviewAsk.dataset.reviewAsk); return; }
   const approve = target.closest("[data-approve-review]");
   if (approve) { decideReview(approve.dataset.approveReview, true); return; }
   const removeReview = target.closest("[data-delete-review]");

@@ -2474,6 +2474,122 @@ async function handlePublicAutoDiscounts(request, env) {
   return visitJson({ qty: qty, total: total, updatedAt: current.updatedAt }, 200, request);
 }
 
+/* ---------------- تقييم الطلب ----------------
+   A delivered order gets one link, and that link is the only way in: the token is made here,
+   kept here, and burned the first time the customer sends a rating. Nothing is sent to the
+   customer by us — the panel opens his own WhatsApp with the words ready, and he presses send. */
+async function ensureReviewTokens(env) {
+  if (!env || !env.VISITS_DB) return null;
+  await env.VISITS_DB.prepare("CREATE TABLE IF NOT EXISTS review_tokens (token TEXT PRIMARY KEY, order_number TEXT NOT NULL, phone TEXT, products TEXT NOT NULL, created_at INTEGER NOT NULL, used_at INTEGER, stars INTEGER, comment TEXT, name TEXT)").run();
+  return env.VISITS_DB;
+}
+function reviewToken() {
+  const bytes = new Uint8Array(16);
+  (globalThis.crypto || {}).getRandomValues ? globalThis.crypto.getRandomValues(bytes) : bytes.fill(7);
+  return Array.from(bytes).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+}
+function reviewPageUrl(request, token) {
+  const origin = new URL(request.url).origin;
+  return origin + "/rate.html?t=" + encodeURIComponent(token);
+}
+/* The words he sends. Written once, here, so the link and the sentence around it can never
+   drift apart. */
+function reviewWhatsAppUrl(request, token, phone, name) {
+  const local = String(phone || "").replace(/[^0-9]/g, "").replace(/^0+/, "");
+  const wa = /^1[0125][0-9]{8}$/.test(local) ? "20" + local : "";
+  if (!wa) return "";
+  const who = String(name || "").trim();
+  const message = (who ? "أهلاً " + who + " 👋\n\n" : "أهلاً 👋\n\n") +
+    "شكراً لطلبك من الدولي. رأيك بيفرق معانا ومع العملاء اللي بعدك.\n" +
+    "قيّم طلبك من هنا — خمس نجوم وملاحظة قصيرة لو حبيت:\n" +
+    reviewPageUrl(request, token) + "\n\nالرابط ده خاص بطلبك وبيشتغل مرة واحدة.";
+  return "https://wa.me/" + wa + "?text=" + encodeURIComponent(message);
+}
+/* POST /api/admin/review-link — owner only. Returns the same link every time until it is used. */
+async function handleAdminReviewLink(request, env) {
+  const auth = await adminEmailFromRequest(request);
+  if (auth.error) return visitJson({ error: auth.error }, auth.status || 401, request);
+  if (request.method !== "POST") return visitJson({ error: "Method not allowed" }, 405, request);
+  let body = {};
+  try { body = await request.json(); } catch (_) { return visitJson({ error: "Invalid JSON" }, 400, request); }
+  const orderNumber = String(body.orderNumber || "").trim();
+  if (!/^DW-[0-9]{8}$/.test(orderNumber)) return visitJson({ error: "رقم الطلب مش صحيح." }, 400, request);
+  const items = Array.isArray(body.items) ? body.items.slice(0, 50).map(function (item) {
+    return { id: String((item && item.id) || "").slice(0, 40), name: String((item && item.name) || "").slice(0, 160) };
+  }).filter(function (item) { return item.id; }) : [];
+  if (!items.length) return visitJson({ error: "الطلب مفيهوش منتجات بعرّفها." }, 400, request);
+  const phone = String(body.phone || "").replace(/[^0-9]/g, "").slice(0, 20);
+  const name = String(body.name || "").slice(0, 40);
+  const db = await ensureReviewTokens(env).catch(function () { return null; });
+  if (!db) return visitJson({ error: "التخزين مش متاح دلوقتي." }, 503, request);
+  try {
+    /* One link per order, for good: once it is used the customer has rated, and pressing the
+       button again hands back the same link rather than opening a second rating. */
+    const existing = await db.prepare("SELECT * FROM review_tokens WHERE order_number = ? ORDER BY created_at DESC LIMIT 1").bind(orderNumber).first();
+    let token = existing ? String(existing.token) : "";
+    if (!token) {
+      token = reviewToken();
+      await db.prepare("INSERT INTO review_tokens (token, order_number, phone, products, created_at) VALUES (?,?,?,?,?)")
+        .bind(token, orderNumber, phone, JSON.stringify(items), Date.now()).run();
+    }
+    const used = await db.prepare("SELECT COUNT(*) AS n FROM review_tokens WHERE order_number = ? AND used_at IS NOT NULL").bind(orderNumber).first();
+    return visitJson({
+      ok: true, token: token, url: reviewPageUrl(request, token),
+      whatsapp: reviewWhatsAppUrl(request, token, phone, name),
+      alreadyRated: !!(used && Number(used.n) > 0)
+    }, 200, request);
+  } catch (error) {
+    return visitJson({ error: "تعذر تجهيز لينك التقييم: " + safeErrorMessage(error) }, 503, request);
+  }
+}
+/* GET /api/review?t= — public, one token only. It says what the order contained and whether
+   the link is still unused; nothing about the customer except the name they can see. */
+async function handleReviewInfo(request, env, url) {
+  const token = String(url.searchParams.get("t") || "").trim();
+  if (!token) return visitJson({ ok: false, reason: "missing" }, 200, request);
+  const db = await ensureReviewTokens(env).catch(function () { return null; });
+  if (!db) return visitJson({ ok: false, reason: "unavailable" }, 200, request);
+  try {
+    const row = await db.prepare("SELECT * FROM review_tokens WHERE token = ?").bind(token).first();
+    if (!row) return visitJson({ ok: false, reason: "unknown" }, 200, request);
+    let products = [];
+    try { products = JSON.parse(row.products || "[]"); } catch (_) { products = []; }
+    return visitJson({
+      ok: true, used: !!row.used_at, orderNumber: String(row.order_number || ""),
+      products: products, stars: row.stars == null ? null : Number(row.stars)
+    }, 200, request);
+  } catch (_) {
+    return visitJson({ ok: false, reason: "unavailable" }, 200, request);
+  }
+}
+/* POST /api/review — the customer's rating. The token is burned in the same statement that
+   checks it, so a second send cannot land twice. */
+async function handleReviewSubmit(request, env) {
+  if (request.method !== "POST") return visitJson({ error: "Method not allowed" }, 405, request);
+  let body = {};
+  try { body = await request.json(); } catch (_) { return visitJson({ error: "Invalid JSON" }, 400, request); }
+  const token = String(body.token || "").trim();
+  const stars = Math.round(Number(body.stars) || 0);
+  const comment = String(body.comment || "").trim().slice(0, 500);
+  const name = String(body.name || "").trim().slice(0, 40);
+  if (!token) return visitJson({ error: "الرابط ناقص." }, 400, request);
+  if (!(stars >= 1 && stars <= 5)) return visitJson({ error: "اختار من نجمة لخمس نجوم." }, 400, request);
+  const db = await ensureReviewTokens(env).catch(function () { return null; });
+  if (!db) return visitJson({ error: "التخزين مش متاح دلوقتي." }, 503, request);
+  try {
+    const row = await db.prepare("SELECT * FROM review_tokens WHERE token = ?").bind(token).first();
+    if (!row) return visitJson({ error: "الرابط مش معروف." }, 404, request);
+    if (row.used_at) return visitJson({ error: "التقييم اتسجل قبل كده.", used: true }, 409, request);
+    await db.prepare("UPDATE review_tokens SET used_at = ?, stars = ?, comment = ?, name = ? WHERE token = ? AND used_at IS NULL")
+      .bind(Date.now(), stars, comment, name, token).run();
+    let products = [];
+    try { products = JSON.parse(row.products || "[]"); } catch (_) { products = []; }
+    return visitJson({ ok: true, products: products, stars: stars }, 200, request);
+  } catch (error) {
+    return visitJson({ error: "تعذر تسجيل التقييم: " + safeErrorMessage(error) }, 503, request);
+  }
+}
+
 /* GET /api/bundle-signals — public, aggregate only. The product page needs to know which
    products really shared an order with this one, and how often a product sells, so the
    «عادة ما يتم شراؤها معًا» pair is the shop's own data instead of a guess. It returns counts
@@ -4787,6 +4903,8 @@ async function serveStore(request, env, ctx) {
     if (url.pathname === "/api/discount-code") return handleDiscountCode(request, env, url);
     if (url.pathname === "/api/admin/auto-discounts") return handleAdminAutoDiscounts(request, env);
     if (url.pathname === "/api/auto-discounts") return handlePublicAutoDiscounts(request, env);
+    if (url.pathname === "/api/admin/review-link") return handleAdminReviewLink(request, env);
+    if (url.pathname === "/api/review") return request.method === "POST" ? handleReviewSubmit(request, env) : handleReviewInfo(request, env, url);
     if (url.pathname === "/api/traffic-source") return handleTrafficSource(request, env);
     if (url.pathname === "/api/store-events") return handleStoreEvents(request, env);
     if (url.pathname === "/api/store-events-clear") return handleStoreEventClears(request, env);
