@@ -189,10 +189,12 @@ function mountCard(card){
  btn.title="احفظ المنتج للرجوع إليه";
  function paint(){
   var saved=read().some(function(x){return idOf(x)===item.id});
+  var glyph=saved?"♥":"♡";
+  var label=saved?"إزالة من المفضلة":"احفظ المنتج للرجوع إليه";
   btn.classList.toggle("is-saved",saved);
-  btn.textContent=saved?"♥":"♡";
-  btn.setAttribute("aria-pressed",saved?"true":"false");
-  btn.title=saved?"إزالة من المفضلة":"احفظ المنتج للرجوع إليه";
+  if(btn.textContent!==glyph)btn.textContent=glyph;
+  if(btn.getAttribute("aria-pressed")!==(saved?"true":"false"))btn.setAttribute("aria-pressed",saved?"true":"false");
+  if(btn.title!==label)btn.title=label;
  }
  btn.addEventListener("click",function(e){
   e.preventDefault();
@@ -219,6 +221,11 @@ function mountCard(card){
 function scan(root){
  var cards=(root||document).querySelectorAll(".product-card");
  for(var i=0;i<cards.length;i++)mountCard(cards[i]);
+}
+var scanTimer=null;
+function scheduleScan(root){
+ if(scanTimer)return;
+ scanTimer=setTimeout(function(){scanTimer=null;scan(root)},80);
 }
 
 /* ---------- the save button on the product page ---------- */
@@ -314,7 +321,7 @@ function boot(){
   if(tries>30)clearInterval(wait);
  },400);
  var grid=document.getElementById("productGrid");
- if(grid&&window.MutationObserver)new MutationObserver(function(){scan(grid)}).observe(grid,{childList:true,subtree:true});
+ if(grid&&window.MutationObserver)new MutationObserver(function(){scheduleScan(grid)}).observe(grid,{childList:true,subtree:true});
  ensureDetailObserver();
  window.addEventListener("dawly-favorites-updated",refreshAll);
  window.addEventListener("storage",function(e){if(!e.key||e.key===KEY)refreshAll()});
