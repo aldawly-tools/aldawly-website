@@ -1310,6 +1310,19 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     showCartQuickbar(cleanProductName(item.name));
   }
 
+  /* A bundle («عادة ما يتم شراؤها معًا») is just several lines added at once: every line goes
+     through addToCart, so the cart stays the only place a total or a discount is decided. */
+  function addBundleToCart(ids) {
+    const list = Array.isArray(ids) ? ids.map(String).filter(Boolean) : [];
+    if (!list.length) return [];
+    const before = cart.map(function (line) { return String(line.id) + ":" + line.qty; }).join(",");
+    list.forEach(function (id) { addToCart(id); });
+    const after = cart.map(function (line) { return String(line.id) + ":" + line.qty; }).join(",");
+    if (after !== before) showCartQuickbar(list.length > 1 ? "المنتجات المختارة" : "");
+    return list;
+  }
+  window.DAWLY_ADD_BUNDLE_TO_CART = addBundleToCart;
+
   if (brandFilterSearch) brandFilterSearch.addEventListener("input", drawBrandFilters);
 
   const searchForm = document.getElementById("searchForm");

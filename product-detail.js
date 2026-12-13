@@ -452,6 +452,90 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       };
       return score(b)-score(a);
     }).slice(0,4);
+    /* «عادة ما يتم شراؤها معًا»: the pair beside a product is his choice from the panel,
+       never derived from the category or the brand. No pick (or a pick whose product is no
+       longer in the shop) means no block at all, rather than something random. */
+    const bundleOwnPick = Array.isArray(item.boughtWith) ? item.boughtWith
+      : ((fallbackProducts.find(function (product) { return String(product.id) === String(item.id); }) || {}).boughtWith || []);
+    const bundleIds = bundleOwnPick.map(String).filter(function (id, index, all) {
+      return id && id !== String(item.id) && all.indexOf(id) === index;
+    }).slice(0, 2);
+    const bundlePicks = bundleIds.map(function (id) {
+      return allProducts.find(function (product) { return String(product.id) === id; }) || null;
+    }).filter(Boolean);
+    function bundlePriceHtml(product) {
+      const pricing = productPricing(product);
+      if (pricing.current === null) return '<span class="bundle-price">' + escapeHtml(formatPrice(product.price)) + '</span>';
+      return pricing.percent
+        ? '<span class="bundle-price"><strong>' + escapeHtml(money(pricing.current)) + '</strong><del>' + escapeHtml(money(pricing.base)) + '</del></span>'
+        : '<span class="bundle-price">' + escapeHtml(money(pricing.current)) + '</span>';
+    }
+    function bundleCard(product, isMain) {
+      const name = cleanProductName(product.name || "منتج من الدولي");
+      const image = product.image
+        ? '<img src="' + escapeHtml(product.image) + '" alt="' + escapeHtml(name) + '" loading="lazy">'
+        : product.imageId
+          ? '<img data-bundle-image="' + escapeHtml(product.imageId) + '" alt="' + escapeHtml(name) + '" loading="lazy">'
+          : '<span aria-hidden="true">' + escapeHtml(product.icon || "🔧") + '</span>';
+      const pricing = productPricing(product);
+      return '<label class="bundle-item' + (isMain ? " is-main" : "") + '" data-bundle-item data-bundle-id="' + escapeHtml(product.id) + '" data-bundle-price="' + (pricing.current === null ? "" : pricing.current) + '">' +
+        '<input type="checkbox" data-bundle-check checked aria-label="' + escapeHtml(name) + '">' +
+        '<span class="bundle-thumb">' + image + '</span>' +
+        '<span class="bundle-txt"><strong>' + escapeHtml(name) + '</strong>' + bundlePriceHtml(product) + '</span>' +
+        '</label>';
+    }
+    const bundleHtml = bundlePicks.length
+      ? '<section class="bundle-block" id="bundleBlock"><div class="bundle-head"><h2>عادة ما يتم شراؤها معًا</h2><p>اختار اللي تحبه، والإجمالي بيتحسب على طول</p></div>' +
+        '<div class="bundle-items">' + bundleCard(item, true) +
+        bundlePicks.map(function (product) { return '<span class="bundle-plus" aria-hidden="true">+</span>' + bundleCard(product, false); }).join("") +
+        '</div><div class="bundle-foot"><div class="bundle-total"><span>الإجمالي</span><b data-bundle-total>—</b></div>' +
+        '<button type="button" class="bundle-add" data-bundle-add>أضف المختار للسلة</button></div></section>'
+      : "";
+    /* One tap adds every ticked line through the shop's own add-to-cart path, so stock
+       checks, captured prices and the cart's discount rules are exactly a normal add's. */
+    function wireBundleBlock() {
+      const block = document.getElementById("bundleBlock");
+      if (!block || block.dataset.wired === "1") return;
+      block.dataset.wired = "1";
+      const totalNode = block.querySelector("[data-bundle-total]");
+      const addButton = block.querySelector("[data-bundle-add]");
+      function tickedRows() {
+        return Array.from(block.querySelectorAll("[data-bundle-item]")).filter(function (row) {
+          const box = row.querySelector("input[data-bundle-check]");
+          return box && box.checked;
+        });
+      }
+      function refreshBundle() {
+        const rows = tickedRows();
+        let sum = 0, inquiry = false;
+        rows.forEach(function (row) {
+          const price = Number(row.dataset.bundlePrice);
+          if (Number.isFinite(price) && price > 0) sum += price; else inquiry = true;
+        });
+        if (totalNode) {
+          totalNode.innerHTML = sum
+            ? escapeHtml(money(sum)) + (inquiry ? ' <small>+ أصناف بسعر الاستفسار</small>' : "")
+            : (inquiry ? "عند الاستفسار" : "—");
+        }
+        if (addButton) {
+          addButton.disabled = !rows.length;
+          addButton.textContent = rows.length > 1 ? "أضف الـ" + arabicDigits(rows.length) + " للسلة" : "أضف للسلة";
+        }
+      }
+      block.addEventListener("change", refreshBundle);
+      block.addEventListener("click", function (event) {
+        if (!event.target.closest("[data-bundle-add]")) return;
+        const ids = tickedRows().map(function (row) { return String(row.dataset.bundleId); }).filter(Boolean);
+        if (!ids.length) return;
+        if (typeof window.DAWLY_ADD_BUNDLE_TO_CART === "function") {
+          window.DAWLY_ADD_BUNDLE_TO_CART(ids);
+        } else {
+          window.location.href = "product?id=" + encodeURIComponent(String(item.id));
+        }
+      });
+      refreshBundle();
+    }
+
     const relatedHtml = relatedProducts.length
       ? '<section class="related-products"><div class="related-heading"><div><h2>منتجات قد تهمك</h2><p>منتجات أخرى من نفس القسم أو الماركة</p></div><a href="products.html">عرض كل المنتجات ←</a></div><div class="related-grid">' +
         relatedProducts.map(function (product) {
@@ -473,10 +557,12 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
           return '<a class="related-card" href="product?id=' + encodeURIComponent(product.id) + '"><div class="related-visual" style="position:relative">' + relatedImage + relatedBadge + '</div><div class="related-info"><strong>' + escapeHtml(relatedName) + '</strong><span class="related-price">' + relatedPrice + '</span></div></a>';
         }).join("") + '</div></section>'
       : "";
-    root.insertAdjacentHTML("beforeend", relatedHtml);
+    root.insertAdjacentHTML("beforeend", bundleHtml + relatedHtml);
+    wireBundleBlock();
     if (typeof window.DAWLY_LOAD_PRODUCT_IMAGE === "function") {
-      root.querySelectorAll("[data-related-image]").forEach(function (image) {
-        window.DAWLY_LOAD_PRODUCT_IMAGE(image.dataset.relatedImage).then(function (url) {
+      root.querySelectorAll("[data-bundle-image],[data-related-image]").forEach(function (image) {
+        const imageId = image.dataset.bundleImage || image.dataset.relatedImage;
+        window.DAWLY_LOAD_PRODUCT_IMAGE(imageId).then(function (url) {
           if (url && image.isConnected) image.src = url;
         }).catch(function () {});
       });

@@ -899,3 +899,18 @@ button.metric.metric-btn .metric-go{position:absolute;inset-inline-end:10px;top:
   .c-thumb{filter:grayscale(1) brightness(1.12) contrast(.9);border-color:#d9dce1}
   .c-thumb.is-empty{border-color:#e6e8ec}
 }
+
+/* «عادة ما يتم شراؤها معًا» — the pair beside a product is picked here, so the shop never
+   invents a pairing. Empty means the block stays off that product's page. */
+.bw-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0 7px;font-size:13px;color:var(--muted);font-weight:700}
+.bw-head b{color:var(--ink);font-size:13px}
+.bw-picked{display:flex;flex-wrap:wrap;gap:8px;min-height:20px}
+.bw-chip{display:inline-flex;align-items:center;gap:8px;max-width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.bw-chip b{font-size:13px;font-weight:800;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:180px}
+.bw-x{border:0;background:var(--red-soft);color:var(--red);width:22px;height:22px;border-radius:50%;font-size:12px;font-weight:900;cursor:pointer;line-height:1;flex:none}
+.bw-empty{margin:4px 0;font-size:12.5px;color:var(--muted);font-weight:600}
+.bw-list{display:grid;gap:7px;margin-top:10px;max-height:260px;overflow:auto}
+.bw-pick{display:flex;flex-direction:column;gap:2px;text-align:start;padding:9px 11px;border:1px solid var(--line);border-radius:11px;background:var(--card);cursor:pointer;font-family:inherit}
+.bw-pick:hover{border-color:var(--red)}
+.bw-pick b{font-size:13px;font-weight:800;color:var(--ink)}
+.bw-pick small{font-size:11.5px;color:var(--muted);font-weight:700}

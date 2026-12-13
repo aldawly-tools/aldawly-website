@@ -815,6 +815,15 @@ function editorScreen() {
       '<label class="switch"><input type="checkbox" id="eFeatured"' + (product.featured ? " checked" : "") + '><span></span><b>منتج مميز</b></label>' +
     "</div>" +
 
+    '<div class="card-block"><h2>عادة ما يتم شراؤها معًا</h2>' +
+      '<p class="hint">اختار لحد منتجين يظهروا جنب المنتج ده في صفحته، بعلامة اختيار وإجمالي وزر واحد يضيفهم للسلة. من غير اختيار، البلوك مش بيظهر خالص.</p>' +
+      '<div class="bw-head"><span>المختار</span><b id="bwCount">0 من 2</b></div>' +
+      '<div class="bw-picked" id="bwPicked"></div>' +
+      '<input class="finput" id="bwSearch" type="search" autocomplete="off" placeholder="ابحث باسم المنتج أو الماركة">' +
+      '<div class="bw-list" id="bwList"></div>' +
+      '<p class="status" id="bwStatus"></p>' +
+    "</div>" +
+
     '<div class="editor-actions"><button class="btn primary wide" id="saveProduct" type="button">' + (isNew ? "إضافة المنتج" : "حفظ التعديلات") + "</button></div>" +
     '<p class="quota-note" id="quotaNote" hidden></p>' +
     '<p class="status" id="editorStatus"></p>' +
@@ -951,7 +960,10 @@ function openEditor(product) {
     original: null,
     duplicates: null,
     dupAck: false,
-    brandAuto: ""
+    brandAuto: "",
+    boughtWith: product && Array.isArray(product.boughtWith)
+      ? product.boughtWith.map(String).filter(Boolean).slice(0, 2)
+      : []
   };
   /* One history entry per open editor: the phone's back button then returns to the panel
      instead of leaving the page. closeEditor() consumes it, so the two never fight. */
@@ -1161,6 +1173,74 @@ function wireEditor() {
       if (button) button.disabled = false;
     }
   });
+
+  /* «عادة ما يتم شراؤها معًا»: the pair is his to pick, never derived from category or
+     brand, so nothing appears beside a product until he chooses it here. */
+  const bundleStatus = $("#bwStatus");
+  const setBundleStatus = (text, kind) => {
+    if (!bundleStatus) return;
+    bundleStatus.textContent = text || "";
+    bundleStatus.className = "status" + (kind ? " " + kind : "");
+  };
+  function bundleCandidates(term) {
+    const self = editor.id ? String(editor.id) : "";
+    const picked = editor.boughtWith || [];
+    const q = String(term || "").trim().toLowerCase();
+    return state.products.filter(product => {
+      const id = idOf(product);
+      if (!id || id === self || picked.indexOf(id) !== -1) return false;
+      if (!q) return true;
+      return (String(product.name || "") + " " + String(product.brand || "") + " " + id).toLowerCase().indexOf(q) !== -1;
+    }).sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), "ar")).slice(0, 8);
+  }
+  function drawBundle() {
+    const picked = editor.boughtWith || [];
+    const chips = $("#bwPicked");
+    if (chips) {
+      chips.innerHTML = picked.length
+        ? picked.map(id => {
+            const product = state.products.find(item => idOf(item) === id);
+            return '<span class="bw-chip"><b>' + esc(product ? String(product.name || "").slice(0, 34) : "منتج " + id) + "</b>" +
+              '<button type="button" class="bw-x" data-bw-drop="' + esc(id) + '" aria-label="شيل المنتج">✕</button></span>';
+          }).join("")
+        : '<p class="bw-empty">مفيش اختيار لسه — البلوك مش هيظهر في المتجر.</p>';
+    }
+    const list = $("#bwList");
+    if (list) {
+      const candidates = bundleCandidates($("#bwSearch")?.value || "");
+      list.innerHTML = picked.length >= 2
+        ? '<p class="bw-empty">اخترت منتجين، وده الحد الأقصى.</p>'
+        : candidates.length
+          ? candidates.map(product => {
+              const price = priceOf(product);
+              const meta = [product.brand ? String(product.brand) : "", price.kind === "inquiry" ? "عند الاستفسار" : money(price.base) + " ج.م"].filter(Boolean).join(" · ");
+              return '<button type="button" class="bw-pick" data-bw-add="' + esc(idOf(product)) + '">' +
+                "<b>" + esc(String(product.name || "").slice(0, 46)) + "</b><small>" + esc(meta) + "</small></button>";
+            }).join("")
+          : '<p class="bw-empty">مفيش منتج بالاسم ده.</p>';
+    }
+    const counter = $("#bwCount");
+    if (counter) counter.textContent = picked.length + " من 2";
+  }
+  $("#bwList")?.addEventListener("click", event => {
+    const add = event.target.closest("[data-bw-add]");
+    if (!add || !state.editor) return;
+    const id = String(add.dataset.bwAdd || "");
+    const picked = state.editor.boughtWith || [];
+    if (!id || picked.length >= 2 || picked.indexOf(id) !== -1) return;
+    state.editor.boughtWith = picked.concat([id]);
+    setBundleStatus("اتضاف. اضغط حفظ التعديلات عشان ينشر.", "ok");
+    drawBundle();
+  });
+  $("#bwPicked")?.addEventListener("click", event => {
+    const drop = event.target.closest("[data-bw-drop]");
+    if (!drop || !state.editor) return;
+    state.editor.boughtWith = (state.editor.boughtWith || []).filter(id => id !== String(drop.dataset.bwDrop || ""));
+    setBundleStatus("اتشال. اضغط حفظ التعديلات عشان ينشر.", "ok");
+    drawBundle();
+  });
+  $("#bwSearch")?.addEventListener("input", drawBundle);
+  drawBundle();
 
   $("#saveProduct")?.addEventListener("click", () => saveEditor(setStatus));
   $("#deleteProduct")?.addEventListener("click", () => removeProduct(editor.id, setStatus));
@@ -1618,6 +1698,9 @@ async function saveEditor(setStatus) {
       imageId: imageIds[0] || null,
       imageIds,
       tasks: previous && Array.isArray(previous.tasks) ? previous.tasks : [],
+      boughtWith: Array.isArray(editor.boughtWith) && editor.boughtWith.length
+        ? editor.boughtWith.map(String).filter(Boolean).slice(0, 2)
+        : (previous && Array.isArray(previous.boughtWith) ? previous.boughtWith : []),
       updatedAt: serverTimestamp()
     };
     /* The commit is the save. Firestore is written afterwards and only best-effort: a quota
