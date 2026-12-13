@@ -1225,7 +1225,13 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       pin("position", "fixed");
       pin("right", "12px");
       pin("bottom", "calc(80px + env(safe-area-inset-bottom, 0px))");
-      pin("width", "auto");
+      pin("width", count > 0 && totalText ? "auto" : "52px");
+      pin("min-width", count > 0 && totalText ? "112px" : "52px");
+      pin("max-width", "none");
+      pin("overflow", "visible");
+      pin("font-size", "13px");
+      pin("line-height", "1");
+      pin("white-space", "nowrap");
       pin("height", "52px");
       pin("min-width", "52px");
       pin("border-radius", "999px");
