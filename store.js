@@ -1218,15 +1218,44 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
   function syncFloatingCart(count, totalText) {
     var btn = document.getElementById("floatingHomeCart");
     if (!btn) return;
+    /* الأنماط inline بـ !important لأن قاعدة الموقع للزر ده أقوى من أي كلاس بنضيفه. */
+    var pin = function (prop, value) { btn.style.setProperty(prop, value, "important"); };
+    var phone = window.matchMedia("(max-width: 700px)").matches;
+    if (phone) {
+      pin("position", "fixed");
+      pin("right", "12px");
+      pin("bottom", "calc(80px + env(safe-area-inset-bottom, 0px))");
+      pin("width", "auto");
+      pin("height", "52px");
+      pin("min-width", "52px");
+      pin("border-radius", "999px");
+      pin("display", count > 0 ? "inline-flex" : "none");
+      pin("align-items", "center");
+      pin("justify-content", "center");
+      pin("gap", "9px");
+      pin("padding", "0 15px");
+      pin("background", "#c8101e");
+      pin("z-index", "10058");
+    } else {
+      ["position", "right", "bottom", "width", "height", "min-width", "border-radius", "display", "align-items", "justify-content", "gap", "padding", "background", "z-index"].forEach(function (prop) { btn.style.removeProperty(prop); });
+    }
+    var badge = document.getElementById("floatingHomeCartCount");
+    if (badge) { badge.textContent = arabicDigits(count); badge.hidden = count <= 0; badge.setAttribute("data-empty", count > 0 ? "0" : "1"); }
     var total = btn.querySelector(".fhc-total");
     if (!total) {
       total = document.createElement("span");
       total.className = "fhc-total";
       btn.appendChild(total);
     }
-    var badge = document.getElementById("floatingHomeCartCount");
-    if (badge) { badge.textContent = arabicDigits(count); badge.hidden = count <= 0; badge.setAttribute("data-empty", count > 0 ? "0" : "1"); }
     total.textContent = count > 0 ? (totalText || "") : "";
+    total.style.setProperty("font", "900 13px/1 Cairo,Arial,sans-serif", "important");
+    total.style.setProperty("color", "#fff", "important");
+    total.style.setProperty("white-space", "nowrap", "important");
+    if (phone) {
+      var quickbar = document.getElementById("cartQuickbar");
+      var quickbarUp = !!(quickbar && !quickbar.hidden && quickbar.classList.contains("is-visible"));
+      if (count > 0 && quickbarUp) pin("display", "none");
+    }
     btn.setAttribute("data-empty", count > 0 ? "0" : "1");
     btn.setAttribute("aria-label", count > 0 ? "سلة المشتريات — " + arabicDigits(count) + " قطعة" : "سلة المشتريات");
   }
