@@ -497,6 +497,18 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       const block = document.getElementById("bundleBlock");
       if (!block || block.dataset.wired === "1") return;
       block.dataset.wired = "1";
+      /* The product page's dark theme paints headings and prices with its own !important
+         rules; an inline !important is the one thing those cannot out-rank, so the block
+         keeps its colours whatever theme the product carries. */
+      const inks = [["h2", "#0f1113"], [".bundle-head p", "#6b737b"], [".bundle-txt strong", "#0f1113"],
+        [".bundle-price", "#b70e1b"], [".bundle-price strong", "#b70e1b"], [".bundle-price del", "#a3a39d"],
+        [".bundle-total", "#4a5259"], [".bundle-total b", "#0f1113"], [".bundle-add", "#ffffff"]];
+      inks.forEach(function (pair) {
+        block.querySelectorAll(pair[0]).forEach(function (node) {
+          node.style.setProperty("color", pair[1], "important");
+          node.style.setProperty("-webkit-text-fill-color", pair[1], "important");
+        });
+      });
       const totalNode = block.querySelector("[data-bundle-total]");
       const addButton = block.querySelector("[data-bundle-add]");
       function tickedRows() {
