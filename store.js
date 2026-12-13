@@ -606,46 +606,12 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     const scrollArea = cartDrawer && cartDrawer.querySelector(".cart-scroll-area");
     if (scrollArea) scrollArea.scrollTop = 0;
   }
-  /* The site header paints above the drawer (z-index 40 against the drawer's 30), so the drawer
-     is pushed down to start where the header ends and its close row is never underneath it.
-     Measured, not assumed: the header is a different height at every width, and it scrolls away
-     on the pages where it is not pinned, which is exactly when the drawer can use the top. */
-  function drawerHeaderOffset() {
-    /* Whatever is painted across the top of the window right now: the home page's band and the
-       product page's masthead are different elements, and either can be pinned or scrolled away,
-       so the height is measured from the bands actually covering the top edge. */
-    let covered = 0;
-    document.querySelectorAll("header, .masthead, .site-header, #siteHeader, .head").forEach(function (node) {
-      const style = window.getComputedStyle(node);
-      if (style.display === "none" || style.visibility === "hidden" || style.opacity === "0") return;
-      if (style.position === "static") return;
-      const rect = node.getBoundingClientRect();
-      if (rect.height < 20 || rect.width < 200) return;
-      if (rect.top > 4 || rect.bottom <= 0) return;
-      if (rect.bottom > window.innerHeight * 0.5) return;
-      covered = Math.max(covered, rect.bottom);
-    });
-    return Math.round(covered);
-  }
-  function syncDrawerOffset() {
-    if (!cartDrawer) return;
-    cartDrawer.style.setProperty("--dawly-drawer-top", drawerHeaderOffset() + "px");
-  }
   function setDrawer(open) {
-    if (open) syncDrawerOffset();
     cartDrawer.classList.toggle("open", open);
     cartOverlay.classList.toggle("open", open);
     document.body.style.overflow = open ? "hidden" : "";
     if (open) document.getElementById("closeCart").focus();
   }
-  /* While it is open, the drawer keeps following the header: scrolling the page under it, or a
-     resize that changes the header's height, must not slide the close button back under it. */
-  window.addEventListener("scroll", function () {
-    if (cartDrawer && cartDrawer.classList.contains("open")) syncDrawerOffset();
-  }, { passive: true });
-  window.addEventListener("resize", function () {
-    if (cartDrawer && cartDrawer.classList.contains("open")) syncDrawerOffset();
-  });
   function renderHomeShelves() {
     function card(item, index) {
       const imagePriority = isHomePage && index === 0 ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';

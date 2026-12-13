@@ -472,14 +472,17 @@ header.head.dawly-header-pinned.dawly-scroll-away{transform:translateY(-100%)!im
 @media(min-width:900px){.hrow{height:84px}}
 </style>
 <style>
-/* The cart drawer starts where the site header ends, so its close row is never painted under the
-   header (the header sits at z-index 40, the drawer at 30). store.js measures the header as the
-   drawer opens and while it stays open; with the header scrolled away the offset is 0. */
+/* The cart drawer is an overlay above the site header, not a panel beside it: it takes the whole
+   viewport height, and its own header row (title + «إغلاق ✕») is the topmost row on screen, with
+   the drawer's own scroll below it. Nothing the site header does — its height, whether it is
+   pinned, where the page is scrolled — can cover the close button any more. */
 html body aside#cartDrawer.cart-drawer{
-  top: var(--dawly-drawer-top, 0px) !important;
+  z-index: 90 !important;
+  top: 0 !important;
   bottom: 0 !important;
-  height: auto !important;
-  max-height: none !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  max-height: 100dvh !important;
 }
 html body aside#cartDrawer.cart-drawer>.drawer-head,
 html body aside#cartDrawer.cart-drawer>.cdhead{
@@ -487,6 +490,7 @@ html body aside#cartDrawer.cart-drawer>.cdhead{
   top: 0 !important;
   z-index: 3 !important;
   background: inherit !important;
+  padding-top: max(10px, env(safe-area-inset-top)) !important;
 }
 </style>
 <link rel="stylesheet" href="/catalog-card-text.css?v=4">
