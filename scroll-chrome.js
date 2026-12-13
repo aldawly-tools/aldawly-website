@@ -172,9 +172,11 @@ function settle(){
 }
 function onScroll(){
   settle();
-  if(!reduce&&!typingInHeader())hide();
+  /* The slim band stays at the top at every scroll position. Only the bottom dock
+     steps away, and it comes back about 400ms after the last scroll. */
+  if(!reduce&&dock&&!typingInHeader())dock.classList.add("dawly-dock-hidden");
   if(timer)clearTimeout(timer);
-  timer=setTimeout(show,400);
+  timer=setTimeout(function(){if(dock)dock.classList.remove("dawly-dock-hidden");},400);
 }
 if(reduce){addStyles();settle();return;}
 addStyles();
