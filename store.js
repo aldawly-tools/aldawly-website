@@ -1170,7 +1170,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       const totalValueStyle = 'display:block!important;visibility:visible!important;opacity:1!important;white-space:nowrap!important;text-align:left!important;font-size:clamp(15px,4vw,20px)!important;line-height:1.35!important;';
       totalBox.innerHTML = summary +
         (pricing.savings > 0 ? '<div class="cart-total-row cart-before-discount" style="' + totalRowStyle + '"><span>الإجمالي قبل الخصم</span><strong style="' + totalValueStyle + 'text-decoration:line-through!important;color:#98a3ae!important">' + escapeHtml(money(pricing.originalTotal)) + '</strong></div>' : '') +
-        '<div class="cart-total-row cart-after-discount" style="' + totalRowStyle + '"><span>الإجمالي بعد الخصم</span><strong style="' + totalValueStyle + 'color:#eef1f4!important">' + escapeHtml(money(pricing.total)) + '</strong></div>' +
+        '<div class="cart-total-row' + (pricing.savings > 0 ? " cart-after-discount" : "") + '" style="' + totalRowStyle + '"><span>' + (pricing.savings > 0 ? "الإجمالي بعد الخصم" : "الإجمالي") + '</span><strong style="' + totalValueStyle + 'color:#eef1f4!important">' + escapeHtml(money(pricing.total)) + '</strong></div>' +
         (pricing.savings > 0 ? '<div class="cart-savings-total" style="display:block!important;visibility:visible!important;margin-top:8px;padding:10px 12px;border-radius:10px;background:#eaf8ef;color:#147a3e;font-weight:900">إجمالي التوفير: ' + escapeHtml(money(pricing.savings)) + '</div>' : '');
     } else if (pricing.pricedCount) {
       totalBox.innerHTML = summary + '<div class="cart-total-row"><span>مجموع المنتجات المسعّرة</span><strong>' + escapeHtml(money(pricing.total)) + '</strong></div><small>يوجد منتج سعره عند الاستفسار؛ يتحدد الإجمالي بعد تأكيد سعره.</small>';
@@ -1420,7 +1420,10 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
         return;
       }
       const button = event.target.closest("button[data-remove]");
-      if (!button || !cartItems.contains(button)) return;
+      /* The review step of the checkout sheet and the drawer are the same cart: the button is
+         handled wherever it sits inside the drawer, and the screen is redrawn from the cart it
+         leaves behind, so the total and the quantities follow the removal immediately. */
+      if (!button || !cartDrawer || !cartDrawer.contains(button)) return;
       event.preventDefault();
       event.stopPropagation();
       event.stopImmediatePropagation();
@@ -1649,6 +1652,21 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       cart = cart.filter(function (entry) { return String(entry.id) !== String(remove.dataset.remove); });
       renderCartAndProductCards();
       return;
+    }
+    /* «اطلب» on a card goes through the shop's own checkout sheet — review, delivery details,
+       then WhatsApp — instead of jumping to a chat with no name, no number and no order.
+       A product that cannot be sold from a cart (غير متاح، سعر عند الاستفسار) keeps its own
+       answer from addToCart and lands on the product page. */
+    const orderLink = event.target.closest("a[data-ord]");
+    if (orderLink) {
+      const orderId = orderLink.getAttribute("data-ord-id") || "";
+      const orderItem = orderId ? products.find(function (entry) { return String(entry.id) === String(orderId); }) : null;
+      if (orderItem) {
+        event.preventDefault();
+        addToCart(orderId);
+        if (cart.length) { setCheckoutStep("review"); setDrawer(true); }
+        return;
+      }
     }
     if (event.target.closest("#openCart") || event.target.closest("#floatingHomeCart") || event.target.closest("[data-open-cart]") || event.target.closest("#cartQuickbarOpen")) { setCheckoutStep("review"); setDrawer(true); return; }
     if (event.target.closest("#continueCheckout")) {
