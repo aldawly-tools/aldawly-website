@@ -2760,6 +2760,9 @@ async function changeLogOrderStatus(select) {
   const statusValue = select.value;
   const order = state.orders.find(item => String(item.orderNumber) === String(orderNumber));
   if (!order) return;
+  /* The control saves on a click, not only on a change, so merely opening the dropdown used
+     to write the status it already had. Nothing is written unless it really changed. */
+  if (statusValue === String(order.logStatus || order.status || "new")) return;
   /* The chat window is opened now, while the change still counts as his own tap; it is pointed
      at WhatsApp only after the status is saved, so a blocked window can never cost the change. */
   const waUrl = statusWhatsAppUrl(order, statusValue);
