@@ -3851,7 +3851,7 @@ async function loadStoreState() {
     }, 8000);
     const payload = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(payload.error || ("HTTP " + response.status));
-    state.storeState = { closed: !!payload.closed, updatedAt: Number(payload.updatedAt) || 0 };
+    state.storeState = { closed: !!payload.closed, until: Number(payload.until) || 0, updatedAt: Number(payload.updatedAt) || 0 };
   } catch (error) {
     state.storeStateError = errorText(error);
   } finally {
@@ -3860,7 +3860,7 @@ async function loadStoreState() {
   }
 }
 
-async function setStoreClosed(closed) {
+async function setStoreClosed(closed, untilMs) {
   if (state.storeBusy) return;
   state.storeBusy = true;
   render();
@@ -3869,12 +3869,14 @@ async function setStoreClosed(closed) {
       method: "POST",
       cache: "no-store",
       headers: { "content-type": "application/json", accept: "application/json", authorization: "Bearer " + await token() },
-      body: JSON.stringify({ closed: closed })
+      body: JSON.stringify({ closed: closed, until: closed && untilMs ? Number(untilMs) : null })
     }, 12000);
     const payload = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(payload.error || ("HTTP " + response.status));
-    state.storeState = { closed: !!payload.closed, updatedAt: Number(payload.updatedAt) || 0 };
+    state.storeState = { closed: !!payload.closed, until: Number(payload.until) || 0, updatedAt: Number(payload.updatedAt) || 0 };
     state.storeConfirm = false;
+    state.storeSheet = false;
+    scheduleStoreTicker();
     toast(closed ? "المتجر مقفول دلوقتي" : "المتجر رجع يفتح", closed ? "err" : "ok");
   } catch (error) {
     toast("تعذر تغيير حالة المتجر: " + errorText(error), "err");
@@ -3885,35 +3887,64 @@ async function setStoreClosed(closed) {
   }
 }
 
-function storeSwitchCard() {
+/* شريط حالة المتجر: سطر واحد رفيع في أول اللوحة، بنقطة ملوّنة، بيقرا نفس الحالة اللي
+   الموقع بيشتغل بيها فعليًا. الضغط عليه بيفتح شيت بالقفل والفتح. */
+function arabicMinutes(n) {
+  return n + (n === 1 ? " دقيقة" : n === 2 ? " دقيقتين" : n <= 10 ? " دقايق" : " دقيقة");
+}
+function storeTimeLeft() {
+  const info = state.storeState || {};
+  if (!info.closed || !info.until) return "";
+  const left = Number(info.until) - Date.now();
+  if (left <= 0) return "";
+  const mins = Math.ceil(left / 60000);
+  if (mins < 60) return "هيفتح بعد " + arabicMinutes(mins);
+  const hours = Math.floor(mins / 60), rest = mins % 60;
+  return "هيفتح بعد " + hours + (hours === 1 ? " ساعة" : " ساعات") + (rest ? " و" + arabicMinutes(rest) : "");
+}
+function storeStrip() {
   const info = state.storeState;
+  const known = state.storeStateReady || !!state.storeStateError;
   const closed = !!(info && info.closed);
-  const unknown = !state.storeStateReady && !state.storeStateError;
-  const status = state.storeStateError
-    ? "حالة المتجر مش معروفة دلوقتي"
-    : unknown
-      ? "بنجيب حالة المتجر…"
-      : closed
-        ? "المتجر مقفول للزوار"
-        : "المتجر مفتوح للزوار";
-  const note = state.storeStateError
-    ? esc(state.storeStateError) + ' <button class="linklike" type="button" id="storeRetry">جرّب تاني</button>'
+  const dot = !known ? "#8b96a2" : closed ? "#d71920" : "#16834a";
+  const text = !known
+    ? "بنجيب حالة المتجر…"
     : closed
-      ? "أي حد يفتح الموقع دلوقتي هيلاقي شاشة «المتجر تحت الصيانة» ورقم المحل، ومش هيقدر يطلب. اضغط السويتش عشان ترجع تفتحه."
-      : "لما تقفله، أي حد يفتح الموقع هيلاقي شاشة «المتجر تحت الصيانة» ورقم المحل، ومش هيقدر يطلب. اللوحة دي تفضل شغالة عادي.";
-  const disabled = (unknown || state.storeBusy) ? " disabled" : "";
-  return '<section class="card-block store-switch" data-closed="' + (closed ? "1" : "0") + '">' +
-    '<div class="ss-head">' +
-      '<div class="ss-copy"><h2>المتجر</h2><p class="ss-state"><span class="ss-dot" aria-hidden="true"></span>' + status + "</p></div>" +
-      '<button class="switch" id="storeSwitch" type="button" role="switch" aria-checked="' + (closed ? "true" : "false") + '" aria-label="' + (closed ? "افتح المتجر" : "اقفل المتجر") + '"' + disabled + '><span class="knob" aria-hidden="true"></span></button>' +
-    "</div>" +
-    '<p class="hint">' + note + "</p>" +
-    (state.storeConfirm
-      ? '<div class="ss-confirm"><p>اقفل المتجر دلوقتي؟ الزوار هيشوفوا شاشة الصيانة لحد ما تفتحه تاني.</p>' +
-        '<div class="ss-actions"><button class="btn primary" type="button" id="storeCloseConfirm"' + (state.storeBusy ? " disabled" : "") + '>أيوه، اقفل المتجر</button>' +
-        '<button class="btn ghost" type="button" id="storeCloseCancel">رجوع</button></div></div>'
-      : "") +
-  "</section>";
+      ? "المتجر مقفول — " + (info && info.until ? (storeTimeLeft() || "هيفتح دلوقتي") : "مقفول لحد ما تفتحه")
+      : "المتجر شغال";
+  return '<button type="button" id="storeStrip" aria-label="حالة المتجر" style="display:flex;align-items:center;gap:9px;width:100%;margin:0 0 12px;padding:11px 14px;border-radius:14px;border:1px solid ' + (closed ? "#f1c5c8" : "#d6e6db") + ";background:" + (closed ? "#fff5f5" : "#f3faf5") + ';font:900 13.5px Cairo,Arial,sans-serif;color:#17191d;text-align:start;cursor:pointer">' +
+    '<span style="width:10px;height:10px;border-radius:50%;flex:0 0 auto;background:' + dot + '"></span>' +
+    '<span style="flex:1 1 auto;min-width:0">' + esc(text) + "</span>" +
+    '<span style="flex:0 0 auto;color:#6b7684;font-weight:800;font-size:12px">تغيير</span>' +
+  "</button>";
+}
+function storeSheet() {
+  if (!state.storeSheet) return "";
+  const info = state.storeState || {};
+  const closed = !!info.closed;
+  const option = (label, attrs) => '<button type="button" ' + attrs + ' style="display:block;width:100%;margin:0 0 8px;padding:13px 14px;border-radius:12px;border:1px solid #dfe3e8;background:#fff;font:900 14px Cairo,Arial,sans-serif;color:#17191d;text-align:start;cursor:pointer">' + label + "</button>";
+  return '<div id="storeSheetWrap" style="position:fixed;inset:0;z-index:9999;background:rgba(12,16,22,.55);display:flex;align-items:flex-end;justify-content:center">' +
+    '<div style="width:100%;max-width:520px;background:#fff;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));font-family:Cairo,Arial,sans-serif">' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;margin:0 0 12px"><b style="font-size:15px">المتجر</b><button type="button" id="storeSheetClose" aria-label="إغلاق" style="border:0;background:transparent;font-size:20px;line-height:1;color:#6b7684;cursor:pointer">✕</button></div>' +
+      (closed ? option("افتح دلوقتى", 'data-store-open="1"') : "") +
+      option("اقفل ساعة", 'data-store-close="60"') +
+      option("اقفل ٣ ساعات", 'data-store-close="180"') +
+      option("اقفل لحد بكرة الصبح ٨", 'data-store-close="tomorrow8"') +
+      option("اقفل لحد ما أفتحه", 'data-store-close="manual"') +
+      (state.storeStateError ? '<p style="margin:6px 0 0;font:800 12px Cairo,Arial;color:#b70e1b">' + esc(state.storeStateError) + "</p>" : "") +
+    "</div></div>";
+}
+/* العدّاد بيتحدّث كل ٣٠ ثانية وهو مقفول، ويسأل السيرفر تاني أول ما وقت الفتح يخلص. */
+let storeTicker = null;
+function scheduleStoreTicker() {
+  if (storeTicker) { clearInterval(storeTicker); storeTicker = null; }
+  const info = state.storeState;
+  if (!info || !info.closed) return;
+  storeTicker = setInterval(function () {
+    if (state.storeSheet) return;
+    if (info.until && Date.now() >= Number(info.until)) { loadStoreState(); return; }
+    render();
+  }, 30000);
 }
 
 /* إشعارات الموبايل: هو اللي بيلزق مفتاح OneSignal بنفسه، ويجرّب الإشعار، ويشوف حالة الجهاز.
@@ -4035,7 +4066,6 @@ function homeScreen() {
 
   return '<section class="wrap home">' +
     '<div class="screen-head"><h1>الرئيسية</h1><p>نظرة سريعة على المتجر النهاردة.</p></div>' +
-    storeSwitchCard() +
     '<div class="metrics three">' + numbersRow + "</div>" +
     (state.numbersError ? '<p class="hint"><button class="linklike" type="button" data-goto-tab="numbers">الأرقام مش راجعة دلوقتي</button> — البيانات مش ضايعة.</p>' : "") +
     '<div class="quick">' +
@@ -4090,6 +4120,15 @@ function render() {
   else if (state.tab === "reviews") view.innerHTML = reviewsScreen();
   else view.innerHTML = numbersScreen();
   $$(".tab").forEach(button => button.classList.toggle("is-on", button.dataset.tab === state.tab));
+  try {
+    const strip = document.getElementById("storeStrip");
+    if (strip) strip.outerHTML = storeStrip();
+    else view.insertAdjacentHTML("afterbegin", storeStrip());
+    const existing = document.getElementById("storeSheetWrap");
+    if (existing) existing.remove();
+    const sheet = storeSheet();
+    if (sheet) document.body.insertAdjacentHTML("beforeend", sheet);
+  } catch (_) {}
   syncBrandbarTop();
   wireProducts();
   finishRender();
@@ -4205,15 +4244,25 @@ $("#view").addEventListener("click", event => {
     if (product) openEditor(product);
     return;
   }
-  if (target.closest("#storeSwitch")) {
-    if (state.storeBusy || !state.storeStateReady) return;
-    if (state.storeState && state.storeState.closed) { setStoreClosed(false); return; }
-    state.storeConfirm = true;
-    render();
+  if (target.closest("#storeStrip")) { state.storeSheet = !state.storeSheet; render(); return; }
+  if (target.closest("#storeSheetClose") || target.id === "storeSheetWrap") { state.storeSheet = false; render(); return; }
+  const closeFor = target.closest("[data-store-close]");
+  if (closeFor) {
+    if (state.storeBusy) return;
+    const kind = closeFor.dataset.storeClose;
+    let until = 0;
+    if (kind === "tomorrow8") {
+      const d = new Date();
+      d.setDate(d.getDate() + 1);
+      d.setHours(8, 0, 0, 0);
+      until = d.getTime();
+    } else if (kind !== "manual") {
+      until = Date.now() + Number(kind) * 60000;
+    }
+    setStoreClosed(true, until);
     return;
   }
-  if (target.closest("#storeCloseConfirm")) { setStoreClosed(true); return; }
-  if (target.closest("#storeCloseCancel")) { state.storeConfirm = false; render(); return; }
+  if (target.closest("[data-store-open]")) { if (!state.storeBusy) setStoreClosed(false); return; }
   if (target.closest("#storeRetry")) { state.storeStateReady = false; state.storeStateError = null; render(); loadStoreState(); return; }
   if (target.closest("#addProduct") || target.closest("#homeAddProduct")) { openEditor(null); return; }
   const goto = target.closest("[data-goto-tab]");

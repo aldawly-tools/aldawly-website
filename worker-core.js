@@ -2114,31 +2114,54 @@ async function ensureSiteStateTable(env) {
   return env.VISITS_DB;
 }
 
+/* القيمة المخزنة: "open" | "closed" (مقفول لحد ما يفتحه) | "closed:<ms>" (مقفول لحد وقت معين).
+   المتجر مقفول فعليًا بس طول ما الوقت الحالي قبل وقت الفتح، فقفل قديم مستحيل يفضل قافل المحل. */
+function parseStoreValue(value) {
+  const raw = String(value || "");
+  if (raw === "closed") return { closed: true, until: null };
+  const timed = /^closed:(\d+)$/.exec(raw);
+  if (timed) return { closed: true, until: Number(timed[1]) || null };
+  return { closed: false, until: null };
+}
+function storeValueFor(closed, until) {
+  if (!closed) return "open";
+  return until ? "closed:" + Math.round(Number(until)) : "closed";
+}
+function effectiveStoreState(parsed, now) {
+  const closed = !!parsed.closed && (parsed.until === null || now < parsed.until);
+  return { closed: closed, until: parsed.until || null };
+}
 async function readStoreState(env, fresh) {
   const now = Date.now();
   if (!fresh && storeStateCache && now - storeStateCache.at < STORE_STATE_TTL_MS) return storeStateCache;
-  let state = { closed: false, updatedAt: 0, updatedBy: "", at: now };
+  let state = { closed: false, until: null, updatedAt: 0, updatedBy: "", at: now };
   try {
     const db = await ensureSiteStateTable(env);
     if (db) {
       const row = await db.prepare("SELECT value, updated_at, updated_by FROM site_state WHERE key = ?").bind(STORE_STATE_ROW).first();
-      if (row) state = { closed: String(row.value) === "closed", updatedAt: Number(row.updated_at) || 0, updatedBy: String(row.updated_by || ""), at: now };
+      if (row) {
+        const parsed = parseStoreValue(row.value);
+        const effective = effectiveStoreState(parsed, now);
+        state = { closed: effective.closed, until: effective.until, updatedAt: Number(row.updated_at) || 0, updatedBy: String(row.updated_by || ""), at: now };
+      }
     }
   } catch (error) {
     console.warn("Store state read failed, leaving the shop open:", safeErrorMessage(error));
-    return { closed: false, updatedAt: 0, updatedBy: "", at: now };
+    return { closed: false, until: null, updatedAt: 0, updatedBy: "", at: now };
   }
   storeStateCache = state;
   return state;
 }
 
-async function writeStoreState(env, closed, email) {
+async function writeStoreState(env, closed, until, email) {
   const db = await ensureSiteStateTable(env);
   if (!db) return null;
   const at = Date.now();
+  const expiry = closed && until ? Math.round(Number(until)) : null;
   await db.prepare("INSERT INTO site_state (key, value, updated_at, updated_by) VALUES (?, ?, ?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at, updated_by = excluded.updated_by")
-    .bind(STORE_STATE_ROW, closed ? "closed" : "open", at, String(email || "")).run();
-  storeStateCache = { closed: !!closed, updatedAt: at, updatedBy: String(email || ""), at };
+    .bind(STORE_STATE_ROW, storeValueFor(closed, expiry), at, String(email || "")).run();
+  const effective = effectiveStoreState({ closed: !!closed, until: expiry }, at);
+  storeStateCache = { closed: effective.closed, until: effective.until, updatedAt: at, updatedBy: String(email || ""), at };
   return storeStateCache;
 }
 
@@ -2235,29 +2258,33 @@ function closedStoreResponse(request, url) {
 /* GET /api/store-status — public, and it says one thing only: open or closed. */
 async function handleStoreStatus(request, env) {
   if (request.method !== "GET" && request.method !== "HEAD") return visitJson({ error: "Method not allowed" }, 405, request);
-  const state = await readStoreState(env, false);
-  return new Response(JSON.stringify({ closed: !!state.closed, updatedAt: state.updatedAt || 0 }), {
+  const state = await readStoreState(env, true);
+  return new Response(JSON.stringify({ closed: !!state.closed, until: state.until || null, updatedAt: state.updatedAt || 0 }), {
     status: 200,
     headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" }
   });
 }
 
-/* GET or POST /api/admin/store-status — owner only. POST body: {"closed": true|false}. */
+/* GET or POST /api/admin/store-status — owner only.
+   POST body: {"closed": true|false, "until": <ms>|null}. A close with an "until" opens by
+   itself at that moment; a close without one stays until he opens it. */
 async function handleAdminStoreStatus(request, env) {
   const auth = await adminEmailFromRequest(request);
   if (auth.error) return visitJson({ error: auth.error }, auth.status || 401, request);
+  const shape = (state) => ({ closed: !!state.closed, until: state.until || null, updatedAt: state.updatedAt || 0, updatedBy: state.updatedBy || "" });
   if (request.method === "GET") {
-    const state = await readStoreState(env, true);
-    return visitJson({ closed: !!state.closed, updatedAt: state.updatedAt || 0, updatedBy: state.updatedBy || "" }, 200, request);
+    return visitJson(shape(await readStoreState(env, true)), 200, request);
   }
   if (request.method !== "POST") return visitJson({ error: "Method not allowed" }, 405, request);
   let body;
   try { body = await request.json(); } catch { return visitJson({ error: "Invalid JSON" }, 400, request); }
   if (!body || typeof body.closed !== "boolean") return visitJson({ error: "closed must be true or false" }, 400, request);
+  const until = body.closed && Number(body.until) > 0 ? Number(body.until) : null;
+  if (until && until <= Date.now()) return visitJson({ error: "وقت الفتح لازم يكون في المستقبل." }, 400, request);
   let state = null;
-  try { state = await writeStoreState(env, body.closed, auth.email); } catch (error) { console.error("Store state write failed:", safeErrorMessage(error)); }
+  try { state = await writeStoreState(env, body.closed, until, auth.email); } catch (error) { console.error("Store state write failed:", safeErrorMessage(error)); }
   if (!state) return visitJson({ error: "تعذر حفظ حالة المتجر." }, 503, request);
-  return visitJson({ closed: !!state.closed, updatedAt: state.updatedAt, updatedBy: state.updatedBy || "" }, 200, request);
+  return visitJson(shape(state), 200, request);
 }
 
 /* ---------------- أكواد الخصم ----------------
