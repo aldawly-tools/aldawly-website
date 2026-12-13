@@ -175,7 +175,7 @@ function mountMenuBadge(){
 function snapshot(card){
  var link=card.querySelector('a[href*="product.html"],a[href*="product/"],a.product-card-link,a');
  var img=card.querySelector(".product-visual img, img");
- var name=card.querySelector(".product-name,h3,h2,strong");
+ var name=card.querySelector(".product-name,.pname,h3,h2,strong");
  var desc=card.querySelector(".product-description");
  var price=card.querySelector(".product-price");
  var href=link?link.getAttribute("href"):"";
