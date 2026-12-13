@@ -1540,7 +1540,18 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       '<button type="button" data-qb-checkout style="flex:0 0 auto;background:#16834a!important;padding:8px 10px!important;font-size:11.5px!important">إتمام الطلب</button>' +
       '<button type="button" data-qb-close aria-label="إغلاق الشريط" style="flex:0 0 auto;background:transparent!important;border:1px solid #384553!important;padding:6px 8px!important;font-size:11px!important">✕</button>';
   }
+  function pulseFloatingCart() {
+    var btn = document.getElementById("floatingHomeCart");
+    if (!btn) return;
+    btn.classList.remove("fhc-pulse");
+    void btn.offsetWidth;
+    btn.classList.add("fhc-pulse");
+    clearTimeout(btn._pulseH);
+    btn._pulseH = setTimeout(function () { btn.classList.remove("fhc-pulse"); }, 650);
+  }
   function showCartQuickbar(line) {
+    /* على الموبايل مفيش شريط تأكيد: الزر العائم هو السلة الوحيدة، وبنبضته بيبان إن الحاجة اتضافت. */
+    if (window.matchMedia("(max-width: 700px)").matches) { pulseFloatingCart(); return; }
     var bar = document.getElementById("cartQuickbar");
     if (!bar) return;
     if (typeof line === "string") line = { name: line };

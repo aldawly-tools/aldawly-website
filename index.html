@@ -442,6 +442,9 @@ html #cartDrawer #dawlyReviewAsk .dra-hint{color:#7c8894!important;-webkit-text-
  body.has-quickbar #floatingHomeCart{opacity:0!important;pointer-events:none!important}
 }
 @media(min-width:701px){#floatingHomeCart{display:none!important}}
+@keyframes dawlyFhcPulse{0%{transform:scale(1)}45%{transform:scale(1.14)}100%{transform:scale(1)}}
+#floatingHomeCart.fhc-pulse{animation:dawlyFhcPulse .5s ease-out!important}
+
 /* على الموبايل: مساحة زيادة في آخر الصفحة، عشان آخر صف في الشبكة يقدر يطلع فوق الزر
    العائم للسلة وميقفش تحته. */
 @media(max-width:700px){
@@ -1363,7 +1366,15 @@ function addToCart(id){
   try{if(typeof window.DAWLY_TRACK_CONVERSION==='function')window.DAWLY_TRACK_CONVERSION('add_to_cart',{productId:String(p.id),productName:cleanName(p.name),brand:pBrand(p),itemCount:1})}catch(e){}
 }
 var homeQuickbarTimer=null;
+function pulseFloatingCart(){
+  var b=document.getElementById('floatingHomeCart'); if(!b)return;
+  b.classList.remove('fhc-pulse'); void b.offsetWidth; b.classList.add('fhc-pulse');
+  clearTimeout(b._pulseH); b._pulseH=setTimeout(function(){b.classList.remove('fhc-pulse')},650);
+}
 function showHomeQuickbar(p){
+  /* على الموبايل: مفيش شريط تأكيد خالص — الزر العائم هو السلة الوحيدة، وبينبض نبضة قصيرة
+     عشان الإضافة تبان. على الديسكتوب الشريط زي ما هو. */
+  if(window.matchMedia('(max-width:700px)').matches){pulseFloatingCart();return;}
   var bar=document.getElementById('cartQuickbar'); if(!bar)return;
   var t0=document.getElementById('toast'); if(t0){t0.classList.remove('on'); clearTimeout(t0._h);}
   var t=cartTotals();
