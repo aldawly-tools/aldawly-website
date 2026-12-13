@@ -12201,8 +12201,8 @@ html body > aside#cartDrawer.cart-drawer>.cdhead{position:sticky !important;top:
 @media(max-width:700px){
   /* سلة واحدة على الموبايل: زر عائم بدل أيقونة الهيدر وتبويب السلة في الشريط السفلي */
   #openCart,#cartBtn,#dawlyDockCart{display:none!important}
-  .dawly-app-dock{grid-template-columns:repeat(4,minmax(0,1fr))!important}
-  .dawly-app-dock.has-fav-dock{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+  html body .dawly-app-dock{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+  html body .dawly-app-dock.has-fav-dock{grid-template-columns:repeat(5,minmax(0,1fr))!important}
   .floating-home-cart{
     right:12px!important;bottom:calc(80px + env(safe-area-inset-bottom,0px))!important;
     width:auto!important;height:52px!important;border-radius:999px!important;

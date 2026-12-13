@@ -423,8 +423,8 @@ html #cartDrawer #dawlyReviewAsk .dra-hint{color:#7c8894!important;-webkit-text-
    ومن غير تبويب سلة في الشريط. الفاضي مش بيظهر خالص. */
 @media(max-width:700px){
  #cartBtn,#dawlyDockCart{display:none!important}
- .dawly-app-dock{grid-template-columns:repeat(4,minmax(0,1fr))!important}
- .dawly-app-dock.has-fav-dock{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+ html body .dawly-app-dock{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ html body .dawly-app-dock.has-fav-dock{grid-template-columns:repeat(5,minmax(0,1fr))!important}
  #floatingHomeCart{
   position:fixed!important;right:12px!important;bottom:calc(80px + env(safe-area-inset-bottom,0px))!important;z-index:10058!important;
   display:inline-flex!important;align-items:center!important;gap:9px!important;height:52px!important;padding:0 15px!important;
