@@ -52,8 +52,12 @@ function addStyles(){
   css+=rule("header.masthead.dawly-header-pinned .brand","grid-area:brand!important;gap:0!important");
   css+=rule("header.masthead.dawly-header-pinned .brand-mark","display:none!important");
   css+=rule("header.masthead.dawly-header-pinned .brand-copy small,header.masthead.dawly-header-pinned .logo-sub","display:none!important");
+  css+=rule("header.masthead.dawly-header-pinned .brand-tag",
+    "display:none!important");
+  css+=rule("header.masthead.dawly-header-pinned .brand-name",
+    "font-size:18px!important;line-height:1!important;height:auto!important;white-space:nowrap!important");
   css+=rule("header.masthead.dawly-header-pinned .brand-copy,header.masthead.dawly-header-pinned .brand-copy b",
-    "font-size:18px!important;line-height:1!important;white-space:nowrap!important");
+    "font-size:18px!important;line-height:1!important;height:auto!important;white-space:nowrap!important");
   css+=rule("header.masthead.dawly-header-pinned .search-form",
     "grid-area:search!important;height:34px!important;min-height:34px!important;max-height:34px!important;padding:0 8px!important;border-radius:10px!important");
   css+=rule("header.masthead.dawly-header-pinned .search-form input",
