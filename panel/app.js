@@ -1941,6 +1941,7 @@ function visitGeoBlock() {
   if (state.geoError) return head + switcher + '<div class="err">أماكن الزيارات مش راجعة دلوقتي.<br><button type="button" id="retryGeo">حاول تاني</button></div>' + note;
   const geo = state.geo;
   if (!geo) return head + switcher + skeleton(3) + note;
+  if (geo.ready === false) return head + switcher + '<div class="err">تسجيل أماكن الزيارة مش شغال على قاعدة البيانات دي دلوقتي، فالبلوك فاضي. الزيارات نفسها بتتحسب عادي فوق.</div>' + note;
   const areas = Array.isArray(geo.areas) ? geo.areas : [];
   if (!areas.length) {
     return head + switcher +
