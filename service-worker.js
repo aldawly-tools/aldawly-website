@@ -1,4 +1,4 @@
-const CACHE_NAME = "aldawly-tools-v35-offline-page";
+const CACHE_NAME = "aldawly-tools-v36-closed-shop";
 const APP_SHELL = [
   "/",
   "/index.html",
@@ -41,6 +41,23 @@ self.addEventListener("notificationclick", event => {
     return self.clients.openWindow(target);
   }));
 });
+/* Shop closed? Ask the site itself, keep the answer for a few seconds only, and while it is
+   closed never answer a page from the offline cache: the maintenance page has to come from the
+   network. Nothing about the closed state is cached, so reopening restores normal caching. */
+let storeStatusMemo = { closed: false, at: 0 };
+async function storeIsClosedNow() {
+  const now = Date.now();
+  if (now - storeStatusMemo.at < 8000) return storeStatusMemo.closed;
+  try {
+    const response = await fetch(new Request("/api/store-status", { cache: "no-store" }));
+    const payload = await response.json();
+    storeStatusMemo = { closed: !!(payload && payload.closed), at: now };
+  } catch (_) {
+    storeStatusMemo = { closed: false, at: now };
+  }
+  return storeStatusMemo.closed;
+}
+
 self.addEventListener("fetch", event => {
   const request = event.request;
   const requestUrl = new URL(request.url);
@@ -55,6 +72,37 @@ self.addEventListener("fetch", event => {
   // Respect the site's Cache-Control headers so versioned JS/CSS and images
   // can use the browser HTTP cache on repeat visits.
   const networkRequest = request.mode === "navigate" ? new Request(request, { cache: "no-store" }) : request;
+  if (request.mode === "navigate") {
+    event.respondWith((async () => {
+      if (await storeIsClosedNow()) {
+        /* المتجر مقفول: الصفحة بتتطلب من الشبكة (شاشة الصيانة) ومش بتتخزن ومش بتترجع من الكاش. */
+        try { return await fetch(networkRequest); }
+        catch (_) {
+          return new Response("<!doctype html><meta charset=utf-8><title>المتجر تحت الصيانة</title><p style=\"font-family:system-ui;text-align:center;padding:40px\">المتجر تحت الصيانة دلوقتي. جرّب تحدّث الصفحة بعد شوية.</p>", {
+            status: 503, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" }
+          });
+        }
+      }
+      return fetch(networkRequest).then(response => {
+        if (response && response.ok) {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+        }
+        return response;
+      }).catch(async () => {
+        const cached = await caches.match(request);
+        if (cached) return cached;
+        const offline = (await caches.match("/offline")) || (await caches.match("/offline.html"));
+        if (offline) return offline;
+        const home = await caches.match("/index.html");
+        if (home) return home;
+        return new Response("المحتوى غير متاح دون اتصال بالإنترنت.", {
+          status: 503, headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" }
+        });
+      });
+    })());
+    return;
+  }
   event.respondWith(fetch(networkRequest).then(response => {
     if (response && response.ok) {
       const copy = response.clone();
