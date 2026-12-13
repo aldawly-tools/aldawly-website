@@ -91,6 +91,57 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
   let cloudProducts = null;
   let catalogReady = false;
 
+  /* ---- «عادة ما يتم شراؤها معًا»: what the shop itself knows ----------------------------
+     A tool is bought with the tools that go with it, so the pair is read from the product's
+     own name, brand and category and matched against the products he actually sells. Each
+     kind lists the kinds that are used with it, in the order they should be offered. */
+  const BUNDLE_KINDS = [
+    ["insulated_screwdriver", ["مفك عازل", "مفكات عازل", "مفك معزول", "insulated screwdriver", "عازل"]],
+    ["tester", ["جهاز كشف", "كاشف جهد", "كشف الكهرباء", "كشف الجهد", "فاحص", "قلم جهد", "voltage tester", "tester", "كشف"]],
+    ["multimeter", ["أفو", "افو", "أفوميتر", "ملتيميتر", "ملتي ميتر", "multimeter", "avo", "أفوميتر"]],
+    ["clamp", ["كلامب", "بنسة أمبير", "clamp", "أمبير"]],
+    ["tape", ["شريط لحام", "شريط عازل", "شريط لاصق", "شريط كهرباء", "tape"]],
+    ["cable", ["كابل", "كيبل", "سلك", "واير", "cable", "wire"]],
+    ["gloves", ["قفاز", "قفازات", "glove"]],
+    ["cutter", ["بنس", "قاطع", "كماش", "كوسة", "قصافة", "قص", "cutter", "plier", "crimp", "stripper", "تقشير"]],
+    ["solder", ["قصدير", "كاوية", "solder", "لحام", "helping hands", "ماسك لحام"]],
+    ["socket", ["طقم لقم", "صواريخ", "socket"]],
+    ["bits", ["لقم", "لقمة", "بنط", "ريش", "bits", "bit"]],
+    ["blades", ["شفرات", "شفر", "منشار", "صاروخ", "أقراص", "اقراص", "blade", "disk", "disc"]],
+    ["drill", ["شنيور", "دريل", "مثقاب", "هيلتي", "drill"]],
+    ["torque", ["عزم", "torque"]],
+    ["hammer", ["مطرق", "شاكوش", "hammer"]],
+    ["measure", ["متر", "قياس", "ليزر", "ميزان", "مسطرة", "measure", "laser"]],
+    ["safety", ["نظارة", "خوذة", "كمامة", "واقي", "حزام", "سلامة", "safety", "goggle"]],
+    ["workshop", ["صندوق عدد", "شنطة", "ترابيزة", "tool box", "حاملة"]],
+    ["screwdriver", ["مفك", "مفكات", "screwdriver"]]
+  ];
+  const BUNDLE_AFFINITY = {
+    insulated_screwdriver: ["tester", "multimeter", "tape", "gloves", "cable", "cutter"],
+    screwdriver: ["bits", "cutter", "tester", "socket"],
+    tester: ["multimeter", "insulated_screwdriver", "cutter", "cable"],
+    multimeter: ["tester", "insulated_screwdriver", "cutter", "cable"],
+    clamp: ["multimeter", "tester", "cutter"],
+    cable: ["tape", "cutter", "insulated_screwdriver", "gloves"],
+    tape: ["cable", "insulated_screwdriver", "gloves"],
+    gloves: ["safety", "insulated_screwdriver", "tape"],
+    cutter: ["cable", "tape", "insulated_screwdriver", "gloves"],
+    solder: ["cable", "cutter", "multimeter"],
+    bits: ["drill", "socket", "torque"],
+    blades: ["drill", "safety"],
+    drill: ["bits", "blades", "safety"],
+    torque: ["socket", "bits"],
+    socket: ["torque", "bits"],
+    hammer: ["safety", "bits"],
+    measure: ["cutter", "bits", "safety"],
+    safety: ["gloves", "drill", "blades"],
+    workshop: ["bits", "cutter", "safety"]
+  };
+  /* How often each product really shares an order with another, and how often it sells.
+     Public, aggregate only; the page still works when the call fails. */
+  let bundleSignals = null;
+  let bundleSignalsRequest = null;
+
   function escapeHtml(value) {
     return String(value == null ? "" : value).replace(/[&<>"']/g, function (char) {
       return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[char];
@@ -462,17 +513,76 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       };
       return score(b)-score(a);
     }).slice(0,4);
-    /* «عادة ما يتم شراؤها معًا»: the pair beside a product is his choice from the panel,
-       never derived from the category or the brand. No pick (or a pick whose product is no
-       longer in the shop) means no block at all, rather than something random. */
+    /* «عادة ما يتم شراؤها معًا»: a pair he set himself always wins. With none set, the shop
+       picks the pair: products that really shared an order with this one first, then the
+       complements read from this product's own name, brand and category against his
+       catalogue. Never the product itself, an unavailable one, or one priced on request,
+       and never an empty block: no sensible complement means no block at all. */
+    function bundleKindOf(product) {
+      const haystack = [product && product.name, product && product.cat, product && product.catGroup]
+        .map(function (value) { return String(value || "").toLowerCase(); }).join(" | ");
+      for (let index = 0; index < BUNDLE_KINDS.length; index++) {
+        const words = BUNDLE_KINDS[index][1];
+        for (let word = 0; word < words.length; word++) {
+          if (haystack.indexOf(String(words[word]).toLowerCase()) !== -1) return BUNDLE_KINDS[index][0];
+        }
+      }
+      return "";
+    }
     const bundleOwnPick = Array.isArray(item.boughtWith) ? item.boughtWith
       : ((fallbackProducts.find(function (product) { return String(product.id) === String(item.id); }) || {}).boughtWith || []);
     const bundleIds = bundleOwnPick.map(String).filter(function (id, index, all) {
       return id && id !== String(item.id) && all.indexOf(id) === index;
     }).slice(0, 2);
-    const bundlePicks = bundleIds.map(function (id) {
+    const bundleManualPicks = bundleIds.map(function (id) {
       return allProducts.find(function (product) { return String(product.id) === id; }) || null;
     }).filter(Boolean);
+    function bundleUsable(product) {
+      if (!product) return false;
+      if (String(product.id) === String(item.id)) return false;
+      if (String(product.availability || "available") === "unavailable") return false;
+      if (product.hiddenFromStore) return false;
+      if (productPricing(product).current === null) return false;
+      return true;
+    }
+    function bundleAutoPicks() {
+      const selfKind = bundleKindOf(item);
+      const targets = (BUNDLE_AFFINITY[selfKind] || []).slice();
+      const group = String(item.catGroup || "");
+      const cat = String(item.cat || "");
+      const pairsRow = (bundleSignals && bundleSignals.pairs && bundleSignals.pairs[String(item.id)]) || [];
+      const pairCount = new Map(pairsRow.map(function (entry) { return [String(entry[0]), Number(entry[1]) || 0]; }));
+      const salesOf = function (id) {
+        return Number((bundleSignals && bundleSignals.sales && bundleSignals.sales[id]) || 0);
+      };
+      const scored = [];
+      allProducts.filter(bundleUsable).forEach(function (product, index) {
+        const kind = bundleKindOf(product);
+        let rank = targets.indexOf(kind);
+        if (rank === -1) {
+          /* No complement rule covers this product: stay on his own shelf (the same category
+             group, then the same category) instead of inventing a pairing. */
+          if (selfKind && kind === selfKind) return;
+          const sameGroup = group && String(product.catGroup || "") === group;
+          const sameCat = cat && String(product.cat || "") === cat;
+          if (!sameGroup && !sameCat) return;
+          rank = targets.length + (sameCat ? 0 : 1);
+        }
+        scored.push({
+          product: product,
+          rank: rank,
+          pairs: pairCount.get(String(product.id)) || 0,
+          sales: salesOf(String(product.id)),
+          index: index
+        });
+      });
+      /* Real co-purchases lead, then how well the kind complements, then how often it sells. */
+      scored.sort(function (a, b) {
+        return (b.pairs - a.pairs) || (a.rank - b.rank) || (b.sales - a.sales) || (a.index - b.index);
+      });
+      return scored.slice(0, 2).map(function (row) { return row.product; });
+    }
+    let bundlePicks = bundleManualPicks.length ? bundleManualPicks : bundleAutoPicks();
     function bundlePriceHtml(product) {
       const pricing = productPricing(product);
       if (pricing.current === null) return '<span class="bundle-price">' + escapeHtml(formatPrice(product.price)) + '</span>';
@@ -494,13 +604,15 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
         '<span class="bundle-txt"><strong>' + escapeHtml(name) + '</strong>' + bundlePriceHtml(product) + '</span>' +
         '</label>';
     }
-    const bundleHtml = bundlePicks.length
-      ? '<section class="bundle-block" id="bundleBlock"><div class="bundle-head"><h2>عادة ما يتم شراؤها معًا</h2><p>اختار اللي تحبه، والإجمالي بيتحسب على طول</p></div>' +
+    function bundleBlockHtml(picks) {
+      if (!picks.length) return "";
+      return '<section class="bundle-block" id="bundleBlock"><div class="bundle-head"><h2>عادة ما يتم شراؤها معًا</h2><p>اختار اللي تحبه، والإجمالي بيتحسب على طول</p></div>' +
         '<div class="bundle-items">' + bundleCard(item, true) +
-        bundlePicks.map(function (product) { return '<span class="bundle-plus" aria-hidden="true">+</span>' + bundleCard(product, false); }).join("") +
+        picks.map(function (product) { return '<span class="bundle-plus" aria-hidden="true">+</span>' + bundleCard(product, false); }).join("") +
         '</div><div class="bundle-foot"><div class="bundle-total"><span>الإجمالي</span><b data-bundle-total>—</b></div>' +
-        '<button type="button" class="bundle-add" data-bundle-add>أضف المختار للسلة</button></div></section>'
-      : "";
+        '<button type="button" class="bundle-add" data-bundle-add>أضف المختار للسلة</button></div></section>';
+    }
+    const bundleHtml = '<div id="bundleSlot">' + bundleBlockHtml(bundlePicks) + '</div>';
     /* One tap adds every ticked line through the shop's own add-to-cart path, so stock
        checks, captured prices and the cart's discount rules are exactly a normal add's. */
     function wireBundleBlock() {
@@ -581,6 +693,32 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       : "";
     root.insertAdjacentHTML("beforeend", bundleHtml + relatedHtml);
     wireBundleBlock();
+    /* The co-purchase numbers arrive after the first paint. When they do, only the block is
+       repainted, and his own picks are never overridden. */
+    function repaintBundle() {
+      if (bundleManualPicks.length) return;
+      const slot = document.getElementById("bundleSlot");
+      if (!slot) return;
+      bundlePicks = bundleAutoPicks();
+      slot.innerHTML = bundleBlockHtml(bundlePicks);
+      wireBundleBlock();
+      slot.querySelectorAll("[data-bundle-image]").forEach(function (image) {
+        if (typeof window.DAWLY_LOAD_PRODUCT_IMAGE !== "function") return;
+        window.DAWLY_LOAD_PRODUCT_IMAGE(image.dataset.bundleImage).then(function (url) {
+          if (url && image.isConnected) image.src = url;
+        }).catch(function () {});
+      });
+    }
+    if (!bundleManualPicks.length && !bundleSignalsRequest) {
+      bundleSignalsRequest = fetch("/api/bundle-signals", { cache: "no-store", headers: { accept: "application/json" } })
+        .then(function (response) { return response.ok ? response.json() : null; })
+        .then(function (payload) {
+          if (!payload || typeof payload !== "object") return;
+          bundleSignals = payload;
+          repaintBundle();
+        })
+        .catch(function () {});
+    }
     if (typeof window.DAWLY_LOAD_PRODUCT_IMAGE === "function") {
       root.querySelectorAll("[data-bundle-image],[data-related-image]").forEach(function (image) {
         const imageId = image.dataset.bundleImage || image.dataset.relatedImage;

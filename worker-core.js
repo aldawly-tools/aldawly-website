@@ -2244,6 +2244,54 @@ async function handleAdminStoreStatus(request, env) {
   return visitJson({ closed: !!state.closed, updatedAt: state.updatedAt, updatedBy: state.updatedBy || "" }, 200, request);
 }
 
+/* GET /api/bundle-signals — public, aggregate only. The product page needs to know which
+   products really shared an order with this one, and how often a product sells, so the
+   «عادة ما يتم شراؤها معًا» pair is the shop's own data instead of a guess. It returns counts
+   keyed by product id: no order number, no customer, nothing that identifies a buyer. When
+   there is no order history yet it returns empty maps and the page falls back to the
+   complement rules it carries. */
+async function handleBundleSignals(request, env) {
+  if (request.method !== "GET") return visitJson({ error: "Method not allowed" }, 405, request);
+  const empty = { orders: 0, sales: {}, pairs: {} };
+  try {
+    if (!env || !env.VISITS_DB) return visitJson(empty, 200, request);
+    let rows = [];
+    try {
+      const result = await env.VISITS_DB.prepare("SELECT payload FROM web_orders ORDER BY created_at DESC LIMIT 500").all();
+      rows = (result && result.results) || [];
+    } catch (_) {
+      return visitJson(empty, 200, request);
+    }
+    const sales = new Map();
+    const pairs = new Map();
+    let orders = 0;
+    rows.forEach(row => {
+      let stored = {};
+      try { stored = JSON.parse(String((row && row.payload) || "{}")); } catch (_) { return; }
+      const ids = Array.from(new Set((Array.isArray(stored.items) ? stored.items : [])
+        .map(item => String((item && (item.id || item.productId)) || "")).filter(Boolean)));
+      if (!ids.length) return;
+      orders += 1;
+      ids.forEach(id => {
+        sales.set(id, (sales.get(id) || 0) + 1);
+        let row2 = pairs.get(id);
+        if (!row2) { row2 = new Map(); pairs.set(id, row2); }
+        ids.forEach(other => { if (other !== id) row2.set(other, (row2.get(other) || 0) + 1); });
+      });
+    });
+    const pairsOut = {};
+    pairs.forEach((row, id) => {
+      pairsOut[id] = Array.from(row.entries()).sort((a, b) => b[1] - a[1]).slice(0, 4);
+    });
+    const salesOut = {};
+    sales.forEach((count, id) => { salesOut[id] = count; });
+    return visitJson({ orders: orders, sales: salesOut, pairs: pairsOut }, 200, request);
+  } catch (error) {
+    console.warn("Bundle signals unavailable:", safeErrorMessage(error));
+    return visitJson(empty, 200, request);
+  }
+}
+
 /* GET /api/admin/orders — owner only. The D1 copy of the orders, so an order that never
    reached Firestore is still visible in the panel. */
 async function handleAdminOrders(request, env) {
@@ -4503,6 +4551,7 @@ async function serveStore(request, env, ctx) {
     if (url.pathname === "/api/admin/order") return handleAdminOrderDelete(request, env);
     if (url.pathname === "/api/admin/onesignal-key") return handleOneSignalKey(request, env);
     if (url.pathname === "/api/product-view-count") return handleProductViewCount(request, env);
+    if (url.pathname === "/api/bundle-signals") return handleBundleSignals(request, env);
     if (url.pathname === "/api/traffic-source") return handleTrafficSource(request, env);
     if (url.pathname === "/api/store-events") return handleStoreEvents(request, env);
     if (url.pathname === "/api/store-events-clear") return handleStoreEventClears(request, env);

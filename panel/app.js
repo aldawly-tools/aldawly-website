@@ -307,81 +307,6 @@ function imageFor(product) {
   return PLACEHOLDER;
 }
 function idOf(product) { return String(product._docId || product.id || ""); }
-
-/* «عادة ما يتم شراؤها معًا» suggestions. The first source is his own order log: products that
-   really sat in the same order as this one, most frequent first. Only when the log cannot fill
-   two does the panel fall back to the same brand, then the same category. A suggestion is a
-   draft in the editor only: nothing is stored until he presses save, and nothing is computed
-   for a product he has not opened. */
-let bundlePairCache = null;
-function bundlePairIndex() {
-  const key = state.orders.map(order => String(order.orderNumber || order.id || "")).join("|");
-  if (bundlePairCache && bundlePairCache.key === key) return bundlePairCache.map;
-  const map = new Map();
-  state.orders.forEach(order => {
-    const ids = Array.from(new Set((Array.isArray(order.items) ? order.items : [])
-      .map(item => String(item.id || item.productId || "")).filter(Boolean)));
-    if (ids.length < 2) return;
-    ids.forEach(id => {
-      let row = map.get(id);
-      if (!row) { row = new Map(); map.set(id, row); }
-      ids.forEach(other => { if (other !== id) row.set(other, (row.get(other) || 0) + 1); });
-    });
-  });
-  bundlePairCache = { key: key, map: map };
-  return map;
-}
-function bundleSuggestable() {
-  return state.products.filter(product => {
-    const id = idOf(product);
-    if (!id) return false;
-    return String(product.availability || "available") !== "unavailable";
-  });
-}
-function bundleSuggest(product) {
-  const self = product ? idOf(product) : "";
-  const pool = bundleSuggestable().filter(item => idOf(item) !== self);
-  const byId = new Map(pool.map(item => [idOf(item), item]));
-  const out = [];
-  const take = (item, why) => {
-    if (!item || out.length >= 2) return;
-    const id = idOf(item);
-    if (!id || out.some(entry => entry.id === id)) return;
-    out.push({ id: id, why: why });
-  };
-  const pairs = self ? bundlePairIndex().get(self) : null;
-  if (pairs && pairs.size) {
-    Array.from(pairs.entries())
-      .sort((a, b) => (b[1] - a[1]) || String((byId.get(a[0]) || {}).name || "").localeCompare(String((byId.get(b[0]) || {}).name || ""), "ar"))
-      .forEach(entry => take(byId.get(entry[0]), "order"));
-  }
-  if (product && out.length < 2) {
-    const brand = String(product.brand || "").trim().toLowerCase();
-    if (brand) pool.filter(item => String(item.brand || "").trim().toLowerCase() === brand).forEach(item => take(item, "brand"));
-  }
-  if (product && out.length < 2) {
-    const cat = String(product.cat || "").trim();
-    if (cat) pool.filter(item => String(item.cat || "").trim() === cat).forEach(item => take(item, "cat"));
-  }
-  return out;
-}
-/* The editor can open before the orders screen was ever visited, so the log is fetched here
-   once. A failure just means the suggestion falls back to brand and category. */
-async function ensureOrdersForSuggestion() {
-  if (state.ordersReady && state.orders.length) return;
-  try {
-    const response = await fetchWithTimeout("/api/admin/orders", {
-      cache: "no-store",
-      headers: { accept: "application/json", authorization: "Bearer " + await token() }
-    }, 7000);
-    if (!response.ok) return;
-    const payload = await response.json();
-    const rows = Array.isArray(payload.items) ? payload.items : [];
-    if (!rows.length) return;
-    state.orders = sortOrdersDesc(rows.map(order => Object.assign({}, order, { id: "d1-" + order.orderNumber, d1Only: true })));
-    state.ordersReady = true;
-  } catch (_) {}
-}
 function dateText(value) {
   if (!value) return "";
   let date = value;
@@ -896,7 +821,6 @@ function editorScreen() {
       '<p class="hint">اختار لحد منتجين يظهروا جنب المنتج ده في صفحته، بعلامة اختيار وإجمالي وزر واحد يضيفهم للسلة. من غير اختيار، البلوك مش بيظهر خالص.</p>' +
       '<div class="bw-head"><span>المختار</span><b id="bwCount">0 من 2</b></div>' +
       '<div class="bw-picked" id="bwPicked"></div>' +
-      '<div class="bw-suggest" id="bwSuggest" hidden></div>' +
       '<input class="finput" id="bwSearch" type="search" autocomplete="off" placeholder="ابحث باسم المنتج أو الماركة">' +
       '<div class="bw-list" id="bwList"></div>' +
       '<p class="status" id="bwStatus"></p>' +
@@ -1333,46 +1257,6 @@ function wireEditor() {
     }
     const counter = $("#bwCount");
     if (counter) counter.textContent = picked.length + " من 2";
-    /* The suggestion: labelled «اقتراح» so he knows the panel chose it, with the reason on the
-       same line, and one «تم» that takes both into the draft. His ✕ and the search stay as
-       they are, so a suggestion is a starting point, never a decision. */
-    const suggestBox = $("#bwSuggest");
-    if (suggestBox) {
-      const suggest = state.editor && state.editor.suggest;
-      const items = (suggest && suggest.items) || [];
-      const waiting = !!suggest && suggest.ready === false;
-      const show = picked.length < 2 && (waiting || items.length > 0);
-      suggestBox.hidden = !show;
-      if (!show) {
-        suggestBox.innerHTML = "";
-      } else if (waiting) {
-        suggestBox.innerHTML = '<div class="bw-sug-head"><span class="bw-tag">اقتراح</span><span class="bw-sug-note">بندور على اقتراح…</span></div>';
-      } else {
-        const reasons = { order: "من طلباتك", brand: "نفس الماركة", cat: "نفس القسم" };
-        const note = items.map(item => reasons[item.why] || "").filter((text, index, all) => text && all.indexOf(text) === index).join(" · ");
-        suggestBox.innerHTML = '<div class="bw-sug-head"><span class="bw-tag">اقتراح</span><span class="bw-sug-note">' + esc(note) + "</span>" +
-          '<button type="button" class="bw-accept" data-bw-accept>تم</button></div>' +
-          '<div class="bw-sug-items">' + items.map(item => {
-            const product = state.products.find(candidate => idOf(candidate) === item.id);
-            if (!product) return "";
-            const suggestImage = imageFor({ imageIds: Array.isArray(product.imageIds) ? product.imageIds : [], imageId: product.imageId || "" });
-            return '<span class="bw-sug-item"><img class="bw-thumb" src="' + esc(suggestImage) + '" alt="" loading="lazy" onerror="this.src=\'' + PLACEHOLDER + '\'">' +
-              '<b>' + esc(String(product.name || "").slice(0, 40)) + "</b></span>";
-          }).join("") + "</div>";
-      }
-    }
-  }
-  /* The suggestion is computed once per editor open and stays in the draft. */
-  async function loadBundleSuggestion() {
-    if (!state.editor || state.editor.suggest) return;
-    const product = state.editor.product;
-    if (!product || !idOf(product)) return;
-    state.editor.suggest = { ready: false, items: [] };
-    drawBundle();
-    await ensureOrdersForSuggestion();
-    if (!state.editor) return;
-    state.editor.suggest = { ready: true, items: bundleSuggest(product) };
-    drawBundle();
   }
   $("#bwList")?.addEventListener("click", event => {
     const add = event.target.closest("[data-bw-add]");
@@ -1391,22 +1275,8 @@ function wireEditor() {
     setBundleStatus("اتشال. اضغط حفظ التعديلات عشان ينشر.", "ok");
     drawBundle();
   });
-  $("#bwSuggest")?.addEventListener("click", event => {
-    const accept = event.target.closest("[data-bw-accept]");
-    if (!accept || !state.editor) return;
-    const items = (state.editor.suggest && state.editor.suggest.items) || [];
-    const picked = state.editor.boughtWith || [];
-    const next = picked.slice();
-    items.forEach(item => { if (next.length < 2 && next.indexOf(item.id) === -1) next.push(item.id); });
-    if (next.length === picked.length) return;
-    state.editor.boughtWith = next;
-    state.editor.suggest = { ready: true, items: [] };
-    setBundleStatus("الاقتراح اتحفظ في المحرر. اضغط حفظ التعديلات عشان ينشر.", "ok");
-    drawBundle();
-  });
   $("#bwSearch")?.addEventListener("input", drawBundle);
   drawBundle();
-  loadBundleSuggestion();
 
   $("#saveProduct")?.addEventListener("click", () => saveEditor(setStatus));
   $("#deleteProduct")?.addEventListener("click", () => removeProduct(editor.id, setStatus));
