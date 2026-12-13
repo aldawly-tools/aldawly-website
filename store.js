@@ -967,6 +967,17 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
               })));
       return categoryMatch && brandMatch && searchMatch;
     });
+    /* A word typed with one wrong letter: the exact pass found nothing, so the fuzzy pass
+       gets one chance instead of an empty page. */
+    if (terms.length && window.DAWLY_SEARCH && !filtered.length) {
+      const rescued = products.filter(function (item) {
+        return item.hiddenFromStore !== true && window.DAWLY_SEARCH.score(item, query, true).hit;
+      });
+      if (rescued.length) {
+        filtered.length = 0;
+        rescued.forEach(function (item) { filtered.push(item); });
+      }
+    }
     if (terms.length && window.DAWLY_SEARCH) {
       /* one rule for every page: the shared matcher already knows the words, the brand and
          the description, so its score is the order */
