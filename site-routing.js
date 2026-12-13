@@ -25,7 +25,10 @@
   // Register the offline-capable app worker on every storefront page.
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("/service-worker.js", { scope: "/" })
+      navigator.serviceWorker.register("/service-worker.js", { scope: "/", updateViaCache: "none" })
+        /* بنسأل عن نسخة جديدة من الوركر في كل فتحة: أي إصلاح في المتجر (زي بوابة القفل)
+           بيوصل الموبايل في أول تحميل، مش بعد يوم. */
+        .then(function (registration) { try { registration.update(); } catch (_) {} })
         .catch(function (error) { console.warn("Dawly app setup:", error); });
     });
   }
