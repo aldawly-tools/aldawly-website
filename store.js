@@ -399,7 +399,10 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     const message = "\u0623\u0646\u0627 \u0639\u0627\u064a\u0632 \u0623\u0637\u0644\u0628: " + name +
       (priceText ? " \u2014 " + priceText : "") + "\n" +
       location.origin + "/product?id=" + encodeURIComponent(String(item.id));
-    const cardPrice = priceText ? String(priceText).replace(/\s*\u062c\s*\.?\s*\u0645\.?\s*$/, "") : "";
+    /* The price the form carries is the one the card shows, read from the product itself so the
+       card and the sheet can never disagree. */
+    const cardPricing = productPricing(item);
+    const cardPrice = cardPricing.current === null ? "" : money(cardPricing.current);
     const cardAmount = Number(String(cardPrice).replace(/[^0-9.]/g, ""));
     return '<a class="dy-card-wa" href="https://wa.me/' + DY_CARD_WA + '?text=' + encodeURIComponent(message) +
       '" target="_blank" rel="noopener" data-ord="1" data-ord-id="' + escapeHtml(item.id) + '"' +
