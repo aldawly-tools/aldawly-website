@@ -97,7 +97,8 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
      kind lists the kinds that are used with it, in the order they should be offered. */
   const BUNDLE_KINDS = [
     ["insulated_screwdriver", ["مفك عازل", "مفكات عازل", "مفك معزول", "insulated screwdriver", "عازل"]],
-    ["tester", ["جهاز كشف", "كاشف جهد", "كشف الكهرباء", "كشف الجهد", "فاحص", "قلم جهد", "voltage tester", "tester", "كشف"]],
+    ["wall_scanner", ["كشف الحوائط", "كاشف معادن", "كشف المعادن", "كشف الحديد", "wall scanner", "stud finder"]],
+    ["voltage_tester", ["كشف الكهرباء", "كشف الجهد", "كشف وفحص", "فاحص جهد", "قلم جهد", "جهاز كشف", "كاشف جهد", "voltage tester", "tester", "كشف"]],
     ["multimeter", ["أفو", "افو", "أفوميتر", "ملتيميتر", "ملتي ميتر", "multimeter", "avo", "أفوميتر"]],
     ["clamp", ["كلامب", "بنسة أمبير", "clamp", "أمبير"]],
     ["tape", ["شريط لحام", "شريط عازل", "شريط لاصق", "شريط كهرباء", "tape"]],
@@ -117,9 +118,10 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     ["screwdriver", ["مفك", "مفكات", "screwdriver"]]
   ];
   const BUNDLE_AFFINITY = {
-    insulated_screwdriver: ["tester", "multimeter", "tape", "gloves", "cable", "cutter"],
-    screwdriver: ["bits", "cutter", "tester", "socket"],
-    tester: ["multimeter", "insulated_screwdriver", "cutter", "cable"],
+    insulated_screwdriver: ["voltage_tester", "multimeter", "tape", "gloves", "cable", "cutter"],
+    screwdriver: ["bits", "cutter", "voltage_tester", "socket"],
+    voltage_tester: ["multimeter", "insulated_screwdriver", "cutter", "cable"],
+    wall_scanner: ["drill", "bits", "measure", "safety"],
     multimeter: ["tester", "insulated_screwdriver", "cutter", "cable"],
     clamp: ["multimeter", "tester", "cutter"],
     cable: ["tape", "cutter", "insulated_screwdriver", "gloves"],
@@ -555,6 +557,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       const salesOf = function (id) {
         return Number((bundleSignals && bundleSignals.sales && bundleSignals.sales[id]) || 0);
       };
+      const selfBrand = String(item.brand || "").trim().toLowerCase();
       const scored = [];
       allProducts.filter(bundleUsable).forEach(function (product, index) {
         const kind = bundleKindOf(product);
@@ -570,17 +573,31 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
         }
         scored.push({
           product: product,
+          kind: kind,
           rank: rank,
           pairs: pairCount.get(String(product.id)) || 0,
           sales: salesOf(String(product.id)),
+          brand: selfBrand && String(product.brand || "").trim().toLowerCase() === selfBrand ? 0 : 1,
           index: index
         });
       });
-      /* Real co-purchases lead, then how well the kind complements, then how often it sells. */
+      /* Real co-purchases lead, then how well the kind complements, then the same brand, then
+         how often it sells. Two rows of the same kind would repeat each other, so each kind
+         appears once. */
       scored.sort(function (a, b) {
-        return (b.pairs - a.pairs) || (a.rank - b.rank) || (b.sales - a.sales) || (a.index - b.index);
+        return (b.pairs - a.pairs) || (a.rank - b.rank) || (a.brand - b.brand) || (b.sales - a.sales) || (a.index - b.index);
       });
-      return scored.slice(0, 2).map(function (row) { return row.product; });
+      const usedKinds = new Set();
+      const picked = [];
+      for (let index = 0; index < scored.length && picked.length < 2; index++) {
+        const row = scored[index];
+        if (row.kind) {
+          if (usedKinds.has(row.kind)) continue;
+          usedKinds.add(row.kind);
+        }
+        picked.push(row.product);
+      }
+      return picked;
     }
     let bundlePicks = bundleManualPicks.length ? bundleManualPicks : bundleAutoPicks();
     function bundlePriceHtml(product) {
