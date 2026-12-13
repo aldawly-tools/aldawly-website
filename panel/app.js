@@ -2324,20 +2324,23 @@ function wireAutoDiscounts() {
     const tier = draft().qty.filter(entry => Number(entry.items) === items)[0];
     if (!tier) return;
     tier.percent = clamp(input.value);
-    /* a number taken away from a running rule stops the rule: no percentage, no discount */
-    if (!tier.percent) tier.enabled = false;
+    /* Typing a percentage is him asking for that discount: the row switches itself on, so a
+       saved number can never sit there doing nothing while he thinks it is working. Taking the
+       number away switches it off again. */
+    tier.enabled = tier.percent > 0;
     paint();
   }));
   $("#adTotalMin")?.addEventListener("input", event => {
     const total = draft().total;
     total.minAmount = Math.max(0, Math.round(Number(String(event.target.value).replace(/[^0-9]/g, "")) || 0));
-    if (!total.minAmount) total.enabled = false;
+    total.enabled = total.percent > 0 && total.minAmount > 0;
     paint();
   });
   $("#adTotalPct")?.addEventListener("input", event => {
     const total = draft().total;
     total.percent = clamp(event.target.value);
-    if (!total.percent) total.enabled = false;
+    /* The total rule needs both numbers, so it switches on only when it has them. */
+    total.enabled = total.percent > 0 && total.minAmount > 0;
     paint();
   });
   $$("[data-ad-toggle]").forEach(button => button.addEventListener("click", () => {
