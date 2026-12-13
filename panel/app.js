@@ -1231,7 +1231,10 @@ function wireEditor() {
       chips.innerHTML = picked.length
         ? picked.map(id => {
             const product = state.products.find(item => idOf(item) === id);
-            return '<span class="bw-chip"><b>' + esc(product ? String(product.name || "").slice(0, 34) : "منتج " + id) + "</b>" +
+            /* The photo is what he recognises; the name is only there to confirm it. */
+            const chipImage = product ? imageFor({ imageIds: Array.isArray(product.imageIds) ? product.imageIds : [], imageId: product.imageId || "" }) : PLACEHOLDER;
+            return '<span class="bw-chip"><img class="bw-thumb" src="' + esc(chipImage) + '" alt="" loading="lazy" onerror="this.src=\'' + PLACEHOLDER + '\'">' +
+              '<b>' + esc(product ? String(product.name || "").slice(0, 34) : "منتج " + id) + "</b>" +
               '<button type="button" class="bw-x" data-bw-drop="' + esc(id) + '" aria-label="شيل المنتج">✕</button></span>';
           }).join("")
         : '<p class="bw-empty">مفيش اختيار لسه — البلوك مش هيظهر في المتجر.</p>';
@@ -1245,8 +1248,10 @@ function wireEditor() {
           ? candidates.map(product => {
               const price = priceOf(product);
               const meta = [product.brand ? String(product.brand) : "", price.kind === "inquiry" ? "عند الاستفسار" : money(price.base) + " ج.م"].filter(Boolean).join(" · ");
+              const pickImage = imageFor({ imageIds: Array.isArray(product.imageIds) ? product.imageIds : [], imageId: product.imageId || "" });
               return '<button type="button" class="bw-pick" data-bw-add="' + esc(idOf(product)) + '">' +
-                "<b>" + esc(String(product.name || "").slice(0, 46)) + "</b><small>" + esc(meta) + "</small></button>";
+                '<img class="bw-thumb" src="' + esc(pickImage) + '" alt="" loading="lazy" onerror="this.src=\'' + PLACEHOLDER + '\'">' +
+                '<span class="bw-pick-txt"><b>' + esc(String(product.name || "").slice(0, 46)) + "</b><small>" + esc(meta) + "</small></span></button>";
             }).join("")
           : '<p class="bw-empty">مفيش منتج بالاسم ده.</p>';
     }
