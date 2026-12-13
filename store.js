@@ -1933,6 +1933,19 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     return "DW-" + String(Date.now()).slice(-6) + suffix;
   }
 
+  /* رقم الموبايل المصري: 11 رقم يبدأ 010 أو 011 أو 012 أو 015. +20 و 0020 و 20 بيتقبلوا
+     وبيتحولوا للصيغة المحلية، وأي رقم ناقص بيرجع فاضي عشان يترفض برسالة واضحة. */
+  function normaliseEgMobile(value) {
+    let digits = String(value || "")
+      .replace(/[٠-٩]/g, function (digit) { return String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)); })
+      .replace(/[۰-۹]/g, function (digit) { return String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit)); })
+      .replace(/[^0-9]/g, "");
+    if (digits.indexOf("00") === 0) digits = digits.slice(2);
+    if (digits.indexOf("20") === 0) digits = digits.slice(2);
+    digits = digits.replace(/^0+/, "");
+    return /^1[0125][0-9]{8}$/.test(digits) ? "0" + digits : "";
+  }
+
   function buildOrderDraft() {
     const adminChoice = document.getElementById("orderAdminChoice");
     const selectedAdmin = adminChoice ? adminChoice.value : "";
@@ -1944,17 +1957,14 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     const customerName = document.getElementById("customerName").value.trim();
     const customerPhoneRaw = document.getElementById("customerPhone").value.trim();
     const customerAddress = document.getElementById("customerAddress").value.trim();
-    const customerPhone = customerPhoneRaw
-      .replace(/[٠-٩]/g, function (digit) { return String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)); })
-      .replace(/[۰-۹]/g, function (digit) { return String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit)); })
-      .replace(/[\s()+-]/g, "");
+    const customerPhone = normaliseEgMobile(customerPhoneRaw);
     if (!cart.length) return null;
     if (!customerName || !customerPhoneRaw || !customerAddress) {
       alert("من فضلك اكتب الاسم ورقم الهاتف والعنوان قبل إرسال الطلب.");
       return null;
     }
-    if (!/^(?:01[0125]\d{8}|201[0125]\d{8})$/.test(customerPhone)) {
-      alert("رقم الموبايل المصري غير مكتمل أو غير صحيح. اكتب 11 رقمًا مثل 01012345678.");
+    if (!customerPhone) {
+      alert("رقم الموبايل لازم 11 رقم ويبدأ بـ 010 أو 011 أو 012 أو 015 — زي 01012345678.");
       document.getElementById("customerPhone").focus();
       return null;
     }

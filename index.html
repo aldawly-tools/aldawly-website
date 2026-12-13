@@ -617,6 +617,15 @@ header.head.dawly-header-pinned.dawly-scroll-away{transform:translateY(-100%)!im
 /* الطلبات السريعة (أزرار «اطلب» على الكروت وأزرار الأطقم) كانت بتفتح واتساب على طول من غير
    اسم ولا رقم، فمفيش طلب يتسجل. دلوقتي بتسأل الاسم والموبايل الأول — لازمين — وبعدها بتفتح
    نفس رسالة واتساب بالحرف، وبتسجل الطلب على السيرفر بنفس الرقم. */
+/* رقم الموبايل المصري: 11 رقم يبدأ 010 أو 011 أو 012 أو 015. بنقبل +20 و 0020 و 20 وبيرجع
+   دايمًا لصيغة 11 رقم محلية، وأي رقم ناقص بيرجع فاضي عشان يترفض برسالة واضحة. */
+function normaliseEgMobile(value){
+  var d = toEn(String(value||'')).replace(/[^0-9]/g,'');
+  if(d.indexOf('00')===0) d = d.slice(2);
+  if(d.indexOf('20')===0) d = d.slice(2);
+  d = d.replace(/^0+/,'');
+  return /^1[0125][0-9]{8}$/.test(d) ? '0'+d : '';
+}
 var QO = null;
 function quickOrderOpen(cfg){
   QO = cfg;
@@ -637,10 +646,10 @@ function quickOrderSend(){
   if(!QO) return;
   var name = document.getElementById('qoName').value.trim();
   var rawPhone = document.getElementById('qoPhone').value.trim();
-  var phone = toEn(rawPhone).replace(/[\s()+-]/g,'');
+  var phone = normaliseEgMobile(rawPhone);
   var err = document.getElementById('qoErr');
   if(!name){ err.textContent = 'اكتب اسمك الأول.'; document.getElementById('qoName').focus(); return; }
-  if(!/^(?:01[0125]\d{8}|201[0125]\d{8})$/.test(phone)){ err.textContent = 'رقم الموبايل المصري غير مكتمل. اكتب 11 رقم زي 01012345678.'; document.getElementById('qoPhone').focus(); return; }
+  if(!phone){ err.textContent = rawPhone ? 'رقم الموبايل لازم 11 رقم ويبدأ بـ 010 أو 011 أو 012 أو 015 — زي 01012345678.' : 'اكتب رقم الموبايل.'; document.getElementById('qoPhone').focus(); return; }
   err.textContent = '';
   var btn = document.getElementById('qoSend');
   btn.disabled = true; btn.textContent = 'جاري تجهيز الطلب…';
@@ -1182,10 +1191,10 @@ function buildOrderDraft(){
   if(!selectedAdmin){alert('من فضلك اختار المسؤول الذي تريد إرسال الطلب إليه أولاً.');if(sel)sel.focus();return null}
   var nameEl=document.getElementById('customerName'),phoneEl=document.getElementById('customerPhone'),addrEl=document.getElementById('customerAddress');
   var customerName=nameEl.value.trim(),phoneRaw=phoneEl.value.trim(),customerAddress=addrEl.value.trim();
-  var customerPhone=toEn(phoneRaw).replace(/[\s()+-]/g,'');
+  var customerPhone=normaliseEgMobile(phoneRaw);
   if(!CART.length)return null;
   if(!customerName||!phoneRaw||!customerAddress){alert('من فضلك اكتب الاسم ورقم الهاتف والعنوان قبل إرسال الطلب.');return null}
-  if(!/^(?:01[0125]\d{8}|201[0125]\d{8})$/.test(customerPhone)){alert('رقم الموبايل المصري غير مكتمل أو غير صحيح. اكتب 11 رقمًا مثل 01012345678.');phoneEl.focus();return null}
+  if(!customerPhone){alert('رقم الموبايل لازم 11 رقم ويبدأ بـ 010 أو 011 أو 012 أو 015 — زي 01012345678.');phoneEl.focus();return null}
 
   var orderNumber=createOrderNumber(),pricing=cartTotals(),bad=false;
   var blocks=CART.map(function(line,index){

@@ -397,6 +397,7 @@ textarea.finput{resize:vertical;line-height:1.5}
 .ototal b{font-size:15px;color:var(--ink);font-weight:800}
 .onote{margin:8px 0 0;font-size:12px;font-weight:600;color:var(--warn);background:var(--warn-soft);border-radius:9px;padding:8px 10px}
 .oactions{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+.oactions .is-off{opacity:.55;cursor:not-allowed}
 .ostatus{flex:1;min-width:120px;height:38px;padding:0 10px;border-radius:10px;font-size:12.5px;font-weight:700}
 .rhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .rhead small{color:var(--muted);font-size:11px;font-weight:600}

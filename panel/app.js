@@ -2110,7 +2110,8 @@ function orderCard(order) {
       "</div></li>";
   }).join("");
   const phone = String(order.customerPhone || "").replace(/[^0-9]/g, "");
-  const wa = phone ? "https://wa.me/" + (phone.startsWith("0") ? "2" + phone : phone) : "";
+  const waNumber = whatsappNumberFor(phone);
+  const wa = waNumber ? "https://wa.me/" + waNumber : "";
   const currentStatus = orderStatusOf(order);
   const options = Object.keys(ORDER_LABELS).map(key => '<option value="' + key + '"' + (currentStatus === key ? " selected" : "") + ">" + ORDER_LABELS[key] + "</option>").join("");
   return '<article class="ocard">' +
@@ -2128,9 +2129,21 @@ function orderCard(order) {
         ? '<select class="finput ostatus" data-order-log-status="' + esc(order.orderNumber || "") + '">' + options + "</select>"
         : '<select class="finput ostatus" data-order-status="' + esc(order.id) + '">' + options + "</select>") +
       '<button class="btn ghost small" type="button" data-print-order="' + esc(order.id) + '">اطبع للعميل</button>' +
-      (wa ? '<a class="btn ghost small" href="' + esc(wa) + '" target="_blank" rel="noopener">واتساب</a>' : "") +
+      (wa
+        ? '<a class="btn ghost small" href="' + esc(wa) + '" target="_blank" rel="noopener">واتساب</a>'
+        : '<span class="btn ghost small is-off" title="رقم الموبايل المخزن مش مكتمل، فمفيش محادثة تفتح عليه.">رقم الواتساب ناقص</span>') +
       '<button class="btn ghost small danger-text" type="button" data-delete-order="' + esc(order.id) + '">حذف</button>' +
     "</div></article>";
+}
+
+/* wa.me takes the country code and the number without its leading zero. An Egyptian mobile
+   is 11 digits starting 010, 011, 012 or 015; anything else has no chat to open, so the card
+   says so instead of opening a link that goes nowhere. */
+function whatsappNumberFor(value) {
+  const digits = String(value || "").replace(/[^0-9]/g, "");
+  if (!digits) return "";
+  const local = digits.replace(/^0+/, "");
+  return /^1[0125][0-9]{8}$/.test(local) ? "20" + local : "";
 }
 
 function orderChipsHtml() {

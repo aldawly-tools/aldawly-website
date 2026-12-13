@@ -1996,6 +1996,17 @@ function cleanOrderItem(item) {
   };
 }
 
+/* An Egyptian mobile is 11 digits starting 010, 011, 012 or 015. It can arrive as +20…,
+   0020…, 20… or with the leading zero missing, so it is normalised to the local 11-digit
+   form here. Anything else is refused: a number we cannot dial is worse than no order. */
+function normaliseEgyptMobile(value) {
+  let digits = String(value || "").replace(/[^0-9]/g, "");
+  if (digits.startsWith("00")) digits = digits.slice(2);
+  if (digits.startsWith("20")) digits = digits.slice(2);
+  digits = digits.replace(/^0+/, "");
+  return /^1[0125][0-9]{8}$/.test(digits) ? "0" + digits : "";
+}
+
 async function handleOrderSave(request, env) {
   if (request.method !== "POST") return visitJson({ error: "Method not allowed" }, 405, request);
   /* A page left open in a tab from before the shop closed must not be able to order. */
@@ -2008,13 +2019,13 @@ async function handleOrderSave(request, env) {
   const orderNumber = String(body.orderNumber || "").trim();
   if (!/^DW-[0-9]{8}$/.test(orderNumber)) return visitJson({ error: "Invalid order number" }, 400, request);
   const customerName = String(body.customerName || "").trim().slice(0, 80);
-  const customerPhone = String(body.customerPhone || "").replace(/[^0-9]/g, "").slice(0, 15);
+  const customerPhone = normaliseEgyptMobile(body.customerPhone);
   const customerAddress = String(body.customerAddress || "").trim().slice(0, 300);
   /* Name and phone are the two things an order cannot be without: the phone is how he reaches
      the customer. The address is optional, because the quick order buttons (a kit, a single
      card) ask for name and phone only and the customer sends the address in WhatsApp. */
-  if (!customerName || !/^[0-9]{8,15}$/.test(customerPhone)) {
-    return visitJson({ error: "بيانات الطلب غير مكتملة." }, 400, request);
+  if (!customerName || !customerPhone) {
+    return visitJson({ error: "بيانات الطلب غير مكتملة: لازم اسم ورقم موبايل مصري صحيح (11 رقم يبدأ بـ 010 أو 011 أو 012 أو 015)." }, 400, request);
   }
   const items = Array.isArray(body.items) ? body.items.slice(0, 50).map(cleanOrderItem) : [];
   if (!items.length) return visitJson({ error: "لا يوجد منتجات في الطلب." }, 400, request);
