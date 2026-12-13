@@ -12008,7 +12008,17 @@ html body#v3root#v3root#v3root .masthead .brand .brand-tag{
    so a lone «0» reads as a wrong number. The home header already worked this way
    (.cartbtn .cnt[hidden]); this brings the shared header, the dock and the floating
    cart in line. Every badge keeps its «0» text, it is only hidden. */
-.cart-count[hidden],.cart-count[data-empty="1"],
-.dock-count[hidden],.dock-count[data-empty="1"],
-.qs-badge[hidden],.qs-badge[data-empty="1"],
-.floating-home-cart-count[hidden],.floating-home-cart-count[data-empty="1"]{display:none!important}
+html body#v3root#v3root#v3root header.masthead .cart-button .cart-count[hidden],
+html body#v3root#v3root#v3root header.masthead .cart-button .cart-count[data-empty="1"],
+html body#v3root#v3root#v3root header.masthead .cart-button .qs-badge[hidden],
+html body#v3root#v3root#v3root header.masthead .cart-button .qs-badge[data-empty="1"],
+html body#v3root#v3root#v3root header.masthead .cart-count[hidden],
+html body#v3root#v3root#v3root header.masthead .cart-count[data-empty="1"],
+html body#v3root#v3root#v3root .cart-count[hidden],
+html body#v3root#v3root#v3root .cart-count[data-empty="1"],
+html body#v3root#v3root#v3root .dock-count[hidden],
+html body#v3root#v3root#v3root .dock-count[data-empty="1"],
+html body#v3root#v3root#v3root .qs-badge[hidden],
+html body#v3root#v3root#v3root .qs-badge[data-empty="1"],
+html body#v3root#v3root#v3root .floating-home-cart-count[hidden],
+html body#v3root#v3root#v3root .floating-home-cart-count[data-empty="1"]{display:none!important}

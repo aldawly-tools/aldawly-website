@@ -55,6 +55,14 @@ function addStyles(){
  '.dawly-fav-toast-cta[hidden]{display:none!important}',
  'body:has(.dawly-app-dock.dawly-dock-hidden) .dawly-fav-toast{bottom:calc(18px + env(safe-area-inset-bottom,0px))}',
  '@media(min-width:701px){.dawly-fav-toast{bottom:22px}}',
+ /* the favorites entry in a page header (the home header), and its step-aside while scrolling */
+ '.dawly-fav-entry{position:relative;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:13px;background:#161c23;border:1px solid #2a333d;color:#eef1f4;text-decoration:none;box-sizing:border-box;-webkit-tap-highlight-color:transparent;transition:opacity .18s ease,transform .18s ease,visibility .18s}',
+ '.dawly-fav-entry svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;display:block}',
+ '.dawly-fav-entry:hover,.dawly-fav-entry:focus-visible{background:#1d252e}',
+ '.dawly-fav-entry .dawly-fav-entry-count{position:absolute;top:-5px;inset-inline-end:-5px;min-width:19px;height:19px;padding:0 4px;border-radius:999px;background:#e11d26;color:#fff;font:900 11px/19px Cairo,Arial,sans-serif;display:grid;place-items:center;box-sizing:border-box}',
+ '.dawly-fav-entry .dawly-fav-entry-count[hidden]{display:none!important}',
+ '.dawly-fav-entry.is-away{opacity:0;visibility:hidden;transform:translateY(-8px);pointer-events:none}',
+ '@media(prefers-reduced-motion:reduce){.dawly-fav-entry{transition:none}.dawly-fav-entry.is-away{opacity:1;visibility:visible;transform:none;pointer-events:auto}}',
  '.dawly-fav-detail{grid-column:1/-1;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;padding:12px 16px;border:1px solid #e2e5e9;border-radius:12px;background:#fff;color:#20252b;font:900 14px/1.3 Cairo,Tahoma,Arial,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}',
  '.dawly-fav-detail .dawly-fav-detail-heart{font:900 17px/1 Arial,sans-serif;color:#8a929b}',
  '.dawly-fav-detail.is-saved{border-color:#f1b8bc;background:#fff5f5;color:#c8101e}',
@@ -122,7 +130,9 @@ function syncBadges(animate){
  if(dockLink)dockLink.classList.toggle("has-items",n>0);
  var menu=document.querySelectorAll(".dawly-menu-fav-count");
  for(var i=0;i<menu.length;i++){menu[i].textContent=String(n);menu[i].hidden=n===0}
- if(animate&&n!==lastCount){bump(dockCount);for(var j=0;j<menu.length;j++)bump(menu[j])}
+ var entries=document.querySelectorAll(".dawly-fav-entry-count");
+ for(var k=0;k<entries.length;k++){entries[k].textContent=String(n);entries[k].hidden=n===0}
+ if(animate&&n!==lastCount){bump(dockCount);for(var j=0;j<menu.length;j++)bump(menu[j]);for(var m=0;m<entries.length;m++)bump(entries[m])}
  lastCount=n;
 }
 
@@ -294,6 +304,28 @@ function mountDetail(){
  paint();
 }
 
+/* ---------- the favorites entry steps aside while the page is scrolling ----------
+   One rule for every page: while the reader is scrolling, the entry fades up and out of
+   the way; about 400ms after the last scroll it comes back. It only fades (no layout
+   shift, no jump), it stops taking taps while away, and it stays put entirely for anyone
+   who asked for reduced motion. */
+var entryTimer=null,entryAway=false;
+function setEntryAway(away){
+ if(away===entryAway)return;
+ entryAway=away;
+ var entries=document.querySelectorAll(".dawly-fav-entry");
+ for(var i=0;i<entries.length;i++)entries[i].classList.toggle("is-away",away);
+}
+function watchEntryScroll(){
+ if(reduceMotion)return;
+ if(!document.querySelector(".dawly-fav-entry"))return;
+ window.addEventListener("scroll",function(){
+  if(!entryAway)setEntryAway(true);
+  if(entryTimer)clearTimeout(entryTimer);
+  entryTimer=setTimeout(function(){setEntryAway(false)},400);
+ },{passive:true});
+}
+
 /* ---------- boot ---------- */
 var detailObserved=false;
 function ensureDetailObserver(){
@@ -308,6 +340,7 @@ function refreshAll(){
 }
 function boot(){
  addStyles();
+ watchEntryScroll();
  mountDock();
  mountMenuBadge();
  scan();
