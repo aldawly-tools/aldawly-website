@@ -2904,6 +2904,30 @@ async function loadCartEvents(more) {
   }
 }
 
+/* Did this cart become an order? The only thing that identifies the same shopper on both
+   sides is the browser's own visitor id, which the storefront now sends with the order and
+   which the cart log already writes. Nothing else is used: the cart log carries no name and
+   no phone, so a time window or a product name would be a guess. When either side has no
+   visitor id the answer is «مش واضح», never a made-up «بقى طلب». */
+function cartOrderState(row) {
+  const visitor = String((row && row.visitor) || "");
+  const orders = Array.isArray(state.orders) ? state.orders : [];
+  if (!visitor) return { kind: "unknown" };
+  const hit = orders.find(order => String(order.visitorId || "").slice(0, 8) === visitor);
+  if (hit) return { kind: "order", number: String(hit.orderNumber || hit.id || "") };
+  /* An order placed before this build has no visitor id at all, so a cart row cannot be
+     cleared of it. Only say «لسه» when every order in the window can be compared. */
+  const comparable = orders.some(order => String(order.visitorId || ""));
+  return comparable ? { kind: "none" } : { kind: "unknown" };
+}
+
+function cartStateBadge(row) {
+  const found = cartOrderState(row);
+  if (found.kind === "order") return '<span class="ce-state is-order">بقى طلب ' + esc(found.number) + "</span>";
+  if (found.kind === "none") return '<span class="ce-state is-pending">لسه</span>';
+  return '<span class="ce-state is-unknown" title="مفيش رقم زائر على الصف أو على الطلبات، فمش ممكن نتأكد.">مش واضح</span>';
+}
+
 function cartScreen() {
   const head = '<div class="screen-head"><h1>السلة</h1><p>كل مرة حد يضيف منتج للسلة، بتاريخها وساعتها. التوقيت بتوقيت القاهرة.</p></div>';
   if (!state.cartReady) return '<section class="wrap">' + head + skeleton(4) + "</section>";
@@ -2919,6 +2943,7 @@ function cartScreen() {
     return '<div class="ce-row">' +
       '<div class="ce-main"><b>' + esc(name.slice(0, 90)) + '</b><span class="ce-qty">×' + money(row.itemCount || 1) + "</span></div>" +
       '<div class="ce-meta"><span class="ce-stamp">' + esc(cartStamp(row.createdAt)) + "</span>" +
+        cartStateBadge(row) +
         (row.brand ? '<span class="ce-brand">' + esc(String(row.brand).slice(0, 24)) + "</span>" : "") +
         (row.visitor ? '<span class="ce-visitor">زائر ' + esc(row.visitor) + "</span>" : "") +
       "</div></div>";
@@ -3291,6 +3316,9 @@ function switchTab(tab) {
   window.scrollTo({ top: 0 });
   if (tab === "home") loadHomeData();
   if (tab === "orders" && !state.ordersReady) loadOrders();
+  /* The cart log says whether a row became an order, so the orders are read too: without
+     them every row would read «مش واضح». */
+  if (tab === "cart" && !state.ordersReady) loadOrders();
   if (tab === "cart" && !state.cartReady) loadCartEvents();
   if (tab === "reviews" && !state.reviewsReady) loadReviews();
   if (tab === "numbers" && !state.numbersReady) loadNumbers();

@@ -441,6 +441,12 @@ textarea.finput{resize:vertical;line-height:1.5}
 .geoswitch button:active{transform:scale(.98)}
 .geolist{display:block}
 /* The column names for the rows below: governorate, visitors, share of all visitors. */
+/* Whether a cart row became an order: one word, readable at a glance, on the row itself. */
+.ce-state{font-size:10.5px;font-weight:900;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.ce-state.is-order{background:#e8f6ee;color:#137a3f}
+.ce-state.is-pending{background:var(--stage);color:#6b6b66}
+.ce-state.is-unknown{background:#fdf3e3;color:#8a5b12}
+
 .geocols{display:grid;grid-template-columns:1fr auto auto 12px;align-items:center;gap:8px;padding:0 0 6px;border-bottom:1px solid var(--line);font-size:10.5px;font-weight:800;color:var(--muted)}
 .geocols span:nth-child(2){text-align:end;min-width:26px}
 .geocols span:nth-child(3){text-align:end;min-width:56px}

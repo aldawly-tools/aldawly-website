@@ -619,6 +619,11 @@ header.head.dawly-header-pinned.dawly-scroll-away{transform:translateY(-100%)!im
    نفس رسالة واتساب بالحرف، وبتسجل الطلب على السيرفر بنفس الرقم. */
 /* رقم الموبايل المصري: 11 رقم يبدأ 010 أو 011 أو 012 أو 015. بنقبل +20 و 0020 و 20 وبيرجع
    دايمًا لصيغة 11 رقم محلية، وأي رقم ناقص بيرجع فاضي عشان يترفض برسالة واضحة. */
+/* The browser's own visitor id, the same one the cart log writes, so a cart and the order it
+   became can be tied together without guessing from a name or a time window. */
+function cartVisitorId(){
+  try{ return String(localStorage.getItem('aldawly_visitor_id')||''); }catch(e){ return ''; }
+}
 function normaliseEgMobile(value){
   var d = toEn(String(value||'')).replace(/[^0-9]/g,'');
   if(d.indexOf('00')===0) d = d.slice(2);
@@ -654,7 +659,7 @@ function quickOrderSend(){
   var btn = document.getElementById('qoSend');
   btn.disabled = true; btn.textContent = 'جاري تجهيز الطلب…';
   var number = createOrderNumber();
-  var body = {orderNumber:number, customerName:name, customerPhone:phone, customerAddress:'',
+  var body = {orderNumber:number, customerName:name, customerPhone:phone, customerAddress:'', visitorId:cartVisitorId(),
     items:QO.items, totalText:QO.totalText||'', productSubtotal:QO.productSubtotal||0, totalIsComplete:!!QO.totalIsComplete};
   try{ if(typeof window.DAWLY_TRACK_CONVERSION==='function'){ window.DAWLY_TRACK_CONVERSION('whatsapp_order',{itemCount:QO.items.length,productNames:QO.items.map(function(i){return i.name})}); } }catch(e){}
   fetch('/api/order',{method:'POST',keepalive:true,headers:{'content-type':'application/json','accept':'application/json'},body:JSON.stringify(body)}).catch(function(){});
@@ -1268,7 +1273,7 @@ function submitOrder(){
   var win=window.open(order.url,'_blank');
   if(win){try{win.opener=null}catch(e){}}else if(link){link.focus()}
 
-  var body={orderNumber:order.number,customerName:order.customerName,customerPhone:order.customerPhone,customerAddress:order.customerAddress,
+  var body={orderNumber:order.number,customerName:order.customerName,customerPhone:order.customerPhone,customerAddress:order.customerAddress,visitorId:cartVisitorId(),
     items:order.orderItems,totalText:order.totalText,productSubtotal:order.productSubtotal,totalIsComplete:order.totalIsComplete};
   function done(ok){
     if(btn){btn.disabled=false;btn.textContent='إرسال الطلب عبر واتساب'}

@@ -1935,6 +1935,12 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
 
   /* رقم الموبايل المصري: 11 رقم يبدأ 010 أو 011 أو 012 أو 015. +20 و 0020 و 20 بيتقبلوا
      وبيتحولوا للصيغة المحلية، وأي رقم ناقص بيرجع فاضي عشان يترفض برسالة واضحة. */
+  /* The browser's own visitor id, the one the cart log writes, so a cart row and the order it
+     became can be tied together exactly. */
+  function cartVisitorId() {
+    try { return String(localStorage.getItem("aldawly_visitor_id") || ""); } catch (_) { return ""; }
+  }
+
   function normaliseEgMobile(value) {
     let digits = String(value || "")
       .replace(/[٠-٩]/g, function (digit) { return String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)); })
@@ -2130,6 +2136,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       window.dispatchEvent(new CustomEvent("dawly:order-ready", {detail:{
         orderNumber:order.number, customerName:order.customerName,
         customerPhone:order.customerPhone, customerAddress:order.customerAddress,
+        visitorId:cartVisitorId(),
         items:order.orderItems, totalText:orderTotals.totalText,
         productSubtotal:orderTotals.productSubtotal,
         totalIsComplete:orderTotals.totalIsComplete

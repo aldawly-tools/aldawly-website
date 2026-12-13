@@ -2033,6 +2033,9 @@ async function handleOrderSave(request, env) {
     orderNumber,
     customerName,
     customerPhone,
+    /* The browser's own visitor id, so the cart log can say which cart became this order
+       without guessing from a name or a time window. Empty when the page did not send it. */
+    visitorId: String(body.visitorId || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 60),
     customerAddress,
     notes: String(body.notes || "").slice(0, 300),
     items,
