@@ -2739,7 +2739,10 @@ function visitGeoBlock() {
   const note = '<p class="hint">الأماكن دي تقريبية من شبكة الزائر: البلد والمحافظة والمدينة اللي شبكة الدخول متسجلة عليها، مش GPS ومش عنوان. الزائر بيتحسب مرة واحدة في اليوم.</p>' +
     /* He will compare this total with the visits tile above it. They are the same visits, so
        say which pages they are, or the two numbers will look like they disagree. */
-    '<p class="hint">والعدّ بيمشي على نفس الصفحات اللي عدّاد الزيارات بيمشي عليها (صفحات المنتجات)، مش كل صفحات الموقع.</p>';
+    '<p class="hint">والعدّ بيمشي على نفس الصفحات اللي عدّاد الزيارات بيمشي عليها (صفحات المنتجات)، مش كل صفحات الموقع.</p>' +
+    /* What the figure is, in the same breath as the figure: a visitor once a day, not a
+       page opening, and not one person followed across days. */
+    '<p class="hint">الرقم جنب كل محافظة هو عدد الزوار: الزائر بيتحسب مرة واحدة في اليوم، فلو رجع يوم تاني بيتعد تاني. مش عدد فتحات الصفحات.</p>';
   const head = '<div class="block-head"><h2>زيارات الموقع — من أين</h2></div>';
   if (state.geoError) return head + switcher + '<div class="err">أماكن الزيارات مش راجعة دلوقتي.<br><button type="button" id="retryGeo">حاول تاني</button></div>' + note;
   const geo = state.geo;
@@ -2763,14 +2766,17 @@ function visitGeoBlock() {
         '<i class="geocaret" aria-hidden="true">' + (cities.length ? (open ? "▴" : "▾") : "") + "</i>" +
       "</button>";
     const cityList = open && cities.length ? '<div class="geocities">' + cities.map(city =>
-      '<div class="geocity"><span>' + esc(city.name) + "</span><b>" + money(city.visitors) + "</b></div>").join("") + "</div>" : "";
+      '<div class="geocity"><span>' + esc(city.name) + '</span><b>' + money(city.visitors) + ' <i class="unit">زائر</i></b></div>').join("") + "</div>" : "";
     return '<div class="georow' + (open ? " is-open" : "") + '">' + rowHead +
       '<div class="geobar"><i style="width:' + width + '%"></i></div>' + cityList + "</div>";
   }).join("");
   const foot = '<div class="geofoot"><span>إجمالي الزوار في الفترة</span><b>' + money(geo.total) + "</b></div>";
   const since = geo.since ? '<p class="hint">العدّ شغال من يوم ' + esc(arabicDay(geo.since)) + "، وأي زيارة قبله مش محسوبة هنا.</p>" : "";
   const missing = Number(geo.missing) > 0 ? '<p class="hint">وفي ' + money(geo.missing) + " زائر من قبل ما الفصل ده يتشغّل، مكانهم مش متسجل.</p>" : "";
-  return head + switcher + '<div class="geolist">' + rows + "</div>" + foot + since + missing + note;
+  /* The three numbers in each row are named once above them, so nothing needs explaining:
+     the governorate, its visitors, and its share of all visitors. */
+  const columns = '<div class="geocols" aria-hidden="true"><span>المحافظة</span><span>زائر</span><span>من الإجمالي</span><i></i></div>';
+  return head + switcher + columns + '<div class="geolist">' + rows + "</div>" + foot + since + missing + note;
 }
 
 /* Clearing asks first, and says what it does and does not touch. It hides numbers from the

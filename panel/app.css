@@ -440,6 +440,11 @@ textarea.finput{resize:vertical;line-height:1.5}
 .geoswitch button.is-on{background:#fff;color:var(--red);box-shadow:0 1px 2px rgba(20,20,20,.10)}
 .geoswitch button:active{transform:scale(.98)}
 .geolist{display:block}
+/* The column names for the rows below: governorate, visitors, share of all visitors. */
+.geocols{display:grid;grid-template-columns:1fr auto auto 12px;align-items:center;gap:8px;padding:0 0 6px;border-bottom:1px solid var(--line);font-size:10.5px;font-weight:800;color:var(--muted)}
+.geocols span:nth-child(2){text-align:end;min-width:26px}
+.geocols span:nth-child(3){text-align:end;min-width:56px}
+.geocity .unit{font-style:normal;font-size:10px;font-weight:700;color:var(--muted)}
 .georow{padding:6px 0 8px;border-bottom:1px solid var(--line-2)}
 .georow:last-child{border-bottom:0}
 .geohead{display:grid;grid-template-columns:1fr auto auto 12px;align-items:center;gap:8px;width:100%;min-height:34px;padding:0;text-align:start;color:inherit}
