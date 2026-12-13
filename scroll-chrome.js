@@ -68,6 +68,11 @@ function addStyles(){
     "height:auto!important;min-height:46px!important");
   css+=rule("header.masthead.dawly-header-pinned .head-actions",
     "grid-area:actions!important;gap:6px!important;height:34px!important");
+  css+=rule("header.masthead.dawly-header-pinned .head-actions .dawly-fav-entry",
+    "display:inline-flex!important;align-items:center!important;justify-content:center!important;position:relative!important;"+
+    "width:34px!important;height:34px!important;min-height:34px!important;padding:0!important;border-radius:10px!important");
+  css+=rule("header.masthead.dawly-header-pinned .head-actions .dawly-fav-entry svg",
+    "width:20px!important;height:20px!important;stroke:currentColor!important;fill:none!important;stroke-width:1.9!important");
   css+=rule("header.masthead.dawly-header-pinned .head-actions .head-action,header.masthead.dawly-header-pinned .head-actions .cart-button,header.masthead.dawly-header-pinned .head-actions .mobile-menu-trigger,header.masthead.dawly-header-pinned .head-actions .v2-menu-btn",
     "width:34px!important;height:34px!important;min-height:34px!important;padding:0!important;border-radius:10px!important");
   css+=rule("header.masthead.dawly-header-pinned .cart-button>span:not(.cart-icon),header.masthead.dawly-header-pinned .head-action>span,header.masthead.dawly-header-pinned .mobile-menu-trigger>span",
@@ -112,8 +117,33 @@ function ensureSpacer(){
 function syncSuggestionGap(){
   header.style.setProperty("--dawly-hdr-h",Math.round(header.getBoundingClientRect().height)+"px");
 }
+/* The favorites heart is part of the small top band on every page. Pages whose header
+   has no heart of its own get one here, with the same saved-count badge. */
+function ensureHeart(){
+  var actions=header.querySelector(".head-actions");
+  if(!actions)return;
+  if(actions.querySelector(".dawly-fav-entry,#favEntry"))return;
+  var a=document.createElement("a");
+  a.className="dawly-fav-entry dawly-fav-entry-added";
+  a.id="dawlyTopHeart";
+  a.href="/favorites.html";
+  a.setAttribute("aria-label","المفضلة");
+  a.title="المفضلة";
+  a.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"></path></svg><span class="dawly-fav-entry-count" id="dawlyTopHeartCount" hidden>0</span>';
+  actions.insertBefore(a,actions.firstChild);
+  syncHeart();
+}
+function syncHeart(){
+  var badge=document.getElementById("dawlyTopHeartCount");
+  if(!badge)return;
+  var n=0;
+  try{var v=JSON.parse(localStorage.getItem("dawly_saved_products_v1")||"[]");n=Array.isArray(v)?v.length:0}catch(e){n=0}
+  badge.textContent=String(n);
+  badge.hidden=n<=0;
+}
 function pin(){
   if(pinned)return;
+  ensureHeart();
   var sp=ensureSpacer();
   var height=header.offsetHeight;
   header.classList.add("dawly-header-pinned");
