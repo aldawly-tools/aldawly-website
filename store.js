@@ -1537,7 +1537,6 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
         '<strong style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;line-height:1.35">' + escapeHtml(line && line.name ? line.name : "اتضاف للسلة") + "</strong>" +
         "<span style='display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;line-height:1.3'>" + arabicDigits(count) + " في السلة" + (total ? " · " + total : "") + "</span>" +
       "</span>" +
-      '<button type="button" id="cartQuickbarOpen" style="flex:0 0 auto;padding:8px 10px!important;font-size:11.5px!important">السلة</button>' +
       '<button type="button" data-qb-checkout style="flex:0 0 auto;background:#16834a!important;padding:8px 10px!important;font-size:11.5px!important">إتمام الطلب</button>' +
       '<button type="button" data-qb-close aria-label="إغلاق الشريط" style="flex:0 0 auto;background:transparent!important;border:1px solid #384553!important;padding:6px 8px!important;font-size:11px!important">✕</button>';
   }
@@ -1586,7 +1585,12 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     if (!bar) return;
     bar.classList.remove("is-visible");
     setTimeout(function () {
-      if (!bar.classList.contains("is-visible")) bar.hidden = true;
+      if (!bar.classList.contains("is-visible")) {
+        bar.hidden = true;
+        var pricing = cartPricing();
+        var count = cart.reduce(function (sum, entry) { return sum + (Number(entry.qty) || 0); }, 0);
+        syncFloatingCart(count, pricing.pricedCount ? money(pricing.total) : "");
+      }
     }, 300);
   }
   /* One listener for the whole bar: «السلة», «إتمام الطلب», الإغلاق، والدوس بره بيخفيها. */
@@ -1600,7 +1604,8 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       setDrawer(true);
       return;
     }
-    if (event.target.closest("#cartQuickbar")) return;
+    /* الشريط نفسه بيفتح السلة: مفيش زرار «السلة» جواه، عشان السلة متبقاش ظاهرة مرتين. */
+    if (event.target.closest("#cartQuickbar")) { hideCartQuickbar(); setCheckoutStep("review"); setDrawer(true); return; }
     /* الضغط على «أضف للسلة» نفسه مش «دوسة بره»: الشريط بيتحدث مكان ما هو. */
     if (event.target.closest("[data-add], .padd, [data-quick-add], #openCart")) return;
     hideCartQuickbar();
