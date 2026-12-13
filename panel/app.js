@@ -2132,9 +2132,7 @@ function orderCard(order) {
         ? '<select class="finput ostatus" data-order-log-status="' + esc(order.orderNumber || "") + '">' + options + "</select>"
         : '<select class="finput ostatus" data-order-status="' + esc(order.id) + '">' + options + "</select>") +
       '<button class="btn ghost small" type="button" data-print-order="' + esc(order.id) + '">اطبع للعميل</button>' +
-      (wa
-        ? '<a class="btn ghost small" href="' + esc(wa) + '" target="_blank" rel="noopener">واتساب</a>'
-        : '<span class="btn ghost small is-off" title="رقم الموبايل المخزن مش مكتمل، فمفيش محادثة تفتح عليه.">رقم الواتساب ناقص</span>') +
+      (wa ? whatsappMenuHtml(order) : '<span class="btn ghost small is-off" title="رقم الموبايل المخزن مش مكتمل، فمفيش محادثة تفتح عليه.">رقم الواتساب ناقص</span>') +
       '<button class="btn ghost small danger-text" type="button" data-delete-order="' + esc(order.id) + '">حذف</button>' +
     "</div></article>";
 }
@@ -2147,6 +2145,20 @@ function whatsappNumberFor(value) {
   if (!digits) return "";
   const local = digits.replace(/^0+/, "");
   return /^1[0125][0-9]{8}$/.test(local) ? "20" + local : "";
+}
+
+/* The واتساب button offers the four ready messages, so he can write to the customer whatever
+   status the order is already in: choosing the status he is on fires no change, and the
+   customer still needs the line. Each row is a plain link, so nothing depends on a pop-up. */
+function whatsappMenuHtml(order) {
+  const key = String(order.orderNumber || order.id || "");
+  const rows = ["confirmed", "shipped", "delivered", "cancelled"].map(status => {
+    const url = statusWhatsAppUrl(order, status);
+    return url ? '<a href="' + esc(url) + '" target="_blank" rel="noopener" data-wa-pick="' + esc(key) + '">' + esc(ORDER_LABELS[status] || status) + "</a>" : "";
+  }).join("");
+  if (!rows) return "";
+  return '<button class="btn ghost small wabtn" type="button" data-wa-menu="' + esc(key) + '" aria-haspopup="true" aria-expanded="false">واتساب</button>' +
+    '<div class="wamenu" hidden>' + rows + "</div>";
 }
 
 function orderChipsHtml() {
@@ -3328,6 +3340,21 @@ $("#view").addEventListener("click", event => {
     if (order) openSheet(order);
     return;
   }
+  const waButton = target.closest("[data-wa-menu]");
+  if (waButton) {
+    const card = waButton.closest(".ocard");
+    const menu = card && card.querySelector(".wamenu");
+    if (menu) {
+      const willOpen = menu.hidden;
+      document.querySelectorAll(".wamenu").forEach(other => { other.hidden = true; });
+      menu.hidden = !willOpen;
+      waButton.setAttribute("aria-expanded", String(willOpen));
+    }
+    return;
+  }
+  const waPick = target.closest("[data-wa-pick]");
+  if (waPick) { document.querySelectorAll(".wamenu").forEach(other => { other.hidden = true; }); return; }
+  document.querySelectorAll(".wamenu").forEach(other => { other.hidden = true; });
   const deleteOrderButton = target.closest("[data-delete-order]");
   if (deleteOrderButton) { deleteOrder(deleteOrderButton.dataset.deleteOrder); return; }
   const approve = target.closest("[data-approve-review]");

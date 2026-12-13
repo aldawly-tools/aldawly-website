@@ -396,7 +396,13 @@ textarea.finput{resize:vertical;line-height:1.5}
 .ototal{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:13px;font-weight:700;color:var(--muted)}
 .ototal b{font-size:15px;color:var(--ink);font-weight:800}
 .onote{margin:8px 0 0;font-size:12px;font-weight:600;color:var(--warn);background:var(--warn-soft);border-radius:9px;padding:8px 10px}
-.oactions{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+.oactions{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap;position:relative}
+/* The ready messages behind the واتساب button. It opens upwards over the card so it is
+   never cut off at the bottom of a phone screen, and it never shrinks the buttons. */
+.wamenu{position:absolute;bottom:calc(100% + 6px);left:0;z-index:40;background:#fff;border:1px solid #e3e5e9;border-radius:12px;box-shadow:0 14px 34px rgba(15,20,28,.16);padding:6px;min-width:172px;display:grid;gap:2px}
+.wamenu[hidden]{display:none}
+.wamenu a{display:block;padding:9px 12px;border-radius:9px;font-size:13px;font-weight:700;color:var(--ink);text-decoration:none;white-space:nowrap}
+.wamenu a:hover,.wamenu a:focus-visible{background:var(--stage)}
 .oactions .is-off{opacity:.55;cursor:not-allowed}
 .ostatus{flex:1;min-width:120px;height:38px;padding:0 10px;border-radius:10px;font-size:12.5px;font-weight:700}
 .rhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
