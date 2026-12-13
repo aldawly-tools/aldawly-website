@@ -611,14 +611,21 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
      Measured, not assumed: the header is a different height at every width, and it scrolls away
      on the pages where it is not pinned, which is exactly when the drawer can use the top. */
   function drawerHeaderOffset() {
-    const header = document.querySelector("header.masthead, .masthead, header.site-header, #siteHeader");
-    if (!header) return 0;
-    const style = window.getComputedStyle(header);
-    if (style.display === "none" || style.visibility === "hidden" || style.opacity === "0") return 0;
-    const rect = header.getBoundingClientRect();
-    if (rect.height < 8) return 0;
-    const covered = Math.min(rect.bottom, window.innerHeight);
-    return covered > 0 ? Math.round(covered) : 0;
+    /* Whatever is painted across the top of the window right now: the home page's band and the
+       product page's masthead are different elements, and either can be pinned or scrolled away,
+       so the height is measured from the bands actually covering the top edge. */
+    let covered = 0;
+    document.querySelectorAll("header, .masthead, .site-header, #siteHeader, .head").forEach(function (node) {
+      const style = window.getComputedStyle(node);
+      if (style.display === "none" || style.visibility === "hidden" || style.opacity === "0") return;
+      if (style.position === "static") return;
+      const rect = node.getBoundingClientRect();
+      if (rect.height < 20 || rect.width < 200) return;
+      if (rect.top > 4 || rect.bottom <= 0) return;
+      if (rect.bottom > window.innerHeight * 0.5) return;
+      covered = Math.max(covered, rect.bottom);
+    });
+    return Math.round(covered);
   }
   function syncDrawerOffset() {
     if (!cartDrawer) return;
