@@ -2160,7 +2160,7 @@ function autoDiscountsCard() {
   const tierRow = tier => {
     const label = tier.items === 2 ? "٢ قطع" : tier.items === 3 ? "٣ قطع" : "٤ قطع وأكتر";
     return '<div class="adrow"><span class="adname">' + label + "</span>" +
-      '<span class="adfield"><input class="finput ad-pct" type="number" min="1" max="90" step="1" inputmode="numeric" placeholder="٪" data-ad-qty="' + tier.items + '" value="' + (tier.percent ? tier.percent : "") + '"><span class="adunit">٪</span></span>' +
+      '<span class="adfield"><input class="finput ad-pct" type="number" min="1" max="90" step="1" inputmode="numeric" data-ad-qty="' + tier.items + '" value="' + (tier.percent ? tier.percent : "") + '"><span class="adunit">٪</span></span>' +
       '<button class="switchish" type="button" data-ad-toggle="qty:' + tier.items + '" data-on="' + (tier.enabled ? "1" : "0") + '">' + (tier.enabled ? "شغّال" : "موقوف") + "</button></div>";
   };
   const total = draft.total || { minAmount: 0, percent: 0, enabled: false };
@@ -2170,8 +2170,8 @@ function autoDiscountsCard() {
     draft.qty.map(tierRow).join("") +
     '<p class="flabel">خصم حسب إجمالى السلة</p>' +
     '<div class="adrow"><span class="adname">أكتر من</span>' +
-      '<span class="adfield"><input class="finput ad-min" id="adTotalMin" type="number" min="0" step="1" inputmode="numeric" placeholder="جنيه" value="' + (total.minAmount ? total.minAmount : "") + '"><span class="adunit">ج.م</span></span>' +
-      '<span class="adfield"><input class="finput ad-pct" id="adTotalPct" type="number" min="1" max="90" step="1" inputmode="numeric" placeholder="٪" value="' + (total.percent ? total.percent : "") + '"><span class="adunit">٪</span></span>' +
+      '<span class="adfield"><input class="finput ad-min" id="adTotalMin" type="number" min="0" step="1" inputmode="numeric" value="' + (total.minAmount ? total.minAmount : "") + '"><span class="adunit">ج.م</span></span>' +
+      '<span class="adfield"><input class="finput ad-pct" id="adTotalPct" type="number" min="1" max="90" step="1" inputmode="numeric" value="' + (total.percent ? total.percent : "") + '"><span class="adunit">٪</span></span>' +
       '<button class="switchish" type="button" data-ad-toggle="total" data-on="' + (total.enabled ? "1" : "0") + '">' + (total.enabled ? "شغّال" : "موقوف") + "</button></div>" +
     '<p class="hint">القاعدة مش بتشتغل غير لما تحط النسبة وتفتح المفتاح. لو العميل كتب كود خصم، الأعلى بس بين الكود والخصم التلقائى هو اللى بيتطبق — مش الاتنين مع بعض، والسلة بتقول أنهى واحد اشتغل. والإجمالى عمره ما ينزل لصفر: أقصى خصم بيوصّل الإجمالى لجنيه واحد.</p>' +
     '<div class="editor-actions"><button class="btn primary wide" id="saveAutoDiscounts" type="button">حفظ الخصومات التلقائية</button></div>' +
