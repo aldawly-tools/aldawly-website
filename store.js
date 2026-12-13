@@ -426,6 +426,28 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     }
     return live;
   }
+  /* كود الخصم: بيتحفظ مع السلة، وبيتخصم من إجمالي المنتجات المسعّرة بس. كود غلط أو منتهي
+     أو مش مستوفي الحد الأدنى بيقول كده وما بيضيفش حاجة. */
+  let appliedCode = null;
+  try {
+    const savedCode = JSON.parse(localStorage.getItem("dawly_discount_code_v1") || "null");
+    if (savedCode && savedCode.code) appliedCode = savedCode;
+  } catch (_) {}
+  function rememberCode(entry) {
+    appliedCode = entry || null;
+    try {
+      if (entry) localStorage.setItem("dawly_discount_code_v1", JSON.stringify(entry));
+      else localStorage.removeItem("dawly_discount_code_v1");
+    } catch (_) {}
+  }
+  function codeDiscountFor(subtotal) {
+    if (!appliedCode) return 0;
+    const amount = Number(subtotal) || 0;
+    const discount = appliedCode.kind === "percent"
+      ? Math.round(amount * (Number(appliedCode.value) || 0) / 100)
+      : Math.round(Number(appliedCode.value) || 0);
+    return Math.max(0, Math.min(amount, discount));
+  }
   function cartPricing() {
     let total = 0, originalTotal = 0, savings = 0, pricedCount = 0;
     cart.forEach(function (line) {
@@ -437,7 +459,10 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       if (pricing.base !== null) { originalTotal += pricing.base * line.qty; savings += Math.max(0, pricing.base - pricing.current) * line.qty; }
       pricedCount += 1;
     });
-    return {total:total,originalTotal:originalTotal,savings:savings,pricedCount:pricedCount,itemCount:cart.filter(function (line) {
+    const codeDiscount = codeDiscountFor(total);
+    return {total:total - codeDiscount, productsTotal:total, codeDiscount:codeDiscount,
+      code:appliedCode && codeDiscount > 0 ? appliedCode.code : "",
+      originalTotal:originalTotal,savings:savings + codeDiscount,pricedCount:pricedCount,itemCount:cart.filter(function (line) {
       return products.some(function (item) { return String(item.id) === String(line.id) || (item._docId !== undefined && String(item._docId) === String(line.id)); });
     }).length};
   }
@@ -1169,19 +1194,64 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     const totalBox = document.getElementById("cartTotal");
     const pricing = cartPricing();
     const summary = '<div class="cart-summary-count"><span>عدد المنتجات: <strong>' + pricing.itemCount + '</strong></span><span>إجمالي القطع: <strong>' + count + '</strong></span></div>';
+    const codeBlock = '<div class="cart-code">' +
+      '<label class="cart-code-label" for="cartCode">كود الخصم</label>' +
+      '<div class="cart-code-row"><input class="cart-code-input" id="cartCode" type="text" autocomplete="off" placeholder="اكتب الكود" value="' + escapeHtml(appliedCode ? appliedCode.code : "") + '">' +
+      '<button class="cart-code-apply" id="applyCode" type="button">تطبيق</button></div>' +
+      '<p class="cart-code-msg" id="cartCodeMsg">' + (pricing.codeDiscount > 0 ? "الكود " + escapeHtml(pricing.code) + " مطبق — خصم " + escapeHtml(money(pricing.codeDiscount)) + " ج.م" : "") + '</p></div>';
+    const codeRow = pricing.codeDiscount > 0
+      ? '<div class="cart-total-row"><span>خصم كود ' + escapeHtml(pricing.code) + '</span><strong>- ' + escapeHtml(money(pricing.codeDiscount)) + ' ج.م</strong></div>'
+      : "";
     if (!count) {
       totalBox.innerHTML = "";
     } else if (pricing.pricedCount === pricing.itemCount) {
       const totalRowStyle = 'display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important;justify-content:stretch!important;gap:12px!important;width:100%!important;direction:rtl!important;padding:7px 0!important;min-height:38px!important;';
       const totalValueStyle = 'display:block!important;visibility:visible!important;opacity:1!important;white-space:nowrap!important;text-align:left!important;font-size:clamp(15px,4vw,20px)!important;line-height:1.35!important;';
-      totalBox.innerHTML = summary +
+      totalBox.innerHTML = codeBlock + codeRow + summary +
         (pricing.savings > 0 ? '<div class="cart-total-row cart-before-discount" style="' + totalRowStyle + '"><span>الإجمالي قبل الخصم</span><strong style="' + totalValueStyle + 'text-decoration:line-through!important;color:#98a3ae!important">' + escapeHtml(money(pricing.originalTotal)) + '</strong></div>' : '') +
         '<div class="cart-total-row' + (pricing.savings > 0 ? " cart-after-discount" : "") + '" style="' + totalRowStyle + '"><span>' + (pricing.savings > 0 ? "الإجمالي بعد الخصم" : "الإجمالي") + '</span><strong style="' + totalValueStyle + 'color:#eef1f4!important">' + escapeHtml(money(pricing.total)) + '</strong></div>' +
         (pricing.savings > 0 ? '<div class="cart-savings-total" style="display:block!important;visibility:visible!important;margin-top:8px;padding:10px 12px;border-radius:10px;background:#eaf8ef;color:#147a3e;font-weight:900">إجمالي التوفير: ' + escapeHtml(money(pricing.savings)) + '</div>' : '');
     } else if (pricing.pricedCount) {
-      totalBox.innerHTML = summary + '<div class="cart-total-row"><span>مجموع المنتجات المسعّرة</span><strong>' + escapeHtml(money(pricing.total)) + '</strong></div><small>يوجد منتج سعره عند الاستفسار؛ يتحدد الإجمالي بعد تأكيد سعره.</small>';
+      totalBox.innerHTML = codeBlock + summary + '<div class="cart-total-row"><span>مجموع المنتجات المسعّرة</span><strong>' + escapeHtml(money(pricing.total)) + '</strong></div><small>يوجد منتج سعره عند الاستفسار؛ يتحدد الإجمالي بعد تأكيد سعره.</small>';
     } else {
-      totalBox.innerHTML = summary + '<div class="cart-total-row"><span>الإجمالي</span><strong>بعد تأكيد الأسعار</strong></div>';
+      totalBox.innerHTML = codeBlock + summary + '<div class="cart-total-row"><span>الإجمالي</span><strong>بعد تأكيد الأسعار</strong></div>';
+    }
+  }
+
+  /* «تطبيق» على الكود بيسأل السيرفر بتاع المتجر، فالإجابة هي إجابة المتجر: كود موقوف أو منتهي
+     أو خلص استخدامه أو أقل من الحد الأدنى بيقول كده وما بيضيفش حاجة. */
+  async function applyCartCode() {
+    const input = document.getElementById("cartCode");
+    const code = String(input ? input.value : "").trim().toUpperCase();
+    const say = function (text, bad) {
+      const node = document.getElementById("cartCodeMsg");
+      if (!node) return;
+      node.textContent = text || "";
+      node.className = "cart-code-msg" + (bad ? " is-err" : "");
+    };
+    if (!code) { rememberCode(null); renderCartAndProductCards(); return; }
+    const subtotal = cartPricing().productsTotal;
+    try {
+      const response = await fetch("/api/discount-code?code=" + encodeURIComponent(code) + "&subtotal=" + encodeURIComponent(subtotal), { headers: { accept: "application/json" } });
+      const result = await response.json().catch(function () { return {}; });
+      if (result && result.ok) {
+        rememberCode({ code: result.code, kind: result.kind, value: result.value });
+        renderCartAndProductCards();
+        return;
+      }
+      rememberCode(null);
+      renderCartAndProductCards();
+      const reasons = {
+        unknown: "الكود ده مش موجود.",
+        expired: "الكود ده انتهت صلاحيته.",
+        off: "الكود ده موقوف.",
+        "used-up": "الكود ده وصل لحد الاستخدام.",
+        min: "الكود ده لأوردر " + (result && result.minOrder ? money(result.minOrder) + " ج.م" : "أكبر") + " وأكثر.",
+        empty: "اكتب الكود الأول."
+      };
+      say(reasons[result && result.reason] || "الكود مش صالح.", true);
+    } catch (_) {
+      say("تعذر التحقق من الكود دلوقتي.", true);
     }
   }
 
@@ -1652,6 +1722,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       }
       return;
     }
+    if (event.target.closest("#applyCode")) { event.preventDefault(); applyCartCode(); return; }
     const remove = event.target.closest("[data-remove]");
     if (remove) {
       pendingOrder = null;
@@ -2083,10 +2154,11 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       alert("تعذر تحميل بيانات أحد المنتجات. حدّث الصفحة ثم راجع طلبك.");
       return null;
     }
-    const totalText = pricing.pricedCount === pricing.itemCount
+    const codeLine = pricing.codeDiscount > 0 ? "كود الخصم: " + pricing.code + "\nقيمة الخصم: " + money(pricing.codeDiscount) + " ج.م\n" : "";
+    const totalText = codeLine + (pricing.pricedCount === pricing.itemCount
       ? "إجمالي المنتجات: " + money(pricing.total)
       : pricing.pricedCount ? "مجموع المنتجات المسعّرة: " + money(pricing.total) + "\nبعض المنتجات سعرها عند الاستفسار"
-      : "الإجمالي النهائي بعد تأكيد الأسعار";
+      : "الإجمالي النهائي بعد تأكيد الأسعار");
     const customerHeader = ["🛒 طلب جديد من متجر الدولي", "رقم الطلب: " + orderNumber,
       "العميل: " + customerName, "الهاتف: " + customerPhone, "العنوان: " + customerAddress,
       "عدد المنتجات: " + pricing.itemCount, ""].join("\n");

@@ -928,3 +928,11 @@ button.metric.metric-btn .metric-go{position:absolute;inset-inline-end:10px;top:
 .bw-pick{flex-direction:row;align-items:center;gap:10px;text-align:start}
 .bw-pick-txt{display:flex;flex-direction:column;gap:2px;min-width:0}
 .bw-pick-txt b{font-size:13px;font-weight:800;color:var(--ink);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+
+.coderow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 0;border-bottom:1px solid var(--line)}
+.coderow .ccode{font-size:13.5px;font-weight:900;color:var(--ink);letter-spacing:.4px}
+.coderow .cval{font-size:13px;font-weight:800;color:var(--red)}
+.coderow .clim{font-size:11.5px;font-weight:700;color:var(--muted);flex:1 1 auto;min-width:0}
+.coderow .switchish{border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font-family:inherit;font-size:11.5px;font-weight:900;padding:6px 12px}
+.coderow .switchish[data-on="1"]{border-color:#b7e2c6;background:#eefaf2;color:#147a3e}
+.coderow .cdel{border:0;background:var(--red-soft);color:var(--red);width:24px;height:24px;border-radius:50%;font-weight:900;font-size:12px}

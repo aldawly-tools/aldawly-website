@@ -47,6 +47,8 @@ const state = {
   ready: false,
   error: null,
   orders: [],
+  codes: [],
+  codesReady: false,
   ordersReady: false,
   ordersError: null,
   ordersMirrorError: false,
@@ -2000,6 +2002,78 @@ async function savePerProductDiscounts(setStatus, ids) {
   }
 }
 
+/* أكواد الخصم: هو اللي بيعملها، والبورد ده مجرد أداة. الكود بيتخزن على السيرفر، والعميل
+   بيكتبه في السلة فيتحسب على طول، والكود بيمشي في رسالة واتساب. */
+async function loadCodes() {
+  try {
+    const response = await fetchWithTimeout("/api/admin/discount-codes", {
+      cache: "no-store",
+      headers: { accept: "application/json", authorization: "Bearer " + await token() }
+    }, 7000);
+    const payload = await response.json().catch(() => ({}));
+    state.codes = Array.isArray(payload.items) ? payload.items : [];
+  } catch (_) {
+    state.codes = [];
+  }
+  state.codesReady = true;
+  render();
+}
+
+function codesCard() {
+  const rows = (state.codes || []).map(entry => {
+    const value = entry.kind === "percent" ? entry.value + "٪" : money(entry.value) + " ج.م";
+    const limits = [
+      entry.minOrder ? "أقل طلب " + money(entry.minOrder) + " ج.م" : "",
+      entry.expiresOn ? "لحد " + entry.expiresOn : "",
+      entry.usageLimit ? entry.used + " من " + entry.usageLimit + " استخدام" : (entry.used ? entry.used + " استخدام" : "")
+    ].filter(Boolean).join(" · ");
+    return '<div class="coderow"><b class="ccode">' + esc(entry.code) + "</b>" +
+      '<span class="cval">' + esc(value) + "</span>" +
+      '<span class="clim">' + esc(limits || "من غير حدود") + "</span>" +
+      '<button class="switchish" type="button" data-code-toggle="' + esc(entry.code) + '" data-on="' + (entry.enabled ? "1" : "0") + '">' + (entry.enabled ? "شغّال" : "موقوف") + "</button>" +
+      '<button class="cdel" type="button" data-code-del="' + esc(entry.code) + '" aria-label="حذف الكود">✕</button></div>';
+  }).join("");
+  return '<div class="card-block"><div class="dhead"><h2>أكواد الخصم</h2><span class="hint">العميل بيكتبه في السلة</span></div>' +
+    (state.codesReady ? (rows || '<p class="hint">مفيش أكواد لسه.</p>') : '<p class="hint">بنجيب الأكواد…</p>') +
+    '<div class="grid2"><div><label class="flabel" for="codeText">الكود</label><input class="finput" id="codeText" type="text" placeholder="مثال: WELCOME10" maxlength="24" autocomplete="off"></div>' +
+      '<div><label class="flabel" for="codeKind">النوع</label><select class="finput" id="codeKind"><option value="percent">نسبة ٪</option><option value="amount">مبلغ ثابت ج.م</option></select></div></div>' +
+    '<div class="grid2"><div><label class="flabel" for="codeValue">القيمة</label><input class="finput" id="codeValue" type="number" min="1" step="1" inputmode="numeric"></div>' +
+      '<div><label class="flabel" for="codeMin">أقل طلب (اختياري)</label><input class="finput" id="codeMin" type="number" min="0" step="1" inputmode="numeric"></div></div>' +
+    '<div class="grid2"><div><label class="flabel" for="codeExpiry">ينتهي في (اختياري)</label><input class="finput" id="codeExpiry" type="date"></div>' +
+      '<div><label class="flabel" for="codeLimit">أقصى استخدام (اختياري)</label><input class="finput" id="codeLimit" type="number" min="1" step="1" inputmode="numeric"></div></div>' +
+    '<div class="editor-actions"><button class="btn primary wide" id="addCode" type="button">أضف الكود</button></div>' +
+    '<p class="status" id="codeStatus"></p></div>';
+}
+
+async function saveCode() {
+  const status = $("#codeStatus");
+  const say = (text, kind) => { if (status) { status.textContent = text || ""; status.className = "status" + (kind ? " " + kind : ""); } };
+  const code = String($("#codeText")?.value || "").trim().toUpperCase();
+  const kind = String($("#codeKind")?.value || "percent");
+  const value = Number($("#codeValue")?.value);
+  if (!code) return say("اكتب الكود الأول.", "err");
+  if (!(value > 0)) return say("اكتب قيمة الخصم.", "err");
+  try {
+    const response = await fetch("/api/admin/discount-codes", {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: "Bearer " + await token() },
+      body: JSON.stringify({
+        code: code, kind: kind, value: value,
+        minOrder: $("#codeMin")?.value || null,
+        expiresOn: $("#codeExpiry")?.value || "",
+        usageLimit: $("#codeLimit")?.value || null
+      })
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || !result.ok) throw new Error(result.error || ("HTTP " + response.status));
+    say("الكود " + code + " اتحفظ.", "ok");
+    ["#codeText", "#codeValue", "#codeMin", "#codeExpiry", "#codeLimit"].forEach(id => { const el = $(id); if (el) el.value = ""; });
+    loadCodes();
+  } catch (error) {
+    say("تعذر حفظ الكود: " + (error && error.message ? error.message : "خطأ غير معروف"), "err");
+  }
+}
+
 function discountsScreen() {
   const targets = discountTargets();
   const cats = categories().filter(cat => cat.name !== "بدون قسم");
@@ -2012,6 +2086,7 @@ function discountsScreen() {
   }).join("");
   return '<section class="wrap">' +
     '<div class="screen-head"><h1>الخصومات</h1><p>خصم على منتج واحد، أو خصم واحد على كل المنتجات أو قسم. السعر الأصلي مش بيتغير، والعميل بيشوف القديم مشطوب.</p></div>' +
+    codesCard() +
     pdCard() +
     '<div class="card-block"><div class="dhead"><h2>خصم جماعي</h2><span class="hint">قسم واحد أو الكل</span></div>' +
       '<label class="flabel">نسبة الخصم: <b id="dPercentValue">' + discountDraft.percent + "%</b></label>" +
@@ -2032,6 +2107,35 @@ function discountsScreen() {
 }
 
 function wireDiscounts() {
+  $("#addCode")?.addEventListener("click", saveCode);
+  $$("[data-code-toggle]").forEach(button => button.addEventListener("click", async () => {
+    const code = button.dataset.codeToggle;
+    const enable = button.dataset.on !== "1";
+    try {
+      const response = await fetch("/api/admin/discount-codes", {
+        method: "PATCH",
+        headers: { "content-type": "application/json", authorization: "Bearer " + await token() },
+        body: JSON.stringify({ code: code, enabled: enable })
+      });
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      loadCodes();
+    } catch (_) {
+      const status = $("#codeStatus");
+      if (status) { status.textContent = "تعذر تغيير حالة الكود."; status.className = "status err"; }
+    }
+  }));
+  $$("[data-code-del]").forEach(button => button.addEventListener("click", async () => {
+    const code = button.dataset.codeDel;
+    if (!window.confirm("تحذف الكود " + code + "؟")) return;
+    try {
+      const response = await fetch("/api/admin/discount-codes?code=" + encodeURIComponent(code), {
+        method: "DELETE",
+        headers: { authorization: "Bearer " + await token() }
+      });
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      loadCodes();
+    } catch (_) {}
+  }));
   const status = $("#discountStatus");
   const setStatus = (text, kind) => { if (status) { status.textContent = text || ""; status.className = "status" + (kind ? " " + kind : ""); } };
   $("#dPercent")?.addEventListener("input", event => {
@@ -3291,7 +3395,7 @@ const homeInFlight = new Set();
 let editorHistory = false;
 
 function loadHomeData() {
-  [["storeState", loadStoreState], ["orders", loadOrders], ["reviews", loadReviews], ["numbers", loadNumbers]].forEach(pair => {
+  [["storeState", loadStoreState], ["orders", loadOrders], ["reviews", loadReviews], ["numbers", loadNumbers], ["discounts", loadCodes]].forEach(pair => {
     const key = pair[0];
     const loader = pair[1];
     if (state[key + "Ready"] || homeInFlight.has(key)) return;

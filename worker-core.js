@@ -2244,6 +2244,117 @@ async function handleAdminStoreStatus(request, env) {
   return visitJson({ closed: !!state.closed, updatedAt: state.updatedAt, updatedBy: state.updatedBy || "" }, 200, request);
 }
 
+/* ---------------- أكواد الخصم ----------------
+   The codes are his: this side only stores what he types in the panel and answers whether a
+   code a customer typed is usable. A code is percentage or a fixed amount, with an optional
+   minimum order, an optional last day, an optional usage cap and an on/off switch. Nothing here
+   invents a code, and a code that is off, expired, used up or below its minimum adds nothing. */
+async function ensureDiscountCodes(env) {
+  if (!env || !env.VISITS_DB) return null;
+  await env.VISITS_DB.prepare("CREATE TABLE IF NOT EXISTS discount_codes (code TEXT PRIMARY KEY, kind TEXT NOT NULL, value REAL NOT NULL, min_order REAL, expires_on TEXT, usage_limit INTEGER, used INTEGER NOT NULL DEFAULT 0, enabled INTEGER NOT NULL DEFAULT 1, created_at INTEGER NOT NULL)").run();
+  return env.VISITS_DB;
+}
+function codeRow(row) {
+  return {
+    code: String(row.code || ""), kind: String(row.kind || "percent"), value: Number(row.value) || 0,
+    minOrder: row.min_order == null ? null : Number(row.min_order),
+    expiresOn: row.expires_on ? String(row.expires_on) : "",
+    usageLimit: row.usage_limit == null ? null : Number(row.usage_limit),
+    used: Number(row.used) || 0, enabled: Number(row.enabled) !== 0
+  };
+}
+function codeDiscount(row, subtotal) {
+  const amount = Number(subtotal) || 0;
+  if (row.kind === "percent") return Math.min(amount, Math.round(amount * (Number(row.value) || 0) / 100));
+  return Math.min(amount, Math.round(Number(row.value) || 0));
+}
+/* GET /api/admin/discount-codes — owner only. The list he manages. */
+async function handleAdminDiscountCodes(request, env) {
+  const auth = await adminEmailFromRequest(request);
+  if (auth.error) return visitJson({ error: auth.error }, auth.status || 401, request);
+  if (request.method === "GET") {
+    const db = await ensureDiscountCodes(env).catch(() => null);
+    if (!db) return visitJson({ items: [] }, 200, request);
+    try {
+      const result = await db.prepare("SELECT * FROM discount_codes ORDER BY created_at DESC LIMIT 200").all();
+      return visitJson({ items: (result.results || []).map(codeRow) }, 200, request);
+    } catch (error) {
+      return visitJson({ items: [], error: safeErrorMessage(error) }, 200, request);
+    }
+  }
+  if (request.method === "POST") {
+    let body = {};
+    try { body = await request.json(); } catch (_) { return visitJson({ error: "Invalid JSON" }, 400, request); }
+    const code = String(body.code || "").trim().toUpperCase();
+    const kind = String(body.kind || "percent") === "amount" ? "amount" : "percent";
+    const value = Number(body.value);
+    if (!code || !(value > 0)) return visitJson({ error: "اكتب الكود وقيمته." }, 400, request);
+    if (kind === "percent" && value > 90) return visitJson({ error: "النسبة لازم تكون 90٪ أو أقل." }, 400, request);
+    const db = await ensureDiscountCodes(env).catch(() => null);
+    if (!db) return visitJson({ error: "التخزين مش متاح دلوقتي." }, 503, request);
+    const minOrder = body.minOrder == null || body.minOrder === "" ? null : Number(body.minOrder);
+    const usageLimit = body.usageLimit == null || body.usageLimit === "" ? null : Number(body.usageLimit);
+    const expiresOn = body.expiresOn ? String(body.expiresOn).slice(0, 10) : null;
+    try {
+      await db.prepare("INSERT INTO discount_codes (code, kind, value, min_order, expires_on, usage_limit, used, enabled, created_at) VALUES (?,?,?,?,?,?,0,1,?) ON CONFLICT(code) DO UPDATE SET kind=excluded.kind, value=excluded.value, min_order=excluded.min_order, expires_on=excluded.expires_on, usage_limit=excluded.usage_limit")
+        .bind(code, kind, value, minOrder, expiresOn, usageLimit, Date.now()).run();
+      return visitJson({ ok: true, code: code }, 200, request);
+    } catch (error) {
+      return visitJson({ error: "تعذر حفظ الكود: " + safeErrorMessage(error) }, 503, request);
+    }
+  }
+  if (request.method === "PATCH") {
+    let body = {};
+    try { body = await request.json(); } catch (_) { return visitJson({ error: "Invalid JSON" }, 400, request); }
+    const code = String(body.code || "").trim().toUpperCase();
+    if (!code) return visitJson({ error: "الكود ناقص." }, 400, request);
+    const db = await ensureDiscountCodes(env).catch(() => null);
+    if (!db) return visitJson({ error: "التخزين مش متاح دلوقتي." }, 503, request);
+    try {
+      await db.prepare("UPDATE discount_codes SET enabled = ? WHERE code = ?").bind(body.enabled ? 1 : 0, code).run();
+      return visitJson({ ok: true }, 200, request);
+    } catch (error) {
+      return visitJson({ error: safeErrorMessage(error) }, 503, request);
+    }
+  }
+  if (request.method === "DELETE") {
+    const code = String((new URL(request.url)).searchParams.get("code") || "").trim().toUpperCase();
+    if (!code) return visitJson({ error: "الكود ناقص." }, 400, request);
+    const db = await ensureDiscountCodes(env).catch(() => null);
+    if (!db) return visitJson({ error: "التخزين مش متاح دلوقتي." }, 503, request);
+    try {
+      await db.prepare("DELETE FROM discount_codes WHERE code = ?").bind(code).run();
+      return visitJson({ ok: true }, 200, request);
+    } catch (error) {
+      return visitJson({ error: safeErrorMessage(error) }, 503, request);
+    }
+  }
+  return visitJson({ error: "Method not allowed" }, 405, request);
+}
+/* GET /api/discount-code?code=X&subtotal=Y — public. Answers yes or no, and why not. */
+async function handleDiscountCode(request, env, url) {
+  const code = String(url.searchParams.get("code") || "").trim().toUpperCase();
+  const subtotal = Number(url.searchParams.get("subtotal")) || 0;
+  if (!code) return visitJson({ ok: false, reason: "empty" }, 200, request);
+  const db = await ensureDiscountCodes(env).catch(() => null);
+  if (!db) return visitJson({ ok: false, reason: "unavailable" }, 200, request);
+  try {
+    const row = await db.prepare("SELECT * FROM discount_codes WHERE code = ?").bind(code).first();
+    if (!row) return visitJson({ ok: false, reason: "unknown" }, 200, request);
+    const entry = codeRow(row);
+    if (!entry.enabled) return visitJson({ ok: false, reason: "off" }, 200, request);
+    if (entry.expiresOn) {
+      const today = new Date().toISOString().slice(0, 10);
+      if (entry.expiresOn < today) return visitJson({ ok: false, reason: "expired" }, 200, request);
+    }
+    if (entry.usageLimit != null && entry.used >= entry.usageLimit) return visitJson({ ok: false, reason: "used-up" }, 200, request);
+    if (entry.minOrder != null && subtotal < entry.minOrder) return visitJson({ ok: false, reason: "min", minOrder: entry.minOrder }, 200, request);
+    return visitJson({ ok: true, code: entry.code, kind: entry.kind, value: entry.value, discount: codeDiscount(entry, subtotal) }, 200, request);
+  } catch (error) {
+    return visitJson({ ok: false, reason: "unavailable" }, 200, request);
+  }
+}
+
 /* GET /api/bundle-signals — public, aggregate only. The product page needs to know which
    products really shared an order with this one, and how often a product sells, so the
    «عادة ما يتم شراؤها معًا» pair is the shop's own data instead of a guess. It returns counts
@@ -4552,6 +4663,8 @@ async function serveStore(request, env, ctx) {
     if (url.pathname === "/api/admin/onesignal-key") return handleOneSignalKey(request, env);
     if (url.pathname === "/api/product-view-count") return handleProductViewCount(request, env);
     if (url.pathname === "/api/bundle-signals") return handleBundleSignals(request, env);
+    if (url.pathname === "/api/admin/discount-codes") return handleAdminDiscountCodes(request, env);
+    if (url.pathname === "/api/discount-code") return handleDiscountCode(request, env, url);
     if (url.pathname === "/api/traffic-source") return handleTrafficSource(request, env);
     if (url.pathname === "/api/store-events") return handleStoreEvents(request, env);
     if (url.pathname === "/api/store-events-clear") return handleStoreEventClears(request, env);
