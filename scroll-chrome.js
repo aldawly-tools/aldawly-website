@@ -83,7 +83,8 @@ function addStyles(){
   css+=rule("header.masthead.dawly-header-pinned .nav-link svg","width:13px!important;height:13px!important;flex:none!important");
   /* the search suggestions drop below the whole slim band, not over its nav row */
   css+=rule("header.masthead.dawly-header-pinned #dawlySearchSuggestions,header.masthead.dawly-header-pinned .dawly-search-suggestions",
-    "top:calc(100% + var(--dawly-slim-gap,0px))!important");
+    "position:fixed!important;top:calc(var(--dawly-hdr-h,0px) + 6px)!important;"+
+    "left:12px!important;right:12px!important;width:auto!important;max-width:none!important;z-index:10060!important");
   /* ---- the slim pinned band (home header) ---- */
   css+=rule("header.head.dawly-header-pinned .hrow","height:42px!important;gap:8px!important");
   css+=rule("header.head.dawly-header-pinned .logo","font-size:20px!important");
@@ -106,10 +107,7 @@ function ensureSpacer(){
 }
 /* how far the suggestions have to drop to clear the slim band */
 function syncSuggestionGap(){
-  var form=header.querySelector(".search-form");
-  if(!form)return;
-  var gap=Math.round(header.getBoundingClientRect().bottom-form.getBoundingClientRect().top-form.offsetHeight+6);
-  header.style.setProperty("--dawly-slim-gap",Math.max(0,gap)+"px");
+  header.style.setProperty("--dawly-hdr-h",Math.round(header.getBoundingClientRect().height)+"px");
 }
 function pin(){
   if(pinned)return;
