@@ -2164,7 +2164,11 @@ function autoDiscountsCard() {
       '<button class="switchish" type="button" data-ad-toggle="qty:' + tier.items + '" data-on="' + (tier.enabled ? "1" : "0") + '">' + (tier.enabled ? "شغّال" : "موقوف") + "</button></div>";
   };
   const total = draft.total || { minAmount: 0, percent: 0, enabled: false };
-  return '<div class="card-block"><div class="dhead"><h2>الخصومات التلقائية</h2><span class="hint">بتشتغل لوحدها في السلة</span></div>' +
+  const head = '<div class="card-block"><div class="dhead"><h2>الخصومات التلقائية</h2><span class="hint">بتشتغل لوحدها في السلة</span></div>';
+  /* Nothing to type into until the saved numbers are in: a card that paints first and reloads a
+     second later would swallow a percentage he started typing. */
+  if (!state.autoDiscountsReady) return head + '<p class="hint">بنجيب الإعدادات…</p></div>';
+  return head +
     '<p class="ad-summary' + (active.length ? "" : " is-off") + '">' + esc(summary) + "</p>" +
     '<p class="flabel">خصم حسب عدد القطع</p>' +
     draft.qty.map(tierRow).join("") +
