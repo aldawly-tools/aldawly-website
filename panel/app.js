@@ -2148,8 +2148,16 @@ function renderOrdersInPlace(fresh) {
   if (chips) chips.innerHTML = orderChipsHtml();
   const list = document.querySelector(".olist");
   if (!list) return;
+  /* Only the new orders that belong to the filter he is looking at go in; the chips are
+     recounted either way, so the counts never disagree with the rows. */
+  const visible = fresh.filter(order => orderFilter === "all" || orderStatusOf(order) === orderFilter);
+  if (!visible.length) return;
+  /* The first order of the day lands in a list that is still showing the empty state, so
+     that message goes before the card is inserted. */
+  const empty = list.querySelector(".empty");
+  if (empty) empty.remove();
   const before = list.getBoundingClientRect().height;
-  list.insertAdjacentHTML("afterbegin", fresh.map(orderCard).join(""));
+  list.insertAdjacentHTML("afterbegin", visible.map(orderCard).join(""));
   const after = list.getBoundingClientRect().height;
   const grew = after - before;
   if (grew > 0 && window.scrollY > 8) window.scrollBy(0, grew);
