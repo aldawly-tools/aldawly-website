@@ -34,3 +34,13 @@
 
 /push-key.html
   Cache-Control: no-cache, no-store, must-revalidate, max-age=0
+
+/*.webmanifest
+  Content-Type: application/manifest+json
+  Cache-Control: public, max-age=600
+
+/panel/sw.js
+  Cache-Control: no-cache, no-store, must-revalidate, max-age=0
+
+/install-app.js
+  Cache-Control: public, max-age=600

@@ -447,10 +447,15 @@ header.head.dawly-header-pinned{position:fixed!important;top:0!important;left:0!
 header.head.dawly-header-pinned.dawly-scroll-away{transform:translateY(-100%)!important}
 @media(prefers-reduced-motion:reduce){header.head.dawly-header-pinned{transition:none!important}}
 </style>
-<link rel="manifest" href="/manifest.webmanifest?v=png-real-20261113">
+<link rel="manifest" href="/manifest.webmanifest?v=pwa-20261213">
 <link rel="icon" href="/assets/app-icon-192.png" type="image/png" sizes="192x192">
 <link rel="icon" href="/assets/app-icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/app-icon-192.png">
+<link rel="apple-touch-icon" sizes="512x512" href="/assets/app-icon-512.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="الدولي">
 <meta name="theme-color" content="#0b0d10">
 <link rel="stylesheet" href="/assistant-widget.css?v=07be06fe">
 <style>
@@ -788,6 +793,14 @@ document.addEventListener('keydown', function(e){ if(e.key==='Escape' && QO) qui
   <p class="fabout">الدولي — عدد أصلية ومستوردة: عدد يدوية وعدد كهربائية وأدوات قياس ومستلزمات ورش، أصلية ومستوردة من ماركات زي <bdi dir="ltr">WÜRTH · WERA · KNIPEX · BETA · USAG · HAZET</bdi></p>
   <p class="fabout">بنشحن لكل محافظات مصر، والطلب والاستفسار على واتساب.</p>
   <div class="frow"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 4h4l2 5-2.4 1.6a12.4 12.4 0 0 0 4.8 4.8L15 13l5 2v4a1 1 0 0 1-1.1 1A16.2 16.2 0 0 1 4 5.1 1 1 0 0 1 5 4z"/></svg><span dir="ltr" style="text-align:right">01024787222 · 01002878301</span></div>
+  <div class="installrow" id="installRow" hidden style="margin-top:14px;display:flex;flex-direction:column;gap:8px;align-items:flex-start">
+    <button class="installbtn" id="installApp" type="button" hidden style="display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border:1px solid #2a333d;border-radius:999px;background:#12161b;color:#f2f5f8;font-family:inherit;font-size:12.5px;font-weight:900;cursor:pointer">
+      <span aria-hidden="true">⬇︎</span> ثبّت التطبيق
+    </button>
+    <p class="installnote" id="installAppNote" hidden style="margin:0;color:#8b96a2;font-size:12px;font-weight:700;line-height:1.9;max-width:340px">
+      على الآيفون: اضغط زرار المشاركة <bdi dir="ltr">⬆︎</bdi> تحت في سفاري، وبعدها اختار «إضافة إلى الشاشة الرئيسية».
+    </p>
+  </div>
 </div></footer>
 
 <script src="/firebase-config.js?v=1b44a628" defer></script><script src="/onesignal-init.js?v=9f8de5df" defer></script><script src="/voice-search.js?v=bdb8c3ba" defer></script><script src="/search-core.js?v=08d039df" defer></script><script src="/order-review-ask.js?v=ba917a8e" defer></script><script src="/favorites.js?v=183ae48c" defer></script><script src="/assistant-widget.js?v=8a1f3c7" defer></script><script type="module" src="/product-inline-piece.js?v=af119fe6"></script><script>
@@ -1611,6 +1624,7 @@ document.getElementById('fabPush').addEventListener('click',pushOptIn);
 <link rel="stylesheet" href="/card-design.css?v=ebd46f50">
 <script type="module" src="/owner-visits.js?v=1" defer></script>
 <script src="/scroll-chrome.js?v=fe15d6d8" defer></script>
+<script src="/install-app.js?v=1" defer></script>
 </body>
 </html>
 
