@@ -956,3 +956,22 @@ button.metric.metric-btn .metric-go{position:absolute;inset-inline-end:10px;top:
 /* سطر الخصم على كارت الطلب: لما الإجمالي أقل من مجموع السطور، الكارت بيقول السبب. */
 .ototal.odiscount span{color:#8a5a00}
 .ototal.odiscount b{color:#a86400}
+
+/* كارت المنتج بقى جواه زرار «تعديل السعر»، فالكارت ملفوف في حاوية تحمل الزرار. */
+.pcard-wrap{position:relative;display:block;min-width:0}
+.pcard-wrap .pcard{width:100%}
+.pquick-price{display:block;width:100%;margin-top:6px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-family:inherit;font-size:12px;font-weight:800;cursor:pointer}
+.pquick-price:active{background:#f2efea}
+
+/* شيت تعديل السعر: خفيف، نص الشاشة، فوق أي حاجة تانية. */
+.psheet-backdrop{position:fixed;inset:0;z-index:9000;background:rgba(20,18,16,.45);display:flex;align-items:flex-end;justify-content:center;padding:0}
+.psheet{width:min(460px,100%);background:var(--card);border-radius:16px 16px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 40px rgba(0,0,0,.25)}
+.psheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.psheet-head b{font-size:15px}
+.psheet-x{border:0;background:transparent;font-size:16px;color:var(--muted);cursor:pointer;padding:4px 6px}
+.psheet-name{margin:0 0 6px;font-size:13.5px;font-weight:800;color:var(--ink)}
+.psheet-now{margin:0 0 12px;font-size:12.5px;color:var(--muted)}
+.psheet-now b{color:var(--ink)}
+.psheet .finput{margin-bottom:10px}
+.psheet-actions{margin-top:6px}
+@media(min-width:701px){.psheet-backdrop{align-items:center}.psheet{border-radius:16px}}

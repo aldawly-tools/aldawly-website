@@ -582,12 +582,84 @@ function productCard(product) {
   const tags = [];
   if (brand) tags.push('<span class="tag brand">' + esc(brand) + "</span>");
   if (cat) tags.push('<span class="tag">' + esc(cat) + "</span>");
-  return '<button class="pcard' + (product.hiddenFromStore ? " is-hidden" : "") + '" type="button" data-edit="' + esc(idOf(product)) + '">' +
+  return '<div class="pcard-wrap">' +
+    '<button class="pcard' + (product.hiddenFromStore ? " is-hidden" : "") + '" type="button" data-edit="' + esc(idOf(product)) + '">' +
     '<img class="pthumb" src="' + esc(imageFor(product)) + '" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=\'' + PLACEHOLDER + '\'">' +
     '<div class="pbody"><div class="pname">' + esc(panelProductName(product.name)) + "</div>" +
       '<div class="prow">' + priceHtml + flags.join("") + "</div>" +
       (tags.length ? '<div class="ptags">' + tags.join("") + "</div>" : "") +
-    "</div><span class=\"pchev\" aria-hidden=\"true\">›</span></button>";
+    "</div><span class=\"pchev\" aria-hidden=\"true\">›</span></button>" +
+    '<button class="pquick-price" type="button" data-price-edit="' + esc(idOf(product)) + '">تعديل السعر</button>' +
+    "</div>";
+}
+
+/* تعديل السعر من غير ما يفتح المنتج: شيت صغير فيه السعر الحالي وخانة والحفظ.
+   الحفظ بيمشي على نفس مسار الباتش بتاع الكتالوج، وبيحدّث نسخة قاعدة البيانات كمان،
+   فالسعر يتغير في اللستة وفي المتجر مرة واحدة. */
+function priceSheetHtml(product) {
+  const price = priceOf(product);
+  const current = price.kind === "inquiry" ? "السعر عند الاستفسار" : money(price.base) + " ج.م";
+  return '<div class="psheet-backdrop" id="priceSheet">' +
+    '<div class="psheet" role="dialog" aria-modal="true" aria-labelledby="psheetTitle">' +
+      '<div class="psheet-head"><b id="psheetTitle">تعديل السعر</b><button class="psheet-x" type="button" data-price-close aria-label="إغلاق">✕</button></div>' +
+      '<p class="psheet-name">' + esc(panelProductName(product.name)) + "</p>" +
+      '<p class="psheet-now">السعر الحالي: <b>' + esc(current) + "</b></p>" +
+      '<label class="flabel" for="psheetPrice">السعر الجديد (ج.م)</label>' +
+      '<input class="finput" id="psheetPrice" type="number" min="1" step="1" inputmode="numeric" value="' + esc(price.kind === "inquiry" ? "" : price.base) + '">' +
+      '<p class="status" id="psheetStatus"></p>' +
+      '<div class="psheet-actions"><button class="btn primary wide" type="button" data-price-save="' + esc(idOf(product)) + '">حفظ السعر</button></div>' +
+    "</div></div>";
+}
+
+function openPriceSheet(id) {
+  const product = state.products.find(item => idOf(item) === String(id));
+  if (!product) return;
+  closePriceSheet();
+  document.body.insertAdjacentHTML("beforeend", priceSheetHtml(product));
+  const sheet = document.getElementById("priceSheet");
+  const input = document.getElementById("psheetPrice");
+  sheet.addEventListener("click", event => {
+    if (event.target === sheet || event.target.closest("[data-price-close]")) closePriceSheet();
+  });
+  const save = sheet.querySelector("[data-price-save]");
+  save.addEventListener("click", () => savePrice(id, save));
+  if (input) {
+    input.focus();
+    input.select();
+    input.addEventListener("keydown", event => { if (event.key === "Enter") { event.preventDefault(); savePrice(id, save); } });
+  }
+}
+
+function closePriceSheet() {
+  const sheet = document.getElementById("priceSheet");
+  if (sheet) sheet.remove();
+}
+
+async function savePrice(id, button) {
+  const input = document.getElementById("psheetPrice");
+  const status = document.getElementById("psheetStatus");
+  const say = (text, kind) => { if (status) { status.textContent = text || ""; status.className = "status" + (kind ? " " + kind : ""); } };
+  const value = Math.round(Number(String(input && input.value || "").replace(/[^0-9.]/g, "")));
+  if (!(value > 0)) { say("اكتب سعر أكبر من صفر.", "err"); return; }
+  const product = state.products.find(item => idOf(item) === String(id));
+  if (!product) { say("المنتج مش موجود.", "err"); return; }
+  if (button) { button.disabled = true; button.textContent = "بيحفظ…"; }
+  say("جارٍ حفظ السعر…");
+  try {
+    await commitCatalogueUpdate({ patches: [{ id: String(id), fields: { price: String(value) } }] });
+    /* The admin copy is the mirror: a failure there must not look like a failed save. */
+    let warning = "";
+    try { await setDoc(doc(db, "products", String(id)), { price: String(value) }, { merge: true }); }
+    catch (error) { warning = "اتحفظ في المتجر، لكن نسخة قاعدة البيانات ما اتحدثتش."; }
+    state.products = state.products.map(item => idOf(item) === String(id) ? Object.assign({}, item, { price: String(value) }) : item);
+    closePriceSheet();
+    toast("السعر بقى " + money(value) + " ج.م", warning ? "err" : "ok");
+    render();
+    if (warning) setTimeout(() => toast(warning, "err"), 3400);
+  } catch (error) {
+    say("تعذر حفظ السعر: " + (error && error.message ? error.message : "خطأ"), "err");
+    if (button) { button.disabled = false; button.textContent = "حفظ السعر"; }
+  }
 }
 
 /* ---------- the same name rule the storefront uses ----------
@@ -3849,6 +3921,8 @@ function switchTab(tab) {
 
 $("#view").addEventListener("click", event => {
   const target = event.target;
+  const priceEdit = target.closest("[data-price-edit]");
+  if (priceEdit) { openPriceSheet(priceEdit.dataset.priceEdit); return; }
   const edit = target.closest("[data-edit]");
   if (edit) {
     const product = state.products.find(item => idOf(item) === edit.dataset.edit);
