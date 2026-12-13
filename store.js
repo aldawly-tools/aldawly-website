@@ -1213,6 +1213,23 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     element.setAttribute("data-empty", empty ? "1" : "0");
   }
 
+  /* زر السلة العائم على الموبايل: هو المدخل الوحيد للسلة على الموبايل — أيقونة الهيدر
+     وتبويب السلة في الشريط السفلي بيتخفوا على نفس العرض، فالسلة مش بتتكرر في الشاشة. */
+  function syncFloatingCart(count, totalText) {
+    var btn = document.getElementById("floatingHomeCart");
+    if (!btn) return;
+    var total = btn.querySelector(".fhc-total");
+    if (!total) {
+      total = document.createElement("span");
+      total.className = "fhc-total";
+      btn.appendChild(total);
+    }
+    var badge = document.getElementById("floatingHomeCartCount");
+    if (badge) { badge.textContent = arabicDigits(count); badge.hidden = count <= 0; badge.setAttribute("data-empty", count > 0 ? "0" : "1"); }
+    total.textContent = count > 0 ? (totalText || "") : "";
+    btn.setAttribute("data-empty", count > 0 ? "0" : "1");
+    btn.setAttribute("aria-label", count > 0 ? "سلة المشتريات — " + arabicDigits(count) + " قطعة" : "سلة المشتريات");
+  }
   function renderCart(skipPersist) {
     // إزالة أي معرّفات قديمة/روابط منتجات لم تعد موجودة من السلة بعد تحميل الكتالوج.
     // لا ننظف السلة عندما تكون قائمة المنتجات فارغة مؤقتًا أثناء بدء تحميل الصفحة.
@@ -1293,6 +1310,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     });
     const totalBox = document.getElementById("cartTotal");
     const pricing = cartPricing();
+    syncFloatingCart(count, pricing.pricedCount ? money(pricing.total) : "");
     const summary = '<div class="cart-summary-count"><span>عدد المنتجات: <strong>' + pricing.itemCount + '</strong></span><span>إجمالي القطع: <strong>' + count + '</strong></span></div>';
     const codeNote = pricing.discountKind === "auto" && pricing.code
       ? "الخصم التلقائى أعلى من كود " + escapeHtml(pricing.code) + " — الكود مش مطبق."
@@ -1862,6 +1880,8 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     }
     const cardQty = event.target.closest("[data-card-qty]");
     if (cardQty) {
+      event.preventDefault();
+      event.stopPropagation();
       const id = String(cardQty.dataset.cardQty || "");
       const line = cart.find(function(entry){ return String(entry.id) === id; });
       if (cardQty.dataset.delta === "-1") {
@@ -1878,6 +1898,10 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     }
     const add = event.target.closest("[data-add]");
     if (add) {
+      /* الزرار جوّه الكارت، والكارت نفسه ممكن يكون فيه لينك للمنتج: الدوسة على «أضف للسلة»
+         مبتعملش تنقل للصفحة التانية. */
+      event.preventDefault();
+      event.stopPropagation();
       const quickModal = document.getElementById("quickViewModal");
       if (quickModal && quickModal.classList.contains("is-open")) { quickModal.classList.remove("is-open"); document.body.classList.remove("quick-view-open"); }
       addToCart(add.dataset.add);

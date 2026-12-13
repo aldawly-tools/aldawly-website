@@ -419,6 +419,29 @@ html #cartDrawer #dawlyReviewAsk .dra-hint{color:#7c8894!important;-webkit-text-
  .dawly-app-dock .dock-cart-icon{position:relative;display:inline-flex}
  .dawly-app-dock .dock-count{position:absolute;top:-5px;right:-9px;min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:#c8101e;color:#fff;font:800 9px/16px Arial,sans-serif}
  .dawly-app-dock .dock-count[hidden]{display:none}
+/* على الموبايل: سلة واحدة بس — زر عائم فوق الشريط السفلي، من غير أيقونة في الهيدر
+   ومن غير تبويب سلة في الشريط. الفاضي مش بيظهر خالص. */
+@media(max-width:700px){
+ #cartBtn,#dawlyDockCart{display:none!important}
+ .dawly-app-dock{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ .dawly-app-dock.has-fav-dock{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+ #floatingHomeCart{
+  position:fixed!important;right:12px!important;bottom:calc(80px + env(safe-area-inset-bottom,0px))!important;z-index:10058!important;
+  display:inline-flex!important;align-items:center!important;gap:9px!important;height:52px!important;padding:0 15px!important;
+  border:0!important;border-radius:999px!important;background:#c8101e!important;color:#fff!important;
+  font:900 13px/1 Cairo,Arial,sans-serif!important;box-shadow:0 10px 24px rgba(0,0,0,.42)!important;cursor:pointer!important
+ }
+ #floatingHomeCart[data-empty="1"]{display:none!important}
+ #floatingHomeCart svg{width:22px!important;height:22px!important;stroke:#fff!important;fill:none!important}
+ #floatingHomeCart .fc-count{
+  position:absolute!important;top:-7px!important;right:-8px!important;min-width:18px!important;height:18px!important;padding:0 4px!important;
+  border-radius:99px!important;background:#fff!important;color:#c8101e!important;font:900 10px/18px Arial,sans-serif!important;text-align:center!important
+ }
+ #floatingHomeCart .fc-icon{position:relative!important;display:inline-flex!important}
+ #floatingHomeCart .fhc-total{white-space:nowrap!important;color:#fff!important}
+ body.has-quickbar #floatingHomeCart{opacity:0!important;pointer-events:none!important}
+}
+@media(min-width:701px){#floatingHomeCart{display:none!important}}
  /* keep the floating controls clear of the bar */
  .fabwrap{bottom:calc(78px + env(safe-area-inset-bottom,0px))!important}
  #dawlyBotLauncher{bottom:calc(78px + env(safe-area-inset-bottom,0px))!important}
@@ -752,6 +775,10 @@ document.getElementById('qoSend').addEventListener('click', quickOrderSend);
 document.getElementById('qoOverlay').addEventListener('click', function(e){ if(e.target===this) quickOrderClose(); });
 document.addEventListener('keydown', function(e){ if(e.key==='Escape' && QO) quickOrderClose(); });
 </script>
+<button type="button" id="floatingHomeCart" data-empty="1" aria-label="سلة المشتريات">
+ <span class="fc-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.6L21 8H6M10 21a1 1 0 1 0 0-2 1 1 0 0 0 0 2ZM18 21a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z"/></svg><span class="fc-count" id="floatingHomeCartCount" hidden>0</span></span>
+ <span class="fhc-total"></span>
+</button>
 <nav class="dawly-app-dock" id="homeDock" aria-label="التنقل السريع">
  <a class="is-active" href="/" aria-label="الرئيسية"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7M5 9v12h14V9M9 21v-7h6v7"/></svg><span>الرئيسية</span></a>
  <button type="button" id="dawlyDockCategories" aria-label="الأقسام"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>الأقسام</span></button>
@@ -929,14 +956,15 @@ function rowHTML(p){
   /* The row gives the text everything the photo and the two buttons do not take,
      so the name and the category get the room that is actually there instead of a
      fixed column width. The price sits with the text, never squeezed by the buttons. */
+  var cr=cur(p);
   return '<div class="row product-card"><a class="thumb" href="/product?id='+p.id+'"><img src="'+esc(imgOf(p))+'" alt="" loading="lazy"></a>'+
   '<div class="rtext"><a href="/product?id='+p.id+'"><h3>'+esc(cleanName(p.name))+'</h3></a><span class="meta">'+esc((p.brand||'').replace(/[()]/g,'').trim()||'الدولي')+' · '+esc(p.catGroup||p.cat||'')+'</span><span class="p product-price">'+priceHTML(p)+discountTag(p)+'</span></div>'+
-  '<div class="racts"><button class="rowadd" type="button" data-add="'+esc(String(p.id))+'" aria-label="أضف للسلة">+</button><a class="wabtn" data-ord="1" data-ord-id="'+esc(String(p.id))+'" data-ord-count="1" data-ord-name="'+esc(cleanName(p.name))+'" href="'+waLink(orderText(p))+'" aria-label="اطلب على واتساب">'+waIcon()+'</a></div></div>';
+  '<div class="racts">'+(cr.now===null?'':'<button class="rowadd" type="button" data-add="'+esc(String(p.id))+'" aria-label="أضف للسلة">+</button>')+'<a class="wabtn" data-ord="1" data-ord-id="'+esc(String(p.id))+'" data-ord-count="1" data-ord-name="'+esc(cleanName(p.name))+'" href="'+waLink(orderText(p))+'" aria-label="اطلب على واتساب">'+waIcon()+'</a></div></div>';
 }
 function cardHTML(p){
   var c=cur(p),u='/product?id='+p.id;
   return '<div class="pcard product-card"><a class="pimg" href="'+u+'"><img src="'+esc(imgOf(p))+'" alt="" loading="lazy">'+(c.pct?'<span class="badge">خصم '+c.pct+'٪</span>':'')+'</a>'+
-  '<div class="pbody"><a href="'+u+'"><span class="pname">'+esc(cleanName(p.name))+'</span></a><span class="pprice product-price">'+priceHTML(p)+'</span><div class="pbtns"><button class="padd" type="button" data-add="'+esc(String(p.id))+'" aria-label="أضف للسلة">+</button><a class="pbtn" data-ord="1" data-ord-id="'+esc(String(p.id))+'" data-ord-count="1" data-ord-name="'+esc(cleanName(p.name))+'" href="'+waLink(orderText(p))+'">'+waIcon()+' اطلب</a></div></div></div>';
+  '<div class="pbody"><a href="'+u+'"><span class="pname">'+esc(cleanName(p.name))+'</span></a><span class="pprice product-price">'+priceHTML(p)+'</span><div class="pbtns">'+(c.now===null?'':'<button class="padd" type="button" data-add="'+esc(String(p.id))+'" aria-label="أضف للسلة">+</button>')+'<a class="pbtn" data-ord="1" data-ord-id="'+esc(String(p.id))+'" data-ord-count="1" data-ord-name="'+esc(cleanName(p.name))+'" href="'+waLink(orderText(p))+'">'+waIcon()+' اطلب</a></div></div></div>';
 }
 function chipsHTML(){
   document.getElementById('chips').innerHTML=GROUPS.map(function(g){
@@ -1268,11 +1296,22 @@ function toast(msg){
   t.textContent=msg; t.classList.add('on');
   clearTimeout(t._h); t._h=setTimeout(function(){t.classList.remove('on')},1900);
 }
+function syncFloatingCart(){
+  var btn=document.getElementById('floatingHomeCart'); if(!btn)return;
+  var units=cartUnits(),t=cartTotals();
+  var badge=document.getElementById('floatingHomeCartCount');
+  if(badge){badge.textContent=arDig(units);badge.hidden=!units;badge.setAttribute('data-empty',units?'0':'1')}
+  var tot=btn.querySelector('.fhc-total');
+  if(tot)tot.textContent=units&&t.priced?moneyAr(t.total):'';
+  btn.setAttribute('data-empty',units?'0':'1');
+  btn.setAttribute('aria-label',units?'سلة المشتريات — '+arDig(units)+' قطعة':'سلة المشتريات');
+}
 function renderCart(){
   var box=document.getElementById('cartItems'),badge=document.getElementById('cartCount');
   var units=cartUnits();
   if(badge){badge.textContent=units;badge.hidden=!units}
   var t=cartTotals();
+  syncFloatingCart();
   if(box){
     if(!CART.length){
       box.innerHTML='<div class="cdempty">السلة فاضية.<br><a class="link" href="/products" style="display:inline-block;margin-top:10px">تصفح كل المنتجات ←</a></div>';
@@ -1295,7 +1334,7 @@ function renderCart(){
     var afterHtml='';
     if(t.items){
       if(!t.priced)afterHtml='<div class="cdline" style="'+totalRowStyle+'"><span style="'+totalLabelStyle+'">الأسعار</span><b style="'+totalValueStyle+'">عند الاستفسار</b></div>';
-      else afterHtml='<div class="cdline cd-after" style="'+totalRowStyle+'"><span style="'+totalLabelStyle+'">بعد الخصم</span><b style="'+totalValueStyle+'color:#eef1f4!important">'+moneyAr(t.total)+'</b></div>'+(t.priced<t.items?'<small>بعض المنتجات سعرها عند الاستفسار</small>':'');
+      else afterHtml='<div class="cdline cd-after" style="'+totalRowStyle+'"><span style="'+totalLabelStyle+'">'+((t.autoDiscount>0||(t.orig&&t.orig>t.total))?'بعد الخصم':'الإجمالي')+'</span><b style="'+totalValueStyle+'color:#eef1f4!important">'+moneyAr(t.total)+'</b></div>'+(t.priced<t.items?'<small>بعض المنتجات سعرها عند الاستفسار</small>':'');
     }
     var beforeHtml=(t.orig&&t.orig>t.total)?'<div class="cdline cd-before" style="'+totalRowStyle+'"><span style="'+totalLabelStyle+'">قبل الخصم</span><s style="'+totalValueStyle+'color:#aeb8c3!important;text-decoration:line-through!important">'+moneyAr(t.orig)+'</s></div>':'';
     var autoRow=t.autoDiscount>0?'<div class="cdline cd-auto" style="'+totalRowStyle+'"><span style="'+totalLabelStyle+'">خصم تلقائى'+(t.autoPercent>0?' '+arDig(t.autoPercent)+'٪':'')+'</span><b style="'+totalValueStyle+'color:#eef1f4!important">- '+moneyAr(t.autoDiscount)+'</b></div>':'';
@@ -1500,7 +1539,7 @@ function submitOrder(){
 document.addEventListener('click',function(e){
   var t=e.target; if(!t||!t.closest)return;
   var add=t.closest('[data-add]');
-  if(add){e.preventDefault();addToCart(add.getAttribute('data-add'));return}
+  if(add){e.preventDefault();e.stopPropagation();addToCart(add.getAttribute('data-add'));return}
   var q=t.closest('[data-q]');
   if(q){
     var id=q.getAttribute('data-id'),delta=Number(q.getAttribute('data-q'));
@@ -1514,6 +1553,7 @@ document.addEventListener('click',function(e){
   }
 });
 document.getElementById('cartBtn').addEventListener('click',function(){openCart('review')});
+document.getElementById('floatingHomeCart').addEventListener('click',function(){openCart('review')});
 document.getElementById('cartClose').addEventListener('click',closeCart);
 document.getElementById('cartOverlay').addEventListener('click',closeCart);
 document.getElementById('toDetails').addEventListener('click',function(){if(CART.length)showStep('details')});

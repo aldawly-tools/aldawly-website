@@ -12197,3 +12197,20 @@ html body > aside#cartDrawer.cart-drawer{
 html body > aside#cartDrawer.cart-drawer.open{transform:translate3d(0,0,0) !important}
 html body > aside#cartDrawer.cart-drawer>.drawer-head,
 html body > aside#cartDrawer.cart-drawer>.cdhead{position:sticky !important;top:0 !important;z-index:4 !important;background:inherit !important}
+
+@media(max-width:700px){
+  /* سلة واحدة على الموبايل: زر عائم بدل أيقونة الهيدر وتبويب السلة في الشريط السفلي */
+  #openCart,#cartBtn,#dawlyDockCart{display:none!important}
+  .dawly-app-dock{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+  .dawly-app-dock.has-fav-dock{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+  .floating-home-cart{
+    right:12px!important;bottom:calc(80px + env(safe-area-inset-bottom,0px))!important;
+    width:auto!important;height:52px!important;border-radius:999px!important;
+    display:inline-flex!important;align-items:center!important;gap:9px!important;padding:0 15px!important
+  }
+  .floating-home-cart svg{width:22px!important;height:22px!important}
+  .floating-home-cart .fhc-total{font:900 13px/1 Cairo,Arial,sans-serif!important;color:#fff!important;white-space:nowrap!important}
+  .floating-home-cart[data-empty="1"]{display:none!important}
+  /* الشريط السفلى بيقول نفس الكلام، فالاتنين مش بيظهروا مع بعض */
+  body.has-quickbar .floating-home-cart{opacity:0!important;pointer-events:none!important}
+}
