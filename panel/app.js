@@ -3539,6 +3539,94 @@ function storeSwitchCard() {
   "</section>";
 }
 
+/* إشعارات الموبايل: هو اللي بيلزق مفتاح OneSignal بنفسه، ويجرّب الإشعار، ويشوف حالة الجهاز.
+   المفتاح بيتخزن على السيرفر (D1) وبيتبعت للمخدم لما يبعت إشعار. */
+function pushCard() {
+  return '<div class="card-block" id="pushCard">' +
+    '<div class="dhead"><h2>إشعارات الموبايل</h2><span class="hint">OneSignal</span></div>' +
+    '<p class="hint" id="pushStatus">بنجيب حالة الإشعارات…</p>' +
+    '<label class="flabel" for="pushKey">مفتاح OneSignal (App API key)</label>' +
+    '<div class="codegen-row"><input class="finput" id="pushKey" type="password" placeholder="os_v2_app_…" autocomplete="off" spellcheck="false">' +
+      '<button class="btn ghost" id="savePushKey" type="button">حفظ المفتاح</button></div>' +
+    '<p class="hint">المفتاح ده هو اللي بيخلي الموقع يبعت الإشعار على تليفونك. مفيش حد يقدر يقراه بعد الحفظ، لا أنا ولا إنت.</p>' +
+    '<div class="editor-actions"><button class="btn ghost" id="testPush" type="button">إرسال إشعار تجريبي</button>' +
+      '<a class="btn ghost" href="/push-optin.html" target="_blank" rel="noopener">فعّل الإشعارات على الجهاز ده</a></div>' +
+    '<p class="status" id="pushResult"></p></div>';
+}
+
+function wirePush() {
+  const status = $("#pushStatus");
+  const result = $("#pushResult");
+  const say = (node, text, kind) => { if (node) { node.textContent = text || ""; if (kind) node.className = "status " + kind; } };
+  async function refreshStatus() {
+    if (!status) return;
+    try {
+      const response = await fetchWithTimeout("/api/admin/onesignal-key?diag=1", {
+        cache: "no-store",
+        headers: { accept: "application/json", authorization: "Bearer " + await token() }
+      }, 9000);
+      const data = await response.json().catch(() => ({}));
+      if (data && data.error) { say(status, "مش قادر أقرا الحالة: " + data.error); return; }
+      if (!data || !data.configured) { say(status, "مفيش مفتاح محفوظ. الصق المفتاح من OneSignal تحت واحفظه."); return; }
+      const answer = data.appRead && data.appRead.status;
+      const verdict = answer === 200
+        ? "OneSignal قابلة المفتاح ✅"
+        : answer
+          ? "OneSignal رفضت المفتاح (رد " + answer + ") — اعمل مفتاح جديد والصقه هنا."
+          : "معرفتش أسأل OneSignal دلوقتي.";
+      say(status, "مفتاح محفوظ بيبدأ بـ " + String(data.keyPrefix || "") + "… — " + verdict);
+    } catch (error) {
+      say(status, "تعذر قراءة حالة الإشعارات.");
+    }
+  }
+  $("#savePushKey")?.addEventListener("click", async () => {
+    const field = $("#pushKey");
+    const key = String(field && field.value || "").trim();
+    if (!key) { say(result, "الصق المفتاح الأول.", "err"); return; }
+    say(result, "بنجرب المفتاح ونحفظه…");
+    try {
+      const response = await fetchWithTimeout("/api/admin/onesignal-key", {
+        method: "POST",
+        headers: { "content-type": "application/json", accept: "application/json", authorization: "Bearer " + await token() },
+        body: JSON.stringify({ key })
+      }, 12000);
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.ok) { say(result, "المفتاح مش مقبول: " + (data.error || ("رد " + response.status)), "err"); return; }
+      if (field) field.value = "";
+      say(result, "اتحفظ المفتاح. بجرب الإشعار…", "ok");
+      const test = await fetchWithTimeout("/api/admin/onesignal-key", {
+        method: "POST",
+        headers: { "content-type": "application/json", accept: "application/json", authorization: "Bearer " + await token() },
+        body: JSON.stringify({ test: true })
+      }, 12000);
+      const sent = await test.json().catch(() => ({}));
+      const push = sent && sent.push || {};
+      say(result, push.sent
+        ? "الإشعار التجريبي اتبعت. لو مش وصل، اضغط «فعّل الإشعارات على الجهاز ده» الأول."
+        : "المفتاح اتحفظ بس الإرسال فشل: " + (push.reason || "سبب غير معروف"), push.sent ? "ok" : "err");
+      refreshStatus();
+    } catch (error) {
+      say(result, "تعذر حفظ المفتاح دلوقتي.", "err");
+    }
+  });
+  $("#testPush")?.addEventListener("click", async () => {
+    say(result, "بيبعت إشعار تجريبي…");
+    try {
+      const response = await fetchWithTimeout("/api/admin/onesignal-key", {
+        method: "POST",
+        headers: { "content-type": "application/json", accept: "application/json", authorization: "Bearer " + await token() },
+        body: JSON.stringify({ test: true })
+      }, 12000);
+      const data = await response.json().catch(() => ({}));
+      const push = data && data.push || {};
+      say(result, push.sent ? "الإشعار التجريبي اتبعت." : "الإرسال فشل: " + (push.reason || "سبب غير معروف"), push.sent ? "ok" : "err");
+    } catch (error) {
+      say(result, "تعذر إرسال الإشعار التجريبي.", "err");
+    }
+  });
+  refreshStatus();
+}
+
 function homeScreen() {
   const data = state.numbers || {};
   const stats = (data.visits || {}).stats || {};
@@ -3582,6 +3670,7 @@ function homeScreen() {
       (state.reviewsError ? '<p class="hint">التقييمات مش مقروءة لسه: قواعد Firebase محتاجة تنشر.</p>' : "") + "</div>" +
     '<div class="card-block"><h2>آخر الطلبات</h2><div class="olist-home">' + latestRows + "</div>" +
       '<button class="linklike more" type="button" data-goto-tab="orders">كل الطلبات</button></div>' +
+    pushCard() +
   "</section>";
 }
 
@@ -3616,7 +3705,7 @@ function render() {
     return;
   }
   if (tabbar) tabbar.hidden = false;
-  if (state.tab === "home") view.innerHTML = homeScreen();
+  if (state.tab === "home") { view.innerHTML = homeScreen(); wirePush(); }
   else if (state.tab === "products") view.innerHTML = productsScreen();
   else if (state.tab === "discounts") { view.innerHTML = discountsScreen(); wireDiscounts(); }
   else if (state.tab === "orders") view.innerHTML = ordersScreen();
