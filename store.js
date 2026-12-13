@@ -606,12 +606,39 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     const scrollArea = cartDrawer && cartDrawer.querySelector(".cart-scroll-area");
     if (scrollArea) scrollArea.scrollTop = 0;
   }
+  /* The site header paints above the drawer (z-index 40 against the drawer's 30), so the drawer
+     is pushed down to start where the header ends and its close row is never underneath it.
+     Measured, not assumed: the header is a different height at every width, and it scrolls away
+     on the pages where it is not pinned, which is exactly when the drawer can use the top. */
+  function drawerHeaderOffset() {
+    const header = document.querySelector("header.masthead, .masthead, header.site-header, #siteHeader");
+    if (!header) return 0;
+    const style = window.getComputedStyle(header);
+    if (style.display === "none" || style.visibility === "hidden" || style.opacity === "0") return 0;
+    const rect = header.getBoundingClientRect();
+    if (rect.height < 8) return 0;
+    const covered = Math.min(rect.bottom, window.innerHeight);
+    return covered > 0 ? Math.round(covered) : 0;
+  }
+  function syncDrawerOffset() {
+    if (!cartDrawer) return;
+    cartDrawer.style.setProperty("--dawly-drawer-top", drawerHeaderOffset() + "px");
+  }
   function setDrawer(open) {
+    if (open) syncDrawerOffset();
     cartDrawer.classList.toggle("open", open);
     cartOverlay.classList.toggle("open", open);
     document.body.style.overflow = open ? "hidden" : "";
     if (open) document.getElementById("closeCart").focus();
   }
+  /* While it is open, the drawer keeps following the header: scrolling the page under it, or a
+     resize that changes the header's height, must not slide the close button back under it. */
+  window.addEventListener("scroll", function () {
+    if (cartDrawer && cartDrawer.classList.contains("open")) syncDrawerOffset();
+  }, { passive: true });
+  window.addEventListener("resize", function () {
+    if (cartDrawer && cartDrawer.classList.contains("open")) syncDrawerOffset();
+  });
   function renderHomeShelves() {
     function card(item, index) {
       const imagePriority = isHomePage && index === 0 ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';

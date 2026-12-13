@@ -7516,3 +7516,21 @@ article.product-card.home-shelf-card .product-info,
 .detail-image-thumb{border-radius:10px!important}.detail-image-thumb.active{border-color:var(--dawly-red)!important}
 @media(max-width:760px){.product-card,.home-shelf-card,.home-offer-card{border-radius:12px!important}.product-card .product-info,.home-shelf-card .product-info,.home-offer-card .product-info{padding:9px!important;gap:6px!important}.product-card .product-name,.home-shelf-card .product-name,.home-offer-card .product-name{font-size:12px!important;line-height:1.5!important}.product-card .product-price strong,.home-shelf-card .product-price strong,.home-offer-card .product-price strong{font-size:16px!important}.product-detail-layout{padding:12px!important;gap:14px!important;border-radius:15px!important}.product-detail-image{border-radius:13px!important}}
 @media(prefers-reduced-motion:reduce){.product-card,.home-shelf-card,.home-offer-card,.product-card img,.home-shelf-card img{transition:none!important}}
+
+
+/* The drawer starts where the site header ends, so its close row is never painted under the
+   header. The offset is measured when the drawer opens and while it stays open (see store.js);
+   when the header has scrolled away the offset is 0 and the drawer takes the whole height. */
+html body aside#cartDrawer.cart-drawer{
+  top: var(--dawly-drawer-top, 0px) !important;
+  bottom: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+}
+html body aside#cartDrawer.cart-drawer>.drawer-head,
+html body aside#cartDrawer.cart-drawer>.cdhead{
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 3 !important;
+  background: inherit !important;
+}
