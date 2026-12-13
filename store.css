@@ -7562,4 +7562,20 @@ body.cart-open .head{
 .cart-code-msg.is-err{color:#b70e1b}
 
 /* Nothing between the drawer and the document may turn its fixed position into an absolute one. */
-html body > aside#cartDrawer.cart-drawer{position:fixed !important;inset-inline:auto 0 !important;top:0 !important;bottom:0 !important;height:100dvh !important;max-height:100dvh !important}
+html body > aside#cartDrawer.cart-drawer{
+  position:fixed !important;
+  inset:0 0 0 auto !important;
+  left:auto !important;
+  right:0 !important;
+  width:min(420px,92vw) !important;
+  max-width:92vw !important;
+  height:100vh !important;
+  height:100dvh !important;
+  max-height:100dvh !important;
+  margin:0 !important;
+  border-radius:0 !important;
+  transform:translate3d(103%,0,0) !important;
+}
+html body > aside#cartDrawer.cart-drawer.open{transform:translate3d(0,0,0) !important}
+html body > aside#cartDrawer.cart-drawer>.drawer-head,
+html body > aside#cartDrawer.cart-drawer>.cdhead{position:sticky !important;top:0 !important;z-index:4 !important;background:inherit !important}
