@@ -63,6 +63,11 @@ function addStyles(){
  '.dawly-fav-entry .dawly-fav-entry-count[hidden]{display:none!important}',
  '.dawly-fav-entry.is-away{opacity:0;visibility:hidden;transform:translateY(-8px);pointer-events:none}',
  '@media(prefers-reduced-motion:reduce){.dawly-fav-entry{transition:none}.dawly-fav-entry.is-away{opacity:1;visibility:visible;transform:none;pointer-events:auto}}',
+ /* the home page cards: the heart sits in the empty corner of the white photo block,
+    on the opposite side from the discount badge, clear of the price and the two buttons */
+ '.pcard .dawly-favorite-toggle{inset-inline-start:auto;inset-inline-end:8px;top:8px;width:34px;height:34px;font-size:23px;border-color:#e6eaee;box-shadow:0 2px 9px #17202b1f}',
+ '.pcard .dawly-favorite-toggle.is-saved{border-color:#f1b8bc}',
+ '@media(min-width:701px){.pcard .dawly-favorite-toggle{width:38px;height:38px;font-size:26px}}',
  '.dawly-fav-detail{grid-column:1/-1;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;padding:12px 16px;border:1px solid #e2e5e9;border-radius:12px;background:#fff;color:#20252b;font:900 14px/1.3 Cairo,Tahoma,Arial,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}',
  '.dawly-fav-detail .dawly-fav-detail-heart{font:900 17px/1 Arial,sans-serif;color:#8a929b}',
  '.dawly-fav-detail.is-saved{border-color:#f1b8bc;background:#fff5f5;color:#c8101e}',
@@ -185,6 +190,8 @@ function pop(btn){
  btn.classList.add("is-pop");
 }
 function mountCard(card){
+ /* the compact list rows (kit contents, search results) are not cards */
+ if(card.classList.contains("row"))return;
  if(card.dataset.favoriteReady==="1"){
   var existing=card.querySelector(".dawly-favorite-toggle");
   if(existing&&existing._paint)existing._paint();
@@ -233,6 +240,11 @@ function mountCard(card){
 function scan(root){
  var cards=(root||document).querySelectorAll(".product-card");
  for(var i=0;i<cards.length;i++)mountCard(cards[i]);
+}
+/* the home page draws its card rows after the products arrive, so anything that appears
+   later gets its heart on the same pass */
+function scanIfNew(){
+ if(document.querySelector('.product-card:not([data-favorite-ready="1"])'))scheduleScan();
 }
 var scanTimer=null;
 function scheduleScan(root){
@@ -355,8 +367,7 @@ function boot(){
   syncBadges(false);
   if(tries>30)clearInterval(wait);
  },400);
- var grid=document.getElementById("productGrid");
- if(grid&&window.MutationObserver)new MutationObserver(function(){scheduleScan(grid)}).observe(grid,{childList:true,subtree:true});
+ if(window.MutationObserver)new MutationObserver(scanIfNew).observe(document.body,{childList:true,subtree:true});
  ensureDetailObserver();
  window.addEventListener("dawly-favorites-updated",refreshAll);
  window.addEventListener("storage",function(e){if(!e.key||e.key===KEY)refreshAll()});
