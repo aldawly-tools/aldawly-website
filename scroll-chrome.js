@@ -58,6 +58,13 @@ function closeOpenMenus(){
     var closer=document.getElementById("closeMobileMenu");
     if(closer)closer.click();
   }
+  /* the desktop categories dropdown would otherwise hang under a header that is gone */
+  var brandsMenu=document.getElementById("headerBrandsMenu");
+  var brandsToggle=document.getElementById("headerBrandsToggle");
+  if(brandsMenu&&!brandsMenu.hidden){
+    brandsMenu.hidden=true;
+    if(brandsToggle)brandsToggle.setAttribute("aria-expanded","false");
+  }
 }
 function hide(){
   if(away)return;
