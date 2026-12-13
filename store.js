@@ -2009,12 +2009,15 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
           (entry._docId !== undefined && String(entry._docId) === String(line.id));
       });
       if (!item) return null;
-      const parsedPrice = cartLinePricing(item, line).current;
+      const linePricing = cartLinePricing(item, line);
+      const parsedPrice = linePricing.current;
       return {
         name: cleanOrderProductName(item.name),
         qty: Number(line.qty || 0),
         unitPrice: parsedPrice === null ? "عند الاستفسار" : money(parsedPrice),
         unitPriceAmount: parsedPrice,
+        unitBasePrice: linePricing.base,
+        discountPercent: linePricing.percent,
         image: item.image || item.imageUrl || item.photo || "",
         imageId: getProductImageId(item) || "",
         code: item.sku || item.code || item.model || item.partNumber || "",

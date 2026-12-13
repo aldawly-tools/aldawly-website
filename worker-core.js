@@ -1977,11 +1977,17 @@ async function ensureOrderTable(env) {
 }
 
 function cleanOrderItem(item) {
+  const numberOrNull = value => (typeof value === "number" && Number.isFinite(value) && value > 0) ? value : null;
   return {
     name: String(item && item.name || "منتج").slice(0, 160),
     qty: Math.max(1, Math.min(99, Number(item && item.qty) || 1)),
     unitPrice: String(item && item.unitPrice || "عند الاستفسار").slice(0, 80),
-    unitPriceAmount: typeof (item && item.unitPriceAmount) === "number" && Number.isFinite(item.unitPriceAmount) ? item.unitPriceAmount : null,
+    unitPriceAmount: numberOrNull(item && item.unitPriceAmount),
+    /* The price before the discount and the percentage that was applied, so the panel can show
+       what the customer actually saw on the line: unit price, the struck-through original and
+       the line total. */
+    unitBasePrice: numberOrNull(item && item.unitBasePrice),
+    discountPercent: Math.max(0, Math.min(90, Number(item && item.discountPercent) || 0)),
     code: String(item && item.code || "").slice(0, 80),
     brand: String(item && item.brand || "").slice(0, 80)
   };

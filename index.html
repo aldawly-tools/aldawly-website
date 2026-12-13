@@ -1132,8 +1132,9 @@ function buildOrderDraft(){
 
   var orderItems=CART.map(function(line){
     var item=cartFind(line.id); if(!item)return null;
-    var price=linePricing(item,line).current;
+    var pr=linePricing(item,line),price=pr.current;
     return {name:cleanName(item.name),qty:Number(line.qty||0),unitPrice:price===null?'عند الاستفسار':moneyAr(price),unitPriceAmount:price,
+      unitBasePrice:pr.base,discountPercent:pr.percent,
       image:imgOf(item)?'https://aldawly-website.pages.dev'+imgOf(item):'',imageId:item.imageId?String(item.imageId):'',
       code:pCode(item),brand:pBrand(item)};
   }).filter(Boolean);

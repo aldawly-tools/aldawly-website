@@ -2061,7 +2061,26 @@ function orderCard(order) {
   const items = Array.isArray(order.items) ? order.items : [];
   /* Every order on this site finishes in WhatsApp; the flag says so on the card. */
   const fromWhatsApp = order.source === "whatsapp" || !!order.whatsappStatus;
-  const rows = items.map(item => '<li><span>' + esc(item.name || ("منتج " + (item.id || ""))) + "</span><b>×" + esc(item.qty || 1) + "</b></li>").join("");
+  /* Each line carries its own arithmetic: the unit price, the original struck through when the
+     line had a discount, the discount percentage, and the line total, so the card adds up
+     visibly to the total at the bottom. */
+  const rows = items.map(item => {
+    const qty = Math.max(1, Number(item.qty) || 1);
+    const unit = itemPrice(item);
+    const baseRaw = Number(item.unitBasePrice);
+    const base = Number.isFinite(baseRaw) && baseRaw > 0 ? baseRaw : null;
+    const percent = Math.max(0, Math.min(90, Number(item.discountPercent) || 0));
+    const lineTotal = unit != null ? unit * qty : null;
+    const lineBase = base != null ? base * qty : null;
+    const unitText = unit != null ? money(unit) : "عند الاستفسار";
+    const lineText = lineTotal != null ? money(lineTotal) + " ج.م" : "عند الاستفسار";
+    return '<li class="oitem">' +
+      '<div class="oitem-top"><span class="oitem-name">' + esc(item.name || ("منتج " + (item.id || ""))) + "</span>" +
+        '<b class="oitem-line">' + lineText + "</b></div>" +
+      '<div class="oitem-sub"><span>' + esc(qty) + " × " + unitText + "</span>" +
+        (percent > 0 && lineBase != null ? "<s>" + money(lineBase) + "</s>" + '<i class="odisc">خصم ' + money(percent) + "٪</i>" : "") +
+      "</div></li>";
+  }).join("");
   const phone = String(order.customerPhone || "").replace(/[^0-9]/g, "");
   const wa = phone ? "https://wa.me/" + (phone.startsWith("0") ? "2" + phone : phone) : "";
   const options = Object.keys(ORDER_LABELS).map(key => '<option value="' + key + '"' + ((order.status || "new") === key ? " selected" : "") + ">" + ORDER_LABELS[key] + "</option>").join("");

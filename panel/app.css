@@ -823,3 +823,15 @@ button.metric.metric-btn .metric-go{position:absolute;inset-inline-end:10px;top:
 .osource{display:inline-block;margin-inline-start:auto;margin-inline-end:8px;border-radius:999px;padding:3px 9px;font-size:10.5px;font-weight:800;background:var(--line-2);color:var(--body);white-space:nowrap}
 .osource.is-wa{background:#e7f6ee;color:#0f7a4d}
 .ohead{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+
+/* ---------- order lines with their own arithmetic ----------
+   Name and line total on one row, then the sum that produced it: quantity × unit price, the
+   original struck through when the line had a discount, and the percentage. Stacks instead of
+   squeezing, so a long product name still reads at 390. */
+.oitems li.oitem{display:block;padding:8px 10px}
+.oitem-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.oitem-name{font-size:12.5px;font-weight:700;color:var(--ink);min-width:0}
+.oitem-line{font-size:12.5px;font-weight:900;color:var(--ink);white-space:nowrap}
+.oitem-sub{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:3px;font-size:11.5px;font-weight:700;color:#5b5b56}
+.oitem-sub s{color:var(--muted);font-weight:600}
+.odisc{font-style:normal;background:var(--red-soft);color:var(--red);border-radius:999px;padding:1px 7px;font-size:10.5px;font-weight:900}
