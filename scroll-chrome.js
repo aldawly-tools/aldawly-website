@@ -81,6 +81,9 @@ function addStyles(){
     "flex:0 0 auto!important;min-height:0!important;padding:5px 9px!important;font-size:11px!important;"+
     "line-height:1.15!important;white-space:nowrap!important;border-radius:8px!important;gap:4px!important");
   css+=rule("header.masthead.dawly-header-pinned .nav-link svg","width:13px!important;height:13px!important;flex:none!important");
+  /* the search suggestions drop below the whole slim band, not over its nav row */
+  css+=rule("header.masthead.dawly-header-pinned #dawlySearchSuggestions,header.masthead.dawly-header-pinned .dawly-search-suggestions",
+    "top:calc(100% + var(--dawly-slim-gap,0px))!important");
   /* ---- the slim pinned band (home header) ---- */
   css+=rule("header.head.dawly-header-pinned .hrow","height:42px!important;gap:8px!important");
   css+=rule("header.head.dawly-header-pinned .logo","font-size:20px!important");
@@ -101,6 +104,13 @@ function ensureSpacer(){
   if(header.parentNode)header.parentNode.insertBefore(spacer,header);
   return spacer;
 }
+/* how far the suggestions have to drop to clear the slim band */
+function syncSuggestionGap(){
+  var form=header.querySelector(".search-form");
+  if(!form)return;
+  var gap=Math.round(header.getBoundingClientRect().bottom-form.getBoundingClientRect().top-form.offsetHeight+6);
+  header.style.setProperty("--dawly-slim-gap",Math.max(0,gap)+"px");
+}
 function pin(){
   if(pinned)return;
   var sp=ensureSpacer();
@@ -116,6 +126,7 @@ function pin(){
     sp.style.display="none";
   }
   pinned=true;
+  syncSuggestionGap();
 }
 function unpin(){
   if(!pinned)return;
@@ -167,6 +178,6 @@ function onScroll(){
 if(reduce){addStyles();settle();return;}
 addStyles();
 window.addEventListener("scroll",onScroll,{passive:true});
-window.addEventListener("resize",function(){if(pinned){var sp=ensureSpacer();sp.style.height=(header.offsetHeight)+"px";}},{passive:true});
+window.addEventListener("resize",function(){if(pinned){var sp=ensureSpacer();sp.style.height=(header.offsetHeight)+"px";syncSuggestionGap();}},{passive:true});
 settle();
 })();
