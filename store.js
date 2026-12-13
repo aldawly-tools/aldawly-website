@@ -399,8 +399,15 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     const message = "\u0623\u0646\u0627 \u0639\u0627\u064a\u0632 \u0623\u0637\u0644\u0628: " + name +
       (priceText ? " \u2014 " + priceText : "") + "\n" +
       location.origin + "/product?id=" + encodeURIComponent(String(item.id));
+    const cardPrice = priceText ? String(priceText).replace(/\s*\u062c\s*\.?\s*\u0645\.?\s*$/, "") : "";
+    const cardAmount = Number(String(cardPrice).replace(/[^0-9.]/g, ""));
     return '<a class="dy-card-wa" href="https://wa.me/' + DY_CARD_WA + '?text=' + encodeURIComponent(message) +
-      '" target="_blank" rel="noopener" aria-label="\u0627\u0637\u0644\u0628 \u0639\u0644\u0649 \u0648\u0627\u062a\u0633\u0627\u0628">' + DY_WA_ICON + '</a>';
+      '" target="_blank" rel="noopener" data-ord="1" data-ord-id="' + escapeHtml(item.id) + '"' +
+      ' data-ord-name="' + escapeHtml(name) + '" data-ord-price="' + escapeHtml(cardPrice) + '"' +
+      ' data-ord-amount="' + (Number.isFinite(cardAmount) && cardAmount > 0 ? cardAmount : "") + '"' +
+      ' data-ord-code="' + escapeHtml(item.sku || item.code || item.model || "") + '"' +
+      ' data-ord-brand="' + escapeHtml(String(item.brand || "")) + '"' +
+      ' aria-label="\u0627\u0637\u0644\u0628 \u0639\u0644\u0649 \u0648\u0627\u062a\u0633\u0627\u0628">' + DY_WA_ICON + '</a>';
   }
 
   function isItemInCart(item) {

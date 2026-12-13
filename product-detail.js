@@ -592,11 +592,11 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
             const raw = String(row.dataset.bundlePrice == null ? "" : row.dataset.bundlePrice).trim();
             const price = raw ? Number(raw) : NaN;
             const shown = (row.dataset.bundleInquiry === "1" || !Number.isFinite(price) || price <= 0)
-              ? "السعر عند الاستفسار" : money(price) + " ج.م";
+              ? "السعر عند الاستفسار" : money(price);
             return "• " + name + " × 1 — " + shown;
           }).filter(Boolean);
           const text = ["السلام عليكم، عايز أطلب من الدولي:"] .concat(lines)
-            .concat([priced ? "الإجمالي: " + money(sum) + " ج.م" : "الإجمالي: بعد تأكيد الأسعار"])
+            .concat([priced ? "الإجمالي: " + money(sum) : "الإجمالي: بعد تأكيد الأسعار"])
             .concat(inquiry ? ["+ فيه بنود سعرها عند الاستفسار — ياريت تأكدولي سعرها."] : [])
             .join("\n");
           waLink.href = "https://wa.me/201024787222?text=" + encodeURIComponent(text);
