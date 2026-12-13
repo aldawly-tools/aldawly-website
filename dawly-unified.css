@@ -6578,6 +6578,23 @@ button.is-in-cart:disabled {
   opacity: 1 !important;
 }
 
+/* «في السلة» مش زرار مقفول: الضغط عليه بيزوّد قطعة، فلازم يبان شغال ويقبل الضغط. */
+.product-add-cart-prominent.is-in-cart.is-addable,
+button.is-in-cart.is-addable {
+  background: #c8101e !important;
+  border-color: #c8101e !important;
+  color: #fff !important;
+  cursor: pointer !important;
+  box-shadow: 0 6px 16px rgba(200,16,46,.22) !important;
+  opacity: 1 !important;
+}
+.product-add-cart-prominent.is-in-cart.is-addable *,
+button.is-in-cart.is-addable * {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+}
+
+
 /* Active top navigation: red text and underline, without changing the bar layout. */
 .main-nav .nav-link.active{background:transparent!important;color:#c8101e!important;border-radius:0!important;box-shadow:inset 0 -3px 0 #c8101e!important;margin:0!important;padding-inline:12px!important}
 .main-nav .nav-link.active svg,.main-nav .nav-link.active .red-mark{color:#c8101e!important}

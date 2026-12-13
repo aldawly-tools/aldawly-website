@@ -902,6 +902,19 @@ html #v3root#v3root .dy-card .dy-card-buy.is-in-cart *{
   color:#9a9a94 !important;
   -webkit-text-fill-color:#9a9a94 !important;
 }
+html #v3root#v3root .dy-card .dy-card-buy.is-in-cart.is-addable{
+  background:#c8101e !important;
+  border-color:#c8101e !important;
+  color:#fff !important;
+  -webkit-text-fill-color:#fff !important;
+  cursor:pointer !important;
+  box-shadow:0 8px 18px rgba(200,16,46,.2) !important;
+}
+html #v3root#v3root .dy-card .dy-card-buy.is-in-cart.is-addable *{
+  color:#fff !important;
+  -webkit-text-fill-color:#fff !important;
+}
+
 html #v3root#v3root .dy-card .dy-card-wa{
   flex:0 0 auto !important;
   width:50px !important;
