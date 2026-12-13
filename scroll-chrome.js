@@ -29,9 +29,16 @@ function ensureSpacer(){
 function pin(){
   if(pinned)return;
   var sp=ensureSpacer();
-  sp.style.height=header.offsetHeight+"px";
-  sp.style.display="block";
+  var height=header.offsetHeight;
   header.classList.add("dawly-header-pinned");
+  /* Only hold the height once the header has really left the flow, otherwise the
+     spacer would push the page down instead of keeping it still. */
+  if(window.getComputedStyle(header).position==="fixed"){
+    sp.style.height=height+"px";
+    sp.style.display="block";
+  }else{
+    sp.style.display="none";
+  }
   pinned=true;
 }
 function unpin(){
