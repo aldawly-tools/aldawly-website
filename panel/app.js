@@ -1708,6 +1708,16 @@ async function saveEditor(setStatus) {
     const priceText = String($("#ePrice").value || "").trim();
     const stockText = String($("#eStock").value || "").trim();
     const cat = String($("#eCat").value || "").trim();
+    /* The trade and family are read from the product as it is being saved, with the same rules
+       the storefront uses, so a product added tomorrow is classified with nothing typed for it. */
+    const toolFamily = (window.DAWLY_TOOL_FAMILIES && typeof window.DAWLY_TOOL_FAMILIES.classify === "function")
+      ? window.DAWLY_TOOL_FAMILIES.classify({
+          name: $("#eName") ? $("#eName").value : (previous && previous.name) || "",
+          cat: $("#eCat") ? $("#eCat").value : (previous && previous.cat) || "",
+          catGroup: $("#eCatGroup") ? $("#eCatGroup").value : (previous && previous.catGroup) || "",
+          brand: $("#eBrand") ? $("#eBrand").value : (previous && previous.brand) || ""
+        })
+      : { trade: "", family: "" };
     const product = {
       id,
       barcode: previous && String(previous.barcode || "").trim() ? String(previous.barcode).trim() : makeBarcode(id),
@@ -1739,6 +1749,11 @@ async function saveEditor(setStatus) {
       boughtWith: Array.isArray(editor.boughtWith)
         ? editor.boughtWith.map(String).filter(Boolean).slice(0, 2)
         : (previous && Array.isArray(previous.boughtWith) ? previous.boughtWith : []),
+      /* What the tool is, derived at save by the same rules the storefront reads, so a product
+         added tomorrow is classified with nothing typed for it. Empty means the rules could not
+         place it, and the page then shows no pair rather than a guess. */
+      toolTrade: toolFamily.trade,
+      toolFamily: toolFamily.family,
       updatedAt: serverTimestamp()
     };
     /* The commit is the save. Firestore is written afterwards and only best-effort: a quota
