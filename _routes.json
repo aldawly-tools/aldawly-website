@@ -23,5 +23,7 @@
     "/sitemap.xml",
     "/feed.xml"
   ],
-  "exclude": []
+  "exclude": [
+    "/apps/*"
+  ]
 }
