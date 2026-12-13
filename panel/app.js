@@ -49,6 +49,9 @@ const state = {
   orders: [],
   codes: [],
   codesReady: false,
+  autoDiscounts: null,
+  autoDiscountsReady: false,
+  adDraft: null,
   ordersReady: false,
   ordersError: null,
   ordersMirrorError: false,
@@ -2091,6 +2094,90 @@ async function loadCodes() {
   render();
 }
 
+/* ---------------- الخصومات التلقائية ----------------
+   From his voice note, as controls: quantity tiers (2 / 3 / 4+ items) and one cart-total tier.
+   Every field starts empty and every switch off, so the card exists without changing a single
+   cart until he types a percentage and turns that rule on himself. */
+function adEmpty() {
+  return {
+    qty: [
+      { items: 2, percent: 0, enabled: false },
+      { items: 3, percent: 0, enabled: false },
+      { items: 4, percent: 0, enabled: false }
+    ],
+    total: { minAmount: 0, percent: 0, enabled: false }
+  };
+}
+function adCopy(settings) {
+  const base = adEmpty();
+  const source = settings && typeof settings === "object" ? settings : {};
+  const qty = Array.isArray(source.qty) ? source.qty : [];
+  base.qty = base.qty.map(tier => {
+    const found = qty.filter(entry => entry && Number(entry.items) === tier.items)[0] || {};
+    return { items: tier.items, percent: Math.max(0, Math.min(90, Number(found.percent) || 0)), enabled: !!found.enabled };
+  });
+  const total = source.total && typeof source.total === "object" ? source.total : {};
+  base.total = {
+    minAmount: Math.max(0, Math.round(Number(total.minAmount) || 0)),
+    percent: Math.max(0, Math.min(90, Number(total.percent) || 0)),
+    enabled: !!total.enabled
+  };
+  return base;
+}
+async function loadAutoDiscounts() {
+  try {
+    const response = await fetchWithTimeout("/api/admin/auto-discounts", {
+      cache: "no-store",
+      headers: { accept: "application/json", authorization: "Bearer " + await token() }
+    }, 7000);
+    const payload = await response.json().catch(() => ({}));
+    state.autoDiscounts = adCopy(payload.settings);
+  } catch (_) {
+    state.autoDiscounts = adEmpty();
+  }
+  state.adDraft = adCopy(state.autoDiscounts);
+  state.autoDiscountsReady = true;
+  render();
+}
+function adSummary(draft) {
+  const parts = [];
+  (draft.qty || []).forEach(tier => {
+    if (!tier.enabled || !(Number(tier.percent) > 0)) return;
+    const label = tier.items === 2 ? "٢ قطع" : tier.items === 3 ? "٣ قطع" : "٤ قطع وأكتر";
+    parts.push(label + " ← خصم " + tier.percent + "٪");
+  });
+  if (draft.total && draft.total.enabled && Number(draft.total.percent) > 0) {
+    parts.push("أكتر من " + money(draft.total.minAmount) + " ج.م ← خصم " + draft.total.percent + "٪");
+  }
+  return parts;
+}
+function autoDiscountsCard() {
+  const draft = state.adDraft || adCopy(state.autoDiscounts);
+  const active = adSummary(draft);
+  const summary = active.length
+    ? "شغّال دلوقتى: " + active.join(" · ")
+    : "مفيش خصم تلقائى شغّال دلوقتى: كل الحقول فاضية وكل المفاتيح مقفولة، والسلة ما بتتغيرش خالص.";
+  const tierRow = tier => {
+    const label = tier.items === 2 ? "٢ قطع" : tier.items === 3 ? "٣ قطع" : "٤ قطع وأكتر";
+    return '<div class="adrow"><span class="adname">' + label + "</span>" +
+      '<span class="adfield"><input class="finput ad-pct" type="number" min="1" max="90" step="1" inputmode="numeric" placeholder="٪" data-ad-qty="' + tier.items + '" value="' + (tier.percent ? tier.percent : "") + '"><span class="adunit">٪</span></span>' +
+      '<button class="switchish" type="button" data-ad-toggle="qty:' + tier.items + '" data-on="' + (tier.enabled ? "1" : "0") + '">' + (tier.enabled ? "شغّال" : "موقوف") + "</button></div>";
+  };
+  const total = draft.total || { minAmount: 0, percent: 0, enabled: false };
+  return '<div class="card-block"><div class="dhead"><h2>الخصومات التلقائية</h2><span class="hint">بتشتغل لوحدها في السلة</span></div>' +
+    '<p class="ad-summary' + (active.length ? "" : " is-off") + '">' + esc(summary) + "</p>" +
+    '<p class="flabel">خصم حسب عدد القطع</p>' +
+    draft.qty.map(tierRow).join("") +
+    '<p class="flabel">خصم حسب إجمالى السلة</p>' +
+    '<div class="adrow"><span class="adname">أكتر من</span>' +
+      '<span class="adfield"><input class="finput ad-min" id="adTotalMin" type="number" min="0" step="1" inputmode="numeric" placeholder="جنيه" value="' + (total.minAmount ? total.minAmount : "") + '"><span class="adunit">ج.م</span></span>' +
+      '<span class="adfield"><input class="finput ad-pct" id="adTotalPct" type="number" min="1" max="90" step="1" inputmode="numeric" placeholder="٪" value="' + (total.percent ? total.percent : "") + '"><span class="adunit">٪</span></span>' +
+      '<button class="switchish" type="button" data-ad-toggle="total" data-on="' + (total.enabled ? "1" : "0") + '">' + (total.enabled ? "شغّال" : "موقوف") + "</button></div>" +
+    '<p class="hint">القاعدة مش بتشتغل غير لما تحط النسبة وتفتح المفتاح. لو العميل كتب كود خصم، الأعلى بس بين الكود والخصم التلقائى هو اللى بيتطبق — مش الاتنين مع بعض، والسلة بتقول أنهى واحد اشتغل. والإجمالى عمره ما ينزل لصفر: أقصى خصم بيوصّل الإجمالى لجنيه واحد.</p>' +
+    '<div class="editor-actions"><button class="btn primary wide" id="saveAutoDiscounts" type="button">حفظ الخصومات التلقائية</button></div>' +
+    '<p class="status" id="adStatus"></p></div>';
+}
+
 function codesCard() {
   const rows = (state.codes || []).map(entry => {
     const value = entry.kind === "percent" ? entry.value + "٪" : money(entry.value) + " ج.م";
@@ -2174,6 +2261,7 @@ function discountsScreen() {
   }).join("");
   return '<section class="wrap">' +
     '<div class="screen-head"><h1>الخصومات</h1><p>خصم على منتج واحد، أو خصم واحد على كل المنتجات أو قسم. السعر الأصلي مش بيتغير، والعميل بيشوف القديم مشطوب.</p></div>' +
+    autoDiscountsCard() +
     codesCard() +
     pdCard() +
     '<div class="card-block"><div class="dhead"><h2>خصم جماعي</h2><span class="hint">قسم واحد أو الكل</span></div>' +
@@ -2194,7 +2282,80 @@ function discountsScreen() {
   "</section>";
 }
 
+/* The card's own wiring. Typing only touches the draft, so a half-typed number is never saved;
+   a switch flips only when there is a percentage behind it, which is the same rule the server
+   enforces. */
+function wireAutoDiscounts() {
+  const status = $("#adStatus");
+  const say = (text, kind) => { if (status) { status.textContent = text || ""; status.className = "status" + (kind ? " " + kind : ""); } };
+  const draft = () => { if (!state.adDraft) state.adDraft = adCopy(state.autoDiscounts); return state.adDraft; };
+  const clamp = value => Math.max(0, Math.min(90, Math.round(Number(String(value).replace(/[^0-9]/g, "")) || 0)));
+  $$("[data-ad-qty]").forEach(input => input.addEventListener("input", () => {
+    const items = Number(input.dataset.adQty);
+    const tier = draft().qty.filter(entry => Number(entry.items) === items)[0];
+    if (!tier) return;
+    tier.percent = clamp(input.value);
+    /* a number taken away from a running rule stops the rule: no percentage, no discount */
+    if (!tier.percent) tier.enabled = false;
+  }));
+  $("#adTotalMin")?.addEventListener("input", event => {
+    const total = draft().total;
+    total.minAmount = Math.max(0, Math.round(Number(String(event.target.value).replace(/[^0-9]/g, "")) || 0));
+    if (!total.minAmount) total.enabled = false;
+  });
+  $("#adTotalPct")?.addEventListener("input", event => {
+    const total = draft().total;
+    total.percent = clamp(event.target.value);
+    if (!total.percent) total.enabled = false;
+  });
+  $$("[data-ad-toggle]").forEach(button => button.addEventListener("click", () => {
+    const key = String(button.dataset.adToggle || "");
+    const current = draft();
+    if (key === "total") {
+      if (!(Number(current.total.percent) > 0) || !(Number(current.total.minAmount) > 0)) {
+        return say("اكتب أقل مبلغ والنسبة الأول، وبعدها شغّل القاعدة.", "err");
+      }
+      current.total.enabled = !current.total.enabled;
+    } else {
+      const items = Number(key.split(":")[1]);
+      const tier = current.qty.filter(entry => Number(entry.items) === items)[0];
+      if (!tier) return;
+      if (!(Number(tier.percent) > 0)) return say("اكتب النسبة الأول، وبعدها شغّل القاعدة.", "err");
+      tier.enabled = !tier.enabled;
+    }
+    render();
+  }));
+  $("#saveAutoDiscounts")?.addEventListener("click", async () => {
+    const wanted = draft();
+    try {
+      const response = await fetch("/api/admin/auto-discounts", {
+        method: "POST",
+        headers: { "content-type": "application/json", authorization: "Bearer " + await token() },
+        body: JSON.stringify({ settings: wanted })
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok || !payload.ok) throw new Error(payload.error || ("HTTP " + response.status));
+      state.autoDiscounts = adCopy(payload.settings || wanted);
+      state.adDraft = adCopy(state.autoDiscounts);
+      render();
+      const fresh = $("#adStatus");
+      if (fresh) {
+        const running = adSummary(state.autoDiscounts);
+        fresh.textContent = running.length
+          ? "اتحفظت: " + running.join(" · ") + ". السلة بتطبّقها من دلوقتى."
+          : "اتحفظت، وكل المفاتيح مقفولة: مفيش خصم بيتطبق على أى سلة.";
+        fresh.className = "status ok";
+      }
+    } catch (error) {
+      say(String(error && error.message ? error.message : "تعذر الحفظ."), "err");
+    }
+  });
+}
+
 function wireDiscounts() {
+  wireAutoDiscounts();
+  if (!state.autoDiscountsReady) loadAutoDiscounts();
+  else if (!state.adDraft) state.adDraft = adCopy(state.autoDiscounts);
   $("#addCode")?.addEventListener("click", saveCode);
   $("#genCode")?.addEventListener("click", () => {
     const field = $("#codeText");

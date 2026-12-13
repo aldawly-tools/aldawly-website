@@ -2043,6 +2043,11 @@ async function handleOrderSave(request, env) {
     items,
     totalText: String(body.totalText || "").slice(0, 1000),
     productSubtotal: Math.max(0, Number(body.productSubtotal) || 0),
+    /* Which discount the cart actually took, and how much, so the order record matches what
+       the customer saw. Both are zero/empty while no automatic rule is on. */
+    discountAmount: Math.max(0, Number(body.discountAmount) || 0),
+    discountSource: String(body.discountSource || "").slice(0, 12),
+    autoDiscount: Math.max(0, Number(body.autoDiscount) || 0),
     totalIsComplete: !!body.totalIsComplete,
     status: "new",
     /* The site has one checkout: it hands the finished order to WhatsApp. Recording it here,
@@ -2356,6 +2361,117 @@ async function handleDiscountCode(request, env, url) {
   } catch (error) {
     return visitJson({ ok: false, reason: "unavailable" }, 200, request);
   }
+}
+
+/* ---------------- الخصومات التلقائية ----------------
+   From his voice note: a customer who adds 2, 3 or 4 items gets a discount on their own, and a
+   cart whose total passes an amount he types gets one too. Nothing here invents a percentage.
+   Every tier starts at zero and off, so until he types a number and switches the rule on the
+   storefront reads an empty list and no cart anywhere changes price. */
+const AUTO_DISCOUNT_KEY = "main";
+function autoDiscountDefaults() {
+  return {
+    qty: [
+      { items: 2, percent: 0, enabled: false },
+      { items: 3, percent: 0, enabled: false },
+      { items: 4, percent: 0, enabled: false }
+    ],
+    total: { minAmount: 0, percent: 0, enabled: false }
+  };
+}
+async function ensureAutoDiscounts(env) {
+  if (!env || !env.VISITS_DB) return null;
+  await env.VISITS_DB.prepare("CREATE TABLE IF NOT EXISTS auto_discounts (id TEXT PRIMARY KEY, payload TEXT NOT NULL, updated_at INTEGER, updated_by TEXT)").run();
+  return env.VISITS_DB;
+}
+/* A percentage is a whole number between 1 and 90; anything else reads as "no discount", so a
+   stray keystroke in the panel can never turn into a 5000% discount on a customer's cart. */
+function autoPercent(value) {
+  const number = Number(value);
+  if (!Number.isFinite(number) || number <= 0) return 0;
+  return Math.min(90, Math.round(number));
+}
+function autoMoney(value) {
+  const number = Number(value);
+  if (!Number.isFinite(number) || number <= 0) return 0;
+  return Math.round(number);
+}
+/* One shape for what is stored and what is read back, so a half-written row or an old payload
+   still comes out as a complete, inert set of rules. */
+function autoDiscountSettings(raw) {
+  const base = autoDiscountDefaults();
+  if (!raw || typeof raw !== "object") return base;
+  const qtyIn = Array.isArray(raw.qty) ? raw.qty : [];
+  base.qty = base.qty.map(function (tier) {
+    const found = qtyIn.filter(function (entry) { return entry && Number(entry.items) === tier.items; })[0] || {};
+    const percent = autoPercent(found.percent);
+    return { items: tier.items, percent: percent, enabled: !!found.enabled && percent > 0 };
+  });
+  const totalIn = raw.total && typeof raw.total === "object" ? raw.total : {};
+  const totalPercent = autoPercent(totalIn.percent);
+  const minAmount = autoMoney(totalIn.minAmount);
+  base.total = { minAmount: minAmount, percent: totalPercent, enabled: !!totalIn.enabled && totalPercent > 0 && minAmount > 0 };
+  return base;
+}
+async function readAutoDiscounts(env) {
+  const inert = { settings: autoDiscountDefaults(), updatedAt: 0, updatedBy: "" };
+  const db = await ensureAutoDiscounts(env).catch(function () { return null; });
+  if (!db) return inert;
+  try {
+    const row = await db.prepare("SELECT * FROM auto_discounts WHERE id = ?").bind(AUTO_DISCOUNT_KEY).first();
+    let parsed = null;
+    if (row && row.payload) { try { parsed = JSON.parse(row.payload); } catch (_) {} }
+    return {
+      settings: autoDiscountSettings(parsed),
+      updatedAt: row ? Number(row.updated_at) || 0 : 0,
+      updatedBy: row ? String(row.updated_by || "") : ""
+    };
+  } catch (_) {
+    return inert;
+  }
+}
+/* GET/POST /api/admin/auto-discounts — owner only. The card in the panel reads and writes here. */
+async function handleAdminAutoDiscounts(request, env) {
+  const auth = await adminEmailFromRequest(request);
+  if (auth.error) return visitJson({ error: auth.error }, auth.status || 401, request);
+  if (request.method === "GET") {
+    const current = await readAutoDiscounts(env);
+    return visitJson({ settings: current.settings, updatedAt: current.updatedAt, updatedBy: current.updatedBy }, 200, request);
+  }
+  if (request.method !== "POST") return visitJson({ error: "Method not allowed" }, 405, request);
+  let body = {};
+  try { body = await request.json(); } catch (_) { return visitJson({ error: "Invalid JSON" }, 400, request); }
+  const incoming = body && body.settings && typeof body.settings === "object" ? body.settings : body;
+  const qtyIn = incoming && Array.isArray(incoming.qty) ? incoming.qty : [];
+  const totalIn = incoming && incoming.total && typeof incoming.total === "object" ? incoming.total : {};
+  /* A switch with no percentage behind it is the half-set state he should never see on the
+     storefront, so it is refused here instead of being saved as a rule that does nothing. */
+  const onWithoutNumber = qtyIn.some(function (entry) {
+    return entry && entry.enabled && !(autoPercent(entry.percent) > 0);
+  }) || (!!totalIn.enabled && (!(autoPercent(totalIn.percent) > 0) || !(autoMoney(totalIn.minAmount) > 0)));
+  if (onWithoutNumber) return visitJson({ error: "اكتب النسبة الأول (وأقل مبلغ للقاعدة) وبعدها شغّل القاعدة." }, 400, request);
+  const wanted = autoDiscountSettings(incoming);
+  const db = await ensureAutoDiscounts(env).catch(function () { return null; });
+  if (!db) return visitJson({ error: "التخزين مش متاح دلوقتي." }, 503, request);
+  try {
+    await db.prepare("INSERT INTO auto_discounts (id, payload, updated_at, updated_by) VALUES (?,?,?,?) ON CONFLICT(id) DO UPDATE SET payload=excluded.payload, updated_at=excluded.updated_at, updated_by=excluded.updated_by")
+      .bind(AUTO_DISCOUNT_KEY, JSON.stringify(wanted), Date.now(), String(auth.email || "")).run();
+  } catch (error) {
+    return visitJson({ error: "تعذر حفظ الخصومات التلقائية: " + safeErrorMessage(error) }, 503, request);
+  }
+  return visitJson({ ok: true, settings: wanted }, 200, request);
+}
+/* GET /api/auto-discounts — public. Only the rules that are on and carry a percentage, so an
+   empty list is the whole answer while he has not set anything, and the cart has nothing to do. */
+async function handlePublicAutoDiscounts(request, env) {
+  if (request.method !== "GET") return visitJson({ error: "Method not allowed" }, 405, request);
+  const current = await readAutoDiscounts(env);
+  const settings = current.settings;
+  const qty = (settings.qty || []).filter(function (tier) { return tier.enabled && tier.percent > 0; })
+    .map(function (tier) { return { items: tier.items, percent: tier.percent }; });
+  const total = settings.total && settings.total.enabled && settings.total.percent > 0
+    ? { minAmount: settings.total.minAmount, percent: settings.total.percent } : null;
+  return visitJson({ qty: qty, total: total, updatedAt: current.updatedAt }, 200, request);
 }
 
 /* GET /api/bundle-signals — public, aggregate only. The product page needs to know which
@@ -4669,6 +4785,8 @@ async function serveStore(request, env, ctx) {
     if (url.pathname === "/api/bundle-signals") return handleBundleSignals(request, env);
     if (url.pathname === "/api/admin/discount-codes") return handleAdminDiscountCodes(request, env);
     if (url.pathname === "/api/discount-code") return handleDiscountCode(request, env, url);
+    if (url.pathname === "/api/admin/auto-discounts") return handleAdminAutoDiscounts(request, env);
+    if (url.pathname === "/api/auto-discounts") return handlePublicAutoDiscounts(request, env);
     if (url.pathname === "/api/traffic-source") return handleTrafficSource(request, env);
     if (url.pathname === "/api/store-events") return handleStoreEvents(request, env);
     if (url.pathname === "/api/store-events-clear") return handleStoreEventClears(request, env);

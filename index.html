@@ -1187,6 +1187,40 @@ function linePricing(p,line){
   }
   return cur(p);
 }
+/* الخصومات التلقائية: المتجر هو اللى بيقول القواعد، وطول ما هو مش حاطط نسبة ومشغّل القاعدة
+   اللي بيوصل هنا فاضي، فالسلة ما بتتغيرش خالص. */
+var AUTO_RULES={qty:[],total:null,ready:false},AUTO_RULES_ASKED=false;
+function autoDiscountFor(units,subtotal){
+  var amount=Math.max(0,Number(subtotal)||0),pieces=Math.max(0,Number(units)||0),none={amount:0,percent:0};
+  if(!amount||!AUTO_RULES.ready)return none;
+  var best=none;
+  (AUTO_RULES.qty||[]).forEach(function(tier){
+    var items=Math.max(0,Number(tier&&tier.items)||0),percent=Math.min(90,Math.max(0,Number(tier&&tier.percent)||0));
+    if(!(items>0)||!(percent>0)||pieces<items)return;
+    var value=Math.round(amount*percent/100);
+    if(value>best.amount)best={amount:value,percent:percent};
+  });
+  var totalRule=AUTO_RULES.total,totalPercent=Math.min(90,Math.max(0,Number(totalRule&&totalRule.percent)||0));
+  if(totalRule&&totalPercent>0&&amount>=(Number(totalRule.minAmount)||0)){
+    var value=Math.round(amount*totalPercent/100);
+    if(value>best.amount)best={amount:value,percent:totalPercent};
+  }
+  /* الإجمالى عمره ما ينزل لصفر: أقصى خصم بيوصّله لجنيه واحد */
+  best.amount=Math.max(0,Math.min(best.amount,Math.max(0,amount-1)));
+  return best;
+}
+function loadAutoRules(){
+  if(AUTO_RULES_ASKED)return;
+  AUTO_RULES_ASKED=true;
+  fetch('/api/auto-discounts',{headers:{accept:'application/json'},cache:'no-store'})
+    .then(function(r){return r.ok?r.json():null})
+    .then(function(p){
+      AUTO_RULES={qty:p&&Array.isArray(p.qty)?p.qty:[],total:p&&p.total&&typeof p.total==='object'?p.total:null,ready:true};
+      if(AUTO_RULES.qty.length||AUTO_RULES.total){try{renderCart()}catch(e){}}
+    })
+    .catch(function(){AUTO_RULES={qty:[],total:null,ready:true}});
+}
+loadAutoRules();
 function cartTotals(){
   var total=0,orig=0,priced=0,items=0,units=0;
   CART.forEach(function(l){
@@ -1197,7 +1231,8 @@ function cartTotals(){
     if(pr.base!==null)orig+=pr.base*l.qty;
     priced++;
   });
-  return {total:total,orig:orig,priced:priced,items:items,units:units};
+  var auto=autoDiscountFor(units,total);
+  return {total:total-auto.amount,orig:orig,priced:priced,items:items,units:units,autoDiscount:auto.amount,autoPercent:auto.percent};
 }
 function cartUnits(){var n=0;CART.forEach(function(l){if(cartFind(l.id))n+=l.qty});return n}
 function moneyAr(n){try{return DP.money(n,'ar-EG')+' ج.م'}catch(e){return fmt(n)}}
@@ -1239,7 +1274,8 @@ function renderCart(){
       else afterHtml='<div class="cdline cd-after" style="'+totalRowStyle+'"><span style="'+totalLabelStyle+'">بعد الخصم</span><b style="'+totalValueStyle+'color:#eef1f4!important">'+moneyAr(t.total)+'</b></div>'+(t.priced<t.items?'<small>بعض المنتجات سعرها عند الاستفسار</small>':'');
     }
     var beforeHtml=(t.orig&&t.orig>t.total)?'<div class="cdline cd-before" style="'+totalRowStyle+'"><span style="'+totalLabelStyle+'">قبل الخصم</span><s style="'+totalValueStyle+'color:#aeb8c3!important;text-decoration:line-through!important">'+moneyAr(t.orig)+'</s></div>':'';
-    totalEl.innerHTML='<span class="cdcount">'+arDig(t.items)+' منتج · '+arDig(t.units)+' قطعة</span><div class="cdtot" style="display:flex!important;flex-direction:column!important;gap:7px!important;width:100%!important;min-width:0!important">'+beforeHtml+afterHtml+'</div>';
+    var autoRow=t.autoDiscount>0?'<div class="cdline cd-auto" style="'+totalRowStyle+'"><span style="'+totalLabelStyle+'">خصم تلقائى'+(t.autoPercent>0?' '+arDig(t.autoPercent)+'٪':'')+'</span><b style="'+totalValueStyle+'color:#eef1f4!important">- '+moneyAr(t.autoDiscount)+'</b></div>':'';
+    totalEl.innerHTML='<span class="cdcount">'+arDig(t.items)+' منتج · '+arDig(t.units)+' قطعة</span><div class="cdtot" style="display:flex!important;flex-direction:column!important;gap:7px!important;width:100%!important;min-width:0!important">'+beforeHtml+autoRow+afterHtml+'</div>';
   }
   var toDetails=document.getElementById('toDetails');
   if(toDetails)toDetails.disabled=!CART.length;
@@ -1302,8 +1338,9 @@ function buildOrderDraft(){
   });
   if(bad||!blocks.length){alert('تعذر تحميل بيانات أحد المنتجات. حدّث الصفحة ثم راجع طلبك.');return null}
 
-  var totalText=pricing.priced===pricing.items?'إجمالي المنتجات: '+moneyAr(pricing.total)
-    :(pricing.priced?'مجموع المنتجات المسعّرة: '+moneyAr(pricing.total)+'\nبعض المنتجات سعرها عند الاستفسار':'الإجمالي النهائي بعد تأكيد الأسعار');
+  var autoLine=pricing.autoDiscount>0?'خصم تلقائى: - '+moneyAr(pricing.autoDiscount)+(pricing.autoPercent>0?' ('+arDig(pricing.autoPercent)+'٪)':'')+'\n':'';
+  var totalText=autoLine+(pricing.priced===pricing.items?'إجمالي المنتجات: '+moneyAr(pricing.total)
+    :(pricing.priced?'مجموع المنتجات المسعّرة: '+moneyAr(pricing.total)+'\nبعض المنتجات سعرها عند الاستفسار':'الإجمالي النهائي بعد تأكيد الأسعار'));
   var header=['🛒 طلب جديد من متجر الدولي','رقم الطلب: '+orderNumber,'العميل: '+customerName,'الهاتف: '+customerPhone,'العنوان: '+customerAddress,'عدد المنتجات: '+arDig(pricing.items),''].join('\n');
   var parts=[],curPart='';
   blocks.forEach(function(block){
@@ -1328,7 +1365,8 @@ function buildOrderDraft(){
 
   return {number:orderNumber,messages:messages,url:'https://wa.me/'+selectedAdmin+'?text='+encodeURIComponent(messages[0]),
     customerName:customerName,customerPhone:customerPhone,customerAddress:customerAddress,selectedAdmin:selectedAdmin,
-    orderItems:orderItems,totalText:totalText,productSubtotal:pricing.total,totalIsComplete:pricing.priced===pricing.items};
+    orderItems:orderItems,totalText:totalText,productSubtotal:pricing.total,totalIsComplete:pricing.priced===pricing.items,
+    discountAmount:pricing.autoDiscount||0,discountSource:pricing.autoDiscount>0?'auto':'',autoDiscount:pricing.autoDiscount||0};
 }
 function submitOrder(){
   var order=buildOrderDraft(); if(!order)return;
@@ -1361,7 +1399,8 @@ function submitOrder(){
   if(win){try{win.opener=null}catch(e){}}else if(link){link.focus()}
 
   var body={orderNumber:order.number,customerName:order.customerName,customerPhone:order.customerPhone,customerAddress:order.customerAddress,visitorId:cartVisitorId(),
-    items:order.orderItems,totalText:order.totalText,productSubtotal:order.productSubtotal,totalIsComplete:order.totalIsComplete};
+    items:order.orderItems,totalText:order.totalText,productSubtotal:order.productSubtotal,totalIsComplete:order.totalIsComplete,
+    discountAmount:order.discountAmount,discountSource:order.discountSource,autoDiscount:order.autoDiscount};
   function done(ok){
     if(btn){btn.disabled=false;btn.textContent='إرسال الطلب عبر واتساب'}
     var s=document.getElementById('checkoutWhatsappSummary');
