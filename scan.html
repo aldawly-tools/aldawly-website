@@ -117,4 +117,5 @@ $("installBtn").addEventListener("click",async()=>{
 });
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("/scan-service-worker.js").catch(e=>console.warn("PWA registration:",e)));
 if(window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone)$("installBtn").hidden=true;
-</script></body></html>
+</script><script src="/scroll-chrome.js?v=8ff7c199" defer></script>
+</body></html>

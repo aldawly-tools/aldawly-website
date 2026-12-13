@@ -441,6 +441,11 @@ html #cartDrawer #dawlyReviewAsk .dra-hint{color:#7c8894!important;-webkit-text-
 }
 .searchbox:focus-within{outline:2px solid rgba(255,255,255,.85);outline-offset:3px;box-shadow:0 0 22px rgba(255,255,255,.42)}
 @media (hover:none),(pointer:coarse){.searchbox:hover{outline-color:transparent;box-shadow:none}}
+
+/* the home header rides with the dock: pinned past its own height, then slides away */
+header.head.dawly-header-pinned{position:fixed!important;top:0!important;left:0!important;right:0!important;z-index:10050!important;transition:transform .22s ease!important;will-change:transform}
+header.head.dawly-header-pinned.dawly-scroll-away{transform:translateY(-100%)!important}
+@media(prefers-reduced-motion:reduce){header.head.dawly-header-pinned{transition:none!important}}
 </style>
 <link rel="manifest" href="/manifest.webmanifest?v=png-real-20261113">
 <link rel="icon" href="/assets/app-icon-192.png" type="image/png" sizes="192x192">
@@ -1366,6 +1371,7 @@ document.getElementById('fabPush').addEventListener('click',pushOptIn);
 </script>
 <link rel="stylesheet" href="/card-design.css?v=ebd46f50">
 <script type="module" src="/owner-visits.js?v=1" defer></script>
+<script src="/scroll-chrome.js?v=8ff7c199" defer></script>
 </body>
 </html>
 
