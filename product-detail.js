@@ -544,7 +544,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
         picks.map(function (product) { return '<span class="bundle-plus" aria-hidden="true">+</span>' + bundleCard(product, false); }).join("") +
         '</div><div class="bundle-foot"><div class="bundle-total"><span>الإجمالي</span><b data-bundle-total>—</b></div>' +
         '<div class="bundle-actions"><button type="button" class="bundle-add" data-bundle-add>أضف المختار للسلة</button>' +
-        '<a class="bundle-wa" data-bundle-wa target="_blank" rel="noopener" href="https://wa.me/201024787222">اطلب على واتساب</a></div></div></section>';
+        '<button class="bundle-wa" data-bundle-wa type="button">اطلب على واتساب</button></div></div></section>';
     }
     const bundleHtml = '<div id="bundleSlot">' + bundleBlockHtml(bundlePicks) + '</div>';
     /* One tap adds every ticked line through the shop's own add-to-cart path, so stock
@@ -606,7 +606,9 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
             .concat([priced ? "الإجمالي: " + money(sum) : "الإجمالي: بعد تأكيد الأسعار"])
             .concat(inquiry ? ["+ فيه بنود سعرها عند الاستفسار — ياريت تأكدولي سعرها."] : [])
             .join("\n");
-          waLink.href = "https://wa.me/201024787222?text=" + encodeURIComponent(text);
+          /* No href and no target on this control: pressing it opens the name-and-number
+             form, and the only real WhatsApp link is the one that form opens at the end. */
+          waLink.dataset.bundleMessage = text;
           waLink.style.display = rows.length ? "" : "none";
         }
         if (addButton) {
@@ -628,7 +630,8 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
              their prices, then the WhatsApp message for them. It is the form path, not the
              cart path. */
           if (typeof window.quickOrderOpen !== "function") {
-            if (orderLink.getAttribute("href")) window.open(orderLink.getAttribute("href"), "_blank");
+            const fallback = orderLink.dataset.bundleMessage;
+            if (fallback) window.location.href = "https://wa.me/201024787222?text=" + encodeURIComponent(fallback);
             return;
           }
           let sum = 0, priced = 0, inquiry = false;
