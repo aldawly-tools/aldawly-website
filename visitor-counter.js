@@ -12,6 +12,10 @@
   const part = type => parts.find(item => item.type === type).value;
   const day = part("year") + "-" + part("month") + "-" + part("day");
   const adminEmails = new Set(["elgoharemahmoud@gmail.com", "ahmedelgohare90@gmail.com"]);
+  /* «متحسبش زياراتى»: علامة على الجهاز نفسه بيكتبها المفتاح اللي في لوحة الأرقام. الجهاز اللي
+     عليها ما بيسجلش زيارة، حتى لو مش مسجل دخول بلوحة الإدارة. */
+  let selfHidden = false;
+  try { selfHidden = localStorage.getItem("dawly_hide_my_visits_v1") === "1"; } catch (error) {}
 
   // Check the persisted Firebase login before recording the page view.
   let isAdmin = false;
@@ -39,7 +43,7 @@
   }
 
   try {
-    if (!isAdmin) {
+    if (!isAdmin && !selfHidden) {
       let visitorId = "";
       try { visitorId = localStorage.getItem("aldawly_visitor_id") || ""; } catch (error) {}
       if (!/^[A-Za-z0-9-]{16,80}$/.test(visitorId)) {

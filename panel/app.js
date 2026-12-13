@@ -3686,6 +3686,18 @@ function cartScreen() {
   "</section>";
 }
 
+/* المفتاح بيكتب علامة على الجهاز ده وحده، ومفيش أي بصمة أو تخمين لأجهزة تانية. */
+function toggleMyVisits() {
+  let hidden = false;
+  try { hidden = localStorage.getItem("dawly_hide_my_visits_v1") === "1"; } catch (_) {}
+  try {
+    if (hidden) localStorage.removeItem("dawly_hide_my_visits_v1");
+    else localStorage.setItem("dawly_hide_my_visits_v1", "1");
+  } catch (_) {}
+  render();
+  toast(hidden ? "الجهاز ده هيرجع يتحدد في الزيارات." : "الجهاز ده مش هيتحسب في الزيارات من دلوقتي.", "ok");
+}
+
 function numbersScreen() {
   if (!state.numbersReady) return '<section class="wrap"><div class="screen-head"><h1>الأرقام</h1></div>' + skeleton(4) + "</section>";
   if (state.numbersError) return '<section class="wrap"><div class="screen-head"><h1>الأرقام</h1></div><div class="err"><b>الأرقام مش راجعة دلوقتي.</b><br>خدمة العدّ اللي بتقرا منها اللوحة القديمة مش بترد حاليًا، فمفيش أرقام أعرضها. البيانات نفسها مش ضايعة، وهترجع تظهر لوحدها أول ما الخدمة ترجع.<br><button type="button" id="retryNumbers">حاول تاني</button></div></section>';
@@ -3746,8 +3758,19 @@ function numbersScreen() {
   const pageRows = pageList.length ? pageHead + pageList.map(entry =>
     '<div class="lrow"' + (entry.raws && entry.raws.length ? ' title="' + esc(entry.raws.join(" · ")) + '"' : "") + '>' +
       "<span>" + esc(entry.label) + "</span><b>" + entry.opens + "</b></div>").join("") : "";
+  /* «متحسبش زياراتى»: علامة على الجهاز ده وحده، فكل جهاز بيتظبط لوحده (تليفونه، الخط التاني،
+     اللابتوب). مسجل الدخول أصلاً مستثنى من العدّ؛ المفتاح ده بيغطي الجهاز اللي بيفتح فيه
+     المتجر من غير تسجيل دخول. */
+  const selfHidden = (() => { try { return localStorage.getItem("dawly_hide_my_visits_v1") === "1"; } catch (_) { return false; } })();
+  const selfCard = '<div class="card-block selfvisits"><div class="dhead"><h2>متحسبش زياراتى</h2>' +
+    '<button class="switchish" type="button" id="hideMyVisits" data-on="' + (selfHidden ? "1" : "0") + '">' + (selfHidden ? "الجهاز ده مش بيتحسب" : "الجهاز ده بيتحسب") + "</button></div>" +
+    '<p class="hint">' + (selfHidden
+      ? "الجهاز اللي بتفتح منه اللوحة دلوقتي مش بيتحسب في الزيارات. لو عايزه يرجع يتحدد، اضغط المفتاح تاني."
+      : "ده جهازك إنت: اضغط المفتاح عشان زياراتك منه ما تتحسبش في الأرقام. كل جهاز بيتظبط لوحده — تليفونك، الخط التاني، واللابتوب.") +
+    "</p></div>";
   return '<section class="wrap">' +
     '<div class="screen-head"><h1>الأرقام</h1><p>آخر 30 يوم. اليوم بيتحسب بتوقيت القاهرة.</p></div>' +
+    selfCard +
     '<div class="metrics">' +
       metric("زيارات النهاردة", money(stats.today ? stats.today.pageviews : 0), stats.today ? stats.today.visits + " زائر" : "") +
       metric("إمبارح", money(stats.yesterday ? stats.yesterday.pageviews : 0)) +
@@ -4251,6 +4274,7 @@ $("#view").addEventListener("click", event => {
   if (deleteOrderButton) { deleteOrder(deleteOrderButton.dataset.deleteOrder); return; }
   const reviewAsk = target.closest("[data-review-ask]");
   if (reviewAsk) { askForReview(reviewAsk.dataset.reviewAsk); return; }
+  if (target.closest("#hideMyVisits")) { toggleMyVisits(); return; }
   const approve = target.closest("[data-approve-review]");
   if (approve) { decideReview(approve.dataset.approveReview, true); return; }
   const removeReview = target.closest("[data-delete-review]");
