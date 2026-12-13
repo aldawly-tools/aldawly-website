@@ -65,6 +65,7 @@ const state = {
   cartEvents: [],
   cartToday: null,
   cartTotal: 0,
+  cartConfirm: null,
   cartNext: null,
   cartReady: false,
   cartError: null,
@@ -2960,6 +2961,43 @@ function pageNameFor(path) {
   return "";
 }
 
+/* Deleting one add-to-cart row: he confirms on the row itself, the row goes, and the two
+   counters above are corrected so they match what is left. Nothing else is touched. */
+async function deleteCartEvent(id) {
+  const row = (state.cartEvents || []).find(item => String(item.id) === String(id));
+  if (!row) return;
+  try {
+    const response = await fetchWithTimeout("/api/admin/cart-event?id=" + encodeURIComponent(String(id)), {
+      method: "DELETE",
+      cache: "no-store",
+      headers: { accept: "application/json", authorization: "Bearer " + await token() }
+    }, 10000);
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(payload.error || ("HTTP " + response.status));
+    state.cartEvents = state.cartEvents.filter(item => String(item.id) !== String(id));
+    state.cartTotal = Math.max(0, (Number(state.cartTotal) || 0) - 1);
+    const day = cairoDayOf(row.createdAt);
+    if (state.cartToday && day === state.cartToday.day) {
+      state.cartToday = Object.assign({}, state.cartToday, { count: Math.max(0, (Number(state.cartToday.count) || 0) - 1) });
+    }
+    toast("اتحذف الصف من سجل السلة", "ok");
+  } catch (error) {
+    toast("تعذر حذف الصف: " + errorText(error), "err");
+  } finally {
+    state.cartConfirm = null;
+    render();
+  }
+}
+
+/* The Cairo day a stored timestamp falls on, so «إضافات النهاردة» stays right after a delete. */
+function cairoDayOf(value) {
+  const when = new Date(value || 0);
+  if (isNaN(when.getTime())) return "";
+  const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(when);
+  const part = type => (parts.find(item => item.type === type) || {}).value || "";
+  return part("year") + "-" + part("month") + "-" + part("day");
+}
+
 function cartScreen() {
   const head = '<div class="screen-head"><h1>السلة</h1><p>كل مرة حد يضيف منتج للسلة، بتاريخها وساعتها. التوقيت بتوقيت القاهرة.</p></div>';
   if (!state.cartReady) return '<section class="wrap">' + head + skeleton(4) + "</section>";
@@ -2978,6 +3016,11 @@ function cartScreen() {
         cartStateBadge(row) +
         (row.brand ? '<span class="ce-brand">' + esc(String(row.brand).slice(0, 24)) + "</span>" : "") +
         (row.visitor ? '<span class="ce-visitor">زائر ' + esc(row.visitor) + "</span>" : "") +
+        (state.cartConfirm === String(row.id)
+          ? '<span class="ce-confirm"><span>متأكد؟</span>' +
+              '<button type="button" class="ce-yes" data-cart-del-yes="' + esc(row.id) + '">حذف</button>' +
+              '<button type="button" class="ce-no" data-cart-del-no="1">إلغاء</button></span>'
+          : '<button type="button" class="ce-del" data-cart-del="' + esc(row.id) + '">حذف</button>') +
       "</div></div>";
   }).join("");
   const empty = state.cartEvents.length
@@ -3412,6 +3455,11 @@ $("#view").addEventListener("click", event => {
   if (target.closest("#clearQ")) { state.q = ""; render(); $("#q")?.focus(); return; }
   if (target.closest("#retryBtn")) { loadProducts(); return; }
   if (target.closest("#retryOrders")) { state.ordersReady = false; loadOrders(); return; }
+  const cartDel = target.closest("[data-cart-del]");
+  if (cartDel) { state.cartConfirm = String(cartDel.dataset.cartDel); render(); return; }
+  const cartDelYes = target.closest("[data-cart-del-yes]");
+  if (cartDelYes) { deleteCartEvent(cartDelYes.dataset.cartDelYes); return; }
+  if (target.closest("[data-cart-del-no]")) { state.cartConfirm = null; render(); return; }
   if (target.closest("#cartMore")) { loadCartEvents(true); return; }
   if (target.closest("#retryCart")) { loadCartEvents(false); return; }
   if (target.closest("#retryReviews")) { state.reviewsReady = false; loadReviews(); return; }

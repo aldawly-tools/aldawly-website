@@ -2743,6 +2743,28 @@ async function handleAdminCartEvents(request, env, url) {
   }
 }
 
+
+/* DELETE /api/admin/cart-event?id=… — owner only. Removes one add-to-cart row and nothing
+   else: the id must match a single row of that type, so a bad id can never widen the delete. */
+async function handleAdminCartEventDelete(request, env, url) {
+  if (request.method !== "DELETE") return visitJson({ error: "Method not allowed" }, 405, request);
+  const auth = await adminEmailFromRequest(request);
+  if (auth.error) return visitJson({ error: auth.error }, auth.status || 401, request);
+  if (!env || !env.VISITS_DB) return visitJson({ error: "Storage unavailable." }, 503, request);
+  const id = String(url.searchParams.get("id") || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 60);
+  if (!id) return visitJson({ error: "الصف مش محدد." }, 400, request);
+  try {
+    await ensureAnalyticsTables(env);
+    const result = await env.VISITS_DB.prepare("DELETE FROM store_events WHERE id = ? AND event_type = 'add_to_cart'").bind(id).run();
+    const removed = Number(result && result.meta && result.meta.changes) || 0;
+    if (!removed) return visitJson({ error: "الصف مش موجود." }, 404, request);
+    return visitJson({ ok: true, removed }, 200, request);
+  } catch (error) {
+    console.error("Cart event delete failed:", safeErrorMessage(error));
+    return visitJson({ error: "تعذر حذف الصف." }, 503, request);
+  }
+}
+
 async function handleProductViewCount(request, env) {
   if (request.method === "OPTIONS") {
     return new Response(null, { status: 204, headers: visitCorsHeaders(request) });
@@ -4476,6 +4498,7 @@ async function serveStore(request, env, ctx) {
     if (url.pathname === "/api/order") return handleOrderSave(request, env);
     if (url.pathname === "/api/admin/orders") return handleAdminOrders(request, env);
     if (url.pathname === "/api/admin/cart-events") return handleAdminCartEvents(request, env, url);
+    if (url.pathname === "/api/admin/cart-event") return handleAdminCartEventDelete(request, env, url);
     if (url.pathname === "/api/admin/order-status") return handleAdminOrderStatus(request, env);
     if (url.pathname === "/api/admin/order") return handleAdminOrderDelete(request, env);
     if (url.pathname === "/api/admin/onesignal-key") return handleOneSignalKey(request, env);
