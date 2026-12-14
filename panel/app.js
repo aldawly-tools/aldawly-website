@@ -2850,6 +2850,9 @@ function orderCard(order) {
     '<div class="ocustomer"><span>' + esc(order.customerName || "بدون اسم") + "</span>" +
       (phone ? '<a href="tel:' + esc(phone) + '">' + esc(phone) + "</a>" : "") + "</div>" +
     (order.customerAddress ? '<p class="oaddr">' + esc(order.customerAddress) + "</p>" : "") +
+    (Number(order.shippingAmount) > 0
+      ? '<p class="oaddr" style="color:#147a3e;font-weight:900">الشحن' + (order.customerGovernorate ? " إلى " + esc(order.customerGovernorate) : "") + ": " + esc(money(Number(order.shippingAmount))) + " ج.م</p>"
+      : "") +
     (rows ? '<ul class="oitems">' + rows + "</ul>" : "") +
     discountRow(order, items) +
     '<div class="ototal"><span>الإجمالي</span><b>' + esc(order.totalText || "يحدد عند التأكيد") + "</b></div>" +

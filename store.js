@@ -2456,6 +2456,13 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     /* المحافظة اللي العميل اختارها بتروح مع العنوان، فالطلب في اللوحة وفي واتساب بيقول
        المحافظة اللي الشحن اتحسب عليها. */
     const pickedGovernorate = window.DawlyShipping ? String(window.DawlyShipping.chosen() || "") : "";
+    /* الشحن جزء من الطلب، فالمحافظة إلزامية: من غيرها الشحن مايتحسبش والطلب ناقص. */
+    if (!pickedGovernorate) {
+      alert("اختار المحافظة الأول عشان نقدر نحسب الشحن.");
+      const govField = document.getElementById("customerGovernorate");
+      if (govField) { try { govField.focus(); } catch (_) {} }
+      return null;
+    }
     const typedAddress = document.getElementById("customerAddress").value.trim();
     const customerAddress = pickedGovernorate && typedAddress.indexOf(pickedGovernorate) === -1
       ? "المحافظة: " + pickedGovernorate + " — " + typedAddress
@@ -2500,9 +2507,15 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       ? "خصم تلقائى: - " + money(pricing.discountAmount) + (pricing.autoPercent > 0 ? " (" + arabicDigits(pricing.autoPercent) + "٪)" : "") + "\n"
         + (pricing.code ? "كود " + pricing.code + " مش مطبق: الخصم التلقائى أعلى.\n" : "")
       : "";
-    const totalText = autoLine + codeLine + (pricing.pricedCount === pricing.itemCount
-      ? "إجمالي المنتجات: " + money(pricing.total)
-      : pricing.pricedCount ? "مجموع المنتجات المسعّرة: " + money(pricing.total) + "\nبعض المنتجات سعرها عند الاستفسار"
+    /* الشحن بيظهر في رسالة واتساب جنب الإجمالي، بنفس الرقم اللي العميل شافه في السلة. */
+    const shippingQuote = window.DawlyShipping ? window.DawlyShipping.quote(pricing.total) : null;
+    const shippingAmount = shippingQuote && shippingQuote.amount ? shippingQuote.amount : 0;
+    const shippingLine = shippingQuote && shippingQuote.gov
+      ? "الشحن إلى " + shippingQuote.gov + ": " + shippingQuote.label + "\n"
+      : "";
+    const totalText = autoLine + codeLine + shippingLine + (pricing.pricedCount === pricing.itemCount
+      ? (shippingAmount ? "الإجمالي مع الشحن: " + money(pricing.total + shippingAmount) + " (المنتجات " + money(pricing.total) + ")" : "إجمالي المنتجات: " + money(pricing.total))
+      : pricing.pricedCount ? "مجموع المنتجات المسعّرة: " + money(pricing.total + shippingAmount) + (shippingAmount ? " مع الشحن" : "") + "\nبعض المنتجات سعرها عند الاستفسار"
       : "الإجمالي النهائي بعد تأكيد الأسعار");
     const customerHeader = ["🛒 طلب جديد من متجر الدولي", "رقم الطلب: " + orderNumber,
       "العميل: " + customerName, "الهاتف: " + customerPhone, "العنوان: " + customerAddress,
@@ -2551,6 +2564,8 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       customerName:customerName,
       customerPhone:customerPhone,
       customerAddress:customerAddress,
+      customerGovernorate:pickedGovernorate,
+      shippingAmount:shippingAmount,
       selectedAdmin:selectedAdmin,
       orderItems:orderItems
     };
@@ -2586,6 +2601,8 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
         customerName: order.customerName,
         customerPhone: order.customerPhone,
         customerAddress: order.customerAddress,
+        customerGovernorate: order.customerGovernorate,
+        shippingAmount: order.shippingAmount,
         items: order.orderItems,
         totalText: totals.totalText,
         productSubtotal: totals.productSubtotal,

@@ -764,7 +764,7 @@ function quickOrderSend(){
   var btn = document.getElementById('qoSend');
   btn.disabled = true; btn.textContent = 'جاري تجهيز الطلب…';
   var number = createOrderNumber();
-  var body = {orderNumber:number, customerName:name, customerPhone:phone, customerAddress:'', visitorId:cartVisitorId(),
+  var body = {orderNumber:number, customerName:name, customerPhone:phone, customerAddress:'', customerGovernorate:(window.DawlyShipping?window.DawlyShipping.chosen():''), shippingAmount:(window.DawlyShipping?((window.DawlyShipping.quote(cartTotals().total)||{}).amount||0):0), visitorId:cartVisitorId(),
     items:QO.items, totalText:QO.totalText||'', productSubtotal:QO.productSubtotal||0, totalIsComplete:!!QO.totalIsComplete};
   try{ if(typeof window.DAWLY_TRACK_CONVERSION==='function'){ window.DAWLY_TRACK_CONVERSION('whatsapp_order',{itemCount:QO.items.length,productNames:QO.items.map(function(i){return i.name})}); } }catch(e){}
   fetch('/api/order',{method:'POST',keepalive:true,headers:{'content-type':'application/json','accept':'application/json'},body:JSON.stringify(body)}).catch(function(){});
@@ -1462,7 +1462,10 @@ function buildOrderDraft(){
   var nameEl=document.getElementById('customerName'),phoneEl=document.getElementById('customerPhone'),addrEl=document.getElementById('customerAddress');
   var customerName=nameEl.value.trim(),phoneRaw=phoneEl.value.trim(),customerAddress=addrEl.value.trim();
   var pickedGov=(window.DawlyShipping?String(window.DawlyShipping.chosen()||''):'');
-  if(pickedGov&&customerAddress.indexOf(pickedGov)===-1)customerAddress='المحافظة: '+pickedGov+' — '+customerAddress;
+  if(!pickedGov){alert('اختار المحافظة الأول عشان نقدر نحسب الشحن.');var gs=document.getElementById('customerGovernorate');if(gs){try{gs.focus()}catch(e){}}return null}
+  if(customerAddress.indexOf(pickedGov)===-1)customerAddress='المحافظة: '+pickedGov+' — '+customerAddress;
+  var shipQ=(window.DawlyShipping?window.DawlyShipping.quote(cartTotals().total):null);
+  var shipAmount=(shipQ&&shipQ.amount)?shipQ.amount:0;
   var customerPhone=normaliseEgMobile(phoneRaw);
   if(!CART.length)return null;
   if(!customerName||!phoneRaw||!customerAddress){alert('من فضلك اكتب الاسم ورقم الهاتف والعنوان قبل إرسال الطلب.');return null}

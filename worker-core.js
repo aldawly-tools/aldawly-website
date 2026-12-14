@@ -2066,6 +2066,10 @@ async function handleOrderSave(request, env) {
        without guessing from a name or a time window. Empty when the page did not send it. */
     visitorId: String(body.visitorId || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 60),
     customerAddress,
+    /* المحافظة اللي الشحن اتحسب عليها، والمبلغ نفسه، عشان الطلب في اللوحة وفي رسالة
+       واتساب يقول الشحن جنب الإجمالي بدل ما يتقال شفهي. */
+    customerGovernorate: String(body.customerGovernorate || "").slice(0, 60),
+    shippingAmount: Math.max(0, Number(body.shippingAmount) || 0),
     notes: String(body.notes || "").slice(0, 300),
     items,
     totalText: String(body.totalText || "").slice(0, 1000),
