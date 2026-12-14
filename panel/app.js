@@ -40,9 +40,8 @@ const state = {
   authReady: false,
   tab: "home",
   sort: "name",
-  reviewConfirm: null,
+  askKey: null,
   codeDrafts: {},
-  codeConfirm: null,
   products: [],
   staticIds: new Set(),
   q: "",
@@ -74,7 +73,7 @@ const state = {
   cartEvents: [],
   cartToday: null,
   cartTotal: 0,
-  cartConfirm: null,
+  askKey: null,
   cartNext: null,
   cartReady: false,
   cartError: null,
@@ -601,6 +600,15 @@ function filtered() {
   else sorted.sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), "ar"));
   return sorted;
 }
+/* واحد لكل الصفوف اللي فيها حذف: نفس الشكل في السلة والأكواد والتقييمات، والسؤال في مكان الزرار
+   نفسه مش في نافذة من المتصفح. */
+function askBlock(key, triggerHtml, verb) {
+  if (state.askKey !== key) return triggerHtml;
+  return '<span class="rowask"><span>متأكد؟</span>' +
+    '<button class="btn danger small" type="button" data-ask-yes="' + esc(key) + '">' + (verb || "حذف") + "</button>" +
+    '<button class="btn ghost small" type="button" data-ask-no="1">إلغاء</button></span>';
+}
+
 function productCard(product) {
   const price = priceOf(product);
   const brand = String(product.brand || "").trim();
@@ -688,6 +696,21 @@ function openPriceSheet(id) {
 function closePriceSheet() {
   const sheet = document.getElementById("priceSheet");
   if (sheet) sheet.remove();
+}
+
+/* حذف كود خصم: نفس المسار اللي كان جوّه الزرار، بس دلوقتي بيتنادى من سؤال الحذف الموحّد. */
+async function deleteDiscountCode(code) {
+  try {
+    const response = await fetch("/api/admin/discount-codes?code=" + encodeURIComponent(code), {
+      method: "DELETE",
+      headers: { authorization: "Bearer " + await token() }
+    });
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    loadCodes();
+  } catch (_) {
+    const status = $("#codeStatus");
+    if (status) { status.textContent = "تعذر حذف الكود."; status.className = "status err"; }
+  }
 }
 
 async function savePrice(id, button) {
@@ -2747,10 +2770,7 @@ function codesCard() {
       '<span class="cval">' + esc(value) + "</span>" +
       '<span class="clim">' + esc(limits || "من غير حدود") + "</span>" +
       '<button class="switchish' + (drafted ? " is-draft" : "") + '" type="button" data-code-toggle="' + esc(entry.code) + '" data-on="' + (enabled ? "1" : "0") + '">' + (enabled ? "شغّال" : "موقوف") + "</button>" +
-      (state.codeConfirm === String(entry.code)
-        ? '<span class="rowask"><span>متأكد؟</span><button class="btn danger small" type="button" data-code-del-yes="' + esc(entry.code) + '">حذف</button>' +
-          '<button class="btn ghost small" type="button" data-code-del-no="1">إلغاء</button></span>'
-        : '<button class="cdel" type="button" data-code-del="' + esc(entry.code) + '">حذف</button>') + "</div>";
+      askBlock("code:" + String(entry.code), '<button class="cdel" type="button" data-ask="code:' + esc(entry.code) + '">حذف</button>') + "</div>";
   }).join("");
   return '<div class="card-block"><div class="dhead"><h2>أكواد الخصم</h2><span class="hint">العميل بيكتبه في السلة</span></div>' +
     (state.codesReady ? (rows || '<p class="hint">مفيش أكواد لسه.</p>') : '<p class="hint">بنجيب الأكواد…</p>') +
@@ -2997,26 +3017,7 @@ function wireDiscounts() {
     state.codeDrafts[code] = enable;
     render();
   }));
-  $$("[data-code-del]").forEach(button => button.addEventListener("click", () => {
-    state.codeConfirm = String(button.dataset.codeDel);
-    render();
-  }));
-  $$("[data-code-del-no]").forEach(button => button.addEventListener("click", () => { state.codeConfirm = null; render(); }));
-  $$("[data-code-del-yes]").forEach(button => button.addEventListener("click", async () => {
-    const code = button.dataset.codeDelYes;
-    state.codeConfirm = null;
-    try {
-      const response = await fetch("/api/admin/discount-codes?code=" + encodeURIComponent(code), {
-        method: "DELETE",
-        headers: { authorization: "Bearer " + await token() }
-      });
-      if (!response.ok) throw new Error("HTTP " + response.status);
-      loadCodes();
-    } catch (_) {
-      const status = $("#codeStatus");
-      if (status) { status.textContent = "تعذر حذف الكود."; status.className = "status err"; }
-    }
-  }));
+
   $("#codesSave")?.addEventListener("click", async event => {
     const button = event.currentTarget;
     const codes = Object.keys(state.codeDrafts);
@@ -3816,11 +3817,8 @@ function reviewCard(review) {
     '<div class="rhead">' + stars(review.rating) + "<small>" + esc(dateText(review.createdAt)) + "</small></div>" +
     '<p class="rtext">' + esc(review.text || "بدون نص") + "</p>" +
     '<div class="rmeta"><b>' + esc(review.name || "عميل") + "</b><span>" + esc(product ? String(product.name).slice(0, 48) : "منتج رقم " + review.productId) + "</span></div>" +
-    (state.reviewConfirm === String(review.pendingId)
-      ? '<div class="oactions rowask"><span>متأكد؟</span><button class="btn danger small" type="button" data-delete-review-yes="' + esc(review.pendingId) + '">حذف</button>' +
-        '<button class="btn ghost small" type="button" data-delete-review-no="1">إلغاء</button></div>'
-      : '<div class="oactions"><button class="btn primary small" type="button" data-approve-review="' + esc(review.pendingId) + '">انشر التقييم</button>' +
-        '<button class="btn ghost small danger-text" type="button" data-delete-review="' + esc(review.pendingId) + '">حذف</button></div>') +
+    '<div class="oactions"><button class="btn primary small" type="button" data-approve-review="' + esc(review.pendingId) + '">انشر التقييم</button>' +
+      askBlock("review:" + String(review.pendingId), '<button class="btn ghost small danger-text" type="button" data-ask="review:' + esc(review.pendingId) + '">حذف</button>') + "</div>" +
   "</article>";
 }
 
@@ -4231,7 +4229,7 @@ async function deleteCartEvent(id) {
   } catch (error) {
     toast("تعذر حذف الصف: " + errorText(error), "err");
   } finally {
-    state.cartConfirm = null;
+    state.askKey = null;
     render();
   }
 }
@@ -4263,11 +4261,7 @@ function cartScreen() {
         cartStateBadge(row) +
         (row.brand ? '<span class="ce-brand">' + esc(String(row.brand).slice(0, 24)) + "</span>" : "") +
         (row.visitor ? '<span class="ce-visitor">زائر ' + esc(row.visitor) + "</span>" : "") +
-        (state.cartConfirm === String(row.id)
-          ? '<span class="ce-confirm"><span>متأكد؟</span>' +
-              '<button type="button" class="ce-yes" data-cart-del-yes="' + esc(row.id) + '">حذف</button>' +
-              '<button type="button" class="ce-no" data-cart-del-no="1">إلغاء</button></span>'
-          : '<button type="button" class="ce-del" data-cart-del="' + esc(row.id) + '">حذف</button>') +
+        askBlock("cart:" + String(row.id), '<button type="button" class="ce-del" data-ask="cart:' + esc(row.id) + '">حذف</button>') +
       "</div></div>";
   }).join("");
   const empty = state.cartEvents.length
@@ -4943,11 +4937,21 @@ $("#view").addEventListener("click", event => {
   if (target.closest("#bulkUndo")) { undoBulkStock(target.closest("#bulkUndo")); return; }
   if (target.closest("#retryBtn")) { loadProducts(); return; }
   if (target.closest("#retryOrders")) { state.ordersReady = false; loadOrders(); return; }
-  const cartDel = target.closest("[data-cart-del]");
-  if (cartDel) { state.cartConfirm = String(cartDel.dataset.cartDel); render(); return; }
-  const cartDelYes = target.closest("[data-cart-del-yes]");
-  if (cartDelYes) { deleteCartEvent(cartDelYes.dataset.cartDelYes); return; }
-  if (target.closest("[data-cart-del-no]")) { state.cartConfirm = null; render(); return; }
+  /* سؤال الحذف: زرار واحد بيفتح السؤال، وزرارين بيقفلوه — نفس المسار لكل الصفوف. */
+  const askOpen = target.closest("[data-ask]");
+  if (askOpen) { state.askKey = String(askOpen.dataset.ask); render(); return; }
+  if (target.closest("[data-ask-no]")) { state.askKey = null; render(); return; }
+  const askYes = target.closest("[data-ask-yes]");
+  if (askYes) {
+    const key = String(askYes.dataset.askYes);
+    const cut = key.indexOf(":");
+    const kind = cut > 0 ? key.slice(0, cut) : key;
+    const value = cut > 0 ? key.slice(cut + 1) : "";
+    state.askKey = null;
+    if (kind === "cart") { deleteCartEvent(value); return; }
+    if (kind === "code") { deleteDiscountCode(value); return; }
+    if (kind === "review") { decideReview(value, false); return; }
+  }
   if (target.closest("#cartMore")) { loadCartEvents(true); return; }
   if (target.closest("#retryCart")) { loadCartEvents(false); return; }
   if (target.closest("#retryReviews")) { state.reviewsReady = false; loadReviews(); return; }
@@ -5002,11 +5006,7 @@ $("#view").addEventListener("click", event => {
   if (target.closest("#hideMyVisits")) { toggleMyVisits(); return; }
   const approve = target.closest("[data-approve-review]");
   if (approve) { decideReview(approve.dataset.approveReview, true); return; }
-  const askDelete = target.closest("[data-delete-review]");
-  if (askDelete) { state.reviewConfirm = String(askDelete.dataset.deleteReview); render(); return; }
-  const removeReview = target.closest("[data-delete-review-yes]");
-  if (removeReview) { state.reviewConfirm = null; decideReview(removeReview.dataset.deleteReviewYes, false); return; }
-  if (target.closest("[data-delete-review-no]")) { state.reviewConfirm = null; render(); return; }
+
 });
 
 $("#view").addEventListener("change", event => {
