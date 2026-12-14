@@ -518,7 +518,7 @@
     var text = toLatin(rawValue).replace(/[^0-9.]/g, "");
     var value = text === "" ? null : Math.round(Number(text));
     if (value != null && (!isFinite(value) || value <= 0)) value = null;
-    if (value == null) delete state.costs[id];
+    if (value == null) { delete state.costs[id]; delete state.estimated[id]; }
     else state.costs[id] = value;
     /* His own number replaces an estimate: the tag goes away the moment he types over it. */
     if (value != null && state.estimated[id]) delete state.estimated[id];
@@ -531,12 +531,15 @@
   async function saveCosts() {
     if (!db) return;
     try {
+      /* mergeFields, not merge: a plain merge deep-merges the items map, so a cost he clears
+         would come back on the next load. Replacing the field wholesale keeps the document
+         equal to what is on screen. */
       await fb.setDoc(fb.doc(db, COSTS_PATH[0], COSTS_PATH[1]), {
         items: state.costs,
         estimated: Object.keys(state.estimated),
         source: COST_SOURCE,
         updatedAt: fb.serverTimestamp()
-      }, { merge: true });
+      }, { mergeFields: ["items", "estimated", "source", "updatedAt"] });
       state.saveState = "اتحفظ · " + stamp(new Date());
       state.costsUpdatedAt = new Date();
       syncDot("ok");
