@@ -376,7 +376,10 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     /* فيديو المنتج: بيتحط تحت الصور زي ما العميل بيلاقيه، وبيبان بس لو المنتج له فيديو متأكد منه.
        مش بنجيب فيديو من عندنا: الرابط والقناة والعنوان بييجوا من بيانات المنتج نفسها. */
     const video = (item.video && String(item.video.url || "").trim()) ? item.video : null;
-    const posterFallback = firstGallery && firstGallery.url ? String(firstGallery.url) : "";
+    /* صورة المنتج نفسها كخلفية للفيديو اللي مش بيشتغل: لينك جاهز، أو معرّف صورة سحابية
+       بيتحمّل بنفس طريقة صور المعرض. */
+    const posterFallback = firstGallery ? String(firstGallery.url || "") : "";
+    const posterCloud = firstGallery && !firstGallery.url ? String(firstGallery.id || "") : "";
     const videoBlock = video ? (function () {
       const url = String(video.url);
       /* اللينك اللي اعتمده بنفسه بياخد الامبد بتاعه زي ما هو؛ ولو المنصة مش بتسمح بالعرض
@@ -393,16 +396,19 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       /* مفيش امبد ومفيش صورة للفيديو: بنستخدم صورة المنتج نفسها كخلفية وزرار يفتح اللينك.
          صندوق أسود فاضي مش خيار. */
       const poster = thumb || String(posterFallback || "").trim();
-      if (!poster) {
+      if (!poster && !posterCloud) {
         return '<figure class="detail-video is-link">' +
           '<a class="detail-video-out is-bare" href="' + escapeHtml(url) + '" target="_blank" rel="noopener">' +
             '<span class="detail-video-play" aria-hidden="true">▶</span>' +
             '<b>شوف الفيديو على ' + escapeHtml(String(video.channel || "الموقع")) + '</b>' +
           '</a>' + caption + '</figure>';
       }
+      const posterImg = poster
+        ? '<img src="' + escapeHtml(poster) + '" alt="' + escapeHtml(String(video.title || name)) + '" loading="lazy">'
+        : '<img data-cloud-image="' + escapeHtml(posterCloud) + '" alt="' + escapeHtml(String(video.title || name)) + '" loading="lazy">';
       return '<figure class="detail-video is-link">' +
         '<a class="detail-video-out" href="' + escapeHtml(url) + '" target="_blank" rel="noopener">' +
-          '<img src="' + escapeHtml(poster) + '" alt="' + escapeHtml(String(video.title || name)) + '" loading="lazy">' +
+          posterImg +
           '<span class="detail-video-play" aria-hidden="true">▶</span>' +
         '</a>' + caption + '</figure>';
     })() : "";
