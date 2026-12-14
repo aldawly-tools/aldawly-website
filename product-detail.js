@@ -281,14 +281,23 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       endsAt: Number.isFinite(endsAt) ? endsAt : 0
     };
   }
-  function formatPrice(value) {
-    let text = String(value == null ? "" : value).trim();
-    if (!text || /استفسار|حسب الطلب/i.test(text)) return cleanProductCopy(text || "السعر عند الاستفسار");
-    text = text.replace(/[٠-٩]/g, function (digit) { return String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)); })
+  /* سعر واحد بنفس الشكل في كل حتة: أرقام عربية، فاصل الآلاف «٬»، والجنيه بعد الرقم. */
+  function priceDigits(value) {
+    return String(value == null ? "" : value).trim()
+      .replace(/[٠-٩]/g, function (digit) { return String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)); })
       .replace(/[۰-۹]/g, function (digit) { return String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit)); })
       .replace(/(?:جنيه(?:\s*مصري)?|ج\.?م\.?|ج\.?|EGP|LE)/gi, "").replace(/[\s,،٬]/g, "");
-    if (!/^\d+(?:\.\d+)?$/.test(text)) return cleanProductCopy(value);
-    return "EGP " + DP.money(Number(text), "en-US");
+  }
+  function hasPriceValue(value) {
+    const text = String(value == null ? "" : value).trim();
+    if (!text || /استفسار|حسب الطلب/i.test(text)) return false;
+    return /^\d+(?:\.\d+)?$/.test(priceDigits(text));
+  }
+  function formatPrice(value) {
+    const text = String(value == null ? "" : value).trim();
+    if (!text || /استفسار|حسب الطلب/i.test(text)) return cleanProductCopy(text || "السعر عند الاستفسار");
+    if (!hasPriceValue(text)) return cleanProductCopy(value);
+    return money(Number(priceDigits(text)));
   }
   function displayBrand(value) {
     const raw = cleanProductCopy(value);
@@ -420,7 +429,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       (unavailable ? '<span class="detail-availability-badge">غير متاح</span>' : '') +
       '<div class="product-view-count" data-product-view-count="' + escapeHtml(item.id) + '" style="align-items:center;gap:7px;margin:5px 0 12px;padding:6px 11px;border:1px solid #e6e9ed;border-radius:20px;background:#f8fafc;color:#58616b;font-size:12px;font-weight:800"><span aria-hidden="true">👁</span><span>المشاهدات: </span><strong data-view-number>—</strong></div>' +
       '<div class="product-detail-description">' + renderDescription(item.desc) + '</div>' + (productVideoLink(item) ? '<a class="product-youtube-link product-youtube-link-featured" style="display:inline-flex;align-items:center;gap:8px;margin:10px 0;padding:11px 16px;border-radius:12px;background:#e62117;color:#fff;font-weight:800;text-decoration:none" href="' + escapeHtml(productVideoLink(item)) + '" target="_blank" rel="noopener noreferrer">▶ مشاهدة فيديو المنتج على YouTube</a>' : '') +
-      offerTimerHtml + '<div class="product-detail-price"><span class="detail-price-value">' + price + '</span>' + (item.saleByPiece === true ? '<small class="product-price-note" style="display:inline-block;margin-inline-start:8px;color:#68717b;font-weight:700">· متاح البيع بالقطعة</small>' : '') + '<small>' + (formatPrice(item.price).startsWith("EGP ") ? 'السعر بالجنيه المصري' : 'يُرجى تأكيد السعر عند التواصل') + '</small></div>' + stockHtml +
+      offerTimerHtml + '<div class="product-detail-price"><span class="detail-price-value">' + price + '</span>' + (item.saleByPiece === true ? '<small class="product-price-note" style="display:inline-block;margin-inline-start:8px;color:#68717b;font-weight:700">· متاح البيع بالقطعة</small>' : '') + '<small>' + (hasPriceValue(item.price) ? 'السعر بالجنيه المصري' : 'يُرجى تأكيد السعر عند التواصل') + '</small></div>' + stockHtml +
       '<div class="product-detail-actions product-detail-actions-compact">' +
       (unavailable
         ? '<button class="button-primary detail-order-now" type="button" disabled aria-disabled="true"><span class="detail-action-icon" aria-hidden="true">🛒</span><span>غير متاح</span></button>'
@@ -519,7 +528,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
           : '<span aria-hidden="true">' + escapeHtml(product.icon || "🔧") + '</span>';
       const pricing = productPricing(product);
       return '<label class="bundle-item' + (isMain ? " is-main" : "") + '" data-bundle-item data-bundle-id="' + escapeHtml(product.id) + '" data-bundle-name="' + escapeHtml(name) + '" data-bundle-price="' + (pricing.current === null ? "" : pricing.current) + '"' + (pricing.current === null ? ' data-bundle-inquiry="1"' : "") + '>' +
-        '<input type="checkbox" data-bundle-check checked aria-label="' + escapeHtml(name) + '">' +
+        '<input type="checkbox" data-bundle-check' + (isMain ? " checked" : "") + ' aria-label="' + escapeHtml(name) + '">' +
         '<span class="bundle-thumb">' + image + '</span>' +
         '<span class="bundle-txt"><strong>' + escapeHtml(name) + '</strong>' + bundlePriceHtml(product) + '</span>' +
         '</label>';

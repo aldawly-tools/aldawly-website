@@ -285,8 +285,9 @@ function digits(value) {
   const num = Number(raw);
   return Number.isFinite(num) && num > 0 ? num : null;
 }
+/* نفس شكل السعر اللي العميل بيشوفه في المتجر: أرقام عربية، فاصل آلاف «٬»، والجنيه بعد الرقم. */
 function money(num) {
-  return DP.money(num, "en-US");
+  return DP.money(num, "ar-EG");
 }
 function priceOf(product) {
   const base = digits(product.price);
