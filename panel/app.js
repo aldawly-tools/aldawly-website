@@ -944,8 +944,9 @@ function marketQueryFor(product) {
   Array.from(dupModels(name)).forEach(push);
   /* بعدين الكلمات اللاتينية (أسماء الموديلات إنجليزي)، لأن المتاجر الأوروبية بتدور بيها. */
   (name.match(/[A-Za-z][A-Za-z0-9./-]*/g) || []).forEach(word => { if (parts.length < 7) push(word); });
-  /* لو الاسم عربي بالكامل، بنبعت أول كلماته. */
-  if (parts.length < 2) {
+  /* كلمات عربي في البحث بتضيّع النتيجة في المتاجر الأوروبية، فبنبعتها بس لما مفيش ولا كلمة لاتينية. */
+  /* العربي بس لما مفيش ولا كلمة لاتينية خالص: ماركة لوحدها بتدور أحسن من ماركة وكلام عربي معاها. */
+  if (!parts.length) {
     name.replace(/[^\u0600-\u06FF0-9\s]+/g, " ").trim().split(/\s+/).slice(0, 4).forEach(push);
   }
   return parts.join(" ").replace(/\s+/g, " ").slice(0, 110);
