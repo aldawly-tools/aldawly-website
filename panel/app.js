@@ -322,7 +322,7 @@ function dateText(value) {
   if (value && typeof value === "object" && value.seconds) date = new Date(value.seconds * 1000);
   else date = new Date(value);
   if (!Number.isFinite(date.getTime())) return "";
-  return date.toLocaleString("ar-EG", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  return date.toLocaleString("ar-EG-u-nu-latn", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 }
 
 let toastTimer = null;
@@ -2182,7 +2182,7 @@ function quotaResetAt() {
 }
 function quotaResetLabel(date) {
   try {
-    return new Intl.DateTimeFormat("ar-EG", {timeZone: "Africa/Cairo", hour: "2-digit", minute: "2-digit", hour12: true}).format(date);
+    return new Intl.DateTimeFormat("ar-EG-u-nu-latn", {timeZone: "Africa/Cairo", hour: "2-digit", minute: "2-digit", hour12: true}).format(date);
   } catch (_) { return ""; }
 }
 function isQuotaError(error) {
@@ -3006,7 +3006,7 @@ function wireDiscounts() {
       if (note) {
         note.textContent = !days
           ? "الكود شغّال من غير تاريخ انتهاء."
-          : (days === 1 ? "الكود شغّال لحد بكره." : days === 3 ? "الكود شغّال ٣ أيام من النهاردة." : days === 7 ? "الكود شغّال أسبوع من النهاردة." : "الكود شغّال شهر من النهاردة.");
+          : (days === 1 ? "الكود شغّال لحد بكره." : days === 3 ? "الكود شغّال 3 أيام من النهاردة." : days === 7 ? "الكود شغّال أسبوع من النهاردة." : "الكود شغّال شهر من النهاردة.");
       }
     });
   });
@@ -3695,7 +3695,7 @@ async function changeOrderStatus(select) {
   if (statusValue === previousStatus) return;
   const needsDeduction = statusValue === "confirmed" && previousStatus !== "confirmed" && (!order.inventoryDeducted || order.inventoryRestored);
   const needsRestock = statusValue === "cancelled" && previousStatus === "confirmed" && order.inventoryDeducted && !order.inventoryRestored;
-  if (needsDeduction && !window.confirm("تأكيد الطلب هيخصم الكميات من المخزون. نكمل؟")) { render(); return; }
+  if (needsDeduction && !window.confirm("تأكيد الطلب هيقلّل الكمية. نكمل؟")) { render(); return; }
   if (needsRestock && !window.confirm("إلغاء الطلب هيرجع الكميات للمخزون. نكمل؟")) { render(); return; }
   /* Same as the log path: the chat window is opened while his tap still counts, and pointed at
      WhatsApp only after the status is written, so a blocked window never costs the change. */
@@ -3723,13 +3723,13 @@ async function changeOrderStatus(select) {
           if (!productId || !Number.isInteger(qty) || qty < 1) throw new Error("بيانات كمية غير صحيحة في الطلب.");
           const ref = doc(db, "products", productId);
           const snap = await transaction.get(ref);
-          if (!snap.exists()) throw new Error("المنتج رقم " + productId + " مش موجود في المخزون.");
+          if (!snap.exists()) throw new Error("المنتج رقم " + productId + " مش موجود في المنتجات.");
           reads.push({ ref, data: snap.data(), qty, id: productId });
         }
         reads.forEach(entry => {
           const stock = entry.data.stock;
           if (Number.isInteger(stock) && stock >= 0) {
-            if (deduct && stock < entry.qty) throw new Error("المخزون مش كافي للمنتج رقم " + entry.id + ". المتاح " + stock + " والمطلوب " + entry.qty + ".");
+            if (deduct && stock < entry.qty) throw new Error("الكمية مش كافية للمنتج رقم " + entry.id + ". المتاح " + stock + " والمطلوب " + entry.qty + ".");
             transaction.update(entry.ref, { stock: deduct ? stock - entry.qty : stock + entry.qty, updatedAt: serverTimestamp() });
           }
         });
@@ -3900,7 +3900,7 @@ async function loadNumbers() {
    its own owner-only endpoint, so the two blocks always describe the same visits. The
    period is a switch rather than a second screen: he reads this on a phone, in one thumb. */
 
-const GEO_PERIODS = [["1", "اليوم"], ["7", "٧ أيام"], ["30", "٣٠ يوم"]];
+const GEO_PERIODS = [["1", "اليوم"], ["7", "7 أيام"], ["30", "30 يوم"]];
 
 /* A country outside Egypt is shown by its name, in Arabic, without a table to maintain. */
 function countryName(code) {
@@ -3928,7 +3928,7 @@ function arabicDay(day) {
   const match = String(day || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
   if (!match) return String(day || "");
   try {
-    return new Intl.DateTimeFormat("ar-EG", {day: "numeric", month: "long", year: "numeric"})
+    return new Intl.DateTimeFormat("ar-EG-u-nu-latn", {day: "numeric", month: "long", year: "numeric"})
       .format(new Date(match[1] + "-" + match[2] + "-" + match[3] + "T12:00:00Z"));
   } catch (_) {
     return String(day || "");
@@ -4109,7 +4109,7 @@ function cartStamp(value) {
   const date = new Date(value);
   if (!date || isNaN(date.getTime())) return "";
   try {
-    return new Intl.DateTimeFormat("ar-EG", {
+    return new Intl.DateTimeFormat("ar-EG-u-nu-latn", {
       timeZone: "Africa/Cairo", weekday: "short", day: "numeric", month: "long", hour: "numeric", minute: "2-digit"
     }).format(date);
   } catch (_) {
@@ -4509,7 +4509,7 @@ async function setStoreClosed(closed, untilMs) {
 /* شريط حالة المتجر: سطر واحد رفيع في أول اللوحة، بنقطة ملوّنة، بيقرا نفس الحالة اللي
    الموقع بيشتغل بيها فعليًا. الضغط عليه بيفتح شيت بالقفل والفتح. */
 function adigits(value) {
-  try { return new Intl.NumberFormat("ar-EG", { maximumFractionDigits: 0, useGrouping: false }).format(Number(value) || 0); }
+  try { return new Intl.NumberFormat("ar-EG-u-nu-latn", { maximumFractionDigits: 0, useGrouping: false }).format(Number(value) || 0); }
   catch (_) { return String(value); }
 }
 function arabicMinutes(n) {
