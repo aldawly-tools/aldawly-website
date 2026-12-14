@@ -1343,7 +1343,10 @@ function renderCart(){
     var afterHtml='';
     if(t.items){
       if(!t.priced)afterHtml='<div class="cdline" style="'+totalRowStyle+'"><span style="'+totalLabelStyle+'">الأسعار</span><b style="'+totalValueStyle+'">عند الاستفسار</b></div>';
-      else afterHtml='<div class="cdline cd-after" style="'+totalRowStyle+'"><span style="'+totalLabelStyle+'">'+((t.autoDiscount>0||(t.orig&&t.orig>t.total))?'بعد الخصم':'الإجمالي')+'</span><b style="'+totalValueStyle+'color:#eef1f4!important">'+moneyAr(t.total)+'</b></div>'+(t.priced<t.items?'<small>بعض المنتجات سعرها عند الاستفسار</small>':'');
+      else {var ship=(window.DawlyShipping?window.DawlyShipping.quote(t.total):null);
+        var shipRow=ship?'<div class="cdline cd-ship" style="'+totalRowStyle+'"><span style="'+totalLabelStyle+'">'+(ship.gov?'الشحن إلى '+esc(ship.gov):'الشحن')+'</span><b style="'+totalValueStyle+'color:#eef1f4!important">'+esc(ship.label)+'</b></div>':'';
+        var shipAmount=(ship&&ship.amount)?ship.amount:0;
+        afterHtml=shipRow+'<div class="cdline cd-after" style="'+totalRowStyle+'"><span style="'+totalLabelStyle+'">'+((shipAmount)?'الإجمالي مع الشحن':(t.autoDiscount>0||(t.orig&&t.orig>t.total))?'بعد الخصم':'الإجمالي')+'</span><b style="'+totalValueStyle+'color:#eef1f4!important">'+moneyAr(t.total+shipAmount)+'</b></div>'+(t.priced<t.items?'<small>بعض المنتجات سعرها عند الاستفسار</small>':'');}
     }
     var beforeHtml=(t.orig&&t.orig>t.total)?'<div class="cdline cd-before" style="'+totalRowStyle+'"><span style="'+totalLabelStyle+'">قبل الخصم</span><s style="'+totalValueStyle+'color:#aeb8c3!important;text-decoration:line-through!important">'+moneyAr(t.orig)+'</s></div>':'';
     var autoRow=t.autoDiscount>0?'<div class="cdline cd-auto" style="'+totalRowStyle+'"><span style="'+totalLabelStyle+'">خصم تلقائى'+(t.autoPercent>0?' '+arDig(t.autoPercent)+'٪':'')+'</span><b style="'+totalValueStyle+'color:#eef1f4!important">- '+moneyAr(t.autoDiscount)+'</b></div>':'';
@@ -1352,6 +1355,8 @@ function renderCart(){
   var toDetails=document.getElementById('toDetails');
   if(toDetails)toDetails.disabled=!CART.length;
 }
+window.addEventListener('dawly:governorate-change',function(){renderCart()});
+if(window.DawlyShipping){try{window.DawlyShipping.ensureSelect();window.DawlyShipping.load().then(function(){renderCart()})}catch(e){}}
 function addToCart(id){
   var p=cartFind(id); if(!p)return;
   var c=cur(p),ex=null;
@@ -1751,6 +1756,7 @@ document.getElementById('fabPush').addEventListener('click',pushOptIn);
 <script src="/scroll-chrome.js?v=fe15d6d8" defer></script>
 <script src="/install-app.js?v=1" defer></script>
 <script src="/catalog-live.js?v=5bc2803e" defer></script>
+<script src="/shipping.js?v=075071cf" defer></script>
 </body>
 </html>
 

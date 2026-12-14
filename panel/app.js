@@ -2314,6 +2314,89 @@ async function saveCode() {
   }
 }
 
+/* ---------------- الشحن ----------------
+   الأرقام دي بتاعت صاحب المتجر: هو اللي بيكتب سعر كل محافظة، والسلة بتقرا اللي هو كتبه.
+   محافظة سايبها فاضية بتظهر للعميل «الشحن يُحدد عند التواصل» — مفيش رقم بيتخترع. */
+const SHIPPING_GOVERNORATES = ["القاهرة","الجيزة","الإسكندرية","القليوبية","الشرقية","الدقهلية","الغربية","المنوفية","البحيرة","كفر الشيخ","دمياط","بورسعيد","الإسماعيلية","السويس","شمال سيناء","جنوب سيناء","البحر الأحمر","الفيوم","بني سويف","المنيا","أسيوط","سوهاج","قنا","الأقصر","أسوان","الوادي الجديد","مطروح"];
+
+async function loadShipping(force) {
+  if (state.shipping && !force) return state.shipping;
+  state.shippingLoading = true;
+  try {
+    const response = await fetchWithTimeout("/api/admin/shipping", { headers: { authorization: "Bearer " + await token() } }, 10000);
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    state.shipping = await response.json();
+    state.shippingError = "";
+  } catch (error) {
+    state.shippingError = error && error.message ? error.message : "تعذر تحميل أسعار الشحن";
+  }
+  state.shippingLoading = false;
+  return state.shipping;
+}
+
+function shippingScreen() {
+  const data = state.shipping || { rates: {}, freeOver: null };
+  const rates = data.rates || {};
+  const rows = SHIPPING_GOVERNORATES.map(gov => {
+    const rate = rates[gov] || null;
+    const price = rate && Number(rate.price) > 0 ? String(rate.price) : "";
+    const days = rate && rate.days != null ? String(rate.days) : "";
+    return '<div class="shiprow" data-gov="' + esc(gov) + '" style="display:grid;grid-template-columns:1fr 92px 84px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #f0f2f5">' +
+      '<span style="font:800 13.5px/1.6 Cairo,Tahoma,Arial,sans-serif;color:#1c2228">' + esc(gov) + '</span>' +
+      '<input class="finput ship-price" type="number" min="0" step="1" inputmode="numeric" placeholder="—" value="' + esc(price) + '" aria-label="سعر الشحن لمحافظة ' + esc(gov) + '" style="padding:8px 10px;border-radius:10px;font:800 13.5px Cairo,Tahoma,Arial,sans-serif">' +
+      '<input class="finput ship-days" type="number" min="0" step="1" inputmode="numeric" placeholder="أيام" value="' + esc(days) + '" aria-label="مدة التوصيل لمحافظة ' + esc(gov) + '" style="padding:8px 10px;border-radius:10px;font:800 13.5px Cairo,Tahoma,Arial,sans-serif">' +
+    '</div>';
+  }).join("");
+  const setCount = SHIPPING_GOVERNORATES.filter(gov => rates[gov] && Number(rates[gov].price) > 0).length;
+  return '<section class="wrap">' +
+    '<div class="screen-head"><h1>الشحن</h1><p>سعر التوصيل لكل محافظة. اللي تسيبه فاضي بيقول للعميل «الشحن يُحدد عند التواصل» بدل ما يظهر رقم مش بتاعك.</p></div>' +
+    (state.shippingError ? '<div class="err">' + esc(state.shippingError) + ' <button type="button" id="retryShipping">حاول تاني</button></div>' : "") +
+    '<div class="card-block">' +
+      '<div class="dhead"><h2>أسعار المحافظات</h2><span class="hint">' + setCount + ' من ' + SHIPPING_GOVERNORATES.length + ' محافظة مسعّرة</span></div>' +
+      '<label class="flabel" for="shipFreeOver">الشحن مجاني للطلبات فوق (ج.م) — سيبه فاضي لو مش عايزها</label>' +
+      '<input class="finput" id="shipFreeOver" type="number" min="0" step="1" inputmode="numeric" value="' + esc(data.freeOver == null ? "" : String(data.freeOver)) + '">' +
+      '<div class="shiphead" style="display:grid;grid-template-columns:1fr 92px 84px;gap:8px;margin-top:14px;font:800 11.5px/1.6 Cairo,Tahoma,Arial,sans-serif;color:#6b747e">' +
+        '<span>المحافظة</span><span>السعر (ج.م)</span><span>أيام</span>' +
+      '</div>' +
+      rows +
+      '<div class="psheet-actions" style="margin-top:14px"><button class="btn primary wide" type="button" id="saveShipping">حفظ أسعار الشحن</button></div>' +
+      '<p class="status" id="shipStatus"></p>' +
+    '</div>' +
+  '</section>';
+}
+
+async function saveShipping(button) {
+  const status = document.getElementById("shipStatus");
+  const say = (text, kind) => { if (status) { status.textContent = text || ""; status.className = "status" + (kind ? " " + kind : ""); } };
+  const rates = {};
+  document.querySelectorAll(".shiprow").forEach(row => {
+    const gov = row.getAttribute("data-gov");
+    if (!gov) return;
+    const price = String((row.querySelector(".ship-price") || {}).value || "").replace(/[^0-9]/g, "");
+    const days = String((row.querySelector(".ship-days") || {}).value || "").replace(/[^0-9]/g, "");
+    rates[gov] = { price: price === "" ? null : Number(price), days: days === "" ? null : Number(days) };
+  });
+  const freeRaw = String((document.getElementById("shipFreeOver") || {}).value || "").replace(/[^0-9]/g, "");
+  if (button) { button.disabled = true; button.textContent = "بيحفظ…"; }
+  say("جارٍ حفظ أسعار الشحن…");
+  try {
+    const response = await fetch("/api/admin/shipping", {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: "Bearer " + await token() },
+      body: JSON.stringify({ rates: rates, freeOver: freeRaw === "" ? null : Number(freeRaw) })
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.error || ("HTTP " + response.status));
+    state.shipping = result;
+    const priced = Object.keys(result.rates || {}).filter(gov => Number((result.rates[gov] || {}).price) > 0).length;
+    say("اتحفظ. " + priced + " محافظة مسعّرة.", "ok");
+    render();
+  } catch (error) {
+    say("تعذر الحفظ: " + (error && error.message ? error.message : "خطأ"), "err");
+    if (button) { button.disabled = false; button.textContent = "حفظ أسعار الشحن"; }
+  }
+}
+
 function discountsScreen() {
   const targets = discountTargets();
   const cats = categories().filter(cat => cat.name !== "بدون قسم");
@@ -4211,6 +4294,7 @@ function render() {
   if (state.tab === "home") { view.innerHTML = homeScreen(); wirePush(); }
   else if (state.tab === "products") view.innerHTML = productsScreen();
   else if (state.tab === "discounts") { view.innerHTML = discountsScreen(); wireDiscounts(); }
+  else if (state.tab === "shipping") { view.innerHTML = shippingScreen(); loadShipping().then(() => { if (state.tab === "shipping") render(); }); }
   else if (state.tab === "orders") view.innerHTML = ordersScreen();
   else if (state.tab === "cart") view.innerHTML = cartScreen();
   else if (state.tab === "reviews") view.innerHTML = reviewsScreen();
@@ -4296,7 +4380,7 @@ function applyPanelHash() {
   /* An entry with no hash is the panel's own front door: home. */
   if (!raw) { state.tab = "home"; return true; }
   const [tab, query] = raw.split("?");
-  const tabs = ["home", "products", "discounts", "orders", "cart", "reviews", "numbers"];
+  const tabs = ["home", "products", "discounts", "shipping", "orders", "cart", "reviews", "numbers"];
   if (!tabs.includes(tab)) return false;
   state.tab = tab;
   if (tab === "products") {
@@ -4387,6 +4471,8 @@ $("#view").addEventListener("click", event => {
   }
   if (target.closest("#clearQ")) { state.q = ""; render(); $("#q")?.focus(); return; }
   if (target.closest("#bulkStockSave")) { saveBulkStock(target.closest("#bulkStockSave")); return; }
+  if (target.closest("#saveShipping")) { saveShipping(target.closest("#saveShipping")); return; }
+  if (target.closest("#retryShipping")) { state.shipping = null; loadShipping(true).then(() => render()); return; }
   if (target.closest("#retryBtn")) { loadProducts(); return; }
   if (target.closest("#retryOrders")) { state.ordersReady = false; loadOrders(); return; }
   const cartDel = target.closest("[data-cart-del]");

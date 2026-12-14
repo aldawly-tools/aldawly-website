@@ -2364,6 +2364,81 @@ async function handleAdminStoreStatus(request, env) {
   return visitJson(shape(state), 200, request);
 }
 
+/* ---------------- شحن المحافظات ----------------
+   هو اللي بيكتب السعر لكل محافظة من اللوحة، والسلة بتقرا الأرقام دي وبس. محافظة من غير
+   سعر بتقول «الشحن يُحدد عند التواصل» — مفيش رقم بيتخترع مكانه، ولا صفر بيظهر كأنه مجاني. */
+const SHIPPING_GOVERNORATES = ["القاهرة","الجيزة","الإسكندرية","القليوبية","الشرقية","الدقهلية","الغربية","المنوفية","البحيرة","كفر الشيخ","دمياط","بورسعيد","الإسماعيلية","السويس","شمال سيناء","جنوب سيناء","البحر الأحمر","الفيوم","بني سويف","المنيا","أسيوط","سوهاج","قنا","الأقصر","أسوان","الوادي الجديد","مطروح"];
+async function ensureShippingTables(env) {
+  if (!env || !env.VISITS_DB) return null;
+  await env.VISITS_DB.prepare("CREATE TABLE IF NOT EXISTS shipping_rates (gov TEXT PRIMARY KEY, price INTEGER NOT NULL, days INTEGER, updated_at INTEGER NOT NULL)").run();
+  await env.VISITS_DB.prepare("CREATE TABLE IF NOT EXISTS shipping_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at INTEGER NOT NULL)").run();
+  return env.VISITS_DB;
+}
+async function readShippingTable(env) {
+  const shape = { governorates: SHIPPING_GOVERNORATES.slice(), rates: {}, freeOver: null, updatedAt: 0 };
+  const db = await ensureShippingTables(env).catch(() => null);
+  if (!db) return shape;
+  try {
+    const rows = await db.prepare("SELECT gov, price, days, updated_at FROM shipping_rates").all();
+    (rows.results || []).forEach(row => {
+      const gov = String(row.gov || "");
+      if (!gov) return;
+      shape.rates[gov] = { price: Number(row.price) || 0, days: row.days == null ? null : Number(row.days), updatedAt: Number(row.updated_at) || 0 };
+      shape.updatedAt = Math.max(shape.updatedAt, Number(row.updated_at) || 0);
+    });
+  } catch (error) { console.warn("Shipping rates read failed", safeErrorMessage(error)); }
+  try {
+    const row = await db.prepare("SELECT value, updated_at FROM shipping_settings WHERE key = ?").bind("free_over").first();
+    if (row && row.value !== "" && row.value != null) shape.freeOver = Number(row.value) || 0;
+  } catch (_) {}
+  return shape;
+}
+/* GET /api/shipping — public. The cart reads it and nothing else. */
+async function handleShipping(request, env) {
+  if (request.method !== "GET" && request.method !== "HEAD") return visitJson({ error: "Method not allowed" }, 405, request);
+  const data = await readShippingTable(env);
+  return new Response(JSON.stringify(data), {status:200, headers:{
+    "content-type":"application/json; charset=utf-8",
+    "cache-control":"no-store",
+    "access-control-allow-origin":"*",
+    "x-content-type-options":"nosniff"
+  }});
+}
+/* GET or POST /api/admin/shipping — owner only. POST body:
+   {"rates": {"القاهرة": {"price": 50, "days": 2}, ...}, "freeOver": 5000|null}
+   A governorate left out of the body keeps whatever it had; an empty price clears it. */
+async function handleAdminShipping(request, env) {
+  const auth = await adminEmailFromRequest(request);
+  if (auth.error) return visitJson({ error: auth.error }, auth.status || 401, request);
+  if (request.method === "GET") return visitJson(await readShippingTable(env), 200, request);
+  if (request.method !== "POST") return visitJson({ error: "Method not allowed" }, 405, request);
+  let body;
+  try { body = await request.json(); } catch { return visitJson({ error: "Invalid JSON" }, 400, request); }
+  const db = await ensureShippingTables(env).catch(() => null);
+  if (!db) return visitJson({ error: "تعذر الوصول لبيانات الشحن." }, 503, request);
+  const rates = body && body.rates && typeof body.rates === "object" ? body.rates : {};
+  const now = Date.now();
+  try {
+    for (const gov of Object.keys(rates)) {
+      if (SHIPPING_GOVERNORATES.indexOf(gov) === -1) continue;
+      const entry = rates[gov] || {};
+      const rawPrice = entry.price;
+      const price = rawPrice === null || rawPrice === "" || rawPrice === undefined ? null : Math.max(0, Math.round(Number(rawPrice) || 0));
+      const days = entry.days === null || entry.days === "" || entry.days === undefined ? null : Math.max(0, Math.round(Number(entry.days) || 0));
+      if (price === null) await db.prepare("DELETE FROM shipping_rates WHERE gov = ?").bind(gov).run();
+      else await db.prepare("INSERT INTO shipping_rates (gov, price, days, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT(gov) DO UPDATE SET price = excluded.price, days = excluded.days, updated_at = excluded.updated_at").bind(gov, price, days, now).run();
+    }
+    if (body && Object.prototype.hasOwnProperty.call(body, "freeOver")) {
+      const free = body.freeOver === null || body.freeOver === "" ? "" : String(Math.max(0, Math.round(Number(body.freeOver) || 0)));
+      await db.prepare("INSERT INTO shipping_settings (key, value, updated_at) VALUES ('free_over', ?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at").bind(free, now).run();
+    }
+  } catch (error) {
+    console.error("Shipping save failed", safeErrorMessage(error));
+    return visitJson({ error: "تعذر حفظ أسعار الشحن." }, 503, request);
+  }
+  return visitJson(await readShippingTable(env), 200, request);
+}
+
 /* ---------------- أكواد الخصم ----------------
    The codes are his: this side only stores what he types in the panel and answers whether a
    code a customer typed is usable. A code is percentage or a fixed amount, with an optional
@@ -5079,6 +5154,8 @@ async function serveStore(request, env, ctx) {
     if (url.pathname === "/api/admin/visit-geo") return handleAdminVisitGeo(request, env, url);
     if (url.pathname === "/api/visit-counts") return handleVisitCounts(request, env, ctx);
     if (url.pathname === "/api/notify-order") return handleNotifyOrder(request, env, ctx);
+    if (url.pathname === "/api/shipping") return handleShipping(request, env);
+    if (url.pathname === "/api/admin/shipping") return handleAdminShipping(request, env);
     if (url.pathname === "/api/store-status") return handleStoreStatus(request, env);
     if (url.pathname === "/api/admin/store-status") return handleAdminStoreStatus(request, env);
     if (url.pathname === "/api/order") return handleOrderSave(request, env);

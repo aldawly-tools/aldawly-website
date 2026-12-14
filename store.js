@@ -754,7 +754,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       const soldOut = item.availability === "unavailable" || (item.availability !== "available" && Number.isInteger(item.stock) && item.stock === 0);
       const alreadyInCart = isItemInCart(item);
       const shelfQuantity = Number.isInteger(item.stock) && item.stock > 0 ? item.stock : null;
-      const availabilityLabel = item.availability === "ask" ? '<span class="stock-status">استفسر عن التوفر</span>' : soldOut ? '<span class="stock-status out">غير متوفر حاليًا</span>' : shelfQuantity !== null ? '<span class="stock-status qty">فاضل ' + arabicDigits(shelfQuantity) + ' قطع</span>' : '<span class="stock-status">متوفر — يُرجى التأكيد عند الطلب</span>';
+      const availabilityLabel = item.availability === "ask" ? '<span class="stock-status">استفسر عن التوفر</span>' : soldOut ? '<span class="stock-status out">غير متوفر حاليًا</span>' : shelfQuantity !== null ? '<span class="stock-status qty">' + stockPhrase(shelfQuantity) + '</span>' : '<span class="stock-status">متوفر — يُرجى التأكيد عند الطلب</span>';
       const pricing=productPricing(item);
       const shelfPrice=pricing.current===null?escapeHtml(formatPrice(item.price)):(pricing.percent?'<strong>'+escapeHtml(money(pricing.current))+'</strong><del>'+escapeHtml(money(pricing.base))+'</del><em class="product-discount">خصم '+arabicDigits(pricing.percent)+'٪</em>':escapeHtml(formatPrice(item.price)));
       const offerTimer=pricing.endsAt?'<div  class="product-offer-countdown" data-offer-end="'+pricing.endsAt+'"><div class="offer-countdown-heading"><span>⏳ ينتهي العرض خلال</span><b>عرض محدود</b></div><div class="offer-countdown-units"><span><strong data-time-unit="days">00</strong><small>يوم</small></span><span><strong data-time-unit="hours">00</strong><small>ساعة</small></span><span><strong data-time-unit="minutes">00</strong><small>دقيقة</small></span><span><strong data-time-unit="seconds">00</strong><small>ثانية</small></span></div></div>':"";
@@ -1017,6 +1017,14 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     }
   });
 
+  /* الكمية بأسلوب أهدى من «فاضل ٢ قطع»: آخر قطعة، آخر قطعتين، وآخر N قطع. */
+  function stockPhrase(count) {
+    const n = Number(count);
+    if (!Number.isFinite(n) || n <= 0) return "";
+    if (n === 1) return "آخر قطعة";
+    if (n === 2) return "آخر قطعتين";
+    return "آخر " + arabicDigits(n) + " قطع";
+  }
   let productSearchCache = new WeakMap();
   function renderProducts() {
     const terms = normalizeSearchText(query).split(" ").filter(Boolean);
@@ -1184,7 +1192,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       const stockQuantity = Number.isInteger(item.stock) && item.stock > 0 ? item.stock : null;
       const stockLine = stockOut
         ? '<span class="stock-qty out">غير متوفر حاليًا</span>'
-        : stockQuantity !== null ? '<span class="stock-qty">فاضل ' + arabicDigits(stockQuantity) + ' قطع</span>' : '';
+        : stockQuantity !== null ? '<span class="stock-qty">' + stockPhrase(stockQuantity) + '</span>' : '';
       return '<article class="product-card dy-card home-shelf-card catalog-card" id="product-' + encodeURIComponent(item.id) + '">' +
         unavailableBadge +
         '<a class="product-visual product-open-link dy-card-media" href="' + detailUrl + '" aria-label="عرض تفاصيل المنتج: ' + escapeHtml(name) + '">' + visual + cardBadge + '</a>' +
@@ -1414,6 +1422,13 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       ? '<div class="cart-total-row cart-auto-discount"><span>خصم تلقائى' + (pricing.autoPercent > 0 ? " " + arabicDigits(pricing.autoPercent) + "٪" : "") + '</span><strong>- ' + escapeHtml(money(pricing.discountAmount)) + '</strong></div>'
       : "";
     const discountRows = codeRow + autoRow;
+    /* الشحن بيتحسب من المحافظة اللي العميل اختارها، بأرقام اللوحة. محافظة من غير سعر
+       بتظهر «يُحدد عند التواصل» وما بيتضافش أي مبلغ للإجمالي. */
+    const shipping = window.DawlyShipping ? window.DawlyShipping.quote(pricing.total) : null;
+    const shippingRow = shipping
+      ? '<div class="cart-total-row cart-shipping"><span>' + (shipping.gov ? "الشحن إلى " + escapeHtml(shipping.gov) : "الشحن") + '</span><strong>' + escapeHtml(shipping.label) + '</strong></div>'
+      : "";
+    const shippingAmount = shipping && shipping.amount ? shipping.amount : 0;
     if (!count) {
       totalBox.innerHTML = "";
     } else if (pricing.pricedCount === pricing.itemCount) {
@@ -1421,13 +1436,19 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       const totalValueStyle = 'display:block!important;visibility:visible!important;opacity:1!important;white-space:nowrap!important;text-align:left!important;font-size:clamp(15px,4vw,20px)!important;line-height:1.35!important;';
       totalBox.innerHTML = codeBlock + discountRows + summary +
         (pricing.savings > 0 ? '<div class="cart-total-row cart-before-discount" style="' + totalRowStyle + '"><span>الإجمالي قبل الخصم</span><strong style="' + totalValueStyle + 'text-decoration:line-through!important;color:#98a3ae!important">' + escapeHtml(money(pricing.originalTotal)) + '</strong></div>' : '') +
-        '<div class="cart-total-row' + (pricing.savings > 0 ? " cart-after-discount" : "") + '" style="' + totalRowStyle + '"><span>' + (pricing.savings > 0 ? "الإجمالي بعد الخصم" : "الإجمالي") + '</span><strong style="' + totalValueStyle + 'color:#eef1f4!important">' + escapeHtml(money(pricing.total)) + '</strong></div>' +
+        shippingRow +
+        '<div class="cart-total-row' + (pricing.savings > 0 ? " cart-after-discount" : "") + '" style="' + totalRowStyle + '"><span>' + (shippingAmount ? "الإجمالي مع الشحن" : pricing.savings > 0 ? "الإجمالي بعد الخصم" : "الإجمالي") + '</span><strong style="' + totalValueStyle + 'color:#eef1f4!important">' + escapeHtml(money(pricing.total + shippingAmount)) + '</strong></div>' +
         (pricing.savings > 0 ? '<div class="cart-savings-total" style="display:block!important;visibility:visible!important;margin-top:8px;padding:10px 12px;border-radius:10px;background:#eaf8ef;color:#147a3e;font-weight:900">إجمالي التوفير: ' + escapeHtml(money(pricing.savings)) + '</div>' : '');
     } else if (pricing.pricedCount) {
-      totalBox.innerHTML = codeBlock + discountRows + summary + '<div class="cart-total-row"><span>مجموع المنتجات المسعّرة</span><strong>' + escapeHtml(money(pricing.total)) + '</strong></div><small>يوجد منتج سعره عند الاستفسار؛ يتحدد الإجمالي بعد تأكيد سعره.</small>';
+      totalBox.innerHTML = codeBlock + discountRows + summary + shippingRow + '<div class="cart-total-row"><span>مجموع المنتجات المسعّرة</span><strong>' + escapeHtml(money(pricing.total + shippingAmount)) + '</strong></div><small>يوجد منتج سعره عند الاستفسار؛ يتحدد الإجمالي بعد تأكيد سعره.</small>';
     } else {
       totalBox.innerHTML = codeBlock + summary + '<div class="cart-total-row"><span>الإجمالي</span><strong>بعد تأكيد الأسعار</strong></div>';
     }
+  }
+
+  window.addEventListener("dawly:governorate-change", function () { renderCart(); });
+  if (window.DawlyShipping) {
+    try { window.DawlyShipping.ensureSelect(); window.DawlyShipping.load().then(function () { renderCart(); }); } catch (_) {}
   }
 
   /* «تطبيق» على الكود بيسأل السيرفر بتاع المتجر، فالإجابة هي إجابة المتجر: كود موقوف أو منتهي
