@@ -12277,6 +12277,67 @@ html body > aside#cartDrawer.cart-drawer>.cdhead{position:sticky !important;top:
   }
 }
 
+/* ---- the first screen holds a product (phone only) ----
+   The brands panel and the sort share one line, the eight category pills become a single row that
+   scrolls inside its own box, and the grid keeps room for the floating cart pill and the dock.
+   Every rule is placed by explicit grid row and column and every item has min-width:0, so nothing
+   here can widen the page: the scroller's overflow is its own and the page width stays the viewport. */
+@media (max-width: 760px) {
+  html body#v3root#v3root#v3root .catalog-filters {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    gap: 8px !important;
+    align-items: stretch !important;
+  }
+  html body#v3root#v3root#v3root .catalog-results { display: contents !important; }
+  html body#v3root#v3root#v3root .brand-filter-panel {
+    grid-column: 1 / 2 !important;
+    grid-row: 1 / 2 !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 4px 8px !important;
+  }
+  html body#v3root#v3root#v3root .brand-filter-list,
+  html body#v3root#v3root#v3root .brand-filter-search { display: none !important; }
+  html body#v3root#v3root#v3root .brand-filter-heading { margin: 0 !important; }
+  html body#v3root#v3root#v3root .product-toolbar {
+    grid-column: 2 / 3 !important;
+    grid-row: 1 / 2 !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    justify-content: flex-start !important;
+  }
+  html body#v3root#v3root#v3root .product-toolbar-note { display: none !important; }
+  html body#v3root#v3root#v3root .product-sort-control { width: 100% !important; }
+  html body#v3root#v3root#v3root .category-filter-heading {
+    grid-column: 1 / -1 !important;
+    grid-row: 2 / 3 !important;
+    margin: 0 !important;
+  }
+  html body#v3root#v3root#v3root .category-filter-hint { display: none !important; }
+  html body#v3root#v3root#v3root .filter-bar {
+    grid-column: 1 / -1 !important;
+    grid-row: 3 / 4 !important;
+    margin: 0 !important;
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+  html body#v3root#v3root#v3root .filter-bar > * { flex: 0 0 auto !important; }
+  html body#v3root#v3root#v3root #productGrid {
+    grid-column: 1 / -1 !important;
+    grid-row: 4 / 5 !important;
+    padding-bottom: 130px !important;
+  }
+}
+
 /* ---- room under the last card ----
    The floating cart pill and the bottom dock sit over the page, so the grid keeps a gap at the end
    that is taller than both. Nothing else about the filters or the cards is touched here. */
