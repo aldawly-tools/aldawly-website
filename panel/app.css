@@ -1057,6 +1057,7 @@ button.metric.metric-btn .metric-go{position:absolute;inset-inline-end:10px;top:
 /* the editor's cards follow one order on the phone: data, price, images, description, visibility */
 @media (max-width:1099px){.step-rail{display:none}}
 .form-col{display:flex;flex-direction:column}
+.form-col > [data-block="import"]{order:0}
 .form-col > [data-block="data"]{order:1}
 .form-col > [data-block="video"]{order:2}
 .form-col > [data-block="price"]{order:3}

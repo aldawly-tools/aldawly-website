@@ -1204,7 +1204,9 @@ function editorScreen() {
             return '<button type="button" class="step" data-step="' + block + '"><b>' + (index + 1) + "</b><span>" + label + "</span></button>"; }).join("") +
       "</nav>" +
       '<div class="form-col">' +
-    '<details class="card-block fold import-card"><summary>جيب بيانات المنتج من اللينك</summary>' +
+    '<div class="card-block import-card" data-block="import">' +
+      '<h2>جيب البيانات من لينك</h2>' +
+      '<p class="hint">حط لينك صفحة المنتج من أي متجر، وهنجيب الاسم والسعر والصور والوصف ونحطهم في الخانات الفاضية بس. اللي كتبته بنفسك مش بيتغير.</p>' +
       '<p class="hint">افتح صفحة المنتج في المتصفح، اضغط Ctrl+A بعدين Ctrl+C، والصقها تحت. أو حط اللينك على طول لو الصفحة بتفتح.</p>' +
       '<label class="flabel" for="impUrl">رابط المنتج</label>' +
       '<input class="finput ltr" id="impUrl" dir="ltr" inputmode="url" autocomplete="off" placeholder="https://..." value="' + esc(editor.url || "") + '">' +
@@ -1216,7 +1218,7 @@ function editorScreen() {
         '<button type="button" class="imp-img' + (editor.imageUrl === src ? " picked" : "") + '" data-imp-img="' + index + '"><img src="' + esc(src) + '" alt="" loading="lazy"></button>').join("") + "</div>" : "") +
       (editor.original ? '<button class="linkbtn" type="button" id="showOriginal">شوف النص الأصلي قبل الترجمة</button>' +
         '<pre class="orig hidden" id="originalBox">' + esc(editor.original) + "</pre>" : "") +
-    "</details>" +
+    "</div>" +
 
     '<div class="card-block" data-block="images"><h2>الصور</h2>' +
       '<div class="thumbs">' + thumbs + newThumbs +
