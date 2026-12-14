@@ -1056,3 +1056,19 @@ button.metric.metric-btn .metric-go{position:absolute;inset-inline-end:10px;top:
 .thumb{cursor:pointer}
 .thumb-make{position:absolute;inset-inline:4px;bottom:4px;font-size:9px;font-weight:800;text-align:center;color:#fff;background:rgba(20,20,20,.55);border-radius:6px;padding:2px 0}
 #psheetInquiry.is-on{background:var(--red-soft);border-color:#f0c6c9;color:#7d1017}
+
+/* ---------- one skeleton for every tab ----------
+   store strip, header, search, one chips row, count and sort line, the list, and one primary
+   action pinned to the bottom when the screen runs longer than two screens. */
+.tab-primary{
+  position:sticky;bottom:0;z-index:24;margin:14px -2px 0;
+  padding:10px 2px calc(12px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,rgba(246,245,242,0),var(--stage) 42%);
+}
+.sortline{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:var(--body)}
+.sortline select{
+  border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);
+  font:800 12px Cairo,Tahoma,Arial,sans-serif;padding:5px 8px;min-height:30px;
+}
+.rowask{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rowask span{font-size:12.5px;font-weight:800;color:#7d1017}

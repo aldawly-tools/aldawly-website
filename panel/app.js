@@ -39,6 +39,8 @@ const state = {
   user: null,
   authReady: false,
   tab: "home",
+  sort: "name",
+  reviewConfirm: null,
   products: [],
   staticIds: new Set(),
   q: "",
@@ -578,7 +580,7 @@ function brandsWithCounts() {
 }
 function filtered() {
   const q = norm(state.q);
-  return state.products.filter(product => {
+  const rows = state.products.filter(product => {
     if (state.cat !== "all") {
       const cat = String(product.cat || "").trim() || "بدون قسم";
       if (cat !== state.cat) return false;
@@ -589,6 +591,13 @@ function filtered() {
       .filter(Boolean).join(" "));
     return q.split(" ").every(part => hay.includes(part));
   });
+  /* ترتيب واحد في كل مرة: الاسم، السعر، الكمية، أو الأحدث تعديلاً. */
+  const sorted = rows.slice();
+  if (state.sort === "price") sorted.sort((a, b) => (digits(a.price) || 0) - (digits(b.price) || 0));
+  else if (state.sort === "stock") sorted.sort((a, b) => (Number(a.stock) || 0) - (Number(b.stock) || 0));
+  else if (state.sort === "newest") sorted.sort((a, b) => String(b.updatedAt || "").localeCompare(String(a.updatedAt || "")));
+  else sorted.sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), "ar"));
+  return sorted;
 }
 function productCard(product) {
   const price = priceOf(product);
@@ -858,6 +867,7 @@ function productsScreen() {
     ? "<span><strong>" + rows.length + "</strong>" + (rows.length === total ? " منتج" : " من " + total) + "</span>"
     : "<span>جارٍ التحميل…</span>";
   return '<section class="wrap">' +
+    '<div class="screen-head"><h1>المنتجات</h1><p>كل منتجات المتجر: تعديل، سعر، كمية، وإضافة منتج جديد.</p></div>' +
     '<div class="listpin"><div class="search' + (state.q ? " has-value" : "") + '">' +
       '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m16.5 16.5 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' +
       '<input id="q" type="search" inputmode="search" autocomplete="off" placeholder="ابحث باسم المنتج أو الماركة أو الكود" value="' + esc(state.q) + '">' +
@@ -865,7 +875,12 @@ function productsScreen() {
     '<div class="brandbar" id="brandbar"><div class="brandbar-in">' + brandChips() + "</div></div>" +
     "</div>" +
     '<div class="chips" id="chips">' + chips + "</div>" +
-    '<div class="listmeta">' + meta + "<span>اضغط على المنتج لتعديله</span></div>" +
+    '<div class="listmeta"><span>' + meta + '</span><label class="sortline">ترتيب <select id="productSort">' +
+      '<option value="name"' + (state.sort === "name" ? " selected" : "") + '>الاسم</option>' +
+      '<option value="price"' + (state.sort === "price" ? " selected" : "") + '>السعر</option>' +
+      '<option value="stock"' + (state.sort === "stock" ? " selected" : "") + '>الكمية</option>' +
+      '<option value="newest"' + (state.sort === "newest" ? " selected" : "") + '>الأحدث</option>' +
+    '</select></label></div>' +
     '<div class="stockbulk" id="stockBulk">' +
       '<label for="bulkStock">الكمية للمنتجات المعروضة</label>' +
       '<input id="bulkStock" type="number" min="0" step="1" inputmode="numeric" value="" placeholder="—">' +
@@ -873,7 +888,7 @@ function productsScreen() {
       (state.bulkUndo ? '<button class="btn ghost" id="bulkUndo" type="button">رجوع</button>' : '') +
     '</div>' +
     '<div class="plist" id="plist">' + body + "</div>" +
-    '<button class="fab" id="addProduct" type="button" aria-label="إضافة منتج"><span>+</span> منتج جديد</button>' +
+    '<div class="tab-primary"><button class="btn primary wide" id="addProduct" type="button">منتج جديد</button></div>' +
   "</section>";
 }
 
@@ -3257,6 +3272,7 @@ function ordersScreen() {
   return '<section class="wrap">' +
     '<div class="screen-head"><h1>الطلبات</h1><p>الطلبات اللي جاية من الموقع، وحالتها.</p></div>' +
     '<div class="chips">' + chips + "</div>" +
+    '<div class="listmeta"><span><strong>' + list.length + "</strong> طلب</span><span>اضغط على الطلب تفتحه</span></div>" +
     (state.ordersLogMissing ? '<p class="hint olog">سجل طلبات الموقع مش متاح دلوقتي، فالقائمة دي من قاعدة البيانات بس. الطلبات اللي جاية من الموقع هتظهر أول ما الخدمة ترجع.</p>' : "") +
     (state.ordersMirrorError ? '<p class="hint olog">نسخة Firebase مش مقروءة دلوقتي، فالقائمة دي من سجل الموقع نفسه. الطلبات مش ضايعة.</p>' : "") +
     '<div class="olist">' + body + "</div></section>";
@@ -3618,8 +3634,11 @@ function reviewCard(review) {
     '<div class="rhead">' + stars(review.rating) + "<small>" + esc(dateText(review.createdAt)) + "</small></div>" +
     '<p class="rtext">' + esc(review.text || "بدون نص") + "</p>" +
     '<div class="rmeta"><b>' + esc(review.name || "عميل") + "</b><span>" + esc(product ? String(product.name).slice(0, 48) : "منتج رقم " + review.productId) + "</span></div>" +
-    '<div class="oactions"><button class="btn primary small" type="button" data-approve-review="' + esc(review.pendingId) + '">انشر التقييم</button>' +
-      '<button class="btn ghost small danger-text" type="button" data-delete-review="' + esc(review.pendingId) + '">احذفه</button></div>' +
+    (state.reviewConfirm === String(review.pendingId)
+      ? '<div class="oactions rowask"><span>متأكد؟</span><button class="btn danger small" type="button" data-delete-review-yes="' + esc(review.pendingId) + '">حذف</button>' +
+        '<button class="btn ghost small" type="button" data-delete-review-no="1">إلغاء</button></div>'
+      : '<div class="oactions"><button class="btn primary small" type="button" data-approve-review="' + esc(review.pendingId) + '">انشر التقييم</button>' +
+        '<button class="btn ghost small danger-text" type="button" data-delete-review="' + esc(review.pendingId) + '">حذف</button></div>') +
   "</article>";
 }
 
@@ -3635,6 +3654,7 @@ function reviewsScreen() {
   else body = state.reviews.map(reviewCard).join("");
   return '<section class="wrap">' +
     '<div class="screen-head"><h1>التقييمات</h1><p>التقييمات اللي مستنية موافقتك. مش بتظهر في المتجر غير لما تنشرها.</p></div>' +
+    '<div class="listmeta"><span><strong>' + (state.reviewsReady ? state.reviews.length : 0) + "</strong> تقييم مستني</span><span>مفيش حذف من غير سؤال</span></div>" +
     '<div class="olist">' + body + "</div></section>";
 }
 
@@ -4079,6 +4099,7 @@ function cartScreen() {
       metric("إضافات النهاردة", money(today.count || 0), today.visitors ? today.visitors + " زائر" : "") +
       metric("إجمالي المسجّل", money(state.cartTotal || 0)) +
     "</div>" +
+    '<div class="listmeta"><span><strong>' + (state.cartEvents.length || 0) + "</strong> إضافة معروضة</span><span>الأحدث فوق</span></div>" +
     '<div class="card-block"><h2>آخر الإضافات</h2>' + rows + empty + more + "</div>" +
   "</section>";
 }
@@ -4799,11 +4820,16 @@ $("#view").addEventListener("click", event => {
   if (target.closest("#hideMyVisits")) { toggleMyVisits(); return; }
   const approve = target.closest("[data-approve-review]");
   if (approve) { decideReview(approve.dataset.approveReview, true); return; }
-  const removeReview = target.closest("[data-delete-review]");
-  if (removeReview) { decideReview(removeReview.dataset.deleteReview, false); return; }
+  const askDelete = target.closest("[data-delete-review]");
+  if (askDelete) { state.reviewConfirm = String(askDelete.dataset.deleteReview); render(); return; }
+  const removeReview = target.closest("[data-delete-review-yes]");
+  if (removeReview) { state.reviewConfirm = null; decideReview(removeReview.dataset.deleteReviewYes, false); return; }
+  if (target.closest("[data-delete-review-no]")) { state.reviewConfirm = null; render(); return; }
 });
 
 $("#view").addEventListener("change", event => {
+  const sort = event.target.closest("#productSort");
+  if (sort) { state.sort = sort.value || "name"; render(); return; }
   const status = event.target.closest("[data-order-status]");
   if (status && status.tagName === "SELECT") { changeOrderStatus(status); return; }
   const logStatus = event.target.closest("[data-order-log-status]");
