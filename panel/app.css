@@ -1036,9 +1036,9 @@ button.metric.metric-btn .metric-go{position:absolute;inset-inline-end:10px;top:
 /* the editor's cards follow one order on the phone: data, price, images, description, visibility */
 .form-col{display:flex;flex-direction:column}
 .form-col > [data-block="data"]{order:1}
-.form-col > [data-block="price"]{order:2}
-.form-col > [data-block="images"]{order:3}
-.form-col > [data-block="video"]{order:4}
+.form-col > [data-block="video"]{order:2}
+.form-col > [data-block="price"]{order:3}
+.form-col > [data-block="images"]{order:4}
 .form-col > [data-block="desc"]{order:5}
 .form-col > [data-block="vis"]{order:6}
 .form-col > [data-block="bw"]{order:7}

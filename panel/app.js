@@ -536,6 +536,13 @@ async function loadProducts() {
   } finally {
     state.ready = true;
     render();
+    /* #products/<id> وصل قبل ما الكتالوج يتحمّل: بنفتح المحرّر دلوقتي. */
+    if (state.openProductId && !state.editor) {
+      const wanted = state.openProductId;
+      state.openProductId = "";
+      const found = state.products.find(item => String(idOf(item)) === String(wanted));
+      if (found) openEditor(found);
+    }
   }
 }
 
@@ -4841,6 +4848,8 @@ function wireProducts() {
    gesture walks the panel instead of dropping out of it, and a reload lands on the
    same screen. */
 function panelHash() {
+  /* المحرّر المفتوح له لينكات خاصة بيه: #products/<id>. */
+  if (state.editor && state.editor.id) return "#products/" + encodeURIComponent(String(state.editor.id));
   let hash = "#" + state.tab;
   if (state.tab === "products") {
     const params = new URLSearchParams();
@@ -4863,10 +4872,14 @@ function applyPanelHash() {
   const raw = String(location.hash || "").replace(/^#/, "");
   /* An entry with no hash is the panel's own front door: home. */
   if (!raw) { state.tab = "home"; return true; }
-  const [tab, query] = raw.split("?");
+  /* لينك لمنتج واحد: #products/<id> بيفتح محرّره على طول، عشان يتبعت له مباشرة. */
+  const [tabRaw, query] = raw.split("?");
+  const openId = tabRaw.indexOf("products/") === 0 ? decodeURIComponent(tabRaw.slice("products/".length)) : "";
+  const tab = openId ? "products" : tabRaw;
   const tabs = ["home", "products", "discounts", "orders", "cart", "reviews", "numbers"];
   if (!tabs.includes(tab)) return false;
   state.tab = tab;
+  state.openProductId = openId || "";
   if (tab === "products") {
     const params = new URLSearchParams(query || "");
     state.cat = params.get("cat") || "all";
