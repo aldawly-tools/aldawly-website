@@ -2384,31 +2384,76 @@ async function handleShipping(request) {
 }
 
 /* ---------------- أسعار السوق ----------------
-   سؤاله: القطعة دي بتتباع بكام بره؟ اللوحة بتسأل السيرفر، والسيرفر بيقرا صفحة متجر حقيقية
-   ويرجّع اللي مكتوب فيها بالحرف. مفيش رقم بيتخترع: منتج مالوش نتيجة بيقول مفيش نتيجة،
-   وصفحة اتحجبت بتقول اتحجبت. */
-const MARKET_SOURCE_NAME = "أمازون مصر";
-const MARKET_SOURCE_HOST = "amazon.eg";
+   سؤاله: القطعة دي بتتباع بكام بره؟ وطلب صريح إن الأسعار تيجي من مواقع أوروبية، مش مصرية،
+   لأن ماركاته أوروبية. السيرفر بيقرا صفحات متاجر أوروبية ويرجّع اللي مكتوب فيها بالحرف،
+   بيحوّل لليورو/الجنيه الإسترليني زي ما هي، وبيدي مقابلها بالجنيه المصري بسعر الصرف الرسمي.
+   مفيش رقم بيتخترع: منتج مالوش نتيجة بيقول مفيش نتيجة. */
+const MARKET_SOURCES = [
+  { id: "billiger", shop: "billiger.de", country: "ألمانيا" },
+  { id: "amazon-de", shop: "Amazon.de", country: "ألمانيا" }
+];
 const MARKET_TTL_MS = 6 * 60 * 60 * 1000;
+const FX_TTL_MS = 12 * 60 * 60 * 1000;
 const MARKET_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
-async function ensureMarketCache(env) {
+async function ensureMarketTables(env) {
   if (!env || !env.VISITS_DB) return null;
   await env.VISITS_DB.prepare("CREATE TABLE IF NOT EXISTS market_search_cache (q TEXT PRIMARY KEY, payload TEXT NOT NULL, fetched_at INTEGER NOT NULL)").run();
+  await env.VISITS_DB.prepare("CREATE TABLE IF NOT EXISTS fx_rates (pair TEXT PRIMARY KEY, rate REAL NOT NULL, fetched_at INTEGER NOT NULL)").run();
   return env.VISITS_DB;
 }
 function marketPlain(html) {
   return String(html || "").replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
 }
-function marketPriceNumber(text) {
-  const digits = String(text || "").replace(/[^\d.,]/g, "").replace(/,/g, "");
-  const value = Number(digits);
+/* "1.234,56 €" / "89,99 €" / "£1,299.00" → a number. European and British formats both. */
+function moneyNumber(text) {
+  let raw = String(text || "").replace(/[^\d.,]/g, "");
+  if (!raw) return 0;
+  const lastComma = raw.lastIndexOf(",");
+  const lastDot = raw.lastIndexOf(".");
+  if (lastComma > lastDot) raw = raw.replace(/\./g, "").replace(",", ".");
+  else raw = raw.replace(/,/g, "");
+  const value = Number(raw);
   return Number.isFinite(value) && value > 0 ? value : 0;
 }
-/* Amazon.eg search results: only the title, the price the page states, and the link. */
-function parseAmazonSearch(html) {
+function marketFetch(target) {
+  return fetch(target, { redirect: "follow", headers: {
+    "user-agent": MARKET_UA,
+    "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    "accept-language": "de-DE,de;q=0.9,en-GB;q=0.8,en;q=0.7"
+  }});
+}
+/* billiger.de: a German price comparison that lists the same tool across German shops. Each
+   row carries a title, the shop's price and a link to the comparison page. */
+function parseBilliger(html) {
+  const out = [];
+  const blocks = String(html || "").split("data-price");
+  for (let i = 1; i < blocks.length && out.length < 10; i++) {
+    const chunk = blocks[i].slice(0, 900);
+    const priceMatch = chunk.match(/>([^<]{0,40}?[\d][\d.,]*\s*€[^<]{0,10})</);
+    if (!priceMatch) continue;
+    const price = moneyNumber(priceMatch[1]);
+    if (!price) continue;
+    const before = blocks[i - 1];
+    const titles = before.match(/class="[^"]*line-clamp-2[^"]*"[^>]*>([\s\S]{0,300}?)<\/span>/g) || [];
+    const lastTitle = titles.length ? marketPlain(titles[titles.length - 1]) : "";
+    const hrefs = before.match(/href="([^"]+)"/g) || [];
+    let url = "";
+    for (let h = hrefs.length - 1; h >= 0; h--) {
+      const href = (hrefs[h].match(/href="([^"]+)"/) || [])[1] || "";
+      if (!href || href.indexOf("#") === 0 || href.indexOf("javascript:") === 0) continue;
+      url = href.indexOf("http") === 0 ? href : "https://www.billiger.de" + (href.charAt(0) === "/" ? "" : "/") + href;
+      break;
+    }
+    if (!lastTitle || !url) continue;
+    out.push({ shop: "billiger.de", title: lastTitle.slice(0, 200), price: price, currency: "EUR", url: url.split("?")[0] });
+  }
+  return out;
+}
+/* Amazon.de search results: the same shape as the Egyptian site, prices in euro. */
+function parseAmazon(html, shop) {
   const out = [];
   const parts = String(html || "").split('data-component-type="s-search-result"');
-  for (let i = 1; i < parts.length && out.length < 12; i++) {
+  for (let i = 1; i < parts.length && out.length < 10; i++) {
     const chunk = parts[i].slice(0, 12000);
     const asin = (chunk.match(/data-asin="([A-Z0-9]{8,14})"/) || [])[1] || "";
     if (!asin) continue;
@@ -2416,31 +2461,57 @@ function parseAmazonSearch(html) {
     const titleMatch = chunk.match(/<h2[\s\S]{0,600}?<\/h2>/i);
     const title = titleMatch ? marketPlain(titleMatch[0]).slice(0, 220) : "";
     const priceMatch = chunk.match(/<span class="a-offscreen">([^<]{2,40})<\/span>/);
-    const priceText = priceMatch ? priceMatch[1].replace(/\u200f/g, "").trim() : "";
-    const price = marketPriceNumber(priceText);
+    const price = moneyNumber(priceMatch ? priceMatch[1] : "");
     if (!title || !price) continue;
     out.push({
+      shop: shop,
       title: title,
-      priceText: priceText,
       price: price,
-      shop: MARKET_SOURCE_NAME,
-      url: hrefMatch ? (hrefMatch[1].indexOf("http") === 0 ? hrefMatch[1] : "https://www.amazon.eg" + hrefMatch[1].split("?")[0]) : ""
+      currency: "EUR",
+      url: hrefMatch ? (hrefMatch[1].indexOf("http") === 0 ? hrefMatch[1] : "https://www.amazon.de" + hrefMatch[1].split("?")[0]) : ""
     });
   }
   return out;
 }
-async function readMarketSearch(query) {
-  const response = await fetch("https://www.amazon.eg/s?k=" + encodeURIComponent(query), { redirect: "follow", headers: {
-    "user-agent": MARKET_UA,
-    "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-    "accept-language": "ar-EG,ar;q=0.9,en;q=0.8"
-  }});
+async function readBilligerSearch(query) {
+  const response = await marketFetch("https://www.billiger.de/search?searchstring=" + encodeURIComponent(query));
   const html = await response.text();
-  const blocked = /Enter the characters you see|api-services-support@amazon|Robot Check/i.test(html);
-  return { items: parseAmazonSearch(html), blocked: blocked };
+  return { items: parseBilliger(html), blocked: /Sichere Verbindung wird|Just a moment|Verifizierung erforderlich/i.test(html) };
 }
-/* GET /api/admin/market?q=...&force=1 — owner only. Answers what the shop page says, cached for
-   six hours so one product is not asked over and over. */
+async function readAmazonDeSearch(query) {
+  const response = await marketFetch("https://www.amazon.de/s?k=" + encodeURIComponent(query));
+  const html = await response.text();
+  return { items: parseAmazon(html, "Amazon.de"), blocked: /Enter the characters you see|Robot Check|api-services-support@amazon/i.test(html) };
+}
+/* سعر الصرف الرسمي: يورو مقابل الجنيه المصري، محفوظ ١٢ ساعة. لو الخدمة وقعت، السعر بيتبعت
+   باليورو بس وما بيتخترعش رقم جنيه. */
+async function readEuroRate(env) {
+  const db = await ensureMarketTables(env).catch(() => null);
+  const now = Date.now();
+  if (db) {
+    try {
+      const row = await db.prepare("SELECT rate, fetched_at FROM fx_rates WHERE pair = ?").bind("EUR_EGP").first();
+      if (row && now - Number(row.fetched_at) < FX_TTL_MS && Number(row.rate) > 0) {
+        return { rate: Number(row.rate), fetchedAt: Number(row.fetched_at) };
+      }
+    } catch (error) { console.warn("FX cache read failed", safeErrorMessage(error)); }
+  }
+  try {
+    const response = await fetch("https://open.er-api.com/v6/latest/EUR", { headers: { accept: "application/json" } });
+    const data = await response.json();
+    const rate = Number(data && data.rates && data.rates.EGP);
+    if (rate > 0) {
+      if (db) {
+        try {
+          await db.prepare("INSERT INTO fx_rates (pair, rate, fetched_at) VALUES (?, ?, ?) ON CONFLICT(pair) DO UPDATE SET rate = excluded.rate, fetched_at = excluded.fetched_at").bind("EUR_EGP", rate, now).run();
+        } catch (error) { console.warn("FX cache write failed", safeErrorMessage(error)); }
+      }
+      return { rate: rate, fetchedAt: now };
+    }
+  } catch (error) { console.warn("FX read failed", safeErrorMessage(error)); }
+  return { rate: 0, fetchedAt: 0 };
+}
+/* GET /api/admin/market?q=...&force=1 — owner only. European shops only: no Egyptian source. */
 async function handleAdminMarket(request, env) {
   const auth = await adminEmailFromRequest(request);
   if (auth.error) return visitJson({ error: auth.error }, auth.status || 401, request);
@@ -2449,43 +2520,48 @@ async function handleAdminMarket(request, env) {
   const query = String(url.searchParams.get("q") || "").trim().replace(/\s+/g, " ").slice(0, 120);
   const force = url.searchParams.get("force") === "1";
   if (query.length < 3) return visitJson({ error: "اكتب كلمة بحث أطول من كده." }, 400, request);
-  const db = await ensureMarketCache(env).catch(() => null);
+  const db = await ensureMarketTables(env).catch(() => null);
   const now = Date.now();
   if (db && !force) {
     try {
       const row = await db.prepare("SELECT payload, fetched_at FROM market_search_cache WHERE q = ?").bind(query).first();
       if (row && now - Number(row.fetched_at) < MARKET_TTL_MS) {
-        const cached = JSON.parse(String(row.payload));
-        return visitJson(Object.assign({}, cached, { cached: true }), 200, request);
+        return visitJson(Object.assign({}, JSON.parse(String(row.payload)), { cached: true }), 200, request);
       }
     } catch (error) { console.warn("Market cache read failed", safeErrorMessage(error)); }
   }
-  let items = [];
-  let blocked = false;
-  let used = query;
-  /* اسم كامل ممكن يكون طويل أو فيه كلام تسويقي، فلو مفيش نتيجة بنعيد بأول أربع كلمات. */
+  const attempts = [];
   const short = query.split(" ").slice(0, 4).join(" ");
-  const attempts = short && short !== query ? [query, query, short] : [query, query];
-  for (let attempt = 0; attempt < attempts.length && !items.length; attempt++) {
-    try {
-      const result = await readMarketSearch(attempts[attempt]);
-      items = result.items;
-      blocked = result.blocked;
-      if (items.length) used = attempts[attempt];
-    } catch (error) {
-      blocked = true;
-      console.warn("Market search failed", safeErrorMessage(error));
-    }
-    if (!items.length && attempt < attempts.length - 1) await new Promise(resolve => setTimeout(resolve, 700));
+  attempts.push(query);
+  if (short && short !== query) attempts.push(short);
+  let items = [];
+  let used = query;
+  const blockedSources = [];
+  for (const attempt of attempts) {
+    const settled = await Promise.allSettled([readBilligerSearch(attempt), readAmazonDeSearch(attempt)]);
+    const collected = [];
+    settled.forEach((result, index) => {
+      if (result.status !== "fulfilled") { blockedSources.push(MARKET_SOURCES[index].shop); return; }
+      if (result.value.blocked && !result.value.items.length) blockedSources.push(MARKET_SOURCES[index].shop);
+      result.value.items.forEach(item => collected.push(item));
+    });
+    if (collected.length) { items = collected; used = attempt; break; }
   }
+  /* الأرخص الأول، وأي حاجة من غير لينك بتتشال عشان كل سعر يبقى له مصدر يتفتح. */
+  items = items.filter(item => item.url).sort((a, b) => a.price - b.price).slice(0, 14);
+  const fx = await readEuroRate(env);
+  items = items.map(item => Object.assign({}, item, {
+    priceEgp: fx.rate > 0 ? Math.round(item.price * fx.rate) : 0
+  }));
   const payload = {
     query: used,
-    source: MARKET_SOURCE_NAME,
-    sourceHost: MARKET_SOURCE_HOST,
+    sources: MARKET_SOURCES.map(source => source.shop),
+    blockedSources: Array.from(new Set(blockedSources)),
+    fx: { pair: "EUR_EGP", rate: fx.rate, fetchedAt: fx.fetchedAt },
     fetchedAt: now,
     items: items,
     empty: items.length === 0,
-    blocked: blocked && items.length === 0
+    blocked: items.length === 0 && blockedSources.length > 0
   };
   if (db && items.length) {
     try {
@@ -2493,40 +2569,6 @@ async function handleAdminMarket(request, env) {
     } catch (error) { console.warn("Market cache write failed", safeErrorMessage(error)); }
   }
   return visitJson(payload, 200, request);
-}
-
-/* TEMPORARY probe for European sources: which of them answer a Worker with no key, and do they
-   state a price. Removed once the sources are chosen. */
-const EU_PROBE_KEY = "7c1d90ab55e24f0c8ba6d3f1";
-async function handleEuProbe(request) {
-  const url = new URL(request.url);
-  if (url.searchParams.get("key") !== EU_PROBE_KEY) return visitJson({ error: "Not found" }, 404, request);
-  const targets = url.searchParams.getAll("u").slice(0, 12);
-  const results = [];
-  for (const target of targets) {
-    const started = Date.now();
-    const entry = { target: target, ms: 0 };
-    try {
-      const response = await fetch(target, { redirect: "follow", headers: {
-        "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
-        "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-        "accept-language": "de-DE,de;q=0.9,en-GB;q=0.8,en;q=0.7"
-      }});
-      entry.status = response.status;
-      entry.finalUrl = response.url;
-      entry.type = (response.headers.get("content-type") || "").slice(0, 40);
-      const text = await response.text();
-      entry.len = text.length;
-      entry.title = ((text.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || "").trim().slice(0, 110);
-      const plain = text.replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
-      entry.eur = (plain.match(/(?:\d{1,3}(?:\.\d{3})*|\d+)(?:,\d{2})?\s*(?:€|EUR)/g) || []).slice(0, 5);
-      entry.gbp = (plain.match(/£\s*\d+(?:[.,]\d{2})?/g) || []).slice(0, 5);
-      entry.head = plain.slice(0, 260);
-    } catch (error) { entry.error = safeErrorMessage(error); }
-    entry.ms = Date.now() - started;
-    results.push(entry);
-  }
-  return visitJson({ results: results }, 200, request);
 }
 
 /* ---------------- أكواد الخصم ----------------

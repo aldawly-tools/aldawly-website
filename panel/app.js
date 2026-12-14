@@ -834,6 +834,16 @@ function marketOwnPrice(product) {
   const value = price.kind === "sale" ? price.after : price.base;
   return { kind: price.kind, value: value, text: money(value) + " ج.م" };
 }
+/* السعر زي ما المتجر الأوروبي كاتبه، وجنبه مقابل بالجنيه المصري بسعر الصرف الرسمي. */
+function marketPriceText(item) {
+  const symbol = item.currency === "GBP" ? "£" : "€";
+  let amount = "";
+  try {
+    amount = new Intl.NumberFormat("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(item.price) || 0);
+  } catch (_) { amount = String(item.price || 0); }
+  const egp = Number(item.priceEgp) > 0 ? money(item.priceEgp) + " ج.م" : "";
+  return { main: amount + " " + symbol, egp: egp };
+}
 function marketSheetHtml(product) {
   const own = marketOwnPrice(product);
   return '<div class="psheet-backdrop" id="marketSheet">' +
@@ -842,7 +852,7 @@ function marketSheetHtml(product) {
       '<p class="psheet-name">' + esc(panelProductName(product.name)) + "</p>" +
       '<p class="psheet-now">سعرك: <b>' + esc(own.text) + "</b></p>" +
       '<div id="marketBody"><p class="status">بيدوّر…</p></div>' +
-      '<p class="hint">الأرقام دي من صفحات المتاجر وقت البحث، مش من عندنا. افتح الرابط تشوفها بنفسك.</p>' +
+      '<p class="hint">الأرقام دي من صفحات متاجر أوروبية وقت البحث، باليورو، ومقابلها بالجنيه بسعر الصرف الرسمي. مفيش أي سعر من متجر مصري. افتح الرابط تشوف السعر بنفسك.</p>' +
     "</div></div>";
 }
 function marketResultsHtml(product, data) {
@@ -858,32 +868,36 @@ function marketResultsHtml(product, data) {
     const cheapest = pool.reduce((best, item) => item.price < best.price ? item : best, pool[0]);
     /* المقارنة بسعرك بتتحسب لما يكون فيه نفس الموديل. منتج قريب سعره مش مقارنة عادلة،
        فبتتعرض كأقرب سعر ومكتوب جنبها إنها مش نفس القطعة. */
+    const cheap = marketPriceText(cheapest);
+    const cheapText = "<b>" + esc(cheap.main) + "</b>" + (cheap.egp ? " (" + esc(cheap.egp) + ")" : "");
     let line;
-    if (exact.length && own.value > 0) {
-      const diff = Math.round(((own.value - cheapest.price) / cheapest.price) * 100);
+    if (exact.length && own.value > 0 && cheapest.priceEgp > 0) {
+      const diff = Math.round(((own.value - cheapest.priceEgp) / cheapest.priceEgp) * 100);
       const compare = diff >= 1 ? "سعرك أعلى " + Math.abs(diff) + "٪"
         : diff <= -1 ? "سعرك أقل " + Math.abs(diff) + "٪"
         : "سعرك زي أرخص نتيجة";
-      line = "أرخص نفس الموديل: <b>" + esc(money(cheapest.price)) + " ج.م</b> · " + esc(compare);
+      line = "أرخص نفس الموديل: " + cheapText + " · " + esc(compare);
     } else if (exact.length) {
-      line = "أرخص نفس الموديل: <b>" + esc(money(cheapest.price)) + " ج.م</b>";
+      line = "أرخص نفس الموديل: " + cheapText;
     } else {
-      line = "أرخص سعر لمنتج قريب (مش نفس الموديل): <b>" + esc(money(cheapest.price)) + " ج.م</b> — المقارنة بسعرك مش على نفس القطعة";
+      line = "أرخص سعر لمنتج قريب (مش نفس الموديل): " + cheapText + " — المقارنة بسعرك مش على نفس القطعة";
     }
+    const fx = data.fx && Number(data.fx.rate) > 0 ? "سعر اليورو النهاردة: " + Number(data.fx.rate).toFixed(2) + " ج.م" : "سعر الصرف مش راجع دلوقتي، فالسعر باليورو بس";
     head = '<div class="mkt-sum">' +
       '<b>' + (exact.length ? "نفس الموديل: " + exact.length + " نتيجة" : "مفيش نتيجة بنفس الموديل — دي منتجات قريبة") + "</b>" +
       "<span>" + line + "</span>" +
-      '<span class="mkt-q">بحث: «' + esc(data.query) + "» على " + esc(data.source || "المتجر") + "</span>" +
+      '<span class="mkt-q">بحث: «' + esc(data.query) + "» على " + esc((data.sources || []).join(" · ") || "متاجر أوروبية") + " · " + esc(fx) + "</span>" +
       "</div>";
   }
   const rows = graded.map(item => {
     const badge = item.match === "model" ? '<span class="mkt-b same">نفس الموديل</span>'
       : item.match === "brand" ? '<span class="mkt-b brand">نفس الماركة</span>'
       : '<span class="mkt-b">منتج قريب</span>';
+    const shown = marketPriceText(item);
     return '<a class="mkt-row" href="' + esc(item.url) + '" target="_blank" rel="noopener">' +
       '<span class="mkt-main"><b>' + esc(String(item.title || "").slice(0, 96)) + "</b>" +
         "<small>" + esc(item.shop || "") + badge + "</small></span>" +
-      '<b class="mkt-price">' + esc(money(item.price)) + "<small> ج.م</small></b>" +
+      '<b class="mkt-price">' + esc(shown.main) + (shown.egp ? "<small>≈ " + esc(shown.egp) + "</small>" : "") + "</b>" +
       "</a>";
   }).join("");
   return head + (rows ? '<div class="mkt-list">' + rows + "</div>" : "") +
