@@ -12251,7 +12251,7 @@ html body > aside#cartDrawer.cart-drawer>.cdhead{position:sticky !important;top:
    صف واحد لكل منتج: صورة ٥٢px، الاسم والشيب في النص، والسعر عمود ثابت ١٢٢px على الطرف
    بخط ٢٥px. المحددات بثلاث أضعاف الأيديه عشان تغلب قواعد الشبكة القديمة اللي في الصفحة. */
 @media (max-width:760px){
-  #v3root#v3root#productGrid,#v3root#v3root#productsGrid{
+  #v3root#v3root #productGrid,#v3root#v3root #productsGrid{
     grid-template-columns:minmax(0,1fr)!important;gap:10px!important;display:grid!important;
   }
   #v3root#v3root .product-card.catalog-card{
