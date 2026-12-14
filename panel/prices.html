@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<script src="/price-format.js?v=80fecabd"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="robots" content="noindex,nofollow">
+<title>تقرير الأسعار · الدولي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js">
+<link rel="stylesheet" href="/panel/app.css?v=e5add55f">
+<style>
+/* تقرير الأسعار: الأرقام هي الموضوع، فبتاخد المساحة والوزن، والقرار بيتقرأ من سطر واحد
+   تحت كل صنف. الحالات بتتميز بلون وكلمة مع بعض، مش بلون لوحده. */
+.rp-hero{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px 16px 14px;box-shadow:var(--shadow);margin-top:14px}
+.rp-hero .lbl{font-size:12px;font-weight:700;color:var(--muted)}
+.rp-hero .num{font-size:34px;font-weight:800;letter-spacing:-1.2px;line-height:1.15;margin-top:2px;font-variant-numeric:tabular-nums}
+.rp-hero .num small{font-size:13px;font-weight:700;color:var(--muted);letter-spacing:0}
+.rp-hero .sub{margin-top:8px;font-size:12.5px;font-weight:600;color:var(--body);line-height:1.7}
+.rp-hero .sub b{font-weight:800;color:var(--ink)}
+.rp-note{margin-top:10px;padding:9px 12px;border-radius:12px;background:var(--warn-soft);border:1px solid #f0dcb8;color:#6d4a06;font-size:12px;font-weight:700;line-height:1.6}
+.rp-boxes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.rp-box{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:11px 12px;box-shadow:var(--shadow);text-align:start;display:block;width:100%}
+.rp-box span{display:block;font-size:11.5px;font-weight:700;color:var(--muted)}
+.rp-box strong{display:block;font-size:22px;font-weight:800;letter-spacing:-.6px;margin-top:2px;font-variant-numeric:tabular-nums}
+.rp-box small{display:block;font-size:10.5px;font-weight:600;color:var(--muted);margin-top:1px}
+.rp-box.is-on{border-color:var(--red);box-shadow:0 0 0 1px var(--red),var(--shadow)}
+.rp-box.red strong{color:var(--red)}
+.rp-box.amber strong{color:var(--warn)}
+.rp-box.grey strong{color:var(--muted)}
+
+.rp-list{display:grid;gap:10px;margin-top:4px}
+.rp-row{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;box-shadow:var(--shadow)}
+.rp-row.st-under{border-inline-start:4px solid var(--red)}
+.rp-row.st-rise{border-inline-start:4px solid #c98a12}
+.rp-row.st-ok{border-inline-start:4px solid var(--ok)}
+.rp-row.st-inquiry,.rp-row.st-nocost{border-inline-start:4px solid var(--line)}
+.rp-top{display:flex;align-items:flex-start;gap:8px;justify-content:space-between}
+.rp-name{margin:0;font-size:14px;font-weight:700;line-height:1.5;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rp-tag{flex:none;border-radius:999px;padding:3px 9px;font-size:10.5px;font-weight:800;white-space:nowrap}
+.rp-tag.under{background:var(--red-soft);color:var(--red)}
+.rp-tag.rise{background:var(--warn-soft);color:var(--warn)}
+.rp-tag.ok{background:var(--ok-soft);color:var(--ok)}
+.rp-tag.inquiry{background:#eef1f6;color:#4a5a72}
+.rp-tag.nocost{background:var(--line-2);color:var(--muted)}
+.rp-tag.est{background:#f2eefb;color:#5b3fa8}
+.rp-meta{margin-top:4px;font-size:11.5px;font-weight:600;color:var(--muted);display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.rp-strip{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:8px;margin-top:10px;align-items:end}
+.rp-cell{min-width:0}
+.rp-cell span{display:block;font-size:10.5px;font-weight:700;color:var(--muted);margin-bottom:3px}
+.rp-cell b{display:block;font-size:16px;font-weight:800;letter-spacing:-.3px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.rp-cell b.should{color:var(--ok);font-size:18px}
+.rp-cell b.his.low{color:var(--red)}
+.rp-cost{width:100%;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--stage);padding:0 10px;font:inherit;font-size:15px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;text-align:center}
+.rp-cost:focus{outline:none;border-color:var(--red);background:#fff}
+.rp-cost.empty{border-style:dashed}
+.rp-gap{margin-top:9px;font-size:12.5px;font-weight:700;color:var(--body);display:flex;gap:10px;flex-wrap:wrap}
+.rp-gap .up{color:var(--red)}
+.rp-gap .mid{color:var(--warn)}
+.rp-gap .good{color:var(--ok)}
+.rp-gap .dim{color:var(--muted)}
+
+.rp-grp{width:100%;text-align:start;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;box-shadow:var(--shadow);display:grid;gap:6px}
+.rp-grp-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.rp-grp-name{font-size:15px;font-weight:800}
+.rp-grp-should{font-size:16px;font-weight:800;color:var(--ok);font-variant-numeric:tabular-nums}
+.rp-grp-meta{font-size:11.5px;font-weight:700;color:var(--muted)}
+.rp-grp-meta .up{color:var(--red)}
+.rp-grp-meta .mid{color:var(--warn)}
+
+.rp-tools{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.rp-save{margin-top:10px;font-size:12px;font-weight:700;color:var(--muted);min-height:18px}
+.rp-save.err{color:var(--red)}
+.rp-save.ok{color:var(--ok)}
+.rp-search{width:100%;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;font:inherit;font-size:14px;font-weight:600;margin-top:10px}
+.rp-search:focus{outline:none;border-color:var(--red)}
+.rp-seg{display:flex;gap:6px;margin-top:12px}
+.rp-seg button{flex:1;height:36px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:12.5px;font-weight:700;color:var(--body)}
+.rp-seg button.is-on{background:var(--ink);border-color:var(--ink);color:#fff}
+@media (min-width:720px){
+  .rp-boxes{grid-template-columns:repeat(4,1fr)}
+  .rp-hero .num{font-size:40px}
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <header class="topbar">
+    <div class="topbar-in">
+      <div class="brandmark">
+        <span class="mark">الدولي</span>
+        <span class="mark-sub">تقرير الأسعار</span>
+      </div>
+      <div class="topbar-actions">
+        <span class="syncedot" id="syncDot" title="جارٍ التحميل"></span>
+        <a class="storelink" href="/panel/" aria-label="لوحة الإدارة">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.2 12 4.6l8 6.6V20h-5.4v-5.2H9.4V20H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+          <span>اللوحة</span>
+        </a>
+        <button class="iconbtn" id="signOutBtn" type="button" aria-label="خروج" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 8V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M19 12H10m9 0-3-3m3 3-3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <span class="avatar" id="avatar" aria-hidden="true">م</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="view" id="view">
+    <section class="wrap"><div class="sk" style="height:120px;border-radius:18px"></div></section>
+  </main>
+
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="/firebase-config.js"></script>
+<script src="/panel/prices.js?v=20261215a"></script>
+</body>
+</html>
