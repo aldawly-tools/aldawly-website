@@ -12338,14 +12338,18 @@ html body > aside#cartDrawer.cart-drawer>.cdhead{position:sticky !important;top:
   }
   /* the brands row is one line of the same height as the sort beside it: the count is a small
      pill that never wraps, so the two halves of the row line up */
+  /* The panel is a column: the toggle is the first line, and the brand list opens under it.
+     A row here would put the list beside the toggle, where it has no width to show. */
   html body#v3root#v3root#v3root .brand-filter-panel {
     display: flex !important;
-    align-items: center !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
   }
   html body#v3root#v3root#v3root .qs-brand-toggle {
     width: 100% !important;
-    min-height: 0 !important;
-    height: 100% !important;
+    min-height: 34px !important;
+    height: auto !important;
     padding: 0 !important;
     gap: 6px !important;
     justify-content: flex-start !important;
