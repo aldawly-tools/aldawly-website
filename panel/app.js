@@ -1105,7 +1105,16 @@ function editorScreen() {
       '<label class="flabel" for="eDesc">الوصف</label>' +
       '<textarea class="finput" id="eDesc" rows="5" placeholder="اكتب وصف المنتج">' + esc(product.desc || "") + "</textarea>" +
       '<label class="flabel" for="eSpecs">المواصفات</label>' +
-      '<textarea class="finput" id="eSpecs" rows="3" placeholder="كل مواصفة في سطر">' + esc(product.specs || "") + "</textarea></div>" +
+      '<textarea class="finput" id="eSpecs" rows="3" placeholder="كل مواصفة في سطر">' + esc(product.specs || "") + "</textarea>" +
+      /* الرقم اللي بيتعرف بيه المنتج بره المتجر: رقم المصنع والباركود الدولي.
+         الاتنين اختياريين، ولو فاضيين مفيش حاجة بتظهر على صفحة المنتج. */
+      '<div class="num-fields">' +
+        '<label class="flabel" for="ePartNumber">رقم المصنع (Part number)</label>' +
+        '<input class="finput" id="ePartNumber" dir="ltr" placeholder="مثال: 071461 12" value="' + esc(product.partNumber || "") + '">' +
+        '<label class="flabel" for="eEan">الباركود الدولي (EAN)</label>' +
+        '<input class="finput" id="eEan" dir="ltr" inputmode="numeric" placeholder="13 رقم" maxlength="13" value="' + esc(product.ean || "") + '">' +
+        '<div class="num-hint">الأرقام دي بتظهر للعميل كشرائح تحت اسم المنتج، وبتساعد جوجل يعرف المنتج برقمه.</div>' +
+      "</div></div>" +
 
     '<div class="card-block"><h2>الظهور</h2>' +
       '<label class="flabel">حالة التوفر</label>' +
@@ -1747,6 +1756,8 @@ function captureForm() {
   product.stock = String($("#eStock").value || "");
   product.desc = String($("#eDesc").value || "");
   product.specs = String($("#eSpecs").value || "");
+  product.partNumber = String($("#ePartNumber") ? $("#ePartNumber").value : "").trim().replace(/\s+/g, " ");
+  product.ean = String($("#eEan") ? $("#eEan").value : "").replace(/[^0-9]/g, "").slice(0, 13);
   product.discountPercent = Number($("#eDiscount").value) || 0;
   product.hiddenFromStore = !$("#eVisible").checked;
   product.featured = $("#eFeatured").checked;
