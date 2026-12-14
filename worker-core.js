@@ -2753,8 +2753,9 @@ async function handleAdminVideoLink(request, env) {
     const html = await response.text();
     clearTimeout(timer);
     meta = videoLinkMeta(html);
-    /* لينك تيك توك القصير (vt. / vm.) بيروح على اللينك الطويل: بناخد العنوان النهائي. */
-    if (platform && platform.id === "tiktok" && !id) {
+    /* لينك تيك توك القصير (vt. / vm.) بيروح على اللينك الطويل: بناخد العنوان النهائي.
+       الشرط على الدومين مش على المنصة، لأن اللينك القصير مالوش معرّف من الأول. */
+    if (!id && /(?:^|\.)tiktok\.com$/i.test(target.hostname)) {
       const landedId = (String(response.url || "").match(/\/video\/(\d{6,})/) || [])[1] || "";
       if (landedId) {
         return visitJson({ url: raw, platform: "tiktok", platformLabel: "تيك توك", videoId: landedId, embedUrl: "https://www.tiktok.com/embed/v2/" + landedId, embeddable: true, title: meta.title, thumbnail: meta.thumbnail }, 200, request);
