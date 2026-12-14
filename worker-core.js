@@ -2434,8 +2434,11 @@ function parseBilliger(html) {
     const price = moneyNumber(priceMatch[1]);
     if (!price) continue;
     const before = blocks[i - 1];
-    const titles = before.match(/class="[^"]*line-clamp-2[^"]*"[^>]*>([\s\S]{0,300}?)<\/span>/g) || [];
-    const lastTitle = titles.length ? marketPlain(titles[titles.length - 1]) : "";
+    const titles = [];
+    const titleRe = /class="[^"]*line-clamp-2[^"]*"[^>]*>([\s\S]{0,300}?)<\/span>/g;
+    let titleHit;
+    while ((titleHit = titleRe.exec(before))) titles.push(marketPlain(titleHit[1]));
+    const lastTitle = titles.length ? titles[titles.length - 1] : "";
     const hrefs = before.match(/href="([^"]+)"/g) || [];
     let url = "";
     for (let h = hrefs.length - 1; h >= 0; h--) {

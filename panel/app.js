@@ -804,17 +804,24 @@ function productsScreen() {
 /* الكلمة اللي بتتبعت للمتجر: الماركة والاسم والموديل، من غير زخرفة ولا إيموجي. */
 function marketQueryFor(product) {
   const brand = String(product.brand || "").trim();
-  const models = Array.from(dupModels(String(product.name || ""))).slice(0, 2).join(" ");
-  /* الحروف كلها بتفضل زي ما هي (WÜRTH مش W rth)، وبس الزخرفة والإيموجي بتتشال. */
-  let name = String(panelProductName(product.name || "") || "")
-    .replace(/[^\p{L}\p{N}\s./+-]+/gu, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-  /* ماركة مكررة في أول الاسم بتتشال، عشان الكلمة تتبعت مرة واحدة. */
-  const brandKey = brand.toLowerCase();
-  if (brandKey && name.toLowerCase().indexOf(brandKey) === 0) name = name.slice(brand.length).trim();
-  name = name.split(" ").slice(0, 8).join(" ");
-  return [brand, name, models].filter(Boolean).join(" ").replace(/\s+/g, " ").slice(0, 110);
+  const name = String(panelProductName(product.name || "") || "");
+  const parts = [];
+  const push = token => {
+    const clean = String(token || "").trim();
+    if (!clean || clean.length < 2) return;
+    if (parts.some(existing => existing.toLowerCase() === clean.toLowerCase())) return;
+    parts.push(clean);
+  };
+  push(brand);
+  /* أكواد الموديل الأول: هي اللي بتفرّق القطعة عن اللي شبهها في المتاجر الأوروبية. */
+  Array.from(dupModels(name)).forEach(push);
+  /* بعدين الكلمات اللاتينية (أسماء الموديلات إنجليزي)، لأن المتاجر الأوروبية بتدور بيها. */
+  (name.match(/[A-Za-z][A-Za-z0-9./-]*/g) || []).forEach(word => { if (parts.length < 7) push(word); });
+  /* لو الاسم عربي بالكامل، بنبعت أول كلماته. */
+  if (parts.length < 2) {
+    name.replace(/[^\u0600-\u06FF0-9\s]+/g, " ").trim().split(/\s+/).slice(0, 4).forEach(push);
+  }
+  return parts.join(" ").replace(/\s+/g, " ").slice(0, 110);
 }
 function marketKey(text) {
   return String(text || "").toLowerCase().replace(/[^\u0600-\u06FF0-9a-z]+/g, " ").trim();
@@ -822,7 +829,10 @@ function marketKey(text) {
 /* نفس القطعة ولا حاجة شبهها؟ رقم موديل من اسمه لازم يكون ظاهر في عنوان النتيجة. */
 function marketMatch(product, item) {
   const title = marketKey(item.title);
-  const models = Array.from(dupModels(String(product.name || ""))).map(marketKey).filter(token => token.length > 2);
+  const models = Array.from(dupModels(String(product.name || ""))).map(marketKey)
+    .filter(token => token.length > 2)
+    /* رقم لوحده (400) مش موديل: لازم الكود يبقى فيه حروف وأرقام مع بعض، أو رقم طويل. */
+    .filter(token => /[a-z]/.test(token) && /\d/.test(token) ? true : /\d{5,}/.test(token));
   if (models.some(token => title.indexOf(token) !== -1)) return "model";
   const brand = marketKey(product.brand || "");
   if (brand.length > 2 && title.indexOf(brand) !== -1) return "brand";
