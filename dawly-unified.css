@@ -12371,3 +12371,25 @@ html body > aside#cartDrawer.cart-drawer>.cdhead{position:sticky !important;top:
   #v3root#v3root #productGrid { padding-bottom: 130px !important; }
   #v3root#v3root #productDetail { padding-bottom: 130px !important; }
 }
+
+/* ---- the product video, under the photos ----
+   A customer meets it where the pictures are, not buried further down the page. The player is
+   the only thing above the caption, and the caption says which channel it came from. */
+#v3root#v3root #productDetail .detail-video{
+  margin:16px auto 0 !important;width:100% !important;max-width:900px !important;
+  border:1px solid #e8eaed !important;border-radius:18px !important;overflow:hidden !important;
+  background:#0f1113 !important;box-shadow:0 10px 26px -18px rgba(15,17,19,.55) !important;
+}
+#v3root#v3root #productDetail .detail-video iframe{
+  display:block !important;width:100% !important;aspect-ratio:16/9 !important;height:auto !important;border:0 !important;
+}
+#v3root#v3root #productDetail .detail-video figcaption{
+  display:flex !important;flex-direction:column !important;gap:2px !important;
+  padding:10px 14px 12px !important;background:#fff !important;
+}
+#v3root#v3root #productDetail .detail-video figcaption b{
+  font-size:13.5px !important;font-weight:900 !important;color:#0f1113 !important;line-height:1.5 !important;
+}
+#v3root#v3root #productDetail .detail-video figcaption span{
+  font-size:11.5px !important;font-weight:800 !important;color:#6b737b !important;
+}
