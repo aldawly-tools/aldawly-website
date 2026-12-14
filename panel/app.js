@@ -4294,7 +4294,14 @@ function render() {
   if (state.tab === "home") { view.innerHTML = homeScreen(); wirePush(); }
   else if (state.tab === "products") view.innerHTML = productsScreen();
   else if (state.tab === "discounts") { view.innerHTML = discountsScreen(); wireDiscounts(); }
-  else if (state.tab === "shipping") { view.innerHTML = shippingScreen(); loadShipping().then(() => { if (state.tab === "shipping") render(); }); }
+  else if (state.tab === "shipping") {
+    view.innerHTML = shippingScreen();
+    /* لو مفيش بيانات لسه: نجيبها مرة واحدة ونعيد الرسم بعدها. إعادة الرسم من غير الشرط
+       كانت بتلف في حلقة لا نهائية لأن الطلب التاني بيرجع من الكاش فورًا. */
+    if (!state.shipping && !state.shippingLoading) {
+      loadShipping().then(() => { if (state.tab === "shipping") render(); });
+    }
+  }
   else if (state.tab === "orders") view.innerHTML = ordersScreen();
   else if (state.tab === "cart") view.innerHTML = cartScreen();
   else if (state.tab === "reviews") view.innerHTML = reviewsScreen();
