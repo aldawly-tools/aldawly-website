@@ -369,7 +369,12 @@
     ],
     "desc": "",
     "_docId": "17",
-    "stock": 2
+    "stock": 2,
+    "video": {
+      "url": "https://www.youtube.com/watch?v=bWHAnOCv2TA",
+      "channel": "Würth International Asia",
+      "title": "Würth RedStripe — Water Pump Plier"
+    }
   },
   {
     "desc": "",
@@ -645,7 +650,12 @@
     "id": 167,
     "cat": "أجهزة قياس الأبعاد الدقيقة",
     "discountPercent": 15,
-    "_docId": "167"
+    "_docId": "167",
+    "video": {
+      "url": "https://www.youtube.com/watch?v=w-ZPa5SK-UI",
+      "channel": "Mostly Tech Unboxing",
+      "title": "Stainless Steel Digital Caliper 150mm — Accuracy Test"
+    }
   },
   {
     "catGroup": "العدد اليدوية",
@@ -674,7 +684,12 @@
     "imageIds": [
       "140_1796428567784_0"
     ],
-    "_docId": "140"
+    "_docId": "140",
+    "video": {
+      "url": "https://www.youtube.com/watch?v=OYDD65HJV9M",
+      "channel": "Würth International Asia",
+      "title": "Würth RedStripe — T-Handle Screwdrivers"
+    }
   },
   {
     "catGroup": "العدد اليدوية",
@@ -704,7 +719,12 @@
     "id": 108,
     "availability": "available",
     "_docId": "108",
-    "stock": 2
+    "stock": 2,
+    "video": {
+      "url": "https://www.youtube.com/watch?v=2xY_3Z5xiTk",
+      "channel": "Würth Deutschland",
+      "title": "WÜRTH Drehmomentschlüssel — Premium Line"
+    }
   },
   {
     "featuredOrder": 0,
@@ -733,7 +753,12 @@
     "imageId": "126_1796427975185_0",
     "offerTimerEnabled": false,
     "cat": "مفكات وأدوات شد",
-    "_docId": "126"
+    "_docId": "126",
+    "video": {
+      "url": "https://www.youtube.com/watch?v=y3ju9Gkh5x8",
+      "channel": "Würth Magyarország",
+      "title": "Würth ütvecsavarozó bitkészlet"
+    }
   },
   {
     "icon": "🔧",
@@ -766,7 +791,12 @@
     "id": 85,
     "desc": "جهاز  افو من شركة  wurth الالمانية    🇩🇪⁩⁦🇩🇪⁩⁦🇩🇪\n CAT IV / 400 V\nالمميزات :\nالحد الأدنى - الحد الأقصى. مجموعة الجهد AC 6-400 V / AC\nالحد الأدنى - الحد الأقصى. مجموعة الجهد DC 6-400 V / DC\n للتيار المباشر و بالتناوب (DC / AC) /مع تحديد قطبية (+/–)\nلمجموعة الجهد من 6-400 فولت\nيعرض 6 فولت / 12 فولت / 24 فولت / 50 فولت / 120 فولت / 230 فولت / 400 فولت عبر LED",
     "_docId": "85",
-    "stock": 2
+    "stock": 2,
+    "video": {
+      "url": "https://www.youtube.com/watch?v=hlwXTbuaesc",
+      "channel": "Würth Ireland",
+      "title": "Test Voltages in a Flash with this Versatile Voltage Tester"
+    }
   },
   {
     "desc": "جهاز قياس الحرارة عن بعد من WURTH الألمانية ⁦🇩🇪⁩⁦🇩🇪⁩⁦🇩🇪⁩⁦🇩🇪⁩⁦🇩🇪⁩⁦🇩🇪⁩\n\nتتميز هذه الاداءه بمميزات عده منها \n1/يحتوي مقياس الحراره هذا علي مؤشرات ليزر مزدوجه وشاشه عرض LCDللاضاءه الخلفيه\n2/اتاحه الشاشه الخلفيه امكانيه القراءه بسهوله ف ظلام\n3/سهوله استخدامها لقياس درجه حراره الاجسام الساخنه\n4/مؤشرات ليزر مدمجه مزدوجه لتحسين التصويب\n5/سرعه اخذ العينات (اقل من ثانيه واحده)\n6/مكيف الهواء قابل للتبديل وايقاف تشغيل تلقائي\n7/ الإمساك التلقائي بعد إطلاق زر الزناد\n 8/ الإشارة إلى المدى\n 9/ أقصى عرض\n 10/ الإنذار العالي والمنخفض\n 11/ وضع قفل تحفيزي للاستخدام المستمر\nواخيرا &\nمدي مقياس درجه حراره الاشعه تحت الحمراء(50)درجه مئويه الي 650درجه مئويه او 85درجه فهرنهايت الي 1202فهرنهايت \n*البطاريه 9ڤولت \n* الدقة: 0.1 -1 درجة مئوية/فهرنهايت\n * الدقة: +/-1% من القراءة\n*  مرفق معه حجاره    (  هديه)",
@@ -928,7 +958,12 @@
     "price": "السعر عند الاستفسار",
     "imageId": "51_1794963550510_0",
     "_docId": "51",
-    "stock": 2
+    "stock": 2,
+    "video": {
+      "url": "https://www.youtube.com/watch?v=sWbUbn-c6J8",
+      "channel": "Würth South Africa",
+      "title": "WURTH 1/4\" MAGNETIC BIT HOLDER"
+    }
   },
   {
     "desc": "حامل بيتات مغناطيسي أصلي من Würth بطول 150 مم — الحل المثالي للوصول للأماكن الضيقة والشغل الاحترافي بكل دقة. ⚙️\n✅ مغناطيس قوي لتثبيت البت\n✅ تغيير سريع وسهل بيد واحدة\n✅ جسم رفيع للوصول للأماكن العميقة\n✅ خامات ألماني عالية التحمل\n✅ مناسب للاستخدام الاحترافي واليومي\n📏 الطول: 150 مم\n🔩 المقاس: 1/4\" Hex\n🏷️ كود المنتج: 0614176639",
@@ -957,7 +992,12 @@
     "id": 133,
     "icon": "🔧",
     "imageId": "133_1796428375660_0",
-    "_docId": "133"
+    "_docId": "133",
+    "video": {
+      "url": "https://www.youtube.com/watch?v=sWbUbn-c6J8",
+      "channel": "Würth South Africa",
+      "title": "WURTH 1/4\" MAGNETIC BIT HOLDER"
+    }
   },
   {
     "barcode": "DL00000058",
@@ -990,7 +1030,12 @@
     "bulkDiscountEndsAt": null,
     "offerTimerEnabled": false,
     "_docId": "58",
-    "stock": 2
+    "stock": 2,
+    "video": {
+      "url": "https://www.youtube.com/watch?v=KRGuA8xPjPg",
+      "channel": "Würth Österreich",
+      "title": "Werkzeuggürtel, Rucksack oder Koffer — welcher Typ bist du?"
+    }
   },
   {
     "name": "حزام أدوات احترافي = شغل أسرع + مجهود أقل",
@@ -1023,7 +1068,12 @@
     "icon": "🔧",
     "id": 80,
     "_docId": "80",
-    "stock": 2
+    "stock": 2,
+    "video": {
+      "url": "https://www.youtube.com/watch?v=KRGuA8xPjPg",
+      "channel": "Würth Österreich",
+      "title": "Werkzeuggürtel, Rucksack oder Koffer — welcher Typ bist du?"
+    }
   },
   {
     "catGroup": "العدد اليدوية",
@@ -1117,7 +1167,12 @@
     "imageId": "46_1794910399306_0",
     "image": "",
     "_docId": "46",
-    "stock": 2
+    "stock": 2,
+    "video": {
+      "url": "https://www.youtube.com/watch?v=MT6y6zl_FGw",
+      "channel": "Würth Österreich",
+      "title": "Würth Druckluft-Tiefenschleifer"
+    }
   },
   {
     "catGroup": "العدد اليدوية",
@@ -1148,7 +1203,12 @@
     "bulkDiscountStartsAt": null,
     "featured": false,
     "_docId": "65",
-    "stock": 2
+    "stock": 2,
+    "video": {
+      "url": "https://www.youtube.com/watch?v=Ps9XOmaVpLE",
+      "channel": "Würth Deutschland",
+      "title": "Würth Kabeleinzugssystem"
+    }
   },
   {
     "catGroup": "العدد اليدوية",
@@ -1331,7 +1391,12 @@
     "featured": false,
     "icon": "🔧",
     "bulkDiscountStartsAt": null,
-    "_docId": "11"
+    "_docId": "11",
+    "video": {
+      "url": "https://www.youtube.com/watch?v=1X9I_SrQX50",
+      "channel": "Würth Deutschland",
+      "title": "WÜRTH — Limited Edition Werkzeugkoffer Unboxing"
+    }
   },
   {
     "catGroup": "مستلزمات العدد والورش",
@@ -1364,7 +1429,12 @@
     "discountPercent": 0,
     "offerEndsAt": null,
     "_docId": "72",
-    "stock": 2
+    "stock": 2,
+    "video": {
+      "url": "https://www.youtube.com/watch?v=9AkbtjOFp1M",
+      "channel": "Würth Schweiz",
+      "title": "Werkzeugkoffer Grösse M mit 56 Teilen"
+    }
   },
   {
     "catGroup": "السلامة المهنية",
@@ -1393,7 +1463,12 @@
     "imageIds": [
       "127_1796428020988_0"
     ],
-    "_docId": "127"
+    "_docId": "127",
+    "video": {
+      "url": "https://www.youtube.com/watch?v=Z6lNJytlfVU",
+      "channel": "Würth Deutschland",
+      "title": "Persönliche Schutzausrüstung gegen Absturz, PSAgA"
+    }
   },
   {
     "tasks": [
@@ -1618,7 +1693,12 @@
     "featured": false,
     "offerEndsAt": null,
     "id": 36,
-    "_docId": "36"
+    "_docId": "36",
+    "video": {
+      "url": "https://www.youtube.com/watch?v=4J4jPiU8ZHU",
+      "channel": "Würth Deutschland",
+      "title": "WÜRTH AT WORK — Spiralbohrer Metall Zebra MFD Speed"
+    }
   },
   {
     "bulkDiscountStartsAt": null,
@@ -1647,7 +1727,12 @@
     "offerTimerEnabled": false,
     "bulkDiscountEndsAt": null,
     "name": "طقم بنط كوبالت من wurth ألمانيا",
-    "_docId": "33"
+    "_docId": "33",
+    "video": {
+      "url": "https://www.youtube.com/watch?v=MHSQsN6vYRE",
+      "channel": "Würth Schweiz",
+      "title": "SMART STEP Spiralbohrer HSCO DIN 338"
+    }
   },
   {
     "imageIds": [
@@ -1680,7 +1765,12 @@
     "bulkDiscountStartsAt": null,
     "featured": false,
     "_docId": "82",
-    "stock": 2
+    "stock": 2,
+    "video": {
+      "url": "https://www.youtube.com/watch?v=T2LQaUehRsI",
+      "channel": "Wurth Australia",
+      "title": "Smart Step Drill Bits"
+    }
   },
   {
     "imageIds": [
@@ -1731,7 +1821,12 @@
     "barcode": "DL00000009",
     "specs": "",
     "cat": "بنط وريش تخريم",
-    "_docId": "9"
+    "_docId": "9",
+    "video": {
+      "url": "https://www.youtube.com/watch?v=33BqjPr8JDw",
+      "channel": "Würth South Africa",
+      "title": "Würth Twist Drill Assortment HSS DIN 338"
+    }
   },
   {
     "catGroup": "العدد اليدوية",
@@ -2209,7 +2304,12 @@
     "offerEndsAt": null,
     "icon": "🔧",
     "tasks": [],
-    "_docId": "113"
+    "_docId": "113",
+    "video": {
+      "url": "https://www.youtube.com/watch?v=lfwcJLOjlcc",
+      "channel": "Bosch DIY and Garden UK",
+      "title": "Bosch IXO Cordless Lithium-Ion Screwdriver"
+    }
   },
   {
     "featured": false,
@@ -2331,7 +2431,12 @@
     "offerTimerEnabled": false,
     "catGroup": "العدد اليدوية",
     "_docId": "104",
-    "stock": 2
+    "stock": 2,
+    "video": {
+      "url": "https://www.youtube.com/watch?v=EV9zgWW_c5I",
+      "channel": "Würth Österreich",
+      "title": "VDE-Zangen und Schraubendreher für Elektriker und Mechaniker"
+    }
   },
   {
     "offerTimerEnabled": false,
@@ -2425,7 +2530,12 @@
     "offerTimerEnabled": false,
     "desc": "طقم مفكات احترافي متعدد الاستخدام wurth\n⚙️ Variable Handle – 13 PCS Set\n💪 أداء احترافي – خامات قوية – راحة كاملة أثناء الشغل\n✨ أهم المميزات: 🔄 تشغيل بيد واحدة بسهولة\n🔧 التحويل بين مفك عادي و T-Handle بدون تغيير الشفرة\n📐 إمكانية الاستخدام بوضع مستقيم أو بزاوية 90° لعزم أقوى وتحكم أفضل\n👌 مقبض 2 Component مريح يمنع الإجهاد أثناء العمل الطويل\n🦾 حامل شفرات ستانلس ستيل عالي التحمل\n⚡ مناسب أيضًا للاستخدام مع المفكات الشحن كـ Long Bit\n🎨 نظام ألوان Würth لتحديد المقاسات بسرعة واحترافية\n📦 محتويات الطقم: ✔️ مفك بوظيفة T-Handle\n✔️ شفرات PH / PZ / Slotted\n✔️ شفرات Allen & Ball Head Hex\n✔️ شفرات Torx TX\n✔️ علبة معدن قوية للحفظ والتنظيم\n📏 مقاس العلبة: 220 × 110 × 35 mm\n🚗 مثالي لـ: 🔹 صيانة السيارات\n🔹 الكهرباء والميكانيكا\n🔹 الورش والصيانة الصناعية\n🔹 الاستخدام الاحترافي اليومي",
     "_docId": "50",
-    "stock": 2
+    "stock": 2,
+    "video": {
+      "url": "https://www.youtube.com/watch?v=S4VD9qxFuxk",
+      "channel": "Wurth Canada",
+      "title": "Tournevis Würth // Würth Screwdrivers"
+    }
   },
   {
     "imageId": "111_1795389849813_0",
@@ -2456,7 +2566,12 @@
     "brandLogoImageId": "brand_logo_wurth",
     "featuredOrder": 0,
     "_docId": "111",
-    "stock": 2
+    "stock": 2,
+    "video": {
+      "url": "https://www.youtube.com/watch?v=HnX5W7LVRjM",
+      "channel": "WurthUSAInc",
+      "title": "New Hole Saw Kit ORSY Box"
+    }
   },
   {
     "offerEndsAt": null,
@@ -2510,7 +2625,12 @@
     "image": "",
     "offerTimerEnabled": false,
     "icon": "🔧",
-    "_docId": "21"
+    "_docId": "21",
+    "video": {
+      "url": "https://www.youtube.com/watch?v=qQ8ZFIA_MOQ",
+      "channel": "Würth Malaysia",
+      "title": "Wurth System Workshop Trolley | Würth Malaysia"
+    }
   },
   {
     "updatedAt": "2026-12-14T18:21:33.453Z",
@@ -2756,7 +2876,12 @@
     "availability": "available",
     "offerEndsAt": null,
     "_docId": "116",
-    "stock": 2
+    "stock": 2,
+    "video": {
+      "url": "https://www.youtube.com/watch?v=sHpubSmUjP0",
+      "channel": "KNIPEX",
+      "title": "KNIPEX StepCut® XL 95 11 225 // Cable shears for easier cutting of multi-conductor cables"
+    }
   },
   {
     "hiddenFromStore": false,
@@ -2785,7 +2910,12 @@
     "discountPercent": 0,
     "barcode": "DL00000141",
     "id": 141,
-    "_docId": "141"
+    "_docId": "141",
+    "video": {
+      "url": "https://www.youtube.com/watch?v=tdntWp9kq0E",
+      "channel": "Würth Österreich",
+      "title": "Problemlöser für festgerostete und rundgedrehte Radmuttern: Die Würth Doppelspiralstecknuss"
+    }
   },
   {
     "barcode": "DL00000012",
@@ -2868,7 +2998,12 @@
     "id": 157,
     "discountPercent": 0,
     "offerTimerEnabled": false,
-    "_docId": "157"
+    "_docId": "157",
+    "video": {
+      "url": "https://www.youtube.com/watch?v=An17K7wdBhg",
+      "channel": "Würth Deutschland",
+      "title": "Abisolierzange AS 280"
+    }
   },
   {
     "updatedBy": "elgoharemahmoud@gmail.com",
@@ -2900,7 +3035,12 @@
     "bulkDiscountStartsAt": null,
     "specs": "",
     "offerTimerEnabled": false,
-    "_docId": "150"
+    "_docId": "150",
+    "video": {
+      "url": "https://www.youtube.com/watch?v=00dz7JLMUjc",
+      "channel": "ProblemLöserTV",
+      "title": "Heftklammern Entfernen ✅ULTIMATIVE ANLEITUNG: Wie Tackernadeln & Tackerklammern mit Enthefter Lösen?"
+    }
   },
   {
     "icon": "🔧",
@@ -2932,7 +3072,12 @@
     "price": "2,640",
     "desc": "كماشة لازالة  مشابك السيارة كما هو موضح بالصورة...   ماركة    WURTH     \n* فكوك السلامة الخاصة تمنع المشابك المتوترة من الانزلاق. تصميم طويل للغاية للتثبيت المسبق للمشابك بشكل خاص مصنوع من الصلب مع غلاف بلاستيكي...\nالطول: 270 مم دقيقة / ماكس. قطر المشبك: 18-54 مم عرض المشبك: 12 مم ، 15 مم",
     "_docId": "45",
-    "stock": 2
+    "stock": 2,
+    "video": {
+      "url": "https://www.youtube.com/watch?v=EtI8xFC1Xh0",
+      "channel": "Wurth Canada",
+      "title": "Pinces Würth // Würth Pliers and Cutters"
+    }
   },
   {
     "barcode": "DL00000131",
@@ -2961,7 +3106,12 @@
     "catGroup": "العدد اليدوية",
     "featured": false,
     "updatedAt": "2026-12-14T18:21:33.453Z",
-    "_docId": "131"
+    "_docId": "131",
+    "video": {
+      "url": "https://www.youtube.com/watch?v=dAQkhg0Z4P0",
+      "channel": "Rocky Mountain ATV MC",
+      "title": "Tusk Piston Circlip Tool for KTM, Husqvarna, GASGAS Motorcycles"
+    }
   },
   {
     "stock": 2,
@@ -2993,7 +3143,12 @@
     "specs": "",
     "offerTimerEnabled": false,
     "discountPercent": 0,
-    "_docId": "166"
+    "_docId": "166",
+    "video": {
+      "url": "https://www.youtube.com/watch?v=Zl0EnChD4yY",
+      "channel": "Würth International Asia",
+      "title": "Würth RedStripe | Premium Combination Plier"
+    }
   },
   {
     "imageId": "69_1795146217080_0",
@@ -3026,7 +3181,12 @@
     "cat": "بنس وقواطع وكماشات",
     "bulkDiscountStartsAt": null,
     "_docId": "69",
-    "stock": 2
+    "stock": 2,
+    "video": {
+      "url": "https://www.youtube.com/watch?v=Eb-aI-OloqA",
+      "channel": "HAZET-WERK – Hermann Zerver GmbH & Co. KG",
+      "title": "HAZET Schlauchschellen-Zange 798-17"
+    }
   },
   {
     "desc": "كماشه برشام صاموله من wurth. الالمانيه \n*افضل تصميم يتيح لك العمل  المريح بفضل  الذراع اليدوي للعمل بجهد ضئيل.\n *ميزه التغيير السريع للعمل مع صواميل البرشام الملولبة\nWURTH HES 510 \nM4 و M5 و M6 و M8 و M10",
@@ -3061,7 +3221,12 @@
     "id": 84,
     "icon": "🔧",
     "_docId": "84",
-    "stock": 2
+    "stock": 2,
+    "video": {
+      "url": "https://www.youtube.com/watch?v=hhHgQ56quEM",
+      "channel": "Würth South Africa Co. Pty. Ltd.",
+      "title": "WURTH 16 PC RIVET NUT THREAD SETTER 4-12MM"
+    }
   },
   {
     "catGroup": "العدد اليدوية",
@@ -3124,7 +3289,12 @@
       "38_1794851963616_0"
     ],
     "specs": "بلد المنشا  ألمانى",
-    "_docId": "38"
+    "_docId": "38",
+    "video": {
+      "url": "https://www.youtube.com/watch?v=iiSo5U9jHHk",
+      "channel": "Würth Österreich",
+      "title": "Smart Step Spiralbohrer HSS DIN 338"
+    }
   },
   {
     "offerEndsAt": "",
@@ -3157,7 +3327,12 @@
     "brandLogoImageId": null,
     "tasks": [],
     "cat": "تجهيزات ومستلزمات الورش",
-    "_docId": "169"
+    "_docId": "169",
+    "video": {
+      "url": "https://www.youtube.com/watch?v=KRGuA8xPjPg",
+      "channel": "Würth Österreich",
+      "title": "Würth Werkzeug: Werkzeuggürtel, Rucksack oder Koffer - welcher Typ bist du?"
+    }
   },
   {
     "catGroup": "العدد اليدوية",
@@ -3186,7 +3361,12 @@
     "price": "السعر عند الاستفسار",
     "name": "لو شغلك محتاج دقة مش قوة بس… الأداة دي ليك!",
     "image": "",
-    "_docId": "139"
+    "_docId": "139",
+    "video": {
+      "url": "https://www.youtube.com/watch?v=aF2uryC0FUg",
+      "channel": "Würth Österreich",
+      "title": "Würth Saugheber"
+    }
   },
   {
     "updatedAt": "2026-12-14T18:21:33.453Z",
@@ -3208,7 +3388,12 @@
       "27_1794700535427_0"
     ],
     "id": 27,
-    "_docId": "27"
+    "_docId": "27",
+    "video": {
+      "url": "https://www.youtube.com/watch?v=NzVWOHc649M",
+      "channel": "Würth Italia",
+      "title": "Rivettatrice PEG 312: guida rapida all’uso e manutenzione"
+    }
   },
   {
     "catGroup": "العدد الكهربائية",
@@ -3268,7 +3453,12 @@
     "brandLogoImageId": "brand_logo_wurth",
     "barcode": "DL00000093",
     "_docId": "93",
-    "stock": 2
+    "stock": 2,
+    "video": {
+      "url": "https://www.youtube.com/watch?v=lCxOLCSxXRY",
+      "channel": "Würth Deutschland",
+      "title": "Multitool - RW EDITION"
+    }
   },
   {
     "catGroup": "أدوات القياس",
@@ -3298,7 +3488,12 @@
     "id": 1,
     "offerEndsAt": null,
     "specs": "",
-    "_docId": "1"
+    "_docId": "1",
+    "video": {
+      "url": "https://www.youtube.com/watch?v=3s5eLZqlg3o",
+      "channel": "Würth Deutschland",
+      "title": "Würth Know-how: Distanzmesser WDM 8-14"
+    }
   },
   {
     "availability": "available",
@@ -3327,7 +3522,12 @@
     "featured": false,
     "brandLogoImageId": "brand_logo_wurth",
     "featuredOrder": 0,
-    "_docId": "160"
+    "_docId": "160",
+    "video": {
+      "url": "https://www.youtube.com/watch?v=RS1ULahZ9Hc",
+      "channel": "Würth Deutschland",
+      "title": "Würth Taschenbandmaß"
+    }
   },
   {
     "id": 34,
@@ -3357,7 +3557,12 @@
     ],
     "discountPercent": 0,
     "barcode": "DL00000034",
-    "_docId": "34"
+    "_docId": "34",
+    "video": {
+      "url": "https://www.youtube.com/watch?v=5wd6SGMp49k",
+      "channel": "Würth Italia",
+      "title": "Rivettatrici PNG 102 e PNG 122: guida rapida all’uso e manutenzione"
+    }
   },
   {
     "featured": false,
@@ -3390,7 +3595,12 @@
       "86_1795148963792_0"
     ],
     "_docId": "86",
-    "stock": 2
+    "stock": 2,
+    "video": {
+      "url": "https://www.youtube.com/watch?v=3ZkHp-o-Cuc",
+      "channel": "Würth Deutschland",
+      "title": "Würth Master Akku-Auspresspistole AKP 18-600   M-CUBE"
+    }
   },
   {
     "barcode": "DL00000099",
@@ -3423,7 +3633,12 @@
     "bulkDiscountEndsAt": null,
     "offerTimerEnabled": false,
     "_docId": "99",
-    "stock": 2
+    "stock": 2,
+    "video": {
+      "url": "https://www.youtube.com/watch?v=VJClFyUZ3vs",
+      "channel": "Würth Portugal",
+      "title": "Würth - Pistola KOMBIFIX a Ar Comprimido para Cartuchos"
+    }
   },
   {
     "catGroup": "أدوات القياس",
@@ -3467,7 +3682,12 @@
     "price": "السعر عند الاستفسار",
     "brand": "wurth",
     "_docId": "15",
-    "stock": 2
+    "stock": 2,
+    "video": {
+      "url": "https://www.youtube.com/watch?v=y8Hfq8kfc0M",
+      "channel": "Würth Schweiz",
+      "title": "AKKU-LED-Motorraumleuchte WL08 | Würth AG"
+    }
   },
   {
     "catGroup": "العدد اليدوية",
@@ -3625,7 +3845,12 @@
     "specs": "المقاس: 20 إلى 100\nعدد القطع: 1\nالخامة: صلب\nبلد المنشأ: المانى",
     "availability": "available",
     "imageId": "119_1796419538960_0",
-    "_docId": "119"
+    "_docId": "119",
+    "video": {
+      "url": "https://www.youtube.com/watch?v=2xY_3Z5xiTk",
+      "channel": "Würth Deutschland",
+      "title": "WÜRTH Drehmomentschlüssel | Premium Line"
+    }
   },
   {
     "catGroup": "العدد اليدوية",
@@ -3690,7 +3915,12 @@
     "imageIds": [
       "25_1794700410963_0"
     ],
-    "_docId": "25"
+    "_docId": "25",
+    "video": {
+      "url": "https://www.youtube.com/watch?v=TxzSAfVIx8w",
+      "channel": "Bahco",
+      "title": "Bahco 9072 Ergo adjustable wrench turns into a 9072P plumber wrench"
+    }
   },
   {
     "saleByPiece": true,
@@ -3791,7 +4021,12 @@
     "discountPercent": 0,
     "offerEndsAt": null,
     "_docId": "64",
-    "stock": 2
+    "stock": 2,
+    "video": {
+      "url": "https://www.youtube.com/watch?v=2xY_3Z5xiTk",
+      "channel": "Würth Deutschland",
+      "title": "WÜRTH Drehmomentschlüssel | Premium Line"
+    }
   },
   {
     "cat": "مفكات وأدوات شد",
@@ -3854,7 +4089,12 @@
     "updatedAt": "2026-12-14T18:21:33.453Z",
     "specs": "",
     "bulkDiscountEndsAt": null,
-    "_docId": "19"
+    "_docId": "19",
+    "video": {
+      "url": "https://www.youtube.com/watch?v=ffx1bCyiEG4",
+      "channel": "Tool_Tips",
+      "title": "Angle Miter Cutter,Multi-Function Trunking Scissors,Quarter for Cutting PVC PPR PE Pipe,Branch,Wire"
+    }
   },
   {
     "hiddenFromStore": false,
@@ -3917,7 +4157,12 @@
     "offerTimerEnabled": false,
     "name": "مقص كبلات عازل knipex ألمانى",
     "brandLogoImageId": "brand_logo_knipex",
-    "_docId": "122"
+    "_docId": "122",
+    "video": {
+      "url": "https://www.youtube.com/watch?v=VaBgwOGRJPc",
+      "channel": "KNIPEX Deutschland",
+      "title": "95 16 165 Kabelschere // 20% leichter schneiden in schwer zugänglichen Bereichen"
+    }
   },
   {
     "specs": "",
@@ -3982,7 +4227,12 @@
     "updatedAt": "2026-12-14T18:21:33.453Z",
     "stock": 2,
     "brandLogoImageId": "brand_logo_wurth",
-    "_docId": "114"
+    "_docId": "114",
+    "video": {
+      "url": "https://www.youtube.com/watch?v=8dV50cbQx3Y",
+      "channel": "Würth del Uruguay S.A",
+      "title": "Multímetros Digitales Würth"
+    }
   },
   {
     "catGroup": "مستلزمات العدد والورش",
@@ -4076,7 +4326,12 @@
     "bulkDiscountStartsAt": null,
     "barcode": "DL00000047",
     "_docId": "47",
-    "stock": 2
+    "stock": 2,
+    "video": {
+      "url": "https://www.youtube.com/watch?v=yWtQwMMIiMI",
+      "channel": "Würth Deutschland",
+      "title": "Selected for M-CUBE:  Akku-Handkreissäge AHKS 18-68 Compact M-CUBE & Kreissägeblatt für Holz"
+    }
   },
   {
     "catGroup": "العدد اليدوية",
@@ -4171,7 +4426,12 @@
     "catGroup": "أدوات القياس",
     "discountPercent": 0,
     "_docId": "75",
-    "stock": 2
+    "stock": 2,
+    "video": {
+      "url": "https://www.youtube.com/watch?v=-TxhN4Lvu2I",
+      "channel": "Würth Österreich",
+      "title": "Würth Werkzeug: Digitale Wasserwaage"
+    }
   },
   {
     "imageIds": [
@@ -4203,7 +4463,12 @@
     "bulkDiscountStartsAt": null,
     "bulkDiscountEndsAt": null,
     "offerTimerEnabled": false,
-    "offerEndsAt": null
+    "offerEndsAt": null,
+    "video": {
+      "url": "https://www.youtube.com/watch?v=_iehUn72e64",
+      "channel": "Würth Deutschland",
+      "title": "Schutzbrille mit Sehstärke? Wir haben die passende Lösung!"
+    }
   },
   {
     "icon": "🔧",
@@ -4234,7 +4499,12 @@
     "price": "2000",
     "_docId": "134",
     "bulkDiscountStartsAt": null,
-    "bulkDiscountEndsAt": null
+    "bulkDiscountEndsAt": null,
+    "video": {
+      "url": "https://www.youtube.com/watch?v=1Y9XtxwWGmE",
+      "channel": "Würth Deutschland",
+      "title": "Würth at Work - Schleifer- und Schweißerhelme"
+    }
   },
   {
     "image": "",
@@ -4301,7 +4571,12 @@
     "featuredOrder": 0,
     "discountPercent": 0,
     "_docId": "48",
-    "stock": 2
+    "stock": 2,
+    "video": {
+      "url": "https://www.youtube.com/watch?v=2xY_3Z5xiTk",
+      "channel": "Würth Deutschland",
+      "title": "WÜRTH Drehmomentschlüssel | Premium Line"
+    }
   },
   {
     "discountPercent": 0,
@@ -4331,7 +4606,12 @@
     "bulkDiscountStartsAt": null,
     "bulkDiscountEndsAt": null,
     "hiddenFromStore": false,
-    "_docId": "40"
+    "_docId": "40",
+    "video": {
+      "url": "https://www.youtube.com/watch?v=gt50IlErv9Q",
+      "channel": "WurthUSAInc",
+      "title": "Unboxing des Zebra T-Griff-Ratschenschraubendreher-Sets"
+    }
   },
   {
     "catGroup": "العدد اليدوية",
@@ -4364,7 +4644,12 @@
     "featured": true,
     "id": 105,
     "_docId": "105",
-    "stock": 2
+    "stock": 2,
+    "video": {
+      "url": "https://www.youtube.com/watch?v=bsWTX5HrymU",
+      "channel": "Würth South Africa Co. Pty. Ltd.",
+      "title": "Wurth Joint Head Ratchet 1/4 Inch - 145mm"
+    }
   },
   {
     "catGroup": "العدد اليدوية",
@@ -4395,7 +4680,12 @@
     "stock": 2,
     "updatedAt": "2026-12-14T18:21:33.453Z",
     "offerEndsAt": "",
-    "_docId": "164"
+    "_docId": "164",
+    "video": {
+      "url": "https://www.youtube.com/watch?v=bsWTX5HrymU",
+      "channel": "Würth South Africa Co. Pty. Ltd.",
+      "title": "Wurth Joint Head Ratchet 1/4 Inch - 145mm"
+    }
   },
   {
     "hiddenFromStore": false,
@@ -4430,7 +4720,12 @@
     "offerTimerEnabled": false,
     "bulkDiscountStartsAt": null,
     "_docId": "41",
-    "stock": 2
+    "stock": 2,
+    "video": {
+      "url": "https://www.youtube.com/watch?v=2xY_3Z5xiTk",
+      "channel": "Würth Deutschland",
+      "title": "WÜRTH Drehmomentschlüssel | Premium Line"
+    }
   },
   {
     "catGroup": "العدد اليدوية",
@@ -4463,7 +4758,12 @@
     "barcode": "DL00000107",
     "cat": "مفاتيح وأدوات ربط",
     "_docId": "107",
-    "stock": 2
+    "stock": 2,
+    "video": {
+      "url": "https://www.youtube.com/watch?v=bsWTX5HrymU",
+      "channel": "Würth South Africa Co. Pty. Ltd.",
+      "title": "Wurth Joint Head Ratchet 1/4 Inch - 145mm"
+    }
   },
   {
     "catGroup": "العدد اليدوية",
@@ -4577,7 +4877,12 @@
     "name": "KOKEN 3/4\" Ratchet Handle – 1000 mm",
     "specs": "",
     "updatedAt": "2026-12-14T18:21:33.453Z",
-    "_docId": "13"
+    "_docId": "13",
+    "video": {
+      "url": "https://www.youtube.com/watch?v=r1hMkOFONzY",
+      "channel": "Koken USA",
+      "title": "Ko-ken Ratschengriff"
+    }
   },
   {
     "imageIds": [
@@ -4639,7 +4944,12 @@
     "catGroup": "مستلزمات العدد والورش",
     "image": "",
     "brandLogoImageId": null,
-    "_docId": "168"
+    "_docId": "168",
+    "video": {
+      "url": "https://www.youtube.com/watch?v=g_EVQfdSAPY",
+      "channel": "Stahlia GmbH & Co. KG",
+      "title": "Türgriffe aus Edelstahl - Montageanleitung | STAHLIA"
+    }
   },
   {
     "catGroup": "العدد اليدوية",
@@ -4672,7 +4982,12 @@
     "offerEndsAt": null,
     "id": 79,
     "_docId": "79",
-    "stock": 2
+    "stock": 2,
+    "video": {
+      "url": "https://www.youtube.com/watch?v=aF2uryC0FUg",
+      "channel": "Würth Österreich",
+      "title": "Würth Saugheber"
+    }
   },
   {
     "image": "",
@@ -4701,7 +5016,12 @@
     "icon": "🔧",
     "catGroup": "العدد اليدوية",
     "cat": "مفكات وأدوات شد",
-    "_docId": "144"
+    "_docId": "144",
+    "video": {
+      "url": "https://www.youtube.com/watch?v=HUsmQT4rRRc",
+      "channel": "Wera Tool Rebels",
+      "title": "Wera | Kraftform Kompakt Micro 21 ESD 1 | Performance"
+    }
   },
   {
     "catGroup": "العدد اليدوية",
@@ -4734,7 +5054,12 @@
     "hiddenFromStore": false,
     "name": "Wurth     Foam  GUN سنتى",
     "_docId": "74",
-    "stock": 2
+    "stock": 2,
+    "video": {
+      "url": "https://www.youtube.com/watch?v=_YqULe-3SDk",
+      "channel": "Würth International Asia",
+      "title": "Würth  | Universal PU Foam (Gun & Nozzle Ready)"
+    }
   },
   {
     "name": "WÜRTH – وصلة زاوية 90° احترافية للوصول للأماكن الضيقة",
@@ -4820,7 +5145,12 @@
     "brandLogoImageId": "brand_logo_wurth",
     "icon": "🔧",
     "bulkDiscountEndsAt": null,
-    "_docId": "145"
+    "_docId": "145",
+    "video": {
+      "url": "https://www.youtube.com/watch?v=qCvRuIxDuXI",
+      "channel": "Wurth ksa",
+      "title": "PNEUMATIC IMPACT SCREWDRIVER DSS 1/2\" PREMIUM POWER"
+    }
   },
   {
     "availability": "available",
@@ -4883,7 +5213,12 @@
     "bulkDiscountEndsAt": null,
     "specs": "",
     "_docId": "73",
-    "stock": 2
+    "stock": 2,
+    "video": {
+      "url": "https://www.youtube.com/watch?v=WWX0Ptk1koQ",
+      "channel": "Würth Österreich",
+      "title": "Würth Säbelsägeblatt"
+    }
   },
   {
     "barcode": "DL00000109",
