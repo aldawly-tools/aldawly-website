@@ -1420,13 +1420,9 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       ? '<div class="cart-total-row cart-auto-discount"><span>خصم تلقائى' + (pricing.autoPercent > 0 ? " " + arabicDigits(pricing.autoPercent) + "٪" : "") + '</span><strong>- ' + escapeHtml(money(pricing.discountAmount)) + '</strong></div>'
       : "";
     const discountRows = codeRow + autoRow;
-    /* الشحن بيتحسب من المحافظة اللي العميل اختارها، بأرقام اللوحة. محافظة من غير سعر
-       بتظهر «الشحن يتحدد عند التواصل» وما بيتضافش أي مبلغ للإجمالي. */
-    const shipping = window.DawlyShipping ? window.DawlyShipping.quote(pricing.total) : null;
-    const shippingRow = shipping
-      ? '<div class="cart-total-row cart-shipping"><span>' + (shipping.gov ? "الشحن إلى " + escapeHtml(shipping.gov) : "الشحن") + '</span><strong>' + escapeHtml(shipping.label) + '</strong></div>'
-      : "";
-    const shippingAmount = shipping && shipping.amount ? shipping.amount : 0;
+    /* سعر الشحن بتحدده شركة الشحن مش المتجر، فالسطر بيقول الحقيقة دي على طول
+       والإجمالي بيفضل إجمالي المنتجات بس. */
+    const shippingRow = '<div class="cart-total-row cart-shipping"><span>الشحن</span><strong>يتحدد عند التواصل</strong></div>';
     if (!count) {
       totalBox.innerHTML = "";
     } else if (pricing.pricedCount === pricing.itemCount) {
@@ -1435,10 +1431,10 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       totalBox.innerHTML = codeBlock + discountRows + summary +
         (pricing.savings > 0 ? '<div class="cart-total-row cart-before-discount" style="' + totalRowStyle + '"><span>الإجمالي قبل الخصم</span><strong style="' + totalValueStyle + 'text-decoration:line-through!important;color:#98a3ae!important">' + escapeHtml(money(pricing.originalTotal)) + '</strong></div>' : '') +
         shippingRow +
-        '<div class="cart-total-row' + (pricing.savings > 0 ? " cart-after-discount" : "") + '" style="' + totalRowStyle + '"><span>' + (shippingAmount ? "الإجمالي مع الشحن" : pricing.savings > 0 ? "الإجمالي بعد الخصم" : "الإجمالي") + '</span><strong style="' + totalValueStyle + 'color:#eef1f4!important">' + escapeHtml(money(pricing.total + shippingAmount)) + '</strong></div>' +
+        '<div class="cart-total-row' + (pricing.savings > 0 ? " cart-after-discount" : "") + '" style="' + totalRowStyle + '"><span>' + (pricing.savings > 0 ? "الإجمالي بعد الخصم" : "الإجمالي") + '</span><strong style="' + totalValueStyle + 'color:#eef1f4!important">' + escapeHtml(money(pricing.total)) + '</strong></div>' +
         (pricing.savings > 0 ? '<div class="cart-savings-total" style="display:block!important;visibility:visible!important;margin-top:8px;padding:10px 12px;border-radius:10px;background:#eaf8ef;color:#147a3e;font-weight:900">إجمالي التوفير: ' + escapeHtml(money(pricing.savings)) + '</div>' : '');
     } else if (pricing.pricedCount) {
-      totalBox.innerHTML = codeBlock + discountRows + summary + shippingRow + '<div class="cart-total-row"><span>' + (shippingAmount ? "الإجمالي مع الشحن" : "مجموع المنتجات المسعّرة") + '</span><strong>' + escapeHtml(money(pricing.total + shippingAmount)) + '</strong></div><small>يوجد منتج سعره عند الاستفسار؛ يتحدد الإجمالي بعد تأكيد سعره.</small>';
+      totalBox.innerHTML = codeBlock + discountRows + summary + shippingRow + '<div class="cart-total-row"><span>مجموع المنتجات المسعّرة</span><strong>' + escapeHtml(money(pricing.total)) + '</strong></div><small>يوجد منتج سعره عند الاستفسار؛ يتحدد الإجمالي بعد تأكيد سعره.</small>';
     } else {
       totalBox.innerHTML = codeBlock + summary + '<div class="cart-total-row"><span>الإجمالي</span><strong>بعد تأكيد الأسعار</strong></div>';
     }
@@ -2507,15 +2503,11 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       ? "خصم تلقائى: - " + money(pricing.discountAmount) + (pricing.autoPercent > 0 ? " (" + arabicDigits(pricing.autoPercent) + "٪)" : "") + "\n"
         + (pricing.code ? "كود " + pricing.code + " مش مطبق: الخصم التلقائى أعلى.\n" : "")
       : "";
-    /* الشحن بيظهر في رسالة واتساب جنب الإجمالي، بنفس الرقم اللي العميل شافه في السلة. */
-    const shippingQuote = window.DawlyShipping ? window.DawlyShipping.quote(pricing.total) : null;
-    const shippingAmount = shippingQuote && shippingQuote.amount ? shippingQuote.amount : 0;
-    const shippingLine = shippingQuote && shippingQuote.gov
-      ? "الشحن إلى " + shippingQuote.gov + ": " + shippingQuote.label + "\n"
-      : "";
+    /* سطر الشحن في رسالة واتساب: مفيش مبلغ، الشركة هي اللي بتحدده. */
+    const shippingLine = "الشحن يتحدد عند التواصل\n";
     const totalText = autoLine + codeLine + shippingLine + (pricing.pricedCount === pricing.itemCount
-      ? (shippingAmount ? "الإجمالي مع الشحن: " + money(pricing.total + shippingAmount) + " (المنتجات " + money(pricing.total) + ")" : "إجمالي المنتجات: " + money(pricing.total))
-      : pricing.pricedCount ? "مجموع المنتجات المسعّرة: " + money(pricing.total + shippingAmount) + (shippingAmount ? " مع الشحن" : "") + "\nبعض المنتجات سعرها عند الاستفسار"
+      ? "إجمالي المنتجات: " + money(pricing.total)
+      : pricing.pricedCount ? "مجموع المنتجات المسعّرة: " + money(pricing.total) + "\nبعض المنتجات سعرها عند الاستفسار"
       : "الإجمالي النهائي بعد تأكيد الأسعار");
     const customerHeader = ["🛒 طلب جديد من متجر الدولي", "رقم الطلب: " + orderNumber,
       "العميل: " + customerName, "الهاتف: " + customerPhone, "العنوان: " + customerAddress,
@@ -2565,7 +2557,6 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       customerPhone:customerPhone,
       customerAddress:customerAddress,
       customerGovernorate:pickedGovernorate,
-      shippingAmount:shippingAmount,
       selectedAdmin:selectedAdmin,
       orderItems:orderItems
     };
@@ -2602,7 +2593,6 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
         customerPhone: order.customerPhone,
         customerAddress: order.customerAddress,
         customerGovernorate: order.customerGovernorate,
-        shippingAmount: order.shippingAmount,
         items: order.orderItems,
         totalText: totals.totalText,
         productSubtotal: totals.productSubtotal,

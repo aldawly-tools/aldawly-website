@@ -1,34 +1,17 @@
-/* شحن المحافظات.
-   الأرقام بتيجي من /api/shipping — اللي هو بيكتبها بنفسه في اللوحة. السلة بتقراها وبس.
-   محافظة من غير سعر مابتاخدش رقم: بتقول «الشحن يتحدد عند التواصل»، عشان مايبقاش فيه رقم
-   متخترع ولا صفر بيتقري كأنه شحن مجاني. */
+/* خانة المحافظة في التشيك أوت.
+   سعر الشحن بتحدده شركة الشحن، مش المتجر، فالسايت مابيحسبش سعر شحن ولا بيعرضه في أي مكان.
+   المحافظة بتتخزن على الطلب عشان يعرف يودي الطلب فين، وسطر الشحن بيقول للعميل
+   «الشحن يتحدد عند التواصل» على طول. */
 (function () {
   "use strict";
   if (window.DawlyShipping) return;
 
   var GOVERNORATES = ["القاهرة","الجيزة","الإسكندرية","القليوبية","الشرقية","الدقهلية","الغربية","المنوفية","البحيرة","كفر الشيخ","دمياط","بورسعيد","الإسماعيلية","السويس","شمال سيناء","جنوب سيناء","البحر الأحمر","الفيوم","بني سويف","المنيا","أسيوط","سوهاج","قنا","الأقصر","أسوان","الوادي الجديد","مطروح"];
 
-  var cache = null;
-  var cacheAt = 0;
-  var inFlight = null;
+  var CONTACT_LABEL = "الشحن يتحدد عند التواصل";
 
-  function load(force) {
-    if (!force && cache && Date.now() - cacheAt < 60000) return Promise.resolve(cache);
-    if (inFlight) return inFlight;
-    inFlight = fetch("/api/shipping", { cache: "no-store", headers: { accept: "application/json" } })
-      .then(function (response) { return response.ok ? response.json() : null; })
-      .then(function (data) {
-        cache = data && typeof data === "object" ? data : { rates: {}, freeOver: null };
-        cacheAt = Date.now();
-        inFlight = null;
-        return cache;
-      })
-      .catch(function () {
-        inFlight = null;
-        return cache || { rates: {}, freeOver: null };
-      });
-    return inFlight;
-  }
+  /* مفيش أسعار تتحمّل خلاص؛ الدالة باقية عشان السلة بتناديها بعد ما ترسم. */
+  function load() { return Promise.resolve(null); }
 
   function field() { return document.getElementById("customerGovernorate"); }
   function chosen() { var select = field(); return select ? String(select.value || "") : ""; }
@@ -71,15 +54,9 @@
     catch (_) { return String(n) + " ج.م"; }
   }
 
-  /* الرد اللي السلة بترسمه: المبلغ اللي بيتضاف، والسطر اللي العميل بيقراه. */
-  function quote(subtotal) {
-    var gov = chosen();
-    if (!gov) return { gov: "", amount: 0, known: false, label: "اختار المحافظة" };
-    var rate = cache && cache.rates ? cache.rates[gov] : null;
-    if (!rate || !(Number(rate.price) > 0)) return { gov: gov, amount: 0, known: false, label: "الشحن يتحدد عند التواصل" };
-    var freeOver = cache && Number(cache.freeOver) > 0 ? Number(cache.freeOver) : 0;
-    if (freeOver && Number(subtotal) >= freeOver) return { gov: gov, amount: 0, known: true, free: true, label: "مجاني — الطلب فوق " + moneyText(freeOver) };
-    return { gov: gov, amount: Number(rate.price) || 0, known: true, days: rate.days, label: moneyText(rate.price) };
+  /* الرد اللي السلة بترسمه: مفيش مبلغ خالص، والسطر بيقول إن الشحن يتحدد عند التواصل. */
+  function quote() {
+    return { gov: chosen(), amount: 0, known: false, label: CONTACT_LABEL };
   }
 
   window.DawlyShipping = { GOVERNORATES: GOVERNORATES, load: load, ensureSelect: ensureSelect, chosen: chosen, quote: quote, moneyText: moneyText };
