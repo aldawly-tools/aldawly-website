@@ -1001,6 +1001,15 @@ button.metric.metric-btn .metric-go{position:absolute;inset-inline-end:10px;top:
 .mkt-b.brand{background:#fff6e5;color:#8a6208}
 .mkt-b.other{background:#fdecec;color:#8a1a1f}
 .mkt-b.vat{background:#eef4ff;color:#1b4f9c;font-weight:800}
+
+/* لينك الفيديو: الصقه، شوف معاينته، اعتمده */
+.vlink{margin:10px 0 4px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:#fbfcfd}
+.vlinkrow{display:flex;gap:8px;align-items:center}
+.vlinkrow .finput{flex:1 1 auto;min-width:0;direction:ltr;text-align:left}
+.vlinkrow .btn{flex:0 0 auto}
+.vthumb{display:block;border-radius:12px;overflow:hidden;background:#0f1113;margin:8px 0}
+.vthumb img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.vtag.warn{background:#fff6e5;color:#8a6208}
 .mkt-price{font:900 14px Cairo,Tahoma,Arial,sans-serif;white-space:nowrap;color:#d71920}
 .mkt-price small{font-weight:800;font-size:10px;color:#6b747e}
 

@@ -1319,6 +1319,27 @@ function videoPlayerHtml(video) {
   return '<div class="vframe"><iframe src="' + esc(src) + '" title="' + esc(String(video.title || "فيديو المنتج")) +
     '" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>';
 }
+/* لينك جاهز: بنعرضه زي ما هيظهر على صفحة المنتج بالظبط — لاعب لو المنصة بتسمح،
+   ولو لأ: صورتها ولينك يفتحها بره، مكتوب عليه إنها مش بتشتغل جوه الصفحة. */
+function videoLinkPreview(editor) {
+  const link = editor.videoLink || null;
+  if (!link) return "";
+  const label = link.platformLabel || "الموقع";
+  const head = '<div class="vmeta"><b>' + esc(link.title || link.url) + '</b><span>' + esc(label) + "</span></div>";
+  if (link.embeddable && link.embedUrl) {
+    return '<div class="vprev is-link"><span class="vtag">من ' + esc(label) + "</span>" +
+      '<div class="vframe"><iframe src="' + esc(link.embedUrl) + '" title="' + esc(link.title || "فيديو المنتج") + '" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>' +
+      head +
+      '<div class="vrow"><span class="vbadge ok">هيتحط جوه صفحة المنتج زي ما هو</span>' +
+      '<button class="btn primary small" type="button" data-video-link-approve="1">اعتمد اللينك ده</button></div></div>';
+  }
+  return '<div class="vprev is-link"><span class="vtag warn">مش بيتعرض جوه الصفحة</span>' +
+    (link.thumbnail ? '<a class="vthumb" href="' + esc(link.url) + '" target="_blank" rel="noopener"><img src="' + esc(link.thumbnail) + '" alt="' + esc(link.title || "") + '" loading="lazy"></a>' : "") +
+    head +
+    '<p class="hint">الموقع ده مش بيسمح إن الفيديو يشتغل جوه صفحتنا. هنعرض صورته ولينك يفتحه في تاب جديد — أحسن من صندوق فاضي.</p>' +
+    '<div class="vrow"><a class="btn ghost small" href="' + esc(link.url) + '" target="_blank" rel="noopener">افتح اللينك</a>' +
+    '<button class="btn primary small" type="button" data-video-link-approve="1">اعتمد الصورة واللينك</button></div></div>';
+}
 function videoCard(product, editor) {
   const approved = editor.video || null;
   const candidates = Array.isArray(editor.videoCandidates) ? editor.videoCandidates : [];
@@ -1340,7 +1361,13 @@ function videoCard(product, editor) {
           '<div class="vrow"><span class="vbadge live">ظاهر على صفحة المنتج</span>' +
           '<button class="btn ghost small" type="button" data-video-remove="1">شيل الفيديو</button></div></div>'
       : '<p class="vbadge draft">معاينة — مفيش فيديو على صفحة المنتج لحد ما تعتمد</p>') +
-    '<label class="flabel" for="videoQuery">بندور بإيه</label>' +
+    '<div class="vlink">' +
+      '<label class="flabel" for="videoUrl">أو الصق لينك الفيديو</label>' +
+      '<div class="vlinkrow"><input class="finput" id="videoUrl" type="url" inputmode="url" dir="ltr" placeholder="https://..." value="' + esc(editor.videoUrl || "") + '">' +
+      '<button class="btn ghost small" id="videoLinkCheck" type="button"' + (editor.videoLinkBusy ? " disabled" : "") + ">" + (editor.videoLinkBusy ? "بنتأكد…" : "اعرف اللينك") + "</button></div>" +
+      videoLinkPreview(editor) +
+    "</div>" +
+    '<label class="flabel" for="videoQuery">أو بندور بإيه</label>' +
     '<input class="finput" id="videoQuery" type="text" value="' + esc(query) + '" placeholder="ماركة ورقم القطعة">' +
     '<button class="btn ' + (candidates.length || approved ? "ghost" : "primary") + ' wide" id="videoFind" type="button"' + (busy ? " disabled" : "") + ">" +
       (busy ? "بندور…" : (candidates.length || approved ? "دور على فيديو تاني" : "هات الفيديو")) + "</button>" +
@@ -1635,6 +1662,57 @@ function wireEditor() {
       videoStatus();
     }
   });
+  $("#videoLinkCheck")?.addEventListener("click", async () => {
+    if (!state.editor || state.editor.videoLinkBusy) return;
+    const box = $("#videoUrl");
+    const url = String(box && box.value || "").trim();
+    if (!/^https?:\/\//i.test(url)) { state.editor.videoError = "الصق لينك كامل يبدأ بـ https."; render(); return; }
+    state.editor.videoUrl = url;
+    state.editor.videoLinkBusy = true;
+    state.editor.videoError = "";
+    render();
+    try {
+      const response = await fetch("/api/admin/video-link?url=" + encodeURIComponent(url), { headers: { authorization: "Bearer " + await token() } });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload && payload.error ? payload.error : "HTTP " + response.status);
+      if (!state.editor) return;
+      state.editor.videoLink = payload;
+    } catch (error) {
+      if (state.editor) { state.editor.videoLink = null; state.editor.videoError = "تعذر قراءة اللينك: " + (error && error.message ? error.message : "خطأ"); }
+    } finally {
+      if (state.editor) state.editor.videoLinkBusy = false;
+      render();
+    }
+  });
+  $$("[data-video-link-approve]").forEach(button => button.addEventListener("click", async () => {
+    if (!state.editor) return;
+    const link = state.editor.videoLink;
+    if (!link) return;
+    const id = state.editor.id;
+    state.editor.video = {
+      url: link.url,
+      title: link.title || "",
+      channel: link.platformLabel || "",
+      platform: link.platform || "",
+      embedUrl: link.embeddable ? link.embedUrl : "",
+      thumbnail: link.thumbnail || ""
+    };
+    state.editor.videoCandidates = [];
+    state.editor.dirty = true;
+    if (!id) { render(); toast("الفيديو هينشر مع حفظ المنتج.", "ok"); return; }
+    button.disabled = true;
+    button.textContent = "بيتنشر…";
+    try {
+      await commitCatalogueUpdate({ patches: [{ id: String(id), fields: { video: state.editor.video } }], message: "Video link on product " + id });
+      state.products = state.products.map(item => String(idOf(item)) === String(id) ? Object.assign({}, item, { video: state.editor.video }) : item);
+      if (state.editor) state.editor.dirty = false;
+      render();
+      toast("الفيديو بقى ظاهر على صفحة المنتج.", "ok");
+    } catch (error) {
+      if (state.editor) state.editor.videoError = "تعذر نشر الفيديو: " + (error && error.message ? error.message : "خطأ");
+      render();
+    }
+  }));
   $$("[data-video-approve]").forEach(button => button.addEventListener("click", async () => {
     if (!state.editor) return;
     const index = Number(button.dataset.videoApprove);

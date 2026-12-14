@@ -378,13 +378,23 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     const video = (item.video && String(item.video.url || "").trim()) ? item.video : null;
     const videoBlock = video ? (function () {
       const url = String(video.url);
-      const id = (url.match(/(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{6,})/) || [])[1] || "";
-      if (!id) return "";
-      return '<figure class="detail-video">' +
-        '<iframe src="https://www.youtube-nocookie.com/embed/' + id + '?rel=0" title="' + escapeHtml(String(video.title || name)) + '" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>' +
-        '<figcaption><b>' + escapeHtml(String(video.title || "فيديو المنتج")) + '</b>' +
-          (video.channel ? '<span>قناة ' + escapeHtml(String(video.channel)) + '</span>' : "") +
-        '</figcaption></figure>';
+      /* اللينك اللي اعتمده بنفسه بياخد الامبد بتاعه زي ما هو؛ ولو المنصة مش بتسمح بالعرض
+         جوه الصفحة، بنعرض صورتها ولينك يفتحها — مش صندوق فاضي. */
+      const embed = String(video.embedUrl || "").trim() ||
+        (function () { const id = (url.match(/(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{6,})/) || [])[1] || ""; return id ? "https://www.youtube-nocookie.com/embed/" + id + "?rel=0" : ""; })();
+      const caption = '<figcaption><b>' + escapeHtml(String(video.title || "فيديو المنتج")) + '</b>' +
+          (video.channel ? '<span>' + escapeHtml(String(video.channel)) + '</span>' : "") +
+        '</figcaption>';
+      if (embed) return '<figure class="detail-video">' +
+        '<iframe src="' + escapeHtml(embed) + '" title="' + escapeHtml(String(video.title || name)) + '" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>' +
+        caption + '</figure>';
+      const thumb = String(video.thumbnail || "").trim();
+      if (!thumb) return "";
+      return '<figure class="detail-video is-link">' +
+        '<a class="detail-video-out" href="' + escapeHtml(url) + '" target="_blank" rel="noopener">' +
+          '<img src="' + escapeHtml(thumb) + '" alt="' + escapeHtml(String(video.title || name)) + '" loading="lazy">' +
+          '<span class="detail-video-play" aria-hidden="true">▶</span>' +
+        '</a>' + caption + '</figure>';
     })() : "";
 
     const galleryHtml = uniqueGallery.length > 1 ? '<div class="detail-image-thumbs" id="detailImageThumbs" aria-label="صور المنتج"></div><div class="detail-gallery-dots" id="detailGalleryDots" aria-label="التنقل بين صور المنتج">' + uniqueGallery.map(function(_,index){return '<button type="button" data-gallery-dot="' + index + '" class="' + (index===0?'active':'') + '" aria-label="الصورة ' + (index+1) + '" aria-current="' + (index===0?'true':'false') + '"></button>';}).join("") + '</div>' : '';

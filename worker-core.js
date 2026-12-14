@@ -2692,6 +2692,76 @@ async function readEuroRate(env) {
   } catch (error) { console.warn("FX read failed", safeErrorMessage(error)); }
   return { rate: 0, fetchedAt: 0 };
 }
+/* ---------------- فيديو من لينك جاهز ----------------
+   هو بيلزق أي لينك، وإحنا بنعرف المنصة من اللينك نفسه ونقول هل تتحط جوه الصفحة ولا لأ.
+   لينك مش بيسمح بالعرض جوه الصفحة بياخد صورته ولينك يتفتح بره، مش صندوق مكسور. */
+const VIDEO_PLATFORMS = [
+  { id: "youtube", label: "يوتيوب",
+    match: u => (u.hostname === "youtu.be" && u.pathname.slice(1)) || (/(?:^|\.)youtube\.com$|(?:^|\.)youtube-nocookie\.com$/.test(u.hostname) && (u.searchParams.get("v") || (u.pathname.match(/\/(?:shorts|embed|live|v)\/([A-Za-z0-9_-]{6,})/) || [])[1])),
+    embed: id => "https://www.youtube-nocookie.com/embed/" + id + "?rel=0" },
+  { id: "tiktok", label: "تيك توك",
+    match: u => (/(?:^|\.)tiktok\.com$/.test(u.hostname) && (u.pathname.match(/\/video\/(\d{6,})/) || [])[1]),
+    embed: id => "https://www.tiktok.com/embed/v2/" + id },
+  { id: "instagram", label: "إنستجرام",
+    match: u => (/(?:^|\.)instagram\.com$/.test(u.hostname) && (u.pathname.match(/\/(?:reel|reels|p|tv)\/([A-Za-z0-9_-]{5,})/) || [])[1]),
+    embed: id => "https://www.instagram.com/p/" + id + "/embed/" },
+  { id: "vimeo", label: "فيميو",
+    match: u => (/(?:^|\.)vimeo\.com$/.test(u.hostname) && (u.pathname.match(/\/(\d{6,})/) || [])[1]),
+    embed: id => "https://player.vimeo.com/video/" + id },
+  { id: "dailymotion", label: "ديلي موشن",
+    match: u => (/(?:^|\.)dailymotion\.com$/.test(u.hostname) && (u.pathname.match(/\/video\/([A-Za-z0-9]{5,})/) || [])[1]),
+    embed: id => "https://www.dailymotion.com/embed/video/" + id },
+  { id: "facebook", label: "فيسبوك",
+    match: u => (/(?:^|\.)facebook\.com$|(?:^|\.)fb\.watch$/.test(u.hostname) && (u.searchParams.get("v") || (u.pathname.match(/\/(?:videos|reel|watch)\/(\d{6,})/) || [])[1])),
+    embed: id => "https://www.facebook.com/plugins/video.php?href=" + encodeURIComponent("https://www.facebook.com/watch/?v=" + id) }
+];
+function videoLinkMeta(html) {
+  const grab = name => {
+    const hit = String(html || "").match(new RegExp('<meta[^>]+(?:property|name)=["\']' + name + '["\'][^>]+content=["\']([^"\']{3,300})["\']', "i"));
+    return hit ? hit[1].replace(/&amp;/g, "&").replace(/&quot;/g, '"').trim() : "";
+  };
+  return { title: grab("og:title") || grab("twitter:title"), thumbnail: grab("og:image") || grab("twitter:image") };
+}
+/* GET /api/admin/video-link?url=... — owner only. */
+async function handleAdminVideoLink(request, env) {
+  const auth = await adminEmailFromRequest(request);
+  if (auth.error) return visitJson({ error: auth.error }, auth.status || 401, request);
+  if (request.method !== "GET") return visitJson({ error: "Method not allowed" }, 405, request);
+  const raw = String((new URL(request.url)).searchParams.get("url") || "").trim().slice(0, 500);
+  if (!/^https?:\/\//i.test(raw)) return visitJson({ error: "اللينك لازم يبدأ بـ http أو https." }, 400, request);
+  let target;
+  try { target = new URL(raw); } catch (_) { return visitJson({ error: "اللينك مش مفهوم." }, 400, request); }
+  const platform = VIDEO_PLATFORMS.find(entry => { try { return !!entry.match(target); } catch (_) { return false; } }) || null;
+  const id = platform ? String(platform.match(target)) : "";
+  let meta = { title: "", thumbnail: "" };
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 9000);
+    const response = await marketFetch(raw, controller.signal);
+    const html = await response.text();
+    clearTimeout(timer);
+    meta = videoLinkMeta(html);
+    /* تيك توك القصير (vm.tiktok.com) بيرجّع اللينك الطويل في الصفحة نفسها. */
+    if (platform && platform.id === "tiktok" && !id) {
+      const long = (html.match(/https:\/\/www\.tiktok\.com\/@[^"'\\ ]+\/video\/\d{6,}/) || [])[0] || "";
+      if (long) {
+        const found = (long.match(/\/video\/(\d{6,})/) || [])[1] || "";
+        if (found) return visitJson({ url: raw, platform: "tiktok", platformLabel: "تيك توك", videoId: found, embedUrl: "https://www.tiktok.com/embed/v2/" + found, embeddable: true, title: meta.title, thumbnail: meta.thumbnail }, 200, request);
+      }
+    }
+  } catch (_) { /* الصفحة ما ردّتش: بنكمل باللي عرفناه من اللينك نفسه */ }
+  return visitJson({
+    url: raw,
+    platform: platform ? platform.id : "",
+    platformLabel: platform ? platform.label : "",
+    videoId: id,
+    embedUrl: platform && id ? platform.embed(id) : "",
+    embeddable: !!(platform && id),
+    title: meta.title,
+    thumbnail: meta.thumbnail
+  }, 200, request);
+}
+
 /* GET /api/admin/market?q=...&force=1 — owner only. European shops only: no Egyptian source. */
 /* فيديو المنتج: البحث بيتعمل من السيرفر لأن المتصفح مش مسموح له يقرا يوتيوب،
    والسيرفر بيرجّع اللي يوتيوب رجّعه بالحرف: المعرّف والعنوان والقناة. مفيش فيديو من عندنا. */
@@ -5548,6 +5618,7 @@ async function serveStore(request, env, ctx) {
     if (url.pathname === "/api/visit-counts") return handleVisitCounts(request, env, ctx);
     if (url.pathname === "/api/notify-order") return handleNotifyOrder(request, env, ctx);
     if (url.pathname === "/api/shipping") return handleShipping(request);
+    if (url.pathname === "/api/admin/video-link") return handleAdminVideoLink(request, env);
     if (url.pathname === "/api/admin/market") return handleAdminMarket(request, env);
     if (url.pathname === "/api/admin/video-search") return handleAdminVideoSearch(request, env);
     if (url.pathname === "/api/store-status") return handleStoreStatus(request, env);
