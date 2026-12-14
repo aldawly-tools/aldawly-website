@@ -1078,7 +1078,6 @@ button.metric.metric-btn .metric-go{position:absolute;inset-inline-end:10px;top:
 .form-col > [data-block="desc"]{order:5}
 .form-col > [data-block="vis"]{order:6}
 .form-col > [data-block="bw"]{order:7}
-.form-col > .import-card{order:8}
 .form-col > .logo-card{order:9}
 .form-col > .leave-ask{order:10}
 .form-col > .save-dock{order:11}
