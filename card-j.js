@@ -20,6 +20,10 @@
     set(card, "grid-template-areas", '"img name price" "img chips price" "acts acts acts"');
     set(card, "align-items", "start");
     set(card, "gap", "6px 10px");
+    set(card, "width", "100%");
+    set(card, "max-width", "none");
+    set(card, "justify-self", "stretch");
+    set(card, "box-sizing", "border-box");
     set(card, "height", "auto");
     set(card, "min-height", "0");
     set(card, "padding", "13px 12px");
@@ -242,6 +246,17 @@
     setTimeout(function () { busy = false; }, 80);
   }
 
+  function sweep() {
+    var grid = document.getElementById("productGrid");
+    if (!grid || window.innerWidth > WIDE) return;
+    each(grid.querySelectorAll("article.product-card"), function (card) {
+      [".dawly-owner-edit", ".dawly-favorite-toggle"].forEach(function (sel) {
+        var found = card.querySelectorAll(sel);
+        for (var i = found.length - 1; i > 0; i--) found[i].parentNode.removeChild(found[i]);
+      });
+    });
+  }
+
   var timer = null;
   function soon() { clearTimeout(timer); timer = setTimeout(apply, 60); }
   function start() {
@@ -250,6 +265,7 @@
     if (grid && window.MutationObserver) {
       new MutationObserver(function () { if (!busy) soon(); }).observe(grid, { childList: true, subtree: true });
     }
+    setInterval(sweep, 700);
     window.addEventListener("resize", soon);
     window.addEventListener("orientationchange", soon);
   }
