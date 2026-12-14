@@ -805,13 +805,15 @@ function productsScreen() {
 function marketQueryFor(product) {
   const brand = String(product.brand || "").trim();
   const models = Array.from(dupModels(String(product.name || ""))).slice(0, 2).join(" ");
-  const name = String(panelProductName(product.name || "") || "")
-    .replace(/[^\u0600-\u06FF\u0750-\u077F0-9A-Za-z\s./+-]/g, " ")
+  /* الحروف كلها بتفضل زي ما هي (WÜRTH مش W rth)، وبس الزخرفة والإيموجي بتتشال. */
+  let name = String(panelProductName(product.name || "") || "")
+    .replace(/[^\p{L}\p{N}\s./+-]+/gu, " ")
     .replace(/\s+/g, " ")
-    .trim()
-    .split(" ")
-    .slice(0, 8)
-    .join(" ");
+    .trim();
+  /* ماركة مكررة في أول الاسم بتتشال، عشان الكلمة تتبعت مرة واحدة. */
+  const brandKey = brand.toLowerCase();
+  if (brandKey && name.toLowerCase().indexOf(brandKey) === 0) name = name.slice(brand.length).trim();
+  name = name.split(" ").slice(0, 8).join(" ");
   return [brand, name, models].filter(Boolean).join(" ").replace(/\s+/g, " ").slice(0, 110);
 }
 function marketKey(text) {
@@ -910,8 +912,13 @@ function openMarketSheet(id) {
   document.body.insertAdjacentHTML("beforeend", marketSheetHtml(product));
   const sheet = document.getElementById("marketSheet");
   if (!sheet) return;
+  /* الشيت بيتحط على الصفحة نفسها مش جوه اللوحة، فبياخد ضغطاته بنفسه. */
   sheet.addEventListener("click", event => {
-    if (event.target === sheet || event.target.closest("[data-market-close]")) closeMarketSheet();
+    if (event.target === sheet || event.target.closest("[data-market-close]")) { closeMarketSheet(); return; }
+    const search = event.target.closest("[data-market-search]");
+    if (search) { const box = document.getElementById("marketQ"); loadMarket(search.dataset.marketSearch, { query: String(box && box.value || "") }); return; }
+    const refresh = event.target.closest("[data-market-refresh]");
+    if (refresh) { loadMarket(refresh.dataset.marketRefresh, { force: true }); return; }
   });
   loadMarket(id);
 }

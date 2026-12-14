@@ -2462,19 +2462,24 @@ async function handleAdminMarket(request, env) {
   }
   let items = [];
   let blocked = false;
-  for (let attempt = 0; attempt < 2 && !items.length; attempt++) {
+  let used = query;
+  /* اسم كامل ممكن يكون طويل أو فيه كلام تسويقي، فلو مفيش نتيجة بنعيد بأول أربع كلمات. */
+  const short = query.split(" ").slice(0, 4).join(" ");
+  const attempts = short && short !== query ? [query, query, short] : [query, query];
+  for (let attempt = 0; attempt < attempts.length && !items.length; attempt++) {
     try {
-      const result = await readMarketSearch(query);
+      const result = await readMarketSearch(attempts[attempt]);
       items = result.items;
       blocked = result.blocked;
+      if (items.length) used = attempts[attempt];
     } catch (error) {
       blocked = true;
       console.warn("Market search failed", safeErrorMessage(error));
     }
-    if (!items.length && attempt === 0) await new Promise(resolve => setTimeout(resolve, 700));
+    if (!items.length && attempt < attempts.length - 1) await new Promise(resolve => setTimeout(resolve, 700));
   }
   const payload = {
-    query: query,
+    query: used,
     source: MARKET_SOURCE_NAME,
     sourceHost: MARKET_SOURCE_HOST,
     fetchedAt: now,
