@@ -426,7 +426,10 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
         ? '<button class="button-primary detail-order-now" type="button" disabled aria-disabled="true"><span class="detail-action-icon" aria-hidden="true">🛒</span><span>غير متاح</span></button>'
         : finalPrice === null
           ? '<button class="button-primary detail-order-now is-ask" type="button" data-whatsapp-share="' + escapeHtml(item.id) + '"><span class="detail-action-icon" aria-hidden="true">💬</span><span>اسأل عن السعر عبر واتساب</span></button>'
-          : '<button class="button-primary detail-order-now" type="button" data-detail-order-now="' + escapeHtml(item.id) + '"' + (stockKnown && item.stock === 0 ? ' disabled aria-disabled="true"' : '') + '><span class="detail-action-icon" aria-hidden="true">🛒</span><span>' + (stockKnown && item.stock === 0 ? 'غير متاح حاليًا' : 'أكمل طلبك الآن') + '</span></button>') +
+          : stockKnown && item.stock === 0
+          /* الكمية صفر: مفيش زرار شراء. اللي فاضل هو السؤال على واتساب. */
+          ? ''
+          : '<button class="button-primary detail-order-now" type="button" data-detail-order-now="' + escapeHtml(item.id) + '"><span class="detail-action-icon" aria-hidden="true">🛒</span><span>أكمل طلبك الآن</span></button>') +
 
       '<button class="detail-whatsapp-button" type="button" data-whatsapp-share="' + escapeHtml(item.id) + '" aria-label="الاستفسار عبر واتساب" title="الاستفسار عبر واتساب"><span class="detail-action-icon" aria-hidden="true">💬</span><span>استفسر بالصورة عبر واتساب</span></button>' +
       '<button class="button-outline share-product-button detail-share-icon" type="button" data-share-product="' + escapeHtml(item.id) + '" aria-label="مشاركة المنتج" title="مشاركة المنتج"><svg width="21" height="21" style="display:block!important;width:21px!important;height:21px!important;max-width:21px!important;max-height:21px!important;flex:none!important;overflow:visible" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 16V3m0 0L7 8m5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>مشاركة المنتج</span></button>' +

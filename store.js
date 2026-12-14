@@ -1195,6 +1195,10 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
         '<div class="card-cart-actions dy-card-actions">' +
         (currentPrice === null && item.availability !== "unavailable"
           ? '<a class="button-primary dy-card-buy is-ask" href="' + detailUrl + '">اسأل عن السعر</a>'
+          /* الكمية خلصت: مفيش زرار شراء خالص. الزرار المطفّي بيوحي إن فيه حاجة تتظبط،
+             والسطر فوقه بيقول «غير متوفر حاليًا» بالفعل. */
+          : stockOut && item.availability !== "unavailable"
+            ? ''
           /* نفس السبب: الزرار بيفضل شغال بعد الإضافة، وكل ضغطة بتزوّد قطعة. */
           : '<button class="button-primary home-shelf-add product-add-cart-prominent dy-card-buy' + (alreadyInCart ? ' is-in-cart is-addable' : '') + '" type="button" data-add="' + escapeHtml(item.id) + '"' + (stockOut ? ' disabled aria-disabled="true"' : '') + '>' + (item.availability === "unavailable" ? 'غير متاح' : stockOut ? 'غير متاح حاليًا' : alreadyInCart ? '<span>في السلة · أضف واحدة</span>' : '<span>أكمل طلبك</span>') + '</button>') +
         dyCardWa(item, name, currentPrice === null ? "" : money(currentPrice)) +
