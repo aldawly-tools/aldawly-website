@@ -2716,11 +2716,23 @@ const VIDEO_PLATFORMS = [
     embed: id => "https://www.facebook.com/plugins/video.php?href=" + encodeURIComponent("https://www.facebook.com/watch/?v=" + id) }
 ];
 function videoLinkMeta(html) {
-  const grab = name => {
-    const hit = String(html || "").match(new RegExp('<meta[^>]+(?:property|name)=["\']' + name + '["\'][^>]+content=["\']([^"\']{3,300})["\']', "i"));
-    return hit ? hit[1].replace(/&amp;/g, "&").replace(/&quot;/g, '"').trim() : "";
+  /* ترتيب الخصائص مش ثابت بين المواقع، فبنقرا الوسم كله وبعدين نشوف اسمه. */
+  const found = {};
+  const tags = String(html || "").match(/<meta\b[^>]*>/gi) || [];
+  for (const tag of tags) {
+    const attrs = {};
+    const re = /([a-zA-Z:-]+)\s*=\s*("([^"]*)"|'([^']*)'|([^\s>]+))/g;
+    let hit;
+    while ((hit = re.exec(tag))) attrs[hit[1].toLowerCase()] = hit[3] !== undefined ? hit[3] : (hit[4] !== undefined ? hit[4] : hit[5]);
+    const name = String(attrs.property || attrs.name || "").toLowerCase();
+    const value = attrs.content || "";
+    if (name && value && !found[name]) found[name] = value;
+  }
+  const clean = text => String(text || "").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").trim();
+  return {
+    title: clean(found["og:title"] || found["twitter:title"] || found["title"]),
+    thumbnail: clean(found["og:image"] || found["og:image:secure_url"] || found["twitter:image"])
   };
-  return { title: grab("og:title") || grab("twitter:title"), thumbnail: grab("og:image") || grab("twitter:image") };
 }
 /* GET /api/admin/video-link?url=... — owner only. */
 async function handleAdminVideoLink(request, env) {
