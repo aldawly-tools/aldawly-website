@@ -286,7 +286,6 @@
     MARGINS.forEach(function (m) {
       html += '<button class="chip' + (m === state.margin ? " is-on" : "") + '" type="button" data-margin="' + m + '">هامش ' + m + "%</button>";
     });
-    html += '<button class="chip" type="button" id="refreshBtn">تحديث</button>';
     html += "</div>";
 
     html += '<div class="rp-hero">' +
@@ -353,6 +352,12 @@
     return '<button type="button" data-group="' + key + '" class="' + (state.group === key ? "is-on" : "") + '">' + esc(label) + "</button>";
   }
 
+  /* A number with a sign or a percent is Latin inside an Arabic line: left alone, the minus
+     jumps to the wrong end of the figure and "-142%" reads as "142%-". */
+  function num(value) {
+    return '<span class="rp-num">' + esc(value) + "</span>";
+  }
+
   function rowHtml(row) {
     var tag = '<span class="rp-tag ' + row.status + '">' +
       (row.status === "under" ? "تحت التكلفة" :
@@ -375,12 +380,12 @@
     } else if (row.status === "inquiry") {
       gap = '<span class="dim">من غير سعر ثابت — المفروض ' + money(row.should) + " جنيه لما حد يسأل</span>";
     } else if (row.gap > 0) {
-      gap = '<span class="' + (row.status === "under" ? "up" : "mid") + '">محتاج +' + money(row.gap) + " جنيه</span>" +
-        (row.underBy > 0 ? '<span class="up">تحت التكلفة بـ ' + money(row.underBy) + "</span>" : "") +
-        '<span class="dim">هامش ' + Math.round(row.pct) + "%</span>";
+      gap = '<span class="' + (row.status === "under" ? "up" : "mid") + '">محتاج ' + num("+" + money(row.gap)) + " جنيه</span>" +
+        (row.underBy > 0 ? '<span class="up">تحت التكلفة بـ ' + num(money(row.underBy)) + "</span>" : "") +
+        '<span class="dim">هامش ' + num(Math.round(row.pct) + "%") + "</span>";
     } else {
-      gap = '<span class="good">سعره أعلى من المفروض بـ ' + money(-row.gap) + "</span>" +
-        '<span class="dim">هامش ' + Math.round(row.pct) + "%</span>";
+      gap = '<span class="good">سعره أعلى من المفروض بـ ' + num(money(-row.gap)) + "</span>" +
+        '<span class="dim">هامش ' + num(Math.round(row.pct) + "%") + "</span>";
     }
 
     return '<article class="rp-row st-' + row.status + '" data-row="' + esc(row.id) + '">' +
@@ -440,7 +445,7 @@
         }
         return;
       }
-      if (event.target.closest("#refreshBtn")) { state.ready = false; loadData(); }
+      if (event.target.closest("#refreshBtn")) { return; }
     });
 
     var boxes = $("view").querySelector(".rp-boxes");
@@ -490,6 +495,12 @@
       }
       if (event.target.closest("#csvBtn")) { downloadCsv(); return; }
       if (event.target.closest("#shareBtn")) { shareReport(); return; }
+    });
+
+    var refresh = $("refreshBtn");
+    if (refresh) refresh.addEventListener("click", function () {
+      state.saveState = "";
+      loadData();
     });
 
     $("view").addEventListener("change", function (event) {

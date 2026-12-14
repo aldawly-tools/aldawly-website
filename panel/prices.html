@@ -64,6 +64,7 @@
 .rp-gap .mid{color:var(--warn)}
 .rp-gap .good{color:var(--ok)}
 .rp-gap .dim{color:var(--muted)}
+.rp-num{direction:ltr;unicode-bidi:isolate;display:inline-block}
 
 .rp-grp{width:100%;text-align:start;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;box-shadow:var(--shadow);display:grid;gap:6px}
 .rp-grp-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
@@ -100,6 +101,9 @@
       </div>
       <div class="topbar-actions">
         <span class="syncedot" id="syncDot" title="جارٍ التحميل"></span>
+        <button class="iconbtn" id="refreshBtn" type="button" aria-label="تحديث البيانات">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M20 5v6h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
         <a class="storelink" href="/panel/" aria-label="لوحة الإدارة">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.2 12 4.6l8 6.6V20h-5.4v-5.2H9.4V20H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
           <span>اللوحة</span>
