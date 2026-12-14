@@ -12245,3 +12245,34 @@ html body > aside#cartDrawer.cart-drawer>.cdhead{position:sticky !important;top:
   .cart-drawer #continueCheckout,.cart-drawer #checkout,.cart-drawer .payment-proof,
   .cart-drawer .button-primary{font-size:14px !important;padding:11px 12px !important}
 }
+
+/* ---- ستة عناصر في الشريط السفلي (وسبعة لما ينضم المفضلة) ----
+   He asked for «الماركات» in the dock. The dock used a fixed column count (4, and 6 once the
+   wishlist item joins), so a sixth item either clipped or wrapped. The columns now follow the
+   number of children, and the room comes out of the padding, not out of the type. */
+@media (max-width: 700px) {
+  .dawly-app-dock.dawly-app-dock,
+  .dawly-app-dock.dawly-app-dock.has-fav-dock {
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr)) !important;
+    gap: 0 !important;
+    padding-inline: 2px !important;
+  }
+  .dawly-app-dock.dawly-app-dock > a,
+  .dawly-app-dock.dawly-app-dock > button {
+    padding-inline: 1px !important;
+    gap: 2px !important;
+    white-space: nowrap !important;
+  }
+  .dawly-app-dock.dawly-app-dock > a > span,
+  .dawly-app-dock.dawly-app-dock > button > span {
+    font-size: 10px !important;
+    line-height: 1.25 !important;
+    max-width: 100% !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+  }
+  .dawly-app-dock.dawly-app-dock svg {
+    width: 22px !important;
+    height: 22px !important;
+  }
+}
