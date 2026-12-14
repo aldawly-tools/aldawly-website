@@ -4962,7 +4962,7 @@ async function serveStore(request, env, ctx) {
     /* لينك قديم بصيغة .html (بوكمارك، QR مطبوع، لينك على فيسبوك): سيرفر Pages بيرد 308،
        والمتصفح اللي لسه عليه نسخة قديمة من الـ service worker بيفشل معاها (ERR_FAILED).
        فبنجيب الصفحة النضيفة هنا وبنرجّعها 200 على نفس اللينك. */
-    if (/\.html$/i.test(url.pathname) && !/^\/panel\//i.test(url.pathname)) {
+    if (/\.html$/i.test(url.pathname)) {
       const pretty = url.pathname.replace(/\/index\.html$/i, "/").replace(/\.html$/i, "");
       try {
         const direct = await env.ASSETS.fetch(new Request(new URL(pretty + url.search, url.origin).toString(), request));
