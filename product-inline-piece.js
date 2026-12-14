@@ -589,12 +589,66 @@ import { getFirestore, doc, updateDoc, serverTimestamp } from "https://www.gstat
     if (el) el.remove();
   }
 
+  /* ---- قفل المتجر جوّه قائمة ☰ ------------------------------------------------
+     الزر العايم اتشال: القفل والدعم بقوا أول سطرين في قائمة الأقسام، والقفل بيظهر
+     لصاحب المتجر بس لأن اللي بيقفل البيع هو. */
+  function menuLockRow() { return document.querySelector("[data-menu-lock]"); }
+  function setLockLabel(closed) {
+    var row = menuLockRow();
+    if (!row) return;
+    var label = row.querySelector("[data-menu-lock-label]");
+    if (label) label.textContent = closed ? "فتح المتجر — يرجّع البيع للعملاء" : "قفل المتجر — يوقف البيع مؤقتًا";
+    row.setAttribute("data-closed", closed ? "1" : "0");
+  }
+  async function toggleStoreLock() {
+    var row = menuLockRow();
+    if (!row || !owner) return;
+    try {
+      var token = await owner.getIdToken();
+      var res = await fetch("/api/admin/store-status", { headers: { accept: "application/json", authorization: "Bearer " + token }, cache: "no-store" });
+      var state = await res.json().catch(function () { return {}; });
+      var next = !state.closed;
+      var write = await fetch("/api/admin/store-status", {
+        method: "POST",
+        headers: { "content-type": "application/json", accept: "application/json", authorization: "Bearer " + token },
+        body: JSON.stringify({ closed: next })
+      });
+      if (!write.ok) throw new Error("HTTP " + write.status);
+      var after = await write.json().catch(function () { return {}; });
+      setLockLabel(!!after.closed);
+      var label = row.querySelector("[data-menu-lock-label]");
+      if (label) label.textContent = after.closed ? "المتجر مقفول — اضغط للفتح" : "المتجر مفتوح — اضغط للقفل";
+    } catch (error) {
+      console.warn("Store lock toggle failed", error);
+    }
+  }
+  function mountMenuLock() {
+    var row = menuLockRow();
+    if (!row) return;
+    row.hidden = false;
+    row.style.display = "flex";
+    if (row.dataset.lockBound === "1") return;
+    row.dataset.lockBound = "1";
+    row.addEventListener("click", function (event) { event.preventDefault(); toggleStoreLock(); });
+    /* الحالة الحالية على السطر نفسه: مقفول ولا مفتوح. */
+    owner.getIdToken().then(function (token) {
+      return fetch("/api/admin/store-status", { headers: { accept: "application/json", authorization: "Bearer " + token }, cache: "no-store" });
+    }).then(function (res) { return res.ok ? res.json() : null; }).then(function (state) {
+      if (!state) return;
+      var label = row.querySelector("[data-menu-lock-label]");
+      if (label) label.textContent = state.closed ? "المتجر مقفول — اضغط للفتح" : "المتجر مفتوح — اضغط للقفل";
+    }).catch(function () {});
+  }
+
   onAuthStateChanged(auth, function (user) {
     if (isOwner(user)) {
       if (document.body) mountAdminShortcut();
       else document.addEventListener("DOMContentLoaded", mountAdminShortcut, { once: true });
+      mountMenuLock();
     } else {
       unmountAdminShortcut();
+      var row = menuLockRow();
+      if (row) { row.hidden = true; row.style.display = "none"; }
     }
   });
 })();
