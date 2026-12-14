@@ -1080,7 +1080,8 @@ function marketNeedsModel(product) {
   const name = String(panelProductName(product.name || "") || "");
   const brand = String(product.brand || "").trim();
   const latin = name.match(/[A-Za-z][A-Za-z0-9./-]{1,}/g) || [];
-  const beyondBrand = latin.filter(word => word.toLowerCase() !== brand.toLowerCase());
+  const flat = text => String(text || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  const beyondBrand = latin.filter(word => flat(word) !== flat(brand));
   return !beyondBrand.length;
 }
 function marketAskHtml(product) {
@@ -1360,11 +1361,15 @@ function videoLinkPreview(editor) {
 }
 /* نفس سؤال أسعار السوق: الاسم عربي ومفيش موديل لاتيني، فالبحث بالعربي في يوتيوب وديلي موشن
    بيرجّع صفر. بنسأله رقم القطعة الأول، ولينك اللزق تحت متاح برضه. */
+function sameWord(a, b) {
+  const flat = text => String(text || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  return flat(a) === flat(b);
+}
 function videoNeedsModel(product) {
   const name = String(panelProductName(product.name || "") || "");
   const brand = String(product.brand || "").trim();
   const latin = name.match(/[A-Za-z][A-Za-z0-9./-]{1,}/g) || [];
-  return !latin.filter(word => word.toLowerCase() !== brand.toLowerCase()).length;
+  return !latin.filter(word => !sameWord(word, brand)).length;
 }
 function videoCard(product, editor) {
   const approved = editor.video || null;
