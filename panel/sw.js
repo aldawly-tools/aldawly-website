@@ -1,7 +1,7 @@
 /* لوحة الدولي — خدمة الحفظ للأوفلاين.
    اللوحة نفسها بتقرا من المتجر على طول، فالكاش هنا غرضه إن التطبيق يفتح بسرعة ولو النت قطع
    يبان صفحة واضحة بتقول كده، مش صفحة خطأ من المتصفح. */
-const CACHE = "aldawly-panel-v3";
+const CACHE = "aldawly-panel-v4";
 const SHELL = ["/panel/offline", "/panel/offline.html", "/panel/icons/panel-192.png", "/panel/icons/panel-512.png", "/panel/icons/panel-maskable-512.png"];
 
 /* One file at a time, so a single miss cannot empty the offline copy. */

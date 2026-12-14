@@ -753,7 +753,8 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
             : '<span class="product-placeholder" aria-hidden="true">' + escapeHtml(item.icon || "🔧") + '</span>';
       const soldOut = item.availability === "unavailable" || (item.availability !== "available" && Number.isInteger(item.stock) && item.stock === 0);
       const alreadyInCart = isItemInCart(item);
-      const availabilityLabel = item.availability === "ask" ? '<span class="stock-status">استفسر عن التوفر</span>' : soldOut ? '<span class="stock-status out">غير متوفر حاليًا</span>' : '<span class="stock-status">متوفر — يُرجى التأكيد عند الطلب</span>';
+      const shelfQuantity = Number.isInteger(item.stock) && item.stock > 0 ? item.stock : null;
+      const availabilityLabel = item.availability === "ask" ? '<span class="stock-status">استفسر عن التوفر</span>' : soldOut ? '<span class="stock-status out">غير متوفر حاليًا</span>' : shelfQuantity !== null ? '<span class="stock-status qty">فاضل ' + arabicDigits(shelfQuantity) + ' قطع</span>' : '<span class="stock-status">متوفر — يُرجى التأكيد عند الطلب</span>';
       const pricing=productPricing(item);
       const shelfPrice=pricing.current===null?escapeHtml(formatPrice(item.price)):(pricing.percent?'<strong>'+escapeHtml(money(pricing.current))+'</strong><del>'+escapeHtml(money(pricing.base))+'</del><em class="product-discount">خصم '+arabicDigits(pricing.percent)+'٪</em>':escapeHtml(formatPrice(item.price)));
       const offerTimer=pricing.endsAt?'<div  class="product-offer-countdown" data-offer-end="'+pricing.endsAt+'"><div class="offer-countdown-heading"><span>⏳ ينتهي العرض خلال</span><b>عرض محدود</b></div><div class="offer-countdown-units"><span><strong data-time-unit="days">00</strong><small>يوم</small></span><span><strong data-time-unit="hours">00</strong><small>ساعة</small></span><span><strong data-time-unit="minutes">00</strong><small>دقيقة</small></span><span><strong data-time-unit="seconds">00</strong><small>ثانية</small></span></div></div>':"";
@@ -972,7 +973,10 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       ".catalog-more-btn small{font:800 13px/1 inherit;opacity:.92}",
       ".catalog-more-note{margin:0;font:700 12.5px/1.7 Cairo,Tahoma,Arial,sans-serif;opacity:.72;text-align:center}",
       ".catalog-more-note b{font-weight:900;opacity:1}",
-      ".catalog-more-done{margin:16px auto 4px;font:800 13.5px/1.8 Cairo,Tahoma,Arial,sans-serif;text-align:center;opacity:.8}"
+      ".catalog-more-done{margin:16px auto 4px;font:800 13.5px/1.8 Cairo,Tahoma,Arial,sans-serif;text-align:center;opacity:.8}",
+      ".stock-qty{display:inline-block;margin:7px 0 0;font:800 11.5px/1.6 Cairo,Tahoma,Arial,sans-serif;letter-spacing:.1px;opacity:.72}",
+      ".stock-qty.out{opacity:.55}",
+      ".stock-status.qty{font-weight:800}"
     ].join("");
     document.head.appendChild(moreStyles);
   }
@@ -1175,13 +1179,19 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
         ? '<span class="product-price price-on-request">السعر عند الاستفسار</span>'
         : '<span class="product-price"><strong>' + escapeHtml(money(currentPrice)) + '</strong>' +
           (cardBadge ? '<del>' + escapeHtml(money(compareAtPrice)) + '</del>' : '') + '</span>';
+      /* «فاضل ٢ قطع»: the remaining quantity, quiet under the price. A product at zero keeps
+         the unavailable state the shop already had instead of a number nobody can buy. */
+      const stockQuantity = Number.isInteger(item.stock) && item.stock > 0 ? item.stock : null;
+      const stockLine = stockOut
+        ? '<span class="stock-qty out">غير متوفر حاليًا</span>'
+        : stockQuantity !== null ? '<span class="stock-qty">فاضل ' + arabicDigits(stockQuantity) + ' قطع</span>' : '';
       return '<article class="product-card dy-card home-shelf-card catalog-card" id="product-' + encodeURIComponent(item.id) + '">' +
         unavailableBadge +
         '<a class="product-visual product-open-link dy-card-media" href="' + detailUrl + '" aria-label="عرض تفاصيل المنتج: ' + escapeHtml(name) + '">' + visual + cardBadge + '</a>' +
         '<div class="product-info dy-card-body">' +
         '<h3 class="product-name"><a class="product-name-link" href="' + detailUrl + '">' + escapeHtml(name) + '</a></h3>' +
         '<p class="dy-card-specs">' + escapeHtml(cardSpecs) + '</p>' +
-        cardPrice +
+        cardPrice + stockLine +
         '<div class="card-cart-actions dy-card-actions">' +
         (currentPrice === null && item.availability !== "unavailable"
           ? '<a class="button-primary dy-card-buy is-ask" href="' + detailUrl + '">اسأل عن السعر</a>'

@@ -585,6 +585,7 @@ function productCard(product) {
   const tags = [];
   if (brand) tags.push('<span class="tag brand">' + esc(brand) + "</span>");
   if (cat) tags.push('<span class="tag">' + esc(cat) + "</span>");
+  if (stock != null && stock > 0) tags.push('<span class="tag">فاضل ' + stock + "</span>");
   return '<div class="pcard-wrap">' +
     '<button class="pcard' + (product.hiddenFromStore ? " is-hidden" : "") + '" type="button" data-edit="' + esc(idOf(product)) + '">' +
     '<img class="pthumb" src="' + esc(imageFor(product)) + '" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=\'' + PLACEHOLDER + '\'">' +
@@ -604,13 +605,15 @@ function priceSheetHtml(product) {
   const current = price.kind === "inquiry" ? "السعر عند الاستفسار" : money(price.base) + " ج.م";
   return '<div class="psheet-backdrop" id="priceSheet">' +
     '<div class="psheet" role="dialog" aria-modal="true" aria-labelledby="psheetTitle">' +
-      '<div class="psheet-head"><b id="psheetTitle">تعديل السعر</b><button class="psheet-x" type="button" data-price-close aria-label="إغلاق">✕</button></div>' +
+      '<div class="psheet-head"><b id="psheetTitle">تعديل السعر والكمية</b><button class="psheet-x" type="button" data-price-close aria-label="إغلاق">✕</button></div>' +
       '<p class="psheet-name">' + esc(panelProductName(product.name)) + "</p>" +
-      '<p class="psheet-now">السعر الحالي: <b>' + esc(current) + "</b></p>" +
+      '<p class="psheet-now">السعر الحالي: <b>' + esc(current) + "</b> · الكمية الحالية: <b>" + esc(product.stock == null ? "غير محددة" : String(product.stock)) + "</b></p>" +
       '<label class="flabel" for="psheetPrice">السعر الجديد (ج.م)</label>' +
       '<input class="finput" id="psheetPrice" type="number" min="1" step="1" inputmode="numeric" value="' + esc(price.kind === "inquiry" ? "" : price.base) + '">' +
+      '<label class="flabel" for="psheetStock">الكمية المتبقية</label>' +
+      '<input class="finput" id="psheetStock" type="number" min="0" step="1" inputmode="numeric" value="' + esc(product.stock == null ? "" : String(product.stock)) + '">' +
       '<p class="status" id="psheetStatus"></p>' +
-      '<div class="psheet-actions"><button class="btn primary wide" type="button" data-price-save="' + esc(idOf(product)) + '">حفظ السعر</button></div>' +
+      '<div class="psheet-actions"><button class="btn primary wide" type="button" data-price-save="' + esc(idOf(product)) + '">حفظ السعر والكمية</button></div>' +
     "</div></div>";
 }
 
@@ -644,24 +647,55 @@ async function savePrice(id, button) {
   const say = (text, kind) => { if (status) { status.textContent = text || ""; status.className = "status" + (kind ? " " + kind : ""); } };
   const value = Math.round(Number(String(input && input.value || "").replace(/[^0-9.]/g, "")));
   if (!(value > 0)) { say("اكتب سعر أكبر من صفر.", "err"); return; }
+  /* The remaining quantity travels with the price: same sheet, same save, same path to the
+     shop. An empty box means "leave the quantity as it is". */
+  const stockBox = document.getElementById("psheetStock");
+  const stockRaw = String(stockBox && stockBox.value || "").replace(/[^0-9]/g, "");
+  const stockValue = stockRaw === "" ? null : Math.max(0, Math.floor(Number(stockRaw)));
+  if (stockRaw !== "" && !Number.isFinite(stockValue)) { say("اكتب كمية صحيحة.", "err"); return; }
   const product = state.products.find(item => idOf(item) === String(id));
   if (!product) { say("المنتج مش موجود.", "err"); return; }
   if (button) { button.disabled = true; button.textContent = "بيحفظ…"; }
   say("جارٍ حفظ السعر…");
   try {
-    await commitCatalogueUpdate({ patches: [{ id: String(id), fields: { price: String(value) } }] });
+    const fields = { price: String(value) };
+    if (stockValue !== null) fields.stock = stockValue;
+    await commitCatalogueUpdate({ patches: [{ id: String(id), fields }] });
     /* The admin copy is the mirror: a failure there must not look like a failed save. */
     let warning = "";
-    try { await setDoc(doc(db, "products", String(id)), { price: String(value) }, { merge: true }); }
+    try { await setDoc(doc(db, "products", String(id)), fields, { merge: true }); }
     catch (error) { warning = "اتحفظ في المتجر، لكن نسخة قاعدة البيانات ما اتحدثتش."; }
-    state.products = state.products.map(item => idOf(item) === String(id) ? Object.assign({}, item, { price: String(value) }) : item);
+    state.products = state.products.map(item => idOf(item) === String(id) ? Object.assign({}, item, { price: String(value), stock: stockValue === null ? item.stock : stockValue }) : item);
     closePriceSheet();
-    toast("السعر بقى " + money(value) + " ج.م", warning ? "err" : "ok");
+    toast("السعر بقى " + money(value) + " ج.م" + (stockValue !== null ? " والكمية " + stockValue : ""), warning ? "err" : "ok");
     render();
     if (warning) setTimeout(() => toast(warning, "err"), 3400);
   } catch (error) {
     say("تعذر حفظ السعر: " + (error && error.message ? error.message : "خطأ"), "err");
     if (button) { button.disabled = false; button.textContent = "حفظ السعر"; }
+  }
+}
+
+/* One number for several products at once: the same patch path a single save uses, so the
+   shop and the admin copy move together. Only what is on screen is touched. */
+async function saveBulkStock(button) {
+  const box = document.getElementById("bulkStock");
+  const raw = String(box && box.value || "").replace(/[^0-9]/g, "");
+  const value = Math.max(0, Math.floor(Number(raw)));
+  if (raw === "" || !Number.isFinite(value)) { toast("اكتب كمية صحيحة.", "err"); return; }
+  const rows = filtered();
+  if (!rows.length) { toast("مفيش منتجات معروضة تحط عليها الكمية.", "err"); return; }
+  if (!window.confirm("تحط الكمية " + value + " على " + rows.length + " منتج؟")) return;
+  if (button) { button.disabled = true; button.textContent = "بيحفظ…"; }
+  try {
+    await commitCatalogueUpdate({ patches: rows.map(row => ({ id: String(idOf(row)), fields: { stock: value } })) });
+    const ids = new Set(rows.map(row => String(idOf(row))));
+    state.products = state.products.map(item => ids.has(String(idOf(item))) ? Object.assign({}, item, { stock: value }) : item);
+    toast("الكمية " + value + " اتحطت على " + rows.length + " منتج", "ok");
+    render();
+  } catch (error) {
+    toast("تعذر الحفظ: " + (error && error.message ? error.message : "خطأ"), "err");
+    if (button) { button.disabled = false; button.textContent = "حفظ للكل"; }
   }
 }
 
@@ -750,6 +784,11 @@ function productsScreen() {
     '<div class="chips" id="chips">' + chips + "</div>" +
     '<div class="brandbar" id="brandbar"><div class="brandbar-in">' + brandChips() + "</div></div>" +
     '<div class="listmeta">' + meta + "<span>اضغط على المنتج لتعديله</span></div>" +
+    '<div class="stockbulk" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 4px;padding:10px 12px;border:1px solid #e6e9ee;border-radius:14px;background:#fff">' +
+      '<label for="bulkStock" style="font:800 12.5px/1.6 Cairo,Tahoma,Arial,sans-serif;color:#39414a">الكمية المتبقية للمنتجات المعروضة</label>' +
+      '<input id="bulkStock" type="number" min="0" step="1" inputmode="numeric" value="2" style="width:82px;padding:8px 10px;border:1px solid #d8dde4;border-radius:10px;font:800 14px Cairo,Tahoma,Arial,sans-serif">' +
+      '<button class="btn" id="bulkStockSave" type="button" style="padding:9px 14px;border-radius:10px;border:0;background:#d71920;color:#fff;font:900 13px Cairo,Tahoma,Arial,sans-serif">حفظ للكل</button>' +
+    '</div>' +
     '<div class="plist" id="plist">' + body + "</div>" +
     '<button class="fab" id="addProduct" type="button" aria-label="إضافة منتج"><span>+</span> منتج جديد</button>' +
   "</section>";
@@ -4347,6 +4386,7 @@ $("#view").addEventListener("click", event => {
     return;
   }
   if (target.closest("#clearQ")) { state.q = ""; render(); $("#q")?.focus(); return; }
+  if (target.closest("#bulkStockSave")) { saveBulkStock(target.closest("#bulkStockSave")); return; }
   if (target.closest("#retryBtn")) { loadProducts(); return; }
   if (target.closest("#retryOrders")) { state.ordersReady = false; loadOrders(); return; }
   const cartDel = target.closest("[data-cart-del]");
