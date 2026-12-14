@@ -42,12 +42,19 @@ function removeItem(id){
  write(out);return true;
 }
 
+/* the heart itself: one shape, outline by default and filled when the product is saved */
+var HEART_SVG='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20.3s-7.4-4.6-9.2-9A4.9 4.9 0 0 1 12 6.6a4.9 4.9 0 0 1 9.2 4.7c-1.8 4.4-9.2 9-9.2 9Z"/></svg>';
+
 /* ---------- styles ---------- */
 function addStyles(){
  if(document.getElementById("dawly-favorites-style"))return;
  var css=[
- '.dawly-favorite-toggle{position:absolute;z-index:8;top:10px;inset-inline-start:10px;width:40px;height:40px;border:1px solid #e2e6eb;border-radius:50%;background:#fff;color:#737b85;font:28px/1 Arial;display:grid;place-items:center;box-shadow:0 3px 12px #17202b20;cursor:pointer;-webkit-tap-highlight-color:transparent}',
- '.dawly-favorite-toggle.is-saved{color:#d71920;border-color:#f1b8bc;background:#fff5f5}',
+  /* the heart on a card: a drawn outline, not a font glyph, on a quiet dark chip so it reads
+     on the dark cards without a white disc sitting over the photo */
+  '.dawly-favorite-toggle{position:absolute;z-index:8;top:9px;inset-inline-start:9px;width:34px;height:34px;border:0;border-radius:50%;background:rgba(9,13,19,.62);color:#eef2f6;display:grid;place-items:center;box-shadow:none;cursor:pointer;-webkit-tap-highlight-color:transparent;padding:0}',
+  '.dawly-favorite-toggle svg{width:19px;height:19px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}',
+  '.dawly-favorite-toggle.is-saved{color:#ff3b47;background:rgba(200,16,30,.18)}',
+  '.dawly-favorite-toggle.is-saved svg{fill:currentColor}',
  '.dawly-favorite-toggle:active{transform:scale(.94)}',
  '.dawly-favorite-toggle.is-pop{animation:dawlyFavPop .42s cubic-bezier(.2,.8,.3,1)}',
  '@keyframes dawlyFavPop{0%{transform:scale(1)}35%{transform:scale(1.3)}65%{transform:scale(.93)}100%{transform:scale(1)}}',
@@ -73,9 +80,8 @@ function addStyles(){
  '@media(prefers-reduced-motion:reduce){.dawly-fav-entry{transition:none}.dawly-fav-entry.is-away{opacity:1;visibility:visible;transform:none;pointer-events:auto}}',
  /* the home page cards: the heart sits in the empty corner of the white photo block,
     on the opposite side from the discount badge, clear of the price and the two buttons */
- '.pcard .dawly-favorite-toggle{inset-inline-start:auto;inset-inline-end:8px;top:8px;width:34px;height:34px;font-size:23px;border-color:#e6eaee;box-shadow:0 2px 9px #17202b1f}',
- '.pcard .dawly-favorite-toggle.is-saved{border-color:#f1b8bc}',
- '@media(min-width:701px){.pcard .dawly-favorite-toggle{width:38px;height:38px;font-size:26px}}',
+  '.pcard .dawly-favorite-toggle{inset-inline-start:auto;inset-inline-end:8px;top:8px;width:32px;height:32px}',
+  '@media(min-width:701px){.pcard .dawly-favorite-toggle{width:36px;height:36px}.pcard .dawly-favorite-toggle svg{width:20px;height:20px}}',
  '.dawly-fav-detail{grid-column:1/-1;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;padding:12px 16px;border:1px solid #e2e5e9;border-radius:12px;background:#fff;color:#20252b;font:900 14px/1.3 Cairo,Tahoma,Arial,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}',
  '.dawly-fav-detail .dawly-fav-detail-heart{font:900 17px/1 Arial,sans-serif;color:#8a929b}',
  '.dawly-fav-detail.is-saved{border-color:#f1b8bc;background:#fff5f5;color:#c8101e}',
@@ -218,10 +224,10 @@ function mountCard(card){
  btn.title="احفظ المنتج للرجوع إليه";
  function paint(){
   var saved=read().some(function(x){return idOf(x)===item.id});
-  var glyph=saved?"♥":"♡";
+  var glyph=HEART_SVG;
   var label=saved?"إزالة من المفضلة":"احفظ المنتج للرجوع إليه";
   btn.classList.toggle("is-saved",saved);
-  if(btn.textContent!==glyph)btn.textContent=glyph;
+  if(btn.innerHTML!==glyph)btn.innerHTML=glyph;
   if(btn.getAttribute("aria-pressed")!==(saved?"true":"false"))btn.setAttribute("aria-pressed",saved?"true":"false");
   if(btn.title!==label)btn.title=label;
  }
