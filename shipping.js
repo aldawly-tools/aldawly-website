@@ -1,6 +1,6 @@
 /* شحن المحافظات.
    الأرقام بتيجي من /api/shipping — اللي هو بيكتبها بنفسه في اللوحة. السلة بتقراها وبس.
-   محافظة من غير سعر مابتاخدش رقم: بتقول «الشحن يُحدد عند التواصل»، عشان مايبقاش فيه رقم
+   محافظة من غير سعر مابتاخدش رقم: بتقول «الشحن يتحدد عند التواصل»، عشان مايبقاش فيه رقم
    متخترع ولا صفر بيتقري كأنه شحن مجاني. */
 (function () {
   "use strict";
@@ -76,7 +76,7 @@
     var gov = chosen();
     if (!gov) return { gov: "", amount: 0, known: false, label: "اختار المحافظة" };
     var rate = cache && cache.rates ? cache.rates[gov] : null;
-    if (!rate || !(Number(rate.price) > 0)) return { gov: gov, amount: 0, known: false, label: "يُحدد عند التواصل" };
+    if (!rate || !(Number(rate.price) > 0)) return { gov: gov, amount: 0, known: false, label: "الشحن يتحدد عند التواصل" };
     var freeOver = cache && Number(cache.freeOver) > 0 ? Number(cache.freeOver) : 0;
     if (freeOver && Number(subtotal) >= freeOver) return { gov: gov, amount: 0, known: true, free: true, label: "مجاني — الطلب فوق " + moneyText(freeOver) };
     return { gov: gov, amount: Number(rate.price) || 0, known: true, days: rate.days, label: moneyText(rate.price) };

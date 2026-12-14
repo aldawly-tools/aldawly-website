@@ -1486,8 +1486,9 @@ function buildOrderDraft(){
   if(bad||!blocks.length){alert('تعذر تحميل بيانات أحد المنتجات. حدّث الصفحة ثم راجع طلبك.');return null}
 
   var autoLine=pricing.autoDiscount>0?'خصم تلقائى: - '+moneyAr(pricing.autoDiscount)+(pricing.autoPercent>0?' ('+arDig(pricing.autoPercent)+'٪)':'')+'\n':'';
-  var totalText=autoLine+(pricing.priced===pricing.items?'إجمالي المنتجات: '+moneyAr(pricing.total)
-    :(pricing.priced?'مجموع المنتجات المسعّرة: '+moneyAr(pricing.total)+'\nبعض المنتجات سعرها عند الاستفسار':'الإجمالي النهائي بعد تأكيد الأسعار'));
+  var shipLine=(shipQ&&shipQ.gov)?'الشحن إلى '+shipQ.gov+': '+shipQ.label+'\n':'';
+  var totalText=autoLine+shipLine+(pricing.priced===pricing.items?(shipAmount?'الإجمالي مع الشحن: '+moneyAr(pricing.total+shipAmount)+' (المنتجات '+moneyAr(pricing.total)+')':'إجمالي المنتجات: '+moneyAr(pricing.total))
+    :(pricing.priced?'مجموع المنتجات المسعّرة: '+moneyAr(pricing.total+shipAmount)+(shipAmount?' مع الشحن':'')+'\nبعض المنتجات سعرها عند الاستفسار':'الإجمالي النهائي بعد تأكيد الأسعار'));
   var header=['🛒 طلب جديد من متجر الدولي','رقم الطلب: '+orderNumber,'العميل: '+customerName,'الهاتف: '+customerPhone,'العنوان: '+customerAddress,'عدد المنتجات: '+arDig(pricing.items),''].join('\n');
   var parts=[],curPart='';
   blocks.forEach(function(block){
@@ -1761,7 +1762,7 @@ document.getElementById('fabPush').addEventListener('click',pushOptIn);
 <script src="/scroll-chrome.js?v=fe15d6d8" defer></script>
 <script src="/install-app.js?v=1" defer></script>
 <script src="/catalog-live.js?v=5bc2803e" defer></script>
-<script src="/shipping.js?v=6e421817" defer></script>
+<script src="/shipping.js?v=c4a8f790" defer></script>
 </body>
 </html>
 

@@ -2316,7 +2316,7 @@ async function saveCode() {
 
 /* ---------------- الشحن ----------------
    الأرقام دي بتاعت صاحب المتجر: هو اللي بيكتب سعر كل محافظة، والسلة بتقرا اللي هو كتبه.
-   محافظة سايبها فاضية بتظهر للعميل «الشحن يُحدد عند التواصل» — مفيش رقم بيتخترع. */
+   محافظة سايبها فاضية بتظهر للعميل «الشحن يتحدد عند التواصل» — مفيش رقم بيتخترع. */
 const SHIPPING_GOVERNORATES = ["القاهرة","الجيزة","الإسكندرية","القليوبية","الشرقية","الدقهلية","الغربية","المنوفية","البحيرة","كفر الشيخ","دمياط","بورسعيد","الإسماعيلية","السويس","شمال سيناء","جنوب سيناء","البحر الأحمر","الفيوم","بني سويف","المنيا","أسيوط","سوهاج","قنا","الأقصر","أسوان","الوادي الجديد","مطروح"];
 
 async function loadShipping(force) {
@@ -2349,7 +2349,7 @@ function shippingScreen() {
   }).join("");
   const setCount = SHIPPING_GOVERNORATES.filter(gov => rates[gov] && Number(rates[gov].price) > 0).length;
   return '<section class="wrap">' +
-    '<div class="screen-head"><h1>الشحن</h1><p>سعر التوصيل لكل محافظة. اللي تسيبه فاضي بيقول للعميل «الشحن يُحدد عند التواصل» بدل ما يظهر رقم مش بتاعك.</p></div>' +
+    '<div class="screen-head"><h1>الشحن</h1><p>سعر التوصيل لكل محافظة. اللي تسيبه فاضي بيقول للعميل «الشحن يتحدد عند التواصل» بدل ما يظهر رقم مش بتاعك.</p></div>' +
     (state.shippingError ? '<div class="err">' + esc(state.shippingError) + ' <button type="button" id="retryShipping">حاول تاني</button></div>' : "") +
     '<div class="card-block">' +
       '<div class="dhead"><h2>أسعار المحافظات</h2><span class="hint">' + setCount + ' من ' + SHIPPING_GOVERNORATES.length + ' محافظة مسعّرة</span></div>' +
@@ -2852,7 +2852,9 @@ function orderCard(order) {
     (order.customerAddress ? '<p class="oaddr">' + esc(order.customerAddress) + "</p>" : "") +
     (Number(order.shippingAmount) > 0
       ? '<p class="oaddr" style="color:#147a3e;font-weight:900">الشحن' + (order.customerGovernorate ? " إلى " + esc(order.customerGovernorate) : "") + ": " + esc(money(Number(order.shippingAmount))) + " ج.م</p>"
-      : "") +
+      : order.customerGovernorate
+        ? '<p class="oaddr" style="color:#8a6208;font-weight:900">الشحن يتحدد عند التواصل</p>'
+        : "") +
     (rows ? '<ul class="oitems">' + rows + "</ul>" : "") +
     discountRow(order, items) +
     '<div class="ototal"><span>الإجمالي</span><b>' + esc(order.totalText || "يحدد عند التأكيد") + "</b></div>" +

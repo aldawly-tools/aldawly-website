@@ -1421,7 +1421,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       : "";
     const discountRows = codeRow + autoRow;
     /* الشحن بيتحسب من المحافظة اللي العميل اختارها، بأرقام اللوحة. محافظة من غير سعر
-       بتظهر «يُحدد عند التواصل» وما بيتضافش أي مبلغ للإجمالي. */
+       بتظهر «الشحن يتحدد عند التواصل» وما بيتضافش أي مبلغ للإجمالي. */
     const shipping = window.DawlyShipping ? window.DawlyShipping.quote(pricing.total) : null;
     const shippingRow = shipping
       ? '<div class="cart-total-row cart-shipping"><span>' + (shipping.gov ? "الشحن إلى " + escapeHtml(shipping.gov) : "الشحن") + '</span><strong>' + escapeHtml(shipping.label) + '</strong></div>'
