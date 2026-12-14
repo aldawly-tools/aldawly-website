@@ -2866,11 +2866,18 @@ async function handleAdminVideoSearch(request, env) {
     if (result.value.blocked) blockedSources.push(label);
     result.value.items.forEach(item => items.push(item));
   });
+  /* بحث ديلي موشن واسع: بيرجّع أي حاجة فيها كلمة من الكلمة. بنسيب بس اللي عنوانه فيه
+     كلمة مميزة من بحثه (ماركة أو رقم موديل)، عشان ما نعرضش فيديو مالوش علاقة. */
+  const tokens = query.toLowerCase().split(/\s+/).filter(word => word.length >= 4 || /\d/.test(word));
+  const relevant = items.filter(item => {
+    const title = String(item.title || "").toLowerCase();
+    return !tokens.length || tokens.some(word => title.indexOf(word) !== -1);
+  });
   /* كل نتيجة بتفضل على منصتها، وبنخلطهم بترتيب البحث بتاع كل منصة. */
   const ordered = [];
   for (let i = 0; i < 6; i++) {
     settled.forEach(result => {
-      if (result.status === "fulfilled" && result.value.items[i]) ordered.push(result.value.items[i]);
+      if (result.status === "fulfilled" && result.value.items[i] && relevant.indexOf(result.value.items[i]) !== -1) ordered.push(result.value.items[i]);
     });
   }
   return visitJson({ query: query, items: ordered.slice(0, 8), blockedSources: blockedSources, blocked: ordered.length === 0 && blockedSources.length > 0 }, 200, request);
