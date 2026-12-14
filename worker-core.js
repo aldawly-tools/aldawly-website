@@ -4969,6 +4969,32 @@ async function serveStore(request, env, ctx) {
         if (direct && direct.status === 200) return direct;
       } catch (_) {}
     }
+    /* مسار فولدر من غير الشرطة الأخيرة: Pages بيرد 308 على /brands/، والمتصفح اللي مايكملش
+       التحويل بيورّي «الصفحة مش موجودة». بنجيب صفحة الفولدر هنا ونرجّعها 200، وبنثبّت
+       <base> عشان أي مسار نسبي جوه الصفحة يفضل يتقرأ صح من غير الشرطة. */
+    if (!url.pathname.endsWith("/") && !/^\/(api|assets|img|go|fb-product-image)(\/|$)/i.test(url.pathname)) {
+      try {
+        const dirUrl = new URL(url.pathname + "/" + url.search, url.origin);
+        const dirResponse = await env.ASSETS.fetch(new Request(dirUrl.toString(), request));
+        if (dirResponse && dirResponse.status === 200) {
+          const dirType = String(dirResponse.headers.get("content-type") || "");
+          if (!dirType.includes("text/html")) return dirResponse;
+          let dirHtml = await dirResponse.text();
+          if (!/<base\s/i.test(dirHtml)) {
+            dirHtml = dirHtml.replace(/<head(\s[^>]*)?>/i, function (match) {
+              return match + '<base href="' + url.pathname + '/">';
+            });
+          }
+          const dirHeaders = new Headers(dirResponse.headers);
+          dirHeaders.delete("content-length");
+          dirHeaders.delete("content-encoding");
+          dirHeaders.set("content-type", "text/html; charset=utf-8");
+          dirHeaders.set("cache-control", "no-store, max-age=0");
+          dirHeaders.set("x-dawly-directory", "1");
+          return new Response(dirHtml, {status:200, headers:dirHeaders});
+        }
+      } catch (_) { /* مش فولدر: نكمّل بالطريق العادي */ }
+    }
     if (url.pathname.startsWith("/go/")) {
       let id = "";
       try { id = decodeURIComponent(url.pathname.slice(4)); } catch (_) {}

@@ -29,7 +29,10 @@
     "/assistant",
     "/offline",
     "/push-optin",
-    "/ai-catalog"
+    "/ai-catalog",
+    "/brands",
+    "/stock",
+    "/panel"
   ],
   "exclude": [
     "/apps/*"

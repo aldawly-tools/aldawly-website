@@ -1,4 +1,4 @@
-const CACHE_NAME = "aldawly-tools-v39-pretty-links";
+const CACHE_NAME = "aldawly-tools-v40-no-redirects";
 const APP_SHELL = [
   "/",
   "/products",
@@ -85,7 +85,23 @@ self.addEventListener("fetch", event => {
           });
         }
       }
-      return fetch(networkRequest).then(response => {
+      return fetch(networkRequest).then(async response => {
+        /* A redirect must never reach the page: the browser hands a navigation response back
+           as an empty opaqueredirect, and the customer sees «This site can't be reached».
+           Follow it here, once, and hand back the real page. */
+        if (response && response.status >= 300 && response.status < 400) {
+          const location = response.headers.get("location");
+          if (location) {
+            try {
+              const followed = await fetch(new Request(new URL(location, request.url).toString(), {cache:"no-store", redirect:"follow"}));
+              if (followed && followed.status === 200) {
+                const copy = followed.clone();
+                caches.open(CACHE_NAME).then(cache => cache.put(request, copy)).catch(() => {});
+                return followed;
+              }
+            } catch (_) { /* نكمّل ونرجّع اللي معانا */ }
+          }
+        }
         if (response && response.ok) {
           const copy = response.clone();
           caches.open(CACHE_NAME).then(cache => cache.put(request, copy)).catch(() => {});
