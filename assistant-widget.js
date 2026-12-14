@@ -180,9 +180,38 @@ async function send(q){
  aiBusy=false;if(input)input.disabled=false;if(submit)submit.disabled=false;
  reply(q);
 }
+/* الزر العايم بيتبني زي ما هو (فيه كل منطق الفتح)، بس بيقعد مخفي: المساعد بقى سطر
+   في قائمة ☰، فمفيش دايرة سماعة قاعدة على أسعار المنتجات. */
 var launcher=document.createElement("button");launcher.id="dawlyBotLauncher";launcher.type="button";launcher.setAttribute("aria-label","افتح مساعد الدولي");launcher.innerHTML='<span class="dawly-bot-face" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M3 13v-2a9 9 0 0 1 18 0v2"/><rect x="2.5" y="11" width="4.5" height="8" rx="2"/><rect x="17" y="11" width="4.5" height="8" rx="2"/><path d="M19 19a5 5 0 0 1-5 3h-2"/></svg></span><span class="dawly-bot-prompt">تحدث مع مساعد الدولي</span>';
 var panel=document.createElement("section");panel.id="dawlyBotPanel";panel.hidden=true;panel.setAttribute("aria-label","مساعد الدولي");panel.innerHTML='<header class="dawly-bot-head"><div class="dawly-bot-avatar">🤖</div><div><strong>مساعد الدولي</strong><small>مساعد فني للعدد والمنتجات</small></div><button type="button" id="dawlyBotClose" aria-label="إغلاق">×</button></header><div class="dawly-bot-messages" id="dawlyBotMessages" aria-live="polite"><div class="dawly-bot-chips" id="dawlyBotChips" hidden><button type="button">طقم مفكات WÜRTH</button><button type="button">بنط HSS للمعادن</button><button type="button">أدوات النجارة</button></div></div><form class="dawly-bot-form" id="dawlyBotForm"><input id="dawlyBotInput" autocomplete="off" placeholder="اسم الأداة أو الاستخدام أو المقاس..." aria-label="اكتب سؤالك"><button type="button" class="dawly-bot-tool-btn" id="dawlyBotMic" aria-label="البحث بالصوت" title="تحدث">🎤</button><button type="button" class="dawly-bot-tool-btn" id="dawlyBotCamera" aria-label="البحث بالتصوير" title="صوّر المنتج أو الباركود">📷</button><input id="dawlyBotImageInput" type="file" accept="image/*" capture="environment" hidden><button type="submit">إرسال</button></form><a class="dawly-bot-wa" href="https://wa.me/201024787222" target="_blank" rel="noopener">محتاج تأكيد فني؟ كلمنا واتساب</a>';
 if(!fullPage) document.body.appendChild(launcher);
+/* مخفي عن الشاشة ولسه شغال: المساعد بقى سطر في قائمة ☰ بدل الدايرة العايمة. */
+if(!fullPage){
+  launcher.style.setProperty("display","none","important");
+  launcher.setAttribute("aria-hidden","true");
+  (function mountAssistantMenuRow(){
+    var box=document.querySelector(".mobile-menu-services");
+    if(!box||box.querySelector("[data-menu-assistant]"))return;
+    var row=document.createElement("button");
+    row.type="button";row.setAttribute("data-menu-assistant","1");
+    row.style.cssText="display:flex;align-items:center;gap:10px;padding:10px 12px;border:0;border-radius:11px;background:#141b24;color:#eef1f4;font-family:inherit;font-weight:800;font-size:13px;cursor:pointer;text-align:start;width:100%";
+    row.innerHTML='<i style="width:26px;height:26px;border-radius:8px;background:#1b2430;display:flex;align-items:center;justify-content:center;flex:none"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" aria-hidden="true"><path d="M4 13v-2a8 8 0 0 1 16 0v2"/><rect x="2" y="13" width="4" height="6" rx="1.6"/><rect x="18" y="13" width="4" height="6" rx="1.6"/></svg></i><span>مساعد الدولي — اسأل عن أي عدد</span>';
+    row.addEventListener("click",function(){ window.location.href="/assistant"; });
+    box.appendChild(row);
+  })();
+  document.addEventListener("click",function(e){
+    if(e.target&&e.target.closest&&e.target.closest("#openMobileMenu")) setTimeout(function(){
+      var box=document.querySelector(".mobile-menu-services");
+      if(box&&!box.querySelector("[data-menu-assistant]")){
+        var b=document.createElement("button");b.type="button";b.setAttribute("data-menu-assistant","1");
+        b.style.cssText="display:flex;align-items:center;gap:10px;padding:10px 12px;border:0;border-radius:11px;background:#141b24;color:#eef1f4;font-family:inherit;font-weight:800;font-size:13px;cursor:pointer;text-align:start;width:100%";
+        b.innerHTML='<i style="width:26px;height:26px;border-radius:8px;background:#1b2430;display:flex;align-items:center;justify-content:center;flex:none"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" aria-hidden="true"><path d="M4 13v-2a8 8 0 0 1 16 0v2"/><rect x="2" y="13" width="4" height="6" rx="1.6"/><rect x="18" y="13" width="4" height="6" rx="1.6"/></svg></i><span>مساعد الدولي — اسأل عن أي عدد</span>';
+        b.addEventListener("click",function(){ window.location.href="/assistant"; });
+        box.appendChild(b);
+      }
+    },60);
+  },true);
+}
 var chatHost=fullPage?(document.getElementById("assistantPageChat")||document.body):document.body;
 panel.hidden=!fullPage;
 if(fullPage) panel.classList.add("dawly-bot-fullpage");

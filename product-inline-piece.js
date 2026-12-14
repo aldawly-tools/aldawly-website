@@ -565,8 +565,22 @@ import { getFirestore, doc, updateDoc, serverTimestamp } from "https://www.gstat
     }
   }
 
+  /* الزر العايم اتشال خلاص: اللوحة بقت سطر في قائمة ☰ مع القفل، فمفيش دايرة حمرا
+     قاعدة على أسعار المنتجات. الدالة لسه موجودة عشان أي نداء قديم ما يقعش. */
+  function addOwnerMenuRow() {
+    var box = document.querySelector(".mobile-menu-services");
+    if (!box || box.querySelector("[data-menu-admin]")) return;
+    var row = document.createElement("a");
+    row.href = "/admin";
+    row.setAttribute("data-menu-admin", "1");
+    row.style.cssText = "display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:11px;background:#141b24;color:#eef1f4;text-decoration:none;font-weight:800;font-size:13px";
+    row.innerHTML = '<i style="width:26px;height:26px;border-radius:8px;background:#c8101e;display:flex;align-items:center;justify-content:center;flex:none">' + ADMIN_ICON + '</i><span>لوحة الإدارة</span>';
+    box.appendChild(row);
+  }
+
   function mountAdminShortcut() {
-    if (document.getElementById("dyOwnerAdminLink")) return;
+    addOwnerMenuRow();
+    return;
     const el = document.createElement("a");
     el.id = "dyOwnerAdminLink";
     el.href = "/admin";
@@ -587,6 +601,8 @@ import { getFirestore, doc, updateDoc, serverTimestamp } from "https://www.gstat
   function unmountAdminShortcut() {
     const el = document.getElementById("dyOwnerAdminLink");
     if (el) el.remove();
+    const row = document.querySelector("[data-menu-admin]");
+    if (row) row.remove();
   }
 
   /* ---- قفل المتجر جوّه قائمة ☰ ------------------------------------------------
