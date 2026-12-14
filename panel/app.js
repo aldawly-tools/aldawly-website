@@ -285,9 +285,9 @@ function digits(value) {
   const num = Number(raw);
   return Number.isFinite(num) && num > 0 ? num : null;
 }
-/* نفس شكل السعر اللي العميل بيشوفه في المتجر: أرقام عربية، فاصل آلاف «٬»، والجنيه بعد الرقم. */
+/* أرقام لاتينية في اللوحة كلها: 4950 مش ٤٬٩٥٠. المتجر بيعرض العربي، والإدارة بتتعامل باللاتيني. */
 function money(num) {
-  return DP.money(num, "ar-EG");
+  return DP.money(num, "en-US");
 }
 function priceOf(product) {
   const base = digits(product.price);
@@ -605,7 +605,7 @@ function productCard(product) {
   const tags = [];
   if (brand) tags.push('<span class="tag brand">' + esc(brand) + "</span>");
   if (cat) tags.push('<span class="tag">' + esc(cat) + "</span>");
-  if (stock != null && stock > 0) tags.push('<span class="tag">فاضل ' + stock + "</span>");
+  if (stock != null && stock > 0) tags.push('<span class="tag">الكمية ' + stock + "</span>");
   return '<div class="pcard-wrap">' +
     '<button class="pcard' + (product.hiddenFromStore ? " is-hidden" : "") + '" type="button" data-edit="' + esc(idOf(product)) + '">' +
     '<img class="pthumb" src="' + esc(imageFor(product)) + '" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=\'' + PLACEHOLDER + '\'">' +
@@ -633,8 +633,9 @@ function priceSheetHtml(product) {
       '<p class="psheet-now">السعر الحالي: <b>' + esc(current) + "</b> · الكمية الحالية: <b>" + esc(product.stock == null ? "غير محددة" : String(product.stock)) + "</b></p>" +
       '<label class="flabel" for="psheetPrice">السعر الجديد (ج.م)</label>' +
       '<input class="finput" id="psheetPrice" type="number" min="1" step="1" inputmode="numeric" value="' + esc(price.kind === "inquiry" ? "" : price.base) + '">' +
-      '<label class="flabel" for="psheetStock">الكمية المتبقية</label>' +
+      '<label class="flabel" for="psheetStock">الكمية</label>' +
       '<input class="finput" id="psheetStock" type="number" min="0" step="1" inputmode="numeric" value="' + esc(product.stock == null ? "" : String(product.stock)) + '">' +
+      '<button class="btn ghost wide" id="psheetInquiry" type="button">السعر عند الاستفسار</button>' +
       '<p class="status" id="psheetStatus"></p>' +
       '<div class="psheet-actions"><button class="btn primary wide" type="button" data-price-save="' + esc(idOf(product)) + '">حفظ السعر والكمية</button></div>' +
     "</div></div>";
@@ -652,6 +653,20 @@ function openPriceSheet(id) {
   });
   const save = sheet.querySelector("[data-price-save]");
   save.addEventListener("click", () => savePrice(id, save));
+  /* الرجوع لـ«السعر عند الاستفسار» من نفس الشيت، بضغطة، من غير ما يمسح رقم بنفسه. */
+  const inq = sheet.querySelector("#psheetInquiry");
+  if (inq) inq.addEventListener("click", () => {
+    if (!input) return;
+    input.dataset.inquiry = "1";
+    input.value = "";
+    input.placeholder = "السعر عند الاستفسار";
+    inq.classList.add("is-on");
+    input.focus();
+  });
+  if (input) input.addEventListener("input", () => {
+    delete input.dataset.inquiry;
+    if (inq) inq.classList.remove("is-on");
+  });
   if (input) {
     input.focus();
     input.select();
@@ -668,29 +683,42 @@ async function savePrice(id, button) {
   const input = document.getElementById("psheetPrice");
   const status = document.getElementById("psheetStatus");
   const say = (text, kind) => { if (status) { status.textContent = text || ""; status.className = "status" + (kind ? " " + kind : ""); } };
-  const value = Math.round(Number(String(input && input.value || "").replace(/[^0-9.]/g, "")));
-  if (!(value > 0)) { say("اكتب سعر أكبر من صفر.", "err"); return; }
-  /* The remaining quantity travels with the price: same sheet, same save, same path to the
-     shop. An empty box means "leave the quantity as it is". */
+  const product = state.products.find(item => idOf(item) === String(id));
+  if (!product) { say("المنتج مش موجود.", "err"); return; }
+  const currentPrice = priceOf(product);
+  const priceRaw = String(input && input.value || "").replace(/[^0-9.]/g, "");
+  const value = Math.round(Number(priceRaw));
+  const toInquiry = !!(input && input.dataset && input.dataset.inquiry === "1");
+  /* الكمية بتسافر مع السعر في نفس الشيت، وفاضي معناها «سيب الكمية زي ما هي». */
   const stockBox = document.getElementById("psheetStock");
   const stockRaw = String(stockBox && stockBox.value || "").replace(/[^0-9]/g, "");
   const stockValue = stockRaw === "" ? null : Math.max(0, Math.floor(Number(stockRaw)));
   if (stockRaw !== "" && !Number.isFinite(stockValue)) { say("اكتب كمية صحيحة.", "err"); return; }
-  const product = state.products.find(item => idOf(item) === String(id));
-  if (!product) { say("المنتج مش موجود.", "err"); return; }
+  /* السعر بيتحقق منه بس لو اتلمس فعلاً: منتج «السعر عند الاستفسار» بيتحفظ له الكمية لوحدها. */
+  const priceTouched = toInquiry || priceRaw !== "";
+  if (!toInquiry && priceTouched && !(value > 0)) { say("اكتب سعر أكبر من صفر.", "err"); return; }
+  if (!priceTouched && currentPrice.kind !== "inquiry") { say("اكتب السعر، أو اضغط «السعر عند الاستفسار».", "err"); return; }
+  if (!priceTouched && stockValue === null) { say("مفيش حاجة تتغير: اكتب سعر أو كمية.", "err"); return; }
   if (button) { button.disabled = true; button.textContent = "بيحفظ…"; }
   say("جارٍ حفظ السعر…");
   try {
-    const fields = { price: String(value) };
+    const fields = {};
+    if (toInquiry) fields.price = "السعر عند الاستفسار";
+    else if (priceTouched) fields.price = String(value);
     if (stockValue !== null) fields.stock = stockValue;
+    if (!Object.keys(fields).length) { say("مفيش حاجة تتغير.", "err"); return; }
     await commitCatalogueUpdate({ patches: [{ id: String(id), fields }] });
     /* The admin copy is the mirror: a failure there must not look like a failed save. */
     let warning = "";
     try { await setDoc(doc(db, "products", String(id)), fields, { merge: true }); }
     catch (error) { warning = "اتحفظ في المتجر، لكن نسخة قاعدة البيانات ما اتحدثتش."; }
-    state.products = state.products.map(item => idOf(item) === String(id) ? Object.assign({}, item, { price: String(value), stock: stockValue === null ? item.stock : stockValue }) : item);
+    state.products = state.products.map(item => idOf(item) === String(id) ? Object.assign({}, item, fields) : item);
     closePriceSheet();
-    toast("السعر بقى " + money(value) + " ج.م" + (stockValue !== null ? " والكمية " + stockValue : ""), warning ? "err" : "ok");
+    const parts = [];
+    if (fields.price === "السعر عند الاستفسار") parts.push("السعر بقى عند الاستفسار");
+    else if (fields.price) parts.push("السعر بقى " + money(value) + " ج.م");
+    if (stockValue !== null) parts.push("الكمية " + stockValue);
+    toast(parts.join(" · "), warning ? "err" : "ok");
     render();
     if (warning) setTimeout(() => toast(warning, "err"), 3400);
   } catch (error) {
@@ -708,17 +736,47 @@ async function saveBulkStock(button) {
   if (raw === "" || !Number.isFinite(value)) { toast("اكتب كمية صحيحة.", "err"); return; }
   const rows = filtered();
   if (!rows.length) { toast("مفيش منتجات معروضة تحط عليها الكمية.", "err"); return; }
-  if (!window.confirm("تحط الكمية " + value + " على " + rows.length + " منتج؟")) return;
+  /* What each row held before, so the same tap can be undone for half a minute. */
+  const before = rows.map(row => ({ id: String(idOf(row)), stock: row.stock == null ? null : Number(row.stock) }));
   if (button) { button.disabled = true; button.textContent = "بيحفظ…"; }
   try {
     await commitCatalogueUpdate({ patches: rows.map(row => ({ id: String(idOf(row)), fields: { stock: value } })) });
     const ids = new Set(rows.map(row => String(idOf(row))));
     state.products = state.products.map(item => ids.has(String(idOf(item))) ? Object.assign({}, item, { stock: value }) : item);
-    toast("الكمية " + value + " اتحطت على " + rows.length + " منتج", "ok");
+    state.bulkUndo = { at: Date.now(), entries: before };
+    toast("الكمية " + value + " اتحطت على " + rows.length + " منتج. عندك نص دقيقة ترجعها.", "ok");
     render();
+    clearTimeout(saveBulkStock.timer);
+    saveBulkStock.timer = setTimeout(() => {
+      if (state.bulkUndo && Date.now() - state.bulkUndo.at >= 29000) {
+        state.bulkUndo = null;
+        if (!state.editor) render();
+      }
+    }, 31000);
   } catch (error) {
     toast("تعذر الحفظ: " + (error && error.message ? error.message : "خطأ"), "err");
-    if (button) { button.disabled = false; button.textContent = "حفظ للكل"; }
+    const node = document.getElementById("bulkStockSave");
+    if (node) { node.disabled = false; node.textContent = "حفظ للكل (" + rows.length + ")"; }
+  }
+}
+
+/* رجوع بضغطة واحدة: كل منتج يرجع لقيمته اللي كانت قبل «حفظ للكل». */
+async function undoBulkStock(button) {
+  const undo = state.bulkUndo;
+  if (!undo || !undo.entries.length) return;
+  if (button) { button.disabled = true; button.textContent = "بيرجع…"; }
+  try {
+    await commitCatalogueUpdate({ patches: undo.entries.map(entry => ({ id: entry.id, fields: { stock: entry.stock } })) });
+    const map = new Map(undo.entries.map(entry => [entry.id, entry.stock]));
+    state.products = state.products.map(item => map.has(String(idOf(item))) ? Object.assign({}, item, { stock: map.get(String(idOf(item))) }) : item);
+    state.bulkUndo = null;
+    clearTimeout(saveBulkStock.timer);
+    toast("رجعت الكميات زي ما كانت.", "ok");
+    render();
+  } catch (error) {
+    toast("تعذر الرجوع: " + (error && error.message ? error.message : "خطأ"), "err");
+    const node = document.getElementById("bulkUndo");
+    if (node) { node.disabled = false; node.textContent = "رجوع"; }
   }
 }
 
@@ -800,17 +858,19 @@ function productsScreen() {
     ? "<span><strong>" + rows.length + "</strong>" + (rows.length === total ? " منتج" : " من " + total) + "</span>"
     : "<span>جارٍ التحميل…</span>";
   return '<section class="wrap">' +
-    '<div class="search' + (state.q ? " has-value" : "") + '">' +
+    '<div class="listpin"><div class="search' + (state.q ? " has-value" : "") + '">' +
       '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m16.5 16.5 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' +
       '<input id="q" type="search" inputmode="search" autocomplete="off" placeholder="ابحث باسم المنتج أو الماركة أو الكود" value="' + esc(state.q) + '">' +
       '<button class="clear" id="clearQ" type="button" aria-label="مسح البحث">✕</button></div>' +
-    '<div class="chips" id="chips">' + chips + "</div>" +
     '<div class="brandbar" id="brandbar"><div class="brandbar-in">' + brandChips() + "</div></div>" +
+    "</div>" +
+    '<div class="chips" id="chips">' + chips + "</div>" +
     '<div class="listmeta">' + meta + "<span>اضغط على المنتج لتعديله</span></div>" +
-    '<div class="stockbulk" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 4px;padding:10px 12px;border:1px solid #e6e9ee;border-radius:14px;background:#fff">' +
-      '<label for="bulkStock" style="font:800 12.5px/1.6 Cairo,Tahoma,Arial,sans-serif;color:#39414a">الكمية المتبقية للمنتجات المعروضة</label>' +
-      '<input id="bulkStock" type="number" min="0" step="1" inputmode="numeric" value="2" style="width:82px;padding:8px 10px;border:1px solid #d8dde4;border-radius:10px;font:800 14px Cairo,Tahoma,Arial,sans-serif">' +
-      '<button class="btn" id="bulkStockSave" type="button" style="padding:9px 14px;border-radius:10px;border:0;background:#d71920;color:#fff;font:900 13px Cairo,Tahoma,Arial,sans-serif">حفظ للكل</button>' +
+    '<div class="stockbulk" id="stockBulk">' +
+      '<label for="bulkStock">الكمية للمنتجات المعروضة</label>' +
+      '<input id="bulkStock" type="number" min="0" step="1" inputmode="numeric" value="" placeholder="—">' +
+      '<button class="btn" id="bulkStockSave" type="button" disabled>حفظ للكل (' + rows.length + ')</button>' +
+      (state.bulkUndo ? '<button class="btn ghost" id="bulkUndo" type="button">رجوع</button>' : '') +
     '</div>' +
     '<div class="plist" id="plist">' + body + "</div>" +
     '<button class="fab" id="addProduct" type="button" aria-label="إضافة منتج"><span>+</span> منتج جديد</button>' +
@@ -1021,12 +1081,13 @@ function editorScreen() {
   const brandList = brands();
   const imageIds = editor.images || [];
   const thumbs = imageIds.map((id, index) =>
-    '<div class="thumb"><img src="' + esc(imageFor({ imageIds: [id], imageId: id })) + '" alt="" onerror="this.src=\'' + PLACEHOLDER + '\'">' +
+    '<div class="thumb" data-main-image="' + esc(id) + '" title="اضغط تخليها الرئيسية"><img src="' + esc(imageFor({ imageIds: [id], imageId: id })) + '" alt="" onerror="this.src=\'' + PLACEHOLDER + '\'">' +
     '<button type="button" class="thumb-x" data-drop-image="' + esc(id) + '" aria-label="مسح الصورة">✕</button>' +
-    (index === 0 ? '<span class="thumb-main">الرئيسية</span>' : "") + "</div>").join("");
+    (index === 0 ? '<span class="thumb-main">الرئيسية</span>' : '<span class="thumb-make">خليها الرئيسية</span>') + "</div>").join("");
   const newThumbs = (editor.files || []).map((file, index) =>
-    '<div class="thumb new"><img src="' + esc(editor.previewUrls[index] || PLACEHOLDER) + '" alt="">' +
-    '<button type="button" class="thumb-x" data-drop-file="' + index + '" aria-label="مسح الصورة">✕</button></div>').join("");
+    '<div class="thumb new" data-main-file="' + index + '" title="اضغط تخليها الرئيسية"><img src="' + esc(editor.previewUrls[index] || PLACEHOLDER) + '" alt="">' +
+    '<button type="button" class="thumb-x" data-drop-file="' + index + '" aria-label="مسح الصورة">✕</button>' +
+    (index === 0 && !imageIds.length ? '<span class="thumb-main">الرئيسية</span>' : "") + "</div>").join("");
   const percent = Math.max(0, Math.min(90, Number(product.discountPercent) || 0));
   const preview = priceOf({ price: product.price, discountPercent: percent });
 
@@ -1043,7 +1104,7 @@ function editorScreen() {
 
     dupWarning(editor) +
     '<div class="editor-cols"><aside class="preview-col">' + previewCard(product, editor) + "</aside><div class=\"form-col\">" +
-    '<div class="card-block import-card"><h2>جيب بيانات المنتج من اللينك</h2>' +
+    '<details class="card-block fold import-card"><summary>جيب بيانات المنتج من اللينك</summary>' +
       '<p class="hint">افتح صفحة المنتج في المتصفح، اضغط Ctrl+A بعدين Ctrl+C، والصقها تحت. أو حط اللينك على طول لو الصفحة بتفتح.</p>' +
       '<label class="flabel" for="impUrl">رابط المنتج</label>' +
       '<input class="finput ltr" id="impUrl" dir="ltr" inputmode="url" autocomplete="off" placeholder="https://..." value="' + esc(editor.url || "") + '">' +
@@ -1055,14 +1116,14 @@ function editorScreen() {
         '<button type="button" class="imp-img' + (editor.imageUrl === src ? " picked" : "") + '" data-imp-img="' + index + '"><img src="' + esc(src) + '" alt="" loading="lazy"></button>').join("") + "</div>" : "") +
       (editor.original ? '<button class="linkbtn" type="button" id="showOriginal">شوف النص الأصلي قبل الترجمة</button>' +
         '<pre class="orig hidden" id="originalBox">' + esc(editor.original) + "</pre>" : "") +
-    "</div>" +
+    "</details>" +
 
-    '<div class="card-block"><h2>الصور</h2>' +
+    '<div class="card-block" data-block="images"><h2>الصور</h2>' +
       '<div class="thumbs">' + thumbs + newThumbs +
         '<label class="thumb add"><input id="imageInput" type="file" accept="image/*" multiple hidden><span>+</span><small>إضافة صور</small></label>' +
-      "</div><p class=\"hint\">أول صورة هي اللي تظهر في المتجر. لحد 8 صور.</p></div>" +
+      "</div><p class=\"hint\">أول صورة هي اللي تظهر في المتجر. اضغط على أي صورة تخليها الرئيسية، والترتيب بيتحفظ زي ما هو. لحد 8 صور.</p></div>" +
 
-    '<div class="card-block"><h2>البيانات</h2>' +
+    '<div class="card-block" data-block="data"><h2>البيانات</h2>' +
       '<label class="flabel" for="eName">اسم المنتج</label>' +
       '<textarea class="finput" id="eName" rows="2" placeholder="اسم واضح للمنتج">' + esc(product.name || "") + "</textarea>" +
       '<div class="grid2">' +
@@ -1074,7 +1135,7 @@ function editorScreen() {
         "</select></div>" +
       "</div></div>" +
 
-    '<div class="card-block logo-card"><h2>لوجو الماركة</h2>' +
+    '<details class="card-block fold logo-card"><summary>لوجو الماركة</summary>' +
       '<p class="hint">اللوجو بيتحفظ للماركة نفسها، فكل منتجاتها بتاخده. أفضل نتيجة بصورة بخلفية شفافة PNG.</p>' +
       '<div class="logo-row">' +
         '<div class="logo-box"><img id="logoPreview" alt="" src="' + esc(logoPreviewSrc(product.brand)) + '" onerror="this.style.display=\'none\'"></div>' +
@@ -1088,20 +1149,20 @@ function editorScreen() {
       '<input class="range" id="logoScale" type="range" min="16" max="100" step="1" value="34">' +
       '<button class="btn ghost wide" id="saveLogo" type="button">حفظ اللوجو</button>' +
       '<p class="status" id="logoStatus"></p>' +
-    "</div>" +
+    "</details>" +
 
-    '<div class="card-block"><h2>السعر</h2>' +
+    '<div class="card-block" data-block="price"><h2>السعر والكمية</h2>' +
       '<label class="switch"><input type="checkbox" id="eInquiry"' + (product.price && digits(product.price) ? "" : " checked") + '><span></span><b>سعر عند الاستفسار</b></label>' +
       '<p class="hint">لما يكون مفعّل، السعر مش بيظهر في المتجر: الكارت وصفحة المنتج بيقولوا «السعر عند الاستفسار»، وزر الطلب بيبقى «اسأل عن السعر» بدل ما يتحسب بسعر قديم.</p>' +
       '<div class="grid2">' +
         '<div><label class="flabel" for="ePrice">السعر (ج.م)</label><input class="finput" id="ePrice" inputmode="numeric" value="' + esc(product.price && digits(product.price) ? String(digits(product.price)) : "") + '" placeholder="اكتب السعر بالجنيه"></div>' +
-        '<div><label class="flabel" for="eStock">المخزون</label><input class="finput" id="eStock" inputmode="numeric" value="' + esc(product.stock == null ? "" : product.stock) + '" placeholder="فاضي = غير محدد"></div>' +
+        '<div><label class="flabel" for="eStock">الكمية</label><input class="finput" id="eStock" inputmode="numeric" value="' + esc(product.stock == null ? "" : product.stock) + '" placeholder="فاضي = غير محدد"></div>' +
       "</div>" +
       '<label class="flabel" for="eDiscount">نسبة الخصم: <b id="eDiscountValue">' + percent + "%</b></label>" +
       '<input class="range" id="eDiscount" type="range" min="0" max="90" step="1" value="' + percent + '">' +
       '<div class="price-preview" id="pricePreview">' + previewHtml(preview) + "</div></div>" +
 
-    '<div class="card-block"><h2>الوصف والمواصفات</h2>' +
+    '<div class="card-block" data-block="desc"><h2>الوصف والمواصفات</h2>' +
       '<label class="flabel" for="eDesc">الوصف</label>' +
       '<textarea class="finput" id="eDesc" rows="5" placeholder="اكتب وصف المنتج">' + esc(product.desc || "") + "</textarea>" +
       '<label class="flabel" for="eSpecs">المواصفات</label>' +
@@ -1116,7 +1177,7 @@ function editorScreen() {
         '<div class="num-hint">الأرقام دي بتظهر للعميل كشرائح تحت اسم المنتج، وبتساعد جوجل يعرف المنتج برقمه.</div>' +
       "</div></div>" +
 
-    '<div class="card-block"><h2>الظهور</h2>' +
+    '<div class="card-block" data-block="vis"><h2>الظهور</h2>' +
       '<label class="flabel">حالة التوفر</label>' +
       '<div class="avail-pick" id="eAvailPick">' +
         '<button type="button" class="avail-btn" data-avail="available">متاح</button>' +
@@ -1127,7 +1188,7 @@ function editorScreen() {
       '<label class="switch"><input type="checkbox" id="eFeatured"' + (product.featured ? " checked" : "") + '><span></span><b>منتج مميز</b></label>' +
     "</div>" +
 
-    '<div class="card-block"><h2>عادة ما يتم شراؤها معًا</h2>' +
+    '<div class="card-block" data-block="bw"><h2>عادة ما يتم شراؤها معًا</h2>' +
       '<p class="hint">اختار لحد منتجين يظهروا جنب المنتج ده في صفحته، بعلامة اختيار وإجمالي وزر واحد يضيفهم للسلة. من غير اختيار، البلوك مش بيظهر خالص.</p>' +
       '<div class="bw-head"><span>المختار</span><b id="bwCount">0 من 2</b></div>' +
       '<div class="bw-picked" id="bwPicked"></div>' +
@@ -1136,7 +1197,11 @@ function editorScreen() {
       '<p class="status" id="bwStatus"></p>' +
     "</div>" +
 
-    '<div class="editor-actions"><button class="btn primary wide" id="saveProduct" type="button">' + (isNew ? "إضافة المنتج" : "حفظ التعديلات") + "</button></div>" +
+    '<div class="leave-ask" id="leaveAsk" hidden><p>فيه تعديلات لسه متحفظتش.</p>' +
+      '<div class="leave-ask-row"><button class="btn ghost" type="button" id="leaveStay">كمّل</button>' +
+      '<button class="btn danger" type="button" id="leaveGo">سيب التعديل</button></div></div>' +
+    '<div class="save-dock" id="saveDock"><button class="btn primary wide" id="saveProduct" type="button">' +
+      (isNew ? "إضافة المنتج" : "حفظ التعديلات") + '<i class="save-dot" id="saveDot" hidden aria-hidden="true"></i></button></div>' +
     '<p class="quota-note" id="quotaNote" hidden></p>' +
     '<p class="status" id="editorStatus"></p>' +
     "</div></div>" +
@@ -1262,6 +1327,8 @@ function previewHtml(preview) {
 function openEditor(product) {
   state.editor = {
     id: product ? idOf(product) : null,
+    dirty: false,
+    leaveOk: false,
     product: product ? Object.assign({}, product) : {},
     images: product ? Array.from(new Set([...(Array.isArray(product.imageIds) ? product.imageIds : []), ...(product.imageId ? [product.imageId] : [])].map(String))).filter(Boolean) : [],
     files: [],
@@ -1295,9 +1362,21 @@ function closeEditor(fromPopState) {
   render();
 }
 
-/* The hardware/gesture back press closes the editor instead of leaving the panel. */
+function showLeaveAsk() {
+  const ask = document.getElementById("leaveAsk");
+  if (ask) ask.hidden = false;
+}
+
+/* The hardware/gesture back press closes the editor instead of leaving the panel, and asks
+   first when something typed is not saved yet. */
 window.addEventListener("popstate", () => {
   if (state.editor) {
+    if (state.editor.dirty && !state.editor.leaveOk) {
+      editorHistory = true;
+      try { history.pushState({ editor: true }, ""); } catch (_) {}
+      showLeaveAsk();
+      return;
+    }
     editorHistory = false;
     closeEditor(true);
     return;
@@ -1327,8 +1406,14 @@ function syncEditorSticky() {
 function wireEditor() {
   const editor = state.editor;
   if (!editor) return;
-  $("#closeEditor")?.addEventListener("click", closeEditor);
-  $("#backFab")?.addEventListener("click", closeEditor);
+  const requestClose = () => {
+    if (state.editor && state.editor.dirty && !state.editor.leaveOk) { showLeaveAsk(); return; }
+    closeEditor();
+  };
+  $("#closeEditor")?.addEventListener("click", requestClose);
+  $("#backFab")?.addEventListener("click", requestClose);
+  $("#leaveStay")?.addEventListener("click", () => { const ask = $("#leaveAsk"); if (ask) ask.hidden = true; });
+  $("#leaveGo")?.addEventListener("click", () => { if (state.editor) state.editor.leaveOk = true; closeEditor(); });
   /* Show the floating twin only once the real header is scrolled away. */
   const head = document.querySelector(".editor-head");
   const fab = $("#backFab");
@@ -1367,6 +1452,49 @@ function wireEditor() {
     status.textContent = text || "";
     status.className = "status" + (kind ? " " + kind : "");
   };
+
+  /* كل تعديل بيولّع نقطة على زرار الحفظ، والخروج بيسأل قبل ما يرميه. */
+  const formCol = document.querySelector(".form-col");
+  const markDirty = () => {
+    if (!state.editor) return;
+    state.editor.dirty = true;
+    const dot = document.getElementById("saveDot");
+    if (dot) dot.hidden = false;
+  };
+  if (formCol) {
+    formCol.addEventListener("input", markDirty, true);
+    formCol.addEventListener("change", markDirty, true);
+    formCol.addEventListener("click", event => {
+      if (event.target.closest("[data-drop-image],[data-drop-file],[data-main-image],[data-main-file],[data-avail],#importBtn")) markDirty();
+    }, true);
+  }
+
+  /* صورة واحدة بضغطة تبقى الرئيسية: بنعيد ترتيب نفس القائمة، مفيش حذف ولا رفع تاني. */
+  document.querySelector(".thumbs")?.addEventListener("click", event => {
+    if (!state.editor) return;
+    if (event.target.closest(".thumb-x") || event.target.closest(".thumb.add")) return;
+    const saved = event.target.closest("[data-main-image]");
+    if (saved) {
+      const id = saved.dataset.mainImage;
+      if (!id) return;
+      state.editor.images = [id].concat(state.editor.images.filter(item => item !== id));
+      state.editor.imageUrl = "";
+      render();
+      return;
+    }
+    const fresh = event.target.closest("[data-main-file]");
+    if (fresh) {
+      const index = Number(fresh.dataset.mainFile);
+      const files = state.editor.files.slice();
+      const urls = state.editor.previewUrls.slice();
+      if (!(index > 0) || index >= files.length) return;
+      files.unshift(files.splice(index, 1)[0]);
+      urls.unshift(urls.splice(index, 1)[0]);
+      state.editor.files = files;
+      state.editor.previewUrls = urls;
+      render();
+    }
+  });
 
   $("#imageInput")?.addEventListener("change", event => {
     const files = Array.from(event.target.files || []);
@@ -4414,7 +4542,7 @@ function render() {
   }
   if (tabbar) tabbar.hidden = false;
   if (state.tab === "home") { view.innerHTML = homeScreen(); wirePush(); }
-  else if (state.tab === "products") view.innerHTML = productsScreen();
+  else if (state.tab === "products") { view.innerHTML = productsScreen(); syncEditorSticky(); }
   else if (state.tab === "discounts") { view.innerHTML = discountsScreen(); wireDiscounts(); }
   else if (state.tab === "orders") view.innerHTML = ordersScreen();
   else if (state.tab === "cart") view.innerHTML = cartScreen();
@@ -4467,8 +4595,18 @@ function wireProducts() {
       const meta = $(".listmeta span");
       if (meta) meta.innerHTML = "<strong>" + rows.length + "</strong>" + (rows.length === state.products.length ? " منتج" : " من " + state.products.length);
       input.closest(".search")?.classList.toggle("has-value", !!state.q);
+      const bulk = $("#bulkStockSave");
+      if (bulk) bulk.textContent = "حفظ للكل (" + rows.length + ")";
       syncPanelURL(false);
     });
+  }
+  /* زرار الحفظ للكل مقفول لحد ما يكتب رقم: مفيش دوسة واحدة تحط رقم على الكتالوج كله بالغلط. */
+  const bulkBox = $("#bulkStock");
+  const bulkSave = $("#bulkStockSave");
+  if (bulkBox && bulkSave) {
+    const syncBulk = () => { bulkSave.disabled = String(bulkBox.value || "").replace(/[^0-9]/g, "") === ""; };
+    bulkBox.addEventListener("input", syncBulk);
+    syncBulk();
   }
 }
 
@@ -4599,6 +4737,7 @@ $("#view").addEventListener("click", event => {
   }
   if (target.closest("#clearQ")) { state.q = ""; render(); $("#q")?.focus(); return; }
   if (target.closest("#bulkStockSave")) { saveBulkStock(target.closest("#bulkStockSave")); return; }
+  if (target.closest("#bulkUndo")) { undoBulkStock(target.closest("#bulkUndo")); return; }
   if (target.closest("#retryBtn")) { loadProducts(); return; }
   if (target.closest("#retryOrders")) { state.ordersReady = false; loadOrders(); return; }
   const cartDel = target.closest("[data-cart-del]");

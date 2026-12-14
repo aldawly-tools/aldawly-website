@@ -782,11 +782,8 @@ button.metric.metric-btn .metric-go{position:absolute;inset-inline-end:10px;top:
 .ss-dot{width:9px;height:9px;border-radius:50%;background:currentColor;box-shadow:0 0 0 3px rgba(15,122,77,.16);flex:0 0 auto}
 .store-switch[data-closed="1"] .ss-state{color:var(--red)}
 .store-switch[data-closed="1"] .ss-dot{box-shadow:0 0 0 3px rgba(200,16,30,.16)}
-.switch{position:relative;flex:0 0 auto;width:64px;height:36px;border-radius:999px;background:#d6d3cd;transition:background .18s ease;touch-action:manipulation}
-.switch:disabled{opacity:.45}
-.switch .knob{position:absolute;top:3px;right:3px;width:30px;height:30px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .18s ease}
-.switch[aria-checked="true"]{background:var(--red)}
-.switch[aria-checked="true"] .knob{transform:translateX(-28px)}
+/* (the old 64x36 store pill lived here; it hit every .switch on the page, including the
+   editor's label rows, and nothing has used it since the store strip became a plain button.) */
 .ss-confirm{margin-top:12px;padding:12px;border-radius:var(--r-sm);background:var(--red-soft);border:1px solid #f0c6c9}
 .ss-confirm p{margin:0 0 10px;font-size:12.5px;font-weight:700;color:#7d1017;line-height:1.6}
 .ss-actions{display:flex;gap:8px;flex-wrap:wrap}
@@ -1004,3 +1001,57 @@ button.metric.metric-btn .metric-go{position:absolute;inset-inline-end:10px;top:
 .mkt-b.brand{background:#fff6e5;color:#8a6208}
 .mkt-price{font:900 14px Cairo,Tahoma,Arial,sans-serif;white-space:nowrap;color:#d71920}
 .mkt-price small{font-weight:800;font-size:10px;color:#6b747e}
+
+/* ---------- products list: the search and the brand chips stay put ---------- */
+.listpin{
+  position:sticky;top:var(--editor-sticky-top,0px);z-index:22;
+  background:var(--stage);padding:8px 0 10px;margin:-6px 0 4px;
+  box-shadow:0 10px 12px -12px rgba(20,20,20,.45);
+}
+.listpin .search{margin:0}
+.listpin .brandbar{margin:8px 0 0}
+.stockbulk{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 4px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.stockbulk label{font:800 12.5px/1.6 Cairo,Tahoma,Arial,sans-serif;color:#39414a}
+.stockbulk input{width:82px;padding:8px 10px;border:1px solid #d8dde4;border-radius:10px;font:800 14px Cairo,Tahoma,Arial,sans-serif;text-align:center}
+.stockbulk .btn{padding:9px 14px;border-radius:10px;font:900 13px Cairo,Tahoma,Arial,sans-serif}
+.stockbulk .btn[disabled]{opacity:.42}
+.stockbulk .btn.ghost{background:#fff;border:1px solid var(--line);color:var(--body)}
+
+/* ---------- editor: one save, always in reach ---------- */
+.save-dock{
+  position:sticky;bottom:0;z-index:26;margin:6px -4px 0;
+  padding:10px 4px calc(12px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,rgba(246,245,242,0),var(--stage) 42%);
+}
+.save-dock .btn{position:relative}
+.save-dot{position:absolute;top:10px;inset-inline-end:14px;width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.4)}
+.leave-ask{margin:10px 0 0;padding:12px;border-radius:var(--r-sm);background:var(--red-soft);border:1px solid #f0c6c9}
+.leave-ask p{margin:0 0 10px;font-size:12.5px;font-weight:800;color:#7d1017}
+.leave-ask-row{display:flex;gap:8px}
+.leave-ask-row .btn{flex:1 1 0}
+
+/* the editor's cards follow one order on the phone: data, price, images, description, visibility */
+.form-col{display:flex;flex-direction:column}
+.form-col > [data-block="data"]{order:1}
+.form-col > [data-block="price"]{order:2}
+.form-col > [data-block="images"]{order:3}
+.form-col > [data-block="desc"]{order:4}
+.form-col > [data-block="vis"]{order:5}
+.form-col > [data-block="bw"]{order:6}
+.form-col > .import-card{order:7}
+.form-col > .logo-card{order:8}
+.form-col > .leave-ask{order:9}
+.form-col > .save-dock{order:10}
+.form-col > .quota-note,.form-col > .status{order:11}
+
+/* two cards he opens only when he needs them */
+.card-block.fold{padding:0 14px 14px}
+.card-block.fold > summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 -14px;padding:14px;font-size:14px;font-weight:800}
+.card-block.fold > summary::-webkit-details-marker{display:none}
+.card-block.fold > summary::after{content:"\2304";font-size:16px;color:var(--muted);transition:transform .18s ease}
+.card-block.fold[open] > summary::after{transform:rotate(180deg)}
+
+/* a photo you tap to make it the main one */
+.thumb{cursor:pointer}
+.thumb-make{position:absolute;inset-inline:4px;bottom:4px;font-size:9px;font-weight:800;text-align:center;color:#fff;background:rgba(20,20,20,.55);border-radius:6px;padding:2px 0}
+#psheetInquiry.is-on{background:var(--red-soft);border-color:#f0c6c9;color:#7d1017}
