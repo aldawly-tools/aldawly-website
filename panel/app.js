@@ -856,16 +856,23 @@ function marketResultsHtml(product, data) {
       (data.blocked ? "المتجر رفض البحث دلوقتي. جرّب تاني بعد شوية." : "مفيش سعر أعرضه من غير نتيجة حقيقية، فمش هخمّن.") + "</div>";
   } else {
     const cheapest = pool.reduce((best, item) => item.price < best.price ? item : best, pool[0]);
-    let compare = "";
-    if (own.value > 0) {
+    /* المقارنة بسعرك بتتحسب لما يكون فيه نفس الموديل. منتج قريب سعره مش مقارنة عادلة،
+       فبتتعرض كأقرب سعر ومكتوب جنبها إنها مش نفس القطعة. */
+    let line;
+    if (exact.length && own.value > 0) {
       const diff = Math.round(((own.value - cheapest.price) / cheapest.price) * 100);
-      if (diff >= 1) compare = "سعرك أعلى " + Math.abs(diff) + "٪ من أرخص نتيجة";
-      else if (diff <= -1) compare = "سعرك أقل " + Math.abs(diff) + "٪ من أرخص نتيجة";
-      else compare = "سعرك زي أرخص نتيجة";
+      const compare = diff >= 1 ? "سعرك أعلى " + Math.abs(diff) + "٪"
+        : diff <= -1 ? "سعرك أقل " + Math.abs(diff) + "٪"
+        : "سعرك زي أرخص نتيجة";
+      line = "أرخص نفس الموديل: <b>" + esc(money(cheapest.price)) + " ج.م</b> · " + esc(compare);
+    } else if (exact.length) {
+      line = "أرخص نفس الموديل: <b>" + esc(money(cheapest.price)) + " ج.م</b>";
+    } else {
+      line = "أرخص سعر لمنتج قريب (مش نفس الموديل): <b>" + esc(money(cheapest.price)) + " ج.م</b> — المقارنة بسعرك مش على نفس القطعة";
     }
     head = '<div class="mkt-sum">' +
       '<b>' + (exact.length ? "نفس الموديل: " + exact.length + " نتيجة" : "مفيش نتيجة بنفس الموديل — دي منتجات قريبة") + "</b>" +
-      '<span>أرخص نتيجة: <b>' + esc(money(cheapest.price)) + " ج.م</b>" + (compare ? " · " + esc(compare) : "") + "</span>" +
+      "<span>" + line + "</span>" +
       '<span class="mkt-q">بحث: «' + esc(data.query) + "» على " + esc(data.source || "المتجر") + "</span>" +
       "</div>";
   }
