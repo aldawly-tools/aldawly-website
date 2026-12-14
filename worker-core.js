@@ -2458,6 +2458,36 @@ const MARKET_SOURCES = [
   { id: "billiger", shop: "billiger.de", country: "ألمانيا" },
   { id: "amazon-de", shop: "Amazon.de", country: "ألمانيا" }
 ];
+/* ---- candidate European shops, used by the one-off probe route -----------------
+   Each entry builds that shop's own search URL. The probe asks every one of them for a
+   real product and reports what came back, so the search only ever keeps a shop that
+   actually answers with a price. */
+const MARKET_PROBES = [
+  { id:"obi", label:"obi.de", kind:"retailer", country:"ألمانيا", url:q => "https://www.obi.de/search/" + encodeURIComponent(q) + "/" },
+  { id:"toolstation", label:"toolstation.com", kind:"retailer", country:"بريطانيا", url:q => "https://www.toolstation.com/search?q=" + encodeURIComponent(q) },
+  { id:"amazon-it", label:"Amazon.it", kind:"retailer", country:"إيطاليا", url:q => "https://www.amazon.it/s?k=" + encodeURIComponent(q) },
+  { id:"amazon-fr", label:"Amazon.fr", kind:"retailer", country:"فرنسا", url:q => "https://www.amazon.fr/s?k=" + encodeURIComponent(q) },
+  { id:"amazon-es", label:"Amazon.es", kind:"retailer", country:"إسبانيا", url:q => "https://www.amazon.es/s?k=" + encodeURIComponent(q) },
+  { id:"bauhaus", label:"bauhaus.info", kind:"retailer", country:"ألمانيا", url:q => "https://www.bauhaus.info/suche/produkte?text=" + encodeURIComponent(q) },
+  { id:"toom", label:"toom.de", kind:"retailer", country:"ألمانيا", url:q => "https://www.toom.de/suche?q=" + encodeURIComponent(q) },
+  { id:"hagebau", label:"hagebau.de", kind:"retailer", country:"ألمانيا", url:q => "https://www.hagebau.de/s/?query=" + encodeURIComponent(q) },
+  { id:"heimwerker", label:"heimwerker.de", kind:"retailer", country:"ألمانيا", url:q => "https://www.heimwerker.de/search?sSearch=" + encodeURIComponent(q) },
+  { id:"toolineo", label:"toolineo.de", kind:"retailer", country:"ألمانيا", url:q => "https://www.toolineo.de/search?sSearch=" + encodeURIComponent(q) },
+  { id:"sautershop", label:"sautershop.de", kind:"retailer", country:"ألمانيا", url:q => "https://www.sautershop.de/search?sSearch=" + encodeURIComponent(q) },
+  { id:"werkzeug-store", label:"werkzeug-store.de", kind:"retailer", country:"ألمانيا", url:q => "https://www.werkzeug-store.de/search?sSearch=" + encodeURIComponent(q) },
+  { id:"svb", label:"svb.de", kind:"retailer", country:"ألمانيا", url:q => "https://www.svb.de/de/suche.html?q=" + encodeURIComponent(q) },
+  { id:"guenstiger", label:"guenstiger.de", kind:"aggregator", country:"ألمانيا", url:q => "https://www.guenstiger.de/Suche/" + encodeURIComponent(q) },
+  { id:"klium", label:"klium.nl", kind:"retailer", country:"هولندا", url:q => "https://www.klium.nl/search?q=" + encodeURIComponent(q) },
+  { id:"baptist", label:"baptist.nl", kind:"retailer", country:"هولندا", url:q => "https://www.baptist.nl/zoeken?q=" + encodeURIComponent(q) },
+  { id:"toolstation-nl", label:"toolstation.nl", kind:"retailer", country:"هولندا", url:q => "https://www.toolstation.nl/search?q=" + encodeURIComponent(q) },
+  { id:"dictum", label:"dictum.com", kind:"retailer", country:"ألمانيا", url:q => "https://www.dictum.com/de/suche?q=" + encodeURIComponent(q) },
+  { id:"feinewerkzeuge", label:"feinewerkzeuge.de", kind:"retailer", country:"ألمانيا", url:q => "https://www.feinewerkzeuge.de/suche?q=" + encodeURIComponent(q) },
+  { id:"contorion", label:"contorion.de", kind:"retailer", country:"ألمانيا", url:q => "https://www.contorion.de/search?q=" + encodeURIComponent(q) },
+  { id:"hornbach", label:"hornbach.de", kind:"retailer", country:"ألمانيا", url:q => "https://www.hornbach.de/s/" + encodeURIComponent(q) },
+  { id:"conrad", label:"conrad.de", kind:"retailer", country:"ألمانيا", url:q => "https://www.conrad.de/de/search.html?search=" + encodeURIComponent(q) },
+  { id:"idealo", label:"idealo.de", kind:"aggregator", country:"ألمانيا", url:q => "https://www.idealo.de/preisvergleich/MainSearchProductCategory.html?q=" + encodeURIComponent(q) },
+  { id:"geizhals", label:"geizhals.de", kind:"aggregator", country:"ألمانيا", url:q => "https://geizhals.de/?fs=" + encodeURIComponent(q) }
+];
 const MARKET_TTL_MS = 6 * 60 * 60 * 1000;
 const FX_TTL_MS = 12 * 60 * 60 * 1000;
 const MARKET_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
@@ -2580,6 +2610,37 @@ async function readEuroRate(env) {
   } catch (error) { console.warn("FX read failed", safeErrorMessage(error)); }
   return { rate: 0, fetchedAt: 0 };
 }
+/* GET /api/admin/market-probe?q=...&src=id,id — owner only, temporary. Asks each candidate
+   shop for a real product and reports what came back, so only shops that answer with a price
+   ever reach the search. Removed again in the deploy that follows this one. */
+async function handleAdminMarketProbe(request, env) {
+  const auth = await adminEmailFromRequest(request);
+  if (auth.error) return visitJson({ error: auth.error }, auth.status || 401, request);
+  const url = new URL(request.url);
+  const query = String(url.searchParams.get("q") || "KNIPEX Zange").slice(0, 80);
+  const wanted = String(url.searchParams.get("src") || "").split(",").map(v => v.trim()).filter(Boolean);
+  const list = wanted.length ? MARKET_PROBES.filter(entry => wanted.indexOf(entry.id) !== -1) : MARKET_PROBES;
+  const priceRe = /(?:\d{1,3}(?:\.\d{3})*|\d+),\d{2}\s*€|€\s*(?:\d{1,3}(?:\.\d{3})*|\d+),\d{2}|£\s?\d{1,3}(?:,\d{3})*\.\d{2}/g;
+  const results = await Promise.all(list.map(async entry => {
+    const started = Date.now();
+    try {
+      const response = await marketFetch(entry.url(query));
+      const html = await response.text();
+      const title = (html.match(/<title[^>]*>([\s\S]{0,160}?)<\/title>/i) || [])[1] || "";
+      const prices = (html.match(priceRe) || []).slice(0, 6);
+      const blocked = /Just a moment|Sichere Verbindung wird|Verifizierung erforderlich|Enter the characters you see|Robot Check|Access Denied|Zugriff verweigert|403 Forbidden/i.test(html.slice(0, 4000));
+      return {
+        id: entry.id, shop: entry.label, kind: entry.kind, status: response.status,
+        ms: Date.now() - started, bytes: html.length, blocked,
+        title: marketPlain(title).slice(0, 70), priceHits: prices.length, prices: prices
+      };
+    } catch (error) {
+      return { id: entry.id, shop: entry.label, kind: entry.kind, status: 0, error: safeErrorMessage(error).slice(0, 90) };
+    }
+  }));
+  return visitJson({ query: query, results: results }, 200, request);
+}
+
 /* GET /api/admin/market?q=...&force=1 — owner only. European shops only: no Egyptian source. */
 async function handleAdminMarket(request, env) {
   const auth = await adminEmailFromRequest(request);
@@ -5367,6 +5428,7 @@ async function serveStore(request, env, ctx) {
     if (url.pathname === "/api/notify-order") return handleNotifyOrder(request, env, ctx);
     if (url.pathname === "/api/shipping") return handleShipping(request);
     if (url.pathname === "/api/admin/market") return handleAdminMarket(request, env);
+    if (url.pathname === "/api/admin/market-probe") return handleAdminMarketProbe(request, env);
     if (url.pathname === "/api/store-status") return handleStoreStatus(request, env);
     if (url.pathname === "/api/admin/store-status") return handleAdminStoreStatus(request, env);
     if (url.pathname === "/api/order") return handleOrderSave(request, env);
