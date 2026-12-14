@@ -12336,6 +12336,32 @@ html body > aside#cartDrawer.cart-drawer>.cdhead{position:sticky !important;top:
     grid-row: 4 / 5 !important;
     padding-bottom: 130px !important;
   }
+  /* the brands row is one line of the same height as the sort beside it: the count is a small
+     pill that never wraps, so the two halves of the row line up */
+  html body#v3root#v3root#v3root .brand-filter-panel {
+    display: flex !important;
+    align-items: center !important;
+  }
+  html body#v3root#v3root#v3root .qs-brand-toggle {
+    width: 100% !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    padding: 0 !important;
+    gap: 6px !important;
+    justify-content: flex-start !important;
+  }
+  html body#v3root#v3root#v3root .qs-brand-toggle > span { font-size: 12.5px !important; }
+  html body#v3root#v3root#v3root .qs-brand-toggle > b {
+    white-space: nowrap !important;
+    font-size: 10.5px !important;
+    line-height: 1.5 !important;
+    padding: 1px 7px !important;
+    height: auto !important;
+    min-width: 0 !important;
+    width: auto !important;
+    border-radius: 999px !important;
+  }
+  html body#v3root#v3root#v3root .qs-brand-toggle > i { font-size: 10px !important; }
 }
 
 /* ---- room under the last card ----
