@@ -895,6 +895,10 @@ function cleanName(n){
 function fmt(n){return 'EGP '+Math.round(n).toLocaleString('en-US')}
 function cur(p){var b=priceNum(p.price);if(b===null)return{base:null,now:null,pct:0};var pct=Math.max(0,Math.min(90,Number(p.discountPercent)||0));if(pct){var now=Date.now(),ok=true;if(p.bulkDiscountStartsAt&&p.bulkDiscountEndsAt){var s=Date.parse(p.bulkDiscountStartsAt),e=Date.parse(p.bulkDiscountEndsAt);if(!isFinite(s)||!isFinite(e)||now<s||now>=e)ok=false}if(p.offerTimerEnabled===true){var oe=Date.parse(p.offerEndsAt||'');if(!isFinite(oe)||oe<=now)ok=false}if(!ok)pct=0}return{base:b,now:pct?Math.round(b*(1-pct/100)):b,pct:pct}}
 function imgOf(p){return p.imageId?IMG+encodeURIComponent(p.imageId)+'.webp':''}
+/* الكمية المتاحة من المنتج: رقم صحيح من الكتالوج، أو null لو المنتج مش محدد له مخزون.
+   السلة ما بتعديش الرقم ده، والرسالة بتقول المتاح كام. */
+function stockOf(p){if(!p)return null;var n=Number(p.stock);return (p.stock!==null&&p.stock!==undefined&&p.stock!==''&&Number.isInteger(n)&&n>=0)?n:null}
+function stockNote(p){var st=stockOf(p);return st===null?'':' · المتاح '+arDig(st)}
 function waLink(t){return 'https://wa.me/'+WA+'?text='+encodeURIComponent(t)}
 function orderText(p){return 'السلام عليكم، عايز أستفسر عن: '+cleanName(p.name)+'\nhttps://aldawly-website.pages.dev/product?id='+p.id}
 function norm(s){return String(s||'').toLowerCase().replace(/[\u0623\u0625\u0622]/g,'\u0627').replace(/\u0629/g,'\u0647').replace(/[\u0649]/g,'\u064a').replace(/[\u064b-\u0652\u0640]/g,'').replace(/\s+/g,' ').trim()}
@@ -1325,15 +1329,29 @@ function renderCart(){
     if(!CART.length){
       box.innerHTML='<div class="cdempty">السلة فاضية.<br><a class="link" href="/products" style="display:inline-block;margin-top:10px">تصفح كل المنتجات ←</a></div>';
     }else{
+      /* لو المخزون قل بعد ما المنتج دخل السلة، السطر بيتظبط على المتاح والسبب مكتوب عليه. */
+      var clamped=[];
+      CART.forEach(function(l){
+        var p=cartFind(l.id); if(!p)return;
+        var st=stockOf(p);
+        if(st!==null&&l.qty>st){l.qty=st;clamped.push(cleanName(p.name));}
+      });
+      if(clamped.length){cartSave();}
       box.innerHTML=CART.map(function(l){
         var p=cartFind(l.id); if(!p)return '';
         var pr=linePricing(p,l);
         var line=pr.current===null?'السعر عند الاستفسار':moneyAr(pr.current)+' × '+arDig(l.qty)+' = '+moneyAr(pr.current*l.qty);
-        return '<div class="cline"><img src="'+esc(imgOf(p))+'" alt="" loading="lazy"><div><b>'+esc(cleanName(p.name))+'</b><span class="clp">'+line+'</span>'+
+        var stl=stockOf(p);
+        var capNote=stl!==null?'<span class="clcap" style="display:block;margin-top:3px;font-size:11px;font-weight:800;color:#9aa4b0">المتاح '+arDig(stl)+'</span>':'';
+        return '<div class="cline"><img src="'+esc(imgOf(p))+'" alt="" loading="lazy"><div><b>'+esc(cleanName(p.name))+'</b><span class="clp">'+line+'</span>'+capNote+
           '<span class="qty"><button type="button" data-q="-1" data-id="'+esc(String(p.id))+'" aria-label="تقليل الكمية">−</button><span>'+arDig(l.qty)+'</span><button type="button" data-q="1" data-id="'+esc(String(p.id))+'" aria-label="زيادة الكمية">+</button></span></div>'+
           '<button class="rm" type="button" data-rm="'+esc(String(p.id))+'" aria-label="حذف من السلة">✕</button></div>';
       }).join('');
     }
+  }
+  if(clamped&&clamped.length&&window.__dawlyClampToast!==clamped.join(',')){
+    window.__dawlyClampToast=clamped.join(',');
+    toast('المتاح من «'+clamped[0].slice(0,22)+'» قل، فظبطنا الكمية على المتاح.');
   }
   var totalEl=document.getElementById('cartTotal');
   if(totalEl){
@@ -1359,6 +1377,9 @@ function addToCart(id){
   var p=cartFind(id); if(!p)return;
   var c=cur(p),ex=null;
   for(var i=0;i<CART.length;i++){if(String(CART[i].id)===String(id)){ex=CART[i];break}}
+  var st=stockOf(p);
+  if(st===0){toast('المنتج ده نفد من المخزون.');return}
+  if(st!==null&&ex&&ex.qty>=st){toast('المتاح من «'+cleanName(p.name).slice(0,22)+'» '+arDig(st)+' بس.');return}
   if(ex)ex.qty=Math.min(99,ex.qty+1);
   else CART.push({id:p.id,qty:1,unitBasePrice:c.base,unitPrice:c.now,discountPercent:c.pct,priceCapturedAt:Date.now()});
   cartSave(); renderCart();
@@ -1567,6 +1588,14 @@ document.addEventListener('click',function(e){
   var q=t.closest('[data-q]');
   if(q){
     var id=q.getAttribute('data-id'),delta=Number(q.getAttribute('data-q'));
+    var line=null,i;for(i=0;i<CART.length;i++){if(String(CART[i].id)===String(id)){line=CART[i];break}}
+    var prod=line?cartFind(line.id):null;
+    var cap=prod?stockOf(prod):null;
+    if(line&&delta>0&&cap!==null&&line.qty>=cap){
+      /* السلة ما بتعديش المتاح، والرسالة بتقول الرقم بدل ما الزر يبان مش شغال. */
+      toast('المتاح من «'+cleanName(prod.name).slice(0,22)+'» '+arDig(cap)+' بس.');
+      return;
+    }
     CART=CART.map(function(l){return String(l.id)===String(id)?Object.assign({},l,{qty:Math.max(0,Math.min(99,l.qty+delta))}):l}).filter(function(l){return l.qty>0});
     cartSave();renderCart();return;
   }

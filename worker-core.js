@@ -2610,37 +2610,6 @@ async function readEuroRate(env) {
   } catch (error) { console.warn("FX read failed", safeErrorMessage(error)); }
   return { rate: 0, fetchedAt: 0 };
 }
-/* GET /api/admin/market-probe?q=...&src=id,id — owner only, temporary. Asks each candidate
-   shop for a real product and reports what came back, so only shops that answer with a price
-   ever reach the search. Removed again in the deploy that follows this one. */
-async function handleAdminMarketProbe(request, env) {
-  const auth = await adminEmailFromRequest(request);
-  if (auth.error) return visitJson({ error: auth.error }, auth.status || 401, request);
-  const url = new URL(request.url);
-  const query = String(url.searchParams.get("q") || "KNIPEX Zange").slice(0, 80);
-  const wanted = String(url.searchParams.get("src") || "").split(",").map(v => v.trim()).filter(Boolean);
-  const list = wanted.length ? MARKET_PROBES.filter(entry => wanted.indexOf(entry.id) !== -1) : MARKET_PROBES;
-  const priceRe = /(?:\d{1,3}(?:\.\d{3})*|\d+),\d{2}\s*€|€\s*(?:\d{1,3}(?:\.\d{3})*|\d+),\d{2}|£\s?\d{1,3}(?:,\d{3})*\.\d{2}/g;
-  const results = await Promise.all(list.map(async entry => {
-    const started = Date.now();
-    try {
-      const response = await marketFetch(entry.url(query));
-      const html = await response.text();
-      const title = (html.match(/<title[^>]*>([\s\S]{0,160}?)<\/title>/i) || [])[1] || "";
-      const prices = (html.match(priceRe) || []).slice(0, 6);
-      const blocked = /Just a moment|Sichere Verbindung wird|Verifizierung erforderlich|Enter the characters you see|Robot Check|Access Denied|Zugriff verweigert|403 Forbidden/i.test(html.slice(0, 4000));
-      return {
-        id: entry.id, shop: entry.label, kind: entry.kind, status: response.status,
-        ms: Date.now() - started, bytes: html.length, blocked,
-        title: marketPlain(title).slice(0, 70), priceHits: prices.length, prices: prices
-      };
-    } catch (error) {
-      return { id: entry.id, shop: entry.label, kind: entry.kind, status: 0, error: safeErrorMessage(error).slice(0, 90) };
-    }
-  }));
-  return visitJson({ query: query, results: results }, 200, request);
-}
-
 /* GET /api/admin/market?q=...&force=1 — owner only. European shops only: no Egyptian source. */
 async function handleAdminMarket(request, env) {
   const auth = await adminEmailFromRequest(request);
@@ -5428,7 +5397,6 @@ async function serveStore(request, env, ctx) {
     if (url.pathname === "/api/notify-order") return handleNotifyOrder(request, env, ctx);
     if (url.pathname === "/api/shipping") return handleShipping(request);
     if (url.pathname === "/api/admin/market") return handleAdminMarket(request, env);
-    if (url.pathname === "/api/admin/market-probe") return handleAdminMarketProbe(request, env);
     if (url.pathname === "/api/store-status") return handleStoreStatus(request, env);
     if (url.pathname === "/api/admin/store-status") return handleAdminStoreStatus(request, env);
     if (url.pathname === "/api/order") return handleOrderSave(request, env);

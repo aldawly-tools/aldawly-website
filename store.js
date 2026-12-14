@@ -1333,6 +1333,28 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       cart = cart.filter(function (line) { return validIds.has(String(line.id)); });
       if (cart.length !== before) skipPersist = false;
     }
+    /* Stock can drop after something is already in the cart. The line is brought down to
+       what is actually available, and the shopper is told which product and to what. */
+    if (products.length) {
+      const trimmed = [];
+      cart.forEach(function (line) {
+        const item = products.find(function (entry) {
+          return String(entry.id) === String(line.id) || (entry._docId !== undefined && String(entry._docId) === String(line.id));
+        });
+        if (!item || !Number.isInteger(item.stock) || item.stock < 0) return;
+        if (line.qty > item.stock) { line.qty = item.stock; trimmed.push(cleanProductName(item.name) + " — " + item.stock); }
+      });
+      if (trimmed.length) {
+        skipPersist = false;
+        cart = cart.filter(function (line) { return line.qty > 0; });
+        try {
+          if (window.__dawlyStockTrim !== trimmed.join("|")) {
+            window.__dawlyStockTrim = trimmed.join("|");
+            alert("المخزون قل: ظبطنا الكمية على المتاح — " + trimmed.join("، "));
+          }
+        } catch (error) {}
+      }
+    }
     // Capture the active price for restored cart lines once product data is available.
     cart.forEach(function(line) {
       if (Number(line.unitPrice) > 0) return;
@@ -1710,7 +1732,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     const line = cart.find(function (entry) { return String(entry.id) === String(id); });
     if (line) {
       if (Number.isInteger(item.stock) && item.stock >= 0 && line.qty >= item.stock) {
-        alert("لا يمكن طلب كمية أكبر من المتاح بالمخزون.");
+        alert("المتاح من «" + cleanProductName(item.name) + "» " + item.stock + " بس.");
         return;
       }
       if (!(Number(line.unitPrice) > 0)) {
@@ -2043,7 +2065,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
         const item = products.find(function (entry) { return String(entry.id) === String(line.id); });
         const nextQty = line.qty + Number(quantity.dataset.delta);
         if (item && Number.isInteger(item.stock) && item.stock >= 0 && nextQty > item.stock) {
-          alert("الكمية المطلوبة أكبر من المتاح بالمخزون.");
+          alert("المتاح من «" + cleanProductName(item.name) + "» " + item.stock + " بس.");
           return;
         }
         pendingOrder = null;
