@@ -541,8 +541,16 @@ html,body{max-width:100%;overflow-x:hidden}
 .pv-specs li b{color:var(--ink);font-weight:800}
 
 @media (min-width:900px){
-  .editor-cols{display:grid;grid-template-columns:1fr 340px;gap:16px;align-items:start}
-  .preview-col{order:0;position:sticky;top:82px}
+  /* ثلاثة أعمدة على الديسكتوب: خطوات، حقول، ومعاينة بحجم ثابت 320 بكسل — المعاينة مش بتكبر
+     مهما كانت الصورة، والحقول مش بتتزنق في عمود ضيق. */
+  .editor-cols{display:grid;grid-template-columns:170px minmax(0,1fr) 356px;gap:16px;align-items:start}
+  .preview-col{order:0;position:sticky;top:82px;max-width:356px}
+  .preview-col img{max-height:240px;object-fit:cover}
+  .step-rail{position:sticky;top:82px;display:flex;flex-direction:column;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px}
+  .step-rail .step{display:flex;align-items:center;gap:8px;padding:8px 10px;border:0;border-radius:10px;background:#f4f5f7;color:#39414a;font:800 12.5px Cairo,Tahoma,Arial;cursor:pointer;text-align:start}
+  .step-rail .step b{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#fff;color:#6b7684;font:900 11px Cairo,Arial}
+  .step-rail .step.on{background:var(--red-soft);color:#8a1a1f}
+  .step-rail .step.on b{background:#fff;color:var(--red)}
   .pv-imgwrap{height:260px}
 }
 
@@ -1002,6 +1010,10 @@ button.metric.metric-btn .metric-go{position:absolute;inset-inline-end:10px;top:
 .mkt-b.other{background:#fdecec;color:#8a1a1f}
 .mkt-b.vat{background:#eef4ff;color:#1b4f9c;font-weight:800}
 
+/* لصق صورة من الكليبورد */
+.paste-thumb{border:2px dashed #c9cdd4;background:#fbfcfd;color:#5a6270}
+.paste-thumb span{font-size:20px;line-height:1}
+
 /* لينك الفيديو: الصقه، شوف معاينته، اعتمده */
 .vlink{margin:10px 0 4px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:#fbfcfd}
 .vlinkrow{display:flex;gap:8px;align-items:center}
@@ -1043,6 +1055,7 @@ button.metric.metric-btn .metric-go{position:absolute;inset-inline-end:10px;top:
 .leave-ask-row .btn{flex:1 1 0}
 
 /* the editor's cards follow one order on the phone: data, price, images, description, visibility */
+.step-rail{display:none}
 .form-col{display:flex;flex-direction:column}
 .form-col > [data-block="data"]{order:1}
 .form-col > [data-block="video"]{order:2}

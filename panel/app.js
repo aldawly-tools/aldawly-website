@@ -1197,7 +1197,13 @@ function editorScreen() {
     '<button class="back-fab" type="button" id="backFab" aria-label="رجوع للوحة"><span aria-hidden="true">‹</span><b>رجوع</b></button>' +
 
     dupWarning(editor) +
-    '<div class="editor-cols"><aside class="preview-col">' + previewCard(product, editor) + "</aside><div class=\"form-col\">" +
+    '<div class="editor-cols">' +
+      '<nav class="step-rail" aria-label="أقسام المنتج">' +
+        ["data|البيانات", "price|السعر والكمية", "images|الصور", "video|الفيديو", "desc|الوصف", "vis|الظهور"]
+          .map((pair, index) => { const [block, label] = pair.split("|");
+            return '<button type="button" class="step" data-step="' + block + '"><b>' + (index + 1) + "</b><span>" + label + "</span></button>"; }).join("") +
+      "</nav>" +
+      '<div class="form-col">' +
     '<details class="card-block fold import-card"><summary>جيب بيانات المنتج من اللينك</summary>' +
       '<p class="hint">افتح صفحة المنتج في المتصفح، اضغط Ctrl+A بعدين Ctrl+C، والصقها تحت. أو حط اللينك على طول لو الصفحة بتفتح.</p>' +
       '<label class="flabel" for="impUrl">رابط المنتج</label>' +
@@ -1215,7 +1221,8 @@ function editorScreen() {
     '<div class="card-block" data-block="images"><h2>الصور</h2>' +
       '<div class="thumbs">' + thumbs + newThumbs +
         '<label class="thumb add"><input id="imageInput" type="file" accept="image/*" multiple hidden><span>+</span><small>إضافة صور</small></label>' +
-      "</div><p class=\"hint\">أول صورة هي اللي تظهر في المتجر. اضغط على أي صورة تخليها الرئيسية، والترتيب بيتحفظ زي ما هو. لحد 8 صور.</p></div>" +
+        '<button type="button" class="thumb add paste-thumb" id="imagePaste"><span aria-hidden="true">⧉</span><small>الصق صورة</small></button>' +
+      "</div><p class=\"hint\">الصق صورة من فيسبوك أو من الشاشة (Ctrl+V) وهي بتنزل هنا على طول، من غير ما تختار ملف. أول صورة هي اللي تظهر في المتجر، واضغط على أي صورة تخليها الرئيسية. لحد 8 صور.</p></div>" +
     videoCard(product, editor) +
 
     '<div class="card-block" data-block="data"><h2>البيانات</h2>' +
@@ -1299,7 +1306,9 @@ function editorScreen() {
       (isNew ? "إضافة المنتج" : "حفظ التعديلات") + '<i class="save-dot" id="saveDot" hidden aria-hidden="true"></i></button></div>' +
     '<p class="quota-note" id="quotaNote" hidden></p>' +
     '<p class="status" id="editorStatus"></p>' +
-    "</div></div>" +
+    "</div>" +
+    '<aside class="preview-col">' + previewCard(product, editor) + "</aside>" +
+    "</div>" +
   "</section>";
 }
 /* ---------------- فيديو المنتج ----------------
@@ -1895,6 +1904,72 @@ function wireEditor() {
     }
   });
 
+  /* لصق صورة من الكليبورد: نفس مسار اختيار الملف، بس من غير ملف. */
+  const takeClipboardImage = items => {
+    const image = Array.from(items || []).find(item => item && item.kind === "file" && /^image\//.test(item.type || ""));
+    if (!image) return false;
+    const file = image.getAsFile();
+    if (!file) return false;
+    const room = 8 - editor.images.length - editor.files.length;
+    if (room <= 0) { setStatus("الحد الأقصى 8 صور للمنتج.", "err"); return true; }
+    editor.files.push(file);
+    editor.previewUrls.push(URL.createObjectURL(file));
+    render();
+    toast("الصورة نزلت من الكليبورد.", "ok");
+    return true;
+  };
+  const pasteZone = $("#imagePaste");
+  if (pasteZone) {
+    pasteZone.addEventListener("click", async () => {
+      try {
+        const items = await navigator.clipboard.read();
+        for (const entry of items) {
+          const type = (entry.types || []).find(name => /^image\//.test(name));
+          if (!type) continue;
+          const blob = await entry.getType(type);
+          const room = 8 - editor.images.length - editor.files.length;
+          if (room <= 0) { setStatus("الحد الأقصى 8 صور للمنتج.", "err"); return; }
+          const file = new File([blob], "pasted-" + Date.now() + ".png", { type: blob.type || "image/png" });
+          editor.files.push(file);
+          editor.previewUrls.push(URL.createObjectURL(file));
+          render();
+          toast("الصورة نزلت من الكليبورد.", "ok");
+          return;
+        }
+        setStatus("مفيش صورة في الكليبورد. انسخ الصورة الأول وبعدين اضغط تاني.", "err");
+      } catch (_) {
+        setStatus("المتصفح مش سامح بالوصول للكليبورد. اضغط Ctrl+V جوه الصفحة.", "err");
+      }
+    });
+  }
+  /* Ctrl+V في أي مكان في المحرّر: لو الكليبورد فيه صورة بقت صورة منتج. */
+  document.addEventListener("paste", event => {
+    if (!state.editor) return;
+    const items = event.clipboardData && event.clipboardData.items;
+    if (!items) return;
+    const inField = event.target && (event.target.tagName === "TEXTAREA" || event.target.tagName === "INPUT");
+    if (inField) return;
+    if (takeClipboardImage(items)) event.preventDefault();
+  });
+  /* لصق نص في الوصف: النص بيدخل زي ما هو، والـ HTML بيتحوّل نص عادي. */
+  $("#eDesc")?.addEventListener("paste", event => {
+    const data = event.clipboardData;
+    if (!data) return;
+    const text = data.getData("text/plain");
+    if (!text) return;
+    event.preventDefault();
+    const box = event.target;
+    const start = box.selectionStart || 0;
+    const end = box.selectionEnd || 0;
+    box.value = box.value.slice(0, start) + text + box.value.slice(end);
+    box.selectionStart = box.selectionEnd = start + text.length;
+    box.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  $$("[data-step]").forEach(button => button.addEventListener("click", () => {
+    const block = document.querySelector('.form-col > [data-block="' + button.dataset.step + '"]');
+    if (block) block.scrollIntoView({ behavior: "smooth", block: "start" });
+    $$("[data-step]").forEach(peer => peer.classList.toggle("on", peer === button));
+  }));
   $("#imageInput")?.addEventListener("change", event => {
     const files = Array.from(event.target.files || []);
     if (!files.length) return;

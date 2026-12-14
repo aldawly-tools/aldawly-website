@@ -32,7 +32,9 @@
     "/ai-catalog",
     "/brands",
     "/stock",
-    "/panel"
+    "/panel",
+    "/door.html",
+    "/door"
   ],
   "exclude": [
     "/apps/*"
