@@ -1440,7 +1440,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
         '<div class="cart-total-row' + (pricing.savings > 0 ? " cart-after-discount" : "") + '" style="' + totalRowStyle + '"><span>' + (shippingAmount ? "الإجمالي مع الشحن" : pricing.savings > 0 ? "الإجمالي بعد الخصم" : "الإجمالي") + '</span><strong style="' + totalValueStyle + 'color:#eef1f4!important">' + escapeHtml(money(pricing.total + shippingAmount)) + '</strong></div>' +
         (pricing.savings > 0 ? '<div class="cart-savings-total" style="display:block!important;visibility:visible!important;margin-top:8px;padding:10px 12px;border-radius:10px;background:#eaf8ef;color:#147a3e;font-weight:900">إجمالي التوفير: ' + escapeHtml(money(pricing.savings)) + '</div>' : '');
     } else if (pricing.pricedCount) {
-      totalBox.innerHTML = codeBlock + discountRows + summary + shippingRow + '<div class="cart-total-row"><span>مجموع المنتجات المسعّرة</span><strong>' + escapeHtml(money(pricing.total + shippingAmount)) + '</strong></div><small>يوجد منتج سعره عند الاستفسار؛ يتحدد الإجمالي بعد تأكيد سعره.</small>';
+      totalBox.innerHTML = codeBlock + discountRows + summary + shippingRow + '<div class="cart-total-row"><span>' + (shippingAmount ? "الإجمالي مع الشحن" : "مجموع المنتجات المسعّرة") + '</span><strong>' + escapeHtml(money(pricing.total + shippingAmount)) + '</strong></div><small>يوجد منتج سعره عند الاستفسار؛ يتحدد الإجمالي بعد تأكيد سعره.</small>';
     } else {
       totalBox.innerHTML = codeBlock + summary + '<div class="cart-total-row"><span>الإجمالي</span><strong>بعد تأكيد الأسعار</strong></div>';
     }

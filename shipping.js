@@ -65,7 +65,7 @@
   function moneyText(value) {
     var n = Number(value) || 0;
     try {
-      if (window.DP && typeof window.DP.money === "function") return window.DP.money(n) + " ج.م";
+      if (window.DP && typeof window.DP.money === "function") return window.DP.money(n, "ar-EG") + " ج.م";
     } catch (_) {}
     try { return new Intl.NumberFormat("ar-EG", { maximumFractionDigits: 0 }).format(n) + " ج.م"; }
     catch (_) { return String(n) + " ج.م"; }
