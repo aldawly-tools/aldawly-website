@@ -405,6 +405,9 @@ function onSignedIn(user) {
   }
   state.user = user;
   try { localStorage.setItem(AUTH_HINT_KEY, "1"); } catch (_) {}
+  /* His own browser is not a visitor: mark it once here so the server stops counting this
+     device's page views, whether he is in the panel or on the store. */
+  markOwnerDevice();
   applyPanelHash();
   /* Stamp the first entry too, so the back gesture always has a panel screen to
      land on instead of an address with no hash in it. */
@@ -420,6 +423,22 @@ function onSignedIn(user) {
   if (!flushPendingCatalogueSync.timer) {
     flushPendingCatalogueSync.timer = setInterval(() => { flushPendingCatalogueSync(); }, 120000);
   }
+}
+
+/* The counter is written by the worker before any page script runs, so the device has to
+   say who it is on every request: a signed cookie minted here for the owner's session. */
+let ownerDeviceMarked = false;
+async function markOwnerDevice() {
+  if (ownerDeviceMarked) return;
+  ownerDeviceMarked = true;
+  try {
+    const response = await fetch("/api/admin/owner-device", {
+      method: "POST",
+      headers: { accept: "application/json", authorization: "Bearer " + await token() },
+      cache: "no-store"
+    });
+    if (!response.ok) ownerDeviceMarked = false;
+  } catch (_) { ownerDeviceMarked = false; }
 }
 
 async function bootAuth() {
@@ -3555,8 +3574,13 @@ function countryName(code) {
 }
 
 function geoAreaLabel(area) {
-  if (area && area.egypt) return area.label || "مصر — محافظة غير معروفة";
-  return countryName(area && area.country);
+  if (!area) return "";
+  /* Two rows are not places: the visits recorded before the place columns existed, and the
+     long tail of small places folded together so the list stays readable. */
+  if (area.key === "unknown") return "مكان غير معروف";
+  if (area.key === "more") return "أماكن تانية";
+  if (area.egypt) return area.label || "مصر — محافظة غير معروفة";
+  return countryName(area.country);
 }
 
 /* A Cairo day key ("2026-12-13") reads badly inside Arabic text, where it reverses on screen.
@@ -3651,7 +3675,11 @@ function visitGeoBlock() {
   }).join("");
   const foot = '<div class="geofoot"><span>إجمالي الزوار في الفترة</span><b>' + money(geo.total) + "</b></div>";
   const since = geo.since ? '<p class="hint">العدّ شغال من يوم ' + esc(arabicDay(geo.since)) + "، وأي زيارة قبله مش محسوبة هنا.</p>" : "";
-  const missing = Number(geo.missing) > 0 ? '<p class="hint">وفي ' + money(geo.missing) + " زائر من قبل ما الفصل ده يتشغّل، مكانهم مش متسجل.</p>" : "";
+  /* The «مكان غير معروف» row is part of the total, so it is explained as a row, not as a
+     number hanging beside it. With no such visits there is nothing to explain. */
+  const missing = Number(geo.missing) > 0
+    ? '<p class="hint">و«مكان غير معروف» دول زيارات اتسجلت قبل ما الفصل ده يتشغّل، فمكانهم مش متسجل — محسوبين في الإجمالي.</p>'
+    : "";
   /* The three numbers in each row are named once above them, so nothing needs explaining:
      the governorate, its visitors, and its share of all visitors. */
   const columns = '<div class="geocols" aria-hidden="true"><span>المحافظة</span><span>زائر</span><span>من الإجمالي</span><i></i></div>';

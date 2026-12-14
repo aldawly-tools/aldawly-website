@@ -21,7 +21,11 @@ import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/
   });
   if(!authState.ok)return;
   const user=authState.user;
-  if(user && ADMIN_EMAILS.has(String(user.email||"").trim().toLowerCase()))return;
+  if(user && ADMIN_EMAILS.has(String(user.email||"").trim().toLowerCase())){
+   /* His own browser is not a visitor: mark it for the server, then write nothing. */
+   try{const t=await user.getIdToken();fetch("/api/admin/owner-device",{method:"POST",headers:{accept:"application/json",authorization:"Bearer "+t},cache:"no-store"}).catch(()=>{});}catch(e){}
+   return;
+  }
 
   const params=new URLSearchParams(location.search);
   const cairoParts=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());

@@ -19,6 +19,7 @@
 
   // Check the persisted Firebase login before recording the page view.
   let isAdmin = false;
+  let adminToken = "";
   try {
     const [{ initializeApp, getApps }, { getAuth, onAuthStateChanged }] = await Promise.all([
       import("https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js"),
@@ -37,9 +38,20 @@
       });
       isAdmin = !!(user && adminEmails.has(String(user.email || "").toLowerCase()) &&
         (user.emailVerified === true || (Array.isArray(user.providerData) && user.providerData.some(provider => provider.providerId === "google.com"))));
+      if (isAdmin) adminToken = await user.getIdToken().catch(() => "");
     }
   } catch (error) {
     console.warn("Could not verify admin session for visitor counter:", error);
+  }
+
+  /* His own browser is not a visitor. Tell the server once per page load so this device's
+     views stop being counted, and so it holds for the panel and the store alike. */
+  if (isAdmin && adminToken) {
+    fetch(VISIT_API.replace("/api/visit-counts", "/api/admin/owner-device"), {
+      method: "POST",
+      headers: { accept: "application/json", authorization: "Bearer " + adminToken },
+      cache: "no-store"
+    }).catch(() => {});
   }
 
   try {

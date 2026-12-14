@@ -1377,6 +1377,63 @@ function deviceAsksNotToCount(request) {
   const cookies = String((request && request.headers && request.headers.get("cookie")) || "");
   return /(?:^|;\s*)dawly_no_count=1(?:;|$)/.test(cookies);
 }
+/* ---- Owner device mark -------------------------------------------------------
+   His own phones and laptops must not be counted as visitors. The pageview is written
+   here, in the worker, before any page script runs, so the only thing the server can see
+   on a plain page request is a cookie. This one is minted only for a verified owner
+   session (POST /api/admin/owner-device) and signed, so a visitor cannot make one. */
+const OWNER_COOKIE = "dawly_owner";
+const OWNER_COOKIE_SECONDS = 400 * 24 * 3600;
+
+async function ownerCookieSignature(env, expires) {
+  const secret = String((env && env.VISIT_SALT) || "aldawly-pageviews") + "|owner-device";
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), {name:"HMAC", hash:"SHA-256"}, false, ["sign"]);
+  const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(String(expires)));
+  return Array.from(new Uint8Array(sig)).slice(0, 16).map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+function ownerCookieRaw(request) {
+  const cookies = String((request && request.headers && request.headers.get("cookie")) || "");
+  const match = cookies.match(/(?:^|;\s*)dawly_owner=([^;]+)/);
+  return match ? decodeURIComponent(match[1]) : "";
+}
+
+/* True when this request comes from a browser the owner has signed in on. */
+async function ownerDeviceRequest(request, env) {
+  const raw = ownerCookieRaw(request);
+  if (!raw) return false;
+  const parts = raw.split(".");
+  if (parts.length !== 2) return false;
+  const expires = parts[0], sig = parts[1];
+  if (!/^\d{10,16}$/.test(expires) || !/^[0-9a-f]{16,64}$/.test(sig)) return false;
+  if (Number(expires) < Math.floor(Date.now() / 1000)) return false;
+  const expected = await ownerCookieSignature(env, expires);
+  return sig === expected;
+}
+
+/* POST /api/admin/owner-device — owner only. Marks this browser as the owner's so none of
+   its page views are counted; DELETE removes the mark. */
+async function handleAdminOwnerDevice(request, env) {
+  const headers = {"content-type":"application/json; charset=utf-8", "cache-control":"no-store"};
+  const auth = await adminEmailFromRequest(request);
+  if (auth.error) return new Response(JSON.stringify({error: auth.error}), {status: auth.status || 401, headers});
+  if (request.method === "POST") {
+    const expires = Math.floor(Date.now() / 1000) + OWNER_COOKIE_SECONDS;
+    const sig = await ownerCookieSignature(env, expires);
+    return new Response(JSON.stringify({ok:true, email: auth.email}), {status:200, headers:{
+      ...headers,
+      "set-cookie": OWNER_COOKIE + "=" + expires + "." + sig + "; path=/; max-age=" + OWNER_COOKIE_SECONDS + "; samesite=lax; secure"
+    }});
+  }
+  if (request.method === "DELETE") {
+    return new Response(JSON.stringify({ok:true}), {status:200, headers:{
+      ...headers,
+      "set-cookie": OWNER_COOKIE + "=; path=/; max-age=0; samesite=lax; secure"
+    }});
+  }
+  return new Response(JSON.stringify({error:"Method not allowed."}), {status:405, headers:{...headers, allow:"POST, DELETE"}});
+}
+
 function recordPageview(request, env, ctx, url, response) {
   try {
     if (!env || !env.VISITS_DB) return;
@@ -1395,6 +1452,8 @@ function recordPageview(request, env, ctx, url, response) {
     if (response.status !== 200) return;
     if (PAGEVIEW_BOT_RE.test(String(request.headers.get("user-agent") || ""))) return;
     const task = (async () => {
+      /* His own device never lands in the count, signed in from the panel or the store. */
+      if (await ownerDeviceRequest(request, env)) return;
       const day = cairoDayKey(new Date());
       const visitor = await pageviewVisitorKey(day, request, env);
       const db = await ensurePageviewTable(env);
@@ -1608,16 +1667,27 @@ async function handleAdminVisitGeo(request, env, url) {
       area.cities.push({name: area.egypt ? egyptCityLabel(row.city) : String(row.city || "").trim(), visitors: Number(row.visitors) || 0});
     }
     const list = Array.from(areas.values()).sort((a, b) => b.visitors - a.visitors);
-    const total = list.reduce((sum, area) => sum + area.visitors, 0);
+    const missing = Number(missingRow && missingRow.count) || 0;
+    /* The rows on the screen have to add up to the total under them. Every visit in the
+       period is either in a place we know — a governorate or a country outside Egypt — or in
+       the row for the visits recorded before the place columns existed. Nothing is dropped
+       from the sum, and the long tail folds into one «أخرى» row instead of being cut off. */
+    const rows = list.slice();
+    if (missing > 0) rows.push({key:"unknown", country:"", egypt:false, label:"", visitors: missing, views: 0, cities: []});
+    if (rows.length > 40) {
+      const tail = rows.splice(39);
+      rows.push({key:"more", country:"", egypt:false, label:"", visitors: tail.reduce((sum, area) => sum + area.visitors, 0), views: tail.reduce((sum, area) => sum + area.views, 0), cities: []});
+    }
+    const total = rows.reduce((sum, area) => sum + area.visitors, 0);
     return json({
       days: days,
       from: from,
       to: today,
       ready: true,
       total: total,
-      missing: Number(missingRow && missingRow.count) || 0,
+      missing: missing,
       since: String((sinceRow && sinceRow.since) || ""),
-      areas: list.slice(0, 40).map(area => ({
+      areas: rows.map(area => ({
         key: area.key,
         country: area.country,
         egypt: area.egypt,
@@ -3119,6 +3189,13 @@ async function handleVisitCounts(request, env, ctx) {
     try { body = await request.json(); }
     catch { return visitJson({ error: "Invalid JSON." }, 400, request); }
     if (deviceAsksNotToCount(request)) return visitJson({ ok: true, skipped: true }, 200, request);
+    /* A request that carries the owner's own session is never written to the counter,
+       whichever page it came from. */
+    if (await ownerDeviceRequest(request, env)) return visitJson({ ok: true, skipped: true }, 200, request);
+    if (String(request.headers.get("Authorization") || "")) {
+      const who = await adminEmailFromRequest(request);
+      if (!who.error) return visitJson({ ok: true, skipped: true }, 200, request);
+    }
     const visitorId = String(body.visitorId || "");
     const day = String(body.day || "");
     if (!/^[A-Za-z0-9-]{16,80}$/.test(visitorId) || !validVisitDay(day)) {
@@ -3518,6 +3595,8 @@ async function handleProductViewCount(request, env) {
       const origin = request.headers.get("Origin") || "";
       const self = new URL(request.url).origin;
       if (origin && origin !== self) return visitJson({ error: "Forbidden" }, 403, request);
+      /* His own device does not add to a product's view count either. */
+      if (await ownerDeviceRequest(request, env)) return visitJson({ ok: true, skipped: true }, 200, request);
       let body;
       try { body = await request.json(); }
       catch { return visitJson({ error: "Invalid JSON." }, 400, request); }
@@ -5287,6 +5366,7 @@ async function serveStore(request, env, ctx) {
     }
     if (url.pathname === "/api/admin/visits") return handleAdminVisits(request, env);
     if (url.pathname === "/api/admin/visit-geo") return handleAdminVisitGeo(request, env, url);
+    if (url.pathname === "/api/admin/owner-device") return handleAdminOwnerDevice(request, env);
     if (url.pathname === "/api/visit-counts") return handleVisitCounts(request, env, ctx);
     if (url.pathname === "/api/notify-order") return handleNotifyOrder(request, env, ctx);
     if (url.pathname === "/api/shipping") return handleShipping(request);
