@@ -1000,7 +1000,10 @@ function marketResultsHtml(product, data) {
   const own = marketOwnPrice(product);
   const graded = marketSort((data.items || []).map(item => Object.assign({}, item, { match: marketMatch(product, item) })));
   const exact = graded.filter(item => item.match === "model");
-  const pool = exact.length ? exact : graded;
+  /* سطر الملخص بيتكلم عن أقرب حاجة ليها معنى: نفس الموديل، وإلا نفس الماركة، وإلا اللي فيها.
+     من غير كده أرخص حاجة في الصفحة (قطعة غيار بـ1,83€) بتاخد السطر وتضلّل. */
+  const sameBrand = graded.filter(item => item.match === "brand");
+  const pool = exact.length ? exact : (sameBrand.length ? sameBrand : graded);
   let head = "";
   if (!pool.length) {
     const brand = String(product.brand || "").toLowerCase();
