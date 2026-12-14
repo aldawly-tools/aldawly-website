@@ -5291,7 +5291,6 @@ async function serveStore(request, env, ctx) {
     if (url.pathname === "/api/notify-order") return handleNotifyOrder(request, env, ctx);
     if (url.pathname === "/api/shipping") return handleShipping(request);
     if (url.pathname === "/api/admin/market") return handleAdminMarket(request, env);
-    if (url.pathname === "/api/eu-probe") return handleEuProbe(request);
     if (url.pathname === "/api/store-status") return handleStoreStatus(request, env);
     if (url.pathname === "/api/admin/store-status") return handleAdminStoreStatus(request, env);
     if (url.pathname === "/api/order") return handleOrderSave(request, env);
