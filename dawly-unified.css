@@ -12223,3 +12223,25 @@ html body > aside#cartDrawer.cart-drawer>.cdhead{position:sticky !important;top:
 
 @keyframes dawlyFhcPulse{0%{transform:scale(1)}45%{transform:scale(1.14)}100%{transform:scale(1)}}
 #floatingHomeCart.fhc-pulse{animation:dawlyFhcPulse .5s ease-out!important}
+
+
+/* ===== Cart drawer: a long label wraps inside its button instead of running past it =====
+   Same rule as the product page's actions. The drawer is the last screen before WhatsApp,
+   so a label that spills reads as a broken shop. */
+.cart-drawer .button-primary,.cart-drawer .checkout,.cart-drawer .payment-proof,
+.cart-drawer .checkout-back-button,.cartdrawer .button-primary,.cartdrawer .checkout,
+.cart-drawer #continueCheckout,.cart-drawer #checkout,.cart-drawer #orderWhatsappLink{
+  height:auto !important;min-height:48px !important;
+  padding:12px 16px !important;box-sizing:border-box !important;
+  max-width:100% !important;min-width:0 !important;
+  white-space:normal !important;overflow-wrap:anywhere !important;word-break:break-word !important;
+  line-height:1.35 !important;text-align:center !important;
+  display:flex !important;align-items:center !important;justify-content:center !important;
+}
+.cart-drawer .button-primary > span,.cart-drawer .checkout > span,.cart-drawer .payment-proof > span{
+  min-width:0 !important;max-width:100% !important;white-space:normal !important;
+}
+@media (max-width:380px){
+  .cart-drawer #continueCheckout,.cart-drawer #checkout,.cart-drawer .payment-proof,
+  .cart-drawer .button-primary{font-size:14px !important;padding:11px 12px !important}
+}

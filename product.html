@@ -32,7 +32,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400..900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="dawly-unified.css?v=96272400">
+<link rel="stylesheet" href="dawly-unified.css?v=a1d480b7">
 <link rel="stylesheet" href="/catalog-card-text.css?v=4">
 <link rel="stylesheet" href="/order-drawer-contrast.css?v=3">
 <link rel="stylesheet" href="/cart-quickbar.css?v=1">
@@ -921,6 +921,47 @@
 #v3root#v3root #productDetail .detail-stock-status.detail-availability-out{color:#8a5a00 !important;-webkit-text-fill-color:#8a5a00 !important}
 #v3root#v3root #productDetail .detail-order-now.is-ask{background:#1faa53 !important;color:#fff !important;-webkit-text-fill-color:#fff !important}
 </style>
+<style id="narrow-button-fit">
+/* ===== Labels stay inside their buttons on a narrow phone =====
+   His phone renders Arabic larger than the 390 preview did, and the buttons had a fixed
+   height with no vertical padding, so a label that needed two lines ran past the rounded
+   edges instead of growing the button. Every action button now wraps inside its own
+   padding and grows to fit, and the type drops a step under 380px so the label still
+   reads on one line where it can. */
+#v3root#v3root #productDetail .product-detail-actions .detail-order-now,
+#v3root#v3root #productDetail .product-detail-actions .detail-whatsapp-button,
+#v3root#v3root #productDetail .product-detail-actions .share-product-button,
+#v3root#v3root #productDetail .product-detail-actions .dawly-fav-detail{
+  height:auto !important;min-height:48px !important;
+  padding:12px 16px !important;
+  box-sizing:border-box !important;
+  max-width:100% !important;min-width:0 !important;
+  white-space:normal !important;overflow-wrap:anywhere !important;word-break:break-word !important;
+  line-height:1.35 !important;text-align:center !important;
+  justify-content:center !important;
+}
+#v3root#v3root #productDetail .product-detail-actions .detail-order-now > span,
+#v3root#v3root #productDetail .product-detail-actions .detail-whatsapp-button > span,
+#v3root#v3root #productDetail .product-detail-actions .share-product-button > span,
+#v3root#v3root #productDetail .product-detail-actions .dawly-fav-detail > span{
+  min-width:0 !important;max-width:100% !important;
+  white-space:normal !important;overflow-wrap:anywhere !important;
+  line-height:1.35 !important;text-align:center !important;
+}
+/* The stock line: the dot leads the sentence instead of being stranded after the last word. */
+#v3root#v3root #productDetail .detail-stock-status{
+  display:flex !important;align-items:flex-start !important;gap:8px !important;
+  direction:rtl !important;text-align:right !important;line-height:1.55 !important;
+  max-width:100% !important;
+}
+#v3root#v3root #productDetail .detail-stock-status::before{margin-top:.5em !important;flex:none !important}
+@media (max-width:380px){
+  #v3root#v3root #productDetail .product-detail-actions .detail-order-now,
+  #v3root#v3root #productDetail .product-detail-actions .detail-whatsapp-button{
+    font-size:14.5px !important;padding:11px 12px !important;
+  }
+}
+</style>
 </head>
 <body class="v3 product-page" id="v3root">
 <header class="masthead">
@@ -1293,7 +1334,7 @@ var categories=document.getElementById('dawlyDockCategories');if(categories)cate
   
 <script src="barcode-utils.js?v=3903affe"></script>
 <script type="module" src="product-quick-price.js?v=0b01fce1"></script>
-<script src="tool-families.js?v=cd9719d5"></script><script src="product-detail.js?v=4d4ec610"></script><script src="product-editorial-v1.js?v=09eb3208"></script>
+<script src="tool-families.js?v=cd9719d5"></script><script src="product-detail.js?v=867d144b"></script><script src="product-editorial-v1.js?v=09eb3208"></script>
 <script type="module" src="product-reviews.js?v=47ccacd9"></script>
 <script src="/scroll-chrome.js?v=fe15d6d8" defer></script>
 <script src="/quick-order.js?v=30334229"></script>
