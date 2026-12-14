@@ -1355,7 +1355,9 @@ function videoLinkPreview(editor) {
   return '<div class="vprev is-link"><span class="vtag warn">مش بيتعرض جوه الصفحة</span>' +
     (link.thumbnail ? '<a class="vthumb" href="' + esc(link.url) + '" target="_blank" rel="noopener"><img src="' + esc(link.thumbnail) + '" alt="' + esc(link.title || "") + '" loading="lazy"></a>' : "") +
     head +
-    '<p class="hint">الموقع ده مش بيسمح إن الفيديو يشتغل جوه صفحتنا. هنعرض صورته ولينك يفتحه في تاب جديد — أحسن من صندوق فاضي.</p>' +
+    '<p class="hint">' + (/(?:^|\.)tiktok\.com/i.test(String(link.url || "")) && !link.videoId
+      ? "اللينك القصير بتاع تيك توك مش بيتقري من السيرفر. افتح الفيديو في تيك توك، اختار «نسخ اللينك» الكامل اللي فيه ‎/video/‎، والصقه هنا — ده بيشتغل على طول."
+      : "الموقع ده مش بيسمح إن الفيديو يشتغل جوه صفحتنا. هنعرض صورته ولينك يفتحه في تاب جديد — أحسن من صندوق فاضي.") + "</p>" +
     '<div class="vrow"><a class="btn ghost small" href="' + esc(link.url) + '" target="_blank" rel="noopener">افتح اللينك</a>' +
     '<button class="btn primary small" type="button" data-video-link-approve="1">اعتمد الصورة واللينك</button></div></div>';
 }
@@ -1809,7 +1811,9 @@ function wireEditor() {
       const payload = await response.json();
       if (!response.ok) throw new Error(payload && payload.error ? payload.error : "HTTP " + response.status);
       if (!payload.embeddable && !payload.thumbnail) {
-        if (state.editor) state.editor.videoError = "الموقع ده مش بيسمح بعرض الفيديو جوه الصفحة ومفيش صورة نعرضها. الأحسن تشيله أو تحط لينك يوتيوب.";
+        if (state.editor) state.editor.videoError = /(?:^|\.)tiktok\.com/i.test(String(saved.url || ""))
+          ? "اللينك القصير بتاع تيك توك مش بيتقري من السيرفر. الصق اللينك الكامل اللي فيه ‎/video/‎ في خانة اللينك فوق، وده بيتحول للاعب على طول."
+          : "الموقع ده مش بيسمح بعرض الفيديو جوه الصفحة ومفيش صورة نعرضها. الأحسن تشيله أو تحط لينك يوتيوب.";
         render();
         return;
       }
