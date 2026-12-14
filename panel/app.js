@@ -1139,6 +1139,7 @@ function editorScreen() {
       '<div class="thumbs">' + thumbs + newThumbs +
         '<label class="thumb add"><input id="imageInput" type="file" accept="image/*" multiple hidden><span>+</span><small>إضافة صور</small></label>' +
       "</div><p class=\"hint\">أول صورة هي اللي تظهر في المتجر. اضغط على أي صورة تخليها الرئيسية، والترتيب بيتحفظ زي ما هو. لحد 8 صور.</p></div>" +
+    videoCard(product, editor) +
 
     '<div class="card-block" data-block="data"><h2>البيانات</h2>' +
       '<label class="flabel" for="eName">اسم المنتج</label>' +
@@ -1224,6 +1225,67 @@ function editorScreen() {
     "</div></div>" +
   "</section>";
 }
+/* ---------------- فيديو المنتج ----------------
+   اللوحة بتقرا اسم المنتج والماركة ورقم القطعة، وبتسأل السيرفر يجيب فيديو من يوتيوب.
+   الفيديو بيظهر هنا كنُص معاينة، ومش بيتنشر على صفحة المنتج غير لما هو يعتمده. */
+function videoEmbedUrl(url) {
+  const id = (String(url || "").match(/(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{6,})/) || [])[1] || "";
+  return id ? "https://www.youtube-nocookie.com/embed/" + id + "?rel=0" : "";
+}
+function videoQueryFor(product, override) {
+  if (override !== undefined && override !== null) return String(override);
+  const brand = String(product.brand || "").trim();
+  const part = String(product.partNumber || "").trim();
+  const hay = [product.name, product.specs, product.desc].filter(Boolean).join(" ");
+  /* رقم القطعة أو موديل لاتيني هو أقوى كلمة في البحث؛ الاسم العربي لوحده بيجيب نتائج بعيدة. */
+  const latin = (hay.match(/\b[A-Z]{1,5}[\s-]?\d{2,}[\w\s./-]{0,12}/) || [])[0] || "";
+  const bits = [brand, part, latin].map(value => String(value || "").trim()).filter(Boolean);
+  const query = bits.length ? bits.join(" ") : [brand, String(product.name || "").trim()].filter(Boolean).join(" ");
+  return query.replace(/\s+/g, " ").trim();
+}
+function videoLooksExact(query, candidate) {
+  const tokens = String(query || "").toLowerCase().match(/[a-z0-9]{3,}/g) || [];
+  if (!tokens.length) return false;
+  const hay = (String(candidate.title || "") + " " + String(candidate.channel || "")).toLowerCase();
+  return tokens.every(token => hay.indexOf(token) !== -1);
+}
+function videoPlayerHtml(video) {
+  const src = videoEmbedUrl(video && video.url);
+  if (!src) return "";
+  return '<div class="vframe"><iframe src="' + esc(src) + '" title="' + esc(String(video.title || "فيديو المنتج")) +
+    '" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>';
+}
+function videoCard(product, editor) {
+  const approved = editor.video || null;
+  const candidates = Array.isArray(editor.videoCandidates) ? editor.videoCandidates : [];
+  const busy = !!editor.videoBusy;
+  const error = editor.videoError || "";
+  const query = editor.videoQuery !== undefined ? editor.videoQuery : videoQueryFor(product);
+  const candidateHtml = candidates.map((candidate, index) =>
+    '<div class="vprev"><span class="vtag">' + (index === 0 ? "الاقتراح الأول" : "بديل " + index) + "</span>" +
+      videoPlayerHtml(candidate) +
+      '<div class="vmeta"><b>' + esc(candidate.title) + "</b>" + (candidate.channel ? "<span>قناة " + esc(candidate.channel) + "</span>" : "") + "</div>" +
+      '<div class="vrow"><span class="vbadge ' + (candidate.exact ? "ok" : "warn") + '">' + (candidate.exact ? "مطابق للقطعة" : "مش متأكد إنه نفس القطعة — راجعه") + "</span>" +
+        '<button class="btn primary small" type="button" data-video-approve="' + index + '">اعتمد الفيديو ده</button></div>' +
+    "</div>").join("");
+  return '<div class="card-block" data-block="video"><h2>فيديو</h2>' +
+    '<p class="hint">بنقرا اسم المنتج والماركة ورقم القطعة وندور على فيديو من قناة الشركة. الفيديو مش بيظهر على صفحة المنتج غير لما تعتمده.</p>' +
+    (approved
+      ? '<div class="vprev is-live"><span class="vtag live">المنشور دلوقتي</span>' + videoPlayerHtml(approved) +
+          '<div class="vmeta"><b>' + esc(approved.title || "") + "</b>" + (approved.channel ? "<span>قناة " + esc(approved.channel) + "</span>" : "") + "</div>" +
+          '<div class="vrow"><span class="vbadge live">ظاهر على صفحة المنتج</span>' +
+          '<button class="btn ghost small" type="button" data-video-remove="1">شيل الفيديو</button></div></div>'
+      : '<p class="vbadge draft">معاينة — مفيش فيديو على صفحة المنتج لحد ما تعتمد</p>') +
+    '<label class="flabel" for="videoQuery">بندور بإيه</label>' +
+    '<input class="finput" id="videoQuery" type="text" value="' + esc(query) + '" placeholder="ماركة ورقم القطعة">' +
+    '<button class="btn ' + (candidates.length || approved ? "ghost" : "primary") + ' wide" id="videoFind" type="button"' + (busy ? " disabled" : "") + ">" +
+      (busy ? "بندور…" : (candidates.length || approved ? "دور على فيديو تاني" : "هات الفيديو")) + "</button>" +
+    (error ? '<p class="status err">' + esc(error) + "</p>" : "") +
+    candidateHtml +
+    (candidates.length ? '<p class="hint">الاقتراحات دي من يوتيوب زي ما هي. اختار اللي يطابق القطعة بالظبط؛ اللي مش متأكد منه مكتوب عليه.</p>' : "") +
+  "</div>";
+}
+
 /* The live preview: the same fields the customer sees on the product page, filled from the
    form as he types, so a wrong price or a missing category shows up before he saves. */
 function previewCard(product, editor) {
@@ -1346,6 +1408,11 @@ function openEditor(product) {
     id: product ? idOf(product) : null,
     dirty: false,
     leaveOk: false,
+    video: product && product.video && String(product.video.url || "").trim() ? Object.assign({}, product.video) : null,
+    videoCandidates: [],
+    videoQuery: undefined,
+    videoBusy: false,
+    videoError: "",
     product: product ? Object.assign({}, product) : {},
     images: product ? Array.from(new Set([...(Array.isArray(product.imageIds) ? product.imageIds : []), ...(product.imageId ? [product.imageId] : [])].map(String))).filter(Boolean) : [],
     files: [],
@@ -1471,6 +1538,81 @@ function wireEditor() {
   };
 
   /* كل تعديل بيولّع نقطة على زرار الحفظ، والخروج بيسأل قبل ما يرميه. */
+  /* البحث عن فيديو: الاسم والماركة ورقم القطعة بيسافروا للسيرفر، والنتايج بتتعرض معاينة بس.
+     مفيش حاجة بتتنشر على صفحة المنتج غير لما يعتمد فيديو. */
+  const videoStatus = () => { render(); };
+  $("#videoFind")?.addEventListener("click", async () => {
+    if (!state.editor || state.editor.videoBusy) return;
+    const box = $("#videoQuery");
+    const query = String(box && box.value || "").trim() || videoQueryFor(state.editor.product || {});
+    state.editor.videoQuery = query;
+    state.editor.videoBusy = true;
+    state.editor.videoError = "";
+    render();
+    try {
+      const response = await fetch("/api/admin/video-search?q=" + encodeURIComponent(query), {
+        headers: { authorization: "Bearer " + await token() }
+      });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload && payload.error ? payload.error : "HTTP " + response.status);
+      const items = Array.isArray(payload.items) ? payload.items : [];
+      if (!state.editor) return;
+      state.editor.videoCandidates = items.map(item => ({
+        url: "https://www.youtube.com/watch?v=" + item.id,
+        title: item.title,
+        channel: item.channel,
+        exact: videoLooksExact(query, item)
+      }));
+      if (!items.length) state.editor.videoError = payload.blocked ? "يوتيوب مش راضي يرد دلوقتي. جرّب تاني." : "مفيش نتايج للبحث ده. عدّل الكلمة وجرّب.";
+    } catch (error) {
+      if (state.editor) state.editor.videoError = "تعذر البحث: " + (error && error.message ? error.message : "خطأ");
+    } finally {
+      if (state.editor) state.editor.videoBusy = false;
+      videoStatus();
+    }
+  });
+  $$("[data-video-approve]").forEach(button => button.addEventListener("click", async () => {
+    if (!state.editor) return;
+    const index = Number(button.dataset.videoApprove);
+    const candidate = (state.editor.videoCandidates || [])[index];
+    if (!candidate) return;
+    const id = state.editor.id;
+    state.editor.video = { url: candidate.url, title: candidate.title, channel: candidate.channel };
+    state.editor.videoCandidates = [];
+    state.editor.dirty = true;
+    if (!id) { render(); toast("الفيديو هينشر مع حفظ المنتج.", "ok"); return; }
+    button.disabled = true;
+    button.textContent = "بيتنشر…";
+    try {
+      await commitCatalogueUpdate({ patches: [{ id: String(id), fields: { video: state.editor.video } }], message: "Video on product " + id });
+      state.products = state.products.map(item => String(idOf(item)) === String(id) ? Object.assign({}, item, { video: state.editor.video }) : item);
+      if (state.editor) state.editor.dirty = false;
+      render();
+      toast("الفيديو بقى ظاهر على صفحة المنتج.", "ok");
+    } catch (error) {
+      if (state.editor) state.editor.videoError = "تعذر نشر الفيديو: " + (error && error.message ? error.message : "خطأ");
+      render();
+    }
+  }));
+  $$("[data-video-remove]").forEach(button => button.addEventListener("click", async () => {
+    if (!state.editor) return;
+    const id = state.editor.id;
+    state.editor.video = null;
+    state.editor.dirty = true;
+    if (!id) { render(); return; }
+    button.disabled = true;
+    try {
+      await commitCatalogueUpdate({ patches: [{ id: String(id), fields: { video: null } }], message: "Video removed from product " + id });
+      state.products = state.products.map(item => String(idOf(item)) === String(id) ? Object.assign({}, item, { video: null }) : item);
+      if (state.editor) state.editor.dirty = false;
+      render();
+      toast("الفيديو اتشال من صفحة المنتج.", "ok");
+    } catch (error) {
+      if (state.editor) state.editor.videoError = "تعذر شيل الفيديو: " + (error && error.message ? error.message : "خطأ");
+      render();
+    }
+  }));
+
   const formCol = document.querySelector(".form-col");
   const markDirty = () => {
     if (!state.editor) return;
@@ -2214,6 +2356,7 @@ async function saveEditor(setStatus) {
       image,
       imageId: imageIds[0] || null,
       imageIds,
+      video: editor.video && String(editor.video.url || "").trim() ? editor.video : null,
       tasks: previous && Array.isArray(previous.tasks) ? previous.tasks : [],
       /* An empty pick is a real answer ("none beside this product"), so it must be written
          as empty, never filled back from the previous copy. */

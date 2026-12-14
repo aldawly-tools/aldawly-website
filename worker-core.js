@@ -2611,6 +2611,54 @@ async function readEuroRate(env) {
   return { rate: 0, fetchedAt: 0 };
 }
 /* GET /api/admin/market?q=...&force=1 — owner only. European shops only: no Egyptian source. */
+/* فيديو المنتج: البحث بيتعمل من السيرفر لأن المتصفح مش مسموح له يقرا يوتيوب،
+   والسيرفر بيرجّع اللي يوتيوب رجّعه بالحرف: المعرّف والعنوان والقناة. مفيش فيديو من عندنا. */
+async function handleAdminVideoSearch(request, env) {
+  const auth = await adminEmailFromRequest(request);
+  if (auth.error) return visitJson({ error: auth.error }, auth.status || 401, request);
+  if (request.method !== "GET") return visitJson({ error: "Method not allowed" }, 405, request);
+  const url = new URL(request.url);
+  const query = String(url.searchParams.get("q") || "").trim().replace(/\s+/g, " ").slice(0, 140);
+  if (query.length < 3) return visitJson({ error: "اسم المنتج قصير على البحث." }, 400, request);
+  let items = [];
+  let blocked = false;
+  try {
+    const target = "https://www.youtube.com/results?hl=de&gl=DE&search_query=" + encodeURIComponent(query);
+    const response = await fetch(target, {
+      headers: {
+        "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+        "accept-language": "de,en;q=0.8"
+      }
+    });
+    const html = await response.text();
+    const match = html.match(/var ytInitialData\s*=\s*(\{[\s\S]*?\});<\/script>/);
+    if (!match) {
+      blocked = true;
+    } else {
+      const data = JSON.parse(match[1]);
+      const found = [];
+      const walk = node => {
+        if (!node || found.length >= 12) return;
+        if (Array.isArray(node)) { node.forEach(walk); return; }
+        if (typeof node !== "object") return;
+        if (node.videoRenderer) {
+          const video = node.videoRenderer;
+          const title = (video.title && video.title.runs ? video.title.runs.map(run => run.text).join("") : "") || "";
+          const channel = (video.ownerText && video.ownerText.runs ? video.ownerText.runs.map(run => run.text).join("") : "")
+            || (video.longBylineText && video.longBylineText.runs ? video.longBylineText.runs.map(run => run.text).join("") : "");
+          if (video.videoId && title) found.push({ id: String(video.videoId), title: String(title).slice(0, 140), channel: String(channel).slice(0, 80) });
+        }
+        Object.keys(node).forEach(key => walk(node[key]));
+      };
+      walk(data);
+      items = found.slice(0, 6);
+    }
+  } catch (error) {
+    blocked = true;
+  }
+  return visitJson({ query, items, blocked }, 200, request);
+}
+
 async function handleAdminMarket(request, env) {
   const auth = await adminEmailFromRequest(request);
   if (auth.error) return visitJson({ error: auth.error }, auth.status || 401, request);
@@ -5397,6 +5445,7 @@ async function serveStore(request, env, ctx) {
     if (url.pathname === "/api/notify-order") return handleNotifyOrder(request, env, ctx);
     if (url.pathname === "/api/shipping") return handleShipping(request);
     if (url.pathname === "/api/admin/market") return handleAdminMarket(request, env);
+    if (url.pathname === "/api/admin/video-search") return handleAdminVideoSearch(request, env);
     if (url.pathname === "/api/store-status") return handleStoreStatus(request, env);
     if (url.pathname === "/api/admin/store-status") return handleAdminStoreStatus(request, env);
     if (url.pathname === "/api/order") return handleOrderSave(request, env);

@@ -1036,14 +1036,15 @@ button.metric.metric-btn .metric-go{position:absolute;inset-inline-end:10px;top:
 .form-col > [data-block="data"]{order:1}
 .form-col > [data-block="price"]{order:2}
 .form-col > [data-block="images"]{order:3}
-.form-col > [data-block="desc"]{order:4}
-.form-col > [data-block="vis"]{order:5}
-.form-col > [data-block="bw"]{order:6}
-.form-col > .import-card{order:7}
-.form-col > .logo-card{order:8}
-.form-col > .leave-ask{order:9}
-.form-col > .save-dock{order:10}
-.form-col > .quota-note,.form-col > .status{order:11}
+.form-col > [data-block="video"]{order:4}
+.form-col > [data-block="desc"]{order:5}
+.form-col > [data-block="vis"]{order:6}
+.form-col > [data-block="bw"]{order:7}
+.form-col > .import-card{order:8}
+.form-col > .logo-card{order:9}
+.form-col > .leave-ask{order:10}
+.form-col > .save-dock{order:11}
+.form-col > .quota-note,.form-col > .status{order:12}
 
 /* two cards he opens only when he needs them */
 .card-block.fold{padding:0 14px 14px}
@@ -1076,3 +1077,21 @@ button.metric.metric-btn .metric-go{position:absolute;inset-inline-end:10px;top:
 /* a toggle that is only a draft until the card's save button is pressed */
 .switchish.is-draft{background:var(--warn-soft);border-color:#e6cfa5;color:#8a5a00;box-shadow:inset 0 0 0 1px #f0dcbb}
 .coderow .rowask{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+
+/* ---------- the video card in the editor ---------- */
+.vprev{margin:12px 0 0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
+.vprev.is-live{border-color:#bfe3cf;background:#f6fbf8}
+.vframe{position:relative;background:#0f1113}
+.vframe iframe{display:block;width:100%;aspect-ratio:16/9;height:auto;border:0}
+.vmeta{display:flex;flex-direction:column;gap:2px;padding:10px 12px 0}
+.vmeta b{font-size:13px;font-weight:900;color:var(--ink);line-height:1.5}
+.vmeta span{font-size:11.5px;font-weight:800;color:var(--muted)}
+.vrow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 12px 12px}
+.vtag{display:inline-block;margin:10px 12px 0;font-size:11px;font-weight:900;color:var(--muted)}
+.vtag.live{color:var(--ok)}
+.vbadge{display:inline-block;margin:0;padding:4px 9px;border-radius:999px;font-size:11.5px;font-weight:900}
+.vbadge.draft{background:var(--warn-soft);color:var(--warn);margin:10px 0 0}
+.vbadge.ok{background:var(--ok-soft);color:var(--ok)}
+.vbadge.warn{background:var(--warn-soft);color:var(--warn)}
+.vbadge.live{background:var(--ok-soft);color:var(--ok)}
+#videoFind{margin-top:10px}
