@@ -2424,13 +2424,21 @@ function parseBingLinks(html) {
   const seen = {};
   const blocks = html.split('<li class="b_algo"');
   for (let i = 1; i < blocks.length && out.length < 12; i++) {
-    const block = blocks[i].slice(0, 4000);
-    const anchor = block.match(/<a[^>]+href="(https?:\/\/[^"]+)"[^>]*>([\s\S]{0,300}?)<\/a>/);
-    if (!anchor) continue;
-    const link = anchor[1];
-    if (seen[link] || /bing\.com|microsoft\.com|msn\.com/.test(link)) continue;
-    seen[link] = 1;
-    out.push({ url: link, title: probePlain(anchor[2]).slice(0, 200), text: probePlain(block).slice(0, 240) });
+    const block = blocks[i].slice(0, 6000);
+    const anchors = block.match(/<a[^>]+href="(https?:\/\/[^"]+)"[^>]*>([\s\S]{0,300}?)<\/a>/g) || [];
+    let picked = null;
+    for (const anchor of anchors) {
+      const m = anchor.match(/href="(https?:\/\/[^"]+)"/);
+      const href = m ? m[1] : "";
+      if (!href || /bing\.com|microsoft\.com|msn\.com|r\.bing\.com/.test(href)) continue;
+      if (/\.(css|js|png|jpg|svg|ico)(\?|$)/i.test(href)) continue;
+      picked = { url: href, title: probePlain(anchor.replace(/^<a[^>]*>/, "").replace(/<\/a>$/, "")).slice(0, 200) };
+      break;
+    }
+    if (!picked || seen[picked.url]) continue;
+    seen[picked.url] = 1;
+    picked.text = probePlain(block).slice(0, 260);
+    out.push(picked);
   }
   return out;
 }
