@@ -2762,6 +2762,28 @@ async function handleAdminVideoLink(request, env) {
       }
     }
   } catch (_) { /* الصفحة ما ردّتش: بنكمل باللي عرفناه من اللينك نفسه */ }
+  /* يوتيوب وتيك توك بيرجّعوا صفحة موافقة أو حجب للسيرفر، فالعنوان والصورة بنجيبهم من oEmbed
+     بتاعهم — نفس اللي بيعرضه الموقع نفسه. */
+  if (platform && !meta.title) {
+    const oembed = {
+      youtube: u => "https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent(u),
+      tiktok: u => "https://www.tiktok.com/oembed?url=" + encodeURIComponent(u),
+      vimeo: u => "https://vimeo.com/api/oembed.json?url=" + encodeURIComponent(u),
+      dailymotion: u => "https://www.dailymotion.com/services/oembed?format=json&url=" + encodeURIComponent(u)
+    }[platform.id];
+    if (oembed) {
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 7000);
+        const response = await fetch(oembed(raw), { signal: controller.signal, headers: { accept: "application/json" } });
+        const data = await response.json();
+        clearTimeout(timer);
+        if (data) {
+          meta = { title: String(data.title || ""), thumbnail: String(data.thumbnail_url || "") };
+        }
+      } catch (_) { /* مفيش oEmbed: بنكمل باللي عندنا */ }
+    }
+  }
   return visitJson({
     url: raw,
     platform: platform ? platform.id : "",
