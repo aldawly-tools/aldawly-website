@@ -946,7 +946,8 @@ function marketQueryFor(product) {
 function marketKey(text) {
   return String(text || "").toLowerCase().replace(/[^\u0600-\u06FF0-9a-z]+/g, " ").trim();
 }
-/* نفس القطعة ولا حاجة شبهها؟ رقم موديل من اسمه لازم يكون ظاهر في عنوان النتيجة. */
+/* نفس القطعة ولا حاجة شبهها؟ رقم موديل من اسمه لازم يكون ظاهر في عنوان النتيجة.
+   model: نفس الموديل · brand: نفس الماركة بس موديل مختلف · other: ماركة تانية خالص. */
 function marketMatch(product, item) {
   const title = marketKey(item.title);
   const models = Array.from(dupModels(String(product.name || ""))).map(marketKey)
@@ -956,7 +957,17 @@ function marketMatch(product, item) {
   if (models.some(token => title.indexOf(token) !== -1)) return "model";
   const brand = marketKey(product.brand || "");
   if (brand.length > 2 && title.indexOf(brand) !== -1) return "brand";
-  return "similar";
+  return "other";
+}
+/* الترتيب اللي طلبه: نفس الموديل الأول، وبعدين المتجر الحقيقي قبل موقع مقارنة الأسعار،
+   وبعدين الأرخص. موقع مقارنة أسعار ما يتقدّمش على متجر بيبيع القطعة بنفسه. */
+const MARKET_MATCH_RANK = { model: 0, brand: 1, other: 2 };
+const MARKET_KIND_RANK = { retailer: 0, aggregator: 1 };
+function marketSort(items) {
+  return items.slice().sort((a, b) =>
+    (MARKET_MATCH_RANK[a.match] - MARKET_MATCH_RANK[b.match]) ||
+    ((MARKET_KIND_RANK[a.kind] || 0) - (MARKET_KIND_RANK[b.kind] || 0)) ||
+    (a.price - b.price));
 }
 function marketOwnPrice(product) {
   const price = priceOf(product);
@@ -987,19 +998,29 @@ function marketSheetHtml(product) {
 }
 function marketResultsHtml(product, data) {
   const own = marketOwnPrice(product);
-  const graded = (data.items || []).map(item => Object.assign({}, item, { match: marketMatch(product, item) }));
+  const graded = marketSort((data.items || []).map(item => Object.assign({}, item, { match: marketMatch(product, item) })));
   const exact = graded.filter(item => item.match === "model");
   const pool = exact.length ? exact : graded;
   let head = "";
   if (!pool.length) {
-    head = '<div class="err"><b>مفيش نتائج لـ «' + esc(data.query) + '».</b><br>' +
-      (data.blocked ? "المتجر رفض البحث دلوقتي. جرّب تاني بعد شوية." : "مفيش سعر أعرضه من غير نتيجة حقيقية، فمش هخمّن.") + "</div>";
+    const brand = String(product.brand || "").toLowerCase();
+    const wuerth = brand.indexOf("wurth") !== -1 || brand.indexOf("würth") !== -1 || /w[uü]rth/i.test(String(product.name || ""));
+    const answered = (data.noPriceSources || []);
+    const refused = (data.blockedSources || []);
+    head = '<div class="err"><b>مفيش سعر معلن لـ «' + esc(data.query) + '».</b><br>' +
+      "دوّرت في " + esc((data.checkedShops || []).length ? String((data.checkedShops || []).length) + " متجر" : "المتاجر المعتمدة") +
+      " ومفيش متجر نشر سعر للقطعة دي، ومش هخمّن رقم." +
+      (wuerth ? "<br>منتج Würth: متجر Würth الألماني بيخفي كل سعر ورا تسجيل دخول التجار، وأغلب موزّعيه في ألمانيا زيهم — عشان كده منتج Würth غالبًا بيرجع من غير سعر معلن." : "") +
+      (answered.length ? "<br>ردّوا من غير سعر: " + esc(answered.join(" · ")) : "") +
+      (refused.length ? "<br>رفضوا البحث دلوقتي: " + esc(refused.join(" · ")) : "") +
+      "</div>";
   } else {
     const cheapest = pool.reduce((best, item) => item.price < best.price ? item : best, pool[0]);
-    /* المقارنة بسعرك بتتحسب لما يكون فيه نفس الموديل. منتج قريب سعره مش مقارنة عادلة،
+    /* المقارنة بسعرك بتتحسب بس لما يكون فيه نفس الموديل. منتج قريب سعره مش مقارنة عادلة،
        فبتتعرض كأقرب سعر ومكتوب جنبها إنها مش نفس القطعة. */
     const cheap = marketPriceText(cheapest);
-    const cheapText = "<b>" + esc(cheap.main) + "</b>" + (cheap.egp ? " (" + esc(cheap.egp) + ")" : "");
+    const cheapText = "<b>" + esc(cheap.main) + "</b>" + (cheap.egp ? " (" + esc(cheap.egp) + ")" : "") +
+      (cheapest.vatAdded ? ' <span class="mkt-b vat">شامل الضريبة 19٪</span>' : "");
     let line;
     if (exact.length && own.value > 0 && cheapest.priceEgp > 0) {
       const diff = Math.round(((own.value - cheapest.priceEgp) / cheapest.priceEgp) * 100);
@@ -1009,25 +1030,29 @@ function marketResultsHtml(product, data) {
       line = "أرخص نفس الموديل: " + cheapText + " · " + esc(compare);
     } else if (exact.length) {
       line = "أرخص نفس الموديل: " + cheapText;
+    } else if (cheapest.match === "brand") {
+      line = "مفيش نفس الموديل — أقرب سعر من نفس الماركة (موديل مختلف): " + cheapText + " — مش نفس القطعة، فمش مقارنة بسعرك";
     } else {
-      line = "أرخص سعر لمنتج قريب (مش نفس الموديل): " + cheapText + " — المقارنة بسعرك مش على نفس القطعة";
+      line = "مفيش نفس الموديل — أرخص سعر معروض ماركة تانية: " + cheapText + " — مش نفس القطعة، فمش مقارنة بسعرك";
     }
     const fx = data.fx && Number(data.fx.rate) > 0 ? "سعر اليورو النهاردة: " + Number(data.fx.rate).toFixed(2) + " ج.م" : "سعر الصرف مش راجع دلوقتي، فالسعر باليورو بس";
     head = '<div class="mkt-sum">' +
       '<b>' + (exact.length ? "نفس الموديل: " + exact.length + " نتيجة" : "مفيش نتيجة بنفس الموديل — دي منتجات قريبة") + "</b>" +
       "<span>" + line + "</span>" +
-      '<span class="mkt-q">بحث: «' + esc(data.query) + "» على " + esc((data.sources || []).join(" · ") || "متاجر أوروبية") + " · " + esc(fx) + "</span>" +
+      '<span class="mkt-q">بحث: «' + esc(data.query) + "» في " + esc((data.sources || []).join(" · ") || "المتاجر المعتمدة") + " · " + esc(fx) + "</span>" +
       "</div>";
   }
   const rows = graded.map(item => {
     const badge = item.match === "model" ? '<span class="mkt-b same">نفس الموديل</span>'
-      : item.match === "brand" ? '<span class="mkt-b brand">نفس الماركة</span>'
-      : '<span class="mkt-b">منتج قريب</span>';
+      : item.match === "brand" ? '<span class="mkt-b brand">نفس الماركة — موديل مختلف</span>'
+      : '<span class="mkt-b other">ماركة تانية — مش نفس القطعة</span>';
+    const kindTag = item.kind === "aggregator" ? '<span class="mkt-b">مقارنة أسعار</span>' : "";
+    const vatTag = item.vatAdded ? '<span class="mkt-b vat">شامل الضريبة 19٪</span>' : "";
     const shown = marketPriceText(item);
     return '<a class="mkt-row" href="' + esc(item.url) + '" target="_blank" rel="noopener">' +
       '<span class="mkt-main"><b>' + esc(String(item.title || "").slice(0, 96)) + "</b>" +
-        "<small>" + esc(item.shop || "") + badge + "</small></span>" +
-      '<b class="mkt-price">' + esc(shown.main) + (shown.egp ? "<small>≈ " + esc(shown.egp) + "</small>" : "") + "</b>" +
+        "<small>" + esc(item.shop || "") + badge + kindTag + "</small></span>" +
+      '<b class="mkt-price">' + esc(shown.main) + (shown.egp ? "<small>≈ " + esc(shown.egp) + "</small>" : "") + vatTag + "</b>" +
       "</a>";
   }).join("");
   return head + (rows ? '<div class="mkt-list">' + rows + "</div>" : "") +
