@@ -250,9 +250,20 @@
     var grid = document.getElementById("productGrid");
     if (!grid || window.innerWidth > WIDE) return;
     each(grid.querySelectorAll("article.product-card"), function (card) {
+      var acts = card.querySelector(".card-cart-actions");
       [".dawly-owner-edit", ".dawly-favorite-toggle"].forEach(function (sel) {
         var found = card.querySelectorAll(sel);
         for (var i = found.length - 1; i > 0; i--) found[i].parentNode.removeChild(found[i]);
+        /* the wishlist script draws its heart after the cards render, so it is moved here too */
+        if (found[0] && acts && found[0].parentElement !== acts) {
+          acts.appendChild(found[0]);
+          set(found[0], "position", "static");
+          set(found[0], "width", "34px");
+          set(found[0], "height", "34px");
+          set(found[0], "margin", "0");
+          set(found[0], "order", "8");
+          set(found[0], "border-radius", "10px");
+        }
       });
     });
   }
