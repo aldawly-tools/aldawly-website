@@ -1387,10 +1387,17 @@ function videoCard(product, editor) {
   return '<div class="card-block" data-block="video"><h2>فيديو</h2>' +
     '<p class="hint">بنقرا اسم المنتج والماركة ورقم القطعة وندور على فيديو من قناة الشركة. الفيديو مش بيظهر على صفحة المنتج غير لما تعتمده.</p>' +
     (approved
-      ? '<div class="vprev is-live"><span class="vtag live">المنشور دلوقتي</span>' + videoPlayerHtml(approved) +
-          '<div class="vmeta"><b>' + esc(approved.title || "") + "</b>" + (approved.channel ? "<span>قناة " + esc(approved.channel) + "</span>" : "") + "</div>" +
-          '<div class="vrow"><span class="vbadge live">ظاهر على صفحة المنتج</span>' +
-          '<button class="btn ghost small" type="button" data-video-remove="1">شيل الفيديو</button></div></div>'
+      ? (videoPlayerHtml(approved)
+        ? '<div class="vprev is-live"><span class="vtag live">المنشور دلوقتي</span>' + videoPlayerHtml(approved) +
+            '<div class="vmeta"><b>' + esc(approved.title || "") + "</b>" + (approved.channel ? "<span>" + esc(approved.channel) + "</span>" : "") + "</div>" +
+            '<div class="vrow"><span class="vbadge live">ظاهر على صفحة المنتج</span>' +
+            '<button class="btn ghost small" type="button" data-video-remove="1">شيل الفيديو</button></div></div>'
+        /* محفوظ بس مش بيتعرض: بنقولها بصراحة بدل ما نعلّق علامة خضراء على حاجة فاضية. */
+        : '<div class="vprev is-broken"><span class="vtag warn">الفيديو المحفوظ مش بيتعرض</span>' +
+            '<p class="hint">اللينك المحفوظ للمنتج ده هو <bdi dir="ltr">' + esc(String(approved.url || "")) + '</bdi> والموقع مش بيسمح إنه يشتغل جوه صفحتنا، ومفيش صورة محفوظة له. يعني الصفحة بتطلع من غير فيديو دلوقتي.</p>' +
+            '<div class="vrow"><button class="btn primary small" type="button" data-video-repair="1">صلّح العرض</button>' +
+            '<a class="btn ghost small" href="' + esc(String(approved.url || "")) + '" target="_blank" rel="noopener">افتح اللينك</a>' +
+            '<button class="btn ghost small" type="button" data-video-remove="1">شيل الفيديو</button></div></div>')
       : '<p class="vbadge draft">معاينة — مفيش فيديو على صفحة المنتج لحد ما تعتمد</p>') +
     '<div class="vlink">' +
       '<label class="flabel" for="videoUrl">أو الصق لينك الفيديو</label>' +
@@ -1788,6 +1795,38 @@ function wireEditor() {
       toast("الفيديو بقى ظاهر على صفحة المنتج.", "ok");
     } catch (error) {
       if (state.editor) state.editor.videoError = "تعذر نشر الفيديو: " + (error && error.message ? error.message : "خطأ");
+      render();
+    }
+  }));
+  $$("[data-video-repair]").forEach(button => button.addEventListener("click", async () => {
+    if (!state.editor || !state.editor.video) return;
+    const id = state.editor.id;
+    button.disabled = true;
+    button.textContent = "بنصلّح…";
+    try {
+      const saved = state.editor.video;
+      const response = await fetch("/api/admin/video-link?url=" + encodeURIComponent(String(saved.url || "")), { headers: { authorization: "Bearer " + await token() } });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload && payload.error ? payload.error : "HTTP " + response.status);
+      if (!payload.embeddable && !payload.thumbnail) {
+        if (state.editor) state.editor.videoError = "الموقع ده مش بيسمح بعرض الفيديو جوه الصفحة ومفيش صورة نعرضها. الأحسن تشيله أو تحط لينك يوتيوب.";
+        render();
+        return;
+      }
+      const repaired = Object.assign({}, saved, {
+        platform: payload.platform || saved.platform || "",
+        embedUrl: payload.embeddable ? payload.embedUrl : "",
+        thumbnail: payload.thumbnail || saved.thumbnail || "",
+        title: payload.title || saved.title || "",
+        channel: payload.platformLabel || saved.channel || ""
+      });
+      await commitCatalogueUpdate({ patches: [{ id: String(id), fields: { video: repaired } }], message: "Video repaired on product " + id });
+      state.products = state.products.map(item => String(idOf(item)) === String(id) ? Object.assign({}, item, { video: repaired }) : item);
+      if (state.editor) { state.editor.video = repaired; state.editor.dirty = false; }
+      render();
+      toast("الفيديو بقى بيتعرض على صفحة المنتج.", "ok");
+    } catch (error) {
+      if (state.editor) state.editor.videoError = "تعذر إصلاح الفيديو: " + (error && error.message ? error.message : "خطأ");
       render();
     }
   }));
