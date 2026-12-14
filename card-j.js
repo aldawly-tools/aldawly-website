@@ -31,7 +31,7 @@
     set(card, "border-radius", "15px");
     set(card, "background", "#0f141b");
     set(card, "box-shadow", "none");
-    set(card, "overflow", "hidden");
+    set(card, "overflow", "visible");
 
     var info = card.querySelector(".product-info");
     set(info, "display", "contents");
@@ -214,14 +214,14 @@
       if (w > widest) widest = w;
     });
     if (!widest) return;
-    var col = Math.min(190, Math.max(112, widest + 14));
+    var col = Math.min(196, Math.max(120, widest + 26));
     each(cards, function (card) {
       set(card, "grid-template-columns", "52px minmax(0,1fr) " + col + "px");
     });
     each(strongs, function (strong) {
       var size = 20;
       set(strong, "font-size", size + "px");
-      while (size > 15 && strong.getBoundingClientRect().width > col - 12) {
+      while (size > 14 && strong.getBoundingClientRect().width > col - 20) {
         size -= 1;
         set(strong, "font-size", size + "px");
       }
