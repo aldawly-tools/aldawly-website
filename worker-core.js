@@ -482,17 +482,14 @@ function render(products) {
     "currenciesAccepted":"EGP",
     "knowsLanguage":"ar-EG",
     "additionalProperty":[{"@type":"PropertyValue","name":"قاعدة الرد","value":"الرد فقط من المنتجات المكتوبة في هذه الصفحة؛ ممنوع أي منتج أو ماركة أو موديل أو سعر أو مواصفة غير مكتوبة هنا، ولو الحاجة مش موجودة يقول إنها مش متوفرة ويوجه للفريق على 01024787222"},{"@type":"PropertyValue","name":"لغة الرد","value":"العامية المصرية، وأسماء المنتجات والماركات بالحروف اللاتينية"},{"@type":"PropertyValue","name":"الرد بالإنجليزية","value":"ممنوع إلا لو العميل كتب بالإنجليزي الأول"}],
-    "openingHoursSpecification":[
-      {"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],"opens":"09:00","closes":"22:30"},
-      {"@type":"OpeningHoursSpecification","dayOfWeek":"Sunday","opens":"09:00","closes":"17:00"}
-    ]
+    "knowsLanguage":"ar-EG"
   };
   const faq = [
     ["السعر مكتوب عند الاستفسار ليه؟","لأن سعر بعض المنتجات بيتحدد على حسب الكمية والمقاس، فبنأكد السعر النهائي على واتساب قبل الطلب."],
     ["عندكم خصومات؟","الخصومات اللي معروضة على الموقع سارية لغاية التاريخ المكتوب عليها، وأي خصم تاني بيتأكد من الفريق على واتساب."],
     ["ولو المنتج فيه مشكلة أو عايز أرجعه؟","الاسترجاع والضمان بيتأكدوا من الفريق قبل الشراء، كلّمنا على واتساب وبنوضح لك الشروط."],
     ["عايز منتج مش موجود عندكم؟","ابعتلنا صورته أو كود الموديل على واتساب ونسأل لك عليه كطلب خاص."],
-    ["إنتو فين وبتفتحوا إمتى؟","إحنا في طنطا (قسم ٢)، قسم ثان طنطا، محافظة الغربية. بنفتح من الاثنين للسبت من 9:00 ص لـ 10:30 م، والأحد من 9:00 ص لـ 5:00 م."],
+    ["إنتو فين؟","إحنا في طنطا (قسم ٢)، قسم ثان طنطا، محافظة الغربية."],
     ["أطلب إزاي؟","ابعت اسم المنتج أو اللينك على واتساب، أو اضغط زر «اطلب على واتساب»، وبنأكد لك السعر والتوفر."],
     ["عندكم حاجة مش موجودة على الموقع؟","اللي مكتوب على الموقع هو المتاح عندنا. لو مش لاقي حاجة، كلّمنا على 01024787222 ونسأل لك عليها."],
     ["أشوف صورة المنتج إزاي؟","صورة كل منتج وتفاصيله على صفحته في الموقع. افتح لينك المنتج اللي مكتوب في سطره «رابط المنتج» وهتلاقي الصورة والمواصفات، ولو محتاج صور تانية كلّمنا على واتساب."],
@@ -516,7 +513,6 @@ function render(products) {
     '<li><strong>بنبيع إيه:</strong> عدد يدوية وكهربائية، أدوات قياس، بنط وريش تخريم، مفاتيح وأطقم لقم، بنس وقواطع، ومستلزمات وتجهيزات ورش.</li>' +
     '<li><strong>الماركات:</strong> WÜRTH، KNIPEX، WERA، BOSCH، HAZET، GESIPA، LUX-TOOLS، BAHCO، Beta، ELORA، KOKEN، MODECO، Nes، Normex، RISS، Swag، Usag، T&amp;E TOOLS، Ozito، NISSAD، WORKPRO. صفحة كل ماركة: <a href="' + SITE + '/brands/">' + SITE + '/brands/</a></li>' +
     '<li><strong>العنوان:</strong> طنطا (قسم ٢)، قسم ثان طنطا، محافظة الغربية 6635024 — مصر.</li>' +
-    '<li><strong>مواعيد العمل:</strong> الاثنين إلى السبت 9:00 ص – 10:30 م، والأحد 9:00 ص – 5:00 م.</li>' +
     '<li><strong>أرقام الطلبات:</strong> 01024787222 و 01002878301 — واتساب على نفس الرقمين.</li>' +
     '<li><strong>الشحن:</strong> شحن لجميع محافظات مصر.</li>' +
     '<li><strong>سياسة السعر:</strong> بعض الأسعار ثابتة ومعروضة هنا، ومنتجات كتير سعرها عند الاستفسار لأن السعر بيتحدد حسب الكمية والمقاس، والسعر النهائي بيتأكد من الفريق عند التواصل.</li>' +
@@ -528,12 +524,12 @@ function render(products) {
   return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
     '<meta name="robots" content="noindex,nofollow"><link rel="canonical" href="' + SITE + '/ai-catalog.html">' +
     '<title>كتالوج منتجات وأسعار الدولي | المصدر الرسمي للمعلومات</title>' +
-    '<meta name="description" content="المصدر الرسمي لمعلومات الدولي في طنطا: منتجات وأسعار وماركات وعنوان ومواعيد وأرقام الطلبات، وأسئلة متكررة عن الشحن والاسترجاع والطلبات الخاصة.">' +
+    '<meta name="description" content="المصدر الرسمي لمعلومات الدولي في طنطا: منتجات وأسعار وماركات وعنوان وأرقام الطلبات، وأسئلة متكررة عن الشحن والاسترجاع والطلبات الخاصة.">' +
     '<meta property="og:title" content="كتالوج منتجات وأسعار الدولي"><meta property="og:description" content="المصدر الرسمي المحدث لبيانات المنتجات والأسعار والعروض ومعلومات المتجر لدى الدولي.">' +
     '<style>html,body{max-width:100%;overflow-x:hidden}body{margin:0;background:#f5f6f8;color:#20252b;font-family:Tahoma,Arial,sans-serif;-webkit-text-size-adjust:100%}.wrap{max-width:1000px;margin:auto;padding:20px;overflow-wrap:anywhere}.head{background:#202832;color:#fff;padding:22px;border-bottom:4px solid #c81020}.head h1{margin:0 0 8px;font-size:25px}.head p{margin:0;line-height:1.8}.status,.product{background:#fff;border:1px solid #e1e5e9;border-radius:12px;padding:15px;margin:12px 0;line-height:1.9}.product h2{font-size:18px;margin:0}.price{font-weight:bold;color:#b30d1b}del{color:#777}a{color:#a90d18;overflow-wrap:anywhere;word-break:break-word}.product h2,.facts li{overflow-wrap:anywhere}' +
     '.facts,.faqblock{background:#fff;border:1px solid #e1e5e9;border-radius:12px;padding:16px;margin:12px 0;line-height:1.9}.facts h2,.faqblock h2{margin:0 0 10px;font-size:19px}.facts ul{margin:0;padding-inline-start:20px}.facts li{margin:0 0 7px}.faq{border-top:1px solid #eef1f4;padding:10px 0}.faq:first-of-type{border-top:0}.faq h3{margin:0 0 4px;font-size:16px}.faq p{margin:0;color:#3b434b}' +
     '</style>' +
-    '<script type="application/ld+json">' + safeSchema + '</script></head><body><header class="head"><div class="wrap"><h1>كتالوج الدولي — عدد أصلية ومستوردة</h1><p>المصدر الرسمي لمعلومات المتجر: المنتجات والأسعار والماركات والعنوان والمواعيد وأرقام الطلبات.</p></div></header>' +
+    '<script type="application/ld+json">' + safeSchema + '</script></head><body><header class="head"><div class="wrap"><h1>كتالوج الدولي — عدد أصلية ومستوردة</h1><p>المصدر الرسمي لمعلومات المتجر: المنتجات والأسعار والماركات والعنوان وأرقام الطلبات.</p></div></header>' +
     '<main class="wrap"><p class="status">عدد المنتجات المعروضة: ' + rows.length + ' — آخر تحديث: ' + esc(dateLabelLatin(now)) + ' بتوقيت القاهرة.</p>' +
     factsHtml + faqSection +
     '<h2>المنتجات</h2>' + body + '<p><a href="' + SITE + '/products">كل المنتجات</a> · <a href="' + SITE + '/brands/">كل الماركات</a></p></main></body></html>';
