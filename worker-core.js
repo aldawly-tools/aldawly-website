@@ -2383,6 +2383,37 @@ async function handleShipping(request) {
   }});
 }
 
+/* One-off maintenance for the shipping change: the governorate tables are no longer used by
+   anything, so they get dropped once, and only while both are empty. The key is removed with
+   this function in the very next deploy. */
+const DROP_SHIPPING_KEY = "4a0b5c0469662e5c73ddd226efd0cbfa";
+async function handleDropShippingTables(request, env) {
+  if (request.method !== "POST") return visitJson({ error: "Method not allowed" }, 405, request);
+  const key = new URL(request.url).searchParams.get("key") || "";
+  if (key !== DROP_SHIPPING_KEY) return visitJson({ error: "Not found" }, 404, request);
+  const db = env && env.VISITS_DB;
+  if (!db) return visitJson({ error: "no database" }, 503, request);
+  const report = { counts: {}, dropped: [], remaining: [] };
+  for (const table of ["shipping_rates", "shipping_settings"]) {
+    try {
+      const row = await db.prepare("SELECT count(*) AS n FROM " + table).first();
+      report.counts[table] = row ? Number(row.n) : 0;
+    } catch (error) { report.counts[table] = "missing"; }
+  }
+  const notEmpty = Object.keys(report.counts).filter(name => typeof report.counts[name] === "number" && report.counts[name] > 0);
+  if (notEmpty.length) return visitJson({ ok: false, error: "tables are not empty, nothing dropped", report }, 409, request);
+  for (const table of ["shipping_rates", "shipping_settings"]) {
+    if (report.counts[table] === "missing") continue;
+    try { await db.prepare("DROP TABLE IF EXISTS " + table).run(); report.dropped.push(table); }
+    catch (error) { report.dropped.push(table + ": " + safeErrorMessage(error)); }
+  }
+  try {
+    const rows = await db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE 'shipping%'").all();
+    report.remaining = (rows.results || []).map(row => String(row.name));
+  } catch (error) { report.remaining = ["check failed: " + safeErrorMessage(error)]; }
+  return visitJson({ ok: report.remaining.length === 0, report: report }, 200, request);
+}
+
 /* ---------------- أكواد الخصم ----------------
    The codes are his: this side only stores what he types in the panel and answers whether a
    code a customer typed is usable. A code is percentage or a fixed amount, with an optional
@@ -5099,6 +5130,7 @@ async function serveStore(request, env, ctx) {
     if (url.pathname === "/api/visit-counts") return handleVisitCounts(request, env, ctx);
     if (url.pathname === "/api/notify-order") return handleNotifyOrder(request, env, ctx);
     if (url.pathname === "/api/shipping") return handleShipping(request);
+    if (url.pathname === "/api/shipping-drop-tables") return handleDropShippingTables(request, env);
     if (url.pathname === "/api/store-status") return handleStoreStatus(request, env);
     if (url.pathname === "/api/admin/store-status") return handleAdminStoreStatus(request, env);
     if (url.pathname === "/api/order") return handleOrderSave(request, env);
