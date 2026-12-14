@@ -2384,48 +2384,98 @@ async function handleShipping(request) {
 }
 
 /* TEMPORARY probe: what can this Worker reach with no API key, and does it return usable
-   Egyptian retail pages for a product query? Removed once the feature is decided. */
+   Egyptian retail results for a product query? Removed once the feature is decided. */
 const MARKET_PROBE_KEY = "f2463e176ec4f3903e26734d";
+const PROBE_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
+function probePlain(html) {
+  return html.replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
+}
+function probeFetch(target) {
+  return fetch(target, { redirect: "follow", headers: {
+    "user-agent": PROBE_UA,
+    "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+    "accept-language": "ar-EG,ar;q=0.9,en;q=0.8"
+  }});
+}
+/* Amazon.eg search results: title, price text, link, asin. Only what the page really shows. */
+function parseAmazonSearch(html) {
+  const out = [];
+  const parts = html.split('data-component-type="s-search-result"');
+  for (let i = 1; i < parts.length && out.length < 12; i++) {
+    const chunk = parts[i].slice(0, 12000);
+    const asin = (chunk.match(/data-asin="([A-Z0-9]{8,14})"/) || [])[1] || "";
+    if (!asin) continue;
+    const hrefMatch = chunk.match(/href="(\/[^"]*\/dp\/[^"]+)"/) || chunk.match(/href="(https?:\/\/[^"]*\/dp\/[^"]+)"/);
+    const titleMatch = chunk.match(/<h2[\s\S]{0,600}?<\/h2>/i);
+    const title = titleMatch ? probePlain(titleMatch[0]).slice(0, 220) : "";
+    const priceMatch = chunk.match(/<span class="a-offscreen">([^<]{2,40})<\/span>/);
+    out.push({
+      asin: asin,
+      title: title,
+      priceText: priceMatch ? priceMatch[1].trim() : "",
+      url: hrefMatch ? (hrefMatch[1].indexOf("http") === 0 ? hrefMatch[1] : "https://www.amazon.eg" + hrefMatch[1].split("?")[0]) : ""
+    });
+  }
+  return out;
+}
+/* Bing organic links: the shops a plain web search would surface. */
+function parseBingLinks(html) {
+  const out = [];
+  const seen = {};
+  const re = /<h2><a[^>]+href="(https?:\/\/[^"]+)"[^>]*>([\s\S]{0,300}?)<\/a>/g;
+  let m;
+  while ((m = re.exec(html)) && out.length < 12) {
+    const link = m[1];
+    if (seen[link]) continue;
+    seen[link] = 1;
+    out.push({ url: link, title: probePlain(m[2]).slice(0, 200) });
+  }
+  return out;
+}
+/* A price actually stated on a shop page: JSON-LD offers, itemprop, or a visible EGP amount. */
+function parsePagePrice(html) {
+  const found = [];
+  const ld = html.match(/<script[^>]+application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi) || [];
+  ld.forEach(block => {
+    const body = block.replace(/^[^>]*>/, "").replace(/<\/script>$/i, "");
+    const prices = body.match(/"price"\s*:\s*"?([\d.,]+)"?/gi) || [];
+    prices.forEach(p => found.push({ source: "json-ld", value: (p.match(/([\d.,]+)/) || [])[1] || "" }));
+  });
+  const meta = html.match(/itemprop="price"[^>]*content="([\d.,]+)"/i);
+  if (meta) found.push({ source: "itemprop", value: meta[1] });
+  return found.slice(0, 6);
+}
 async function handleMarketProbe(request) {
   const url = new URL(request.url);
   if (url.searchParams.get("key") !== MARKET_PROBE_KEY) return visitJson({ error: "Not found" }, 404, request);
-  const targets = url.searchParams.getAll("u").slice(0, 8);
-  const results = [];
-  for (const target of targets) {
-    const started = Date.now();
-    const entry = { target: target, ms: 0 };
+  const mode = url.searchParams.get("mode") || "raw";
+  const q = url.searchParams.get("q") || "";
+  const started = Date.now();
+  if (mode === "amazon") {
+    const target = "https://www.amazon.eg/s?k=" + encodeURIComponent(q);
     try {
-      const response = await fetch(target, {
-        redirect: "follow",
-        headers: {
-          "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
-          "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
-          "accept-language": "ar-EG,ar;q=0.9,en;q=0.8"
-        }
-      });
-      entry.status = response.status;
-      entry.finalUrl = response.url;
-      entry.type = response.headers.get("content-type") || "";
-      const text = await response.text();
-      entry.len = text.length;
-      entry.title = ((text.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || "").trim().slice(0, 160);
-      const plain = text
-        .replace(/<script[\s\S]*?<\/script>/gi, " ")
-        .replace(/<style[\s\S]*?<\/style>/gi, " ")
-        .replace(/<[^>]+>/g, " ")
-        .replace(/&nbsp;/g, " ")
-        .replace(/\s+/g, " ")
-        .trim();
-      entry.hasPriceWord = /ج\.?م|جنيه|EGP|LE\b/.test(plain);
-      entry.priceMatches = (plain.match(/[\d\u0660-\u0669][\d\u0660-\u0669,.]{1,9}\s*(?:ج\.?م|جنيه|EGP)/g) || []).slice(0, 6);
-      entry.head = plain.slice(0, 600);
-    } catch (error) {
-      entry.error = safeErrorMessage(error);
-    }
-    entry.ms = Date.now() - started;
-    results.push(entry);
+      const response = await probeFetch(target);
+      const html = await response.text();
+      return visitJson({ mode: mode, target: target, status: response.status, ms: Date.now() - started, len: html.length, items: parseAmazonSearch(html) }, 200, request);
+    } catch (error) { return visitJson({ mode: mode, error: safeErrorMessage(error) }, 200, request); }
   }
-  return visitJson({ results: results }, 200, request);
+  if (mode === "bing") {
+    const target = "https://www.bing.com/search?q=" + encodeURIComponent(q) + "&setlang=ar&cc=EG";
+    try {
+      const response = await probeFetch(target);
+      const html = await response.text();
+      return visitJson({ mode: mode, target: target, status: response.status, ms: Date.now() - started, len: html.length, links: parseBingLinks(html) }, 200, request);
+    } catch (error) { return visitJson({ mode: mode, error: safeErrorMessage(error) }, 200, request); }
+  }
+  if (mode === "page") {
+    const target = url.searchParams.get("u") || "";
+    try {
+      const response = await probeFetch(target);
+      const html = await response.text();
+      return visitJson({ mode: mode, target: target, status: response.status, ms: Date.now() - started, len: html.length, prices: parsePagePrice(html), title: ((html.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || "").trim().slice(0, 160) }, 200, request);
+    } catch (error) { return visitJson({ mode: mode, error: safeErrorMessage(error) }, 200, request); }
+  }
+  return visitJson({ error: "unknown mode" }, 400, request);
 }
 
 /* ---------------- أكواد الخصم ----------------
