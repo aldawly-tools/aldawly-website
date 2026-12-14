@@ -593,7 +593,10 @@ function productCard(product) {
       '<div class="prow">' + priceHtml + flags.join("") + "</div>" +
       (tags.length ? '<div class="ptags">' + tags.join("") + "</div>" : "") +
     "</div><span class=\"pchev\" aria-hidden=\"true\">›</span></button>" +
-    '<button class="pquick-price" type="button" data-price-edit="' + esc(idOf(product)) + '">تعديل السعر</button>' +
+    '<div class="pquick-row">' +
+      '<button class="pquick-price" type="button" data-price-edit="' + esc(idOf(product)) + '">تعديل السعر</button>' +
+      '<button class="pquick-price" type="button" data-market="' + esc(idOf(product)) + '">أسعار السوق</button>' +
+    "</div>" +
     "</div>";
 }
 
@@ -794,6 +797,129 @@ function productsScreen() {
   "</section>";
 }
 
+/* ---------------- أسعار السوق ----------------
+   سؤاله: القطعة دي بتتباع بكام بره؟ اللوحة بتسأل السيرفر، والسيرفر بيقرا صفحة المتجر ويرجّع
+   اللي مكتوب فيها بالحرف. مفيش سعر من عندنا، ومفيش نتيجة معناها «مفيش نتيجة» بصراحة. */
+
+/* الكلمة اللي بتتبعت للمتجر: الماركة والاسم والموديل، من غير زخرفة ولا إيموجي. */
+function marketQueryFor(product) {
+  const brand = String(product.brand || "").trim();
+  const models = Array.from(dupModels(String(product.name || ""))).slice(0, 2).join(" ");
+  const name = String(panelProductName(product.name || "") || "")
+    .replace(/[^\u0600-\u06FF\u0750-\u077F0-9A-Za-z\s./+-]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .split(" ")
+    .slice(0, 8)
+    .join(" ");
+  return [brand, name, models].filter(Boolean).join(" ").replace(/\s+/g, " ").slice(0, 110);
+}
+function marketKey(text) {
+  return String(text || "").toLowerCase().replace(/[^\u0600-\u06FF0-9a-z]+/g, " ").trim();
+}
+/* نفس القطعة ولا حاجة شبهها؟ رقم موديل من اسمه لازم يكون ظاهر في عنوان النتيجة. */
+function marketMatch(product, item) {
+  const title = marketKey(item.title);
+  const models = Array.from(dupModels(String(product.name || ""))).map(marketKey).filter(token => token.length > 2);
+  if (models.some(token => title.indexOf(token) !== -1)) return "model";
+  const brand = marketKey(product.brand || "");
+  if (brand.length > 2 && title.indexOf(brand) !== -1) return "brand";
+  return "similar";
+}
+function marketOwnPrice(product) {
+  const price = priceOf(product);
+  if (price.kind === "inquiry") return { kind: "inquiry", value: 0, text: "السعر عند الاستفسار" };
+  const value = price.kind === "sale" ? price.after : price.base;
+  return { kind: price.kind, value: value, text: money(value) + " ج.م" };
+}
+function marketSheetHtml(product) {
+  const own = marketOwnPrice(product);
+  return '<div class="psheet-backdrop" id="marketSheet">' +
+    '<div class="psheet" role="dialog" aria-modal="true" aria-labelledby="marketSheetTitle">' +
+      '<div class="psheet-head"><b id="marketSheetTitle">أسعار السوق</b><button class="psheet-x" type="button" data-market-close aria-label="إغلاق">✕</button></div>' +
+      '<p class="psheet-name">' + esc(panelProductName(product.name)) + "</p>" +
+      '<p class="psheet-now">سعرك: <b>' + esc(own.text) + "</b></p>" +
+      '<div id="marketBody"><p class="status">بيدوّر…</p></div>' +
+      '<p class="hint">الأرقام دي من صفحات المتاجر وقت البحث، مش من عندنا. افتح الرابط تشوفها بنفسك.</p>' +
+    "</div></div>";
+}
+function marketResultsHtml(product, data) {
+  const own = marketOwnPrice(product);
+  const graded = (data.items || []).map(item => Object.assign({}, item, { match: marketMatch(product, item) }));
+  const exact = graded.filter(item => item.match === "model");
+  const pool = exact.length ? exact : graded;
+  let head = "";
+  if (!pool.length) {
+    head = '<div class="err"><b>مفيش نتائج لـ «' + esc(data.query) + '».</b><br>' +
+      (data.blocked ? "المتجر رفض البحث دلوقتي. جرّب تاني بعد شوية." : "مفيش سعر أعرضه من غير نتيجة حقيقية، فمش هخمّن.") + "</div>";
+  } else {
+    const cheapest = pool.reduce((best, item) => item.price < best.price ? item : best, pool[0]);
+    let compare = "";
+    if (own.value > 0) {
+      const diff = Math.round(((own.value - cheapest.price) / cheapest.price) * 100);
+      if (diff >= 1) compare = "سعرك أعلى " + Math.abs(diff) + "٪ من أرخص نتيجة";
+      else if (diff <= -1) compare = "سعرك أقل " + Math.abs(diff) + "٪ من أرخص نتيجة";
+      else compare = "سعرك زي أرخص نتيجة";
+    }
+    head = '<div class="mkt-sum">' +
+      '<b>' + (exact.length ? "نفس الموديل: " + exact.length + " نتيجة" : "مفيش نتيجة بنفس الموديل — دي منتجات قريبة") + "</b>" +
+      '<span>أرخص نتيجة: <b>' + esc(money(cheapest.price)) + " ج.م</b>" + (compare ? " · " + esc(compare) : "") + "</span>" +
+      '<span class="mkt-q">بحث: «' + esc(data.query) + "» على " + esc(data.source || "المتجر") + "</span>" +
+      "</div>";
+  }
+  const rows = graded.map(item => {
+    const badge = item.match === "model" ? '<span class="mkt-b same">نفس الموديل</span>'
+      : item.match === "brand" ? '<span class="mkt-b brand">نفس الماركة</span>'
+      : '<span class="mkt-b">منتج قريب</span>';
+    return '<a class="mkt-row" href="' + esc(item.url) + '" target="_blank" rel="noopener">' +
+      '<span class="mkt-main"><b>' + esc(String(item.title || "").slice(0, 96)) + "</b>" +
+        "<small>" + esc(item.shop || "") + badge + "</small></span>" +
+      '<b class="mkt-price">' + esc(money(item.price)) + "<small> ج.م</small></b>" +
+      "</a>";
+  }).join("");
+  return head + (rows ? '<div class="mkt-list">' + rows + "</div>" : "") +
+    '<label class="flabel" for="marketQ">دوّر بكلمة تانية</label>' +
+    '<input class="finput" id="marketQ" value="' + esc(data.query || "") + '">' +
+    '<div class="psheet-actions" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
+      '<button class="btn ghost wide" type="button" data-market-search="' + esc(idOf(product)) + '">دوّر تاني</button>' +
+      '<button class="btn ghost wide" type="button" data-market-refresh="' + esc(idOf(product)) + '">حدّث النتائج</button>' +
+    "</div>";
+}
+async function loadMarket(id, options) {
+  const product = state.products.find(item => idOf(item) === String(id));
+  const body = document.getElementById("marketBody");
+  if (!product || !body) return;
+  const query = String((options && options.query) || marketQueryFor(product) || "").trim();
+  if (query.length < 3) { body.innerHTML = '<div class="err">اسم المنتج مش كفاية للبحث. اكتب كلمة أكبر تحت.</div>'; return; }
+  body.innerHTML = '<p class="status">بيدوّر على «' + esc(query) + '»…</p>';
+  try {
+    const response = await fetchWithTimeout("/api/admin/market?q=" + encodeURIComponent(query) + (options && options.force ? "&force=1" : ""),
+      { headers: { authorization: "Bearer " + await token() } }, 25000);
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    const data = await response.json();
+    body.innerHTML = marketResultsHtml(product, data);
+  } catch (error) {
+    body.innerHTML = '<div class="err">تعذر جلب أسعار السوق (' + esc(error && error.message ? error.message : "خطأ") + ').<br>' +
+      '<button class="btn ghost small" type="button" data-market-refresh="' + esc(idOf(product)) + '">حاول تاني</button></div>';
+  }
+}
+function openMarketSheet(id) {
+  const product = state.products.find(item => idOf(item) === String(id));
+  if (!product) return;
+  closeMarketSheet();
+  document.body.insertAdjacentHTML("beforeend", marketSheetHtml(product));
+  const sheet = document.getElementById("marketSheet");
+  if (!sheet) return;
+  sheet.addEventListener("click", event => {
+    if (event.target === sheet || event.target.closest("[data-market-close]")) closeMarketSheet();
+  });
+  loadMarket(id);
+}
+function closeMarketSheet() {
+  const sheet = document.getElementById("marketSheet");
+  if (sheet) sheet.remove();
+}
+
 /* ---------------- product editor ---------------- */
 
 /* The warning he sees before a duplicate would be published: what already exists, why it
@@ -850,6 +976,7 @@ function editorScreen() {
     '<div class="editor-head">' +
       '<button class="back" type="button" id="closeEditor" aria-label="رجوع للوحة"><span aria-hidden="true">‹</span><b>رجوع</b></button>' +
       '<h1>' + (isNew ? "منتج جديد" : "تعديل المنتج") + "</h1>" +
+      (isNew ? "" : '<button class="btn ghost small" type="button" data-market="' + esc(idOf(product)) + '">أسعار السوق</button>') +
       (isNew ? "" : '<button class="danger-text" type="button" id="deleteProduct">حذف</button>') +
     "</div>" +
     /* A fixed twin of that button: it appears the moment the header scrolls out of view,
@@ -4356,6 +4483,13 @@ document.addEventListener("click", event => {
 
 $("#view").addEventListener("click", event => {
   const target = event.target;
+  const marketOpen = target.closest("[data-market]");
+  if (marketOpen) { openMarketSheet(marketOpen.dataset.market); return; }
+  if (target.closest("[data-market-close]")) { closeMarketSheet(); return; }
+  const marketSearch = target.closest("[data-market-search]");
+  if (marketSearch) { const box = document.getElementById("marketQ"); loadMarket(marketSearch.dataset.marketSearch, { query: String(box && box.value || "") }); return; }
+  const marketRefresh = target.closest("[data-market-refresh]");
+  if (marketRefresh) { loadMarket(marketRefresh.dataset.marketRefresh, { force: true }); return; }
   const priceEdit = target.closest("[data-price-edit]");
   if (priceEdit) { openPriceSheet(priceEdit.dataset.priceEdit); return; }
   const edit = target.closest("[data-edit]");

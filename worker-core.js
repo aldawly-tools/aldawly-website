@@ -2383,119 +2383,111 @@ async function handleShipping(request) {
   }});
 }
 
-/* TEMPORARY probe: what can this Worker reach with no API key, and does it return usable
-   Egyptian retail results for a product query? Removed once the feature is decided. */
-const MARKET_PROBE_KEY = "f2463e176ec4f3903e26734d";
-const PROBE_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
-function probePlain(html) {
-  return html.replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
+/* ---------------- أسعار السوق ----------------
+   سؤاله: القطعة دي بتتباع بكام بره؟ اللوحة بتسأل السيرفر، والسيرفر بيقرا صفحة متجر حقيقية
+   ويرجّع اللي مكتوب فيها بالحرف. مفيش رقم بيتخترع: منتج مالوش نتيجة بيقول مفيش نتيجة،
+   وصفحة اتحجبت بتقول اتحجبت. */
+const MARKET_SOURCE_NAME = "أمازون مصر";
+const MARKET_SOURCE_HOST = "amazon.eg";
+const MARKET_TTL_MS = 6 * 60 * 60 * 1000;
+const MARKET_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
+async function ensureMarketCache(env) {
+  if (!env || !env.VISITS_DB) return null;
+  await env.VISITS_DB.prepare("CREATE TABLE IF NOT EXISTS market_search_cache (q TEXT PRIMARY KEY, payload TEXT NOT NULL, fetched_at INTEGER NOT NULL)").run();
+  return env.VISITS_DB;
 }
-function probeFetch(target) {
-  return fetch(target, { redirect: "follow", headers: {
-    "user-agent": PROBE_UA,
-    "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
-    "accept-language": "ar-EG,ar;q=0.9,en;q=0.8"
-  }});
+function marketPlain(html) {
+  return String(html || "").replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
 }
-/* Amazon.eg search results: title, price text, link, asin. Only what the page really shows. */
+function marketPriceNumber(text) {
+  const digits = String(text || "").replace(/[^\d.,]/g, "").replace(/,/g, "");
+  const value = Number(digits);
+  return Number.isFinite(value) && value > 0 ? value : 0;
+}
+/* Amazon.eg search results: only the title, the price the page states, and the link. */
 function parseAmazonSearch(html) {
   const out = [];
-  const parts = html.split('data-component-type="s-search-result"');
+  const parts = String(html || "").split('data-component-type="s-search-result"');
   for (let i = 1; i < parts.length && out.length < 12; i++) {
     const chunk = parts[i].slice(0, 12000);
     const asin = (chunk.match(/data-asin="([A-Z0-9]{8,14})"/) || [])[1] || "";
     if (!asin) continue;
     const hrefMatch = chunk.match(/href="(\/[^"]*\/dp\/[^"]+)"/) || chunk.match(/href="(https?:\/\/[^"]*\/dp\/[^"]+)"/);
     const titleMatch = chunk.match(/<h2[\s\S]{0,600}?<\/h2>/i);
-    const title = titleMatch ? probePlain(titleMatch[0]).slice(0, 220) : "";
+    const title = titleMatch ? marketPlain(titleMatch[0]).slice(0, 220) : "";
     const priceMatch = chunk.match(/<span class="a-offscreen">([^<]{2,40})<\/span>/);
+    const priceText = priceMatch ? priceMatch[1].replace(/\u200f/g, "").trim() : "";
+    const price = marketPriceNumber(priceText);
+    if (!title || !price) continue;
     out.push({
-      asin: asin,
       title: title,
-      priceText: priceMatch ? priceMatch[1].trim() : "",
+      priceText: priceText,
+      price: price,
+      shop: MARKET_SOURCE_NAME,
       url: hrefMatch ? (hrefMatch[1].indexOf("http") === 0 ? hrefMatch[1] : "https://www.amazon.eg" + hrefMatch[1].split("?")[0]) : ""
     });
   }
   return out;
 }
-/* Bing organic links: the shops a plain web search would surface. */
-function parseBingLinks(html) {
-  const out = [];
-  const seen = {};
-  const blocks = html.split('<li class="b_algo"');
-  for (let i = 1; i < blocks.length && out.length < 12; i++) {
-    const block = blocks[i].slice(0, 6000);
-    const anchors = block.match(/<a[^>]+href="(https?:\/\/[^"]+)"[^>]*>([\s\S]{0,300}?)<\/a>/g) || [];
-    let picked = null;
-    for (const anchor of anchors) {
-      const m = anchor.match(/href="(https?:\/\/[^"]+)"/);
-      const href = m ? m[1] : "";
-      if (!href || /bing\.com|microsoft\.com|msn\.com|r\.bing\.com/.test(href)) continue;
-      if (/\.(css|js|png|jpg|svg|ico)(\?|$)/i.test(href)) continue;
-      picked = { url: href, title: probePlain(anchor.replace(/^<a[^>]*>/, "").replace(/<\/a>$/, "")).slice(0, 200) };
-      break;
-    }
-    if (!picked || seen[picked.url]) continue;
-    seen[picked.url] = 1;
-    picked.text = probePlain(block).slice(0, 260);
-    out.push(picked);
-  }
-  return out;
+async function readMarketSearch(query) {
+  const response = await fetch("https://www.amazon.eg/s?k=" + encodeURIComponent(query), { redirect: "follow", headers: {
+    "user-agent": MARKET_UA,
+    "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    "accept-language": "ar-EG,ar;q=0.9,en;q=0.8"
+  }});
+  const html = await response.text();
+  const blocked = /Enter the characters you see|api-services-support@amazon|Robot Check/i.test(html);
+  return { items: parseAmazonSearch(html), blocked: blocked };
 }
-/* A price actually stated on a shop page: JSON-LD offers, itemprop, or a visible EGP amount. */
-function parsePagePrice(html) {
-  const found = [];
-  const ld = html.match(/<script[^>]+application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi) || [];
-  ld.forEach(block => {
-    const body = block.replace(/^[^>]*>/, "").replace(/<\/script>$/i, "");
-    const prices = body.match(/"price"\s*:\s*"?([\d.,]+)"?/gi) || [];
-    prices.forEach(p => found.push({ source: "json-ld", value: (p.match(/([\d.,]+)/) || [])[1] || "" }));
-  });
-  const meta = html.match(/itemprop="price"[^>]*content="([\d.,]+)"/i);
-  if (meta) found.push({ source: "itemprop", value: meta[1] });
-  return found.slice(0, 6);
-}
-async function handleMarketProbe(request) {
+/* GET /api/admin/market?q=...&force=1 — owner only. Answers what the shop page says, cached for
+   six hours so one product is not asked over and over. */
+async function handleAdminMarket(request, env) {
+  const auth = await adminEmailFromRequest(request);
+  if (auth.error) return visitJson({ error: auth.error }, auth.status || 401, request);
+  if (request.method !== "GET") return visitJson({ error: "Method not allowed" }, 405, request);
   const url = new URL(request.url);
-  if (url.searchParams.get("key") !== MARKET_PROBE_KEY) return visitJson({ error: "Not found" }, 404, request);
-  const mode = url.searchParams.get("mode") || "raw";
-  const q = url.searchParams.get("q") || "";
-  const started = Date.now();
-  if (mode === "amazon") {
-    const target = "https://www.amazon.eg/s?k=" + encodeURIComponent(q);
+  const query = String(url.searchParams.get("q") || "").trim().replace(/\s+/g, " ").slice(0, 120);
+  const force = url.searchParams.get("force") === "1";
+  if (query.length < 3) return visitJson({ error: "اكتب كلمة بحث أطول من كده." }, 400, request);
+  const db = await ensureMarketCache(env).catch(() => null);
+  const now = Date.now();
+  if (db && !force) {
     try {
-      const response = await probeFetch(target);
-      const html = await response.text();
-      return visitJson({ mode: mode, target: target, status: response.status, ms: Date.now() - started, len: html.length, items: parseAmazonSearch(html) }, 200, request);
-    } catch (error) { return visitJson({ mode: mode, error: safeErrorMessage(error) }, 200, request); }
+      const row = await db.prepare("SELECT payload, fetched_at FROM market_search_cache WHERE q = ?").bind(query).first();
+      if (row && now - Number(row.fetched_at) < MARKET_TTL_MS) {
+        const cached = JSON.parse(String(row.payload));
+        return visitJson(Object.assign({}, cached, { cached: true }), 200, request);
+      }
+    } catch (error) { console.warn("Market cache read failed", safeErrorMessage(error)); }
   }
-  if (mode === "bing") {
-    const target = "https://www.bing.com/search?q=" + encodeURIComponent(q) + "&setlang=ar&cc=EG";
+  let items = [];
+  let blocked = false;
+  for (let attempt = 0; attempt < 2 && !items.length; attempt++) {
     try {
-      const response = await probeFetch(target);
-      const html = await response.text();
-      return visitJson({ mode: mode, target: target, status: response.status, ms: Date.now() - started, len: html.length, links: parseBingLinks(html) }, 200, request);
-    } catch (error) { return visitJson({ mode: mode, error: safeErrorMessage(error) }, 200, request); }
+      const result = await readMarketSearch(query);
+      items = result.items;
+      blocked = result.blocked;
+    } catch (error) {
+      blocked = true;
+      console.warn("Market search failed", safeErrorMessage(error));
+    }
+    if (!items.length && attempt === 0) await new Promise(resolve => setTimeout(resolve, 700));
   }
-  if (mode === "slice") {
-    const target = url.searchParams.get("u") || "";
-    const needle = url.searchParams.get("needle") || "b_algo";
+  const payload = {
+    query: query,
+    source: MARKET_SOURCE_NAME,
+    sourceHost: MARKET_SOURCE_HOST,
+    fetchedAt: now,
+    items: items,
+    empty: items.length === 0,
+    blocked: blocked && items.length === 0
+  };
+  if (db && items.length) {
     try {
-      const response = await probeFetch(target);
-      const html = await response.text();
-      const at = html.indexOf(needle);
-      return visitJson({ mode: mode, status: response.status, len: html.length, found: at, slice: at >= 0 ? html.slice(at, at + 2500) : html.slice(0, 1200) }, 200, request);
-    } catch (error) { return visitJson({ mode: mode, error: safeErrorMessage(error) }, 200, request); }
+      await db.prepare("INSERT INTO market_search_cache (q, payload, fetched_at) VALUES (?, ?, ?) ON CONFLICT(q) DO UPDATE SET payload = excluded.payload, fetched_at = excluded.fetched_at").bind(query, JSON.stringify(payload), now).run();
+    } catch (error) { console.warn("Market cache write failed", safeErrorMessage(error)); }
   }
-  if (mode === "page") {
-    const target = url.searchParams.get("u") || "";
-    try {
-      const response = await probeFetch(target);
-      const html = await response.text();
-      return visitJson({ mode: mode, target: target, status: response.status, ms: Date.now() - started, len: html.length, prices: parsePagePrice(html), title: ((html.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || "").trim().slice(0, 160) }, 200, request);
-    } catch (error) { return visitJson({ mode: mode, error: safeErrorMessage(error) }, 200, request); }
-  }
-  return visitJson({ error: "unknown mode" }, 400, request);
+  return visitJson(payload, 200, request);
 }
 
 /* ---------------- أكواد الخصم ----------------
@@ -5214,7 +5206,7 @@ async function serveStore(request, env, ctx) {
     if (url.pathname === "/api/visit-counts") return handleVisitCounts(request, env, ctx);
     if (url.pathname === "/api/notify-order") return handleNotifyOrder(request, env, ctx);
     if (url.pathname === "/api/shipping") return handleShipping(request);
-    if (url.pathname === "/api/market-probe") return handleMarketProbe(request);
+    if (url.pathname === "/api/admin/market") return handleAdminMarket(request, env);
     if (url.pathname === "/api/store-status") return handleStoreStatus(request, env);
     if (url.pathname === "/api/admin/store-status") return handleAdminStoreStatus(request, env);
     if (url.pathname === "/api/order") return handleOrderSave(request, env);
