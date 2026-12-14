@@ -2400,8 +2400,16 @@ async function handleDropShippingTables(request, env) {
       report.counts[table] = row ? Number(row.n) : 0;
     } catch (error) { report.counts[table] = "missing"; }
   }
-  const notEmpty = Object.keys(report.counts).filter(name => typeof report.counts[name] === "number" && report.counts[name] > 0);
-  if (notEmpty.length) return visitJson({ ok: false, error: "tables are not empty, nothing dropped", report }, 409, request);
+  /* A settings row whose value is blank carries nothing: it is what the old save left behind
+     when every price was cleared. Anything with a real number in it stops the drop. */
+  let blankSettingsOnly = true;
+  try {
+    const rows = await db.prepare("SELECT key, value FROM shipping_settings").all();
+    report.settings = (rows.results || []).map(row => ({ key: String(row.key), value: String(row.value == null ? "" : row.value) }));
+    blankSettingsOnly = report.settings.every(row => row.value === "");
+  } catch (error) { report.settings = ["missing"]; }
+  const ratesEmpty = report.counts.shipping_rates === "missing" || Number(report.counts.shipping_rates) === 0;
+  if (!ratesEmpty || !blankSettingsOnly) return visitJson({ ok: false, error: "tables hold data, nothing dropped", report }, 409, request);
   for (const table of ["shipping_rates", "shipping_settings"]) {
     if (report.counts[table] === "missing") continue;
     try { await db.prepare("DROP TABLE IF EXISTS " + table).run(); report.dropped.push(table); }
