@@ -2469,11 +2469,9 @@ const MARKET_SOURCES = [
   { id: "conrad", shop: "conrad.de", label: "Conrad", country: "ألمانيا", kind: "retailer",
     url: q => "https://www.conrad.de/de/search.html?search=" + encodeURIComponent(q) },
   { id: "wuerth-mt", shop: "eshop.wuerth.com.mt", label: "Würth Malta", country: "مالطا", kind: "retailer",
-    url: q => "https://eshop.wuerth.com.mt/search/?text=" + encodeURIComponent(q) },
+    url: q => "https://eshop.wuerth.com.mt/search?q=" + encodeURIComponent(q) },
   { id: "knipex", shop: "knipex.com", label: "KNIPEX", country: "ألمانيا", kind: "retailer",
     url: q => "https://www.knipex.com/en/search?search_api_fulltext=" + encodeURIComponent(q) },
-  { id: "gesipa", shop: "gesipa.com", label: "GESIPA", country: "ألمانيا", kind: "retailer",
-    url: q => "https://www.gesipa.com/en/search?q=" + encodeURIComponent(q) },
   { id: "ungrund", shop: "ungrund.de", label: "ungrund.de", country: "ألمانيا", kind: "retailer",
     url: q => "https://www.ungrund.de/?s=" + encodeURIComponent(q) },
   { id: "fensterblick", shop: "fensterblick.de", label: "fensterblick.de", country: "ألمانيا", kind: "retailer",
@@ -2490,7 +2488,8 @@ const MARKET_SOURCES = [
 /* المتاجر اللي عرفنا إنها مش بتنشر سعر للسوق: Würth ألمانيا بتحجب كل سعر ورا تسجيل دخول التجار،
    وأغلب موزّعيها في ألمانيا زيهم. بنقول ده بالاسم بدل ما نسيب الصف فاضي. */
 const MARKET_TRADE_LOGIN = [
-  { shop: "wuerth.de", why: "متجر Würth الألماني بيخفي كل سعر ورا تسجيل دخول التجار" }
+  { shop: "wuerth.de", why: "متجر Würth الألماني بيخفي كل سعر ورا تسجيل دخول التجار" },
+  { shop: "gesipa.com", why: "موقع GESIPA نفسه مش بينشر أسعار — بيبيع عن طريق الموزعين" }
 ];
 const MARKET_TTL_MS = 6 * 60 * 60 * 1000;
 const MARKET_FETCH_MS = 9000;
@@ -2526,8 +2525,18 @@ function marketFetch(target, signal) {
 /* صف واحد لكل منتج في صفحة نتائج متجر: عنوان من اللينك، وسعر من نفس البلوك بتاعه.
    القطع بتتقسم على لينكات المنتجات عشان سعر منتج ما ينسرقش للمنتج اللي جنبه. */
 const MARKET_PRICE_RE = /(\d{1,3}(?:[.\s]\d{3})*(?:,\d{2})|\d+,\d{2}|\d+\.\d{2}|\d+)\s*(?:&euro;|€|EUR)/;
+/* نفس الرقم مكتوب بسعر قبله: المتاجر اللي بتكتب «€ 12,34» مش «12,34 €». */
+const MARKET_PRICE_PRE_RE = /(?:&euro;|€|EUR)\s*(\d{1,3}(?:[.\s]\d{3})*(?:,\d{2})|\d+,\d{2}|\d+\.\d{2}|\d+)/;
 const MARKET_JUNK_URL = /(datenschutz|impressum|\bagb\b|warenkorb|\/cart|checkout|login|anmeld|kontakt|zahlung|versand|widerruf|cookie|merkliste|wishlist|newsletter|\/blog|\/magazin|\/hilfe|\/faq|suchbegriff|javascript|filter|sortierung)/i;
 const MARKET_JUNK_TITLE = /(versandkosten|datenschutz|impressum|\bagb\b|warenkorb|cookie|newsletter|merkliste|zur\u00fcck|weitere|ergebnisse|filter|sortier|preis auf anfrage|kein ergebnis|nicht gefunden)/i;
+/* نفس الدومين مع أو من غير www: صفحات المتاجر بتبني لينكاتها بـ www والبحث بـ غير www،
+   ولو ما اتوحدّاش الدومين كل منتج بيترمي. */
+function marketHost(value) {
+  return String(value || "").replace(/^https?:\/\//i, "").replace(/^www\./i, "").split("/")[0].toLowerCase();
+}
+function marketSameHost(url, base) {
+  return marketHost(url) === marketHost(base);
+}
 function marketAbsolute(href, base) {
   if (!href) return "";
   let url = String(href).trim().replace(/&amp;/g, "&");
@@ -2545,13 +2554,15 @@ function parseMarketTiles(html, base) {
   while ((match = re.exec(doc))) {
     const attrs = match[1] || "";
     const url = marketAbsolute((attrs.match(/href=["']([^"']+)["']/) || [])[1] || "", base);
-    if (!url || url.indexOf(base) !== 0) continue;
+    if (!url || !marketSameHost(url, base)) continue;
     const path = url.replace(/^https?:\/\/[^/]+/, "").replace(/[?#].*$/, "");
     if (path.length < 12 || MARKET_JUNK_URL.test(path)) continue;
     const titleAttr = (attrs.match(/title=["']([^"']{4,200})["']/) || [])[1] || "";
     const inner = match[2] || "";
     const nameHit = inner.match(/itemprop=["']name["'][^>]*>([\s\S]{0,400})/i);
-    const title = marketPlain(nameHit ? nameHit[1] : titleAttr || inner).slice(0, 180);
+    let title = marketPlain(nameHit ? nameHit[1] : titleAttr || inner);
+    /* عناوين بعض المتاجر بتبدأ بـ «Show details for» من نص الصورة. */
+    title = title.replace(/^(show details for|details for|view product|zum produkt|product)\s*[:\-]?\s*/i, "").slice(0, 180);
     if (!title || title.length < 6 || MARKET_JUNK_TITLE.test(title)) continue;
     anchors.push({ start: match.index, end: match.index + match[0].length, url: url.replace(/[?#].*$/, ""), title: title });
   }
@@ -2568,6 +2579,10 @@ function parseMarketTiles(html, base) {
     if (!price) {
       const hit = segment.match(MARKET_PRICE_RE);
       if (hit) price = moneyNumber(hit[1]);
+    }
+    if (!price) {
+      const pre = segment.match(MARKET_PRICE_PRE_RE);
+      if (pre) price = moneyNumber(pre[1]);
     }
     if (!price || price > 100000) continue;
     items.push({ title: anchor.title, price: price, currency: "EUR", url: anchor.url });
