@@ -12420,6 +12420,13 @@ html body > aside#cartDrawer.cart-drawer>.cdhead{position:sticky !important;top:
 #v3root#v3root #productDetail .detail-video-out img{
   display:block !important;width:100% !important;aspect-ratio:16/9 !important;object-fit:cover !important;
 }
+#v3root#v3root #productDetail .detail-video-out.is-bare{
+  display:flex !important;align-items:center !important;justify-content:center !important;gap:10px !important;
+  padding:26px 18px !important;background:#14181d !important;color:#fff !important;font-weight:900 !important;font-size:14px !important;
+}
+#v3root#v3root #productDetail .detail-video-out.is-bare .detail-video-play{
+  position:static !important;inset:auto !important;background:none !important;font-size:18px !important;
+}
 #v3root#v3root #productDetail .detail-video-play{
   position:absolute !important;inset:0 !important;display:flex !important;align-items:center !important;justify-content:center !important;
   font-size:34px !important;color:#fff !important;text-shadow:0 2px 10px rgba(0,0,0,.55) !important;

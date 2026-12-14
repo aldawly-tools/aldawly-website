@@ -2700,7 +2700,7 @@ const VIDEO_PLATFORMS = [
     match: u => (u.hostname === "youtu.be" && u.pathname.slice(1)) || (/(?:^|\.)youtube\.com$|(?:^|\.)youtube-nocookie\.com$/.test(u.hostname) && (u.searchParams.get("v") || (u.pathname.match(/\/(?:shorts|embed|live|v)\/([A-Za-z0-9_-]{6,})/) || [])[1])),
     embed: id => "https://www.youtube-nocookie.com/embed/" + id + "?rel=0" },
   { id: "tiktok", label: "تيك توك",
-    match: u => (/(?:^|\.)tiktok\.com$/.test(u.hostname) && (u.pathname.match(/\/video\/(\d{6,})/) || [])[1]),
+    match: u => (/(?:^|\.)(?:tiktok\.com|vt\.tiktok\.com|vm\.tiktok\.com)$/.test(u.hostname) && (u.pathname.match(/\/video\/(\d{6,})/) || [])[1]),
     embed: id => "https://www.tiktok.com/embed/v2/" + id },
   { id: "instagram", label: "إنستجرام",
     match: u => (/(?:^|\.)instagram\.com$/.test(u.hostname) && (u.pathname.match(/\/(?:reel|reels|p|tv)\/([A-Za-z0-9_-]{5,})/) || [])[1]),
@@ -2753,6 +2753,13 @@ async function handleAdminVideoLink(request, env) {
     const html = await response.text();
     clearTimeout(timer);
     meta = videoLinkMeta(html);
+    /* لينك تيك توك القصير (vt. / vm.) بيروح على اللينك الطويل: بناخد العنوان النهائي. */
+    if (platform && platform.id === "tiktok" && !id) {
+      const landedId = (String(response.url || "").match(/\/video\/(\d{6,})/) || [])[1] || "";
+      if (landedId) {
+        return visitJson({ url: raw, platform: "tiktok", platformLabel: "تيك توك", videoId: landedId, embedUrl: "https://www.tiktok.com/embed/v2/" + landedId, embeddable: true, title: meta.title, thumbnail: meta.thumbnail }, 200, request);
+      }
+    }
     /* تيك توك القصير (vm.tiktok.com) بيرجّع اللينك الطويل في الصفحة نفسها. */
     if (platform && platform.id === "tiktok" && !id) {
       const long = (html.match(/https:\/\/www\.tiktok\.com\/@[^"'\\ ]+\/video\/\d{6,}/) || [])[0] || "";

@@ -389,7 +389,14 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
         '<iframe src="' + escapeHtml(embed) + '" title="' + escapeHtml(String(video.title || name)) + '" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>' +
         caption + '</figure>';
       const thumb = String(video.thumbnail || "").trim();
-      if (!thumb) return "";
+      /* مفيش امبد ومفيش صورة: بنعرض لينك واضح بدل ما الفيديو يختفي من الصفحة خالص. */
+      if (!thumb) {
+        return '<figure class="detail-video is-link">' +
+          '<a class="detail-video-out is-bare" href="' + escapeHtml(url) + '" target="_blank" rel="noopener">' +
+            '<span class="detail-video-play" aria-hidden="true">▶</span>' +
+            '<b>شوف الفيديو على ' + escapeHtml(String(video.channel || "الموقع")) + '</b>' +
+          '</a>' + caption + '</figure>';
+      }
       return '<figure class="detail-video is-link">' +
         '<a class="detail-video-out" href="' + escapeHtml(url) + '" target="_blank" rel="noopener">' +
           '<img src="' + escapeHtml(thumb) + '" alt="' + escapeHtml(String(video.title || name)) + '" loading="lazy">' +
