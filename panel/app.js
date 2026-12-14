@@ -1238,10 +1238,16 @@ function videoQueryFor(product, override) {
   const part = String(product.partNumber || "").trim();
   const hay = [product.name, product.specs, product.desc].filter(Boolean).join(" ");
   /* رقم القطعة أو موديل لاتيني هو أقوى كلمة في البحث؛ الاسم العربي لوحده بيجيب نتائج بعيدة. */
-  const latin = (hay.match(/\b[A-Z]{1,5}[\s-]?\d{2,}[\w\s./-]{0,12}/) || [])[0] || "";
+  const latin = String((hay.match(/\b[A-Z]{1,5}[\s-]?\d{2,}[\w\s./-]{0,12}/) || [])[0] || "")
+    .replace(/https?:?/gi, " ").replace(/\s+/g, " ").trim();
   const bits = [brand, part, latin].map(value => String(value || "").trim()).filter(Boolean);
-  const query = bits.length ? bits.join(" ") : [brand, String(product.name || "").trim()].filter(Boolean).join(" ");
-  return query.replace(/\s+/g, " ").trim();
+  /* مفيش رقم ولا موديل لاتيني؟ الاسم العربي بيدخل البحث، وأول نتيجة بتتعرض معاينة برضه. */
+  if (!part && !latin) {
+    const words = String(product.name || "").replace(/[\u064B-\u0652]/g, "").split(/\s+/).filter(Boolean).slice(0, 7).join(" ");
+    if (words) bits.push(words);
+  }
+  const query = bits.join(" ").replace(/\s+/g, " ").trim();
+  return query || String(product.name || "").trim();
 }
 function videoLooksExact(query, candidate) {
   const tokens = String(query || "").toLowerCase().match(/[a-z0-9]{3,}/g) || [];
