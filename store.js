@@ -1017,13 +1017,11 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     }
   });
 
-  /* الكمية بأسلوب أهدى من «فاضل ٢ قطع»: آخر قطعة، آخر قطعتين، وآخر N قطع. */
+  /* الكمية المتبقية بكلمة واحدة صريحة: «المتبقي ٢». */
   function stockPhrase(count) {
     const n = Number(count);
     if (!Number.isFinite(n) || n <= 0) return "";
-    if (n === 1) return "آخر قطعة";
-    if (n === 2) return "آخر قطعتين";
-    return "آخر " + arabicDigits(n) + " قطع";
+    return "المتبقي " + arabicDigits(n);
   }
   let productSearchCache = new WeakMap();
   function renderProducts() {

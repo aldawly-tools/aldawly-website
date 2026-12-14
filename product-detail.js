@@ -393,7 +393,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       : stockKnown
         ? (item.stock === 0
           ? '<div class="detail-stock-status out">غير متوفر حاليًا — تواصل معنا لمعرفة موعد التوفر</div>'
-          : '<div class="detail-stock-status">' + (item.stock === 1 ? "آخر قطعة" : item.stock === 2 ? "آخر قطعتين" : "آخر " + arabicDigits(item.stock) + " قطع") + ' — يُرجى تأكيد التوفر عند الطلب</div>')
+          : '<div class="detail-stock-status">المتبقي ' + arabicDigits(item.stock) + ' — يُرجى تأكيد التوفر عند الطلب</div>')
         : "";
     const specsText = cleanProductCopy(item.specs || "");
     const specsRows = specsText.split("\n").map(function (line) {
