@@ -12276,3 +12276,66 @@ html body > aside#cartDrawer.cart-drawer>.cdhead{position:sticky !important;top:
     height: 22px !important;
   }
 }
+
+/* ---- the first screen has to hold a product ----
+   On the phone the header, the brands panel, eight category pills and the sort row pushed the first
+   card to the bottom of the screen. The brands panel and the sort share one line, the pills become a
+   single scrolling row, and the grid gets room at the bottom for the floating cart pill and the dock
+   so no buy row can ever land underneath them. */
+@media (max-width: 760px) {
+  #v3root#v3root .catalog-filters {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    grid-template-columns: none !important;
+  }
+  #v3root#v3root .catalog-results { display: contents !important; }
+
+  #v3root#v3root .brand-filter-panel {
+    order: 1 !important;
+    flex: 1 1 46% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 4px 8px !important;
+  }
+  #v3root#v3root .brand-filter-list,
+  #v3root#v3root .brand-filter-search { display: none !important; }
+  #v3root#v3root .brand-filter-heading { margin: 0 !important; }
+
+  #v3root#v3root .product-toolbar {
+    order: 2 !important;
+    flex: 1 1 46% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+  }
+  #v3root#v3root .product-toolbar-note { display: none !important; }
+  #v3root#v3root .product-sort-control { width: 100% !important; }
+
+  #v3root#v3root .filter-bar {
+    order: 3 !important;
+    flex: 0 0 100% !important;
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    gap: 8px !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    padding: 0 0 4px !important;
+    -webkit-overflow-scrolling: touch;
+  }
+  #v3root#v3root .filter-bar > * { flex: 0 0 auto !important; }
+
+  #v3root#v3root .category-filter-heading {
+    order: 4 !important;
+    flex: 0 0 100% !important;
+    margin: 0 !important;
+  }
+  #v3root#v3root .category-filter-hint { display: none !important; }
+
+  /* room for the floating cart pill and the bottom dock under the last card */
+  #v3root#v3root #productGrid {
+    order: 5 !important;
+    flex: 0 0 100% !important;
+    padding-bottom: 130px !important;
+  }
+  #v3root#v3root #productDetail { padding-bottom: 130px !important; }
+}

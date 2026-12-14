@@ -1021,7 +1021,10 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
   function stockPhrase(count) {
     const n = Number(count);
     if (!Number.isFinite(n) || n <= 0) return "";
-    return "المتبقي " + arabicDigits(n);
+    /* «المتبقي ٢» on every single product reads as a made-up number, so the count is only shown
+       when it actually says something: one or two left. Anything higher says «متوفر». */
+    if (n <= 2) return "المتبقي " + arabicDigits(n);
+    return "متوفر";
   }
   let productSearchCache = new WeakMap();
   function renderProducts() {
