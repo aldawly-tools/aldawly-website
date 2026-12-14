@@ -2422,13 +2422,15 @@ function parseAmazonSearch(html) {
 function parseBingLinks(html) {
   const out = [];
   const seen = {};
-  const re = /<h2><a[^>]+href="(https?:\/\/[^"]+)"[^>]*>([\s\S]{0,300}?)<\/a>/g;
-  let m;
-  while ((m = re.exec(html)) && out.length < 12) {
-    const link = m[1];
-    if (seen[link]) continue;
+  const blocks = html.split('<li class="b_algo"');
+  for (let i = 1; i < blocks.length && out.length < 12; i++) {
+    const block = blocks[i].slice(0, 4000);
+    const anchor = block.match(/<a[^>]+href="(https?:\/\/[^"]+)"[^>]*>([\s\S]{0,300}?)<\/a>/);
+    if (!anchor) continue;
+    const link = anchor[1];
+    if (seen[link] || /bing\.com|microsoft\.com|msn\.com/.test(link)) continue;
     seen[link] = 1;
-    out.push({ url: link, title: probePlain(m[2]).slice(0, 200) });
+    out.push({ url: link, title: probePlain(anchor[2]).slice(0, 200), text: probePlain(block).slice(0, 240) });
   }
   return out;
 }
@@ -2465,6 +2467,16 @@ async function handleMarketProbe(request) {
       const response = await probeFetch(target);
       const html = await response.text();
       return visitJson({ mode: mode, target: target, status: response.status, ms: Date.now() - started, len: html.length, links: parseBingLinks(html) }, 200, request);
+    } catch (error) { return visitJson({ mode: mode, error: safeErrorMessage(error) }, 200, request); }
+  }
+  if (mode === "slice") {
+    const target = url.searchParams.get("u") || "";
+    const needle = url.searchParams.get("needle") || "b_algo";
+    try {
+      const response = await probeFetch(target);
+      const html = await response.text();
+      const at = html.indexOf(needle);
+      return visitJson({ mode: mode, status: response.status, len: html.length, found: at, slice: at >= 0 ? html.slice(at, at + 2500) : html.slice(0, 1200) }, 200, request);
     } catch (error) { return visitJson({ mode: mode, error: safeErrorMessage(error) }, 200, request); }
   }
   if (mode === "page") {
