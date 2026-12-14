@@ -2868,10 +2868,15 @@ async function handleAdminVideoSearch(request, env) {
   });
   /* بحث ديلي موشن واسع: بيرجّع أي حاجة فيها كلمة من الكلمة. بنسيب بس اللي عنوانه فيه
      كلمة مميزة من بحثه (ماركة أو رقم موديل)، عشان ما نعرضش فيديو مالوش علاقة. */
-  const tokens = query.toLowerCase().split(/\s+/).filter(word => word.length >= 4 || /\d/.test(word));
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  const brand = words.find(word => /[a-z]/.test(word) && word.length >= 3) || "";
+  /* رقم الموديل زي ما هو مكتوب، وكمان من غير مسافات، عشان «87 01 250» تتقري «8701250». */
+  const code = (query.match(/\d[\d\s./-]{3,}/g) || []).map(part => part.replace(/[^\d]/g, "")).filter(part => part.length >= 4);
   const relevant = items.filter(item => {
     const title = String(item.title || "").toLowerCase();
-    return !tokens.length || tokens.some(word => title.indexOf(word) !== -1);
+    const digits = title.replace(/[^\d]/g, "");
+    if (brand && title.indexOf(brand) !== -1) return true;
+    return code.some(part => digits.indexOf(part) !== -1);
   });
   /* كل نتيجة بتفضل على منصتها، وبنخلطهم بترتيب البحث بتاع كل منصة. */
   const ordered = [];
