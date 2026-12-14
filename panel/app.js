@@ -2472,7 +2472,8 @@ async function runImport(setStatus) {
     const filled = [];
     if (!String(product.name || "").trim() && (imported.nameArabic || imported.name)) { product.name = imported.nameArabic || imported.name; filled.push("الاسم"); }
     if (!String(product.brand || "").trim() && imported.brand) { product.brand = imported.brand; filled.push("الماركة"); }
-    if (!String(product.price || "").trim() && imported.price) { product.price = String(imported.price); filled.push("السعر"); }
+    /* سعر المتجر التاني مش سعره هو: بنقوله الرقم بس، ومش بنحطه في خانة السعر. */
+
     const description = imported.descriptionArabic || imported.description || "";
     if (description && !String(product.desc || "").trim()) { product.desc = tidyDescription(description); filled.push("الوصف"); }
     const specs = (imported.specsArabic && imported.specsArabic.length ? imported.specsArabic : imported.specs) || [];
@@ -2492,7 +2493,8 @@ async function runImport(setStatus) {
     const parts = [];
     parts.push(filled.length ? "تم جلب: " + filled.join(" و") + ". راجع كل خانة قبل الحفظ." : "الصفحة اتقرأت بس مفيش بيانات جديدة تتضاف للخانات الفاضية.");
     if (data.translation && data.translation.ok === false) parts.push("الترجمة مش متاحة دلوقتي، فالنص الأصلي اتحط زي ما هو.");
-    if (!imported.price) parts.push("السعر مش منشور على الصفحة.");
+    if (imported.price) parts.push("السعر على الصفحة: " + imported.price + " — سعر المتجر صاحب الصفحة، مش سعرك، فمش اتحط في خانة السعر.");
+    else parts.push("السعر مش منشور على الصفحة.");
     if (node) { node.textContent = parts.join(" "); node.className = "status ok"; }
   } catch (error) {
     setStatus(error && error.message ? error.message : "تعذر جلب البيانات.", "err");
