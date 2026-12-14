@@ -2741,27 +2741,6 @@ async function handleAdminVideoSearch(request, env) {
   return visitJson({ query, items, blocked }, 200, request);
 }
 
-/* GET /api/admin/market-probe?q=... — owner only. مؤقت: بيسأل كل متجر معتمد ويقول ردّ بكام
-   سعر مقروء، عشان نعرف من المتاجر اللي بنقدر نقراها فعلاً من السيرفر. بيتشال في النشر اللي بعده. */
-async function handleAdminMarketProbe(request, env) {
-  const auth = await adminEmailFromRequest(request);
-  if (auth.error) return visitJson({ error: auth.error }, auth.status || 401, request);
-  const url = new URL(request.url);
-  const query = String(url.searchParams.get("q") || "").trim().replace(/\s+/g, " ").slice(0, 120);
-  if (query.length < 3) return visitJson({ error: "اكتب كلمة بحث أطول من كده." }, 400, request);
-  const results = await Promise.all(MARKET_SOURCES.map(source => readMarketSource(source, query)));
-  return visitJson({ query: query, results: results.map(entry => ({
-    id: entry.source.id,
-    label: entry.source.label,
-    status: entry.status,
-    bytes: entry.bytes,
-    items: entry.items.length,
-    blocked: !!entry.blocked,
-    error: entry.error || "",
-    sample: entry.items.slice(0, 2).map(item => ({ title: String(item.title || "").slice(0, 70), price: item.price, url: String(item.url || "").slice(0, 100) }))
-  })) }, 200, request);
-}
-
 async function handleAdminMarket(request, env) {
   const auth = await adminEmailFromRequest(request);
   if (auth.error) return visitJson({ error: auth.error }, auth.status || 401, request);
@@ -5570,7 +5549,6 @@ async function serveStore(request, env, ctx) {
     if (url.pathname === "/api/notify-order") return handleNotifyOrder(request, env, ctx);
     if (url.pathname === "/api/shipping") return handleShipping(request);
     if (url.pathname === "/api/admin/market") return handleAdminMarket(request, env);
-    if (url.pathname === "/api/admin/market-probe") return handleAdminMarketProbe(request, env);
     if (url.pathname === "/api/admin/video-search") return handleAdminVideoSearch(request, env);
     if (url.pathname === "/api/store-status") return handleStoreStatus(request, env);
     if (url.pathname === "/api/admin/store-status") return handleAdminStoreStatus(request, env);
