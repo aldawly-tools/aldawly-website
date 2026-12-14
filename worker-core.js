@@ -2799,6 +2799,57 @@ async function handleAdminVideoLink(request, env) {
 /* GET /api/admin/market?q=...&force=1 — owner only. European shops only: no Egyptian source. */
 /* فيديو المنتج: البحث بيتعمل من السيرفر لأن المتصفح مش مسموح له يقرا يوتيوب،
    والسيرفر بيرجّع اللي يوتيوب رجّعه بالحرف: المعرّف والعنوان والقناة. مفيش فيديو من عندنا. */
+async function readYouTubeSearch(query) {
+  const target = "https://www.youtube.com/results?hl=de&gl=DE&search_query=" + encodeURIComponent(query);
+  const response = await fetch(target, {
+    headers: {
+      "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+      "accept-language": "de,en;q=0.8"
+    }
+  });
+  const html = await response.text();
+  const match = html.match(/var ytInitialData\s*=\s*(\{[\s\S]*?\});<\/script>/);
+  if (!match) return { blocked: true, items: [] };
+  const data = JSON.parse(match[1]);
+  const found = [];
+  const walk = node => {
+    if (!node || found.length >= 6) return;
+    if (Array.isArray(node)) { node.forEach(walk); return; }
+    if (typeof node !== "object") return;
+    if (node.videoRenderer) {
+      const video = node.videoRenderer;
+      const title = (video.title && video.title.runs ? video.title.runs.map(run => run.text).join("") : "") || "";
+      const channel = (video.ownerText && video.ownerText.runs ? video.ownerText.runs.map(run => run.text).join("") : "")
+        || (video.longBylineText && video.longBylineText.runs ? video.longBylineText.runs.map(run => run.text).join("") : "");
+      if (video.videoId && title) {
+        found.push({
+          platform: "youtube", platformLabel: "يوتيوب", id: String(video.videoId),
+          title: String(title).slice(0, 140), channel: String(channel).slice(0, 80),
+          url: "https://www.youtube.com/watch?v=" + video.videoId,
+          embedUrl: "https://www.youtube-nocookie.com/embed/" + video.videoId + "?rel=0",
+          thumbnail: "https://i.ytimg.com/vi/" + video.videoId + "/hqdefault.jpg"
+        });
+      }
+    }
+    Object.keys(node).forEach(key => walk(node[key]));
+  };
+  walk(data);
+  return { blocked: false, items: found };
+}
+/* ديلي موشن: بحث عام مفتوح بيرجّع المعرّف والعنوان والصورة، والامبد بتاعه ثابت. */
+async function readDailymotionSearch(query) {
+  const target = "https://api.dailymotion.com/videos?search=" + encodeURIComponent(query) + "&fields=id,title,url,thumbnail_360_url,duration,owner.screenname&limit=6";
+  const response = await fetch(target, { headers: { accept: "application/json" } });
+  const data = await response.json();
+  return { blocked: false, items: (data.list || []).map(video => ({
+    platform: "dailymotion", platformLabel: "ديلي موشن", id: String(video.id || ""),
+    title: String(video.title || "").slice(0, 140),
+    channel: String((video["owner.screenname"] || video.owner || "")).slice(0, 80),
+    url: String(video.url || ("https://www.dailymotion.com/video/" + video.id)),
+    embedUrl: "https://www.dailymotion.com/embed/video/" + video.id,
+    thumbnail: String(video.thumbnail_360_url || "")
+  })).filter(video => video.id && video.title) };
+}
 async function handleAdminVideoSearch(request, env) {
   const auth = await adminEmailFromRequest(request);
   if (auth.error) return visitJson({ error: auth.error }, auth.status || 401, request);
@@ -2806,43 +2857,23 @@ async function handleAdminVideoSearch(request, env) {
   const url = new URL(request.url);
   const query = String(url.searchParams.get("q") || "").trim().replace(/\s+/g, " ").slice(0, 140);
   if (query.length < 3) return visitJson({ error: "اسم المنتج قصير على البحث." }, 400, request);
-  let items = [];
-  let blocked = false;
-  try {
-    const target = "https://www.youtube.com/results?hl=de&gl=DE&search_query=" + encodeURIComponent(query);
-    const response = await fetch(target, {
-      headers: {
-        "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
-        "accept-language": "de,en;q=0.8"
-      }
+  const settled = await Promise.allSettled([readYouTubeSearch(query), readDailymotionSearch(query)]);
+  const items = [];
+  const blockedSources = [];
+  settled.forEach((result, index) => {
+    const label = index === 0 ? "يوتيوب" : "ديلي موشن";
+    if (result.status !== "fulfilled") { blockedSources.push(label); return; }
+    if (result.value.blocked) blockedSources.push(label);
+    result.value.items.forEach(item => items.push(item));
+  });
+  /* كل نتيجة بتفضل على منصتها، وبنخلطهم بترتيب البحث بتاع كل منصة. */
+  const ordered = [];
+  for (let i = 0; i < 6; i++) {
+    settled.forEach(result => {
+      if (result.status === "fulfilled" && result.value.items[i]) ordered.push(result.value.items[i]);
     });
-    const html = await response.text();
-    const match = html.match(/var ytInitialData\s*=\s*(\{[\s\S]*?\});<\/script>/);
-    if (!match) {
-      blocked = true;
-    } else {
-      const data = JSON.parse(match[1]);
-      const found = [];
-      const walk = node => {
-        if (!node || found.length >= 12) return;
-        if (Array.isArray(node)) { node.forEach(walk); return; }
-        if (typeof node !== "object") return;
-        if (node.videoRenderer) {
-          const video = node.videoRenderer;
-          const title = (video.title && video.title.runs ? video.title.runs.map(run => run.text).join("") : "") || "";
-          const channel = (video.ownerText && video.ownerText.runs ? video.ownerText.runs.map(run => run.text).join("") : "")
-            || (video.longBylineText && video.longBylineText.runs ? video.longBylineText.runs.map(run => run.text).join("") : "");
-          if (video.videoId && title) found.push({ id: String(video.videoId), title: String(title).slice(0, 140), channel: String(channel).slice(0, 80) });
-        }
-        Object.keys(node).forEach(key => walk(node[key]));
-      };
-      walk(data);
-      items = found.slice(0, 6);
-    }
-  } catch (error) {
-    blocked = true;
   }
-  return visitJson({ query, items, blocked }, 200, request);
+  return visitJson({ query: query, items: ordered.slice(0, 8), blockedSources: blockedSources, blocked: ordered.length === 0 && blockedSources.length > 0 }, 200, request);
 }
 
 async function handleAdminMarket(request, env) {
@@ -2899,7 +2930,12 @@ async function handleAdminMarket(request, env) {
   }
   /* لينك واحد لكل سعر عشان نقدر نفتحه، والأرخص الأول. */
   const seenUrl = {};
-  items = items.filter(item => item.url && !seenUrl[item.url] && (seenUrl[item.url] = 1)).sort((a, b) => a.price - b.price).slice(0, 18);
+  const unique = items.filter(item => item.url && !seenUrl[item.url] && (seenUrl[item.url] = 1)).sort((a, b) => a.price - b.price);
+  /* السقف بيحمي الصفحة من قايمة طويلة، بس مش من حقّه يشيل المتجر اللي سعره اتصحّح
+     للضريبة. فبنحفظ مكان لمحلات الضريبة الأول، وبعدين نكمّل بالأرخص. */
+  const vatItems = unique.filter(item => item.vatAdded).slice(0, 4);
+  const rest = unique.filter(item => vatItems.indexOf(item) === -1).slice(0, 26);
+  items = vatItems.concat(rest).sort((a, b) => a.price - b.price);
   const fx = await readEuroRate(env);
   items = items.map(item => Object.assign({}, item, {
     priceEgp: fx.rate > 0 ? Math.round(item.price * fx.rate) : 0

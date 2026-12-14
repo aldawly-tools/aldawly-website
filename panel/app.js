@@ -1074,12 +1074,29 @@ function marketResultsHtml(product, data) {
       '<button class="btn ghost wide" type="button" data-market-refresh="' + esc(idOf(product)) + '">حدّث النتائج</button>' +
     "</div>";
 }
+/* الاسم عربي ومفيش موديل لاتيني: البحث بمجرد الماركة بيرجّع كلام مالوش علاقة مرتّب بالسعر،
+   وده أسوأ من إننا نسأله. بنسأله رقم القطعة وبندور بيه. */
+function marketNeedsModel(product) {
+  const name = String(panelProductName(product.name || "") || "");
+  const brand = String(product.brand || "").trim();
+  const latin = name.match(/[A-Za-z][A-Za-z0-9./-]{1,}/g) || [];
+  const beyondBrand = latin.filter(word => word.toLowerCase() !== brand.toLowerCase());
+  return !beyondBrand.length;
+}
+function marketAskHtml(product) {
+  return '<div class="mkt-ask"><b>الاسم عربي ومفيش موديل — اكتب رقم القطعة</b>' +
+    '<p class="hint">بمجرد الماركة المتاجر بترجّع حاجات مالهاش علاقة، وأرقام مرتّبة بالسعر مش مقارنة. اكتب رقم القطعة أو الموديل اللي مكتوب على العلبة.</p>' +
+    '<label class="flabel" for="marketQ">رقم القطعة</label>' +
+    '<input class="finput" id="marketQ" placeholder="مثال: 87 01 250" dir="ltr">' +
+    '<div class="psheet-actions"><button class="btn primary wide" type="button" data-market-search="' + esc(idOf(product)) + '">دوّر بالرقم ده</button></div></div>';
+}
 async function loadMarket(id, options) {
   const product = state.products.find(item => idOf(item) === String(id));
   const body = document.getElementById("marketBody");
   if (!product || !body) return;
+  if (!(options && options.query) && marketNeedsModel(product)) { body.innerHTML = marketAskHtml(product); return; }
   const query = String((options && options.query) || marketQueryFor(product) || "").trim();
-  if (query.length < 3) { body.innerHTML = '<div class="err">اسم المنتج مش كفاية للبحث. اكتب كلمة أكبر تحت.</div>'; return; }
+  if (query.length < 3) { body.innerHTML = marketAskHtml(product); return; }
   body.innerHTML = '<p class="status">بيدوّر على «' + esc(query) + '»…</p>';
   try {
     const response = await fetchWithTimeout("/api/admin/market?q=" + encodeURIComponent(query) + (options && options.force ? "&force=1" : ""),
@@ -1315,7 +1332,7 @@ function videoLooksExact(query, candidate) {
   return tokens.every(token => hay.indexOf(token) !== -1);
 }
 function videoPlayerHtml(video) {
-  const src = videoEmbedUrl(video && video.url);
+  const src = String((video && video.embedUrl) || "").trim() || videoEmbedUrl(video && video.url);
   if (!src) return "";
   return '<div class="vframe"><iframe src="' + esc(src) + '" title="' + esc(String(video.title || "فيديو المنتج")) +
     '" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>';
@@ -1348,7 +1365,7 @@ function videoCard(product, editor) {
   const error = editor.videoError || "";
   const query = editor.videoQuery !== undefined ? editor.videoQuery : videoQueryFor(product);
   const candidateHtml = candidates.map((candidate, index) =>
-    '<div class="vprev"><span class="vtag">' + (index === 0 ? "الاقتراح الأول" : "بديل " + index) + "</span>" +
+    '<div class="vprev"><span class="vtag">' + (candidate.platformLabel ? candidate.platformLabel + " · " : "") + (index === 0 ? "الاقتراح الأول" : "بديل " + index) + "</span>" +
       videoPlayerHtml(candidate) +
       '<div class="vmeta"><b>' + esc(candidate.title) + "</b>" + (candidate.channel ? "<span>قناة " + esc(candidate.channel) + "</span>" : "") + "</div>" +
       '<div class="vrow"><span class="vbadge ' + (candidate.exact ? "ok" : "warn") + '">' + (candidate.exact ? "مطابق للقطعة" : "مش متأكد إنه نفس القطعة — راجعه") + "</span>" +
@@ -1650,12 +1667,21 @@ function wireEditor() {
       const items = Array.isArray(payload.items) ? payload.items : [];
       if (!state.editor) return;
       state.editor.videoCandidates = items.map(item => ({
-        url: "https://www.youtube.com/watch?v=" + item.id,
+        url: item.url || ("https://www.youtube.com/watch?v=" + item.id),
         title: item.title,
         channel: item.channel,
+        platform: item.platform || "youtube",
+        platformLabel: item.platformLabel || "يوتيوب",
+        embedUrl: item.embedUrl || "",
+        thumbnail: item.thumbnail || "",
         exact: videoLooksExact(query, item)
       }));
-      if (!items.length) state.editor.videoError = payload.blocked ? "يوتيوب مش راضي يرد دلوقتي. جرّب تاني." : "مفيش نتايج للبحث ده. عدّل الكلمة وجرّب.";
+      if (!items.length) {
+        const refused = (payload.blockedSources || []).join(" و");
+        state.editor.videoError = payload.blocked
+          ? (refused || "المنصات") + " مش راضية ترد دلوقتي. جرّب تاني."
+          : "مفيش نتايج للبحث ده. عدّل الكلمة وجرّب.";
+      }
     } catch (error) {
       if (state.editor) state.editor.videoError = "تعذر البحث: " + (error && error.message ? error.message : "خطأ");
     } finally {
@@ -1720,7 +1746,10 @@ function wireEditor() {
     const candidate = (state.editor.videoCandidates || [])[index];
     if (!candidate) return;
     const id = state.editor.id;
-    state.editor.video = { url: candidate.url, title: candidate.title, channel: candidate.channel };
+    state.editor.video = {
+      url: candidate.url, title: candidate.title, channel: candidate.channel,
+      platform: candidate.platform || "", embedUrl: candidate.embedUrl || "", thumbnail: candidate.thumbnail || ""
+    };
     state.editor.videoCandidates = [];
     state.editor.dirty = true;
     if (!id) { render(); toast("الفيديو هينشر مع حفظ المنتج.", "ok"); return; }
