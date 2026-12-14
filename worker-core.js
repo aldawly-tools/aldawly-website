@@ -233,7 +233,7 @@ function catalogueNameKey(value) {
 }
 /* Fields a bulk or delete update may change. Everything else in the file is left exactly as
    it is, so a bulk price run cannot quietly rewrite a name or an image. */
-const CATALOGUE_PATCH_FIELDS = ["name","brand","brandLogoImageId","cat","catGroup","desc","specs","price","stock","discountPercent","saleByPiece","bulkDiscountStartsAt","bulkDiscountEndsAt","offerTimerEnabled","offerEndsAt","icon","featured","featuredOrder","availability","hiddenFromStore","image","imageId","imageIds","barcode","partNumber","ean","tasks","video"];
+const CATALOGUE_PATCH_FIELDS = ["name","brand","brandLogoImageId","cat","catGroup","desc","specs","price","stock","discountPercent","saleByPiece","bulkDiscountStartsAt","bulkDiscountEndsAt","offerTimerEnabled","offerEndsAt","icon","featured","featuredOrder","availability","hiddenFromStore","image","imageId","imageIds","barcode","partNumber","ean","tasks","video","intlDecision"];
 const PRODUCT_IMAGE_PATH_PREFIX = "assets/products/";
 
 async function commitCatalogFile(env, products, message) {
@@ -4141,14 +4141,20 @@ async function handleAdminCatalogUpdate(request, env, url) {
     const stored = await readCatalogFromGitHub(env);
     const byId = new Map(stored.products.map(function (item) { return [String(item._docId || item.id), item]; }));
     let changed = 0;
+    const unsupported = new Set();
     for (const patch of patches) {
       const target = byId.get(String(patch && patch.id));
       if (!target) continue;
       const fields = patch && patch.fields && typeof patch.fields === "object" ? patch.fields : {};
+      let applied = 0;
       for (const key of Object.keys(fields)) {
-        if (CATALOGUE_PATCH_FIELDS.indexOf(key) === -1) continue;
+        if (CATALOGUE_PATCH_FIELDS.indexOf(key) === -1) { unsupported.add(key); continue; }
         target[key] = fields[key];
+        applied++;
       }
+      /* A patch whose every field was refused is not a change: reporting ok there would tell
+         the panel a save landed when nothing was written. */
+      if (!applied) continue;
       target.updatedAt = new Date().toISOString();
       changed++;
     }
@@ -4158,7 +4164,7 @@ async function handleAdminCatalogUpdate(request, env, url) {
       products = products.filter(function (item) { return deletes.indexOf(String(item._docId || item.id)) === -1; });
       changed += before - products.length;
     }
-    if (!changed) return json({error:"مفيش منتج مطابق في الملف."},404);
+    if (!changed) return json({error: unsupported.size ? ("حقل غير مدعوم: " + Array.from(unsupported).join(", ")) : "مفيش منتج مطابق في الملف."}, unsupported.size ? 400 : 404);
     products = products.filter(function (item) { return item && String(item.name || "").trim(); });
     products.sort(function (a,b) { return String(a.name).localeCompare(String(b.name), "ar"); });
     const commit = await commitCatalogFile(env, products, String(body.message || "Catalogue update").slice(0, 120));
