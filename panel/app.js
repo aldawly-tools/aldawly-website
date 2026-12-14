@@ -1358,6 +1358,14 @@ function videoLinkPreview(editor) {
     '<div class="vrow"><a class="btn ghost small" href="' + esc(link.url) + '" target="_blank" rel="noopener">افتح اللينك</a>' +
     '<button class="btn primary small" type="button" data-video-link-approve="1">اعتمد الصورة واللينك</button></div></div>';
 }
+/* نفس سؤال أسعار السوق: الاسم عربي ومفيش موديل لاتيني، فالبحث بالعربي في يوتيوب وديلي موشن
+   بيرجّع صفر. بنسأله رقم القطعة الأول، ولينك اللزق تحت متاح برضه. */
+function videoNeedsModel(product) {
+  const name = String(panelProductName(product.name || "") || "");
+  const brand = String(product.brand || "").trim();
+  const latin = name.match(/[A-Za-z][A-Za-z0-9./-]{1,}/g) || [];
+  return !latin.filter(word => word.toLowerCase() !== brand.toLowerCase()).length;
+}
 function videoCard(product, editor) {
   const approved = editor.video || null;
   const candidates = Array.isArray(editor.videoCandidates) ? editor.videoCandidates : [];
@@ -1385,10 +1393,16 @@ function videoCard(product, editor) {
       '<button class="btn ghost small" id="videoLinkCheck" type="button"' + (editor.videoLinkBusy ? " disabled" : "") + ">" + (editor.videoLinkBusy ? "بنتأكد…" : "اعرف اللينك") + "</button></div>" +
       videoLinkPreview(editor) +
     "</div>" +
-    '<label class="flabel" for="videoQuery">أو بندور بإيه</label>' +
-    '<input class="finput" id="videoQuery" type="text" value="' + esc(query) + '" placeholder="ماركة ورقم القطعة">' +
-    '<button class="btn ' + (candidates.length || approved ? "ghost" : "primary") + ' wide" id="videoFind" type="button"' + (busy ? " disabled" : "") + ">" +
-      (busy ? "بندور…" : (candidates.length || approved ? "دور على فيديو تاني" : "هات الفيديو")) + "</button>" +
+    (videoNeedsModel(product) && editor.videoQuery === undefined && !candidates.length
+      ? '<div class="mkt-ask"><b>الاسم عربي ومفيش موديل — اكتب رقم القطعة</b>' +
+        '<p class="hint">يوتيوب وديلي موشن مابيدوّروش بالعربي، فالاسم لوحده بيرجّع صفر. اكتب رقم القطعة أو الموديل اللي على العلبة، أو الصق لينك فوق.</p>' +
+        '<label class="flabel" for="videoQuery">رقم القطعة</label>' +
+        '<input class="finput" id="videoQuery" type="text" value="" placeholder="مثال: 87 01 250" dir="ltr">' +
+        '<button class="btn primary wide" id="videoFind" type="button"' + (busy ? " disabled" : "") + ">" + (busy ? "بندور…" : "هات الفيديو") + "</button></div>"
+      : '<label class="flabel" for="videoQuery">أو بندور بإيه</label>' +
+        '<input class="finput" id="videoQuery" type="text" value="' + esc(query) + '" placeholder="ماركة ورقم القطعة">' +
+        '<button class="btn ' + (candidates.length || approved ? "ghost" : "primary") + ' wide" id="videoFind" type="button"' + (busy ? " disabled" : "") + ">" +
+          (busy ? "بندور…" : (candidates.length || approved ? "دور على فيديو تاني" : "هات الفيديو")) + "</button>") +
     (error ? '<p class="status err">' + esc(error) + "</p>" : "") +
     candidateHtml +
     (candidates.length ? '<p class="hint">الاقتراحات دي من يوتيوب زي ما هي. اختار اللي يطابق القطعة بالظبط؛ اللي مش متأكد منه مكتوب عليه.</p>' : "") +
@@ -1653,7 +1667,13 @@ function wireEditor() {
   $("#videoFind")?.addEventListener("click", async () => {
     if (!state.editor || state.editor.videoBusy) return;
     const box = $("#videoQuery");
-    const query = String(box && box.value || "").trim() || videoQueryFor(state.editor.product || {});
+    const typed = String(box && box.value || "").trim();
+    if (!typed && videoNeedsModel(state.editor.product || {})) {
+      state.editor.videoError = "اكتب رقم القطعة الأول، أو الصق لينك الفيديو.";
+      render();
+      return;
+    }
+    const query = typed || videoQueryFor(state.editor.product || {});
     state.editor.videoQuery = query;
     state.editor.videoBusy = true;
     state.editor.videoError = "";
@@ -4342,7 +4362,7 @@ function pageNameFor(path) {
   if (key === "/admin" || key === "/panel") return "لوحة الإدارة";
   if (key === "/brands") return "الماركات";
   if (/^\/brands\/[^/]+$/.test(key)) return "صفحة ماركة";
-  if (key === "/stock") return "المخزون";
+  if (key === "/stock") return "الكمية";
   if (key === "/offers-share") return "صفحة العروض";
   if (key === "/assistant" || key === "/advisor") return "المساعد";
   if (key === "/scan") return "المسح";
