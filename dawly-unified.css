@@ -12297,8 +12297,22 @@ html body > aside#cartDrawer.cart-drawer>.cdhead{position:sticky !important;top:
     margin: 0 !important;
     padding: 4px 8px !important;
   }
-  html body#v3root#v3root#v3root .brand-filter-list,
-  html body#v3root#v3root#v3root .brand-filter-search { display: none !important; }
+  /* The list is hidden only while the panel is shut. Once he taps the control the panel takes
+     the whole row and the brands show under it, or the tap looks like it did nothing. */
+  html body#v3root#v3root#v3root .brand-filter-panel:not(.qs-open) .brand-filter-list,
+  html body#v3root#v3root#v3root .brand-filter-panel:not(.qs-open) .brand-filter-search { display: none !important; }
+  html body#v3root#v3root#v3root .brand-filter-panel.qs-open { grid-column: 1 / -1 !important; }
+  html body#v3root#v3root#v3root .brand-filter-panel.qs-open .brand-filter-search {
+    display: flex !important; margin: 8px 0 6px !important;
+  }
+  html body#v3root#v3root#v3root .brand-filter-panel.qs-open .brand-filter-list {
+    display: flex !important; flex-direction: column !important;
+    gap: 6px !important; max-height: 52vh !important; overflow-y: auto !important;
+    margin: 0 !important; padding: 0 0 4px !important;
+  }
+  html body#v3root#v3root#v3root .brand-filter-panel.qs-open .brand-filter-option {
+    width: 100% !important; flex: 0 0 auto !important;
+  }
   html body#v3root#v3root#v3root .brand-filter-heading { margin: 0 !important; }
   html body#v3root#v3root#v3root .product-toolbar {
     grid-column: 2 / 3 !important;
