@@ -63,7 +63,12 @@
       "other"
     ],
     "_docId": "97",
-    "stock": 2
+    "stock": 2,
+    "video": {
+      "url": "https://www.youtube.com/watch?v=WS03SeNnXb4",
+      "channel": "Parkett.at",
+      "title": "Konturenlehre richtig benutzen"
+    }
   },
   {
     "catGroup": "العدد اليدوية",
@@ -126,7 +131,12 @@
     ],
     "id": 57,
     "bulkDiscountEndsAt": null,
-    "_docId": "57"
+    "_docId": "57",
+    "video": {
+      "url": "https://www.youtube.com/watch?v=uvTfQP8YnBQ",
+      "channel": "Würth Österreich",
+      "title": "Würth Diamanttrennscheibe"
+    }
   },
   {
     "name": "الأداة التي تختصر عليك الوقت… وتضاعف دقتك في الشغل!",
@@ -230,7 +240,12 @@
     "brand": "wurth",
     "saleByPiece": false,
     "image": "",
-    "_docId": "121"
+    "_docId": "121",
+    "video": {
+      "url": "https://www.youtube.com/watch?v=1Uh3jbbtDa4",
+      "channel": "osi",
+      "title": "Würth Wellrohrsystem Anwendungsvideo"
+    }
   },
   {
     "imageIds": [
@@ -263,7 +278,12 @@
     "offerEndsAt": null,
     "featured": false,
     "_docId": "81",
-    "stock": 2
+    "stock": 2,
+    "video": {
+      "url": "https://www.youtube.com/watch?v=KXOjw94WveA",
+      "channel": "Würth France",
+      "title": "Enrouleur de sécurité air comprimé DSA-S"
+    }
   },
   {
     "catGroup": "العدد اليدوية",
@@ -296,7 +316,12 @@
     ],
     "cat": "بنس وقواطع وكماشات",
     "_docId": "100",
-    "stock": 2
+    "stock": 2,
+    "video": {
+      "url": "https://www.youtube.com/watch?v=2kfP1dfUOLg",
+      "channel": "osi",
+      "title": "Würth AG 5964 094 803 Handniet Setzzange Anwendung"
+    }
   },
   {
     "offerEndsAt": null,
@@ -332,7 +357,12 @@
       "other"
     ],
     "stock": 2,
-    "_docId": "32"
+    "_docId": "32",
+    "video": {
+      "url": "https://www.youtube.com/watch?v=ti9Pfhht0lM",
+      "channel": "KNIPEX",
+      "title": "KNIPEX Cobra® High-Tech Water Pump Pliers Family"
+    }
   },
   {
     "updatedAt": "2026-12-14T18:21:33.453Z",
@@ -386,7 +416,12 @@
     "stock": 2,
     "availability": "available",
     "hiddenFromStore": false,
-    "featuredOrder": 0
+    "featuredOrder": 0,
+    "video": {
+      "url": "https://www.youtube.com/watch?v=BeFUEmjBJKc",
+      "channel": "GESIPA",
+      "title": "Blind rivet setting process"
+    }
   },
   {
     "saleByPiece": false,
@@ -422,7 +457,12 @@
     "brand": "GESIPA",
     "_docId": "43",
     "brandLogoImageId": "brand_logo_gesipa",
-    "stock": 2
+    "stock": 2,
+    "video": {
+      "url": "https://www.youtube.com/watch?v=PVqm_nsJ7uU",
+      "channel": "Татко Онлайн",
+      "title": "Gesipa GBM-10"
+    }
   },
   {
     "id": 103,
@@ -485,7 +525,12 @@
     "name": "بنط عاليه الجوده مصنوع من التيتانيوم من شركه wurth الالمانيه*  55   قطعه    *Qualité: ZEBRA-Premium",
     "desc": "بنط عاليه الجوده مصنوع من التيتانيوم من شركه wurth الالمانيه*\n\n55   قطعه  \n\n*Qualité: ZEBRA-Premium\n\n*تحمل عالى السرعة اثناء الحفر الدقيق*\n\n* تستخدم فى الشنيور والدريل والمتقاب وماكينة الخراطة *\n\n* مقومة للفولاذ المقاوم للصدأ*\n\n*قدرة التصاق ممتازة لزيوت التشحيم والتبريد وتقليل مخاطر التراكم  المقاومه  للحرارة والتيتانيوم.*\n*\n* قوة الحفر تصل إلى 850 نيوتن / متر مربع*\n\n* مقاسات.......\n\nوتعمل ايضا في الفولاذ الإنشائي العام ، فولاذ التبريد غير المخلوط ، الحديد الزهر ، حديد الدكتايل ، الحديد الزهر القابل للذوبان ، سبائك المغنيسيوم ، النحاس ، سبائك منخفضة ، النحاس ، قصيرة التكسير ، النحاس ، طويل التكسير ، البلاستيك ، المقوى، البلاستيك واللدائن الحرارية\n\n* ميزه التوسيع التلقائى  دون الضغط  ، حتى على الأسطح المنحنية\n\n*أسرع بنسبة تصل إلى 50٪ من المثاقب التقليدية /حماية اثناء الحفر من التلف",
     "cat": "بنط وريش تخريم",
-    "_docId": "37"
+    "_docId": "37",
+    "video": {
+      "url": "https://www.youtube.com/watch?v=vvNXEa7MY7o",
+      "channel": "Würth Ireland",
+      "title": "HSS Würth Drill Bits Unboxing"
+    }
   },
   {
     "updatedAt": "2026-12-14T18:21:33.453Z",
@@ -515,7 +560,12 @@
     "featuredOrder": 0,
     "barcode": "DL00000083",
     "_docId": "83",
-    "stock": 2
+    "stock": 2,
+    "video": {
+      "url": "https://www.youtube.com/watch?v=XTGu-i_dkD0",
+      "channel": "Würth Deutschland",
+      "title": "Würth Präzisions-Holzspiralbohrer HSCO"
+    }
   },
   {
     "updatedAt": "2026-12-14T18:21:33.453Z",
@@ -544,7 +594,12 @@
     "brandLogoImageId": "brand_logo_wurth",
     "imageId": "77_1795147496002_0",
     "_docId": "77",
-    "stock": 2
+    "stock": 2,
+    "video": {
+      "url": "https://www.youtube.com/watch?v=lb3vnw1GVT4",
+      "channel": "Würth Deutschland",
+      "title": "Hammerbohrer Plus Quadro-L"
+    }
   },
   {
     "id": 90,
@@ -573,7 +628,12 @@
     "image": "",
     "name": "بنطه مخروطى من شركه wurth الالمانيه",
     "_docId": "90",
-    "stock": 2
+    "stock": 2,
+    "video": {
+      "url": "https://www.youtube.com/watch?v=UiI8ovyaYh8",
+      "channel": "Würth Schweiz",
+      "title": "SMART STEP Spiralstufenbohrer HSS DEEPCUT"
+    }
   },
   {
     "hiddenFromStore": false,
@@ -755,7 +815,12 @@
     "updatedAt": "2026-12-14T18:21:33.453Z",
     "icon": "🔧",
     "catGroup": "أدوات القياس",
-    "_docId": "31"
+    "_docId": "31",
+    "video": {
+      "url": "https://www.youtube.com/watch?v=T3C-tUUaUlc",
+      "channel": "Würth Türkiye",
+      "title": "DİJİTAL TERMOMETRE — Art.-Nr. 0715 53 110"
+    }
   },
   {
     "bulkDiscountStartsAt": null,
