@@ -63,12 +63,7 @@
       "other"
     ],
     "_docId": "97",
-    "stock": 2,
-    "video": {
-      "url": "https://www.youtube.com/watch?v=WS03SeNnXb4",
-      "channel": "Parkett.at",
-      "title": "Konturenlehre richtig benutzen"
-    }
+    "stock": 2
   },
   {
     "catGroup": "العدد اليدوية",
@@ -240,12 +235,7 @@
     "brand": "wurth",
     "saleByPiece": false,
     "image": "",
-    "_docId": "121",
-    "video": {
-      "url": "https://www.youtube.com/watch?v=1Uh3jbbtDa4",
-      "channel": "osi",
-      "title": "Würth Wellrohrsystem Anwendungsvideo"
-    }
+    "_docId": "121"
   },
   {
     "imageIds": [
@@ -316,12 +306,7 @@
     ],
     "cat": "بنس وقواطع وكماشات",
     "_docId": "100",
-    "stock": 2,
-    "video": {
-      "url": "https://www.youtube.com/watch?v=2kfP1dfUOLg",
-      "channel": "osi",
-      "title": "Würth AG 5964 094 803 Handniet Setzzange Anwendung"
-    }
+    "stock": 2
   },
   {
     "offerEndsAt": null,
@@ -457,12 +442,7 @@
     "brand": "GESIPA",
     "_docId": "43",
     "brandLogoImageId": "brand_logo_gesipa",
-    "stock": 2,
-    "video": {
-      "url": "https://www.youtube.com/watch?v=PVqm_nsJ7uU",
-      "channel": "Татко Онлайн",
-      "title": "Gesipa GBM-10"
-    }
+    "stock": 2
   },
   {
     "id": 103,
