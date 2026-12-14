@@ -2492,7 +2492,7 @@ const MARKET_TRADE_LOGIN = [
   { shop: "gesipa.com", why: "موقع GESIPA نفسه مش بينشر أسعار — بيبيع عن طريق الموزعين" }
 ];
 const MARKET_TTL_MS = 6 * 60 * 60 * 1000;
-const MARKET_FETCH_MS = 9000;
+const MARKET_FETCH_MS = 15000;
 const FX_TTL_MS = 12 * 60 * 60 * 1000;
 const MARKET_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
 async function ensureMarketTables(env) {
