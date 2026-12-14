@@ -253,7 +253,7 @@ html body .brands-index-tile{
 }
 html body .brands-index-tile .brands-index-logo,
 html body .brands-index-tile .brands-index-monogram{
-  width:76px!important;height:54px!important;flex:0 0 76px!important;
+  width:76px!important;max-width:none!important;height:54px!important;flex:0 0 76px!important;
   padding:7px!important;box-sizing:border-box!important;
   object-fit:contain!important;object-position:center center!important;
   background:#fff!important;border:1px solid rgba(0,0,0,.10)!important;border-radius:11px!important;
@@ -284,7 +284,7 @@ html body #brandsHero .brands-index-tile{
   background:linear-gradient(135deg,rgba(200,16,46,.16),rgba(18,22,27,.9) 62%)!important;
 }
 html body #brandsHero .brands-index-logo,
-html body #brandsHero .brands-index-monogram{width:118px!important;height:82px!important;flex:0 0 118px!important;padding:10px!important;border-radius:14px!important}
+html body #brandsHero .brands-index-monogram{width:118px!important;max-width:none!important;height:82px!important;flex:0 0 118px!important;padding:10px!important;border-radius:14px!important}
 html body #brandsHero .brands-index-name{font:800 21px/1.3 Cairo,Arial,sans-serif!important}
 html body #brandsHero .brands-index-count{font:700 13px/1.4 Cairo,Arial,sans-serif!important;background:rgba(255,255,255,.14)!important;color:#fff!important}
 html body #brandsHero .brands-hero-kicker{
@@ -293,11 +293,11 @@ html body #brandsHero .brands-hero-kicker{
 @media(max-width:560px){
   html body .brands-index-tile{padding:12px!important;gap:9px!important}
   html body .brands-index-tile .brands-index-logo,
-  html body .brands-index-tile .brands-index-monogram{width:64px!important;height:46px!important;flex:0 0 64px!important;padding:6px!important}
+  html body .brands-index-tile .brands-index-monogram{width:64px!important;max-width:none!important;height:46px!important;flex:0 0 64px!important;padding:6px!important}
   html body .brands-index-tile .brands-index-name{font-size:13px!important}
   html body #brandsHero .brands-index-tile{padding:15px!important;gap:14px!important}
   html body #brandsHero .brands-index-logo,
-  html body #brandsHero .brands-index-monogram{width:96px!important;height:68px!important;flex:0 0 96px!important}
+  html body #brandsHero .brands-index-monogram{width:96px!important;max-width:none!important;height:68px!important;flex:0 0 96px!important}
   html body #brandsHero .brands-index-name{font-size:18px!important}
 }
 /* آخر صف بيتحرك لفوق بعيد عن زرار السلة الطاير */
@@ -477,11 +477,12 @@ html body #brandsIndex .container{padding-bottom:120px!important}
    var slug=tileSlugs[nb(b)]||SLUG[nb(b)]; if(!slug)return;
    counts[slug]=(counts[slug]||0)+1;
   });
+  var arDigits=function(n){ try { return new Intl.NumberFormat('ar-EG',{maximumFractionDigits:0,useGrouping:false}).format(Number(n)||0); } catch(_) { return String(n); } };
   var allTiles=Array.prototype.slice.call(document.querySelectorAll('[data-brand-slug]'));
   allTiles.forEach(function(tile){
    var n=counts[tile.getAttribute('data-brand-slug')]||0;
    var out=tile.querySelector('.brands-index-count');
-   if(out)out.textContent=n?n+' منتج':'بيتم التحديث حاليًا';
+   if(out)out.textContent=n?arDigits(n)+' منتج':'بيتم التحديث حاليًا';
    tile.setAttribute('data-count',String(n));
   });
   /* الأكبر الأول، وبعدها الشبكة: ماركة واحدة كبيرة فوق والباقي تحتها */
@@ -504,7 +505,7 @@ html body #brandsIndex .container{padding-bottom:120px!important}
      kicker.textContent='أكبر ماركة عندنا';
      text.insertBefore(kicker,text.firstChild);
      var countNode=top.querySelector('.brands-index-count');
-     if(countNode)countNode.textContent=(Number(top.getAttribute('data-count'))||0)+' منتج من '+total;
+     if(countNode)countNode.textContent=arDigits(Number(top.getAttribute('data-count'))||0)+' منتج من '+arDigits(total);
     }
     top.setAttribute('data-hero','1');
     hero.appendChild(top);
