@@ -79,7 +79,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
   /* The address always describes the catalog on screen: brand, section and search.
      Everything here is read back from the address on load, so the back button lands
      on the same filtered list instead of a fresh one. */
-  function syncCatalogURL() {
+  function syncCatalogURL(options) {
     try {
       const url = new URL(window.location.href);
       if (activeBrand) url.searchParams.set("brand", activeBrand); else url.searchParams.delete("brand");
@@ -90,13 +90,19 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       const sortBox = document.getElementById("productSort");
       const sortMode = sortBox ? String(sortBox.value || "") : "";
       if (sortMode && sortMode !== "newest") url.searchParams.set("sort", sortMode); else url.searchParams.delete("sort");
-      window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+      if (!isHomePage && visibleProductCount > pageSize) url.searchParams.set("shown", String(visibleProductCount));
+      else url.searchParams.delete("shown");
+      const write = options && options.push ? "pushState" : "replaceState";
+      window.history[write](window.history.state, "", url.pathname + url.search + url.hash);
     } catch (error) { /* the address is a convenience, never a requirement */ }
   }
   let query = "";
   let scannedBarcode = "";
   const pageSize = 12;
-  let visibleProductCount = isHomePage ? 6 : pageSize;
+  /* How much of the catalogue is on screen rides in the address (`shown=24`), so a reload,
+     a shared link or the back button brings back the same list instead of the first page. */
+  const shownFromURL = Number(new URLSearchParams(window.location.search).get("shown"));
+  let visibleProductCount = isHomePage ? 6 : (Number.isFinite(shownFromURL) && shownFromURL > pageSize ? Math.min(shownFromURL, 5000) : pageSize);
   // سلة جديدة مستقلة؛ لا تستورد أي بيانات قديمة أو تنتقل عبر روابط المنتجات.
   let cart = [];
   let cartStorageKey = "dawly_cart_v3_default";
@@ -940,12 +946,36 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
   const listingControls = document.createElement("div");
   listingControls.className = "product-listing-controls";
   listingControls.innerHTML = '<p class="product-results-count" aria-live="polite"></p>' +
-    '<div class="catalog-scroll-sentinel" data-catalog-scroll-sentinel aria-hidden="true"></div>';
+    '<div class="catalog-more" data-catalog-more hidden>' +
+      '<button class="catalog-more-btn" type="button" data-load-more></button>' +
+      '<p class="catalog-more-note" data-catalog-more-note></p>' +
+    '</div>';
   if (grid) grid.insertAdjacentElement("afterend", listingControls);
   const resultsCount = listingControls.querySelector(".product-results-count");
-  const scrollSentinel = listingControls.querySelector("[data-catalog-scroll-sentinel]");
+  const moreWrap = listingControls.querySelector("[data-catalog-more]");
+  const moreButton = listingControls.querySelector("[data-load-more]");
+  const moreNote = listingControls.querySelector("[data-catalog-more-note]");
   let hasMoreProducts = false;
   let isLoadingMore = false;
+  /* The control is created and styled from here, so every page that renders this grid gets
+     the same «عرض المزيد» without a second copy of the markup or a new stylesheet. */
+  if (!document.getElementById("catalogMoreStyles")) {
+    const moreStyles = document.createElement("style");
+    moreStyles.id = "catalogMoreStyles";
+    moreStyles.textContent = [
+      ".product-listing-controls{display:flex;flex-direction:column;align-items:stretch;gap:6px}",
+      ".catalog-more{display:flex;flex-direction:column;align-items:center;gap:9px;margin:18px auto 4px;padding:0 4px;width:100%;max-width:440px}",
+      ".catalog-more[hidden]{display:none}",
+      ".catalog-more-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:54px;padding:0 22px;border:0;border-radius:999px;background:#d81f36;color:#fff;font:900 16px/1.2 Cairo,Tahoma,Arial,sans-serif;cursor:pointer;box-shadow:0 10px 24px rgba(216,31,54,.3)}",
+      ".catalog-more-btn:active{transform:translateY(1px)}",
+      ".catalog-more-btn[disabled]{opacity:.55;box-shadow:none}",
+      ".catalog-more-btn small{font:800 13px/1 inherit;opacity:.92}",
+      ".catalog-more-note{margin:0;font:700 12.5px/1.7 Cairo,Tahoma,Arial,sans-serif;opacity:.72;text-align:center}",
+      ".catalog-more-note b{font-weight:900;opacity:1}",
+      ".catalog-more-done{margin:16px auto 4px;font:800 13.5px/1.8 Cairo,Tahoma,Arial,sans-serif;text-align:center;opacity:.8}"
+    ].join("");
+    document.head.appendChild(moreStyles);
+  }
   const productSort = document.getElementById("productSort");
   let productSortMode = "newest";
   /* The chosen order is part of what the customer is looking at, so it rides in the
@@ -961,31 +991,27 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     syncCatalogURL();
     renderProducts();
   });
-  let catalogScrollObserver = null;
-  let catalogLoadScheduled = false;
-  function scheduleCatalogLoad() {
-    if (!hasMoreProducts || isLoadingMore || catalogLoadScheduled) return;
-    catalogLoadScheduled = true;
-    window.requestAnimationFrame(function() {
-      catalogLoadScheduled = false;
-      if (!hasMoreProducts || isLoadingMore || !scrollSentinel) return;
-      // Use the actual document viewport as a reliable fallback to IntersectionObserver,
-      // including mobile browsers where a zero-height sentinel may not intersect correctly.
-      if (scrollSentinel.getBoundingClientRect().top > window.innerHeight + 700) return;
-      isLoadingMore = true;
-      visibleProductCount += pageSize;
-      renderProducts();
-    });
+  /* One explicit step per tap: the customer decides, the count stays true, and nothing
+     moves under their finger while they read. Loading silently on scroll left the rest of
+     the catalogue looking unreachable, which is exactly what a customer sees as a dead end. */
+  function loadMoreProducts() {
+    if (!hasMoreProducts || isLoadingMore) return;
+    isLoadingMore = true;
+    visibleProductCount = Math.min(visibleProductCount + pageSize, 5000);
+    renderProducts();
+    syncCatalogURL({push:true});
   }
-  if (scrollSentinel && "IntersectionObserver" in window) {
-    catalogScrollObserver = new IntersectionObserver(function(entries) {
-      if (!entries.some(function(entry) { return entry.isIntersecting; })) return;
-      scheduleCatalogLoad();
-    }, { root: null, rootMargin: "700px 0px", threshold: 0 });
-    catalogScrollObserver.observe(scrollSentinel);
-  }
-  window.addEventListener("scroll", scheduleCatalogLoad, {passive:true});
-  window.addEventListener("resize", scheduleCatalogLoad, {passive:true});
+  if (moreButton) moreButton.addEventListener("click", loadMoreProducts);
+  /* Back and forward walk the same steps the customer took. */
+  window.addEventListener("popstate", function () {
+    const shownParam = Number(new URLSearchParams(window.location.search).get("shown"));
+    visibleProductCount = Number.isFinite(shownParam) && shownParam > pageSize ? Math.min(shownParam, 5000) : pageSize;
+    renderProducts();
+    if (grid) {
+      const top = grid.getBoundingClientRect().top + window.pageYOffset - 70;
+      window.scrollTo({top: Math.max(0, top), behavior: "auto"});
+    }
+  });
 
   let productSearchCache = new WeakMap();
   function renderProducts() {
@@ -1190,14 +1216,20 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       observeCloudImages();
     }
     hasMoreProducts = shown.length < filtered.length;
-    resultsCount.textContent = filtered.length ? "عرض " + shown.length + " من " + filtered.length + " منتج" : "";
-    isLoadingMore = false;
-    // Re-check the sentinel after products load or the visible count changes.
-    // This handles the initial observer callback firing before products arrive.
-    if (catalogScrollObserver && hasMoreProducts) {
-      catalogScrollObserver.unobserve(scrollSentinel);
-      catalogScrollObserver.observe(scrollSentinel);
+    const remaining = Math.max(0, filtered.length - shown.length);
+    resultsCount.textContent = filtered.length
+      ? "عرض " + arabicDigits(shown.length) + " من " + arabicDigits(filtered.length) + " منتج"
+      : "";
+    if (moreWrap && moreButton && moreNote) {
+      const listing = !isHomePage;
+      moreWrap.hidden = !listing || filtered.length === 0 || remaining === 0;
+      if (!moreWrap.hidden) {
+        moreButton.disabled = false;
+        moreButton.innerHTML = 'عرض المزيد <small>(' + arabicDigits(Math.min(pageSize, remaining)) + ' منتج)</small>';
+        moreNote.innerHTML = 'باقي <b>' + arabicDigits(remaining) + '</b> منتج في ' + arabicDigits(Math.max(1, Math.ceil(remaining / pageSize))) + ' صفحة';
+      }
     }
+    isLoadingMore = false;
     scheduleCatalogLoad();
     if (filterBar) filterBar.querySelectorAll("[data-category]").forEach(function (button) {
       button.classList.toggle("active", button.dataset.category === activeCategory);
