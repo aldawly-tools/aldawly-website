@@ -4962,11 +4962,27 @@ async function serveStore(request, env, ctx) {
     /* لينك قديم بصيغة .html (بوكمارك، QR مطبوع، لينك على فيسبوك): سيرفر Pages بيرد 308،
        والمتصفح اللي لسه عليه نسخة قديمة من الـ service worker بيفشل معاها (ERR_FAILED).
        فبنجيب الصفحة النضيفة هنا وبنرجّعها 200 على نفس اللينك. */
-    if (/\.html$/i.test(url.pathname) && !/^\/(admin|panel)(\/|\.html$)/i.test(url.pathname)) {
+    if (/\.html$/i.test(url.pathname) && !/^\/panel\//i.test(url.pathname)) {
       const pretty = url.pathname.replace(/\/index\.html$/i, "/").replace(/\.html$/i, "");
       try {
         const direct = await env.ASSETS.fetch(new Request(new URL(pretty + url.search, url.origin).toString(), request));
-        if (direct && direct.status === 200) return direct;
+        if (direct && direct.status === 200) {
+          const directType = String(direct.headers.get("content-type") || "");
+          /* An index file served at its own address: pin the base so a relative asset URL
+             still resolves inside that folder instead of at the site root. */
+          if (directType.includes("text/html") && pretty.endsWith("/")) {
+            let directHtml = await direct.text();
+            if (!/<base\s/i.test(directHtml)) {
+              directHtml = directHtml.replace(/<head(\s[^>]*)?>/i, function (match) { return match + '<base href="' + pretty + '">'; });
+            }
+            const directHeaders = new Headers(direct.headers);
+            directHeaders.delete("content-length");
+            directHeaders.delete("content-encoding");
+            directHeaders.set("content-type", "text/html; charset=utf-8");
+            return new Response(directHtml, {status:200, headers:directHeaders});
+          }
+          return direct;
+        }
       } catch (_) {}
     }
     /* مسار فولدر من غير الشرطة الأخيرة: Pages بيرد 308 على /brands/، والمتصفح اللي مايكملش
@@ -4974,7 +4990,9 @@ async function serveStore(request, env, ctx) {
        <base> عشان أي مسار نسبي جوه الصفحة يفضل يتقرأ صح من غير الشرطة. */
     if (!url.pathname.endsWith("/") && !/^\/(api|assets|img|go|fb-product-image)(\/|$)/i.test(url.pathname)) {
       try {
-        const dirUrl = new URL(url.pathname + "/" + url.search, url.origin);
+        /* «/brands/index» هو العنوان النضيف لملف index: بيتبص على الفولدر نفسه. */
+        const dirPath = /\/index$/i.test(url.pathname) ? url.pathname.replace(/\/index$/i, "/") : url.pathname + "/";
+        const dirUrl = new URL(dirPath + url.search, url.origin);
         const dirResponse = await env.ASSETS.fetch(new Request(dirUrl.toString(), request));
         if (dirResponse && dirResponse.status === 200) {
           const dirType = String(dirResponse.headers.get("content-type") || "");
@@ -4982,7 +5000,7 @@ async function serveStore(request, env, ctx) {
           let dirHtml = await dirResponse.text();
           if (!/<base\s/i.test(dirHtml)) {
             dirHtml = dirHtml.replace(/<head(\s[^>]*)?>/i, function (match) {
-              return match + '<base href="' + url.pathname + '/">';
+              return match + '<base href="' + dirPath + '">';
             });
           }
           const dirHeaders = new Headers(dirResponse.headers);
