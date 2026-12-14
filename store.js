@@ -2455,7 +2455,13 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     }
     const customerName = document.getElementById("customerName").value.trim();
     const customerPhoneRaw = document.getElementById("customerPhone").value.trim();
-    const customerAddress = document.getElementById("customerAddress").value.trim();
+    /* المحافظة اللي العميل اختارها بتروح مع العنوان، فالطلب في اللوحة وفي واتساب بيقول
+       المحافظة اللي الشحن اتحسب عليها. */
+    const pickedGovernorate = window.DawlyShipping ? String(window.DawlyShipping.chosen() || "") : "";
+    const typedAddress = document.getElementById("customerAddress").value.trim();
+    const customerAddress = pickedGovernorate && typedAddress.indexOf(pickedGovernorate) === -1
+      ? "المحافظة: " + pickedGovernorate + " — " + typedAddress
+      : typedAddress;
     const customerPhone = normaliseEgMobile(customerPhoneRaw);
     if (!cart.length) return null;
     if (!customerName || !customerPhoneRaw || !customerAddress) {
