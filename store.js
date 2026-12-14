@@ -1230,7 +1230,6 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       }
     }
     isLoadingMore = false;
-    scheduleCatalogLoad();
     if (filterBar) filterBar.querySelectorAll("[data-category]").forEach(function (button) {
       button.classList.toggle("active", button.dataset.category === activeCategory);
     });
