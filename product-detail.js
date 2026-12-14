@@ -403,9 +403,11 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
             '<b>شوف الفيديو على ' + escapeHtml(String(video.channel || "الموقع")) + '</b>' +
           '</a>' + caption + '</figure>';
       }
-      const posterImg = poster
-        ? '<img src="' + escapeHtml(poster) + '" alt="' + escapeHtml(String(video.title || name)) + '" loading="lazy">'
-        : '<img data-cloud-image="' + escapeHtml(posterCloud) + '" alt="' + escapeHtml(String(video.title || name)) + '" loading="lazy">';
+      /* صور المنتجات بتتحفظ كملفات ثابتة بنفس الاسم، فاللينك بيتبني هنا على طول ومش
+         مستني محمّل الصور. لو الملف مش موجود، نفس الهوك بيرجّعها من البروكسي. */
+      const posterSrc = poster || ("/assets/products/" + encodeURIComponent(posterCloud) + ".webp");
+      const posterImg = '<img src="' + escapeHtml(posterSrc) + '" alt="' + escapeHtml(String(video.title || name)) + '" loading="lazy"' +
+        (posterCloud ? ' data-cloud-image="' + escapeHtml(posterCloud) + '"' : "") + '>';
       return '<figure class="detail-video is-link">' +
         '<a class="detail-video-out" href="' + escapeHtml(url) + '" target="_blank" rel="noopener">' +
           posterImg +
