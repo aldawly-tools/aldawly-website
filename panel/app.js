@@ -41,6 +41,8 @@ const state = {
   tab: "home",
   sort: "name",
   reviewConfirm: null,
+  codeDrafts: {},
+  codeConfirm: null,
   products: [],
   staticIds: new Set(),
   q: "",
@@ -2590,14 +2592,21 @@ function codesCard() {
       entry.expiresOn ? "لحد " + entry.expiresOn : "",
       entry.usageLimit ? entry.used + " من " + entry.usageLimit + " استخدام" : (entry.used ? entry.used + " استخدام" : "")
     ].filter(Boolean).join(" · ");
+    const drafted = Object.prototype.hasOwnProperty.call(state.codeDrafts, entry.code);
+    const enabled = drafted ? !!state.codeDrafts[entry.code] : !!entry.enabled;
     return '<div class="coderow"><b class="ccode">' + esc(entry.code) + "</b>" +
       '<span class="cval">' + esc(value) + "</span>" +
       '<span class="clim">' + esc(limits || "من غير حدود") + "</span>" +
-      '<button class="switchish" type="button" data-code-toggle="' + esc(entry.code) + '" data-on="' + (entry.enabled ? "1" : "0") + '">' + (entry.enabled ? "شغّال" : "موقوف") + "</button>" +
-      '<button class="cdel" type="button" data-code-del="' + esc(entry.code) + '" aria-label="حذف الكود">✕</button></div>';
+      '<button class="switchish' + (drafted ? " is-draft" : "") + '" type="button" data-code-toggle="' + esc(entry.code) + '" data-on="' + (enabled ? "1" : "0") + '">' + (enabled ? "شغّال" : "موقوف") + "</button>" +
+      (state.codeConfirm === String(entry.code)
+        ? '<span class="rowask"><span>متأكد؟</span><button class="btn danger small" type="button" data-code-del-yes="' + esc(entry.code) + '">حذف</button>' +
+          '<button class="btn ghost small" type="button" data-code-del-no="1">إلغاء</button></span>'
+        : '<button class="cdel" type="button" data-code-del="' + esc(entry.code) + '">حذف</button>') + "</div>";
   }).join("");
   return '<div class="card-block"><div class="dhead"><h2>أكواد الخصم</h2><span class="hint">العميل بيكتبه في السلة</span></div>' +
     (state.codesReady ? (rows || '<p class="hint">مفيش أكواد لسه.</p>') : '<p class="hint">بنجيب الأكواد…</p>') +
+    (state.codesReady ? '<div class="editor-actions"><button class="btn primary wide" id="codesSave" type="button"' + (Object.keys(state.codeDrafts).length ? "" : " disabled") + ">" +
+      (Object.keys(state.codeDrafts).length ? "حفظ التعديلات (" + Object.keys(state.codeDrafts).length + ")" : "حفظ التعديلات") + "</button></div>" : "") +
     '<div class="code-simple">' +
       '<label class="flabel" for="codeText">الكود</label>' +
       '<div class="codegen-row"><input class="finput" id="codeText" type="text" placeholder="مثال: ALDAWLY-4821" maxlength="24" autocomplete="off">' +
@@ -2832,25 +2841,21 @@ function wireDiscounts() {
       }
     });
   });
-  $$("[data-code-toggle]").forEach(button => button.addEventListener("click", async () => {
+  /* المفتاح هنا بقى مسودة زي الخصومات التلقائية: مفيش كتابة على السيرفر غير بزرار الحفظ بتاع الكارت. */
+  $$("[data-code-toggle]").forEach(button => button.addEventListener("click", () => {
     const code = button.dataset.codeToggle;
     const enable = button.dataset.on !== "1";
-    try {
-      const response = await fetch("/api/admin/discount-codes", {
-        method: "PATCH",
-        headers: { "content-type": "application/json", authorization: "Bearer " + await token() },
-        body: JSON.stringify({ code: code, enabled: enable })
-      });
-      if (!response.ok) throw new Error("HTTP " + response.status);
-      loadCodes();
-    } catch (_) {
-      const status = $("#codeStatus");
-      if (status) { status.textContent = "تعذر تغيير حالة الكود."; status.className = "status err"; }
-    }
+    state.codeDrafts[code] = enable;
+    render();
   }));
-  $$("[data-code-del]").forEach(button => button.addEventListener("click", async () => {
-    const code = button.dataset.codeDel;
-    if (!window.confirm("تحذف الكود " + code + "؟")) return;
+  $$("[data-code-del]").forEach(button => button.addEventListener("click", () => {
+    state.codeConfirm = String(button.dataset.codeDel);
+    render();
+  }));
+  $$("[data-code-del-no]").forEach(button => button.addEventListener("click", () => { state.codeConfirm = null; render(); }));
+  $$("[data-code-del-yes]").forEach(button => button.addEventListener("click", async () => {
+    const code = button.dataset.codeDelYes;
+    state.codeConfirm = null;
     try {
       const response = await fetch("/api/admin/discount-codes?code=" + encodeURIComponent(code), {
         method: "DELETE",
@@ -2858,8 +2863,36 @@ function wireDiscounts() {
       });
       if (!response.ok) throw new Error("HTTP " + response.status);
       loadCodes();
-    } catch (_) {}
+    } catch (_) {
+      const status = $("#codeStatus");
+      if (status) { status.textContent = "تعذر حذف الكود."; status.className = "status err"; }
+    }
   }));
+  $("#codesSave")?.addEventListener("click", async event => {
+    const button = event.currentTarget;
+    const codes = Object.keys(state.codeDrafts);
+    if (!codes.length) return;
+    button.disabled = true;
+    button.textContent = "بيحفظ…";
+    const status = $("#codeStatus");
+    try {
+      for (const code of codes) {
+        const response = await fetch("/api/admin/discount-codes", {
+          method: "PATCH",
+          headers: { "content-type": "application/json", authorization: "Bearer " + await token() },
+          body: JSON.stringify({ code: code, enabled: !!state.codeDrafts[code] })
+        });
+        if (!response.ok) throw new Error("HTTP " + response.status);
+      }
+      state.codeDrafts = {};
+      if (status) { status.textContent = "اتحفظت حالة " + codes.length + " كود."; status.className = "status ok"; }
+      loadCodes();
+    } catch (_) {
+      if (status) { status.textContent = "تعذر حفظ حالة الأكواد."; status.className = "status err"; }
+      button.disabled = false;
+      button.textContent = "حفظ التعديلات (" + codes.length + ")";
+    }
+  });
   const status = $("#discountStatus");
   const setStatus = (text, kind) => { if (status) { status.textContent = text || ""; status.className = "status" + (kind ? " " + kind : ""); } };
   $("#dPercent")?.addEventListener("input", event => {

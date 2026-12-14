@@ -1072,3 +1072,7 @@ button.metric.metric-btn .metric-go{position:absolute;inset-inline-end:10px;top:
 }
 .rowask{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .rowask span{font-size:12.5px;font-weight:800;color:#7d1017}
+
+/* a toggle that is only a draft until the card's save button is pressed */
+.switchish.is-draft{background:var(--warn-soft);border-color:#e6cfa5;color:#8a5a00;box-shadow:inset 0 0 0 1px #f0dcbb}
+.coderow .rowask{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
