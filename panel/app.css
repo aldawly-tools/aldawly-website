@@ -1010,6 +1010,19 @@ button.metric.metric-btn .metric-go{position:absolute;inset-inline-end:10px;top:
 .mkt-b.other{background:#fdecec;color:#8a1a1f}
 .mkt-b.vat{background:#eef4ff;color:#1b4f9c;font-weight:800}
 
+/* السعر العالمي وقراره */
+.intl-box{margin-top:12px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#fbfcfd}
+.intl-box h3{margin:0 0 8px;font:900 13px Cairo,Tahoma,Arial;color:#39414a}
+.intl-row{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.intl-row b{font:900 16px Cairo,Tahoma,Arial;color:var(--red)}
+.intl-row span{font:800 12.5px Cairo,Tahoma,Arial;color:#5a6270}
+.intl-shop{margin-inline-start:auto;color:#6b7684}
+.intl-actions{display:flex;gap:8px;margin-top:10px}
+.intl-actions .btn{flex:1 1 0}
+.intl-decided{margin:8px 0 0;font:900 12.5px Cairo,Tahoma,Arial}
+.intl-decided.ok{color:#0f7a4d}
+.intl-decided.no{color:#a10c17}
+
 /* لصق صورة من الكليبورد */
 .paste-thumb{border:2px dashed #c9cdd4;background:#fbfcfd;color:#5a6270}
 .paste-thumb span{font-size:20px;line-height:1}

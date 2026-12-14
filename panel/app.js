@@ -520,6 +520,7 @@ function writeCache(products) {
 }
 
 async function loadProducts() {
+  loadIntlPrices();
   setSync("busy");
   try {
     const response = await fetch("/products.json", { cache: "no-store", headers: { accept: "application/json" } });
@@ -1264,7 +1265,7 @@ function editorScreen() {
       "</div>" +
       '<label class="flabel" for="eDiscount">نسبة الخصم: <b id="eDiscountValue">' + percent + "%</b></label>" +
       '<input class="range" id="eDiscount" type="range" min="0" max="90" step="1" value="' + percent + '">' +
-      '<div class="price-preview" id="pricePreview">' + previewHtml(preview) + "</div></div>" +
+      '<div class="price-preview" id="pricePreview">' + previewHtml(preview) + "</div>" + intlPriceBlock(product) + "</div>" +
 
     '<div class="card-block" data-block="desc"><h2>الوصف والمواصفات</h2>' +
       '<label class="flabel" for="eDesc">الوصف</label>' +
@@ -1384,6 +1385,34 @@ function videoNeedsModel(product) {
   const latin = name.match(/[A-Za-z][A-Za-z0-9./-]{1,}/g) || [];
   return !latin.filter(word => !sameWord(word, brand)).length;
 }
+/* السعر العالمي: من سحب الـ158 صف. الرقم والجار اللي نشره بنفسه، ومفيش تخمين. وقراره
+   (وافقت / رفضت) بيتسجل على المنتج نفسه، مش زرار بيخفي الكلام. */
+function intlPriceBlock(product) {
+  const table = state.intlPrices || {};
+  const row = table[String(idOf(product))];
+  const decision = product.intlDecision || null;
+  if (!row && !decision) return "";
+  const egp = row && row.egp ? money(row.egp) + " ج.م" : "";
+  const head = row
+    ? '<div class="intl-row"><b>' + esc(row.price) + "</b>" + (egp ? '<span>≈ ' + esc(egp) + "</span>" : "") +
+      '<span class="intl-shop">من ' + esc(row.shop || "متجر أوروبي") + "</span></div>" +
+      (row.note ? '<p class="hint">' + esc(row.note) + "</p>" : "")
+    : '<p class="hint">مفيش سعر عالمي مسجل للمنتج ده في السحب.</p>';
+  const decided = decision
+    ? '<p class="intl-decided ' + (decision.state === "accepted" ? "ok" : "no") + '">' +
+        (decision.state === "accepted" ? "وافقت على السعر العالمي" : "رفضت السعر العالمي") +
+        (decision.price ? " (" + esc(decision.price) + ")" : "") +
+        (decision.at ? " · " + esc(new Date(decision.at).toLocaleDateString("ar-EG-u-nu-latn")) : "") +
+      "</p>"
+    : "";
+  return '<div class="intl-box"><h3>السعر العالمي</h3>' + head + decided +
+    (row ? '<div class="intl-actions">' +
+      '<button class="btn ' + (decision && decision.state === "accepted" ? "primary" : "ghost") + ' small" type="button" data-intl="accepted">أوافق على السعر ده</button>' +
+      '<button class="btn ' + (decision && decision.state === "rejected" ? "danger" : "ghost") + ' small" type="button" data-intl="rejected">أرفضه</button>' +
+    "</div>" : "") +
+    '<p class="hint">المصدر: أسعار المتاجر الأوروبية اللي اتسحبت في 14 ديسمبر 2026. القرار بيتسجل على المنتج.</p></div>';
+}
+
 function videoCard(product, editor) {
   const approved = editor.video || null;
   const candidates = Array.isArray(editor.videoCandidates) ? editor.videoCandidates : [];
@@ -1550,6 +1579,16 @@ function previewHtml(preview) {
   if (preview.kind === "inquiry") return '<span class="pprice inq">السعر عند الاستفسار</span>';
   if (preview.kind === "sale") return '<span class="pprice">' + money(preview.after) + '<small>ج.م</small></span><span class="pold">' + money(preview.base) + '</span><span class="poff">-' + preview.percent + '%</span>';
   return '<span class="pprice">' + money(preview.base) + '<small>ج.م</small></span>';
+}
+/* جدول الأسعار العالمية بيتقرا مرة واحدة ويقعد في الذاكرة. */
+async function loadIntlPrices() {
+  if (state.intlPrices) return state.intlPrices;
+  try {
+    const response = await fetch("/intl-prices.json", { cache: "no-store" });
+    const data = await response.json();
+    state.intlPrices = (data && data.items) || {};
+  } catch (_) { state.intlPrices = {}; }
+  return state.intlPrices;
 }
 function openEditor(product) {
   state.editor = {
@@ -1734,6 +1773,26 @@ function wireEditor() {
       videoStatus();
     }
   });
+  $$("[data-intl]").forEach(button => button.addEventListener("click", async () => {
+    if (!state.editor) return;
+    const id = state.editor.id;
+    const row = (state.intlPrices || {})[String(id)] || null;
+    const decision = {
+      state: button.dataset.intl === "accepted" ? "accepted" : "rejected",
+      price: row ? row.price : "", egp: row ? row.egp : 0, shop: row ? row.shop : "", at: Date.now()
+    };
+    button.disabled = true;
+    try {
+      await commitCatalogueUpdate({ patches: [{ id: String(id), fields: { intlDecision: decision } }], message: "International price " + decision.state + " on product " + id });
+      state.products = state.products.map(item => String(idOf(item)) === String(id) ? Object.assign({}, item, { intlDecision: decision }) : item);
+      if (state.editor) state.editor.product = Object.assign({}, state.editor.product, { intlDecision: decision });
+      render();
+      toast(decision.state === "accepted" ? "سجلنا إنك وافقت على السعر العالمي." : "سجلنا إنك رفضت السعر العالمي.", "ok");
+    } catch (error) {
+      toast("تعذر تسجيل القرار: " + (error && error.message ? error.message : "خطأ"), "err");
+      button.disabled = false;
+    }
+  }));
   $("#videoLinkCheck")?.addEventListener("click", async () => {
     if (!state.editor || state.editor.videoLinkBusy) return;
     const box = $("#videoUrl");
