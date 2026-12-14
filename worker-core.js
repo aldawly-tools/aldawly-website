@@ -2495,6 +2495,40 @@ async function handleAdminMarket(request, env) {
   return visitJson(payload, 200, request);
 }
 
+/* TEMPORARY probe for European sources: which of them answer a Worker with no key, and do they
+   state a price. Removed once the sources are chosen. */
+const EU_PROBE_KEY = "7c1d90ab55e24f0c8ba6d3f1";
+async function handleEuProbe(request) {
+  const url = new URL(request.url);
+  if (url.searchParams.get("key") !== EU_PROBE_KEY) return visitJson({ error: "Not found" }, 404, request);
+  const targets = url.searchParams.getAll("u").slice(0, 12);
+  const results = [];
+  for (const target of targets) {
+    const started = Date.now();
+    const entry = { target: target, ms: 0 };
+    try {
+      const response = await fetch(target, { redirect: "follow", headers: {
+        "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+        "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "accept-language": "de-DE,de;q=0.9,en-GB;q=0.8,en;q=0.7"
+      }});
+      entry.status = response.status;
+      entry.finalUrl = response.url;
+      entry.type = (response.headers.get("content-type") || "").slice(0, 40);
+      const text = await response.text();
+      entry.len = text.length;
+      entry.title = ((text.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || "").trim().slice(0, 110);
+      const plain = text.replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
+      entry.eur = (plain.match(/(?:\d{1,3}(?:\.\d{3})*|\d+)(?:,\d{2})?\s*(?:€|EUR)/g) || []).slice(0, 5);
+      entry.gbp = (plain.match(/£\s*\d+(?:[.,]\d{2})?/g) || []).slice(0, 5);
+      entry.head = plain.slice(0, 260);
+    } catch (error) { entry.error = safeErrorMessage(error); }
+    entry.ms = Date.now() - started;
+    results.push(entry);
+  }
+  return visitJson({ results: results }, 200, request);
+}
+
 /* ---------------- أكواد الخصم ----------------
    The codes are his: this side only stores what he types in the panel and answers whether a
    code a customer typed is usable. A code is percentage or a fixed amount, with an optional
@@ -5212,6 +5246,7 @@ async function serveStore(request, env, ctx) {
     if (url.pathname === "/api/notify-order") return handleNotifyOrder(request, env, ctx);
     if (url.pathname === "/api/shipping") return handleShipping(request);
     if (url.pathname === "/api/admin/market") return handleAdminMarket(request, env);
+    if (url.pathname === "/api/eu-probe") return handleEuProbe(request);
     if (url.pathname === "/api/store-status") return handleStoreStatus(request, env);
     if (url.pathname === "/api/admin/store-status") return handleAdminStoreStatus(request, env);
     if (url.pathname === "/api/order") return handleOrderSave(request, env);
