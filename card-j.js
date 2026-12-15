@@ -53,7 +53,7 @@
     set(visual, "padding", "0");
     set(visual, "border", "0");
     set(visual, "border-radius", "14px");
-    set(visual, "background", "#151c25");
+    set(visual, "background", "#f2f4f6");
     set(visual, "overflow", "hidden");
     set(visual, "align-self", "start");
     set(visual, "display", "flex");
@@ -122,6 +122,16 @@
         set(badge, "padding", "2px 7px");
         set(badge, "border-radius", "999px");
         set(badge, "line-height", "1.5");
+      });
+      each(price.querySelectorAll(".quick-price-edit"), function (edit) {
+        set(edit, "flex", "0 0 100%");
+        set(edit, "margin", "4px 0 0");
+        set(edit, "padding", "4px 8px");
+        set(edit, "font-size", "10.5px");
+        set(edit, "border-radius", "8px");
+        set(edit, "background", "#141b24");
+        set(edit, "border", "1px solid #d71920");
+        set(edit, "color", "#ff6b73");
       });
       each(price.querySelectorAll("small"), function (small) {
         set(small, "font-size", "10.5px");
@@ -194,6 +204,12 @@
         set(buy, "color", "#fff");
         set(buy, "border", "0");
         set(buy, "width", "100%");
+      });
+      each(actions.querySelectorAll(".dy-card-wa, [data-wa], a[href*=\"wa.me\"]"), function (wa) {
+        set(wa, "background", "#1faa53");
+        set(wa, "color", "#fff");
+        set(wa, "border", "0");
+        set(wa, "padding", "0 12px");
       });
     }
 
