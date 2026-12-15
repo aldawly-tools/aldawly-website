@@ -5111,7 +5111,7 @@ const PDF_AI_PROMPT = "أنت بتقرا ملف PDF لمنتج من متجر ع�
   "name و specs باللغة الأصلية زي ما هي في الملف، و nameArabic و descriptionArabic و specsArabic بالعربي المصري اللي بتكتبه محلات العدد. ";
 
 async function pdfViaGemini(bytes, key) {
-  const models = ["gemini-3.8-flash", "gemini-2.5-flash"];
+  const models = ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-2.5-flash"];
   let response = null;
   let detail = "";
   for (let attempt = 0; attempt < 2; attempt++) {
@@ -5687,7 +5687,8 @@ async function translateProductViaAi(product, env) {
     specs.map(function (item, index) { return (index + 1) + ". " + (item.label || "") + ": " + (item.value || ""); }).join("\n")
   ].join("\n");
   if (!key) return { ok: false, error: AI_BUSY_MESSAGE };
-  const models = ["gemini-3.8-flash", "gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-2.5-flash"];
+  /* الترتيب بالأولوية للحصة: الموديل الأخف بيمسك الشغل لما الثقيل يخلص عدّاده اليومي. */
+  const models = ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3.5-flash", "gemini-2.5-flash"];
   const details = [];
   for (let attempt = 0; attempt < 2; attempt++) {
     for (let index = 0; index < models.length; index++) {
