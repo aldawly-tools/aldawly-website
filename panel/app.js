@@ -2506,42 +2506,7 @@ window.addEventListener("message", event => {
   applyPreviewDraft(data.draft);
 });
 
-/* «اسألني»: بيوصله على واتساب إنستنكت ومعاه اللي هو واقف عليه دلوقتي. مفيش شات جوه
-   اللوحة، لأن اللوحة مابتقدرش تكلّم حد — الواتساب هو القناة الحقيقية. */
-const INSTINCT_WHATSAPP = "16508702892";
-const TAB_ARABIC = { home:"الرئيسية", products:"المنتجات", discounts:"الخصومات", orders:"الطلبات", cart:"السلة", reviews:"التقييمات", numbers:"الأرقام" };
 
-function askInstinctLink() {
-  const editor = state.editor;
-  let where;
-  if (editor) {
-    const product = editor.product || {};
-    const id = idOf(product);
-    const name = String(product.name || "").replace(/\s+/g, " ").trim().slice(0, 60);
-    where = (id ? "المنتج رقم " + id : "منتج جديد لسه بيتكتب") + (name ? " — " + name : "");
-  } else {
-    where = "صفحة " + (TAB_ARABIC[state.tab] || "اللوحة");
-  }
-  const text = "من لوحة الإدارة · " + where + "\nالسؤال: ";
-  return "https://wa.me/" + INSTINCT_WHATSAPP + "?text=" + encodeURIComponent(text);
-}
-
-/* الزرار نفسه مكتوب في HTML الصفحة، فبيظهر حتى لو الجافاسكريبت اتأخر أو وقع؛
-   واللينك بيتحدّث باللي هو واقف عليه قبل ما يدوس. ومفيش target=_blank: على الموبايل
-   التاب الجديد بيتحجب، واللينك في نفس التاب بيفتح واتساب على طول. */
-function installAskInstinct() {
-  const link = document.getElementById("askInstinct");
-  if (!link) return;
-  const refresh = () => { link.href = askInstinctLink(); };
-  link.removeAttribute("target");
-  link.addEventListener("pointerdown", refresh);
-  link.addEventListener("touchstart", refresh, {passive:true});
-  link.addEventListener("click", refresh);
-  refresh();
-}
-
-if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", installAskInstinct);
-else installAskInstinct();
 
 async function runImport(setStatus) {
   const editor = state.editor;
@@ -5189,19 +5154,10 @@ function ensureCartLoaded() {
   Promise.resolve(loadCartEvents(false)).catch(() => {}).finally(() => { cartInFlight = false; });
 }
 
-/* زرار «اسألني»: بيبعد عن شريط الحفظ في المحرر، وبياخد المنتج المفتوح في اللينك.
-   بيتنادى من أول render لأن المحرر بيرجع بدري قبل باقي الشاشات. */
-function syncAskButton() {
-  if (state.editor) document.body.dataset.editor = "1"; else delete document.body.dataset.editor;
-  const button = document.getElementById("askInstinct");
-  if (button) button.href = askInstinctLink();
-}
-
 function render() {
   const view = $("#view");
   if (!view) return;
   if (!state.user) return;
-  syncAskButton();
   ensureCartLoaded();
   ensureOrdersLive();
   const finishRender = () => { try { applyQuotaState(); } catch (_) {} };
@@ -5225,7 +5181,6 @@ function render() {
   else if (state.tab === "reviews") view.innerHTML = reviewsScreen();
   else view.innerHTML = numbersScreen();
   $$(".tab").forEach(button => button.classList.toggle("is-on", button.dataset.tab === state.tab));
-  syncAskButton();
   try {
     const strip = document.getElementById("storeStrip");
     if (strip) strip.outerHTML = storeStrip();

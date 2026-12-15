@@ -1132,20 +1132,3 @@ button.metric.metric-btn .metric-go{position:absolute;inset-inline-end:10px;top:
 .vbadge.warn{background:var(--warn-soft);color:var(--warn)}
 .vbadge.live{background:var(--ok-soft);color:var(--ok)}
 #videoFind{margin-top:10px}
-
-/* ---------- ask Instinct from inside the panel ---------- */
-.ask-instinct{
-  position:fixed;inset-inline-start:14px;bottom:calc(24px + env(safe-area-inset-bottom));
-  z-index:44;display:inline-flex;align-items:center;gap:7px;height:44px;padding:0 14px;
-  border-radius:999px;background:#12804f;color:#fff;text-decoration:none;
-  font:800 13px Cairo,Tahoma,Arial,sans-serif;
-  box-shadow:0 10px 22px -10px rgba(12,105,68,.85);
-}
-.ask-instinct span{font-size:17px;line-height:1}
-.ask-instinct:hover{background:#0f6f45}
-/* في المحرر شريط الحفظ واقف في الآخر، فالزرار بيطلع فوقه ومايغطيهوش */
-body[data-editor] .ask-instinct{bottom:calc(170px + env(safe-area-inset-bottom))}
-@media (max-width:600px){
-  .ask-instinct{height:42px;padding:0 12px;font-size:12.5px}
-  body[data-editor] .ask-instinct{bottom:calc(150px + env(safe-area-inset-bottom))}
-}
