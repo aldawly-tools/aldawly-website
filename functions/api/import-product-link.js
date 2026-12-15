@@ -64,6 +64,10 @@ export async function onRequestGet() {
 
 /* ------------------------------- auth ------------------------------- */
 
+/* Only the shop owner's two accounts. A valid session is not enough: this route spends the
+   translation quota and fetches whatever URL it is handed. */
+const OWNER_EMAILS = new Set(["elgoharemahmoud@gmail.com", "ahmedelgohare90@gmail.com"]);
+
 async function authorized(request, env) {
   const header = request.headers.get("Authorization") || "";
   const token = header.replace(/^Bearer\s+/i, "").trim();
@@ -76,11 +80,11 @@ async function authorized(request, env) {
       body: JSON.stringify({ idToken: token }),
       signal: timeoutSignal(8000)
     });
-    if (response.ok) {
-      const data = await response.json().catch(function () { return null; });
-      return !!(data && Array.isArray(data.users) && data.users.length);
-    }
-    return false;
+    if (!response.ok) return false;
+    const data = await response.json().catch(function () { return null; });
+    const user = data && Array.isArray(data.users) ? data.users[0] : null;
+    const email = String((user && user.email) || "").toLowerCase();
+    return !!(email && OWNER_EMAILS.has(email));
   } catch (error) {
     // Fail closed: if the login cannot be verified, refuse the request.
     return false;

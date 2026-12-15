@@ -1881,6 +1881,8 @@ async function notifyNewVisit(env) {
 
 /* One-time setup for the OneSignal REST API key. Only a signed-in store admin can
    store it; the value is never returned. */
+/* How old a saved order may be and still ring his phone. */
+const ORDER_PUSH_MAX_AGE_MS = 30 * 60 * 1000;
 const PUSH_ADMIN_EMAILS = ["elgoharemahmoud@gmail.com", "ahmedelgohare90@gmail.com"];
 
 /* Verifies an admin Firebase ID token sent as "Authorization: Bearer <token>".
@@ -3506,8 +3508,38 @@ async function handleNotifyOrder(request, env, ctx) {
   try { body = await request.json(); } catch { return visitJson({ error: "Invalid JSON" }, 400, request); }
   const orderNumber = String(body.orderNumber || "").trim();
   if (!/^DW-[0-9]{8}$/.test(orderNumber)) return visitJson({ error: "Invalid order number" }, 400, request);
-  const customer = String(body.customerName || "").slice(0, 80);
-  const total = String(body.totalText || "").slice(0, 120);
+  /* The notification is only ever about an order this server saved itself. The number is
+     looked up in the store's own order log, the age has to be recent, and every word of the
+     push comes from that stored row. Nothing from the request body reaches his phone, so a
+     stranger cannot make it buzz with a made-up order. */
+  let order = null;
+  try {
+    const db = await ensureOrderTable(env);
+    if (db) {
+      order = await db.prepare("SELECT order_number, created_at, payload FROM web_orders WHERE order_number = ?")
+        .bind(orderNumber).first();
+    }
+  } catch (error) {
+    console.error("Order push lookup failed:", safeErrorMessage(error));
+  }
+  const ageMs = order ? Date.now() - Number(order.created_at || 0) : -1;
+  const recent = !!order && ageMs >= 0 && ageMs <= ORDER_PUSH_MAX_AGE_MS;
+  /* Read-only check for the panel: proves what the server sees without sending anything. */
+  if (new URL(request.url).searchParams.get("check") === "1") {
+    const admin = await adminEmailFromRequest(request);
+    if (admin && admin.error) return visitJson({ error: admin.error }, admin.status || 401, request);
+    return visitJson({ ok: true, check: {
+      found: !!order,
+      ageSeconds: order ? Math.round(ageMs / 1000) : null,
+      wouldPush: recent
+    } }, 200, request);
+  }
+  if (!order) return visitJson({ ok: true, push: { sent: false, reason: "unknown-order" } }, 200, request);
+  if (!recent) return visitJson({ ok: true, push: { sent: false, reason: "stale-order" } }, 200, request);
+  let stored = {};
+  try { stored = JSON.parse(String(order.payload || "{}")); } catch (_) { stored = {}; }
+  const customer = String(stored.customerName || "").slice(0, 80);
+  const total = String(stored.totalText || "").slice(0, 120);
   try {
     if (env.VISITS_DB) {
       await ensurePushState(env);
@@ -4421,8 +4453,10 @@ const BROWSER_HEADERS = {
 
 async function onRequestPost(context) {
   const { request, env } = context;
-  const allowed = await authorized(request, env);
-  if (!allowed) return json({ ok: false, error: "سجّل الدخول بحساب إدارة المتجر أولًا." }, 401);
+  /* Only the two owner accounts may use this route: it spends the translation quota and it
+     fetches whatever URL the caller sends. A valid session is not enough. */
+  const auth = await adminEmailFromRequest(request);
+  if (auth && auth.error) return json({ ok: false, error: auth.status === 403 ? "الحساب ده مش حساب إدارة المتجر." : "سجّل الدخول بحساب إدارة المتجر أولًا." }, auth.status || 401);
 
   const declared = Number(request.headers.get("content-length") || 0);
   if (declared > MAX_PASTE + 200000) {
@@ -4563,29 +4597,6 @@ async function onRequestGet() {
 }
 
 /* ------------------------------- auth ------------------------------- */
-
-async function authorized(request, env) {
-  const header = request.headers.get("Authorization") || "";
-  const token = header.replace(/^Bearer\s+/i, "").trim();
-  if (!token) return false;
-  const key = env.FIREBASE_WEB_API_KEY || FIREBASE_WEB_API_KEY;
-  try {
-    const response = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=" + encodeURIComponent(key), {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ idToken: token }),
-      signal: timeoutSignal(8000)
-    });
-    if (response.ok) {
-      const data = await response.json().catch(function () { return null; });
-      return !!(data && Array.isArray(data.users) && data.users.length);
-    }
-    return false;
-  } catch (error) {
-    // Fail closed: if the login cannot be verified, refuse the request.
-    return false;
-  }
-}
 
 /* ------------------------------- fetch ------------------------------ */
 
