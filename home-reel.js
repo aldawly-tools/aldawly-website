@@ -52,6 +52,7 @@
     /* البوستر والملف بيتغيّروا للريل اللي وقع عليه الاختيار. اللي في الصفحة هو الأحدث،
        فاللي مش محتاج تغيير بيفضل زي ما هو. */
     if (video.getAttribute("poster") !== reel.poster) video.setAttribute("poster", reel.poster);
+    frame.style.setProperty("--reel-poster", "url('" + reel.poster + "')");
     if (video.getAttribute("data-src") !== reel.mp4) video.setAttribute("data-src", reel.mp4);
     frame.setAttribute("data-reel-id", reel.id);
   }
