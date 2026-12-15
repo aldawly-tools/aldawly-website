@@ -5829,21 +5829,32 @@ async function translateWithAi(text, provider, env) {
   }
   if (provider === "gemini") {
     const key = env.GEMINI_API_KEY || env.GOOGLE_API_KEY;
-    const model = env.GEMINI_TRANSLATE_MODEL || "gemini-2.0-flash";
-    const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(key), {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: TRANSLATE_PROMPT }] },
-        contents: [{ role: "user", parts: [{ text: text }] }],
-        generationConfig: { temperature: 0.2 }
-      }),
-      signal: timeoutSignal(20000)
-    });
-    if (!response.ok) throw new Error("AI " + response.status);
-    const data = await response.json();
-    const parts = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts;
-    return Array.isArray(parts) ? parts.map(function (item) { return item.text || ""; }).join("").trim() : "";
+    /* أسماء الموديلات القديمة بترجع 404 على المفاتيح الجديدة، فبنجرب اللي بعده بدل ما
+       الترجمة تفشل كلها. gemini-2.0-flash كان بيوقع كده بالظبط. */
+    const models = [env.GEMINI_TRANSLATE_MODEL, "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"].filter(Boolean);
+    let lastStatus = 0;
+    for (let index = 0; index < models.length; index++) {
+      const model = models[index];
+      const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(key), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: TRANSLATE_PROMPT }] },
+          contents: [{ role: "user", parts: [{ text: text }] }],
+          generationConfig: { temperature: 0.2 }
+        }),
+        signal: timeoutSignal(20000)
+      });
+      if (!response.ok) {
+        lastStatus = response.status;
+        if (response.status === 404) continue;
+        throw new Error("AI " + response.status);
+      }
+      const data = await response.json();
+      const parts = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts;
+      return Array.isArray(parts) ? parts.map(function (item) { return item.text || ""; }).join("").trim() : "";
+    }
+    throw new Error("AI " + (lastStatus || 404));
   }
   return "";
 }
