@@ -4767,7 +4767,30 @@ const CATEGORY_PROMPT = "أنت تصنّف منتج عدد ومستلزمات و
 async function suggestCategory(product, categories, env) {
   const key = env && (env.GEMINI_API_KEY || env.GOOGLE_API_KEY);
   const list = (categories || []).map(function (item) { return String(item || "").trim(); }).filter(Boolean).slice(0, 80);
-  if (!key || !list.length) return null;
+  if (!list.length) return null;
+  if (env && env.AI) {
+    try {
+      const answer = await env.AI.run("@cf/meta/llama-3.1-8b-instruct", {
+        messages: [
+          { role: "system", content: CATEGORY_PROMPT },
+          { role: "user", content: "الأقسام: " + list.join(" | ") + "\nالمنتج: " + String((product && (product.nameArabic || product.name)) || "") + " — " + String((product && (product.descriptionArabic || product.description)) || "").slice(0, 400) }
+        ],
+        response_format: { type: "json_object" },
+        max_tokens: 200,
+        temperature: 0.1
+      });
+      const raw = (answer && (answer.response || (answer.result && answer.result.response))) || "";
+      const parsed = JSON.parse(typeof raw === "string" ? raw : JSON.stringify(raw));
+      const name = String((parsed && parsed.category) || "").trim();
+      if (name) {
+        const existing = list.find(function (item) { return item === name; }) || list.find(function (item) { return item.replace(/\s+/g, "") === name.replace(/\s+/g, ""); });
+        return existing ? { name: existing, isNew: false } : { name: name.slice(0, 40), isNew: true };
+      }
+    } catch (error) {
+      aiLogRaw("Workers AI category failed", error && error.message);
+    }
+  }
+  if (!key) return null;
   const info = [
     "الاسم: " + String((product && (product.nameArabic || product.name)) || ""),
     "الاسم الأصلي: " + String((product && product.name) || ""),
@@ -5104,7 +5127,8 @@ async function pdfViaGemini(bytes, key) {
     if (response && response.ok) break;
   }
   if (!response || !response.ok) {
-    return { ok: false, body: { ok: false, code: "ai", error: "قراءة الـPDF بالموديل مانفعتش. رد جوجل: " + (detail || "مفيش رد") }, status: 502 };
+    aiLogRaw("PDF model read failed", detail);
+    return { ok: false, body: { ok: false, code: "ai", error: AI_BUSY_MESSAGE }, status: 502 };
   }
   const data = await response.json().catch(function () { return {}; });
   const text = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts || [])
@@ -5625,6 +5649,13 @@ function decodeEntities(text) {
 
 /* --------------------------- translation ---------------------------- */
 
+/* رسالة قصيرة للواجهة، والتفاصيل الخام للسجل بس: المستخدم مش لازم يشوف JSON مزوّد الخدمة. */
+const AI_BUSY_MESSAGE = "خدمة الترجمة مشغولة دلوقتي، جرّب تاني بعد شوية.";
+function aiLogRaw(label, detail) {
+  try { console.error(label, String(detail || "").replace(/\s+/g, " ").slice(0, 600)); } catch (error) { /* ignore */ }
+}
+function sleep(ms) { return new Promise(function (resolve) { setTimeout(resolve, ms); }); }
+
 const PRODUCT_JSON_PROMPT = "ترجم بيانات المنتج دي للعربي المصري اللي بتكتبه محلات العدد والأدوات، وأعد JSON فقط بالشكل: " +
   "{\"nameArabic\":\"\",\"descriptionArabic\":\"\",\"specsArabic\":[{\"label\":\"\",\"value\":\"\"}]}. " +
   "حافظ على نفس ترتيب المواصفات ونفس عدد سطورها، وترجم المصطلح الفني كمصطلح (مثلاً Injektionsmörtel = مونة حقن، Dichte = الكثافة، Shore-Härte = صلابة شور) مش كلمة عشوائية. " +
@@ -5632,7 +5663,6 @@ const PRODUCT_JSON_PROMPT = "ترجم بيانات المنتج دي للعرب�
 
 async function translateProductViaAi(product, env) {
   const key = env && (env.GEMINI_API_KEY || env.GOOGLE_API_KEY);
-  if (!key) return { ok: false, error: "مفيش مفتاح ذكاء اصطناعي مضبوط." };
   const specs = (product.specs || []).slice(0, 20);
   const input = [
     "الاسم: " + String(product.name || ""),
@@ -5641,6 +5671,31 @@ async function translateProductViaAi(product, env) {
     "المواصفات:",
     specs.map(function (item, index) { return (index + 1) + ". " + (item.label || "") + ": " + (item.value || ""); }).join("\n")
   ].join("\n");
+  /* Workers AI الأول لو الـbinding موجود: على حسابه ومفيش حصة جوجل فيها. */
+  if (env && env.AI) {
+    try {
+      const answer = await env.AI.run("@cf/meta/llama-3.1-8b-instruct", {
+        messages: [
+          { role: "system", content: PRODUCT_JSON_PROMPT },
+          { role: "user", content: input }
+        ],
+        response_format: { type: "json_object" },
+        max_tokens: 2048,
+        temperature: 0.1
+      });
+      const raw = (answer && (answer.response || (answer.result && answer.result.response))) || "";
+      const parsed = JSON.parse(typeof raw === "string" ? raw : JSON.stringify(raw));
+      const specsArabic = Array.isArray(parsed.specsArabic) ? parsed.specsArabic.slice(0, 20).map(function (item) {
+        return { label: String((item && item.label) || "").trim(), value: String((item && item.value) || "").trim() };
+      }) : [];
+      if (parsed && (parsed.nameArabic || parsed.descriptionArabic || specsArabic.length)) {
+        return { ok: true, nameArabic: String(parsed.nameArabic || "").trim(), descriptionArabic: String(parsed.descriptionArabic || "").trim(), specsArabic: specsArabic, provider: "workers-ai" };
+      }
+    } catch (error) {
+      aiLogRaw("Workers AI translation failed", error && error.message);
+    }
+  }
+  if (!key) return { ok: false, error: AI_BUSY_MESSAGE };
   const models = ["gemini-3.8-flash", "gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-2.5-flash"];
   const details = [];
   for (let attempt = 0; attempt < 2; attempt++) {
@@ -5658,6 +5713,8 @@ async function translateProductViaAi(product, env) {
         if (!response.ok) {
           const body = await response.text().catch(function () { return ""; });
           details.push(models[index] + " " + response.status + " " + String(body || "").replace(/\s+/g, " ").slice(0, 160));
+          /* حصة خلصت أو ضغط: استنى شوية وجرّب نفس الموديل مرة واحدة كمان. */
+          if (response.status === 429 || response.status === 503) { await sleep(1500); continue; }
           continue;
         }
         const data = await response.json().catch(function () { return {}; });
@@ -5680,7 +5737,8 @@ async function translateProductViaAi(product, env) {
       }
     }
   }
-  return { ok: false, error: "الترجمة العربية مش متاحة دلوقتي. رد جوجل: " + (details.slice(0, 3).join(" | ") || "مفيش رد") };
+  aiLogRaw("Product translation failed", details.join(" | "));
+  return { ok: false, error: AI_BUSY_MESSAGE };
 }
 
 async function translateProduct(product, env) {
