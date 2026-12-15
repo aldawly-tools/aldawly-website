@@ -4499,6 +4499,7 @@ async function onRequestPost(context) {
     fetch: { via: via, attempts: attempts },
     product: translated.product,
     category: category,
+    ai: { bound: !!(env && env.AI), workersError: lastWorkersAiError },
     translation: { ok: translated.ok, provider: translated.provider, error: translated.error || "" }
   }, 200);
 }
@@ -4896,6 +4897,7 @@ async function importFromPdfLink(url, env, categories) {
     originalText: clean.slice(0, 4000),
     translatedText: translatedText.ok ? translatedText.text.slice(0, 4000) : "",
     category: await suggestCategory(product, categories, env),
+    ai: { bound: !!(env && env.AI), workersError: lastWorkersAiError },
     translation: { ok: translatedText.ok, provider: translatedText.provider, error: translatedText.error || "", aiNote: translatedText.aiNote || "" }
   }, 200);
 }
@@ -5655,7 +5657,9 @@ function decodeEntities(text) {
 
 /* رسالة قصيرة للواجهة، والتفاصيل الخام للسجل بس: المستخدم مش لازم يشوف JSON مزوّد الخدمة. */
 const AI_BUSY_MESSAGE = "خدمة الترجمة مشغولة دلوقتي، جرّب تاني بعد شوية.";
+let lastWorkersAiError = "";
 function aiLogRaw(label, detail) {
+  if (label && String(label).indexOf("Workers AI") === 0) lastWorkersAiError = String(detail || "").slice(0, 300);
   try { console.error(label, String(detail || "").replace(/\s+/g, " ").slice(0, 600)); } catch (error) { /* ignore */ }
 }
 function sleep(ms) { return new Promise(function (resolve) { setTimeout(resolve, ms); }); }
