@@ -1031,7 +1031,19 @@ async function handleProductPage(request, env) {
   const cached = await cache.match(cacheKey);
   if (cached) return cached;
   try {
-    const products = await loadProducts(env.FIRESTORE_API_KEY || FIREBASE_WEB_API_KEY, env);
+    /* The catalogue the shop already fetched is sitting in the edge cache under the revision
+       key. Reading it here is one cache lookup instead of a full catalogue load, which is what
+       made the first view of a product page after a save take two seconds. */
+    let products = null;
+    try {
+      const catalogCached = await cache.match(new Request(url.origin + CATALOG_PUBLIC_VERSION_KEY + "&rev=" + rev, {method:"GET"}));
+      if (catalogCached) {
+        const payload = await catalogCached.json();
+        const list = Array.isArray(payload) ? payload : payload && payload.products;
+        if (Array.isArray(list) && list.length) products = list;
+      }
+    } catch (_) { products = null; }
+    if (!products) products = await loadProducts(env.FIRESTORE_API_KEY || FIREBASE_WEB_API_KEY, env);
     const product = products.find(item => String(item.id) === String(id));
     if (!product) return productNotFoundResponse();
     const assetUrl = new URL("/product.html", url.origin);
