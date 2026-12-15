@@ -54,12 +54,17 @@
        فاللي مش محتاج تغيير بيفضل زي ما هو. */
     if (video.getAttribute("poster") !== reel.poster) video.setAttribute("poster", reel.poster);
     var posterImg = wrap.querySelector(".vposter");
-    if (posterImg && posterImg.getAttribute("src") !== reel.poster) {
-      posterImg.setAttribute("src", reel.poster);
-      if (reel.posterSmall) {
-        posterImg.setAttribute("srcset", reel.posterSmall + " 360w, " + reel.poster + " 720w");
-        posterImg.setAttribute("sizes", "(max-width: 700px) 100vw, 420px");
-      } else {
+    if (posterImg) {
+      if (posterImg.getAttribute("src") !== reel.poster) posterImg.setAttribute("src", reel.poster);
+      /* نسخة الشاشة الضيقة بتتحط كل مرة، مش بس لما الصورة تتغير، عشان الـ src اللي في
+         الـ HTML يفضل مجرد احتياطي لو الجافاسكريبت ماشتغلش. */
+      var set = reel.posterSmall ? reel.posterSmall + " 360w, " + reel.poster + " 720w" : "";
+      if (set) {
+        if (posterImg.getAttribute("srcset") !== set) {
+          posterImg.setAttribute("srcset", set);
+          posterImg.setAttribute("sizes", "(max-width: 700px) 100vw, 420px");
+        }
+      } else if (posterImg.hasAttribute("srcset")) {
         posterImg.removeAttribute("srcset");
         posterImg.removeAttribute("sizes");
       }
