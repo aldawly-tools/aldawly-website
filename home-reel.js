@@ -7,8 +7,7 @@
    - لو الجهاز طالب حركة أقل أو الشبكة بطيئة: البوستر وزر تشغيل بدل التشغيل التلقائي. */
 (function () {
   var REELS = [
-    { id: "reel-01", mp4: "/video/reel-720.mp4", poster: "/video/reel-poster.jpg" },
-    { id: "reel-TEMP-rotation-check", mp4: "/video/reel-720.mp4", poster: "/video/reel-poster.jpg" }
+    { id: "reel-01", mp4: "/video/reel-720.mp4", poster: "/video/reel-poster.jpg" }
   ];
   var MAX_REELS = 3;
   var SESSION_KEY = "dawly_reel_visit";
