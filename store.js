@@ -456,6 +456,9 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
   }
   function cartLinePricing(item, line) {
     const live = productPricing(item);
+    /* السعر اللي اتاخد وقت الإضافة مش بيعيش أطول من سعر المتجر: منتج بقى «السعر عند الاستفسار»
+       ما بيفضلش في السلة برقم قديم، ولا في رسالة الطلب. */
+    if (live.current === null) return live;
     if (line && Number.isFinite(Number(line.unitPrice)) && Number(line.unitPrice) > 0) {
       return {base:Number.isFinite(Number(line.unitBasePrice)) && Number(line.unitBasePrice) > 0 ? Number(line.unitBasePrice) : live.base,current:Number(line.unitPrice),percent:Math.max(0,Math.min(90,Number(line.discountPercent)||0)),endsAt:0,locked:true};
     }
