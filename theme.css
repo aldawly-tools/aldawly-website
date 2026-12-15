@@ -393,3 +393,14 @@ html#dawly-theme-root#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-th
 html#dawly-theme-root#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] #products .view-all,
 html#dawly-theme-root#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] #products a.view-all,
 html#dawly-theme-root#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] #products .catalog-view-all { background: #ffffff !important; color: #141a22 !important; border: 1px solid #e2e8f0 !important; }
+
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] #cartDrawer h2,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] #cartDrawer h3,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] #cartDrawer strong,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] #cartDrawer span,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] #cartDrawer b,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] #cartDrawer .order-drawer-title,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] header .brand b,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] header .brand small { -webkit-text-fill-color: currentColor !important; }
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] #cartDrawer .button-primary,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] #cartDrawer .button-primary span { -webkit-text-fill-color: #ffffff !important; }
