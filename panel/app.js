@@ -5285,7 +5285,7 @@ function homeScreen() {
   return '<section class="wrap home">' +
     '<div class="screen-head"><h1>الرئيسية</h1><p>نظرة سريعة على المتجر النهاردة.</p></div>' +
     '<div class="metrics three">' + numbersRow + "</div>" +
-    (state.numbersFromCache && !state.numbersFreshAt ? '<p class="hint" id="homeNumbersStamp">أرقام آخر قراءة ' + esc(new Date(state.numbersFromCache).toLocaleString("ar-EG", { hour: "2-digit", minute: "2-digit", day: "numeric", month: "short", timeZone: "Africa/Cairo" })) + " — بنحدّث دلوقتي.</p>" : "") +
+    (state.numbersFromCache && !state.numbersFreshAt ? '<p class="hint" id="homeNumbersStamp">أرقام آخر قراءة ' + esc(new Date(state.numbersFromCache).toLocaleString("ar-EG-u-ca-gregory", { hour: "2-digit", minute: "2-digit", day: "numeric", month: "short", timeZone: "Africa/Cairo" })) + " — بنحدّث دلوقتي.</p>" : "") +
     (state.numbersError ? '<p class="hint"><button class="linklike" type="button" data-goto-tab="numbers">الأرقام مش راجعة دلوقتي</button> — البيانات مش ضايعة.</p>' : "") +
     '<div class="quick">' +
       '<button class="qtile is-primary" type="button" id="homeAddProduct"><b>أضف منتج</b><span>صور وسعر ووصف، وينزل المتجر</span></button>' +
