@@ -1312,10 +1312,7 @@ function editorScreen() {
     '<p class="quota-note" id="quotaNote" hidden></p>' +
     '<p class="status" id="editorStatus"></p>' +
     "</div>" +
-    '<aside class="preview-col">' + previewCard(product, editor) +
-      '<button class="btn ghost wide" type="button" id="openPreview">معاينة زي الزبون</button>' +
-      '<p class="hint">بتفتح صفحة المنتج الحقيقية بكل اللي في الخانات دلوقتي، من غير حفظ. أي تعديل هناك بيرجع هنا.</p>' +
-    "</aside>" +
+    '<aside class="preview-col">' + previewCard(product, editor) + "</aside>" +
     "</div>" +
   "</section>";
 }
@@ -2109,7 +2106,6 @@ function wireEditor() {
   pasteField?.addEventListener("input", () => { if (!String(pasteField.value || "").trim()) editor.pastedHtml = ""; });
   $("#impUrl")?.addEventListener("input", event => { editor.url = event.target.value; });
   $("#importBtn")?.addEventListener("click", () => runImport(setImportStatus));
-  $("#openPreview")?.addEventListener("click", () => openProductPreview());
   $("#showOriginal")?.addEventListener("click", () => $("#originalBox")?.classList.toggle("hidden"));
   $("#showTranslated")?.addEventListener("click", () => $("#translatedBox")?.classList.toggle("hidden"));
   $$("[data-imp-img]").forEach(button => button.addEventListener("click", () => {
@@ -2445,56 +2441,6 @@ function tidyDescription(raw) {
     .replace(/\n{3,}/g, "\n\n")
     .trim();
 }
-
-/* المعاينة: نفس صفحة المنتج الحقيقية، بس ببيانات الفورم اللي لسه ماحفظهاش.
-   البيانات بتتبعت للتاب الجديد في localStorage، وأي تعديل هناك بيرجع هنا على نفس الخانات. */
-const PREVIEW_DRAFT_KEY = "dawly_preview_draft";
-
-function previewDraftFields(product, editor) {
-  return {
-    name: String(product.name || ""),
-    brand: String(product.brand || ""),
-    cat: String(product.cat || ""),
-    price: String(product.price || ""),
-    stock: String(product.stock || ""),
-    desc: String(product.desc || ""),
-    specs: String(product.specs || ""),
-    partNumber: String(product.partNumber || ""),
-    ean: String(product.ean || ""),
-    availability: String(product.availability || "available"),
-    image: String((editor && editor.imageUrl) || product.image || ""),
-    imageIds: Array.isArray(editor && editor.imported) ? editor.imported.slice(0, 8) : []
-  };
-}
-
-function openProductPreview() {
-  const editor = state.editor;
-  if (!editor) return;
-  captureForm();
-  const product = editor.product || {};
-  const draft = { id: String(idOf(product) || "preview"), fields: previewDraftFields(product, editor) };
-  try { localStorage.setItem(PREVIEW_DRAFT_KEY, JSON.stringify(draft)); } catch (error) { /* ignore */ }
-  window.open("/product?id=" + encodeURIComponent(draft.id) + "&preview=1", "_blank");
-}
-
-window.addEventListener("message", event => {
-  if (event.origin !== location.origin) return;
-  const data = event.data || {};
-  if (data.source !== "dawly-preview" || !data.draft || !data.draft.fields) return;
-  const editor = state.editor;
-  if (!editor) return;
-  const fields = data.draft.fields;
-  const targets = { name: "#eName", desc: "#eDesc", specs: "#eSpecs", partNumber: "#ePartNumber", ean: "#eEan" };
-  let changed = false;
-  Object.keys(targets).forEach(key => {
-    if (typeof fields[key] !== "string") return;
-    const node = $(targets[key]);
-    if (!node) return;
-    if (node.value !== fields[key]) { node.value = fields[key]; changed = true; }
-    editor.product[key] = fields[key];
-  });
-  if (changed) { markDirty(); render(); }
-});
 
 async function runImport(setStatus) {
   const editor = state.editor;
