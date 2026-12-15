@@ -4873,7 +4873,10 @@ async function pdfTextFromBytes(bytes) {
     if (end < 0) break;
     const dictStart = raw.lastIndexOf("<<", start);
     const dict = dictStart >= 0 ? raw.slice(dictStart, start) : "";
-    const slice = bytes.subarray(dataStart, end);
+    /* الـPDF بيحط سطر جديد قبل endstream، وفاكّ الضغط بيرفض أي بايت زيادة بعده. */
+    let dataEnd = end;
+    while (dataEnd > dataStart && (bytes[dataEnd - 1] === 10 || bytes[dataEnd - 1] === 13 || bytes[dataEnd - 1] === 32)) dataEnd--;
+    const slice = bytes.subarray(dataStart, dataEnd);
     index = end + 9;
     let data = null;
     if (/FlateDecode/.test(dict)) data = await inflateBytes(slice);
