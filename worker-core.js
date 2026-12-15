@@ -4340,8 +4340,8 @@ async function handleAdminCatalogProduct(request, env, url) {
 async function handleTranslateProduct(request, env) {
   const out = (data, status) => new Response(JSON.stringify(data), {status: status || 200, headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});
   if (request.method !== "POST") return out({ ok:false, error:"الطلب غير مدعوم." }, 405);
-  const allowed = await authorized(request, env);
-  if (!allowed) return out({ ok:false, error:"سجّل الدخول بحساب إدارة المتجر أولًا." }, 401);
+  const auth = await adminEmailFromRequest(request);
+  if (auth && auth.error) return out({ ok:false, error:"سجّل الدخول بحساب إدارة المتجر أولًا." }, auth.status || 401);
   let payload = null;
   try { payload = await request.json(); } catch (error) { return out({ ok:false, error:"صيغة الطلب غير صحيحة." }, 400); }
   const name = String((payload && payload.name) || "").trim().slice(0, 300);
