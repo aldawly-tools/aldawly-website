@@ -2506,6 +2506,41 @@ window.addEventListener("message", event => {
   applyPreviewDraft(data.draft);
 });
 
+/* «اسألني»: بيوصله على واتساب إنستنكت ومعاه اللي هو واقف عليه دلوقتي. مفيش شات جوه
+   اللوحة، لأن اللوحة مابتقدرش تكلّم حد — الواتساب هو القناة الحقيقية. */
+const INSTINCT_WHATSAPP = "16508702892";
+const TAB_ARABIC = { home:"الرئيسية", products:"المنتجات", discounts:"الخصومات", orders:"الطلبات", cart:"السلة", reviews:"التقييمات", numbers:"الأرقام" };
+
+function askInstinctLink() {
+  const editor = state.editor;
+  let where;
+  if (editor && editor.product) {
+    const id = idOf(editor.product);
+    const name = String(editor.product.name || "").replace(/\s+/g, " ").trim().slice(0, 60);
+    where = (id ? "المنتج رقم " + id : "منتج جديد") + (name ? " — " + name : "");
+  } else {
+    where = "صفحة " + (TAB_ARABIC[state.tab] || "اللوحة");
+  }
+  const text = "من لوحة الإدارة · " + where + "\nالسؤال: ";
+  return "https://wa.me/" + INSTINCT_WHATSAPP + "?text=" + encodeURIComponent(text);
+}
+
+function installAskInstinct() {
+  if (document.getElementById("askInstinct")) return;
+  const link = document.createElement("a");
+  link.id = "askInstinct";
+  link.className = "ask-instinct";
+  link.target = "_blank";
+  link.rel = "noopener";
+  link.innerHTML = '<span aria-hidden="true">💬</span><b>اسألني</b>';
+  link.href = askInstinctLink();
+  link.addEventListener("click", () => { link.href = askInstinctLink(); });
+  document.body.appendChild(link);
+}
+
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", installAskInstinct);
+else installAskInstinct();
+
 async function runImport(setStatus) {
   const editor = state.editor;
   if (!editor || state.busy) return;
