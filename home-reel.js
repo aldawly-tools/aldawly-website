@@ -1,9 +1,18 @@
 /* فيديو التعريف في أعلى الرئيسية.
-   - بيبدأ دايمًا من غير صوت، ويلف لوحده.
-   - التحميل بعد ما الصفحة تخلص، فمفيش أي حاجة مستنية الفيديو.
-   - لو الجهاز طالب حركة أقل أو الشبكة بطيئة: البوستر وزر تشغيل بدل التشغيل التلقائي.
-   - الضغط على الفيديو بيفتح الصوت، والضغط تاني بيقفله. */
+   - قايمة الريلز تحت: زوّد عنصر واحد وحط الملفين في /video/ وخلاص، مفيش حاجة تانية تتغير.
+   - كل زيارة بتاخد ريل واحد منهم، والاختيار بيفضل ثابت طول الزيارة (حتى لو الصفحة اتعملها
+     ريفريش)، والزيارة اللي بعدها مش هتاخد نفس اللي قبلها.
+   - كل ريل بيشتغل بنفس الطريقة: من غير صوت، بيلف لوحده، البوستر قبل ما يبدأ، والصوت
+     بالضغط وبالضغط التانية بيقفل. التحميل بعد ما الصفحة تخلص.
+   - لو الجهاز طالب حركة أقل أو الشبكة بطيئة: البوستر وزر تشغيل بدل التشغيل التلقائي. */
 (function () {
+  var REELS = [
+    { id: "reel-01", mp4: "/video/reel-720.mp4", poster: "/video/reel-poster.jpg" }
+  ];
+  var MAX_REELS = 3;
+  var SESSION_KEY = "dawly_reel_visit";
+  var LAST_KEY = "dawly_reel_last";
+
   var wrap = document.getElementById("reelHero");
   if (!wrap) return;
   var video = wrap.querySelector("video");
@@ -11,7 +20,41 @@
   var sound = wrap.querySelector(".vsound");
   var play = wrap.querySelector(".vplay");
   if (!video || !frame) return;
-  var src = video.getAttribute("data-src") || "";
+
+  function readStore(store, key) {
+    try { return store.getItem(key) || ""; } catch (e) { return ""; }
+  }
+  function writeStore(store, key, value) {
+    try { store.setItem(key, value); } catch (e) {}
+  }
+  /* واحدة بس: هي هي. أكتر من واحدة: الزيارة الحالية بتاخد اللي اتاختارت لها، والزيارة
+     الجديدة بتختار من غير اللي اتشاف قبلها، فمفيش حد بيشوف نفس الريل مرتين ورا بعض. */
+  function pickReel() {
+    var list = REELS.filter(function (reel) { return reel && reel.id && reel.mp4 && reel.poster; }).slice(0, MAX_REELS);
+    if (!list.length) return null;
+    if (list.length === 1) return list[0];
+    var visit = readStore(window.sessionStorage, SESSION_KEY);
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === visit) return list[i];
+    }
+    var last = readStore(window.localStorage, LAST_KEY);
+    var pool = list.filter(function (reel) { return reel.id !== last; });
+    if (!pool.length) pool = list;
+    var chosen = pool[Math.floor(Math.random() * pool.length)];
+    writeStore(window.sessionStorage, SESSION_KEY, chosen.id);
+    writeStore(window.localStorage, LAST_KEY, chosen.id);
+    return chosen;
+  }
+
+  var reel = pickReel();
+  var src = reel ? reel.mp4 : (video.getAttribute("data-src") || "");
+  if (reel) {
+    /* البوستر والملف بيتغيّروا للريل اللي وقع عليه الاختيار. اللي في الصفحة هو الأحدث،
+       فاللي مش محتاج تغيير بيفضل زي ما هو. */
+    if (video.getAttribute("poster") !== reel.poster) video.setAttribute("poster", reel.poster);
+    if (video.getAttribute("data-src") !== reel.mp4) video.setAttribute("data-src", reel.mp4);
+    frame.setAttribute("data-reel-id", reel.id);
+  }
   if (!src) return;
 
   function slowConnection() {
@@ -59,11 +102,7 @@
   }
 
   frame.addEventListener("click", function (event) {
-    if (play && !play.hidden && event.target !== sound) {
-      hidePlay();
-      start();
-      return;
-    }
+    if (sound && event.target === sound) return;
     if (video.paused) { hidePlay(); start(); return; }
     setSound(video.muted);
   });
