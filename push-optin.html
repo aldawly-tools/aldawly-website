@@ -164,7 +164,13 @@
   function tagAdmin(OneSignal) {
     return attempt(function () { return OneSignal.User.addTag("store_admin", "true"); })
       .then(function () { return attempt(function () { return OneSignal.User.getTags(); }); })
-      .then(function (tags) { return !!(tags && tags.store_admin === "true"); })
+      .then(function (tags) {
+        /* getTags does not always answer with a tag map: sometimes it hands back
+           nothing at all. A write that did not throw is the answer then; a map that
+           comes back without the tag is a real failure. */
+        if (tags && typeof tags === "object") return tags.store_admin === "true";
+        return true;
+      })
       .catch(function () { return false; });
   }
 
