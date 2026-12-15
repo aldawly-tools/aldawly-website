@@ -4799,7 +4799,7 @@ async function importFromPdfLink(url, env) {
   const confident = !!parsed.name && parsed.specs.length >= 2;
   const product = {
     name: parsed.name, nameArabic: parsed.name, brand: "", sku: parsed.sku, gtin: "", price: "", currency: "",
-    description: parsed.description, descriptionArabic: "", specs: parsed.specs, specsArabic: [], images: [], sourceUrl: url
+    description: parsed.description, descriptionArabic: "", specs: confident ? parsed.specs : [], specsArabic: [], images: [], sourceUrl: url
   };
   return json({
     ok: true,
@@ -4954,7 +4954,13 @@ function decodePdfHex(value) {
 /* سطور الـPDF بتيجي مقطّعة. بنلم السطور اللي شكلها نص حقيقي ونسيب الباقي. */
 function tidyPdfText(text) {
   const lines = String(text || "").split(/\r?\n/).map(function (line) {
-    return line.replace(/[ \t]+/g, " ").replace(/[^\x20-\x7E\u00A0-\u024F\u0600-\u06FF]/g, "").trim();
+    return line
+      .replace(/[ \t]+/g, " ")
+      /* الملفات الأوروبية بتحط علامة اللغة (de-DE / en-GB) جوه سطر النص، وبتلزق في الكلام. */
+      .replace(/\b(?:de|en|fr|it|nl)-(?:DE|GB|EN|FR|IT|NL)\b/g, " ")
+      .replace(/[^\x20-\x7E\u00A0-\u024F\u0600-\u06FF]/g, "")
+      .replace(/\s{2,}/g, " ")
+      .trim();
   }).filter(Boolean);
   const good = lines.filter(function (line) {
     const letters = (line.match(/[A-Za-zÀ-ÿا-ي]/g) || []).length;
