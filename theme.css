@@ -381,3 +381,15 @@ html#dawly-theme-root#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-th
 html#dawly-theme-root#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .head-action svg { color: #141a22 !important; fill: currentColor !important; stroke: currentColor; }
 html#dawly-theme-root#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .head-action.qs-wa svg,
 html#dawly-theme-root#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .iconbtn.wa svg { color: #ffffff !important; fill: #ffffff !important; }
+
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] #cartDrawer .drawer-close,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] #cartDrawer button.drawer-close { background: #f2f5f9 !important; color: #141a22 !important; border: 1px solid #e2e8f0 !important; }
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] #cartDrawer .steps b,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] #cartDrawer b { background: #eef2f7 !important; color: #141a22 !important; border: 1px solid #e2e8f0 !important; }
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] #cartDrawer .steps b:first-child,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] #cartDrawer .step.is-active b { background: #d81f36 !important; color: #ffffff !important; border-color: #d81f36 !important; }
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] #cartDrawer button:not(.button-primary):not(.drawer-close),
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] #cartDrawer a.button { background: #ffffff !important; color: #141a22 !important; border: 1px solid #e2e8f0 !important; }
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] #products .view-all,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] #products a.view-all,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] #products .catalog-view-all { background: #ffffff !important; color: #141a22 !important; border: 1px solid #e2e8f0 !important; }
