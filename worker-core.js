@@ -4770,7 +4770,7 @@ async function suggestCategory(product, categories, env) {
   if (!list.length) return null;
   if (env && env.AI) {
     try {
-      const answer = await env.AI.run("@cf/meta/llama-3.1-8b-instruct", {
+      const answer = await withTimeout(env.AI.run("@cf/meta/llama-3.1-8b-instruct", {
         messages: [
           { role: "system", content: CATEGORY_PROMPT },
           { role: "user", content: "الأقسام: " + list.join(" | ") + "\nالمنتج: " + String((product && (product.nameArabic || product.name)) || "") + " — " + String((product && (product.descriptionArabic || product.description)) || "").slice(0, 400) }
@@ -4778,7 +4778,7 @@ async function suggestCategory(product, categories, env) {
         response_format: { type: "json_object" },
         max_tokens: 200,
         temperature: 0.1
-      });
+      }), 9000, "workers-ai-category");
       const raw = (answer && (answer.response || (answer.result && answer.result.response))) || "";
       const parsed = JSON.parse(typeof raw === "string" ? raw : JSON.stringify(raw));
       const name = String((parsed && parsed.category) || "").trim();
@@ -5659,6 +5659,13 @@ function aiLogRaw(label, detail) {
   try { console.error(label, String(detail || "").replace(/\s+/g, " ").slice(0, 600)); } catch (error) { /* ignore */ }
 }
 function sleep(ms) { return new Promise(function (resolve) { setTimeout(resolve, ms); }); }
+/* env.AI.run مابياخدش AbortSignal، فلو الموديل اتعلّق الطلب بيفضل مفتوح للأبد. */
+function withTimeout(promise, ms, label) {
+  return Promise.race([
+    promise,
+    new Promise(function (_, reject) { setTimeout(function () { reject(new Error((label || "ai") + " timeout")); }, ms); })
+  ]);
+}
 
 const PRODUCT_JSON_PROMPT = "ترجم بيانات المنتج دي للعربي المصري اللي بتكتبه محلات العدد والأدوات، وأعد JSON فقط بالشكل: " +
   "{\"nameArabic\":\"\",\"descriptionArabic\":\"\",\"specsArabic\":[{\"label\":\"\",\"value\":\"\"}]}. " +
@@ -5678,7 +5685,7 @@ async function translateProductViaAi(product, env) {
   /* Workers AI الأول لو الـbinding موجود: على حسابه ومفيش حصة جوجل فيها. */
   if (env && env.AI) {
     try {
-      const answer = await env.AI.run("@cf/meta/llama-3.1-8b-instruct", {
+      const answer = await withTimeout(env.AI.run("@cf/meta/llama-3.1-8b-instruct", {
         messages: [
           { role: "system", content: PRODUCT_JSON_PROMPT },
           { role: "user", content: input }
@@ -5686,7 +5693,7 @@ async function translateProductViaAi(product, env) {
         response_format: { type: "json_object" },
         max_tokens: 2048,
         temperature: 0.1
-      });
+      }), 22000, "workers-ai");
       const raw = (answer && (answer.response || (answer.result && answer.result.response))) || "";
       const parsed = JSON.parse(typeof raw === "string" ? raw : JSON.stringify(raw));
       const specsArabic = Array.isArray(parsed.specsArabic) ? parsed.specsArabic.slice(0, 20).map(function (item) {
