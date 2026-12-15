@@ -432,3 +432,15 @@ html#dawly-theme-root#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-th
 html#dawly-theme-root#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] #cartDrawer .quantity * { color: #141a22 !important; -webkit-text-fill-color: #141a22 !important; }
 html#dawly-theme-root#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] #cartDrawer .cart-code input,
 html#dawly-theme-root#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] #cartDrawer .cart-code-row input { background: #f7f9fc !important; color: #141a22 !important; border: 1px solid #e2e8f0 !important; }
+
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] #cartCode,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] #customerName,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] #customerPhone,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] #customerAddress,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] #customerGovernorate,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] #cartDrawer input,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] #cartDrawer textarea,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] #cartDrawer select,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .cart-code-input { background: #ffffff !important; color: #141a22 !important; border: 1px solid #d7dee7 !important; -webkit-text-fill-color: #141a22 !important; }
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] #cartDrawer input::placeholder,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] #cartDrawer textarea::placeholder { color: #8a95a3 !important; -webkit-text-fill-color: #8a95a3 !important; }
