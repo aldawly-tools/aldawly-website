@@ -4335,9 +4335,12 @@ async function handleAdminCatalogProduct(request, env, url) {
    Kept in its own scope so none of its helpers collide with the helpers above.
    Why here: this project deploys with _worker.js (Pages advanced mode), and Cloudflare ignores
    the /functions directory entirely when _worker.js exists. A route must live in this file. */
+let handleTranslateProductRequest = null;
+
+const handleImportProductLink = (() => {
 /* POST /api/translate-product — ترجمة عربي لبيانات المنتج اللي في الفورم، طلب واحد بس.
    Body: { name, description, specs, categories? } */
-async function handleTranslateProduct(request, env) {
+handleTranslateProductRequest = async function (request, env) {
   const out = (data, status) => new Response(JSON.stringify(data), {status: status || 200, headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});
   if (request.method !== "POST") return out({ ok:false, error:"الطلب غير مدعوم." }, 405);
   const auth = await adminEmailFromRequest(request);
@@ -4369,7 +4372,6 @@ async function handleTranslateProduct(request, env) {
   }, 200);
 }
 
-const handleImportProductLink = (() => {
 // Cloudflare Pages Function: POST /api/import-product-link
 // Body: { "url": "https://shop.example/product/123" }
 // Returns clean JSON with the product fields the page publishes, plus Arabic translation
@@ -6457,7 +6459,7 @@ async function serveStore(request, env, ctx) {
     if (url.pathname === "/api/admin/catalog-purge") return handleAdminCatalogPurge(request, env, url);
     if (url.pathname === "/api/admin/github-token") return handleAdminGithubToken(request, env);
     if (url.pathname === "/api/import-product-link") return handleImportProductLink(request, env);
-    if (url.pathname === "/api/translate-product") return handleTranslateProduct(request, env);
+    if (url.pathname === "/api/translate-product") return handleTranslateProductRequest ? handleTranslateProductRequest(request, env) : new Response(JSON.stringify({ok:false, error:"الخدمة مش جاهزة."}), {status:503, headers:{"content-type":"application/json; charset=utf-8"}});
     if (url.pathname === "/api/admin/brand-logo") return handleAdminBrandLogo(request, env);
     if (url.pathname === "/api/brand-logos") return handleBrandLogos(request, env);
     if (url.pathname === "/api/product-likes") return handleProductLikes(request, env);
