@@ -2292,13 +2292,27 @@ async function storeIsClosed(env) {
    and the search-engine files keep answering while the shop is closed. */
 /* صفحات المتجر من غير كاش في المتصفح: القفل والفتح لازم يبانوا في أول تحميل بعد الضغط.
    الصور والملفات المساعدة زي ما هي. */
-function withFreshDocumentCache(response) {
+/* The catalogue page is a shell: it holds no prices of its own, it reads them from
+   /api/catalog, whose key already carries the catalogue revision. So the edge may hold it for
+   a minute and a save still shows at once; only a deploy waits up to that minute. The product
+   page keeps the cache header its own handler sets, because its key carries the revision too.
+   Every other page stays no-store so the closed/open state is never a stale copy. */
+const EDGE_CACHEABLE_DOCUMENTS = new Set(["/products", "/products.html"]);
+const KEEPS_OWN_CACHE_HEADER = new Set(["/product"]);
+
+function withFreshDocumentCache(response, url) {
   try {
     if (!response || !response.headers) return response;
     const type = String(response.headers.get("content-type") || "").toLowerCase();
     if (!type.includes("text/html")) return response;
+    const path = String((url && url.pathname) || "").toLowerCase();
+    if (KEEPS_OWN_CACHE_HEADER.has(path)) return response;
     const headers = new Headers(response.headers);
-    headers.set("cache-control", "no-store, max-age=0");
+    if (EDGE_CACHEABLE_DOCUMENTS.has(path) && response.status === 200) {
+      headers.set("cache-control", "public, max-age=0, s-maxage=60, stale-while-revalidate=300");
+    } else {
+      headers.set("cache-control", "no-store, max-age=0");
+    }
     headers.delete("expires");
     return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
   } catch (_) {
@@ -6599,7 +6613,7 @@ export default {
       const closed = closedStoreResponse(request, url);
       if (closed) return closed;
     }
-    const response = withFreshDocumentCache(await serveStore(request, env, ctx));
+    const response = withFreshDocumentCache(await serveStore(request, env, ctx), url);
     // Counting never delays the page: the write runs after the response is on its way.
     recordPageview(request, env, ctx, url, response);
     return response;
