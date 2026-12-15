@@ -4774,8 +4774,9 @@ async function suggestCategory(product, categories, env) {
       .slice(0, 12).map(function (item) { return (item.label || "") + ": " + (item.value || ""); }).join(" | ").slice(0, 700),
     "الأقسام الموجودة: " + list.join(" | ")
   ].join("\n");
-  const models = ["gemini-3.8-flash", "gemini-2.5-flash"];
-  for (let attempt = 0; attempt < 2; attempt++) {
+  /* القسم اقتراح سريع: محاولة واحدة ومهلة قصيرة، عشان ما يبطّرش الاستيراد كله. */
+  const models = ["gemini-3.8-flash"];
+  for (let attempt = 0; attempt < 1; attempt++) {
     for (let index = 0; index < models.length; index++) {
       try {
         const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + models[index] + ":generateContent?key=" + encodeURIComponent(key), {
@@ -4785,7 +4786,7 @@ async function suggestCategory(product, categories, env) {
             contents: [{ parts: [{ text: CATEGORY_PROMPT + "\n\n" + info }] }],
             generationConfig: { responseMimeType: "application/json", temperature: 0.1, maxOutputTokens: 200 }
           }),
-          signal: timeoutSignal(25000)
+          signal: timeoutSignal(12000)
         });
         if (!response.ok) continue;
         const data = await response.json().catch(function () { return {}; });
