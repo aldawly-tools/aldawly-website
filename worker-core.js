@@ -5833,7 +5833,7 @@ async function translateWithAi(text, provider, env) {
     const key = env.GEMINI_API_KEY || env.GOOGLE_API_KEY;
     /* أسماء الموديلات القديمة بترجع 404 على المفاتيح الجديدة، فبنجرب اللي بعده بدل ما
        الترجمة تفشل كلها. gemini-2.0-flash كان بيوقع كده بالظبط. */
-    const models = [env.GEMINI_TRANSLATE_MODEL, "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"].filter(Boolean);
+    const models = [env.GEMINI_TRANSLATE_MODEL, "gemini-3.8-flash", "gemini-2.5-flash", "gemini-2.5-flash-lite"].filter(Boolean);
     let lastStatus = 0;
     let lastDetail = "";
     for (let index = 0; index < models.length; index++) {
