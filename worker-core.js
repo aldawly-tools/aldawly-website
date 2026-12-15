@@ -4795,15 +4795,9 @@ async function importFromPdfLink(url, env) {
   }
   /* النص العربي هو الأساس هنا: الكتالوجات مش صفحة منتج منظمة، فاللي بيتحط في الخانات هو اللي
      بنثق فيه بس، والباقي بيتعرض له كنص عربي يقراه وينسخ منه بنفسه. */
-  /* نص الكتالوج أطول من إن المترجم المجاني يستوعبه مرة واحدة، فبنقسّمه قطع صغيرة.
-     الموديل بيتساب بره المسار ده لأنه بيرجع ببطء على نص طويل، والنتيجة نفسها. */
-  let translatedText = { ok: false, text: "", provider: "", error: "", aiNote: "" };
-  try {
-    const text = await translateKeyless(clean.slice(0, 1800));
-    if (text) translatedText = { ok: true, text: text, provider: "google", error: "", aiNote: "" };
-  } catch (error) {
-    translatedText = { ok: false, text: "", provider: "", error: (error && error.message) || "الترجمة مش متاحة دلوقتي.", aiNote: "" };
-  }
+  /* المترجم المجاني مش مقبول على نص فني، فمفيش ترجمة من غيره: لو الموديل ما اشتغلش،
+     بنرجّع النص الأصلي ورسالة فيها رد جوجل نفسه. */
+  const translatedText = { ok: false, text: "", provider: "", error: "الترجمة العربية محتاجة الموديل، وهو ماردّش على الملف ده.", aiNote: "" };
   const confident = !!parsed.name && parsed.specs.length >= 2;
   const product = {
     name: parsed.name, nameArabic: parsed.name, brand: "", sku: parsed.sku, gtin: "", price: "", currency: "",
@@ -5021,25 +5015,40 @@ const PDF_AI_PROMPT = "أنت بتقرا ملف PDF لمنتج من متجر ع�
   "name و specs باللغة الأصلية زي ما هي في الملف، و nameArabic و descriptionArabic و specsArabic بالعربي المصري اللي بتكتبه محلات العدد. ";
 
 async function pdfViaGemini(bytes, key) {
-  let response;
-  try {
-    response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(key), {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: PDF_AI_PROMPT }, { inline_data: { mime_type: "application/pdf", data: base64FromBytes(bytes) } }] }],
-        generationConfig: { responseMimeType: "application/json", temperature: 0.1, maxOutputTokens: 2048 }
-      }),
-      signal: timeoutSignal(45000)
-    });
-  } catch (error) {
-    return { ok: false, retryable: true, body: { ok: false, error: "خدمة قراءة الـPDF مش متاحة دلوقتي." }, status: 502 };
+  const models = ["gemini-3.8-flash", "gemini-2.5-flash"];
+  let response = null;
+  let detail = "";
+  for (let attempt = 0; attempt < 2; attempt++) {
+    for (let index = 0; index < models.length; index++) {
+      const model = models[index];
+      try {
+        response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent?key=" + encodeURIComponent(key), {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: PDF_AI_PROMPT }, { inline_data: { mime_type: "application/pdf", data: base64FromBytes(bytes) } }] }],
+            generationConfig: { responseMimeType: "application/json", temperature: 0.1, maxOutputTokens: 3000 }
+          }),
+          signal: timeoutSignal(55000)
+        });
+      } catch (error) {
+        response = null;
+        detail = model + ": " + ((error && error.message) || "failed");
+        continue;
+      }
+      if (response.ok) break;
+      /* نص جوجل نفسه بيتنقل زي ما هو عشان السبب يبقى معروف بدل تخمين. */
+      const body = await response.text().catch(function () { return ""; });
+      detail = model + " " + response.status + " " + String(body || "").replace(/\s+/g, " ").slice(0, 240);
+      if (response.status === 404) { response = null; continue; }
+      break;
+    }
+    if (response && response.ok) break;
+  }
+  if (!response || !response.ok) {
+    return { ok: false, body: { ok: false, code: "ai", error: "قراءة الـPDF بالموديل مانفعتش. رد جوجل: " + (detail || "مفيش رد") }, status: 502 };
   }
   const data = await response.json().catch(function () { return {}; });
-  if (!response.ok) {
-    console.error("Gemini PDF read failed", response.status);
-    return { ok: false, retryable: true, body: { ok: false, error: "خدمة قراءة الـPDF رجّعت خطأ " + response.status + "." }, status: 502 };
-  }
   const text = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts || [])
     .map(function (part) { return part.text || ""; }).join("");
   let parsed = null;
@@ -5647,20 +5656,9 @@ async function translateText(text, env) {
     }
   }
 
-  try {
-    const translated = await translateWithGoogle(value);
-    if (translated) return { ok: true, text: translated, provider: "google", aiNote: aiError };
-  } catch (error) {
-    // fall through to MyMemory
-  }
-
-  try {
-    const translated = await translateWithMyMemory(value);
-    if (translated) return { ok: true, text: translated, provider: "mymemory", aiNote: aiError };
-  } catch (error) {
-    return { ok: false, text: "", provider: "", aiNote: aiError, error: "الترجمة مش متاحة دلوقتي (جوجل وميموري رفضوا الطلب)." + (aiError ? " | " + aiError : "") };
-  }
-  return { ok: false, text: "", provider: "", error: "الترجمة مش متاحة دلوقتي." };
+  /* مفيش رجوع للمترجم المجاني: ترجمته على المصطلحات الفنية بتطلع كلام مالوش معنى،
+     والكتالوج بتاعه أنضف من غير ترجمة ما يبقى فيها غلط. */
+  return { ok: false, text: "", provider: "", aiNote: aiError, error: "الترجمة العربية مش متاحة دلوقتي. رد جوجل: " + (aiError || "مفيش مفتاح أو مفيش رد") };
 }
 
 /* Keyless Google endpoint. One request per line when the text has lines, so the
