@@ -14,6 +14,31 @@ html[data-theme="day"] {
   --day-red: #d81f36;
 }
 
+/* ---------- لوحة الألوان ----------
+   المتجر بيبني الأسطح الأساسية من متغيرات --ald-*، فالوضع النهاري بيقلب المتغيرات نفسها
+   بدل ما يلف ورا كل قاعدة. القواعد اللي تحت بعد كده بتغطي الأجزاء اللي مكتوبة بلون ثابت. */
+html[data-theme="day"],
+html[data-theme="day"] body,
+html[data-theme="day"] #v3root,
+html[data-theme="day"] #v3root#v3root#v3root {
+  --ald-bg: #f2f5f9;
+  --ald-text: #141a22;
+  --ald-surface: #ffffff;
+  --ald-ink: #141a22;
+  --ald-muted: #5a6675;
+  --ald-line: #e2e8f0;
+  --dawly-ink: #141a22;
+  --dawly-line: #e2e8f0;
+  --dawly-soft: #f4f6fa;
+  --dawly-muted: #5a6675;
+  --ink: #141a22;
+  --line: #e2e8f0;
+  --soft: #f4f6fa;
+  --muted: #5a6675;
+  --card: #ffffff;
+  --bg: #f2f5f9;
+}
+
 /* ---------- الأساس ---------- */
 html[data-theme="day"] body,
 html[data-theme="day"] body.v3,
