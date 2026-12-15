@@ -1204,3 +1204,19 @@ button.metric.metric-btn .metric-go{position:absolute;inset-inline-end:10px;top:
   .bk-row .btn.small{grid-area:go;justify-self:start;min-width:104px}
   .bk-del{grid-area:del}
 }
+
+/* Visits card on the home screen: today, yesterday and the last 30 days, then the week
+   day by day. The bar is only a shape for the eye; the number beside it is the value. */
+.vcard .vhead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.vcard .vhead h2{margin:0}
+.vcells{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.vcell{border:1px solid var(--line-2);border-radius:12px;padding:9px 6px;text-align:center;background:#fff}
+.vcell span{display:block;font-size:11px;font-weight:700;color:var(--muted)}
+.vcell strong{display:block;font-size:19px;font-weight:800;letter-spacing:-.4px;margin-top:2px}
+.vcell small{display:block;font-size:10.5px;font-weight:600;color:var(--muted);margin-top:1px}
+.vdays{display:flex;flex-direction:column;gap:5px;margin-top:8px}
+.vday{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px}
+.vdate{font-size:11.5px;font-weight:700;color:var(--muted);min-width:76px}
+.vbar{display:block;height:7px;border-radius:999px;background:var(--line-2);overflow:hidden}
+.vbar i{display:block;height:100%;border-radius:999px;background:var(--red);opacity:.85}
+.vnum{font-size:12px;font-weight:800;min-width:24px;text-align:left}

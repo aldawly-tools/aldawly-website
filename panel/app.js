@@ -5253,6 +5253,50 @@ function restoreHomeSnapshot() {
     state.numbersFromCache = Number(snap.at) || 0;
   } catch (_) {}
 }
+/* ---------------- visits card ----------------
+   The three numbers he asks for, then the week day by day. Same endpoint as the numbers
+   screen (/api/admin/visits), so the card and the screen can never disagree. The card says
+   where the numbers come from: they are the store's own counter, not the host's analytics,
+   and the count covers product pages only. */
+function visitDayLabel(day) {
+  const match = String(day || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!match) return String(day || "");
+  try {
+    return new Intl.DateTimeFormat("ar-EG-u-nu-latn", {weekday: "long", day: "numeric", month: "numeric"})
+      .format(new Date(match[1] + "-" + match[2] + "-" + match[3] + "T12:00:00Z"));
+  } catch (_) {
+    return String(day || "");
+  }
+}
+
+function visitsCard() {
+  const visits = (state.numbers || {}).visits || {};
+  const stats = visits.stats || {};
+  const known = state.numbersReady && !state.numbersError && !!stats.today;
+  const cell = (label, slot) =>
+    '<div class="vcell"><span>' + label + "</span>" +
+      '<strong>' + (known && slot ? money(slot.pageviews) : "—") + "</strong>" +
+      "<small>" + (known && slot ? money(slot.visits) + " زائر" : "لسه") + "</small></div>";
+  const daily = Array.isArray(visits.daily) ? visits.daily.slice(-7) : [];
+  const max = daily.reduce((top, row) => Math.max(top, Number(row.pageviews) || 0), 0);
+  const rows = daily.length
+    ? daily.map(row => {
+        const views = Number(row.pageviews) || 0;
+        const width = max ? Math.max(views ? 4 : 0, Math.round((views / max) * 100)) : 0;
+        return '<div class="vday"><span class="vdate">' + esc(visitDayLabel(row.day)) + "</span>" +
+          '<span class="vbar" aria-hidden="true"><i style="width:' + width + '%"></i></span>' +
+          '<b class="vnum">' + money(views) + "</b></div>";
+      }).join("")
+    : '<p class="hint">لسه مفيش أيام متسجلة.</p>';
+  return '<div class="card-block vcard">' +
+    '<div class="vhead"><h2>زيارات الموقع</h2><button class="linklike" type="button" data-goto-tab="numbers">كل الأرقام</button></div>' +
+    '<div class="vcells">' + cell("اليوم", stats.today) + cell("أمس", stats.yesterday) + cell("آخر 30 يوم", stats.last30) + "</div>" +
+    '<p class="hint">الرقم الكبير عدد فتحات الصفحة، وتحته عدد الزوار. آخر 7 أيام:</p>' +
+    '<div class="vdays">' + rows + "</div>" +
+    '<p class="hint">الأرقام دي من عدّاد الموقع نفسه: بيتسجل من متصفح الزائر على صفحات المنتجات بس، مش من تحليلات الاستضافة. الزائر بيتحسب مرة واحدة في اليوم بتوقيت القاهرة، وجهازك مش محسوب.</p>' +
+  "</div>";
+}
+
 function homeScreen() {
   const data = state.numbers || {};
   const stats = (data.visits || {}).stats || {};
@@ -5287,6 +5331,7 @@ function homeScreen() {
     '<div class="metrics three">' + numbersRow + "</div>" +
     (state.numbersFromCache && !state.numbersFreshAt ? '<p class="hint" id="homeNumbersStamp">أرقام آخر قراءة ' + esc(new Date(state.numbersFromCache).toLocaleString("ar-EG-u-ca-gregory", { hour: "2-digit", minute: "2-digit", day: "numeric", month: "short", timeZone: "Africa/Cairo" })) + " — بنحدّث دلوقتي.</p>" : "") +
     (state.numbersError ? '<p class="hint"><button class="linklike" type="button" data-goto-tab="numbers">الأرقام مش راجعة دلوقتي</button> — البيانات مش ضايعة.</p>' : "") +
+    visitsCard() +
     '<div class="quick">' +
       '<button class="qtile is-primary" type="button" id="homeAddProduct"><b>أضف منتج</b><span>صور وسعر ووصف، وينزل المتجر</span></button>' +
       '<button class="qtile" type="button" data-goto-tab="discounts"><b>أضف خصم</b><span>خصم على ماركة أو قسم</span></button>' +
