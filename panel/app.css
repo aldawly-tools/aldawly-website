@@ -1153,3 +1153,50 @@ button.metric.metric-btn .metric-go{position:absolute;inset-inline-end:10px;top:
 /* زرارين الاستيراد والترجمة جنب بعض */
 .import-actions{display:flex;gap:8px;margin:10px 0 0}
 .import-actions .btn{flex:1 1 0}
+
+/* ---------- حفظ المنتجات (نسخ الكتالوج) ---------- */
+.bk-entry{
+  display:flex;align-items:center;gap:12px;width:100%;text-align:start;
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+  padding:13px 14px;margin:0 0 14px;box-shadow:var(--shadow);
+}
+.bk-entry:active{transform:scale(.99)}
+.bk-ic{
+  flex:0 0 auto;width:38px;height:38px;border-radius:12px;
+  background:var(--red-soft);color:var(--red);
+  display:flex;align-items:center;justify-content:center;
+}
+.bk-tx{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 auto}
+.bk-tx b{font-size:15px;font-weight:800;color:var(--ink);line-height:1.35}
+.bk-tx i{
+  font-style:normal;font-size:12px;font-weight:600;color:var(--muted);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.bk-go{flex:0 0 auto;font-size:12px;font-weight:800;color:var(--red)}
+.bk-head{padding:2px 0 8px}
+.bk-note{
+  font-size:12.5px;font-weight:600;color:var(--body);line-height:1.75;
+  background:var(--line-2);border-radius:var(--r-sm);
+  padding:12px 14px;margin:14px 0;
+}
+.bk-list{display:flex;flex-direction:column;gap:10px}
+.bk-row{
+  display:flex;align-items:center;gap:10px;
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r-sm);
+  padding:11px 12px;
+}
+.bk-row-tx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.bk-row-tx b{font-size:13.5px;font-weight:800;color:var(--ink);line-height:1.4}
+.bk-row-tx i{font-style:normal;font-size:11.5px;font-weight:600;color:var(--muted)}
+.bk-del{
+  flex:0 0 auto;width:32px;height:32px;border-radius:50%;
+  background:var(--line-2);color:var(--muted);font-size:13px;font-weight:800;
+  display:flex;align-items:center;justify-content:center;
+}
+.bk-del:active{background:var(--red-soft);color:var(--red)}
+.bk-del:disabled{opacity:.5}
+@media (max-width:420px){
+  .bk-row{flex-wrap:wrap}
+  .bk-row-tx{flex:1 1 100%}
+  .bk-row .btn.small{flex:1 1 auto}
+}

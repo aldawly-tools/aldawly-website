@@ -4257,6 +4257,89 @@ async function handleAdminCatalogUpdate(request, env, url) {
   }
 }
 
+/* GET /api/admin/catalog-backup - owner only. Hands back the catalogue exactly as the shop
+   serves it: products.json as committed in the repository, not the deployed copy and not the
+   Firestore mirror, so a version saved from it can be put back unchanged. */
+async function handleAdminCatalogBackup(request, env) {
+  const json = (data, status=200) => new Response(JSON.stringify(data), {status, headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});
+  if (request.method !== "GET") return json({error:"Method not allowed"},405);
+  const auth = await adminEmailFromRequest(request);
+  if (auth.error) return json({error: auth.error}, auth.status || 401);
+  try {
+    const stored = await readCatalogFromGitHub(env);
+    const products = stored.products.filter(function (item) { return item && String(item.name || "").trim(); });
+    return json({ok:true, count:products.length, sha:stored.sha, savedAt:new Date().toISOString(), products}, 200);
+  } catch (error) {
+    console.error("Admin catalog backup failed", safeErrorMessage(error));
+    return json({error:"تعذر قراءة الكتالوج: " + safeErrorMessage(error)}, 502);
+  }
+}
+
+/* POST /api/admin/catalog-restore - owner only. Puts a saved version back: every product in
+   it replaces the one with the same id, and a product that no longer exists is added again.
+   Products created after the version was saved are left alone, so a restore can never delete
+   work that came later. One commit, one publish. Body: { products:[…], message:"…" } */
+const CATALOGUE_RESTORE_MAX = 2000;
+async function handleAdminCatalogRestore(request, env, url) {
+  const json = (data, status=200) => new Response(JSON.stringify(data), {status, headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});
+  if (request.method !== "POST") return json({error:"Method not allowed"},405);
+  const auth = await adminEmailFromRequest(request);
+  if (auth.error) return json({error: auth.error}, auth.status || 401);
+  let body;
+  try { body = await request.json(); } catch (_) { return json({error:"بيانات غير صالحة."},400); }
+  const incoming = Array.isArray(body && body.products) ? body.products : [];
+  if (!incoming.length) return json({error:"النسخة دي فاضية."},400);
+  if (incoming.length > CATALOGUE_RESTORE_MAX) return json({error:"النسخة أكبر من المسموح."},400);
+  const clean = [];
+  for (const item of incoming) {
+    if (!item || typeof item !== "object" || Array.isArray(item)) continue;
+    const id = String(item._docId || item.id || "").trim();
+    if (!id || id.length > 80) continue;
+    const product = {};
+    for (const key of Object.keys(item)) {
+      if (key === "__proto__" || key === "constructor" || key === "prototype") continue;
+      const value = item[key];
+      if (value === undefined || typeof value === "function") continue;
+      product[key] = value;
+    }
+    product.id = item.id == null || item.id === "" ? id : item.id;
+    product._docId = id;
+    if (!String(product.name || "").trim()) continue;
+    clean.push(product);
+  }
+  if (!clean.length) return json({error:"مفيش منتج صالح في النسخة."},400);
+  try {
+    const stored = await readCatalogFromGitHub(env);
+    const byId = new Map(stored.products.map(function (item) { return [String(item._docId || item.id), item]; }));
+    const seen = new Set();
+    let added = 0, updated = 0, unchanged = 0;
+    for (const product of clean) {
+      const id = String(product._docId);
+      if (seen.has(id)) continue;
+      seen.add(id);
+      const existing = byId.get(id);
+      /* A restore of the version that is already live changes nothing: no commit, no new
+         timestamps, so it cannot look like work that did not happen. */
+      if (existing && catalogFingerprint([existing]) === catalogFingerprint([product])) { unchanged++; continue; }
+      product.updatedAt = new Date().toISOString();
+      if (existing) updated++; else added++;
+      byId.set(id, product);
+    }
+    let products = Array.from(byId.values());
+    products = products.filter(function (item) { return item && String(item.name || "").trim(); });
+    products.sort(function (a,b) { return String(a.name).localeCompare(String(b.name), "ar"); });
+    if (!added && !updated) {
+      return json({ok:true, added:0, updated:0, unchanged, catalogCount:products.length, noChange:true, commitSha:null, commitUrl:null}, 200);
+    }
+    const commit = await commitCatalogFile(env, products, String(body.message || "Restore catalogue").slice(0, 120));
+    const published = await publishCatalogSnapshot(env, products, url);
+    return json({ok:true, added, updated, unchanged, catalogCount:published.catalogCount, commitSha:commit.sha, commitUrl:commit.url, rev:published.rev || 0, d1WriteError:published.d1WriteError || null}, 200);
+  } catch (error) {
+    console.error("Admin catalog restore failed", safeErrorMessage(error));
+    return json({error:"تعذر استرجاع النسخة: " + safeErrorMessage(error)}, 502);
+  }
+}
+
 /* POST /api/admin/product-image - owner only. An uploaded product image becomes a real file in
    the repository (assets/products/<imageId>.webp) plus a copy in the D1 image store, so the
    storefront's static URL keeps working and no upload depends on Firestore. DELETE ?id=…
@@ -6502,6 +6585,8 @@ async function serveStore(request, env, ctx) {
     if (url.pathname === "/api/store-events-clear") return handleStoreEventClears(request, env);
     if (url.pathname === "/api/admin/catalog-product") return handleAdminCatalogProduct(request, env, url);
     if (url.pathname === "/api/admin/catalog-update") return handleAdminCatalogUpdate(request, env, url);
+    if (url.pathname === "/api/admin/catalog-backup") return handleAdminCatalogBackup(request, env);
+    if (url.pathname === "/api/admin/catalog-restore") return handleAdminCatalogRestore(request, env, url);
     if (url.pathname === "/api/admin/product-image") return handleAdminProductImage(request, env);
     if (url.pathname === "/api/admin/catalog-purge") return handleAdminCatalogPurge(request, env, url);
     if (url.pathname === "/api/admin/github-token") return handleAdminGithubToken(request, env);

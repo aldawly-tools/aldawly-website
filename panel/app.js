@@ -11,7 +11,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
 let initializeApp, getApps, getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut,
     setPersistence, browserLocalPersistence, getFirestore, initializeFirestore,
     doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, collection, query, orderBy,
-    limit, writeBatch, runTransaction, serverTimestamp, increment;
+    limit, where, writeBatch, runTransaction, serverTimestamp, increment;
 
 const FIREBASE_VERSION = "13.2.0";
 async function loadFirebase() {
@@ -24,7 +24,7 @@ async function loadFirebase() {
   ({ initializeApp, getApps } = appMod);
   ({ getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, setPersistence, browserLocalPersistence } = authMod);
   ({ getFirestore, initializeFirestore, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc,
-     collection, query, orderBy, limit, writeBatch, runTransaction, serverTimestamp, increment } = fsMod);
+     collection, query, orderBy, limit, where, writeBatch, runTransaction, serverTimestamp, increment } = fsMod);
 }
 
 const AUTH_HINT_KEY = "aldawly_panel_auth_v1";
@@ -47,6 +47,13 @@ const state = {
   codeDrafts: {},
   products: [],
   staticIds: new Set(),
+  /* «حفظ المنتجات»: النسخ المحفوظة من الكتالوج، ولوحة عرضها مفتوحة ولا لأ. */
+  backupsView: false,
+  backups: [],
+  backupsReady: false,
+  backupsLoading: false,
+  backupsBusy: "",
+  backupsError: "",
   q: "",
   cat: "all",
   brand: "all",
@@ -905,6 +912,7 @@ function productsScreen() {
     : "<span>جارٍ التحميل…</span>";
   return '<section class="wrap">' +
     '<div class="screen-head"><h1>المنتجات</h1><p>كل منتجات المتجر: تعديل، سعر، كمية، وإضافة منتج جديد.</p></div>' +
+    backupsEntry() +
     '<div class="listpin"><div class="search' + (state.q ? " has-value" : "") + '">' +
       '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m16.5 16.5 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' +
       '<input id="q" type="search" inputmode="search" autocomplete="off" placeholder="ابحث باسم المنتج أو الماركة أو الكود" value="' + esc(state.q) + '">' +
@@ -2984,7 +2992,7 @@ async function saveEditor(setStatus) {
 async function removeProduct(id, setStatus) {
   const product = state.products.find(item => idOf(item) === String(id));
   if (!product) return;
-  if (!window.confirm("تأكيد حذف المنتج نهائيًا؟\n\n" + product.name + "\n\nهيتحذف من المتجر وصوره، ومش هينفع ترجعه.")) return;
+  if (!window.confirm("تأكيد حذف المنتج نهائيًا؟\n\n" + product.name + "\n\nهيتحذف من المتجر وصوره. لو محتاج ترجّعه بعدين، بياناته بترجع من «حفظ المنتجات»، لكن صوره مش بترجع.")) return;
   setStatus("جارٍ الحذف…");
   const stopHint = slowHint(setStatus);
   let removedFromDatabase = false;
@@ -5261,7 +5269,10 @@ function render() {
   }
   if (tabbar) tabbar.hidden = false;
   if (state.tab === "home") { view.innerHTML = homeScreen(); wirePush(); }
-  else if (state.tab === "products") { view.innerHTML = productsScreen(); syncEditorSticky(); }
+  else if (state.tab === "products") {
+    view.innerHTML = state.backupsView ? backupsScreen() : productsScreen();
+    if (!state.backupsView) syncEditorSticky();
+  }
   else if (state.tab === "discounts") { view.innerHTML = discountsScreen(); wireDiscounts(); }
   else if (state.tab === "orders") view.innerHTML = ordersScreen();
   else if (state.tab === "cart") view.innerHTML = cartScreen();
@@ -5279,6 +5290,8 @@ function render() {
   } catch (_) {}
   syncBrandbarTop();
   wireProducts();
+  wireBackups();
+  if (state.tab === "products" && !state.editor) ensureBackups();
   finishRender();
   focusStatBlock();
 }
@@ -5337,6 +5350,8 @@ function wireProducts() {
 function panelHash() {
   /* المحرّر المفتوح له لينكات خاصة بيه: #products/<id>. */
   if (state.editor && state.editor.id) return "#products/" + encodeURIComponent(String(state.editor.id));
+  /* شاشة النسخ المحفوظة ليها عنوانها: #products/backups. */
+  if (state.backupsView && state.tab === "products") return "#products/backups";
   /* لينك منتج لسه مستنّي الكتالوج: العنوان ما يضيّعوش في الوقت ده. */
   if (state.pendingProductId && state.tab === "products") return "#products/" + encodeURIComponent(String(state.pendingProductId));
   let hash = "#" + state.tab;
@@ -5364,11 +5379,13 @@ function applyPanelHash() {
   /* لينك لمنتج واحد: #products/<id> بيفتح محرّره على طول، عشان يتبعت له مباشرة. */
   const [tabRaw, query] = raw.split("?");
   const openId = tabRaw.indexOf("products/") === 0 ? decodeURIComponent(tabRaw.slice("products/".length)) : "";
+  const backupsView = openId === "backups";
   const tab = openId ? "products" : tabRaw;
   const tabs = ["home", "products", "discounts", "orders", "cart", "reviews", "numbers"];
   if (!tabs.includes(tab)) return false;
   state.tab = tab;
-  state.openProductId = openId || "";
+  state.backupsView = backupsView;
+  state.openProductId = backupsView ? "" : (openId || "");
   if (tab === "products") {
     const params = new URLSearchParams(query || "");
     state.cat = params.get("cat") || "all";
@@ -5389,6 +5406,7 @@ function switchTab(tab) {
   state.tab = tab;
   state.openProductId = "";
   state.pendingProductId = "";
+  state.backupsView = false;
   render();
   syncPanelURL(true);
   window.scrollTo({ top: 0 });
@@ -5574,6 +5592,302 @@ window.addEventListener("resize", () => { if (state.editor) syncEditorSticky(); 
 
 $("#signOutBtn")?.addEventListener("click", () => { try { localStorage.removeItem(AUTH_HINT_KEY); } catch (_) {} if (auth) signOut(auth); });
 
+/* ---------------- حفظ المنتجات: نسخة من الكتالوج والرجوع ليها ----------------
+   طلبه: «بند حفظ المنتجات علشان لو حابب ارجعها فى اى وقت». النسخة بتتاخد من الكتالوج اللي
+   المتجر بيخدمه فعلاً: السيرفر بيقرا products.json من المستودع ويرجّعه زي ما هو، فالسعر
+   والاسم والصورة اللي بترجع هي اللي كانت في المتجر بالحرف. النسخة بتتحفظ في قاعدة البيانات،
+   والرجوع ليها كوميت واحد، والوضع الحالي بيتحفظ قبل أي استرجاع عشان الاسترجاع نفسه يترجع. */
+
+const BACKUP_KIND = "productBackup";
+const BACKUP_PART_KIND = "productBackupPart";
+/* مستند واحد في قاعدة البيانات سقفه ١ ميجا، فالنسخة الكبيرة بتتقسم أجزاء. الحد بالبايت
+   مش بالحرف: الحروف العربية بتاخد بايتين، والعد بالحرف كان ممكن يعمل جزء أكبر من السقف. */
+const BACKUP_CHUNK = 700000;
+function backupChunks(json) {
+  const chunks = [];
+  let start = 0;
+  while (start < json.length) {
+    let bytes = 0;
+    let end = start;
+    while (end < json.length) {
+      const code = json.charCodeAt(end);
+      const size = code < 0x80 ? 1 : code < 0x800 ? 2 : 3;
+      if (bytes + size > BACKUP_CHUNK) break;
+      bytes += size;
+      end++;
+    }
+    if (end === start) end = start + 1;
+    chunks.push(json.slice(start, end));
+    start = end;
+  }
+  return chunks;
+}
+
+function backupWhen(record) {
+  const when = record && record.savedAt ? new Date(record.savedAt) : null;
+  if (!when || isNaN(when.getTime())) return "نسخة محفوظة";
+  try {
+    return new Intl.DateTimeFormat("ar-EG-u-nu-latn", {
+      timeZone: "Africa/Cairo", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", hour12: true
+    }).format(when);
+  } catch (_) {
+    return when.toISOString().slice(0, 16).replace("T", " ");
+  }
+}
+
+async function readCatalogueForBackup() {
+  const response = await fetch("/api/admin/catalog-backup", {
+    cache: "no-store",
+    headers: { accept: "application/json", authorization: "Bearer " + await token() }
+  });
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok || !payload.ok) throw new Error(payload.error || ("HTTP " + response.status));
+  if (!Array.isArray(payload.products) || !payload.products.length) throw new Error("الكتالوج رجع فاضي.");
+  return payload.products;
+}
+
+async function saveCatalogueBackup(products, label) {
+  const id = "pb" + Date.now();
+  const chunks = backupChunks(JSON.stringify(products));
+  const parts = chunks.length;
+  const batch = writeBatch(db);
+  for (let index = 0; index < parts; index++) {
+    batch.set(doc(db, "storeMeta", id + "-" + index), {
+      kind: BACKUP_PART_KIND,
+      backupId: id,
+      index,
+      chunk: chunks[index]
+    });
+  }
+  const record = {
+    kind: BACKUP_KIND,
+    backupId: id,
+    count: products.length,
+    parts,
+    savedAt: new Date().toISOString(),
+    label: String(label || "").slice(0, 80)
+  };
+  batch.set(doc(db, "storeMeta", id), record);
+  await batch.commit();
+  return Object.assign({ id }, record);
+}
+
+async function readBackupProducts(record) {
+  const parts = Math.max(1, Number(record.parts) || 1);
+  const backupId = String(record.backupId || record.id);
+  let json = "";
+  for (let index = 0; index < parts; index++) {
+    const snapshot = await getDoc(doc(db, "storeMeta", backupId + "-" + index));
+    if (!snapshot.exists()) throw new Error("جزء من النسخة مش موجود في قاعدة البيانات.");
+    json += String((snapshot.data() || {}).chunk || "");
+  }
+  const parsed = JSON.parse(json);
+  if (!Array.isArray(parsed) || !parsed.length) throw new Error("النسخة دي فاضية.");
+  return parsed;
+}
+
+async function loadBackups() {
+  try {
+    const snapshot = await getDocs(query(collection(db, "storeMeta"), where("kind", "==", BACKUP_KIND)));
+    const list = [];
+    snapshot.forEach(row => list.push(Object.assign({ id: row.id }, row.data() || {})));
+    list.sort((a, b) => String(b.savedAt || "").localeCompare(String(a.savedAt || "")));
+    state.backups = list;
+    state.backupsError = "";
+  } catch (error) {
+    state.backupsError = errorText(error);
+  }
+  state.backupsReady = true;
+  render();
+}
+
+function ensureBackups() {
+  if (state.backupsReady || state.backupsLoading) return;
+  state.backupsLoading = true;
+  loadBackups().finally(() => { state.backupsLoading = false; });
+}
+
+async function saveBackupNow() {
+  if (state.backupsBusy) return;
+  state.backupsBusy = "save";
+  render();
+  try {
+    const products = await readCatalogueForBackup();
+    const record = await saveCatalogueBackup(products, "");
+    state.backups = [record].concat(state.backups.filter(item => item.id !== record.id));
+    toast("اتحفظت نسخة من " + record.count + " منتج", "ok");
+  } catch (error) {
+    toast("تعذر حفظ النسخة: " + errorText(error), "err");
+  } finally {
+    state.backupsBusy = "";
+    render();
+  }
+}
+
+async function deleteBackup(record) {
+  if (state.backupsBusy) return;
+  if (!window.confirm("تمسح النسخة دي؟\n\n" + backupWhen(record) + " · " + (Number(record.count) || 0) + " منتج\n\nمش هينفع ترجّعها تاني.")) return;
+  state.backupsBusy = record.id;
+  render();
+  try {
+    const batch = writeBatch(db);
+    const parts = Math.max(1, Number(record.parts) || 1);
+    for (let index = 0; index < parts; index++) {
+      batch.delete(doc(db, "storeMeta", String(record.backupId || record.id) + "-" + index));
+    }
+    batch.delete(doc(db, "storeMeta", record.id));
+    await batch.commit();
+    state.backups = state.backups.filter(item => item.id !== record.id);
+    toast("اتمسحت النسخة", "ok");
+  } catch (error) {
+    toast("تعذر مسح النسخة: " + errorText(error), "err");
+  } finally {
+    state.backupsBusy = "";
+    render();
+  }
+}
+
+/* نسخة الإدارة في قاعدة البيانات بتتكتب بعد الملف، وبتفضل مكمّلة مش شرط: المتجر بيخدم الملف. */
+async function mirrorRestoredProducts(products) {
+  for (let start = 0; start < products.length; start += 400) {
+    const batch = writeBatch(db);
+    for (const product of products.slice(start, start + 400)) {
+      const id = String((product && (product._docId || product.id)) || "").trim();
+      if (!id) continue;
+      const copy = Object.assign({}, product, { id });
+      delete copy._docId;
+      batch.set(doc(db, "products", id), copy);
+    }
+    await batch.commit();
+  }
+}
+
+/* بعد الاسترجاع القائمة بتتقرا من الكتالوج اللي المتجر بيخدمه دلوقتي، مش من ملف المتصفح. */
+async function reloadCatalogueNow() {
+  let loaded = false;
+  try {
+    const response = await fetch("/api/catalog?t=" + Date.now(), { cache: "no-store", headers: { accept: "application/json" } });
+    const payload = await response.json().catch(() => null);
+    const list = payload && Array.isArray(payload.products) ? payload.products : null;
+    if (list && list.length) {
+      state.products = list.filter(item => item && String(item.name || "").trim());
+      writeCache(state.products);
+      state.error = null;
+      loaded = true;
+    }
+  } catch (_) {}
+  if (!loaded) { await loadProducts(); return; }
+  state.ready = true;
+  render();
+}
+
+async function restoreBackup(record) {
+  if (state.backupsBusy) return;
+  const summary = backupWhen(record) + " · " + (Number(record.count) || 0) + " منتج";
+  if (!window.confirm("هترجّع المنتجات من النسخة دي:\n" + summary + "\n\nالوضع الحالي هيتحفظ كنسخة قبل الاسترجاع، والمنتجات اللي اتضافت بعد النسخة مش هتتمسح.\n\nنكمّل؟")) return;
+  state.backupsBusy = record.id;
+  render();
+  try {
+    /* الاسترجاع اللي يطلع غلط لازم يترجع بنفس الزرار: بنحفظ اللي في المتجر دلوقتي الأول. */
+    try {
+      const current = await readCatalogueForBackup();
+      await saveCatalogueBackup(current, "قبل الاسترجاع");
+    } catch (error) {
+      if (!window.confirm("مقدرتش أحفظ نسخة من الوضع الحالي (" + errorText(error) + ").\nأكمّل الاسترجاع من غير نسخة أمان؟")) return;
+    }
+    const products = await readBackupProducts(record);
+    const response = await fetch("/api/admin/catalog-restore", {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: "Bearer " + await token() },
+      body: JSON.stringify({ products, message: "Restore catalogue from backup " + String(record.backupId || record.id) })
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || !result.ok) throw new Error(result.error || ("HTTP " + response.status));
+    try { await mirrorRestoredProducts(products); } catch (error) { console.warn("Firestore mirror skipped for restore", error); }
+    await reloadCatalogueNow();
+    await loadBackups();
+    toast(result.added || result.updated
+      ? "رجعت النسخة: " + (Number(result.added) || 0) + " منتج رجع، و" + (Number(result.updated) || 0) + " اتحدّث"
+      : "مفيش حاجة اتغيرت — الكتالوج زي ما هو في النسخة دي", "ok");
+  } catch (error) {
+    toast("تعذر الاسترجاع: " + errorText(error), "err");
+  } finally {
+    state.backupsBusy = "";
+    render();
+  }
+}
+
+function backupsEntry() {
+  const last = state.backups && state.backups.length ? state.backups[0] : null;
+  const sub = last
+    ? "آخر نسخة " + backupWhen(last) + " · " + (Number(last.count) || 0) + " منتج"
+    : "نسخة كاملة من الكتالوج، ترجّعها في أي وقت";
+  return '<button class="bk-entry" id="openBackups" type="button">' +
+    '<span class="bk-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20">' +
+      '<path d="M12 4v9.6m0 0-3.4-3.4M12 13.6l3.4-3.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="M5.2 15.4V18a2 2 0 0 0 2 2h9.6a2 2 0 0 0 2-2v-2.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' +
+    '</svg></span>' +
+    '<span class="bk-tx"><b>حفظ المنتجات</b><i>' + esc(sub) + '</i></span>' +
+    '<span class="bk-go" aria-hidden="true">فتح</span>' +
+  '</button>';
+}
+
+function backupRow(record) {
+  const count = Number(record.count) || 0;
+  const busy = state.backupsBusy === record.id;
+  const locked = state.backupsBusy ? " disabled" : "";
+  return '<div class="bk-row">' +
+    '<div class="bk-row-tx"><b>' + esc(backupWhen(record)) + '</b>' +
+      '<i>' + esc(String(count)) + ' منتج' + (record.label ? " · " + esc(String(record.label)) : "") + '</i></div>' +
+    '<button class="btn small primary" type="button" data-restore="' + esc(record.id) + '"' + locked + '>' + (busy ? "برجّع…" : "رجّع") + '</button>' +
+    '<button class="bk-del" type="button" data-delbackup="' + esc(record.id) + '" aria-label="مسح النسخة"' + locked + '>✕</button>' +
+  '</div>';
+}
+
+function backupsScreen() {
+  const busy = !!state.backupsBusy;
+  let body;
+  if (!state.backupsReady) body = skeleton(3);
+  else if (state.backupsError) body = '<div class="err">تعذر تحميل النسخ (' + esc(state.backupsError) + ').</div>';
+  else if (!state.backups.length) body = '<div class="empty"><b>مفيش نسخ محفوظة لسه</b>اضغط «حفظ نسخة دلوقتي» وهتلاقي كل نسخة هنا، ترجّعها بضغطة.</div>';
+  else body = state.backups.map(backupRow).join("");
+  return '<section class="wrap">' +
+    '<div class="bk-head"><button class="back" type="button" id="closeBackups"><span aria-hidden="true">›</span><b>رجوع</b></button></div>' +
+    '<div class="screen-head"><h1>حفظ المنتجات</h1><p>نسخة كاملة من الكتالوج، ترجّعها في أي وقت.</p></div>' +
+    '<button class="btn primary wide" id="saveBackup" type="button"' + (busy ? " disabled" : "") + '>' +
+      (state.backupsBusy === "save" ? "بحفظ النسخة…" : "حفظ نسخة دلوقتي") + '</button>' +
+    '<div class="bk-note">الاسترجاع بيرجّع المنتجات اللي في النسخة ويحدّث اللي اتغير. المنتجات اللي اتضافت بعد النسخة مش بتتمسح، وصور أي منتج اتحذف مش بترجع. وكل استرجاع بيحفظ نسخة من الوضع الحالي قبله.</div>' +
+    '<div class="bk-list">' + body + '</div>' +
+  '</section>';
+}
+
+function wireBackups() {
+  const open = $("#openBackups");
+  if (open) open.addEventListener("click", () => {
+    state.backupsView = true;
+    render();
+    syncPanelURL(true);
+    window.scrollTo({ top: 0 });
+  });
+  const close = $("#closeBackups");
+  if (close) close.addEventListener("click", () => {
+    state.backupsView = false;
+    render();
+    syncPanelURL(false);
+    window.scrollTo({ top: 0 });
+  });
+  const save = $("#saveBackup");
+  if (save) save.addEventListener("click", saveBackupNow);
+  $$("[data-restore]").forEach(button => button.addEventListener("click", () => {
+    const record = state.backups.find(item => item.id === button.dataset.restore);
+    if (record) restoreBackup(record);
+  }));
+  $$("[data-delbackup]").forEach(button => button.addEventListener("click", () => {
+    const record = state.backups.find(item => item.id === button.dataset.delbackup);
+    if (record) deleteBackup(record);
+  }));
+}
+
 /* ---------------- boot ---------------- */
 
 /* Paint the last catalogue we saw straight away: on a slow phone products.json can take
@@ -5593,7 +5907,7 @@ if (!state.user) {
 /* لينك منتج في العنوان (#products/<id>): بنقراه هنا، قبل ما الـauth ولا syncPanelURL يكتبوا
    في الهاش، عشان اللينك يفتح المحرّر من أول مرة. */
 const bootLink = String(location.hash || "").match(/^#products\/([^?]+)/);
-if (bootLink) {
+if (bootLink && decodeURIComponent(bootLink[1]) !== "backups") {
   state.tab = "products";
   try { state.pendingProductId = decodeURIComponent(bootLink[1]); } catch (_) { state.pendingProductId = bootLink[1]; }
 }
