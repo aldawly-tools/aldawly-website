@@ -4800,9 +4800,10 @@ async function suggestCategory(product, categories, env) {
       .slice(0, 12).map(function (item) { return (item.label || "") + ": " + (item.value || ""); }).join(" | ").slice(0, 700),
     "الأقسام الموجودة: " + list.join(" | ")
   ].join("\n");
-  /* القسم اقتراح سريع: محاولة واحدة ومهلة قصيرة، عشان ما يبطّرش الاستيراد كله. */
-  const models = ["gemini-3.8-flash"];
-  for (let attempt = 0; attempt < 1; attempt++) {
+  /* القسم بيمشي في نفس وقت الترجمة، فمهله قصيرة لكل محاولة، ومحاولة تانية بعد
+     استنى صغير لو جوجل رد بالحصة (429). */
+  const models = ["gemini-3.8-flash", "gemini-3.5-flash-lite"];
+  for (let attempt = 0; attempt < 2; attempt++) {
     for (let index = 0; index < models.length; index++) {
       try {
         const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + models[index] + ":generateContent?key=" + encodeURIComponent(key), {
@@ -4814,7 +4815,10 @@ async function suggestCategory(product, categories, env) {
           }),
           signal: timeoutSignal(12000)
         });
-        if (!response.ok) continue;
+        if (!response.ok) {
+          if (response.status === 429 || response.status === 503) { await sleep(1200); }
+          continue;
+        }
         const data = await response.json().catch(function () { return {}; });
         const text = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts || [])
           .map(function (part) { return part.text || ""; }).join("");
