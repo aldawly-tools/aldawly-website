@@ -4,10 +4,11 @@
      ريفريش)، والزيارة اللي بعدها مش هتاخد نفس اللي قبلها.
    - كل ريل بيشتغل بنفس الطريقة: من غير صوت، بيلف لوحده، البوستر قبل ما يبدأ، والصوت
      بالضغط وبالضغط التانية بيقفل. التحميل بعد ما الصفحة تخلص.
-   - لو الجهاز طالب حركة أقل أو الشبكة بطيئة: البوستر وزر تشغيل بدل التشغيل التلقائي. */
+   - لو الجهاز طالب حركة أقل أو الشبكة بطيئة: البوستر وزر تشغيل بدل التشغيل التلقائي.
+   - posterSmall اختياري: نسخة صغيرة من البوستر للشاشات الضيقة، عشان تطلع حادة وخفيفة. */
 (function () {
   var REELS = [
-    { id: "reel-01", mp4: "/video/reel-720.mp4", poster: "/video/reel-poster.jpg" }
+    { id: "reel-01", mp4: "/video/reel-720.mp4", poster: "/video/reel-poster.jpg", posterSmall: "/video/reel-poster-360.jpg" }
   ];
   var MAX_REELS = 3;
   var SESSION_KEY = "dawly_reel_visit";
@@ -53,7 +54,16 @@
        فاللي مش محتاج تغيير بيفضل زي ما هو. */
     if (video.getAttribute("poster") !== reel.poster) video.setAttribute("poster", reel.poster);
     var posterImg = wrap.querySelector(".vposter");
-    if (posterImg && posterImg.getAttribute("src") !== reel.poster) posterImg.setAttribute("src", reel.poster);
+    if (posterImg && posterImg.getAttribute("src") !== reel.poster) {
+      posterImg.setAttribute("src", reel.poster);
+      if (reel.posterSmall) {
+        posterImg.setAttribute("srcset", reel.posterSmall + " 360w, " + reel.poster + " 720w");
+        posterImg.setAttribute("sizes", "(max-width: 700px) 100vw, 420px");
+      } else {
+        posterImg.removeAttribute("srcset");
+        posterImg.removeAttribute("sizes");
+      }
+    }
     if (video.getAttribute("data-src") !== reel.mp4) video.setAttribute("data-src", reel.mp4);
     frame.setAttribute("data-reel-id", reel.id);
   }
