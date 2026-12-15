@@ -1434,7 +1434,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
         : "";
     const codeBlock = '<div class="cart-code">' +
       '<label class="cart-code-label" for="cartCode">كود الخصم</label>' +
-      '<div class="cart-code-row"><input class="cart-code-input" id="cartCode" type="text" autocomplete="off" placeholder="اكتب الكود" spellcheck="false" style="' + codeInputStyle() + '" value="' + escapeHtml(appliedCode ? appliedCode.code : "") + '">' +
+      '<div class="cart-code-row"><input class="cart-code-input" id="cartCode" type="text" autocomplete="off" placeholder="اكتب الكود" spellcheck="false" style="background:#12161b!important;color:#f2f5f8!important;-webkit-text-fill-color:#f2f5f8!important;caret-color:#f2f5f8!important;border:1px solid #2a333d!important" value="' + escapeHtml(appliedCode ? appliedCode.code : "") + '">' +
       '<button class="cart-code-apply" id="applyCode" type="button">تطبيق</button></div>' +
       '<p class="cart-code-msg" id="cartCodeMsg">' + codeNote + '</p></div>';
     const codeRow = pricing.discountKind === "code"
@@ -1473,14 +1473,6 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
   /* «تطبيق» على الكود بيسأل السيرفر بتاع المتجر، فالإجابة هي إجابة المتجر: كود موقوف أو منتهي
      أو خلص استخدامه أو أقل من الحد الأدنى بيقول كده وما بيضيفش حاجة. */
   async function applyCartCode() {
-    /* الخانة دي بيتكتب لونها inline عشان تغلب تنسيقات السلة، فلازم تتبع الوضع الحالي. */
-    function codeInputStyle() {
-      const day = document.documentElement.getAttribute("data-theme") === "day";
-      return day
-        ? "background:#ffffff!important;color:#141a22!important;-webkit-text-fill-color:#141a22!important;caret-color:#141a22!important;border:1px solid #d7dee7!important"
-        : "background:#12161b!important;color:#f2f5f8!important;-webkit-text-fill-color:#f2f5f8!important;caret-color:#f2f5f8!important;border:1px solid #2a333d!important";
-    }
-
     const input = document.getElementById("cartCode");
     const code = String(input ? input.value : "").trim().toUpperCase();
     const say = function (text, bad) {
