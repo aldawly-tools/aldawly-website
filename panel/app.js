@@ -5115,7 +5115,7 @@ function scheduleStoreTicker() {
 /* إشعارات الموبايل: هو اللي بيلزق مفتاح OneSignal بنفسه، ويجرّب الإشعار، ويشوف حالة الجهاز.
    المفتاح بيتخزن على السيرفر (D1) وبيتبعت للمخدم لما يبعت إشعار. */
 /* حالة الإشعارات المقروءة آخر مرة في هذه الزيارة. */
-const pushStatus = { at: 0, cached: null };
+const pushStatus = { at: 0, cached: null, promise: null };
 
 function pushCard() {
   return '<div class="card-block" id="pushCard">' +
@@ -5142,6 +5142,16 @@ function wirePush() {
       say(status, pushStatus.cached.text, pushStatus.cached.kind);
       return;
     }
+    /* الرندر بيعيد النداء قبل ما الأول يخلص: بنستنى نفس النداء بدل ما نفتح واحد جديد. */
+    if (!force && pushStatus.promise) {
+      await pushStatus.promise;
+      if (pushStatus.cached) say(status, pushStatus.cached.text, pushStatus.cached.kind);
+      return;
+    }
+    pushStatus.promise = pushStatusLoad(say, status);
+    try { await pushStatus.promise; } finally { pushStatus.promise = null; }
+  }
+  async function pushStatusLoad(say, status) {
     try {
       const response = await fetchWithTimeout("/api/admin/onesignal-key?diag=1", {
         cache: "no-store",
