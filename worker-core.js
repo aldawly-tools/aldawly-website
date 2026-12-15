@@ -4852,10 +4852,13 @@ async function importFromPdfLink(url, env, categories) {
 
   /* الموديل بيقرا الـPDF نفسه (اسم، رقم قطعة، مواصفات، وترجمة عربي) في طلب واحد. */
   const geminiKey = env && (env.GEMINI_API_KEY || env.GOOGLE_API_KEY);
+  let aiFailStatus = 0;
   if (geminiKey) {
     const viaAi = await pdfViaGemini(pdf.bytes, geminiKey);
     if (viaAi && viaAi.ok) return json(viaAi.body, 200);
-    if (viaAi && viaAi.body && viaAi.body.error && !viaAi.retryable) return json(viaAi.body, viaAi.status || 422);
+    /* الموديل مشغول أو حصته خلصت: بدل ما نرجّع فشل، بنديله اللي اتقرا من الملف نفسه
+       باللغة الأصلية، وبنقول صريح إن العربي مش جاهز دلوقتي. */
+    aiFailStatus = (viaAi && viaAi.aiStatus) || 0;
   }
 
   /* من غير مفتاح: بنستخرج النص من الملف نفسه، والترجمة بالمترجم المجاني. */
@@ -4865,6 +4868,23 @@ async function importFromPdfLink(url, env, categories) {
     return json({ ok: false, code: "pdf-scan", error: "الملف ده صور مش نص (سكان)، فمفيش حاجة تتقرأ منه. خد سكرين شوت لصفحة المنتج واستخدم تحليل الصورة، أو الصق نص الصفحة في الخانة اللي تحت اللينك." }, 422);
   }
   const parsed = pdfProductFromText(clean);
+  if (aiFailStatus) {
+    /* الموديل ماردّش: بنسلّم اللي الملف بيقوله باللغة الأصلية، ونقوله العربي مش جاهز. */
+    return json({
+      ok: true,
+      kind: "pdf",
+      url: url,
+      pdf: { productCount: 1, language: parsed.language, confident: false },
+      product: {
+        name: parsed.name, nameArabic: "", brand: parsed.brand, sku: parsed.sku, gtin: "", price: "", currency: "",
+        description: parsed.description, descriptionArabic: "", specs: parsed.specs, specsArabic: [], images: [], sourceUrl: url
+      },
+      originalText: clean.slice(0, 4000),
+      translatedText: "",
+      category: await suggestCategory({ name: parsed.name, description: parsed.description, specs: parsed.specs }, categories, env),
+      translation: { ok: false, provider: "", error: AI_BUSY_MESSAGE, aiNote: "", status: aiFailStatus }
+    }, 200);
+  }
   if (parsed.multi > 1) {
     return json({ ok: false, code: "listing", pdf: { productCount: parsed.multi, names: parsed.names.slice(0, 8) }, error: pdfManyMessage(parsed.multi, parsed.names) }, 422);
   }
@@ -5123,7 +5143,7 @@ async function pdfViaGemini(bytes, key) {
   }
   if (!response || !response.ok) {
     aiLogRaw("PDF model read failed", detail);
-    return { ok: false, body: { ok: false, code: "ai", error: AI_BUSY_MESSAGE }, status: 502 };
+    return { ok: false, aiStatus: (response && response.status) || 0, body: { ok: false, code: "ai", error: AI_BUSY_MESSAGE }, status: 502 };
   }
   const data = await response.json().catch(function () { return {}; });
   const text = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts || [])
@@ -5709,7 +5729,8 @@ async function translateProductViaAi(product, env) {
     }
   }
   aiLogRaw("Product translation failed", details.join(" | "));
-  return { ok: false, error: AI_BUSY_MESSAGE };
+  const statusMatch = /(\d{3})/.exec(details.join(" ") || "");
+  return { ok: false, error: AI_BUSY_MESSAGE, status: statusMatch ? Number(statusMatch[1]) : 0 };
 }
 
 async function translateProduct(product, env) {
@@ -5735,7 +5756,7 @@ async function translateProduct(product, env) {
         product: withArabic(product, oneShot.nameArabic, oneShot.descriptionArabic, oneShot.specsArabic)
       };
     }
-    return { ok: false, provider: "", aiNote: "", error: oneShot.error, product: withArabic(product, "", "", []) };
+    return { ok: false, provider: "", aiNote: "", error: oneShot.error, status: oneShot.status || 0, product: withArabic(product, "", "", []) };
   }
 
   const results = [];
