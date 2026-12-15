@@ -1,9 +1,9 @@
 /* ===== وضع النهار =====
    الموقع مصمم على خلفية غامقة. الملف ده بيحوّل الأسطح الأساسية لنهار لما
    <html data-theme="day"> يكون مظبوط، وبيسيب الأحمر بتاع البراند زي ما هو.
-   القواعد كلها مسبوقة بـ html[data-theme="day"] عشان متلمسش الوضع الليلي. */
+   القواعد كلها مسبوقة بـ html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] عشان متلمسش الوضع الليلي. */
 
-html[data-theme="day"] {
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] {
   color-scheme: light;
   --day-bg: #f2f5f9;
   --day-surface: #ffffff;
@@ -17,10 +17,10 @@ html[data-theme="day"] {
 /* ---------- لوحة الألوان ----------
    المتجر بيبني الأسطح الأساسية من متغيرات --ald-*، فالوضع النهاري بيقلب المتغيرات نفسها
    بدل ما يلف ورا كل قاعدة. القواعد اللي تحت بعد كده بتغطي الأجزاء اللي مكتوبة بلون ثابت. */
-html[data-theme="day"],
-html[data-theme="day"] body,
-html[data-theme="day"] #v3root,
-html[data-theme="day"] #v3root#v3root#v3root {
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"],
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] body,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] #v3root,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] #v3root#v3root#v3root {
   --ald-bg: #f2f5f9;
   --ald-text: #141a22;
   --ald-surface: #ffffff;
@@ -40,251 +40,251 @@ html[data-theme="day"] #v3root#v3root#v3root {
 }
 
 /* ---------- الأساس ---------- */
-html[data-theme="day"] body,
-html[data-theme="day"] body.v3,
-html[data-theme="day"] body.v3.page-products,
-html[data-theme="day"] body.v3.product-page {
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] body,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] body.v3,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] body.v3.page-products,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] body.v3.product-page {
   background: var(--day-bg) !important;
   color: var(--day-ink) !important;
 }
-html[data-theme="day"] ::selection { background: #ffd9de; color: #141a22; }
-html[data-theme="day"] main,
-html[data-theme="day"] section,
-html[data-theme="day"] article,
-html[data-theme="day"] .wrap,
-html[data-theme="day"] .container { background-color: transparent !important; }
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] ::selection { background: #ffd9de; color: #141a22; }
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] main,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] section,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] article,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .wrap,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .container { background-color: transparent !important; }
 
 /* ---------- الهيدر (النظامين: masthead للكتالوج، head للرئيسية) ---------- */
-html[data-theme="day"] header.masthead,
-html[data-theme="day"] header.head,
-html[data-theme="day"] .masthead,
-html[data-theme="day"] .head {
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] header.masthead,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] header.head,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .masthead,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .head {
   background: var(--day-surface) !important;
   color: var(--day-ink) !important;
   border-bottom: 1px solid var(--day-line) !important;
   box-shadow: 0 2px 10px rgba(16, 24, 40, .06) !important;
 }
-html[data-theme="day"] header.masthead a,
-html[data-theme="day"] header.head a,
-html[data-theme="day"] header.masthead span,
-html[data-theme="day"] header.head span,
-html[data-theme="day"] .nav-link,
-html[data-theme="day"] .brand-name,
-html[data-theme="day"] .brand-sub { color: var(--day-ink) !important; }
-html[data-theme="day"] .nav-link.active { color: var(--day-red) !important; }
-html[data-theme="day"] .brand b,
-html[data-theme="day"] .brand small { color: var(--day-ink) !important; }
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] header.masthead a,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] header.head a,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] header.masthead span,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] header.head span,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .nav-link,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .brand-name,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .brand-sub { color: var(--day-ink) !important; }
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .nav-link.active { color: var(--day-red) !important; }
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .brand b,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .brand small { color: var(--day-ink) !important; }
 
 /* بحث الهيدر + الاقتراحات */
-html[data-theme="day"] form.search-form,
-html[data-theme="day"] form.search-form.dawly-search-enhanced,
-html[data-theme="day"] .dawly-search {
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] form.search-form,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] form.search-form.dawly-search-enhanced,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .dawly-search {
   background: var(--day-surface-2) !important;
   border: 1px solid var(--day-line) !important;
   color: var(--day-ink) !important;
 }
-html[data-theme="day"] form.search-form input,
-html[data-theme="day"] .dawly-search input {
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] form.search-form input,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .dawly-search input {
   background: transparent !important;
   color: var(--day-ink) !important;
 }
-html[data-theme="day"] form.search-form input::placeholder,
-html[data-theme="day"] .dawly-search input::placeholder { color: #8a95a3 !important; }
-html[data-theme="day"] .dawly-search-suggestions,
-html[data-theme="day"] .header-brands-menu,
-html[data-theme="day"] .header-category-menu {
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] form.search-form input::placeholder,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .dawly-search input::placeholder { color: #8a95a3 !important; }
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .dawly-search-suggestions,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .header-brands-menu,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .header-category-menu {
   background: var(--day-surface) !important;
   border: 1px solid var(--day-line) !important;
   box-shadow: 0 14px 34px rgba(16, 24, 40, .12) !important;
   color: var(--day-ink) !important;
 }
-html[data-theme="day"] .dawly-search-suggestions *,
-html[data-theme="day"] .header-brands-menu * { color: var(--day-ink) !important; }
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .dawly-search-suggestions *,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .header-brands-menu * { color: var(--day-ink) !important; }
 
 /* أزرار الهيدر */
-html[data-theme="day"] .v2-menu-btn,
-html[data-theme="day"] .mobile-menu-trigger,
-html[data-theme="day"] .cart-button,
-html[data-theme="day"] .iconbtn,
-html[data-theme="day"] .cartbtn,
-html[data-theme="day"] .admin-pill,
-html[data-theme="day"] .dawly-fav-entry {
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .v2-menu-btn,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .mobile-menu-trigger,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .cart-button,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .iconbtn,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .cartbtn,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .admin-pill,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .dawly-fav-entry {
   background: var(--day-surface) !important;
   color: var(--day-ink) !important;
   border: 1px solid var(--day-line) !important;
   box-shadow: 0 1px 3px rgba(16, 24, 40, .06) !important;
 }
-html[data-theme="day"] .cart-count,
-html[data-theme="day"] .cnt,
-html[data-theme="day"] .dawly-fav-entry-count { background: var(--day-red) !important; color: #fff !important; }
-html[data-theme="day"] .head-action.qs-wa,
-html[data-theme="day"] .iconbtn.wa,
-html[data-theme="day"] a.dy-card-wa { background: #1faa54 !important; color: #fff !important; border-color: #1faa54 !important; }
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .cart-count,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .cnt,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .dawly-fav-entry-count { background: var(--day-red) !important; color: #fff !important; }
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .head-action.qs-wa,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .iconbtn.wa,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] a.dy-card-wa { background: #1faa54 !important; color: #fff !important; border-color: #1faa54 !important; }
 
 /* قائمة الموبايل */
-html[data-theme="day"] .mobile-menu-overlay { background: rgba(15, 23, 32, .35) !important; }
-html[data-theme="day"] .mobile-menu-drawer,
-html[data-theme="day"] .mobile-menu-svc,
-html[data-theme="day"] button.mobile-menu-svc,
-html[data-theme="day"] .mobile-menu-close {
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .mobile-menu-overlay { background: rgba(15, 23, 32, .35) !important; }
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .mobile-menu-drawer,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .mobile-menu-svc,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] button.mobile-menu-svc,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .mobile-menu-close {
   background: var(--day-surface) !important;
   color: var(--day-ink) !important;
   border-color: var(--day-line) !important;
 }
 
 /* ---------- الكروت (الرئيسية + الكتالوج + منتجات مشابهة) ---------- */
-html[data-theme="day"] .pcard,
-html[data-theme="day"] .pcard.product-card,
-html[data-theme="day"] .row.product-card,
-html[data-theme="day"] .kitcard,
-html[data-theme="day"] a.related-card,
-html[data-theme="day"] .product-card,
-html[data-theme="day"] .card {
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .pcard,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .pcard.product-card,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .row.product-card,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .kitcard,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] a.related-card,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .product-card,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .card {
   background: var(--day-surface) !important;
   color: var(--day-ink) !important;
   border: 1px solid var(--day-line) !important;
   box-shadow: 0 4px 14px rgba(16, 24, 40, .06) !important;
 }
-html[data-theme="day"] .pcard h3,
-html[data-theme="day"] .pcard .pname,
-html[data-theme="day"] .pcard strong,
-html[data-theme="day"] .product-card h3,
-html[data-theme="day"] .related-card strong { color: var(--day-ink) !important; }
-html[data-theme="day"] .pcard small,
-html[data-theme="day"] .pcard .meta,
-html[data-theme="day"] .product-card small { color: var(--day-muted) !important; }
-html[data-theme="day"] .kph,
-html[data-theme="day"] .kicker { color: var(--day-muted) !important; }
-html[data-theme="day"] .badge { background: #eef2f7 !important; color: #33414f !important; border: 1px solid var(--day-line) !important; }
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .pcard h3,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .pcard .pname,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .pcard strong,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .product-card h3,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .related-card strong { color: var(--day-ink) !important; }
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .pcard small,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .pcard .meta,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .product-card small { color: var(--day-muted) !important; }
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .kph,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .kicker { color: var(--day-muted) !important; }
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .badge { background: #eef2f7 !important; color: #33414f !important; border: 1px solid var(--day-line) !important; }
 
 /* أزرار الكروت */
-html[data-theme="day"] .pbtn,
-html[data-theme="day"] .rowadd,
-html[data-theme="day"] .cdback,
-html[data-theme="day"] .quick-view-trigger,
-html[data-theme="day"] .share-product-button,
-html[data-theme="day"] .button-outline,
-html[data-theme="day"] .bundle-add,
-html[data-theme="day"] .dawly-favorite-toggle,
-html[data-theme="day"] .fabitem {
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .pbtn,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .rowadd,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .cdback,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .quick-view-trigger,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .share-product-button,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .button-outline,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .bundle-add,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .dawly-favorite-toggle,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .fabitem {
   background: var(--day-surface) !important;
   color: var(--day-ink) !important;
   border: 1px solid var(--day-line) !important;
 }
-html[data-theme="day"] .padd,
-html[data-theme="day"] .button-primary,
-html[data-theme="day"] .home-shelf-add,
-html[data-theme="day"] .product-add-cart-prominent,
-html[data-theme="day"] .dy-card-buy:not(.is-ask),
-html[data-theme="day"] .wabtn {
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .padd,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .button-primary,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .home-shelf-add,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .product-add-cart-prominent,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .dy-card-buy:not(.is-ask),
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .wabtn {
   background: var(--day-red) !important;
   color: #fff !important;
   border-color: var(--day-red) !important;
 }
-html[data-theme="day"] .dy-card-buy.is-ask { background: #fff !important; color: var(--day-red) !important; border: 1px solid #f0c2c8 !important; }
-html[data-theme="day"] .detail-order-now { background: var(--day-red) !important; color: #fff !important; }
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .dy-card-buy.is-ask { background: #fff !important; color: var(--day-red) !important; border: 1px solid #f0c2c8 !important; }
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .detail-order-now { background: var(--day-red) !important; color: #fff !important; }
 
 /* ---------- الفلاتر والشرائح ---------- */
-html[data-theme="day"] .chip,
-html[data-theme="day"] .filter-chip,
-html[data-theme="day"] .brand-filter-count,
-html[data-theme="day"] .brand-filter-monogram {
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .chip,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .filter-chip,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .brand-filter-count,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .brand-filter-monogram {
   background: var(--day-surface) !important;
   color: var(--day-ink) !important;
   border: 1px solid var(--day-line) !important;
 }
-html[data-theme="day"] .chip.active,
-html[data-theme="day"] .filter-chip.active {
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .chip.active,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .filter-chip.active {
   background: #ffeef1 !important;
   color: var(--day-red) !important;
   border-color: #f3bcc4 !important;
 }
 
 /* ---------- المدخلات ---------- */
-html[data-theme="day"] input,
-html[data-theme="day"] select,
-html[data-theme="day"] textarea,
-html[data-theme="day"] .qo-input,
-html[data-theme="day"] .checkout-fields {
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] input,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] select,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] textarea,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .qo-input,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .checkout-fields {
   background: var(--day-surface) !important;
   color: var(--day-ink) !important;
   border: 1px solid #d7dee7 !important;
 }
-html[data-theme="day"] input::placeholder,
-html[data-theme="day"] textarea::placeholder { color: #8a95a3 !important; }
-html[data-theme="day"] option { background: #fff !important; color: #141a22 !important; }
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] input::placeholder,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] textarea::placeholder { color: #8a95a3 !important; }
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] option { background: #fff !important; color: #141a22 !important; }
 
 /* ---------- صفحة المنتج ---------- */
-html[data-theme="day"] .product-detail-layout,
-html[data-theme="day"] #productDetail,
-html[data-theme="day"] .detail-video,
-html[data-theme="day"] figure.detail-video { background: var(--day-surface) !important; color: var(--day-ink) !important; }
-html[data-theme="day"] #productDetail h1,
-html[data-theme="day"] #productDetail h2,
-html[data-theme="day"] #productDetail h3,
-html[data-theme="day"] #productDetail p,
-html[data-theme="day"] #productDetail li,
-html[data-theme="day"] #productDetail strong,
-html[data-theme="day"] #productDetail span { color: var(--day-ink) !important; }
-html[data-theme="day"] .detail-price-value strong { color: var(--day-ink) !important; }
-html[data-theme="day"] .product-detail-price,
-html[data-theme="day"] .detail-price-box { background: transparent !important; }
-html[data-theme="day"] .detail-specs,
-html[data-theme="day"] .detail-spec-row { border-color: var(--day-line) !important; color: var(--day-ink) !important; }
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .product-detail-layout,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] #productDetail,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .detail-video,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] figure.detail-video { background: var(--day-surface) !important; color: var(--day-ink) !important; }
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] #productDetail h1,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] #productDetail h2,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] #productDetail h3,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] #productDetail p,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] #productDetail li,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] #productDetail strong,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] #productDetail span { color: var(--day-ink) !important; }
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .detail-price-value strong { color: var(--day-ink) !important; }
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .product-detail-price,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .detail-price-box { background: transparent !important; }
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .detail-specs,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .detail-spec-row { border-color: var(--day-line) !important; color: var(--day-ink) !important; }
 
 /* ---------- السلة والطلب ---------- */
-html[data-theme="day"] dialog,
-html[data-theme="day"] .cart-drawer,
-html[data-theme="day"] .order-drawer,
-html[data-theme="day"] .cart-panel,
-html[data-theme="day"] .drawer,
-html[data-theme="day"] .modal,
-html[data-theme="day"] .sheet {
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] dialog,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .cart-drawer,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .order-drawer,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .cart-panel,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .drawer,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .modal,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .sheet {
   background: var(--day-surface) !important;
   color: var(--day-ink) !important;
   border-color: var(--day-line) !important;
 }
-html[data-theme="day"] dialog *,
-html[data-theme="day"] .cart-drawer *,
-html[data-theme="day"] .order-drawer * { color: var(--day-ink); }
-html[data-theme="day"] dialog h2,
-html[data-theme="day"] dialog h3 { color: var(--day-ink) !important; }
-html[data-theme="day"] .cart-line,
-html[data-theme="day"] .cart-item { border-color: var(--day-line) !important; }
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] dialog *,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .cart-drawer *,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .order-drawer * { color: var(--day-ink); }
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] dialog h2,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] dialog h3 { color: var(--day-ink) !important; }
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .cart-line,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .cart-item { border-color: var(--day-line) !important; }
 
 /* ---------- الفوتر ---------- */
-html[data-theme="day"] footer,
-html[data-theme="day"] .foot,
-html[data-theme="day"] .site-footer {
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] footer,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .foot,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .site-footer {
   background: var(--day-surface) !important;
   color: var(--day-muted) !important;
   border-top: 1px solid var(--day-line) !important;
 }
-html[data-theme="day"] footer *,
-html[data-theme="day"] .site-footer * { color: var(--day-muted) !important; }
-html[data-theme="day"] footer a,
-html[data-theme="day"] .site-footer a { color: var(--day-ink) !important; }
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] footer *,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .site-footer * { color: var(--day-muted) !important; }
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] footer a,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .site-footer a { color: var(--day-ink) !important; }
 
 
 /* ---------- تفاصيل ظهرت في الوضع النهاري ---------- */
-html[data-theme="day"] .searchbox,
-html[data-theme="day"] .dawly-search,
-html[data-theme="day"] .dawly-bot-form,
-html[data-theme="day"] form.dawly-bot-form {
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .searchbox,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .dawly-search,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .dawly-bot-form,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] form.dawly-bot-form {
   background: var(--day-surface) !important;
   border: 1px solid var(--day-line) !important;
   color: var(--day-ink) !important;
 }
-html[data-theme="day"] .searchbox input,
-html[data-theme="day"] .searchbox button { color: var(--day-ink) !important; }
-html[data-theme="day"] .pprice,
-html[data-theme="day"] .product-price,
-html[data-theme="day"] .price,
-html[data-theme="day"] .pcard .pprice,
-html[data-theme="day"] .pcard .product-price { color: var(--day-ink) !important; }
-html[data-theme="day"] .pprice del,
-html[data-theme="day"] .product-price del { color: #9aa5b1 !important; }
-html[data-theme="day"] .dawly-voice-search { color: var(--day-muted) !important; }
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .searchbox input,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .searchbox button { color: var(--day-ink) !important; }
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .pprice,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .product-price,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .price,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .pcard .pprice,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .pcard .product-price { color: var(--day-ink) !important; }
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .pprice del,
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .product-price del { color: #9aa5b1 !important; }
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .dawly-voice-search { color: var(--day-muted) !important; }
 
 /* ---------- زرار التبديل (بيظهر في الوضعين) ---------- */
 .theme-toggle {
@@ -308,7 +308,7 @@ html[data-theme="day"] .dawly-voice-search { color: var(--day-muted) !important;
 .theme-toggle:hover { transform: translateY(-1px); }
 .theme-toggle:active { transform: translateY(0); }
 .theme-toggle .tt-icon { font-size: 14px; line-height: 1; }
-html[data-theme="day"] .theme-toggle {
+html#dawly-theme-root#dawly-theme-root#dawly-theme-root[data-theme="day"] .theme-toggle {
   background: #fff;
   color: #141a22;
   border-color: #e2e8f0;

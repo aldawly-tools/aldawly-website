@@ -4,6 +4,9 @@
 (function () {
   var KEY = "dawly-theme";
   var root = document.documentElement;
+  /* The store's own styles pin their colours with html body#v3root#v3root#v3root, so the day
+     rules need at least as much weight. One stable id on <html>, repeated, is enough. */
+  if (!root.id) root.id = "dawly-theme-root";
 
   function stored() {
     try {
