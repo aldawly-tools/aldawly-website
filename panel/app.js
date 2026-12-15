@@ -4402,6 +4402,13 @@ async function loadNumbers() {
     const visitsResponse = await fetchWithTimeout("/api/admin/visits", { cache: "no-store", headers }, 9000);
     if (!visitsResponse.ok) throw new Error("HTTP " + visitsResponse.status);
     const visits = await visitsResponse.json();
+    /* الزيارات بترجع الأول: الرئيسية تعرض أرقامها من غير ما تستنى النداءات التانية. */
+    state.numbers = { visits, sources: (state.numbers || {}).sources || [], views: (state.numbers || {}).views || [], events: (state.numbers || {}).events || [] };
+    state.numbersReady = true;
+    state.numbersFromCache = 0;
+    state.numbersFreshAt = Date.now();
+    render();
+    saveHomeSnapshot();
     const today = visits.today || new Date().toISOString().slice(0, 10);
     const from = shiftDay(today, -29);
     const [sourcesResponse, viewsResponse, eventsResponse] = await Promise.all([
@@ -4415,7 +4422,9 @@ async function loadNumbers() {
     const clearsResponse = await fetchWithTimeout("/api/store-events-clear", { cache: "no-store", headers }, 8000);
     const clears = clearsResponse.ok ? await clearsResponse.json() : { items: [] };
     state.numbers = { visits, sources: sources.items || [], views: views.items || [], events: events.items || [] };
+    state.eventsReady = true;
     state.clears = clears.items || [];
+    saveHomeSnapshot();
   } catch (error) {
     state.numbersError = error && error.message ? error.message : "تعذر تحميل الأرقام";
   } finally {
@@ -5105,6 +5114,9 @@ function scheduleStoreTicker() {
 
 /* إشعارات الموبايل: هو اللي بيلزق مفتاح OneSignal بنفسه، ويجرّب الإشعار، ويشوف حالة الجهاز.
    المفتاح بيتخزن على السيرفر (D1) وبيتبعت للمخدم لما يبعت إشعار. */
+/* حالة الإشعارات المقروءة آخر مرة في هذه الزيارة. */
+const pushStatus = { at: 0, cached: null };
+
 function pushCard() {
   return '<div class="card-block" id="pushCard">' +
     '<div class="dhead"><h2>إشعارات الموبايل</h2><span class="hint">OneSignal</span></div>' +
@@ -5122,8 +5134,14 @@ function wirePush() {
   const status = $("#pushStatus");
   const result = $("#pushResult");
   const say = (node, text, kind) => { if (node) { node.textContent = text || ""; if (kind) node.className = "status " + kind; } };
-  async function refreshStatus() {
+  /* الحالة بتتقرأ مرة واحدة في الزيارة: الرندر بيعيد تركيب الكارت مع كل وصول بيانات،
+     وكان بيسأل السيرفر وOneSignal من جديد في كل مرة (٣ نداءات في تحميل واحد). */
+  async function refreshStatus(force) {
     if (!status) return;
+    if (!force && pushStatus.cached && Date.now() - pushStatus.at < 10 * 60 * 1000) {
+      say(status, pushStatus.cached.text, pushStatus.cached.kind);
+      return;
+    }
     try {
       const response = await fetchWithTimeout("/api/admin/onesignal-key?diag=1", {
         cache: "no-store",
@@ -5131,7 +5149,12 @@ function wirePush() {
       }, 9000);
       const data = await response.json().catch(() => ({}));
       if (data && data.error) { say(status, "مش قادر أقرا الحالة: " + data.error); return; }
-      if (!data || !data.configured) { say(status, "مفيش مفتاح محفوظ. الصق المفتاح من OneSignal تحت واحفظه."); return; }
+      if (!data || !data.configured) {
+        say(status, "مفيش مفتاح محفوظ. الصق المفتاح من OneSignal تحت واحفظه.");
+        pushStatus.cached = { text: "مفيش مفتاح محفوظ. الصق المفتاح من OneSignal تحت واحفظه.", kind: "" };
+        pushStatus.at = Date.now();
+        return;
+      }
       const answer = data.appRead && data.appRead.status;
       const verdict = answer === 200
         ? "OneSignal قابلة المفتاح ✅"
@@ -5139,6 +5162,8 @@ function wirePush() {
           ? "OneSignal رفضت المفتاح (رد " + answer + ") — اعمل مفتاح جديد والصقه هنا."
           : "معرفتش أسأل OneSignal دلوقتي.";
       say(status, "مفتاح محفوظ بيبدأ بـ " + String(data.keyPrefix || "") + "… — " + verdict);
+      pushStatus.cached = { text: "مفتاح محفوظ بيبدأ بـ " + String(data.keyPrefix || "") + "… — " + verdict, kind: "" };
+      pushStatus.at = Date.now();
     } catch (error) {
       say(status, "تعذر قراءة حالة الإشعارات.");
     }
@@ -5168,7 +5193,7 @@ function wirePush() {
       say(result, push.sent
         ? "الإشعار التجريبي اتبعت. لو مش وصل، اضغط «فعّل الإشعارات على الجهاز ده» الأول."
         : "المفتاح اتحفظ بس الإرسال فشل: " + (push.reason || "سبب غير معروف"), push.sent ? "ok" : "err");
-      refreshStatus();
+      refreshStatus(true);
     } catch (error) {
       say(result, "تعذر حفظ المفتاح دلوقتي.", "err");
     }
@@ -5191,6 +5216,33 @@ function wirePush() {
   refreshStatus();
 }
 
+/* أرقام الرئيسية من آخر قراءة: أول ما اللوحة تفتح بتتعرض الأرقام اللي شافها آخر مرة
+   بدل «—»، وبنحدّثها في نفس اللحظة ورا الكواليس. السطر تحت بيقول إنها آخر قراءة. */
+const HOME_SNAP_KEY = "aldawly_panel_home_numbers_v1";
+function saveHomeSnapshot() {
+  try {
+    const data = state.numbers || {};
+    if (!data.visits) return;
+    sessionStorage.setItem(HOME_SNAP_KEY, JSON.stringify({
+      at: Date.now(),
+      visits: data.visits,
+      events: data.events || []
+    }));
+  } catch (_) {}
+}
+function restoreHomeSnapshot() {
+  try {
+    const raw = sessionStorage.getItem(HOME_SNAP_KEY);
+    if (!raw) return;
+    const snap = JSON.parse(raw);
+    if (!snap || !snap.visits) return;
+    if (state.numbersReady) return;
+    state.numbers = { visits: snap.visits, events: snap.events || [] };
+    state.numbersReady = true;
+    state.eventsReady = true;
+    state.numbersFromCache = Number(snap.at) || 0;
+  } catch (_) {}
+}
 function homeScreen() {
   const data = state.numbers || {};
   const stats = (data.visits || {}).stats || {};
@@ -5202,8 +5254,8 @@ function homeScreen() {
   const tile = (label, value, note, stat) => '<button class="metric metric-btn" type="button" data-stat="' + stat + '"><span>' + label + '</span><strong>' + value + "</strong>" + (note ? "<small>" + note + "</small>" : "") + '<em class="metric-go" aria-hidden="true">‹</em></button>';
   const numbersRow = numbersKnown
     ? tile("زيارات النهاردة", money(stats.today ? stats.today.pageviews : 0), stats.today ? stats.today.visits + " زائر" : "", "visits") +
-      tile("إضافة للسلة", money(countEvents("add_to_cart")), "آخر 30 يوم", "cart") +
-      tile("ضغطات واتساب", money(countEvents("whatsapp_order")), "آخر 30 يوم", "whatsapp")
+      tile("إضافة للسلة", state.eventsReady ? money(countEvents("add_to_cart")) : "…", "آخر 30 يوم", "cart") +
+      tile("ضغطات واتساب", state.eventsReady ? money(countEvents("whatsapp_order")) : "…", "آخر 30 يوم", "whatsapp")
     : tile("زيارات النهاردة", "—", "الأرقام لسه", "visits") + tile("إضافة للسلة", "—", "آخر 30 يوم", "cart") + tile("ضغطات واتساب", "—", "آخر 30 يوم", "whatsapp");
 
   const newOrders = (state.orders || []).filter(order => (order.status || "new") === "new");
@@ -5223,6 +5275,7 @@ function homeScreen() {
   return '<section class="wrap home">' +
     '<div class="screen-head"><h1>الرئيسية</h1><p>نظرة سريعة على المتجر النهاردة.</p></div>' +
     '<div class="metrics three">' + numbersRow + "</div>" +
+    (state.numbersFromCache && !state.numbersFreshAt ? '<p class="hint" id="homeNumbersStamp">أرقام آخر قراءة ' + esc(new Date(state.numbersFromCache).toLocaleString("ar-EG", { hour: "2-digit", minute: "2-digit", day: "numeric", month: "short", timeZone: "Africa/Cairo" })) + " — بنحدّث دلوقتي.</p>" : "") +
     (state.numbersError ? '<p class="hint"><button class="linklike" type="button" data-goto-tab="numbers">الأرقام مش راجعة دلوقتي</button> — البيانات مش ضايعة.</p>' : "") +
     '<div class="quick">' +
       '<button class="qtile is-primary" type="button" id="homeAddProduct"><b>أضف منتج</b><span>صور وسعر ووصف، وينزل المتجر</span></button>' +
@@ -5810,6 +5863,8 @@ if (cached) {
   state.products = cached.products;
   state.ready = true;
 }
+/* آخر أرقام شافها في الرئيسية: بتتعرض فورًا، والتحميل الحقيقي بيصحّحها. */
+restoreHomeSnapshot();
 
 /* Something on screen immediately: the SDK modules are the slowest thing on this page. */
 if (!state.user) {
