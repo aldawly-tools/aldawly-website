@@ -1024,7 +1024,10 @@ async function handleProductPage(request, env) {
     }});
   }
   const cache = caches.default;
-  const cacheKey = new Request(url.origin + url.pathname + "?id=" + encodeURIComponent(id), {method:"GET"});
+  /* The key carries the catalogue revision, so a saved edit is a different key and shows at
+     once instead of waiting for the old copy to expire. The revision is one single-row read. */
+  const rev = await catalogRevision(env);
+  const cacheKey = new Request(url.origin + url.pathname + "?id=" + encodeURIComponent(id) + "&rev=" + rev, {method:"GET"});
   const cached = await cache.match(cacheKey);
   if (cached) return cached;
   try {

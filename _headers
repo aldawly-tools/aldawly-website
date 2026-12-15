@@ -50,3 +50,12 @@
   Content-Disposition: attachment
   Cache-Control: public, max-age=600
   X-Content-Type-Options: nosniff
+
+# The catalogue page is a static shell that reads the catalogue through /api/catalog, whose
+# cache key already carries the catalogue revision. Let the edge hold it briefly so a customer
+# gets a cache hit, while a deploy or an asset version still reaches visitors within a minute.
+/products
+  Cache-Control: public, max-age=30, s-maxage=60, stale-while-revalidate=300
+
+/products.html
+  Cache-Control: public, max-age=30, s-maxage=60, stale-while-revalidate=300
