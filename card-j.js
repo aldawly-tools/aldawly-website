@@ -25,7 +25,7 @@
     set(card, "position", "relative");
     set(card, "display", "grid");
     set(card, "grid-template-columns", PHOTO + "px minmax(0,1fr)");
-    set(card, "grid-template-areas", '"img price" "img name" "img chips" "acts acts" "adm adm"');
+    set(card, "grid-template-areas", '"img price" "img name" "img chips" "acts acts"');
     set(card, "align-items", "start");
     set(card, "gap", "4px 12px");
     set(card, "width", "100%");
@@ -200,6 +200,11 @@
         set(button, "white-space", "nowrap");
       });
       each(actions.querySelectorAll(".dy-card-buy, .button-primary"), function (buy) {
+        each(buy.querySelectorAll("span"), function (label) {
+          set(label, "display", "inline");
+          set(label, "font-size", "13.5px");
+          set(label, "font-weight", "900");
+        });
         set(buy, "background", "#d81f36");
         set(buy, "color", "#fff");
         set(buy, "border", "0");
@@ -217,16 +222,16 @@
        فبننقله سطر لوحده تحت زرار الشراء. العميل مش بيشوفه أصلاً. */
     var ownerEdit = card.querySelector(".dawly-owner-edit");
     if (ownerEdit) {
-      if (ownerEdit.parentElement !== card) card.appendChild(ownerEdit);
-      set(ownerEdit, "grid-area", "adm");
-      set(ownerEdit, "justify-self", "start");
-      set(ownerEdit, "align-self", "start");
-      set(ownerEdit, "margin", "8px 0 0");
+      set(ownerEdit, "flex", "1 0 100%");
+      set(ownerEdit, "order", "9");
+      set(ownerEdit, "margin", "6px 0 0");
       set(ownerEdit, "padding", "5px 10px");
       set(ownerEdit, "width", "auto");
+      set(ownerEdit, "max-width", "100%");
       set(ownerEdit, "min-height", "0");
       set(ownerEdit, "font-size", "10.5px");
       set(ownerEdit, "font-weight", "800");
+      set(ownerEdit, "line-height", "1.4");
       set(ownerEdit, "border-radius", "8px");
       set(ownerEdit, "background", "#141b24");
       set(ownerEdit, "border", "1px solid #d71920");
@@ -282,18 +287,7 @@
     pending = setTimeout(function () { pending = null; paintGrid(); }, 120);
   }
 
-  function injectStyle() {
-    if (document.getElementById("card-j-style")) return;
-    var style = document.createElement("style");
-    style.id = "card-j-style";
-    style.textContent =
-      "html body #productGrid .card-cart-actions button::before{content:none !important;}" +
-      "html body #productGrid .card-cart-actions button > span{display:inline !important;font-size:13.5px !important;font-weight:900 !important;}";
-    document.head.appendChild(style);
-  }
-
   function start() {
-    injectStyle();
     paintGrid();
     var grid = document.getElementById("productGrid");
     if (grid) new MutationObserver(schedule).observe(grid, { childList: true, subtree: true });
