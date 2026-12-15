@@ -5626,12 +5626,14 @@ async function translateText(text, env) {
   if (!value) return { ok: true, text: "", provider: "" };
 
   const ai = aiProvider(env);
+  let aiError = "";
   if (ai) {
     try {
       const translated = await translateWithAi(value, ai, env);
       if (translated) return { ok: true, text: translated, provider: ai };
     } catch (error) {
-      // fall through to the keyless translators
+      /* سبب فشل الموديل بيتقال في آخر الرسالة بدل ما يضيع، عشان نعرف نظبط إيه. */
+      aiError = ai + ": " + (error && error.message ? error.message : "failed");
     }
   }
 
