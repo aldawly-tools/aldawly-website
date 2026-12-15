@@ -4335,6 +4335,40 @@ async function handleAdminCatalogProduct(request, env, url) {
    Kept in its own scope so none of its helpers collide with the helpers above.
    Why here: this project deploys with _worker.js (Pages advanced mode), and Cloudflare ignores
    the /functions directory entirely when _worker.js exists. A route must live in this file. */
+/* POST /api/translate-product — ترجمة عربي لبيانات المنتج اللي في الفورم، طلب واحد بس.
+   Body: { name, description, specs, categories? } */
+async function handleTranslateProduct(request, env) {
+  const out = (data, status) => new Response(JSON.stringify(data), {status: status || 200, headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});
+  if (request.method !== "POST") return out({ ok:false, error:"الطلب غير مدعوم." }, 405);
+  const allowed = await authorized(request, env);
+  if (!allowed) return out({ ok:false, error:"سجّل الدخول بحساب إدارة المتجر أولًا." }, 401);
+  let payload = null;
+  try { payload = await request.json(); } catch (error) { return out({ ok:false, error:"صيغة الطلب غير صحيحة." }, 400); }
+  const name = String((payload && payload.name) || "").trim().slice(0, 300);
+  const description = String((payload && payload.description) || "").trim().slice(0, 2500);
+  const rawSpecs = String((payload && payload.specs) || "").trim().slice(0, 3000);
+  if (!name && !description && !rawSpecs) return out({ ok:false, error:"مفيش نص يترجم. اكتب الاسم أو الوصف الأول." }, 400);
+  const specs = rawSpecs.split("\n").map(function (line) {
+    const text = line.trim();
+    if (!text) return null;
+    const split = /^([^:：]{1,60})[:：]\s*(.+)$/.exec(text);
+    return split ? { label: split[1].trim(), value: split[2].trim() } : { label: "", value: text };
+  }).filter(Boolean).slice(0, 20);
+  const started = Date.now();
+  const translated = await translateProductViaAi({ name: name, brand:"", description: description, specs: specs }, env);
+  if (!translated.ok) return out({ ok:false, error: translated.error || AI_BUSY_MESSAGE, status: translated.status || 0 }, 502);
+  return out({
+    ok: true,
+    ms: Date.now() - started,
+    provider: translated.provider,
+    product: {
+      nameArabic: translated.nameArabic,
+      descriptionArabic: translated.descriptionArabic,
+      specsArabic: translated.specsArabic
+    }
+  }, 200);
+}
+
 const handleImportProductLink = (() => {
 // Cloudflare Pages Function: POST /api/import-product-link
 // Body: { "url": "https://shop.example/product/123" }
@@ -4853,8 +4887,19 @@ async function importFromPdfLink(url, env, categories) {
   /* الموديل بيقرا الـPDF نفسه (اسم، رقم قطعة، مواصفات، وترجمة عربي) في طلب واحد. */
   const geminiKey = env && (env.GEMINI_API_KEY || env.GOOGLE_API_KEY);
   let aiFailStatus = 0;
+
+  /* الأسرع: بنقرا نص الملف عندنا (سريع) وبنبعت النص للموديل، بدل ما نرفع الـPDF نفسه.
+     الملفات اللي نصها قليل أو مش مقروء بترجع لطريق رفع الملف. */
   if (geminiKey) {
-    const viaAi = await pdfViaGemini(pdf.bytes, geminiKey);
+    const localText = tidyPdfText(await pdfTextFromBytes(pdf.bytes));
+    if (localText && localText.length >= 400) {
+      const viaText = await pdfViaAiFromText(localText, geminiKey, categories, env);
+      if (viaText && viaText.ok) return json(viaText.body, 200);
+      aiFailStatus = (viaText && viaText.aiStatus) || 0;
+    }
+  }
+  if (geminiKey) {
+    const viaAi = await pdfViaGemini(pdf.bytes, geminiKey, categories, env);
     if (viaAi && viaAi.ok) return json(viaAi.body, 200);
     /* الموديل مشغول أو حصته خلصت: بدل ما نرجّع فشل، بنديله اللي اتقرا من الملف نفسه
        باللغة الأصلية، وبنقول صريح إن العربي مش جاهز دلوقتي. */
@@ -5110,7 +5155,84 @@ const PDF_AI_PROMPT = "أنت بتقرا ملف PDF لمنتج من متجر ع�
   "ممنوع تخترع أي رقم أو مقاس أو مواصفة مش مكتوبة في الملف. لو معلومة مش موجودة سيبها فاضية. " +
   "name و specs باللغة الأصلية زي ما هي في الملف، و nameArabic و descriptionArabic و specsArabic بالعربي المصري اللي بتكتبه محلات العدد. ";
 
-async function pdfViaGemini(bytes, key) {
+const PDF_TEXT_PROMPT = "أنت بتقرا نص اتسحب من كتالوج أو داتاشيت منتج من متجر عدد ومستلزمات ورش. " +
+  "استخرج بيانات المنتج وأعد JSON فقط بالشكل: " +
+  "{\"language\":\"de|en|other\",\"productCount\":رقم,\"name\":\"\",\"brand\":\"\",\"partNumber\":\"\",\"description\":\"\",\"specs\":[{\"label\":\"\",\"value\":\"\"}]," +
+  "\"nameArabic\":\"\",\"descriptionArabic\":\"\",\"specsArabic\":[{\"label\":\"\",\"value\":\"\"}]}. " +
+  "productCount هو عدد المنتجات المختلفة في النص. لو أكتر من واحد، حط العدد وسيب باقي الحقول فاضية. " +
+  "name و specs باللغة الأصلية زي ما هي، والعربي في الحقول اللي جنبها بمصطلحات محلات العدد المصرية. " +
+  "ممنوع تخترع رقم أو مقاس مش مكتوب. سطور الجداول المتكررة والمعلومات الفنية المهمة كلها تتاخد مواصفات. النص: ";
+
+async function pdfViaAiFromText(text, key, categories, env) {
+  const models = ["gemini-3.5-flash-lite", "gemini-3.8-flash"];
+  const body = text.slice(0, 7000);
+  for (let attempt = 0; attempt < 2; attempt++) {
+    for (let index = 0; index < models.length; index++) {
+      try {
+        const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + models[index] + ":generateContent?key=" + encodeURIComponent(key), {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: PDF_TEXT_PROMPT + "\n" + body }] }],
+            generationConfig: { responseMimeType: "application/json", temperature: 0.1, maxOutputTokens: 2048 }
+          }),
+          signal: timeoutSignal(35000)
+        });
+        if (!response.ok) {
+          const raw = await response.text().catch(function () { return ""; });
+          aiLogRaw("PDF text model failed", models[index] + " " + response.status + " " + String(raw || "").slice(0, 200));
+          if (response.status === 429 || response.status === 503) { await sleep(1200); }
+          continue;
+        }
+        const data = await response.json().catch(function () { return {}; });
+        const rawText = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts || [])
+          .map(function (part) { return part.text || ""; }).join("");
+        let parsed = null;
+        try { parsed = JSON.parse(rawText); } catch (error) { continue; }
+        const count = Math.max(Number(parsed.productCount) || 1, 1);
+        if (count > 1) {
+          const names = [String(parsed.name || parsed.nameArabic || "").trim()].filter(Boolean);
+          return { ok: false, aiStatus: 0, body: { ok: false, code: "listing", pdf: { productCount: count, names: names }, error: pdfManyMessage(count, names) }, status: 422 };
+        }
+        const specs = Array.isArray(parsed.specs) ? parsed.specs.slice(0, 20) : [];
+        const specsArabic = Array.isArray(parsed.specsArabic) ? parsed.specsArabic.slice(0, 20) : [];
+        const clean = function (list) {
+          return list.map(function (item) { return { label: String((item && item.label) || "").trim(), value: String((item && item.value) || "").trim() }; })
+            .filter(function (item) { return item.label || item.value; });
+        };
+        const product = {
+          name: String(parsed.name || "").trim(),
+          nameArabic: String(parsed.nameArabic || "").trim(),
+          brand: String(parsed.brand || "").trim(),
+          sku: String(parsed.partNumber || "").trim(),
+          gtin: "", price: "", currency: "",
+          description: String(parsed.description || "").trim(),
+          descriptionArabic: String(parsed.descriptionArabic || "").trim(),
+          specs: clean(specs), specsArabic: clean(specsArabic), images: [], sourceUrl: ""
+        };
+        if (!product.name && !product.specs.length && !product.description) continue;
+        return {
+          ok: true,
+          body: {
+            ok: true,
+            kind: "pdf",
+            pdf: { productCount: 1, language: String(parsed.language || ""), confident: !!(product.name && product.specs.length >= 2) },
+            product: product,
+            category: await suggestCategory(product, categories, env),
+            originalText: text.slice(0, 4000),
+            translatedText: "",
+            translation: { ok: true, provider: "gemini", error: "", aiNote: "" }
+          }
+        };
+      } catch (error) {
+        aiLogRaw("PDF text model error", (error && error.message) || "failed");
+      }
+    }
+  }
+  return { ok: false, aiStatus: 429, body: { ok: false, code: "ai", error: AI_BUSY_MESSAGE }, status: 502 };
+}
+
+async function pdfViaGemini(bytes, key, categories, env) {
   const models = ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-2.5-flash"];
   let response = null;
   let detail = "";
@@ -5183,6 +5305,7 @@ async function pdfViaGemini(bytes, key) {
       ok: true,
       kind: "pdf",
       pdf: { productCount: 1, language: String(parsed.language || "") },
+      category: await suggestCategory(product, categories, env),
       product: product,
       originalText: [product.name, product.description].filter(Boolean).join("\n\n"),
       translation: { ok: true, provider: "gemini", error: "" }
@@ -6334,6 +6457,7 @@ async function serveStore(request, env, ctx) {
     if (url.pathname === "/api/admin/catalog-purge") return handleAdminCatalogPurge(request, env, url);
     if (url.pathname === "/api/admin/github-token") return handleAdminGithubToken(request, env);
     if (url.pathname === "/api/import-product-link") return handleImportProductLink(request, env);
+    if (url.pathname === "/api/translate-product") return handleTranslateProduct(request, env);
     if (url.pathname === "/api/admin/brand-logo") return handleAdminBrandLogo(request, env);
     if (url.pathname === "/api/brand-logos") return handleBrandLogos(request, env);
     if (url.pathname === "/api/product-likes") return handleProductLikes(request, env);

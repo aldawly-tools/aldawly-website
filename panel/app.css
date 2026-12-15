@@ -1132,3 +1132,7 @@ button.metric.metric-btn .metric-go{position:absolute;inset-inline-end:10px;top:
 .vbadge.warn{background:var(--warn-soft);color:var(--warn)}
 .vbadge.live{background:var(--ok-soft);color:var(--ok)}
 #videoFind{margin-top:10px}
+
+/* زرارين الاستيراد والترجمة جنب بعض */
+.import-actions{display:flex;gap:8px;margin:10px 0 0}
+.import-actions .btn{flex:1 1 0}

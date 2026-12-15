@@ -1213,7 +1213,10 @@ function editorScreen() {
       '<input class="finput ltr" id="impUrl" dir="ltr" inputmode="url" autocomplete="off" placeholder="https://..." value="' + esc(editor.url || "") + '">' +
       '<label class="flabel" for="impPaste">أو الصق صفحة المنتج</label>' +
       '<textarea class="finput" id="impPaste" rows="3" placeholder="الصق هنا بالـ Ctrl+V"></textarea>' +
-      '<button class="btn ghost wide" id="importBtn" type="button">هات البيانات</button>' +
+      '<div class="import-actions">' +
+        '<button class="btn ghost" id="importBtn" type="button">هات البيانات</button>' +
+        '<button class="btn ghost" id="translateBtn" type="button">ترجم للعربي</button>' +
+      '</div>' +
       '<p class="status" id="importStatus"></p>' +
       (editor.imported.length ? '<div class="imp-imgs">' + editor.imported.map((src, index) =>
         '<button type="button" class="imp-img' + (editor.imageUrl === src ? " picked" : "") + '" data-imp-img="' + index + '"><img src="' + esc(src) + '" alt="" loading="lazy"></button>').join("") + "</div>" : "") +
@@ -2109,6 +2112,7 @@ function wireEditor() {
   pasteField?.addEventListener("input", () => { if (!String(pasteField.value || "").trim()) editor.pastedHtml = ""; });
   $("#impUrl")?.addEventListener("input", event => { editor.url = event.target.value; });
   $("#importBtn")?.addEventListener("click", () => runImport(setImportStatus));
+  $("#translateBtn")?.addEventListener("click", () => runTranslate(setImportStatus));
   $("#openPreview")?.addEventListener("click", () => openProductPreview());
   $("#showOriginal")?.addEventListener("click", () => $("#originalBox")?.classList.toggle("hidden"));
   $("#showTranslated")?.addEventListener("click", () => $("#translatedBox")?.classList.toggle("hidden"));
@@ -2507,6 +2511,58 @@ window.addEventListener("message", event => {
 });
 
 
+
+/* «ترجم للعربي»: بياخد اللي مكتوب في الخانات دلوقتي (أي لغة) ويرجّعه عربي في طلب واحد.
+   بيملأ الخانات الفاضية بس، والنص العربي بيتعرض كمان تحت عشان ينسخ منه. */
+async function runTranslate(setStatus) {
+  const editor = state.editor;
+  if (!editor || state.busy) return;
+  captureForm();
+  const product = editor.product || {};
+  const payload = {
+    name: String(product.name || "").trim(),
+    description: String(product.desc || "").trim(),
+    specs: String(product.specs || "").trim()
+  };
+  if (!payload.name && !payload.description && !payload.specs) {
+    setStatus("اكتب اسم المنتج أو وصفه الأول، وبعدين اضغط «ترجم للعربي».", "err");
+    return;
+  }
+  state.busy = true;
+  const button = $("#translateBtn");
+  if (button) button.disabled = true;
+  setStatus("جارٍ الترجمة…");
+  try {
+    const response = await fetch("/api/translate-product", {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: "Bearer " + await token() },
+      body: JSON.stringify(payload)
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.ok) throw new Error(data.error || "تعذرت الترجمة.");
+    const out = data.product || {};
+    const filled = [];
+    if (!String(product.name || "").trim() && out.nameArabic) { product.name = out.nameArabic; filled.push("الاسم"); }
+    if (!String(product.desc || "").trim() && out.descriptionArabic) { product.desc = tidyDescription(out.descriptionArabic); filled.push("الوصف"); }
+    if (!String(product.specs || "").trim() && Array.isArray(out.specsArabic) && out.specsArabic.length) {
+      product.specs = out.specsArabic.map(item => String(item.label || "مواصفة") + ": " + String(item.value || "")).join("\n");
+      filled.push("المواصفات");
+    }
+    editor.translatedText = [out.nameArabic, out.descriptionArabic]
+      .concat((out.specsArabic || []).map(item => String(item.label || "") + ": " + String(item.value || "")))
+      .filter(Boolean).join("\n");
+    render();
+    const seconds = data.ms ? Math.round(data.ms / 1000) : 0;
+    setStatus((filled.length ? "تم جلب العربي: " + filled.join(" و") + ". " : "الخانات مليانة، فالعربي اتحط تحت. ")
+      + "الترجمة العربية جاهزة تحت في «شوف الترجمة العربية»." + (seconds ? " (أخدت " + seconds + " ثانية)" : ""), "ok");
+  } catch (error) {
+    setStatus(error && error.message ? error.message : "تعذرت الترجمة.", "err");
+  } finally {
+    state.busy = false;
+    const node = $("#translateBtn");
+    if (node) node.disabled = false;
+  }
+}
 
 async function runImport(setStatus) {
   const editor = state.editor;
