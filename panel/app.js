@@ -2553,8 +2553,12 @@ async function runTranslate(setStatus) {
       .filter(Boolean).join("\n");
     render();
     const seconds = data.ms ? Math.round(data.ms / 1000) : 0;
-    setStatus((filled.length ? "تم جلب العربي: " + filled.join(" و") + ". " : "الخانات مليانة، فالعربي اتحط تحت. ")
-      + "الترجمة العربية جاهزة تحت في «شوف الترجمة العربية»." + (seconds ? " (أخدت " + seconds + " ثانية)" : ""), "ok");
+    const message = (filled.length ? "تم جلب العربي: " + filled.join(" و") + ". " : "الخانات مليانة، فالعربي اتحط تحت. ")
+      + "الترجمة العربية جاهزة تحت في «شوف الترجمة العربية»." + (seconds ? " (أخدت " + seconds + " ثانية)" : "");
+    /* render() بيعمل خانات جديدة، فالرسالة بتتكتب في الخانة اللي على الشاشة دلوقتي. */
+    const fresh = document.getElementById("importStatus");
+    if (fresh) { fresh.textContent = message; fresh.className = "status ok"; }
+    else setStatus(message, "ok");
   } catch (error) {
     setStatus(error && error.message ? error.message : "تعذرت الترجمة.", "err");
   } finally {
