@@ -4795,7 +4795,15 @@ async function importFromPdfLink(url, env) {
   }
   /* النص العربي هو الأساس هنا: الكتالوجات مش صفحة منتج منظمة، فاللي بيتحط في الخانات هو اللي
      بنثق فيه بس، والباقي بيتعرض له كنص عربي يقراه وينسخ منه بنفسه. */
-  const translatedText = await translateText(clean.slice(0, 1800), env);
+  /* نص الكتالوج أطول من إن المترجم المجاني يستوعبه مرة واحدة، فبنقسّمه قطع صغيرة.
+     الموديل بيتساب بره المسار ده لأنه بيرجع ببطء على نص طويل، والنتيجة نفسها. */
+  let translatedText = { ok: false, text: "", provider: "", error: "", aiNote: "" };
+  try {
+    const text = await translateKeyless(clean.slice(0, 1800));
+    if (text) translatedText = { ok: true, text: text, provider: "google", error: "", aiNote: "" };
+  } catch (error) {
+    translatedText = { ok: false, text: "", provider: "", error: (error && error.message) || "الترجمة مش متاحة دلوقتي.", aiNote: "" };
+  }
   const confident = !!parsed.name && parsed.specs.length >= 2;
   const product = {
     name: parsed.name, nameArabic: parsed.name, brand: "", sku: parsed.sku, gtin: "", price: "", currency: "",
@@ -5862,6 +5870,28 @@ async function translateWithAi(text, provider, env) {
     throw new Error("AI " + (lastStatus || 404) + " " + lastDetail);
   }
   return "";
+}
+
+/* ترجمة نص طويل من غير موديل: قطع صغيرة على المترجم السريع، ولو رفض نجرب التاني. */
+async function translateKeyless(text) {
+  const chunks = chunkText(text, 480);
+  const out = [];
+  for (let index = 0; index < chunks.length; index++) {
+    const chunk = chunks[index];
+    let done = false;
+    try {
+      const translated = await translateWithGoogle(chunk);
+      if (translated) { out.push(translated); done = true; }
+    } catch (error) { /* جرّب MyMemory */ }
+    if (!done) {
+      try {
+        const translated = await translateWithMyMemory(chunk);
+        if (translated) { out.push(translated); done = true; }
+      } catch (error) { /* اقع للرسالة */ }
+    }
+    if (!done) throw new Error("جوجل وميموري رفضوا الطلب على جزء من النص.");
+  }
+  return out.join("\n");
 }
 
 async function myMemoryRequest(chunk, source, viaProxy) {
