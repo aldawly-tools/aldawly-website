@@ -1219,6 +1219,8 @@ function editorScreen() {
         '<button type="button" class="imp-img' + (editor.imageUrl === src ? " picked" : "") + '" data-imp-img="' + index + '"><img src="' + esc(src) + '" alt="" loading="lazy"></button>').join("") + "</div>" : "") +
       (editor.original ? '<button class="linkbtn" type="button" id="showOriginal">شوف النص الأصلي قبل الترجمة</button>' +
         '<pre class="orig hidden" id="originalBox">' + esc(editor.original) + "</pre>" : "") +
+      (editor.translatedText ? '<button class="linkbtn" type="button" id="showTranslated">شوف الترجمة العربية</button>' +
+        '<pre class="orig hidden" id="translatedBox">' + esc(editor.translatedText) + "</pre>" : "") +
     "</div>" +
 
     '<div class="card-block" data-block="images"><h2>الصور</h2>' +
@@ -2105,6 +2107,7 @@ function wireEditor() {
   $("#impUrl")?.addEventListener("input", event => { editor.url = event.target.value; });
   $("#importBtn")?.addEventListener("click", () => runImport(setImportStatus));
   $("#showOriginal")?.addEventListener("click", () => $("#originalBox")?.classList.toggle("hidden"));
+  $("#showTranslated")?.addEventListener("click", () => $("#translatedBox")?.classList.toggle("hidden"));
   $$("[data-imp-img]").forEach(button => button.addEventListener("click", () => {
     const index = Number(button.dataset.impImg);
     editor.imageUrl = editor.imported[index] || "";
@@ -2488,12 +2491,17 @@ async function runImport(setStatus) {
       filled.push("الصور");
     }
     editor.original = String(data.originalText || "").trim() || [imported.name, imported.description].filter(Boolean).join("\n\n");
+    editor.translatedText = String(data.translatedText || "").trim();
     editor.url = url;
     render();
     const node = $("#importStatus");
     const parts = [];
     parts.push(filled.length ? "تم جلب: " + filled.join(" و") + ". راجع كل خانة قبل الحفظ." : "الصفحة اتقرأت بس مفيش بيانات جديدة تتضاف للخانات الفاضية.");
-    if (data.kind === "pdf") parts.unshift("الملف اتقرأ من PDF.");
+    if (data.kind === "pdf") {
+      parts.unshift("الملف اتقرأ من PDF.");
+      if (data.pdf && data.pdf.confident === false) parts.push("الملف مش صفحة منتج واحدة منظمة، فمليت الخانات اللي أنا متأكد منها بس. الترجمة العربية موجودة تحت في «شوف الترجمة العربية»، وتقدر تنسخ منها اللي يعجبك.");
+      if (data.translatedText) parts.push("الترجمة العربية للنص جاهزة تحت.");
+    }
     if (data.translation && data.translation.ok === false) parts.push("الترجمة مش متاحة دلوقتي، فالنص الأصلي اتحط زي ما هو.");
     if (imported.price) parts.push("السعر على الصفحة: " + imported.price + " — سعر المتجر صاحب الصفحة، مش سعرك، فمش اتحط في خانة السعر.");
     else parts.push("السعر مش منشور على الصفحة.");

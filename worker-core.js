@@ -4793,21 +4793,23 @@ async function importFromPdfLink(url, env) {
   if (parsed.multi > 1) {
     return json({ ok: false, code: "listing", pdf: { productCount: parsed.multi, names: parsed.names.slice(0, 8) }, error: pdfManyMessage(parsed.multi, parsed.names) }, 422);
   }
-  if (!parsed.name && !parsed.sku && !parsed.specs.length) {
-    return json({ ok: false, code: "pdf-empty", error: "الملف اتفتح بس مفيش بيانات منتج واضحة فيه. جرّب صفحة المنتج لوحدها كـPDF، أو الصق نصها." }, 422);
-  }
-  const translated = await translateProduct({
-    name: parsed.name, brand: parsed.brand, sku: parsed.sku, gtin: "", price: parsed.price, currency: "",
-    description: parsed.description, specs: parsed.specs, images: [], sourceUrl: url
-  }, env);
+  /* النص العربي هو الأساس هنا: الكتالوجات مش صفحة منتج منظمة، فاللي بيتحط في الخانات هو اللي
+     بنثق فيه بس، والباقي بيتعرض له كنص عربي يقراه وينسخ منه بنفسه. */
+  const translatedText = await translateText(clean.slice(0, 3500), env);
+  const confident = !!parsed.name && parsed.specs.length >= 2;
+  const product = {
+    name: parsed.name, nameArabic: parsed.name, brand: "", sku: parsed.sku, gtin: "", price: "", currency: "",
+    description: parsed.description, descriptionArabic: "", specs: parsed.specs, specsArabic: [], images: [], sourceUrl: url
+  };
   return json({
     ok: true,
     kind: "pdf",
     url: url,
-    pdf: { productCount: 1, language: parsed.language },
-    product: translated.product,
+    pdf: { productCount: 1, language: parsed.language, confident: confident },
+    product: product,
     originalText: clean.slice(0, 4000),
-    translation: { ok: translated.ok, provider: translated.provider, error: translated.error || "" }
+    translatedText: translatedText.ok ? translatedText.text.slice(0, 4000) : "",
+    translation: { ok: translatedText.ok, provider: translatedText.provider, error: translatedText.error || "" }
   }, 200);
 }
 
@@ -4970,13 +4972,27 @@ function pdfProductFromText(text) {
   while ((partMatch = partPattern.exec(joined))) hits.push(partMatch[1]);
   const sku = hits.length ? hits[0] : "";
   const priceMatch = /(\d{1,3}(?:[.\s]\d{3})*(?:,\d{2})?|\d+[.,]\d{2})\s*(?:€|EUR)/i.exec(joined);
-  const brandLine = lines.find(function (line) { return /^[A-Z][A-Za-z0-9&.\- ]{2,24}$/.test(line) && line === line.toUpperCase(); }) || "";
-  const nameLine = lines.filter(function (line) { return line.length >= 8 && line.length <= 120 && /[A-Za-zÀ-ÿ]/.test(line); })
-    .sort(function (a, b) { return b.length - a.length; })[0] || "";
+  /* اسم المنتج غالباً السطر اللي بعد عنوان زي «Technisches Datenblatt». غير كده بنسيب الاسم
+     فاضي بدل ما نحط سطر من الجدول ونسميه اسم منتج. */
+  const headingAt = lines.findIndex(function (line) { return /^(?:technisches?\s+datenblatt|datenblatt|datasheet|technical\s+data\s+sheet|produktbeschreibung|product\s+description|produktdatenblatt)$/i.test(line); });
+  let nameLine = "";
+  if (headingAt >= 0 && lines[headingAt + 1]) nameLine = lines[headingAt + 1];
+  if (!nameLine) {
+    const candidate = lines.slice(0, 8).find(function (line) {
+      return line.length >= 8 && line.length <= 90 && /[A-Za-zÀ-ÿ]{4}/.test(line) && !/[:|]/.test(line) && line.split(/\s+/).length <= 12;
+    });
+    nameLine = candidate || "";
+  }
+  const brandLine = "";
   const specs = [];
   lines.forEach(function (line) {
-    const split = /^([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ0-9 .\-\/()]{1,40})\s*[:\u2013-]\s*(.{1,90})$/.exec(line);
-    if (split && specs.length < 20) specs.push({ label: split[1].trim(), value: split[2].trim() });
+    const split = /^([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ0-9 .\-\/()]{2,40})\s*[:\u2013]\s*([^:]{1,70})$/.exec(line);
+    if (!split) return;
+    const label = split[1].trim();
+    const value = split[2].trim();
+    if (label.split(/\s+/).length < 1 || /^(?:de|en|fr|it)$/i.test(label) || value.length < 2) return;
+    if (!/[A-Za-zÀ-ÿ]{3}/.test(label)) return;
+    if (specs.length < 20) specs.push({ label: label, value: value });
   });
   const description = lines.filter(function (line) { return line.length >= 40; }).slice(0, 6).join("\n");
   const language = /[äöüßÄÖÜ]/.test(joined) ? "de" : "en";
