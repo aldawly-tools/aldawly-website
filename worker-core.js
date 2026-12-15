@@ -4257,44 +4257,83 @@ async function handleAdminCatalogUpdate(request, env, url) {
   }
 }
 
-/* GET /api/admin/catalog-backup - owner only. Hands back the catalogue exactly as the shop
-   serves it: products.json as committed in the repository, not the deployed copy and not the
-   Firestore mirror, so a version saved from it can be put back unchanged. */
-async function handleAdminCatalogBackup(request, env) {
-  const json = (data, status=200) => new Response(JSON.stringify(data), {status, headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});
-  if (request.method !== "GET") return json({error:"Method not allowed"},405);
-  const auth = await adminEmailFromRequest(request);
-  if (auth.error) return json({error: auth.error}, auth.status || 401);
-  try {
-    const stored = await readCatalogFromGitHub(env);
-    const products = stored.products.filter(function (item) { return item && String(item.name || "").trim(); });
-    return json({ok:true, count:products.length, sha:stored.sha, savedAt:new Date().toISOString(), products}, 200);
-  } catch (error) {
-    console.error("Admin catalog backup failed", safeErrorMessage(error));
-    return json({error:"تعذر قراءة الكتالوج: " + safeErrorMessage(error)}, 502);
-  }
+/* ---------- catalogue backups ----------
+   A saved version of the catalogue lives in D1, not in Firestore. The Firestore write
+   allowance runs out on a heavy day, and a backup has to work on the worst day, not the best
+   one. D1 also means the phone never uploads or downloads the whole catalogue: it asks for a
+   save, a list, or a restore, and the worker moves the bytes. */
+const BACKUP_ROW_MAX = 400000;
+const BACKUP_KEEP = 60;
+
+async function ensureBackupStore(env) {
+  if (!env || !env.VISITS_DB) throw new Error("Storage unavailable");
+  await env.VISITS_DB.prepare("CREATE TABLE IF NOT EXISTS catalogue_backups (id TEXT PRIMARY KEY, saved_at INTEGER NOT NULL, count INTEGER NOT NULL, parts INTEGER NOT NULL, label TEXT)").run();
+  await env.VISITS_DB.prepare("CREATE TABLE IF NOT EXISTS catalogue_backup_parts (backup_id TEXT NOT NULL, idx INTEGER NOT NULL, chunk TEXT NOT NULL, PRIMARY KEY (backup_id, idx))").run();
+  return env.VISITS_DB;
 }
 
-/* POST /api/admin/catalog-restore - owner only. Puts a saved version back: every product in
-   it replaces the one with the same id, and a product that no longer exists is added again.
-   Products created after the version was saved are left alone, so a restore can never delete
-   work that came later. One commit, one publish. Body: { products:[…], message:"…" } */
-const CATALOGUE_RESTORE_MAX = 2000;
-async function handleAdminCatalogRestore(request, env, url) {
-  const json = (data, status=200) => new Response(JSON.stringify(data), {status, headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});
-  if (request.method !== "POST") return json({error:"Method not allowed"},405);
-  const auth = await adminEmailFromRequest(request);
-  if (auth.error) return json({error: auth.error}, auth.status || 401);
-  let body;
-  try { body = await request.json(); } catch (_) { return json({error:"بيانات غير صالحة."},400); }
-  const incoming = Array.isArray(body && body.products) ? body.products : [];
-  if (!incoming.length) return json({error:"النسخة دي فاضية."},400);
-  if (incoming.length > CATALOGUE_RESTORE_MAX) return json({error:"النسخة أكبر من المسموح."},400);
-  const clean = [];
-  for (const item of incoming) {
+async function writeCatalogueBackup(env, products, label) {
+  const db = await ensureBackupStore(env);
+  const id = "pb" + Date.now() + "-" + Math.random().toString(36).slice(2, 7);
+  const json = JSON.stringify(products);
+  const chunks = [];
+  for (let start = 0; start < json.length; start += BACKUP_ROW_MAX) chunks.push(json.slice(start, start + BACKUP_ROW_MAX));
+  const savedAt = Date.now();
+  const statements = [
+    db.prepare("INSERT INTO catalogue_backups (id, saved_at, count, parts, label) VALUES (?, ?, ?, ?, ?)")
+      .bind(id, savedAt, products.length, chunks.length, String(label || "").slice(0, 80))
+  ];
+  chunks.forEach((chunk, index) => {
+    statements.push(db.prepare("INSERT INTO catalogue_backup_parts (backup_id, idx, chunk) VALUES (?, ?, ?)").bind(id, index, chunk));
+  });
+  await db.batch(statements);
+  /* Old versions are dropped so the store cannot grow without end; the newest stay. */
+  try {
+    const old = await db.prepare("SELECT id FROM catalogue_backups ORDER BY saved_at DESC LIMIT 200 OFFSET ?").bind(BACKUP_KEEP).all();
+    for (const row of (old && old.results) || []) {
+      await db.batch([
+        db.prepare("DELETE FROM catalogue_backup_parts WHERE backup_id = ?").bind(row.id),
+        db.prepare("DELETE FROM catalogue_backups WHERE id = ?").bind(row.id)
+      ]);
+    }
+  } catch (_) {}
+  return {id, savedAt, count: products.length, label: String(label || "").slice(0, 80)};
+}
+
+async function readCatalogueBackup(env, id) {
+  const db = await ensureBackupStore(env);
+  const rows = await db.prepare("SELECT idx, chunk FROM catalogue_backup_parts WHERE backup_id = ? ORDER BY idx ASC").bind(id).all();
+  const parts = (rows && rows.results) || [];
+  if (!parts.length) throw new Error("النسخة دي مش موجودة.");
+  const parsed = JSON.parse(parts.map(row => String(row.chunk || "")).join(""));
+  if (!Array.isArray(parsed) || !parsed.length) throw new Error("النسخة دي فاضية.");
+  return parsed;
+}
+
+async function listCatalogueBackups(env) {
+  const db = await ensureBackupStore(env);
+  const rows = await db.prepare("SELECT id, saved_at, count, label FROM catalogue_backups ORDER BY saved_at DESC LIMIT 100").all();
+  return ((rows && rows.results) || []).map(row => ({
+    id: String(row.id),
+    savedAt: new Date(Number(row.saved_at) || 0).toISOString(),
+    count: Number(row.count) || 0,
+    label: String(row.label || "")
+  }));
+}
+
+/* Turns a saved list into the catalogue the shop serves: a product in the version replaces
+   the one with the same id, a product that no longer exists comes back, and products added
+   after the version was saved are left alone. Returns the merged list and what changed. */
+function mergeCatalogueBackup(current, saved) {
+  const byId = new Map(current.map(function (item) { return [String(item._docId || item.id), item]; }));
+  const seen = new Set();
+  let added = 0, updated = 0, unchanged = 0;
+  for (const item of saved) {
     if (!item || typeof item !== "object" || Array.isArray(item)) continue;
     const id = String(item._docId || item.id || "").trim();
     if (!id || id.length > 80) continue;
+    if (seen.has(id)) continue;
+    seen.add(id);
     const product = {};
     for (const key of Object.keys(item)) {
       if (key === "__proto__" || key === "constructor" || key === "prototype") continue;
@@ -4305,38 +4344,78 @@ async function handleAdminCatalogRestore(request, env, url) {
     product.id = item.id == null || item.id === "" ? id : item.id;
     product._docId = id;
     if (!String(product.name || "").trim()) continue;
-    clean.push(product);
+    const existing = byId.get(id);
+    if (existing && catalogFingerprint([existing]) === catalogFingerprint([product])) { unchanged++; continue; }
+    product.updatedAt = new Date().toISOString();
+    if (existing) updated++; else added++;
+    byId.set(id, product);
   }
-  if (!clean.length) return json({error:"مفيش منتج صالح في النسخة."},400);
+  const products = Array.from(byId.values())
+    .filter(function (item) { return item && String(item.name || "").trim(); })
+    .sort(function (a, b) { return String(a.name).localeCompare(String(b.name), "ar"); });
+  return {products, added, updated, unchanged};
+}
+
+/* GET /api/admin/catalog-backup - the saved versions, newest first. */
+/* POST /api/admin/catalog-backup - {action:"save"|"restore"|"delete", id?}. A save snapshots
+   products.json as committed in the repository; a restore puts a saved version back with one
+   commit, after saving the version that is live right now. */
+async function handleAdminCatalogBackup(request, env, url) {
+  const json = (data, status=200) => new Response(JSON.stringify(data), {status, headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});
+  const auth = await adminEmailFromRequest(request);
+  if (auth.error) return json({error: auth.error}, auth.status || 401);
   try {
-    const stored = await readCatalogFromGitHub(env);
-    const byId = new Map(stored.products.map(function (item) { return [String(item._docId || item.id), item]; }));
-    const seen = new Set();
-    let added = 0, updated = 0, unchanged = 0;
-    for (const product of clean) {
-      const id = String(product._docId);
-      if (seen.has(id)) continue;
-      seen.add(id);
-      const existing = byId.get(id);
-      /* A restore of the version that is already live changes nothing: no commit, no new
-         timestamps, so it cannot look like work that did not happen. */
-      if (existing && catalogFingerprint([existing]) === catalogFingerprint([product])) { unchanged++; continue; }
-      product.updatedAt = new Date().toISOString();
-      if (existing) updated++; else added++;
-      byId.set(id, product);
+    if (request.method === "GET") {
+      return json({ok:true, backups: await listCatalogueBackups(env)}, 200);
     }
-    let products = Array.from(byId.values());
-    products = products.filter(function (item) { return item && String(item.name || "").trim(); });
-    products.sort(function (a,b) { return String(a.name).localeCompare(String(b.name), "ar"); });
-    if (!added && !updated) {
-      return json({ok:true, added:0, updated:0, unchanged, catalogCount:products.length, noChange:true, commitSha:null, commitUrl:null}, 200);
+    if (request.method !== "POST") return json({error:"Method not allowed"},405);
+    let body = {};
+    try { body = await request.json(); } catch (_) { body = {}; }
+    const action = String(body && body.action || "save");
+    if (action === "save") {
+      const stored = await readCatalogFromGitHub(env);
+      const products = stored.products.filter(function (item) { return item && String(item.name || "").trim(); });
+      if (!products.length) return json({error:"الكتالوج فاضي، مفيش حاجة تتحفظ."},400);
+      const record = await writeCatalogueBackup(env, products, body && body.label);
+      return json({ok:true, backup: record, backups: await listCatalogueBackups(env)}, 200);
     }
-    const commit = await commitCatalogFile(env, products, String(body.message || "Restore catalogue").slice(0, 120));
-    const published = await publishCatalogSnapshot(env, products, url);
-    return json({ok:true, added, updated, unchanged, catalogCount:published.catalogCount, commitSha:commit.sha, commitUrl:commit.url, rev:published.rev || 0, d1WriteError:published.d1WriteError || null}, 200);
+    if (action === "delete") {
+      const id = String(body && body.id || "").trim();
+      if (!id) return json({error:"النسخة مش محددة."},400);
+      const db = await ensureBackupStore(env);
+      await db.batch([
+        db.prepare("DELETE FROM catalogue_backup_parts WHERE backup_id = ?").bind(id),
+        db.prepare("DELETE FROM catalogue_backups WHERE id = ?").bind(id)
+      ]);
+      return json({ok:true, deleted:id, backups: await listCatalogueBackups(env)}, 200);
+    }
+    if (action === "restore") {
+      const id = String(body && body.id || "").trim();
+      if (!id) return json({error:"النسخة مش محددة."},400);
+      const saved = await readCatalogueBackup(env, id);
+      const stored = await readCatalogFromGitHub(env);
+      const current = stored.products.filter(function (item) { return item && String(item.name || "").trim(); });
+      const merged = mergeCatalogueBackup(current, saved);
+      if (!merged.added && !merged.updated) {
+        return json({ok:true, added:0, updated:0, unchanged:merged.unchanged, catalogCount:merged.products.length, noChange:true}, 200);
+      }
+      /* The version that is live now is saved before anything is overwritten, so a restore
+         that turns out wrong can be undone with the same button. */
+      try {
+        await writeCatalogueBackup(env, current, "قبل الاسترجاع");
+      } catch (error) {
+        return json({error:"مقدرتش أحفظ نسخة من الوضع الحالي، فمكمّلتش الاسترجاع."},503);
+      }
+      const commit = await commitCatalogFile(env, merged.products, ("Restore catalogue from backup " + id).slice(0, 120));
+      const published = await publishCatalogSnapshot(env, merged.products, url);
+      return json({ok:true, added:merged.added, updated:merged.updated, unchanged:merged.unchanged,
+        catalogCount:published.catalogCount, commitSha:commit.sha, commitUrl:commit.url,
+        rev:published.rev || 0, d1WriteError:published.d1WriteError || null}, 200);
+    }
+    return json({error:"إجراء غير معروف."},400);
   } catch (error) {
-    console.error("Admin catalog restore failed", safeErrorMessage(error));
-    return json({error:"تعذر استرجاع النسخة: " + safeErrorMessage(error)}, 502);
+    console.error("Admin catalog backup failed", safeErrorMessage(error));
+    return json({error:"تعذر تنفيذ الطلب: " + safeErrorMessage(error)}, 502);
   }
 }
 
@@ -6585,8 +6664,7 @@ async function serveStore(request, env, ctx) {
     if (url.pathname === "/api/store-events-clear") return handleStoreEventClears(request, env);
     if (url.pathname === "/api/admin/catalog-product") return handleAdminCatalogProduct(request, env, url);
     if (url.pathname === "/api/admin/catalog-update") return handleAdminCatalogUpdate(request, env, url);
-    if (url.pathname === "/api/admin/catalog-backup") return handleAdminCatalogBackup(request, env);
-    if (url.pathname === "/api/admin/catalog-restore") return handleAdminCatalogRestore(request, env, url);
+    if (url.pathname === "/api/admin/catalog-backup") return handleAdminCatalogBackup(request, env, url);
     if (url.pathname === "/api/admin/product-image") return handleAdminProductImage(request, env);
     if (url.pathname === "/api/admin/catalog-purge") return handleAdminCatalogPurge(request, env, url);
     if (url.pathname === "/api/admin/github-token") return handleAdminGithubToken(request, env);

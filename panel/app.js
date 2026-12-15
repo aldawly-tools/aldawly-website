@@ -11,7 +11,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
 let initializeApp, getApps, getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut,
     setPersistence, browserLocalPersistence, getFirestore, initializeFirestore,
     doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, collection, query, orderBy,
-    limit, where, writeBatch, runTransaction, serverTimestamp, increment;
+    limit, writeBatch, runTransaction, serverTimestamp, increment;
 
 const FIREBASE_VERSION = "13.2.0";
 async function loadFirebase() {
@@ -24,7 +24,7 @@ async function loadFirebase() {
   ({ initializeApp, getApps } = appMod);
   ({ getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, setPersistence, browserLocalPersistence } = authMod);
   ({ getFirestore, initializeFirestore, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc,
-     collection, query, orderBy, limit, where, writeBatch, runTransaction, serverTimestamp, increment } = fsMod);
+     collection, query, orderBy, limit, writeBatch, runTransaction, serverTimestamp, increment } = fsMod);
 }
 
 const AUTH_HINT_KEY = "aldawly_panel_auth_v1";
@@ -5594,34 +5594,12 @@ $("#signOutBtn")?.addEventListener("click", () => { try { localStorage.removeIte
 
 /* ---------------- حفظ المنتجات: نسخة من الكتالوج والرجوع ليها ----------------
    طلبه: «بند حفظ المنتجات علشان لو حابب ارجعها فى اى وقت». النسخة بتتاخد من الكتالوج اللي
-   المتجر بيخدمه فعلاً: السيرفر بيقرا products.json من المستودع ويرجّعه زي ما هو، فالسعر
-   والاسم والصورة اللي بترجع هي اللي كانت في المتجر بالحرف. النسخة بتتحفظ في قاعدة البيانات،
-   والرجوع ليها كوميت واحد، والوضع الحالي بيتحفظ قبل أي استرجاع عشان الاسترجاع نفسه يترجع. */
+   المتجر بيخدمه فعلاً: السيرفر بيقرا products.json من المستودع ويحفظه، فالسعر والاسم والصورة
+   اللي بترجع هي اللي كانت في المتجر بالحرف. النسخة بتتحفظ في D1 (مش في Firestore اللي حصته
+   بتخلص في يوم شغل تقيل)، والموبايل مش بيطلع ولا بينزّل الكتالوج كله: بيطلب حفظ أو رجوع،
+   والسيرفر بيتصرف. والرجوع بيحفظ الوضع الحالي قبله عشان يترجع بنفس الزرار. */
 
-const BACKUP_KIND = "productBackup";
-const BACKUP_PART_KIND = "productBackupPart";
-/* مستند واحد في قاعدة البيانات سقفه ١ ميجا، فالنسخة الكبيرة بتتقسم أجزاء. الحد بالبايت
-   مش بالحرف: الحروف العربية بتاخد بايتين، والعد بالحرف كان ممكن يعمل جزء أكبر من السقف. */
-const BACKUP_CHUNK = 700000;
-function backupChunks(json) {
-  const chunks = [];
-  let start = 0;
-  while (start < json.length) {
-    let bytes = 0;
-    let end = start;
-    while (end < json.length) {
-      const code = json.charCodeAt(end);
-      const size = code < 0x80 ? 1 : code < 0x800 ? 2 : 3;
-      if (bytes + size > BACKUP_CHUNK) break;
-      bytes += size;
-      end++;
-    }
-    if (end === start) end = start + 1;
-    chunks.push(json.slice(start, end));
-    start = end;
-  }
-  return chunks;
-}
+const BACKUP_TIMEOUT_MS = 90000;
 
 function backupWhen(record) {
   const when = record && record.savedAt ? new Date(record.savedAt) : null;
@@ -5635,64 +5613,33 @@ function backupWhen(record) {
   }
 }
 
-async function readCatalogueForBackup() {
-  const response = await fetch("/api/admin/catalog-backup", {
-    cache: "no-store",
-    headers: { accept: "application/json", authorization: "Bearer " + await token() }
-  });
-  const payload = await response.json().catch(() => ({}));
-  if (!response.ok || !payload.ok) throw new Error(payload.error || ("HTTP " + response.status));
-  if (!Array.isArray(payload.products) || !payload.products.length) throw new Error("الكتالوج رجع فاضي.");
-  return payload.products;
-}
-
-async function saveCatalogueBackup(products, label) {
-  const id = "pb" + Date.now();
-  const chunks = backupChunks(JSON.stringify(products));
-  const parts = chunks.length;
-  const batch = writeBatch(db);
-  for (let index = 0; index < parts; index++) {
-    batch.set(doc(db, "storeMeta", id + "-" + index), {
-      kind: BACKUP_PART_KIND,
-      backupId: id,
-      index,
-      chunk: chunks[index]
+async function backupRequest(method, body) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), BACKUP_TIMEOUT_MS);
+  try {
+    const response = await fetch("/api/admin/catalog-backup", {
+      method,
+      cache: "no-store",
+      signal: controller.signal,
+      headers: Object.assign({ accept: "application/json", authorization: "Bearer " + await token() },
+        body ? { "content-type": "application/json" } : {}),
+      body: body ? JSON.stringify(body) : undefined
     });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok || !payload.ok) throw new Error(payload.error || ("HTTP " + response.status));
+    return payload;
+  } catch (error) {
+    if (error && error.name === "AbortError") throw new Error("الطلب واخد وقت كبير — جرّب تاني.");
+    throw error;
+  } finally {
+    clearTimeout(timer);
   }
-  const record = {
-    kind: BACKUP_KIND,
-    backupId: id,
-    count: products.length,
-    parts,
-    savedAt: new Date().toISOString(),
-    label: String(label || "").slice(0, 80)
-  };
-  batch.set(doc(db, "storeMeta", id), record);
-  await batch.commit();
-  return Object.assign({ id }, record);
-}
-
-async function readBackupProducts(record) {
-  const parts = Math.max(1, Number(record.parts) || 1);
-  const backupId = String(record.backupId || record.id);
-  let json = "";
-  for (let index = 0; index < parts; index++) {
-    const snapshot = await getDoc(doc(db, "storeMeta", backupId + "-" + index));
-    if (!snapshot.exists()) throw new Error("جزء من النسخة مش موجود في قاعدة البيانات.");
-    json += String((snapshot.data() || {}).chunk || "");
-  }
-  const parsed = JSON.parse(json);
-  if (!Array.isArray(parsed) || !parsed.length) throw new Error("النسخة دي فاضية.");
-  return parsed;
 }
 
 async function loadBackups() {
   try {
-    const snapshot = await getDocs(query(collection(db, "storeMeta"), where("kind", "==", BACKUP_KIND)));
-    const list = [];
-    snapshot.forEach(row => list.push(Object.assign({ id: row.id }, row.data() || {})));
-    list.sort((a, b) => String(b.savedAt || "").localeCompare(String(a.savedAt || "")));
-    state.backups = list;
+    const payload = await backupRequest("GET");
+    state.backups = Array.isArray(payload.backups) ? payload.backups : [];
     state.backupsError = "";
   } catch (error) {
     state.backupsError = errorText(error);
@@ -5712,10 +5659,10 @@ async function saveBackupNow() {
   state.backupsBusy = "save";
   render();
   try {
-    const products = await readCatalogueForBackup();
-    const record = await saveCatalogueBackup(products, "");
-    state.backups = [record].concat(state.backups.filter(item => item.id !== record.id));
-    toast("اتحفظت نسخة من " + record.count + " منتج", "ok");
+    const payload = await backupRequest("POST", { action: "save" });
+    if (Array.isArray(payload.backups)) state.backups = payload.backups;
+    const count = Number(payload.backup && payload.backup.count) || 0;
+    toast("اتحفظت نسخة من " + count + " منتج", "ok");
   } catch (error) {
     toast("تعذر حفظ النسخة: " + errorText(error), "err");
   } finally {
@@ -5730,35 +5677,15 @@ async function deleteBackup(record) {
   state.backupsBusy = record.id;
   render();
   try {
-    const batch = writeBatch(db);
-    const parts = Math.max(1, Number(record.parts) || 1);
-    for (let index = 0; index < parts; index++) {
-      batch.delete(doc(db, "storeMeta", String(record.backupId || record.id) + "-" + index));
-    }
-    batch.delete(doc(db, "storeMeta", record.id));
-    await batch.commit();
-    state.backups = state.backups.filter(item => item.id !== record.id);
+    const payload = await backupRequest("POST", { action: "delete", id: record.id });
+    if (Array.isArray(payload.backups)) state.backups = payload.backups;
+    else state.backups = state.backups.filter(item => item.id !== record.id);
     toast("اتمسحت النسخة", "ok");
   } catch (error) {
     toast("تعذر مسح النسخة: " + errorText(error), "err");
   } finally {
     state.backupsBusy = "";
     render();
-  }
-}
-
-/* نسخة الإدارة في قاعدة البيانات بتتكتب بعد الملف، وبتفضل مكمّلة مش شرط: المتجر بيخدم الملف. */
-async function mirrorRestoredProducts(products) {
-  for (let start = 0; start < products.length; start += 400) {
-    const batch = writeBatch(db);
-    for (const product of products.slice(start, start + 400)) {
-      const id = String((product && (product._docId || product.id)) || "").trim();
-      if (!id) continue;
-      const copy = Object.assign({}, product, { id });
-      delete copy._docId;
-      batch.set(doc(db, "products", id), copy);
-    }
-    await batch.commit();
   }
 }
 
@@ -5788,26 +5715,11 @@ async function restoreBackup(record) {
   state.backupsBusy = record.id;
   render();
   try {
-    /* الاسترجاع اللي يطلع غلط لازم يترجع بنفس الزرار: بنحفظ اللي في المتجر دلوقتي الأول. */
-    try {
-      const current = await readCatalogueForBackup();
-      await saveCatalogueBackup(current, "قبل الاسترجاع");
-    } catch (error) {
-      if (!window.confirm("مقدرتش أحفظ نسخة من الوضع الحالي (" + errorText(error) + ").\nأكمّل الاسترجاع من غير نسخة أمان؟")) return;
-    }
-    const products = await readBackupProducts(record);
-    const response = await fetch("/api/admin/catalog-restore", {
-      method: "POST",
-      headers: { "content-type": "application/json", authorization: "Bearer " + await token() },
-      body: JSON.stringify({ products, message: "Restore catalogue from backup " + String(record.backupId || record.id) })
-    });
-    const result = await response.json().catch(() => ({}));
-    if (!response.ok || !result.ok) throw new Error(result.error || ("HTTP " + response.status));
-    try { await mirrorRestoredProducts(products); } catch (error) { console.warn("Firestore mirror skipped for restore", error); }
+    const payload = await backupRequest("POST", { action: "restore", id: record.id });
     await reloadCatalogueNow();
     await loadBackups();
-    toast(result.added || result.updated
-      ? "رجعت النسخة: " + (Number(result.added) || 0) + " منتج رجع، و" + (Number(result.updated) || 0) + " اتحدّث"
+    toast(payload.added || payload.updated
+      ? "رجعت النسخة: " + (Number(payload.added) || 0) + " منتج رجع، و" + (Number(payload.updated) || 0) + " اتحدّث"
       : "مفيش حاجة اتغيرت — الكتالوج زي ما هو في النسخة دي", "ok");
   } catch (error) {
     toast("تعذر الاسترجاع: " + errorText(error), "err");
@@ -5821,7 +5733,7 @@ function backupsEntry() {
   const last = state.backups && state.backups.length ? state.backups[0] : null;
   const sub = last
     ? "آخر نسخة " + backupWhen(last) + " · " + (Number(last.count) || 0) + " منتج"
-    : "نسخة كاملة من الكتالوج، ترجّعها في أي وقت";
+    : "نسخة كاملة، ترجّعها في أي وقت";
   return '<button class="bk-entry" id="openBackups" type="button">' +
     '<span class="bk-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20">' +
       '<path d="M12 4v9.6m0 0-3.4-3.4M12 13.6l3.4-3.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
