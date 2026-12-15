@@ -5,10 +5,16 @@
    - كل ريل بيشتغل بنفس الطريقة: من غير صوت، بيلف لوحده، البوستر قبل ما يبدأ، والصوت
      بالضغط وبالضغط التانية بيقفل. التحميل بعد ما الصفحة تخلص.
    - لو الجهاز طالب حركة أقل أو الشبكة بطيئة: البوستر وزر تشغيل بدل التشغيل التلقائي.
-   - posterSmall اختياري: نسخة صغيرة من البوستر للشاشات الضيقة، عشان تطلع حادة وخفيفة. */
+   - posterSizes اختياري: نسخ البوستر بمقاسات مختلفة، المتصفح بيختار اللي على قد الشاشة
+     (شاشة الموبايل الدقيقة بتاخد 1080، والشاشة العادية بتاخد 360) عشان تطلع حادة وخفيفة. */
 (function () {
   var REELS = [
-    { id: "reel-01", mp4: "/video/reel-720.mp4", poster: "/video/reel-poster.jpg", posterSmall: "/video/reel-poster-360.jpg" }
+    { id: "reel-01", mp4: "/video/reel-720.mp4", poster: "/video/reel-poster.jpg",
+      posterSizes: [
+        { src: "/video/reel-poster-360.jpg", w: 360 },
+        { src: "/video/reel-poster.jpg", w: 720 },
+        { src: "/video/reel-poster-1080.jpg", w: 1080 }
+      ] }
   ];
   var MAX_REELS = 3;
   var SESSION_KEY = "dawly_reel_visit";
@@ -56,9 +62,12 @@
     var posterImg = wrap.querySelector(".vposter");
     if (posterImg) {
       if (posterImg.getAttribute("src") !== reel.poster) posterImg.setAttribute("src", reel.poster);
-      /* نسخة الشاشة الضيقة بتتحط كل مرة، مش بس لما الصورة تتغير، عشان الـ src اللي في
-         الـ HTML يفضل مجرد احتياطي لو الجافاسكريبت ماشتغلش. */
-      var set = reel.posterSmall ? reel.posterSmall + " 360w, " + reel.poster + " 720w" : "";
+      /* المقاسات بتتحط كل مرة، مش بس لما الصورة تتغير، عشان الـ src اللي في الـ HTML
+         يفضل مجرد احتياطي لو الجافاسكريبت ماشتغلش. */
+      var set = "";
+      if (reel.posterSizes && reel.posterSizes.length) {
+        set = reel.posterSizes.map(function (v) { return v.src + " " + v.w + "w"; }).join(", ");
+      }
       if (set) {
         if (posterImg.getAttribute("srcset") !== set) {
           posterImg.setAttribute("srcset", set);
