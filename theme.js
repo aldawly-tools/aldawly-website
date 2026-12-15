@@ -52,9 +52,26 @@
     if (link.parentElement !== document.body) document.body.appendChild(link);
   }
 
+  /* السلة وأجزاء تانية بتحقن <style> وقت الفتح، بعد ما الورقة تكون اتحطت في الآخر.
+     المراقب ده بيرجّع ورقة الثيم لآخر المستند كل ما يتضاف حاجة جديدة. */
+  function keepStylesheetLast() {
+    var link = document.querySelector('link[href*="theme.css"]');
+    if (!link) return;
+    if (link.parentElement !== document.body || document.body.lastElementChild !== link) {
+      document.body.appendChild(link);
+    }
+  }
+
   function mount() {
     if (document.getElementById("themeToggle")) return;
     hoistStylesheet();
+    try {
+      var pending = null;
+      new MutationObserver(function () {
+        if (pending) return;
+        pending = setTimeout(function () { pending = null; keepStylesheetLast(); }, 120);
+      }).observe(document.body, { childList: true });
+    } catch (error) {}
     var button = document.createElement("button");
     button.id = "themeToggle";
     button.type = "button";
