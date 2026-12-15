@@ -1,0 +1,58 @@
+/* وضع النهار والليلي.
+   الاختيار بيتحفظ في المتصفح، ولو مفيش اختيار بنمشي على إعداد الموبايل نفسه.
+   الملف بيتحمّل في الهيد قبل الرسم عشان الصفحة ما ترمشش بالوضع الغلط. */
+(function () {
+  var KEY = "dawly-theme";
+  var root = document.documentElement;
+
+  function stored() {
+    try {
+      var value = localStorage.getItem(KEY);
+      return value === "day" || value === "night" ? value : null;
+    } catch (error) { return null; }
+  }
+  function preferred() {
+    var saved = stored();
+    if (saved) return saved;
+    try {
+      return window.matchMedia("(prefers-color-scheme: light)").matches ? "day" : "night";
+    } catch (error) { return "night"; }
+  }
+  function paint(theme) {
+    root.setAttribute("data-theme", theme);
+    var button = document.getElementById("themeToggle");
+    if (!button) return;
+    var day = theme === "day";
+    button.setAttribute("aria-pressed", day ? "true" : "false");
+    button.setAttribute("title", day ? "الوضع الليلي" : "وضع النهار");
+    var icon = button.querySelector(".tt-icon");
+    var label = button.querySelector(".tt-label");
+    if (icon) icon.textContent = day ? "🌙" : "☀️";
+    if (label) label.textContent = day ? "ليلي" : "نهار";
+  }
+  function toggle() {
+    var next = root.getAttribute("data-theme") === "day" ? "night" : "day";
+    try { localStorage.setItem(KEY, next); } catch (error) {}
+    paint(next);
+  }
+  function mount() {
+    if (document.getElementById("themeToggle")) return;
+    var button = document.createElement("button");
+    button.id = "themeToggle";
+    button.type = "button";
+    button.className = "theme-toggle";
+    button.innerHTML = '<span class="tt-icon" aria-hidden="true">☀️</span><span class="tt-label">نهار</span>';
+    button.addEventListener("click", toggle);
+    document.body.appendChild(button);
+    paint(root.getAttribute("data-theme") || preferred());
+  }
+
+  paint(preferred());
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount);
+  else mount();
+  try {
+    window.matchMedia("(prefers-color-scheme: light)").addEventListener("change", function (event) {
+      if (!stored()) paint(event.matches ? "day" : "night");
+    });
+  } catch (error) {}
+})();
