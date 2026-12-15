@@ -4795,7 +4795,7 @@ async function importFromPdfLink(url, env) {
   }
   /* النص العربي هو الأساس هنا: الكتالوجات مش صفحة منتج منظمة، فاللي بيتحط في الخانات هو اللي
      بنثق فيه بس، والباقي بيتعرض له كنص عربي يقراه وينسخ منه بنفسه. */
-  const translatedText = await translateText(clean.slice(0, 3500), env);
+  const translatedText = await translateText(clean.slice(0, 1800), env);
   const confident = !!parsed.name && parsed.specs.length >= 2;
   const product = {
     name: parsed.name, nameArabic: parsed.name, brand: "", sku: parsed.sku, gtin: "", price: "", currency: "",
@@ -5846,7 +5846,7 @@ async function translateWithAi(text, provider, env) {
           contents: [{ role: "user", parts: [{ text: text }] }],
           generationConfig: { temperature: 0.2 }
         }),
-        signal: timeoutSignal(20000)
+        signal: timeoutSignal(45000)
       });
       if (!response.ok) {
         lastStatus = response.status;
