@@ -4486,9 +4486,12 @@ async function onRequestPost(context) {
     return json({ ok: false, code: "empty", fetch: { via: via, attempts: attempts }, error: "الصفحة الملصوقة مفيهاش بيانات منتج واضحة. اتأكد إنك لصقت صفحة المنتج نفسها بعد ما تحمّلت بالكامل." }, 422);
   }
 
-  const translated = await translateProduct(product, env);
-  /* القسم بيتاخد من لستة أقسامه هو، ومش بيتكتب في الكتالوج هنا: بيتحفظ بس لما هو يحفظ المنتج. */
-  const category = await suggestCategory(translated.product, wantedCategories, env);
+  /* القسم بيتاخد من لستة أقسامه هو، ومش بيتكتب في الكتالوج هنا: بيتحفظ بس لما هو يحفظ المنتج.
+     بيشتغل في نفس وقت الترجمة عشان الاستيراد ما يبقاش طلب ورا طلب. */
+  const [translated, category] = await Promise.all([
+    translateProduct(product, env),
+    suggestCategory(product, wantedCategories, env)
+  ]);
   return json({
     ok: true,
     url: finalUrl || "",
@@ -5622,6 +5625,64 @@ function decodeEntities(text) {
 
 /* --------------------------- translation ---------------------------- */
 
+const PRODUCT_JSON_PROMPT = "ترجم بيانات المنتج دي للعربي المصري اللي بتكتبه محلات العدد والأدوات، وأعد JSON فقط بالشكل: " +
+  "{\"nameArabic\":\"\",\"descriptionArabic\":\"\",\"specsArabic\":[{\"label\":\"\",\"value\":\"\"}]}. " +
+  "حافظ على نفس ترتيب المواصفات ونفس عدد سطورها، وترجم المصطلح الفني كمصطلح (مثلاً Injektionsmörtel = مونة حقن، Dichte = الكثافة، Shore-Härte = صلابة شور) مش كلمة عشوائية. " +
+  "ممنوع تخترع معلومة أو رقم مش موجود في الأصل. لو حاجة مش مفهومة سيبها زي ما هي.";
+
+async function translateProductViaAi(product, env) {
+  const key = env && (env.GEMINI_API_KEY || env.GOOGLE_API_KEY);
+  if (!key) return { ok: false, error: "مفيش مفتاح ذكاء اصطناعي مضبوط." };
+  const specs = (product.specs || []).slice(0, 20);
+  const input = [
+    "الاسم: " + String(product.name || ""),
+    "الماركة: " + String(product.brand || ""),
+    "الوصف: " + String(product.description || "").slice(0, 1500),
+    "المواصفات:",
+    specs.map(function (item, index) { return (index + 1) + ". " + (item.label || "") + ": " + (item.value || ""); }).join("\n")
+  ].join("\n");
+  const models = ["gemini-3.8-flash", "gemini-2.5-flash"];
+  let detail = "";
+  for (let attempt = 0; attempt < 2; attempt++) {
+    for (let index = 0; index < models.length; index++) {
+      try {
+        const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + models[index] + ":generateContent?key=" + encodeURIComponent(key), {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: PRODUCT_JSON_PROMPT + "\n\n" + input }] }],
+            generationConfig: { responseMimeType: "application/json", temperature: 0.1, maxOutputTokens: 2048 }
+          }),
+          signal: timeoutSignal(50000)
+        });
+        if (!response.ok) {
+          const body = await response.text().catch(function () { return ""; });
+          detail = models[index] + " " + response.status + " " + String(body || "").replace(/\s+/g, " ").slice(0, 180);
+          continue;
+        }
+        const data = await response.json().catch(function () { return {}; });
+        const text = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts || [])
+          .map(function (part) { return part.text || ""; }).join("");
+        let parsed = null;
+        try { parsed = JSON.parse(text); } catch (error) { detail = "رد مش JSON"; continue; }
+        const specsArabic = Array.isArray(parsed.specsArabic) ? parsed.specsArabic.slice(0, 20).map(function (item) {
+          return { label: String((item && item.label) || "").trim(), value: String((item && item.value) || "").trim() };
+        }) : [];
+        return {
+          ok: true,
+          nameArabic: String(parsed.nameArabic || "").trim(),
+          descriptionArabic: String(parsed.descriptionArabic || "").trim(),
+          specsArabic: specsArabic,
+          provider: "gemini"
+        };
+      } catch (error) {
+        detail = models[index] + ": " + ((error && error.message) || "failed");
+      }
+    }
+  }
+  return { ok: false, error: "الترجمة العربية مش متاحة دلوقتي. رد جوجل: " + (detail || "مفيش رد") };
+}
+
 async function translateProduct(product, env) {
   const name = product.name || "";
   const description = product.description || "";
@@ -5630,6 +5691,22 @@ async function translateProduct(product, env) {
 
   if (!name && !description && !specText) {
     return { ok: true, provider: "", error: "", product: withArabic(product, "", "", []) };
+  }
+
+  /* طلب واحد بيرجّع الاسم والوصف والمواصفات مترجمين مع بعض: أسرع بكتير من تلات طلبات
+     متتالية على موديل بطيء، وبيحافظ على ترتيب المواصفات زي الأصل. */
+  if (aiProvider(env)) {
+    const oneShot = await translateProductViaAi(product, env);
+    if (oneShot.ok) {
+      return {
+        ok: true,
+        provider: oneShot.provider,
+        aiNote: "",
+        error: "",
+        product: withArabic(product, oneShot.nameArabic, oneShot.descriptionArabic, oneShot.specsArabic)
+      };
+    }
+    return { ok: false, provider: "", aiNote: "", error: oneShot.error, product: withArabic(product, "", "", []) };
   }
 
   const results = [];
