@@ -1135,7 +1135,7 @@ button.metric.metric-btn .metric-go{position:absolute;inset-inline-end:10px;top:
 
 /* ---------- ask Instinct from inside the panel ---------- */
 .ask-instinct{
-  position:fixed;inset-inline-start:14px;bottom:calc(88px + env(safe-area-inset-bottom));
+  position:fixed;inset-inline-start:14px;bottom:calc(24px + env(safe-area-inset-bottom));
   z-index:44;display:inline-flex;align-items:center;gap:7px;height:44px;padding:0 14px;
   border-radius:999px;background:#12804f;color:#fff;text-decoration:none;
   font:800 13px Cairo,Tahoma,Arial,sans-serif;
@@ -1143,7 +1143,9 @@ button.metric.metric-btn .metric-go{position:absolute;inset-inline-end:10px;top:
 }
 .ask-instinct span{font-size:17px;line-height:1}
 .ask-instinct:hover{background:#0f6f45}
+/* في المحرر شريط الحفظ واقف في الآخر، فالزرار بيطلع فوقه ومايغطيهوش */
+body[data-editor] .ask-instinct{bottom:calc(170px + env(safe-area-inset-bottom))}
 @media (max-width:600px){
-  /* فوق شريط الحفظ بالظبط، ومابيغطيهوش */
-  .ask-instinct{bottom:calc(96px + env(safe-area-inset-bottom));height:42px;padding:0 12px;font-size:12.5px}
+  .ask-instinct{height:42px;padding:0 12px;font-size:12.5px}
+  body[data-editor] .ask-instinct{bottom:calc(150px + env(safe-area-inset-bottom))}
 }

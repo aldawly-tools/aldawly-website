@@ -5214,6 +5214,10 @@ function render() {
   else if (state.tab === "reviews") view.innerHTML = reviewsScreen();
   else view.innerHTML = numbersScreen();
   $$(".tab").forEach(button => button.classList.toggle("is-on", button.dataset.tab === state.tab));
+  /* زرار «اسألني» بيبعد عن شريط الحفظ في المحرر، وبيحدّث اللينك بالمنتج اللي مفتوح. */
+  if (state.editor) document.body.dataset.editor = "1"; else delete document.body.dataset.editor;
+  const askButton = document.getElementById("askInstinct");
+  if (askButton) askButton.href = askInstinctLink();
   try {
     const strip = document.getElementById("storeStrip");
     if (strip) strip.outerHTML = storeStrip();
