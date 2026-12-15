@@ -5646,7 +5646,7 @@ async function translateText(text, env) {
     const translated = await translateWithMyMemory(value);
     if (translated) return { ok: true, text: translated, provider: "mymemory" };
   } catch (error) {
-    return { ok: false, text: "", provider: "", error: "الترجمة مش متاحة دلوقتي (جوجل وميموري رفضوا الطلب)." };
+    return { ok: false, text: "", provider: "", error: "الترجمة مش متاحة دلوقتي (جوجل وميموري رفضوا الطلب)." + (aiError ? " | " + aiError : "") };
   }
   return { ok: false, text: "", provider: "", error: "الترجمة مش متاحة دلوقتي." };
 }
