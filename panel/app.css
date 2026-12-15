@@ -1083,6 +1083,23 @@ button.metric.metric-btn .metric-go{position:absolute;inset-inline-end:10px;top:
 .form-col > .save-dock{order:11}
 .form-col > .quota-note,.form-col > .status{order:12}
 
+/* On a phone the editor opens on the fields he came to change, not on a customer preview
+   that fills the first screen: name and price first, then photos, video and the rest, the
+   import card last (it is a new product's first step, so it keeps the top there), and the
+   customer preview under all of it. */
+@media (max-width:1099px){
+  .form-col > [data-block="data"]{order:0}
+  .form-col > [data-block="price"]{order:1}
+  .form-col > [data-block="images"]{order:2}
+  .form-col > [data-block="video"]{order:3}
+  .form-col > [data-block="desc"]{order:4}
+  .form-col > [data-block="vis"]{order:5}
+  .form-col > [data-block="bw"]{order:6}
+  .form-col > [data-block="import"]{order:7}
+  .form-col.is-new > [data-block="import"]{order:-1}
+  .preview-col{order:20}
+}
+
 /* two cards he opens only when he needs them */
 .card-block.fold{padding:0 14px 14px}
 .card-block.fold > summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 -14px;padding:14px;font-size:14px;font-weight:800}

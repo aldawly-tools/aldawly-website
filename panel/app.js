@@ -39,6 +39,9 @@ const state = {
   user: null,
   authReady: false,
   tab: "home",
+  /* #products/<id> مقروء من العنوان قبل أي كتابة في الهاش: اللينك بيفضل محفوظ لحد ما الكتالوج
+     يتحمّل، حتى لو الـauth رد مرتين أو syncPanelURL كتب العنوان من تاني. */
+  pendingProductId: "",
   sort: "name",
   askKey: null,
   codeDrafts: {},
@@ -538,11 +541,12 @@ async function loadProducts() {
     state.ready = true;
     render();
     /* #products/<id> وصل قبل ما الكتالوج يتحمّل: بنفتح المحرّر دلوقتي. */
-    if (state.openProductId && !state.editor) {
-      const wanted = state.openProductId;
-      state.openProductId = "";
+    const wanted = state.pendingProductId || state.openProductId;
+    state.pendingProductId = "";
+    state.openProductId = "";
+    if (wanted && !state.editor) {
       const found = state.products.find(item => String(idOf(item)) === String(wanted));
-      if (found) openEditor(found);
+      if (found) { openEditor(found); syncPanelURL(false); }
     }
   }
 }
@@ -1204,7 +1208,7 @@ function editorScreen() {
           .map((pair, index) => { const [block, label] = pair.split("|");
             return '<button type="button" class="step" data-step="' + block + '"><b>' + (index + 1) + "</b><span>" + label + "</span></button>"; }).join("") +
       "</nav>" +
-      '<div class="form-col">' +
+      '<div class="form-col' + (isNew ? " is-new" : "") + '">' +
     '<div class="card-block import-card" data-block="import">' +
       '<h2>جيب البيانات من لينك</h2>' +
       '<p class="hint">حط لينك صفحة المنتج من أي متجر، أو لينك ملف PDF (كتالوج أو داتاشيت)، وهنجيب الاسم ورقم القطعة والصور والوصف والمواصفات ونحطهم في الخانات الفاضية بس. اللي كتبته بنفسك مش بيتغير. ملف الـPDF بيترجم كمان: العربي بيتحط في الخانات، والأصل بتلاقيه تحت.</p>' +
@@ -5333,6 +5337,8 @@ function wireProducts() {
 function panelHash() {
   /* المحرّر المفتوح له لينكات خاصة بيه: #products/<id>. */
   if (state.editor && state.editor.id) return "#products/" + encodeURIComponent(String(state.editor.id));
+  /* لينك منتج لسه مستنّي الكتالوج: العنوان ما يضيّعوش في الوقت ده. */
+  if (state.pendingProductId && state.tab === "products") return "#products/" + encodeURIComponent(String(state.pendingProductId));
   let hash = "#" + state.tab;
   if (state.tab === "products") {
     const params = new URLSearchParams();
@@ -5381,6 +5387,8 @@ function switchTab(tab) {
     editorHistory = false;
   }
   state.tab = tab;
+  state.openProductId = "";
+  state.pendingProductId = "";
   render();
   syncPanelURL(true);
   window.scrollTo({ top: 0 });
@@ -5581,6 +5589,13 @@ if (cached) {
 if (!state.user) {
   const view = $("#view");
   if (view) view.innerHTML = '<section class="wrap">' + skeleton(6) + "</section>";
+}
+/* لينك منتج في العنوان (#products/<id>): بنقراه هنا، قبل ما الـauth ولا syncPanelURL يكتبوا
+   في الهاش، عشان اللينك يفتح المحرّر من أول مرة. */
+const bootLink = String(location.hash || "").match(/^#products\/([^?]+)/);
+if (bootLink) {
+  state.tab = "products";
+  try { state.pendingProductId = decodeURIComponent(bootLink[1]); } catch (_) { state.pendingProductId = bootLink[1]; }
 }
 loadStaticIndex();
 bootAuth();
