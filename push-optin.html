@@ -46,6 +46,7 @@
   .result.ok { background: #e9f8ef; border: 1px solid #b7e6c8; color: #14663a; }
   .result.bad { background: #fdecec; border: 1px solid #f5c2c3; color: #8d1a1f; }
   .result.wait { background: #fff7e6; border: 1px solid #f3dcae; color: #7a5200; }
+  .result.meh { background: #fff7e6; border: 1px solid #f3dcae; color: #7a5200; }
   dl.state { margin: 18px 0 0; padding: 0; }
   dl.state div {
     display: flex; justify-content: space-between; gap: 12px;
@@ -84,7 +85,7 @@
       <div><dt>آخر خطأ</dt><dd id="s-error">—</dd></div>
     </dl>
   </div>
-  <div class="build">pushoptin-1 · <span id="build-host"></span></div>
+  <div class="build">pushoptin-2 · <span id="build-host"></span></div>
 </div>
 
 <script>
@@ -144,6 +145,27 @@
     lastError = stage + " :: " + errorText(error).slice(0, 120);
     setState("s-error", lastError, "no");
     showResult("bad", "تعذر التفعيل عند: " + stage + ". ابعت صورة الشاشة دي للمتجر.");
+  }
+
+  /* OneSignal's User methods are fire-and-forget in the SDK the store loads: addTag()
+     returns undefined, not a promise. Chaining .catch on that result throws
+     «Cannot read properties of undefined (reading 'catch')» and kills the activation
+     after the subscription already exists, so the device is subscribed but never
+     tagged, and every store push (all of them filter on store_admin=true) reaches
+     nobody. Every SDK call below goes through attempt() instead of being chained
+     directly. */
+  function attempt(fn) {
+    try { return Promise.resolve(fn()); } catch (error) { return Promise.reject(error); }
+  }
+
+  /* The tag is what makes a device an admin device: the server filters every store push
+     on store_admin=true. Tag, then read the tags back, and only claim success when the
+     tag is really there. */
+  function tagAdmin(OneSignal) {
+    return attempt(function () { return OneSignal.User.addTag("store_admin", "true"); })
+      .then(function () { return attempt(function () { return OneSignal.User.getTags(); }); })
+      .then(function (tags) { return !!(tags && tags.store_admin === "true"); })
+      .catch(function () { return false; });
   }
 
   /* Turns the SDK's own words into a sentence the shop owner can act on. */
@@ -256,7 +278,9 @@
         return subscription.unsubscribe().then(function () { return registration; });
       }).then(function (reg) {
         return withOneSignal().then(function (OneSignal) {
-          return OneSignal.User.PushSubscription.optOut().catch(function () {}).then(function () { return reg; });
+          return attempt(function () { return OneSignal.User.PushSubscription.optOut(); })
+            .catch(function () {})
+            .then(function () { return reg; });
         });
       }).then(function (reg) {
         if (!reg) return null;
@@ -303,7 +327,7 @@
       return withOneSignal().then(function (OneSignal) {
         if (!OneSignal) throw new Error("OneSignal SDK لم يكتمل تحميله");
         enableDebug(OneSignal);
-        return OneSignal.User.PushSubscription.optIn()
+        return attempt(function () { return OneSignal.User.PushSubscription.optIn(); })
           .catch(function () { /* the rebuild below is the real attempt */ })
           .then(function () {
             return oneSignalId() ? oneSignalId() : rebuild();
@@ -316,12 +340,13 @@
               showResult("bad", "لم يكتمل الاشتراك. اضغط الزر مرة أخرى، ولو تكرر ابعت صورة الشاشة دي.");
               return;
             }
-            return OneSignal.User.addTag("store_admin", "true").catch(function () {})
-              .then(function () {
-                button.disabled = true;
-                button.textContent = "تم التفعيل ✓";
-                showResult("ok", "تم تفعيل إشعارات الطلبات والعروض على هذا الهاتف ✓");
-              });
+            return tagAdmin(OneSignal).then(function (tagged) {
+              button.disabled = true;
+              button.textContent = "تم التفعيل ✓";
+              showResult(tagged ? "ok" : "meh", tagged
+                ? "تم تفعيل إشعارات الطلبات والعروض على هذا الهاتف ✓"
+                : "الاشتراك متسجل على الهاتف، بس علامة الإدارة لسه ما اتسجلتش. اضغط «تفعيل الإشعارات» تاني، ولو تكرر ابعت صورة الشاشة دي.");
+            });
           });
       });
     }).catch(function (error) {
