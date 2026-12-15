@@ -595,10 +595,10 @@ html body > aside#cartDrawer.cart-drawer>.cdhead{position:sticky !important;top:
   #chips{margin-top:6px}
   /* ستة أقسام في صف واحد: أيقونة، اسم، عدد. مفيش سحب أفقي ومفيش قطع. */
   #catrow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin:0;padding:0;overflow:visible}
-  #catrow .catcard{flex:none;width:auto;min-width:0;min-height:0;padding:6px 2px 7px;border-radius:12px;align-items:center;text-align:center;gap:4px}
+  #catrow .catcard{flex:none;width:auto;min-width:0;min-height:0;padding:6px 2px 7px;border-radius:12px;align-items:center;text-align:center;gap:4px;align-self:stretch}
   #catrow .catcard .cph{width:100%;aspect-ratio:1/1;border-bottom:0;border-radius:8px}
   #catrow .catcard .cph.clean img{padding:4px}
-  #catrow .catcard .cbody{padding:0;align-items:center;gap:2px;width:100%}
+  #catrow .catcard .cbody{padding:0;align-items:center;gap:2px;width:100%;flex:1 1 auto;justify-content:flex-start}
   #catrow .catcard b{font-size:9.5px;line-height:1.2;letter-spacing:0;font-weight:800}
   #catrow .catcard small{font-size:8.5px;padding:1px 4px}
 }
