@@ -102,6 +102,8 @@ self.addEventListener("fetch", event => {
   if (request.method !== "GET" || requestUrl.origin !== self.location.origin) return;
   // API responses are dynamic and must never enter the offline asset cache.
   if (requestUrl.pathname.startsWith("/api/")) return;
+  // فيديو الرئيسية: الكاش بتاع المتصفح بيحفظه، ونقله للكاش الأوفلاين بياخد مساحة على الفونس بدون فايدة.
+  if (requestUrl.pathname.startsWith("/video/")) return;
   // Admin pages are never cached: a stale admin.html keeps running old code after a
   // deploy, which is how a fixed activation button kept failing on the same phone.
   if (requestUrl.pathname === "/admin" || requestUrl.pathname === "/admin.html") return;

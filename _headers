@@ -59,3 +59,7 @@
 
 /products.html
   Cache-Control: public, max-age=30, s-maxage=60, stale-while-revalidate=300
+
+# فيديو الرئيسية: ملف ثابت، فالكاش يخدمه بدل ما يتنزّل مع كل زيارة.
+/video/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800

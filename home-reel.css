@@ -1,0 +1,40 @@
+/* فيديو التعريف على الرئيسية: عمود واحد في الموبايل والديسكتوب، بملء العرض على الموبايل
+   وبعمود محدود العرض على الشاشات الكبيرة، ومفيش أي أسعار جواه. */
+.vhero{display:flex;justify-content:center;padding-top:14px}
+.vhero .vframe{
+  position:relative;width:100%;max-width:520px;height:clamp(320px,52vh,430px);
+  border-radius:18px;overflow:hidden;background:#0b0f14;
+  border:1px solid rgba(255,255,255,.07);
+  box-shadow:0 18px 40px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.3) inset;
+}
+.vhero .vreel{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 45%;background:#0b0f14}
+.vhero .vsound,.vhero .vplay{
+  position:absolute;border:0;cursor:pointer;color:#fff;
+  background:rgba(10,13,17,.72);backdrop-filter:blur(6px);
+  -webkit-backdrop-filter:blur(6px);
+}
+.vhero .vsound{
+  inset-inline-start:12px;bottom:12px;width:38px;height:38px;border-radius:50%;
+  display:grid;place-items:center;border:1px solid rgba(255,255,255,.16);
+}
+.vhero .vsound svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.vhero .vsound .wave{opacity:.25}
+.vhero .vsound[aria-pressed="true"]{background:rgba(215,25,32,.92);border-color:rgba(255,255,255,.3)}
+.vhero .vsound[aria-pressed="true"] .wave{opacity:1}
+.vhero .vplay{
+  inset:0;width:100%;height:100%;display:grid;place-items:center;border-radius:0;
+  background:linear-gradient(180deg,rgba(6,8,11,.15),rgba(6,8,11,.55));
+}
+.vhero .vplay span{
+  display:grid;place-items:center;width:64px;height:64px;border-radius:50%;
+  background:rgba(215,25,32,.94);box-shadow:0 10px 26px rgba(0,0,0,.5);
+}
+.vhero .vplay svg{width:26px;height:26px;fill:#fff;stroke:none;margin-inline-start:3px}
+.vhero .vplay[hidden],.vhero .vsound[hidden]{display:none}
+@media (min-width:900px){
+  .vhero{padding-top:22px}
+  .vhero .vframe{width:min(400px,32vw);height:auto;aspect-ratio:9/16;max-width:400px}
+  }
+@media (prefers-reduced-motion:reduce){
+  .vhero .vframe{transition:none}
+}
