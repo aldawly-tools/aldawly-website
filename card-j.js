@@ -90,10 +90,11 @@
     var price = card.querySelector(".product-price");
     if (price) {
       set(price, "grid-area", "price");
-      set(price, "align-self", "end");
+      set(price, "align-self", "start");
+      set(price, "align-content", "start");
       set(price, "display", "flex");
       set(price, "flex-wrap", "wrap");
-      set(price, "align-items", "baseline");
+      set(price, "align-items", "center");
       set(price, "gap", "6px");
       set(price, "margin", "0");
       set(price, "padding", "0");
@@ -106,17 +107,24 @@
         set(strong, "font-size", "19px");
         set(strong, "font-weight", "900");
         set(strong, "color", "#f4f7fa");
-        set(strong, "line-height", "1.1");
+        /* المتجر بيلوّن السعر بـ -webkit-text-fill-color، فـ color لوحده مش كفاية. */
+        set(strong, "-webkit-text-fill-color", "#f4f7fa");
+        set(strong, "line-height", "1.35");
         set(strong, "letter-spacing", "0");
+        set(strong, "display", "block");
+        set(strong, "padding", "0");
+        set(strong, "margin", "0");
       });
       each(price.querySelectorAll("del"), function (del) {
         set(del, "font-size", "11.5px");
         set(del, "font-weight", "700");
         set(del, "color", "#8b97a5");
+        set(del, "-webkit-text-fill-color", "#8b97a5");
       });
       each(price.querySelectorAll(".product-discount, em"), function (badge) {
         set(badge, "background", "#c8101e");
         set(badge, "color", "#fff");
+        set(badge, "-webkit-text-fill-color", "#fff");
         set(badge, "font-size", "10.5px");
         set(badge, "font-weight", "900");
         set(badge, "padding", "2px 7px");
@@ -136,6 +144,7 @@
       each(price.querySelectorAll("small"), function (small) {
         set(small, "font-size", "10.5px");
         set(small, "color", "#8b97a5");
+        set(small, "-webkit-text-fill-color", "#8b97a5");
       });
     }
 
