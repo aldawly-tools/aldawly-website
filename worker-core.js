@@ -4809,7 +4809,7 @@ async function importFromPdfLink(url, env) {
     product: product,
     originalText: clean.slice(0, 4000),
     translatedText: translatedText.ok ? translatedText.text.slice(0, 4000) : "",
-    translation: { ok: translatedText.ok, provider: translatedText.provider, error: translatedText.error || "" }
+    translation: { ok: translatedText.ok, provider: translatedText.provider, error: translatedText.error || "", aiNote: translatedText.aiNote || "" }
   }, 200);
 }
 
@@ -5595,9 +5595,11 @@ async function translateProduct(product, env) {
     }
   }
 
+  const aiNote = (results.find(function (item) { return item && item.aiNote; }) || {}).aiNote || "";
   return {
     ok: ok,
     provider: provider,
+    aiNote: aiNote,
     error: error,
     product: withArabic(product, nameResult.ok ? nameResult.text : "", descriptionResult.ok ? descriptionResult.text : "", specsArabic)
   };
@@ -5630,7 +5632,7 @@ async function translateText(text, env) {
   if (ai) {
     try {
       const translated = await translateWithAi(value, ai, env);
-      if (translated) return { ok: true, text: translated, provider: ai };
+      if (translated) return { ok: true, text: translated, provider: ai, aiNote: "" };
     } catch (error) {
       /* سبب فشل الموديل بيتقال في آخر الرسالة بدل ما يضيع، عشان نعرف نظبط إيه. */
       aiError = ai + ": " + (error && error.message ? error.message : "failed");
@@ -5639,16 +5641,16 @@ async function translateText(text, env) {
 
   try {
     const translated = await translateWithGoogle(value);
-    if (translated) return { ok: true, text: translated, provider: "google" };
+    if (translated) return { ok: true, text: translated, provider: "google", aiNote: aiError };
   } catch (error) {
     // fall through to MyMemory
   }
 
   try {
     const translated = await translateWithMyMemory(value);
-    if (translated) return { ok: true, text: translated, provider: "mymemory" };
+    if (translated) return { ok: true, text: translated, provider: "mymemory", aiNote: aiError };
   } catch (error) {
-    return { ok: false, text: "", provider: "", error: "الترجمة مش متاحة دلوقتي (جوجل وميموري رفضوا الطلب)." + (aiError ? " | " + aiError : "") };
+    return { ok: false, text: "", provider: "", aiNote: aiError, error: "الترجمة مش متاحة دلوقتي (جوجل وميموري رفضوا الطلب)." + (aiError ? " | " + aiError : "") };
   }
   return { ok: false, text: "", provider: "", error: "الترجمة مش متاحة دلوقتي." };
 }
