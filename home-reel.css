@@ -33,7 +33,9 @@
 .vhero .vplay[hidden],.vhero .vsound[hidden]{display:none}
 @media (min-width:900px){
   .vhero{padding-top:22px}
-  .vhero .vframe{width:min(400px,32vw);height:auto;aspect-ratio:9/16;max-width:400px}
+  /* على الديسكتوب الفيديو بيبقى كارت بشكل موبايل في النص، مش شريط عريض ولا شاشة كاملة
+     بتدفن العنوان تحته: الطول هو اللي بيحدد المقاس، والعرض بيطلع منه 9:16. */
+  .vhero .vframe{height:min(60vh,600px);width:auto;aspect-ratio:9/16;max-width:400px}
   }
 @media (prefers-reduced-motion:reduce){
   .vhero .vframe{transition:none}
