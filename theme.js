@@ -35,8 +35,23 @@
     try { localStorage.setItem(KEY, next); } catch (error) {}
     paint(next);
   }
+  /* صفحات المتجر بتحقن <style> جوّه الـ body بعد التحميل، فورقة الثيم لازم تكون آخر حاجة
+     في المستند عشان تكسب الكاسكيد من غير معارك أولويات. */
+  function hoistStylesheet() {
+    var link = document.querySelector('link[href*="theme.css"]');
+    if (!link) {
+      link = document.createElement("link");
+      link.rel = "stylesheet";
+      link.href = "/theme.css?v=2";
+      document.body.appendChild(link);
+      return;
+    }
+    if (link.parentElement !== document.body) document.body.appendChild(link);
+  }
+
   function mount() {
     if (document.getElementById("themeToggle")) return;
+    hoistStylesheet();
     var button = document.createElement("button");
     button.id = "themeToggle";
     button.type = "button";
