@@ -1253,9 +1253,10 @@ function normalizeCart(v){
 function cartSave(){try{localStorage.setItem(CART_KEY,JSON.stringify(CART));localStorage.setItem('dawly_cart_last_updated_v1',String(Date.now()))}catch(e){}}
 function cartFind(id){for(var i=0;i<ALL.length;i++){if(String(ALL[i].id)===String(id))return ALL[i]}return null}
 function linePricing(p,line){
-  /* منتج بقى «السعر عند الاستفسار» ما بيفضلش في السلة بسعر قديم اتاخد وقت الإضافة. */
+  /* منتج بقى «السعر عند الاستفسار» ما بيفضلش في السلة بسعر قديم اتاخد وقت الإضافة.
+     cur() بيرجّع now (مش current)، فبنرجّع نفس شكل linePricing: base/current/percent. */
   var liveNow=cur(p);
-  if(liveNow.current===null)return liveNow;
+  if(liveNow.now===null||liveNow.now===undefined)return {base:liveNow.base,current:null,percent:liveNow.pct};
   if(line&&Number.isFinite(Number(line.unitPrice))&&Number(line.unitPrice)>0){
     var live=cur(p);
     return {base:(Number.isFinite(Number(line.unitBasePrice))&&Number(line.unitBasePrice)>0)?Number(line.unitBasePrice):live.base,current:Number(line.unitPrice),percent:Math.max(0,Math.min(90,Number(line.discountPercent)||0))};
