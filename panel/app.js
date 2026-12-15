@@ -2526,17 +2526,18 @@ function askInstinctLink() {
   return "https://wa.me/" + INSTINCT_WHATSAPP + "?text=" + encodeURIComponent(text);
 }
 
+/* الزرار نفسه مكتوب في HTML الصفحة، فبيظهر حتى لو الجافاسكريبت اتأخر أو وقع؛
+   واللينك بيتحدّث باللي هو واقف عليه قبل ما يدوس. ومفيش target=_blank: على الموبايل
+   التاب الجديد بيتحجب، واللينك في نفس التاب بيفتح واتساب على طول. */
 function installAskInstinct() {
-  if (document.getElementById("askInstinct")) return;
-  const link = document.createElement("a");
-  link.id = "askInstinct";
-  link.className = "ask-instinct";
-  link.target = "_blank";
-  link.rel = "noopener";
-  link.innerHTML = '<span aria-hidden="true">💬</span><b>اسألني</b>';
-  link.href = askInstinctLink();
-  link.addEventListener("click", () => { link.href = askInstinctLink(); });
-  document.body.appendChild(link);
+  const link = document.getElementById("askInstinct");
+  if (!link) return;
+  const refresh = () => { link.href = askInstinctLink(); };
+  link.removeAttribute("target");
+  link.addEventListener("pointerdown", refresh);
+  link.addEventListener("touchstart", refresh, {passive:true});
+  link.addEventListener("click", refresh);
+  refresh();
 }
 
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", installAskInstinct);
