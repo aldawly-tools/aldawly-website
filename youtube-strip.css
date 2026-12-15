@@ -1,0 +1,26 @@
+/* لينك يوتيوب: شريط صغير على الرئيسية وصفحة المنتج، بنفس لون الموقع الليلي.
+   من غير أي أسعار، ومن غير ما يلمس بلوك الفيديو اللي في الرئيسية. */
+.ytband{max-width:1180px;margin:22px auto 0;padding:0 14px}
+.ytband .ytin{display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  background:linear-gradient(180deg,#12161b,#0d1116);border:1px solid #1b222a;border-radius:16px;
+  padding:12px 14px;box-shadow:0 10px 26px rgba(0,0,0,.35)}
+.ytband .ythead{display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 220px}
+.ytband .yticon{width:38px;height:38px;flex:0 0 38px;border-radius:11px;display:grid;place-items:center;
+  background:rgba(215,25,32,.14);border:1px solid rgba(215,25,32,.35);color:#ff3b41}
+.ytband .yticon svg{width:20px;height:20px;fill:currentColor}
+.ytband b{display:block;font-size:13.5px;color:#eef1f4;font-weight:800;line-height:1.3}
+.ytband small{display:block;font-size:11px;color:#8b96a2;line-height:1.35;margin-top:2px}
+.ytband .ytlinks{display:flex;gap:8px;flex-wrap:wrap}
+.ytband .ytbtn{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 13px;
+  border-radius:10px;font-size:12px;font-weight:800;color:#e7ecf1;text-decoration:none;
+  background:#171d24;border:1px solid #262f38;transition:background .18s ease,border-color .18s ease,color .18s ease}
+.ytband .ytbtn:hover,.ytband .ytbtn:focus-visible{border-color:#3a4550;background:#1c232b;color:#fff}
+.ytband .ytchan{background:rgba(215,25,32,.92);border-color:rgba(215,25,32,.92);color:#fff}
+.ytband .ytchan:hover,.ytband .ytchan:focus-visible{background:#e11d24;border-color:#e11d24}
+@media(max-width:640px){
+  .ytband{margin-top:16px;padding:0 10px}
+  .ytband .ytin{padding:11px 12px;border-radius:14px;gap:10px}
+  .ytband .ytlinks{width:100%}
+  .ytband .ytbtn{flex:1 1 auto}
+  .ytband .ytchan{flex:1 1 100%}
+}
