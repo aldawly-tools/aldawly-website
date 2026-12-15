@@ -123,7 +123,7 @@
         set(badge, "border-radius", "999px");
         set(badge, "line-height", "1.5");
       });
-      each(price.querySelectorAll(".quick-price-edit"), function (edit) {
+      each(price.querySelectorAll(".dawly-owner-edit"), function (edit) {
         set(edit, "flex", "0 0 100%");
         set(edit, "margin", "4px 0 0");
         set(edit, "padding", "4px 8px");
