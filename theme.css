@@ -240,6 +240,27 @@ html[data-theme="day"] .site-footer * { color: var(--day-muted) !important; }
 html[data-theme="day"] footer a,
 html[data-theme="day"] .site-footer a { color: var(--day-ink) !important; }
 
+
+/* ---------- تفاصيل ظهرت في الوضع النهاري ---------- */
+html[data-theme="day"] .searchbox,
+html[data-theme="day"] .dawly-search,
+html[data-theme="day"] .dawly-bot-form,
+html[data-theme="day"] form.dawly-bot-form {
+  background: var(--day-surface) !important;
+  border: 1px solid var(--day-line) !important;
+  color: var(--day-ink) !important;
+}
+html[data-theme="day"] .searchbox input,
+html[data-theme="day"] .searchbox button { color: var(--day-ink) !important; }
+html[data-theme="day"] .pprice,
+html[data-theme="day"] .product-price,
+html[data-theme="day"] .price,
+html[data-theme="day"] .pcard .pprice,
+html[data-theme="day"] .pcard .product-price { color: var(--day-ink) !important; }
+html[data-theme="day"] .pprice del,
+html[data-theme="day"] .product-price del { color: #9aa5b1 !important; }
+html[data-theme="day"] .dawly-voice-search { color: var(--day-muted) !important; }
+
 /* ---------- زرار التبديل (بيظهر في الوضعين) ---------- */
 .theme-toggle {
   position: fixed;
