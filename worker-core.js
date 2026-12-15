@@ -1340,6 +1340,152 @@ async function ensurePageviewTable(env) {
   return db;
 }
 
+/* ---- Rolled-up numbers, so the panel does not re-read raw rows -------------------
+   The numbers screen used to scan site_pageviews several times on every load: an all-time
+   SUM, a 30-day SUM, a 30-day GROUP BY path and a 14-day GROUP BY day, and the geography
+   block added a MIN(day) over the whole table on top of that. D1's free tier is counted in
+   rows read, so a screen opened a few times a day could spend the day's budget on its own.
+
+   Now each Cairo day is rolled up once into three small tables: the day, the day per page,
+   and the day per place. The screen reads those. A finished day never changes, because
+   a pageview is written under the day it happened, so only today is recomputed from the raw
+   rows, and only when the cached payload has run out. */
+const PANEL_CACHE_MS = 60 * 1000;
+/* The panel asks for the last 30 days. A range outside that window is not cached: the cache
+   is a table, and an arbitrary pair of days per caller would fill it. */
+const PANEL_RANGE_DAYS = 40;
+
+function shiftDayKey(day, offset) {
+  const date = new Date(String(day) + "T12:00:00Z");
+  date.setUTCDate(date.getUTCDate() + Number(offset || 0));
+  return date.toISOString().slice(0, 10);
+}
+
+let numberTablesReady = null;
+async function ensureNumberTables(db) {
+  if (!db) return false;
+  if (!numberTablesReady) {
+    numberTablesReady = (async () => {
+      await db.prepare("CREATE TABLE IF NOT EXISTS site_daily (day TEXT PRIMARY KEY, pageviews INTEGER NOT NULL, visitors INTEGER NOT NULL, updated_at INTEGER NOT NULL)").run();
+      await db.prepare("CREATE TABLE IF NOT EXISTS site_daily_path (day TEXT NOT NULL, path TEXT NOT NULL, pageviews INTEGER NOT NULL, visitors INTEGER NOT NULL, updated_at INTEGER NOT NULL, PRIMARY KEY (day, path))").run();
+      await db.prepare("CREATE TABLE IF NOT EXISTS site_daily_geo (day TEXT NOT NULL, level TEXT NOT NULL, country TEXT NOT NULL, region TEXT NOT NULL, region_code TEXT NOT NULL, city TEXT NOT NULL, pageviews INTEGER NOT NULL, visitors INTEGER NOT NULL, PRIMARY KEY (day, level, country, region, region_code, city))").run();
+      await db.prepare("CREATE TABLE IF NOT EXISTS panel_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at INTEGER NOT NULL)").run();
+      await db.prepare("CREATE TABLE IF NOT EXISTS panel_cache (key TEXT PRIMARY KEY, body TEXT NOT NULL, expires_at INTEGER NOT NULL)").run();
+      return true;
+    })().catch(error => { numberTablesReady = null; console.error("Number tables failed:", safeErrorMessage(error)); return false; });
+  }
+  return numberTablesReady;
+}
+
+async function panelMetaGet(db, key) {
+  try {
+    const row = await db.prepare("SELECT value FROM panel_meta WHERE key = ?").bind(key).first();
+    return row ? String(row.value || "") : "";
+  } catch (_) { return ""; }
+}
+
+async function panelMetaSet(db, key, value) {
+  try {
+    await db.prepare("INSERT INTO panel_meta (key, value, updated_at) VALUES (?, ?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at")
+      .bind(key, String(value), Date.now()).run();
+  } catch (error) {
+    console.error("Panel meta write failed:", safeErrorMessage(error));
+  }
+}
+
+/* A payload the panel asks for again within the minute is answered from this row instead of
+   from the tables behind it: one row read, not thousands. */
+async function panelCacheRead(db, key) {
+  if (!db || !key) return null;
+  try {
+    const row = await db.prepare("SELECT body, expires_at FROM panel_cache WHERE key = ?").bind(key).first();
+    if (!row || Number(row.expires_at) <= Date.now()) return null;
+    return JSON.parse(String(row.body || "null"));
+  } catch (_) { return null; }
+}
+
+async function panelCacheWrite(db, key, payload, ttlMs) {
+  if (!db || !key) return;
+  try {
+    const now = Date.now();
+    await db.prepare("INSERT INTO panel_cache (key, body, expires_at) VALUES (?, ?, ?) ON CONFLICT(key) DO UPDATE SET body = excluded.body, expires_at = excluded.expires_at")
+      .bind(key, JSON.stringify(payload), now + (ttlMs || PANEL_CACHE_MS)).run();
+    await db.prepare("DELETE FROM panel_cache WHERE expires_at < ?").bind(now).run();
+  } catch (error) {
+    console.error("Panel cache write failed:", safeErrorMessage(error));
+  }
+}
+
+/* The owner's own controls change what a report means, so his next look must not be answered
+   from a copy taken a few seconds earlier. */
+async function panelCacheClear(db, prefix) {
+  if (!db) return;
+  try { await db.prepare("DELETE FROM panel_cache WHERE key LIKE ?").bind(String(prefix || "numbers:") + "%").run(); }
+  catch (error) { console.error("Panel cache clear failed:", safeErrorMessage(error)); }
+}
+
+function panelRangeKey(name, fromDay, toDay) {
+  const today = cairoDayKey(new Date());
+  if (!validVisitDay(fromDay) || !validVisitDay(toDay) || fromDay > toDay) return "";
+  if (toDay > today || fromDay < shiftDayKey(today, -PANEL_RANGE_DAYS)) return "";
+  return "numbers:" + name + ":" + fromDay + ":" + toDay + ":" + today;
+}
+
+/* One day rolled up from the raw rows: the totals, the same totals per page, and the same
+   totals per place (an area row and a city row, so a governorate's visitors are counted once
+   even when they opened two of its cities). */
+async function rollupSiteDays(db, fromDay, toDay) {
+  const now = Date.now();
+  await db.prepare(
+    "INSERT OR REPLACE INTO site_daily (day, pageviews, visitors, updated_at) SELECT day, SUM(views), COUNT(DISTINCT visitor), ? FROM site_pageviews WHERE day >= ? AND day <= ? GROUP BY day"
+  ).bind(now, fromDay, toDay).run();
+  await db.prepare(
+    "INSERT OR REPLACE INTO site_daily_path (day, path, pageviews, visitors, updated_at) SELECT day, path, SUM(views), COUNT(DISTINCT visitor), ? FROM site_pageviews WHERE day >= ? AND day <= ? GROUP BY day, path"
+  ).bind(now, fromDay, toDay).run();
+  if (!await ensurePageviewGeoColumns(db)) return;
+  await db.prepare(
+    "INSERT OR REPLACE INTO site_daily_geo (day, level, country, region, region_code, city, pageviews, visitors) SELECT day, 'area', COALESCE(country,''), COALESCE(region,''), COALESCE(region_code,''), '', SUM(views), COUNT(DISTINCT visitor) FROM site_pageviews WHERE day >= ? AND day <= ? GROUP BY day, COALESCE(country,''), COALESCE(region,''), COALESCE(region_code,'')"
+  ).bind(fromDay, toDay).run();
+  await db.prepare(
+    "INSERT OR REPLACE INTO site_daily_geo (day, level, country, region, region_code, city, pageviews, visitors) SELECT day, 'city', COALESCE(country,''), COALESCE(region,''), COALESCE(region_code,''), COALESCE(city,''), SUM(views), COUNT(DISTINCT visitor) FROM site_pageviews WHERE day >= ? AND day <= ? GROUP BY day, COALESCE(country,''), COALESCE(region,''), COALESCE(region_code,''), COALESCE(city,'')"
+  ).bind(fromDay, toDay).run();
+}
+
+/* The watermark says which day was rolled up last, so a day is read from the raw rows once
+   and never again. Today is always rolled up again, because it is the only day that moves. */
+async function refreshSiteDaily(db, today) {
+  const through = await panelMetaGet(db, "site_daily_through");
+  let fromDay = today;
+  if (!through) {
+    /* First run after this shipped: roll the whole history up once, in a single pass. */
+    let since = "";
+    try {
+      const row = await db.prepare("SELECT MIN(day) AS since FROM site_pageviews").first();
+      since = String((row && row.since) || "");
+    } catch (_) { since = ""; }
+    if (since && since < today) fromDay = since;
+  } else if (through < today) {
+    fromDay = shiftDayKey(through, 1);
+  }
+  if (fromDay > today) fromDay = today;
+  await rollupSiteDays(db, fromDay, today);
+  await panelMetaSet(db, "site_daily_through", today);
+}
+
+/* The first day a place is known for. It never moves once it is set, because a finished day
+   is rolled up with the columns it already has. */
+async function siteGeoSince(db) {
+  const stored = await panelMetaGet(db, "site_geo_since");
+  if (stored) return stored;
+  let since = "";
+  try {
+    const row = await db.prepare("SELECT MIN(day) AS since FROM site_daily_geo WHERE level = 'area' AND country <> ''").first();
+    since = String((row && row.since) || "");
+  } catch (_) { since = ""; }
+  if (since) await panelMetaSet(db, "site_geo_since", since);
+  return since;
+}
+
 /* ---- Where a visit came from -------------------------------------------------
    Cloudflare resolves the visitor's network to a country, a first-level region (the
    governorate in Egypt), a city, and the colo that served the request. Those values ride
@@ -1511,39 +1657,55 @@ async function handleAdminVisits(request, env) {
   const json = payload => new Response(JSON.stringify(payload), {status:200, headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});
   try {
     await ensurePageviewTable(env);
+    await ensureNumberTables(db);
     const today = cairoDayKey(new Date());
-    const shift = offset => { const d = new Date(today + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + offset); return d.toISOString().slice(0, 10); };
-    const yesterday = shift(-1);
-    const from7 = shift(-6);
-    const from14 = shift(-13);
-    const from30 = shift(-29);
-    const stat = async (fromDay, toDay) => {
-      const row = await db.prepare("SELECT COALESCE(SUM(views),0) AS views, COUNT(DISTINCT visitor) AS visitors FROM site_pageviews WHERE day >= ? AND day <= ?").bind(fromDay, toDay).first();
-      return {pageviews: Number(row && row.views) || 0, visits: Number(row && row.visitors) || 0};
-    };
-    const [day, yday, week, month, all, top, daily] = await Promise.all([
-      stat(today, today),
-      stat(yesterday, yesterday),
-      stat(from7, today),
-      stat(from30, today),
-      stat("0000-01-01", "9999-12-31"),
-      db.prepare("SELECT path, SUM(views) AS views, COUNT(DISTINCT visitor) AS visitors FROM site_pageviews WHERE day >= ? AND day <= ? GROUP BY path ORDER BY views DESC LIMIT 10").bind(from30, today).all(),
-      db.prepare("SELECT day, SUM(views) AS views, COUNT(DISTINCT visitor) AS visitors FROM site_pageviews WHERE day >= ? AND day <= ? GROUP BY day ORDER BY day").bind(from14, today).all()
+    const cacheKey = "numbers:visits:" + today;
+    const cached = await panelCacheRead(db, cacheKey);
+    if (cached) return json(cached);
+    const yesterday = shiftDayKey(today, -1);
+    const from7 = shiftDayKey(today, -6);
+    const from30 = shiftDayKey(today, -29);
+    await refreshSiteDaily(db, today);
+    const [dayRows, topRows] = await Promise.all([
+      db.prepare("SELECT day, pageviews, visitors FROM site_daily ORDER BY day").all(),
+      db.prepare("SELECT path, SUM(pageviews) AS views, SUM(visitors) AS visitors FROM site_daily_path WHERE day >= ? AND day <= ? GROUP BY path ORDER BY views DESC LIMIT 10").bind(from30, today).all()
     ]);
     const byDay = new Map();
-    for (const row of (daily.results || [])) byDay.set(String(row.day), {pageviews: Number(row.views) || 0, visits: Number(row.visitors) || 0});
+    for (const row of (dayRows.results || [])) {
+      byDay.set(String(row.day), {pageviews: Number(row.pageviews) || 0, visits: Number(row.visitors) || 0});
+    }
+    const range = (fromDay, toDay) => {
+      const total = {pageviews: 0, visits: 0};
+      for (const [day, row] of byDay) {
+        if (day < fromDay || day > toDay) continue;
+        total.pageviews += row.pageviews;
+        total.visits += row.visits;
+      }
+      return total;
+    };
     const series = [];
     for (let i = 13; i >= 0; i--) {
-      const key = shift(-i);
+      const key = shiftDayKey(today, -i);
       const found = byDay.get(key) || {pageviews:0, visits:0};
       series.push({day:key, pageviews:found.pageviews, visits:found.visits});
     }
-    return json({
+    /* The visitor hash is salted per Cairo day, so a visitor can never be the same person
+       across two days: adding the days up is the same number the raw table used to count
+       once over the whole history. */
+    const payload = {
       today, yesterday, from7, from30,
-      stats: {today: day, yesterday: yday, last7: week, last30: month, allTime: all},
-      topPages: (top.results || []).map(row => ({path:String(row.path), pageviews:Number(row.views)||0, visits:Number(row.visitors)||0})),
+      stats: {
+        today: range(today, today),
+        yesterday: range(yesterday, yesterday),
+        last7: range(from7, today),
+        last30: range(from30, today),
+        allTime: range("0000-01-01", "9999-12-31")
+      },
+      topPages: (topRows.results || []).map(row => ({path:String(row.path), pageviews:Number(row.views)||0, visits:Number(row.visitors)||0})),
       daily: series
-    });
+    };
+    await panelCacheWrite(db, cacheKey, payload, PANEL_CACHE_MS);
+    return json(payload);
   } catch (error) {
     console.error("Admin visits failed:", error && error.message);
     return new Response(JSON.stringify({error:"تعذر تحميل الزيارات حاليًا."}), {status:503, headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});
@@ -1650,16 +1812,20 @@ async function handleAdminVisitGeo(request, env, url) {
   const days = asked === 1 || asked === 30 ? asked : 7;
   try {
     await ensurePageviewTable(env);
-    if (!await ensurePageviewGeoColumns(db)) return json({days, ready:false, areas:[], total:0, missing:0, since:""});
+    await ensureNumberTables(db);
     const today = cairoDayKey(new Date());
-    const shift = offset => { const d = new Date(today + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + offset); return d.toISOString().slice(0, 10); };
-    const from = shift(-(days - 1));
-    const where = "day >= ? AND day <= ? AND country IS NOT NULL AND country <> ''";
-    const [areaRows, cityRows, missingRow, sinceRow] = await Promise.all([
-      db.prepare("SELECT country, region, region_code, COUNT(DISTINCT visitor) AS visitors, COALESCE(SUM(views),0) AS views FROM site_pageviews WHERE " + where + " GROUP BY country, region, region_code").bind(from, today).all(),
-      db.prepare("SELECT country, region, region_code, city, COUNT(DISTINCT visitor) AS visitors FROM site_pageviews WHERE " + where + " AND city IS NOT NULL AND city <> '' GROUP BY country, region, region_code, city").bind(from, today).all(),
-      db.prepare("SELECT COUNT(DISTINCT visitor) AS count FROM site_pageviews WHERE day >= ? AND day <= ? AND (country IS NULL OR country = '')").bind(from, today).first(),
-      db.prepare("SELECT MIN(day) AS since FROM site_pageviews WHERE country IS NOT NULL AND country <> ''").first()
+    const cacheKey = "numbers:geo:" + days + ":" + today;
+    const cached = await panelCacheRead(db, cacheKey);
+    if (cached) return json(cached);
+    if (!await ensurePageviewGeoColumns(db)) return json({days, ready:false, areas:[], total:0, missing:0, since:""});
+    const from = shiftDayKey(today, -(days - 1));
+    await refreshSiteDaily(db, today);
+    /* The areas come from the area rows and the cities from the city rows: one governorate's
+       visitors are counted once even when they opened two of its cities, exactly as the raw
+       table counted them. */
+    const [areaRows, cityRows] = await Promise.all([
+      db.prepare("SELECT country, region, region_code, SUM(pageviews) AS views, SUM(visitors) AS visitors FROM site_daily_geo WHERE level = 'area' AND day >= ? AND day <= ? GROUP BY country, region, region_code").bind(from, today).all(),
+      db.prepare("SELECT country, region, region_code, city, SUM(visitors) AS visitors FROM site_daily_geo WHERE level = 'city' AND day >= ? AND day <= ? AND city <> '' GROUP BY country, region, region_code, city").bind(from, today).all()
     ]);
     const keyOf = row => {
       const country = String(row.country || "").toUpperCase();
@@ -1668,7 +1834,12 @@ async function handleAdminVisitGeo(request, env, url) {
       return {country, code, region, key: country === "EG" ? "EG:" + (code || region || "?") : country};
     };
     const areas = new Map();
+    let missing = 0;
     for (const row of (areaRows.results || [])) {
+      const country = String(row.country || "").toUpperCase();
+      /* A visit recorded before the place columns existed has no place: it is its own row,
+         never a country called "". */
+      if (!country) { missing += Number(row.visitors) || 0; continue; }
       const found = keyOf(row);
       if (!areas.has(found.key)) {
         areas.set(found.key, {
@@ -1691,9 +1862,8 @@ async function handleAdminVisitGeo(request, env, url) {
       area.cities.push({name: area.egypt ? egyptCityLabel(row.city) : String(row.city || "").trim(), visitors: Number(row.visitors) || 0});
     }
     const list = Array.from(areas.values()).sort((a, b) => b.visitors - a.visitors);
-    const missing = Number(missingRow && missingRow.count) || 0;
     /* The rows on the screen have to add up to the total under them. Every visit in the
-       period is either in a place we know — a governorate or a country outside Egypt — or in
+       period is either in a place we know (a governorate or a country outside Egypt) or in
        the row for the visits recorded before the place columns existed. Nothing is dropped
        from the sum, and the long tail folds into one «أخرى» row instead of being cut off. */
     const rows = list.slice();
@@ -1703,14 +1873,14 @@ async function handleAdminVisitGeo(request, env, url) {
       rows.push({key:"more", country:"", egypt:false, label:"", visitors: tail.reduce((sum, area) => sum + area.visitors, 0), views: tail.reduce((sum, area) => sum + area.views, 0), cities: []});
     }
     const total = rows.reduce((sum, area) => sum + area.visitors, 0);
-    return json({
+    const payload = {
       days: days,
       from: from,
       to: today,
       ready: true,
       total: total,
       missing: missing,
-      since: String((sinceRow && sinceRow.since) || ""),
+      since: await siteGeoSince(db),
       areas: rows.map(area => ({
         key: area.key,
         country: area.country,
@@ -1721,12 +1891,15 @@ async function handleAdminVisitGeo(request, env, url) {
         share: total ? Math.round(area.visitors / total * 100) : 0,
         cities: area.cities.sort((a, b) => b.visitors - a.visitors).slice(0, 12)
       }))
-    });
+    };
+    await panelCacheWrite(db, cacheKey, payload, PANEL_CACHE_MS);
+    return json(payload);
   } catch (error) {
     console.error("Admin visit geography failed:", error && error.message);
     return json({error:"تعذر تحميل أماكن الزيارات."}, 503);
   }
 }
+
 
 function validVisitDay(day) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return false;
@@ -3719,6 +3892,12 @@ async function ensureAnalyticsTables(env) {
   await env.VISITS_DB.prepare(
     "CREATE INDEX IF NOT EXISTS idx_store_events_day ON store_events(visit_day)"
   ).run();
+  /* Traffic sources are keyed by visitor first, so a day range had no index to use. */
+  try {
+    await env.VISITS_DB.prepare("CREATE INDEX IF NOT EXISTS idx_traffic_sources_day ON traffic_sources(visit_day)").run();
+  } catch (error) {
+    console.warn("Traffic source index:", safeErrorMessage(error));
+  }
   /* A clear is a cut-off the owner records, not a delete: the numbers leave it out until the
      row is removed again, and the raw events are never touched. */
   await env.VISITS_DB.prepare(
@@ -3785,6 +3964,10 @@ async function handleTrafficSource(request, env) {
     if (owner.error) return visitJson({ error: owner.error }, owner.status || 401, request);
     const range = analyticsDateRange(new URL(request.url).searchParams);
     if (!range) return visitJson({ error: "Invalid date range." }, 400, request);
+    await ensureNumberTables(env.VISITS_DB);
+    const cacheKey = panelRangeKey("traffic", range.from, range.to);
+    const cached = await panelCacheRead(env.VISITS_DB, cacheKey);
+    if (cached) return visitJson(cached, 200, request);
     const result = await env.VISITS_DB.prepare(
       "SELECT source, COUNT(*) AS count, COUNT(DISTINCT visitor_id) AS uniqueVisitors FROM traffic_sources WHERE visit_day >= ? AND visit_day <= ? GROUP BY source ORDER BY count DESC"
     ).bind(range.from, range.to).all();
@@ -3793,7 +3976,9 @@ async function handleTrafficSource(request, env) {
       count: Number(row.count) || 0,
       uniqueVisitors: Number(row.uniqueVisitors) || 0
     }));
-    return visitJson({ from: range.from, to: range.to, items, total: items.reduce((sum, row) => sum + row.count, 0) }, 200, request);
+    const payload = { from: range.from, to: range.to, items, total: items.reduce((sum, row) => sum + row.count, 0) };
+    await panelCacheWrite(env.VISITS_DB, cacheKey, payload, PANEL_CACHE_MS);
+    return visitJson(payload, 200, request);
   } catch (error) {
     console.error("Traffic source analytics failed:", error);
     return visitJson({ error: "تعذر تحميل مصادر الزيارات حاليًا." }, 503, request);
@@ -3816,10 +4001,16 @@ async function handleStoreEventClears(request, env) {
   const REPORTS = new Set(["cart", "whatsapp"]);
 
   if (request.method === "GET") {
+    await ensureNumberTables(env.VISITS_DB);
+    const cacheKey = "numbers:clears:" + cairoDayKey(new Date());
+    const cached = await panelCacheRead(env.VISITS_DB, cacheKey);
+    if (cached) return visitJson(cached, 200, request);
     const result = await env.VISITS_DB.prepare(
       "SELECT id, report, product_name AS productName, cleared_before AS clearedBefore, created_at AS createdAt FROM analytics_clears ORDER BY created_at DESC"
     ).all();
-    return visitJson({ items: result.results || [] }, 200, request);
+    const payload = { items: result.results || [] };
+    await panelCacheWrite(env.VISITS_DB, cacheKey, payload, PANEL_CACHE_MS);
+    return visitJson(payload, 200, request);
   }
 
   if (request.method === "POST") {
@@ -3834,6 +4025,7 @@ async function handleStoreEventClears(request, env) {
     await env.VISITS_DB.prepare(
       "INSERT INTO analytics_clears (id, report, product_name, cleared_before, created_at) VALUES (?, ?, ?, ?, ?)"
     ).bind(id, report, productName, now, now).run();
+    await panelCacheClear(env.VISITS_DB, "numbers:");
     return visitJson({ ok: true, id, report, productName, clearedBefore: now }, 201, request);
   }
 
@@ -3841,6 +4033,7 @@ async function handleStoreEventClears(request, env) {
     const id = String(new URL(request.url).searchParams.get("id") || "");
     if (!id) return visitJson({ error: "Missing id." }, 400, request);
     await env.VISITS_DB.prepare("DELETE FROM analytics_clears WHERE id = ?").bind(id).run();
+    await panelCacheClear(env.VISITS_DB, "numbers:");
     return visitJson({ ok: true }, 200, request);
   }
 
@@ -3915,6 +4108,10 @@ async function handleStoreEvents(request, env) {
     if (owner.error) return visitJson({ error: owner.error }, owner.status || 401, request);
     const range = analyticsDateRange(new URL(request.url).searchParams);
     if (!range) return visitJson({ error: "Invalid date range." }, 400, request);
+    await ensureNumberTables(env.VISITS_DB);
+    const cacheKey = panelRangeKey("events", range.from, range.to);
+    const cached = await panelCacheRead(env.VISITS_DB, cacheKey);
+    if (cached) return visitJson(cached, 200, request);
     const result = await env.VISITS_DB.prepare(
       "SELECT e.event_type AS eventType, e.product_name AS productName, COUNT(*) AS count, COALESCE(SUM(e.item_count), 0) AS itemCount FROM store_events e WHERE e.visit_day >= ? AND e.visit_day <= ? AND NOT EXISTS (SELECT 1 FROM analytics_clears c WHERE c.report = (CASE e.event_type WHEN 'add_to_cart' THEN 'cart' ELSE 'whatsapp' END) AND (c.product_name = '' OR c.product_name = e.product_name) AND e.created_at <= c.cleared_before) GROUP BY e.event_type, e.product_name ORDER BY count DESC"
     ).bind(range.from, range.to).all();
@@ -3924,7 +4121,9 @@ async function handleStoreEvents(request, env) {
       count: Number(row.count) || 0,
       itemCount: Number(row.itemCount) || 0
     }));
-    return visitJson({ from: range.from, to: range.to, items }, 200, request);
+    const payload = { from: range.from, to: range.to, items };
+    await panelCacheWrite(env.VISITS_DB, cacheKey, payload, PANEL_CACHE_MS);
+    return visitJson(payload, 200, request);
   } catch (error) {
     console.error("Store events analytics failed:", error);
     return visitJson({ error: "تعذر تحميل أحداث المتجر حاليًا." }, 503, request);
