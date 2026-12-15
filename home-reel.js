@@ -81,5 +81,5 @@
       start();
     });
   }
-  video.addEventListener("playing", function () { frame.classList.add("playing"); });
+  video.addEventListener("playing", function () { frame.classList.add("playing"); hidePlay(); });
 })();
