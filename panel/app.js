@@ -2514,10 +2514,11 @@ const TAB_ARABIC = { home:"الرئيسية", products:"المنتجات", disco
 function askInstinctLink() {
   const editor = state.editor;
   let where;
-  if (editor && editor.product) {
-    const id = idOf(editor.product);
-    const name = String(editor.product.name || "").replace(/\s+/g, " ").trim().slice(0, 60);
-    where = (id ? "المنتج رقم " + id : "منتج جديد") + (name ? " — " + name : "");
+  if (editor) {
+    const product = editor.product || {};
+    const id = idOf(product);
+    const name = String(product.name || "").replace(/\s+/g, " ").trim().slice(0, 60);
+    where = (id ? "المنتج رقم " + id : "منتج جديد لسه بيتكتب") + (name ? " — " + name : "");
   } else {
     where = "صفحة " + (TAB_ARABIC[state.tab] || "اللوحة");
   }
