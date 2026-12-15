@@ -1200,6 +1200,97 @@
 <script src="voice-search.js?v=bdb8c3ba" defer></script>
 <script src="share-product.js?v=e93b501"></script>
 <script src="image-zoom.js?v=b5f84b1e"></script>
+<script id="dawly-preview-draft">
+/* معاينة من لوحة الإدارة: نفس الصفحة دي بالظبط، بس المنتج بيتبدّل باللي في الفورم.
+   البيانات بتيجي من localStorage (مش من الشبكة) عشان تفضل سرية، وأي تعديل هنا بيرجع
+   للوحة بالـpostMessage على نفس الخانات. */
+(function () {
+  try {
+    var params = new URLSearchParams(location.search);
+    if (params.get("preview") !== "1") return;
+    var KEY = "dawly_preview_draft";
+    var raw = localStorage.getItem(KEY);
+    if (!raw) return;
+    var draft = JSON.parse(raw);
+    if (!draft || !draft.fields) return;
+    var id = String(draft.id || "preview");
+    var fields = draft.fields;
+    var originalFetch = window.fetch;
+    window.fetch = function (input, init) {
+      var url = typeof input === "string" ? input : (input && input.url) || "";
+      var result = originalFetch.apply(this, arguments);
+      if (url.indexOf("/api/catalog") < 0) return result;
+      return result.then(function (response) {
+        return response.clone().json().then(function (data) {
+          var list = (data && data.products) || [];
+          var patched = list.map(function (item) {
+            if (String(item && (item.id || item._docId)) !== id) return item;
+            return Object.assign({}, item, fields);
+          });
+          var found = list.some(function (item) { return String(item && (item.id || item._docId)) === id; });
+          if (!found) patched = [Object.assign({ id: id, _docId: id }, fields)].concat(patched);
+          return new Response(JSON.stringify({ products: patched, updatedAt: Date.now() }), { headers: { "content-type": "application/json" } });
+        }).catch(function () { return response; });
+      });
+    };
+
+    function markEditable(node) {
+      if (!node || node.dataset.previewEditable) return;
+      node.dataset.previewEditable = "1";
+      node.setAttribute("contenteditable", "true");
+      node.style.outline = "2px dashed #d71920";
+      node.style.outlineOffset = "3px";
+      node.style.borderRadius = "6px";
+    }
+
+    function pushEdits(root) {
+      var title = root.querySelector(".dy-pd-title, .product-detail-title");
+      var desc = root.querySelector(".product-detail-description");
+      var rows = root.querySelectorAll(".product-spec-row");
+      if (!title && !desc && !rows.length) return;
+      var next = JSON.parse(localStorage.getItem(KEY) || "{}");
+      next.fields = next.fields || {};
+      if (title) next.fields.name = title.textContent.trim();
+      if (desc) next.fields.desc = desc.innerText.trim();
+      if (rows.length) {
+        var lines = [];
+        Array.prototype.forEach.call(rows, function (row) {
+          var label = row.querySelector("strong");
+          var value = row.querySelector("span");
+          if (!value) return;
+          lines.push((label ? label.textContent.trim() + ": " : "") + value.textContent.trim());
+        });
+        if (lines.length) next.fields.specs = lines.join("\n");
+      }
+      localStorage.setItem(KEY, JSON.stringify(next));
+      if (window.opener && !window.opener.closed) {
+        try { window.opener.postMessage({ source: "dawly-preview", draft: next }, location.origin); } catch (error) { /* ignore */ }
+      }
+    }
+
+    function arm() {
+      var root = document.querySelector("#productDetail article.product-detail-layout") || document.getElementById("productDetail");
+      if (!root) return;
+      markEditable(root.querySelector(".dy-pd-title, .product-detail-title"));
+      markEditable(root.querySelector(".product-detail-description"));
+      Array.prototype.forEach.call(root.querySelectorAll(".product-spec-row span"), markEditable);
+      if (!root.dataset.previewArmed) {
+        root.dataset.previewArmed = "1";
+        var timer = null;
+        root.addEventListener("input", function () {
+          clearTimeout(timer);
+          timer = setTimeout(function () { pushEdits(root); }, 700);
+        }, true);
+        root.addEventListener("blur", function () { pushEdits(root); }, true);
+      }
+    }
+    var tries = 0;
+    var watch = setInterval(function () { arm(); if (++tries > 30) clearInterval(watch); }, 400);
+    window.addEventListener("dawly-products-updated", function () { setTimeout(arm, 300); });
+    document.addEventListener("DOMContentLoaded", function () { setTimeout(arm, 600); });
+  } catch (error) { /* المعاينة مش بتوقف الصفحة */ }
+})();
+</script>
 <script type="module" src="product-cloud.js?v=62ec7da8"></script>
 <script src="recently-viewed.js?v=b4cc5fcf"></script>
 <script src="assistant-widget.js?v=4e6b80b6"></script>
