@@ -1243,7 +1243,11 @@ function editorScreen() {
         '<div><label class="flabel" for="eCat">القسم</label><select class="finput" id="eCat">' +
           '<option value="">بدون قسم</option>' + catOptions.map(cat => '<option value="' + esc(cat) + '"' + (String(product.cat || "") === cat ? " selected" : "") + ">" + esc(cat) + (editor.newCategory === cat ? " (قسم جديد)" : "") + "</option>").join("") +
         "</select></div>" +
-      "</div></div>" +
+      "</div>" +
+      '<div><label class="flabel" for="eCondition">حالة المنتج</label><select class="finput" id="eCondition">' +
+        CONDITION_OPTIONS.map(option => '<option value="' + esc(option.value) + '"' + (conditionValue(product, editor) === option.value ? " selected" : "") + ">" + esc(option.label) + "</option>").join("") +
+      '</select><p class="hint">بتظهر شيب صغير جنب السعر في صفحة المنتج. «بدون» معناها مفيش شيب.</p></div>' +
+    "</div>" +
 
     '<details class="card-block fold logo-card"><summary>لوجو الماركة</summary>' +
       '<p class="hint">اللوجو بيتحفظ للماركة نفسها، فكل منتجاتها بتاخده. أفضل نتيجة بصورة بخلفية شفافة PNG.</p>' +
@@ -2123,7 +2127,7 @@ function wireEditor() {
     setImportStatus("الصورة دي هتكون الصورة الرئيسية للمنتج.", "ok");
   }));
 
-  ["#eName", "#eBrand", "#eCat", "#ePrice", "#eStock", "#eDesc", "#eSpecs", "#eDiscount", "#eVisible", "#eFeatured"]
+  ["#eName", "#eBrand", "#eCat", "#ePrice", "#eStock", "#eDesc", "#eSpecs", "#eDiscount", "#eVisible", "#eFeatured", "#eCondition"]
     .forEach(selector => {
       const node = $(selector);
       if (!node) return;
@@ -2436,6 +2440,7 @@ function captureForm() {
   product.hiddenFromStore = !$("#eVisible").checked;
   product.featured = $("#eFeatured").checked;
   product.availability = String((state.editor && state.editor.availability) || product.availability || "available");
+  if ($("#eCondition")) product.condition = String($("#eCondition").value || "");
 }
 
 function tidyDescription(raw) {
@@ -2453,6 +2458,20 @@ function tidyDescription(raw) {
 /* المعاينة: نفس صفحة المنتج الحقيقية، بس ببيانات الفورم اللي لسه ماحفظهاش.
    البيانات بتتبعت للتاب الجديد في localStorage، وأي تعديل هناك بيرجع هنا على نفس الخانات. */
 const PREVIEW_DRAFT_KEY = "dawly_preview_draft";
+
+/* حالة المنتج: اختيارية. الجديد بيبدأ «جديد»، والمنتج القديم بيفضل «بدون» لحد ما هو يختار،
+   فمفيش شيب بيظهر على منتج قديم من غير ما يطلبه. */
+const CONDITION_OPTIONS = [
+  { value: "", label: "بدون" },
+  { value: "جديد", label: "جديد" },
+  { value: "لايك نيو", label: "لايك نيو" }
+];
+
+function conditionValue(product, editor) {
+  const saved = String((product && product.condition) || "").trim();
+  if (saved) return CONDITION_OPTIONS.some(option => option.value === saved) ? saved : "";
+  return editor && !editor.id ? "جديد" : "";
+}
 
 function previewDraftFields(product, editor) {
   return {
@@ -2875,6 +2894,10 @@ async function saveEditor(setStatus) {
       icon: previous && previous.icon ? previous.icon : "🔧",
       featured: $("#eFeatured").checked,
       availability: String(editor.availability || (previous && previous.availability) || "available") === "unavailable" ? "unavailable" : "available",
+      condition: (function () {
+        const picked = String(($("#eCondition") && $("#eCondition").value) || "").trim();
+        return CONDITION_OPTIONS.some(option => option.value === picked) ? picked : "";
+      })(),
       hiddenFromStore: !$("#eVisible").checked,
       featuredOrder: previous && previous.featuredOrder ? previous.featuredOrder : 0,
       image,
