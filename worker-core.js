@@ -5641,8 +5641,8 @@ async function translateProductViaAi(product, env) {
     "المواصفات:",
     specs.map(function (item, index) { return (index + 1) + ". " + (item.label || "") + ": " + (item.value || ""); }).join("\n")
   ].join("\n");
-  const models = ["gemini-3.8-flash", "gemini-2.5-flash"];
-  let detail = "";
+  const models = ["gemini-3.8-flash", "gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-2.5-flash"];
+  const details = [];
   for (let attempt = 0; attempt < 2; attempt++) {
     for (let index = 0; index < models.length; index++) {
       try {
@@ -5657,14 +5657,14 @@ async function translateProductViaAi(product, env) {
         });
         if (!response.ok) {
           const body = await response.text().catch(function () { return ""; });
-          detail = models[index] + " " + response.status + " " + String(body || "").replace(/\s+/g, " ").slice(0, 180);
+          details.push(models[index] + " " + response.status + " " + String(body || "").replace(/\s+/g, " ").slice(0, 160));
           continue;
         }
         const data = await response.json().catch(function () { return {}; });
         const text = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts || [])
           .map(function (part) { return part.text || ""; }).join("");
         let parsed = null;
-        try { parsed = JSON.parse(text); } catch (error) { detail = "رد مش JSON"; continue; }
+        try { parsed = JSON.parse(text); } catch (error) { details.push(models[index] + " رد مش JSON"); continue; }
         const specsArabic = Array.isArray(parsed.specsArabic) ? parsed.specsArabic.slice(0, 20).map(function (item) {
           return { label: String((item && item.label) || "").trim(), value: String((item && item.value) || "").trim() };
         }) : [];
@@ -5676,11 +5676,11 @@ async function translateProductViaAi(product, env) {
           provider: "gemini"
         };
       } catch (error) {
-        detail = models[index] + ": " + ((error && error.message) || "failed");
+        details.push(models[index] + ": " + ((error && error.message) || "failed"));
       }
     }
   }
-  return { ok: false, error: "الترجمة العربية مش متاحة دلوقتي. رد جوجل: " + (detail || "مفيش رد") };
+  return { ok: false, error: "الترجمة العربية مش متاحة دلوقتي. رد جوجل: " + (details.slice(0, 3).join(" | ") || "مفيش رد") };
 }
 
 async function translateProduct(product, env) {
