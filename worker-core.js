@@ -2999,7 +2999,14 @@ async function handleAdminMarket(request, env) {
      للضريبة. فبنحفظ مكان لمحلات الضريبة الأول، وبعدين نكمّل بالأرخص. */
   const vatItems = unique.filter(item => item.vatAdded).slice(0, 4);
   const rest = unique.filter(item => vatItems.indexOf(item) === -1).slice(0, 26);
-  items = vatItems.concat(rest).sort((a, b) => a.price - b.price);
+  /* متجر حقيقي قبل موقع مقارنة الأسعار، وجوّه كل مجموعة الأرخص الأول: السعر لوحده كان بيخلي
+     موقع مقارنة يطلع فوق المتجر اللي بيبيع فعلاً. */
+  items = vatItems.concat(rest).sort((a, b) => {
+    const rankA = a.kind === "aggregator" ? 1 : 0;
+    const rankB = b.kind === "aggregator" ? 1 : 0;
+    if (rankA !== rankB) return rankA - rankB;
+    return a.price - b.price;
+  });
   const fx = await readEuroRate(env);
   items = items.map(item => Object.assign({}, item, {
     priceEgp: fx.rate > 0 ? Math.round(item.price * fx.rate) : 0
