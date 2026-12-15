@@ -1196,7 +1196,11 @@ button.metric.metric-btn .metric-go{position:absolute;inset-inline-end:10px;top:
 .bk-del:active{background:var(--red-soft);color:var(--red)}
 .bk-del:disabled{opacity:.5}
 @media (max-width:420px){
-  .bk-row{flex-wrap:wrap}
-  .bk-row-tx{flex:1 1 100%}
-  .bk-row .btn.small{flex:1 1 auto}
+  .bk-row{
+    display:grid;grid-template-columns:1fr auto;grid-template-areas:"tx tx" "go del";
+    gap:9px 10px;align-items:center;
+  }
+  .bk-row-tx{grid-area:tx}
+  .bk-row .btn.small{grid-area:go;justify-self:start;min-width:104px}
+  .bk-del{grid-area:del}
 }
