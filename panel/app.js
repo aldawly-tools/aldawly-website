@@ -2477,13 +2477,10 @@ function openProductPreview() {
   window.open("/product?id=" + encodeURIComponent(draft.id) + "&preview=1", "_blank");
 }
 
-window.addEventListener("message", event => {
-  if (event.origin !== location.origin) return;
-  const data = event.data || {};
-  if (data.source !== "dawly-preview" || !data.draft || !data.draft.fields) return;
+function applyPreviewDraft(draft) {
   const editor = state.editor;
-  if (!editor) return;
-  const fields = data.draft.fields;
+  if (!editor || !draft || !draft.fields) return;
+  const fields = draft.fields;
   const targets = { name: "#eName", desc: "#eDesc", specs: "#eSpecs", partNumber: "#ePartNumber", ean: "#eEan" };
   let changed = false;
   Object.keys(targets).forEach(key => {
@@ -2494,6 +2491,19 @@ window.addEventListener("message", event => {
     editor.product[key] = fields[key];
   });
   if (changed) { markDirty(); render(); }
+}
+
+/* التعديل في تاب المعاينة بيوصل من المسودة المحفوظة (storage) أو من رسالة مباشرة،
+   والاتنين بيكتبوا في نفس الخانات. */
+window.addEventListener("storage", event => {
+  if (event.key !== PREVIEW_DRAFT_KEY || !event.newValue) return;
+  try { applyPreviewDraft(JSON.parse(event.newValue)); } catch (error) { /* ignore */ }
+});
+window.addEventListener("message", event => {
+  if (event.origin !== location.origin) return;
+  const data = event.data || {};
+  if (data.source !== "dawly-preview") return;
+  applyPreviewDraft(data.draft);
 });
 
 async function runImport(setStatus) {
