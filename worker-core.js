@@ -1010,6 +1010,19 @@ async function handleProductPage(request, env) {
   const url = new URL(request.url);
   const id = url.searchParams.get("id");
   if (!id || id.length > 120) return productNotFoundResponse();
+  /* وضع المعاينة من لوحة الإدارة: المنتج لسه ماحفظش، فالصفحة بترندر في المتصفح من
+     مسودة محفوظة عند صاحب المتجر نفسه. مفيش كاش ولا فهرسة هنا. */
+  if (url.searchParams.get("preview") === "1") {
+    const previewUrl = new URL("/product.html", url.origin);
+    previewUrl.searchParams.set("id", id);
+    const previewAsset = await env.ASSETS.fetch(new Request(previewUrl.toString(), {method:"GET", headers:request.headers}));
+    if (!previewAsset.ok) return previewAsset;
+    return new Response(await previewAsset.text(), {status:200, headers:{
+      "content-type":"text/html; charset=utf-8",
+      "cache-control":"no-store",
+      "x-robots-tag":"noindex"
+    }});
+  }
   const cache = caches.default;
   const cacheKey = new Request(url.origin + url.pathname + "?id=" + encodeURIComponent(id), {method:"GET"});
   const cached = await cache.match(cacheKey);
