@@ -4401,8 +4401,9 @@ async function onRequestPost(context) {
   }
 
   /* لينك ملف PDF: كتالوج أو داتاشيت. بيتقرأ على السيرفر ويرجع بالعربي والإنجليزي/الألماني مع بعض. */
+  const wantedCategories = Array.isArray(payload && payload.categories) ? payload.categories.map(String) : [];
   if (!rawHtml && !rawText && target && isPdfTarget(target.toString())) {
-    return await importFromPdfLink(target.toString(), env);
+    return await importFromPdfLink(target.toString(), env, wantedCategories);
   }
 
   const attempts = [];
@@ -4486,12 +4487,15 @@ async function onRequestPost(context) {
   }
 
   const translated = await translateProduct(product, env);
+  /* القسم بيتاخد من لستة أقسامه هو، ومش بيتكتب في الكتالوج هنا: بيتحفظ بس لما هو يحفظ المنتج. */
+  const category = await suggestCategory(translated.product, wantedCategories, env);
   return json({
     ok: true,
     url: finalUrl || "",
     finalUrl: finalUrl || "",
     fetch: { via: via, attempts: attempts },
     product: translated.product,
+    category: category,
     translation: { ok: translated.ok, provider: translated.provider, error: translated.error || "" }
   }, 200);
 }
@@ -4751,13 +4755,62 @@ function detectListing(html, url) {
   return { isListing: isListing, count: count };
 }
 
+/* ------------------------ category suggestion ---------------------- */
+
+const CATEGORY_PROMPT = "أنت تصنّف منتج عدد ومستلزمات ورش على أقسام محل مصري. هتاخد اسم المنتج ووصفه ومواصفاته، وهتاخد لستة الأقسام الموجودة عند المحل. " +
+  "اختر قسم واحد من اللستة لو فيه قسم مناسب فعلاً، وإلا اقترح قسم جديد قصير بالعربي (من كلمة لكلمتين) بنفس أسلوب أسماء الأقسام الموجودة. " +
+  "أعد JSON فقط بالشكل: {\"category\":\"اسم القسم\",\"isNew\":true أو false}. ممنوع تختار قسم مش في اللستة وتسيب isNew=false. لو المنتج مش واضح خالص، اختار أقرب قسم عام في اللستة.";
+
+async function suggestCategory(product, categories, env) {
+  const key = env && (env.GEMINI_API_KEY || env.GOOGLE_API_KEY);
+  const list = (categories || []).map(function (item) { return String(item || "").trim(); }).filter(Boolean).slice(0, 80);
+  if (!key || !list.length) return null;
+  const info = [
+    "الاسم: " + String((product && (product.nameArabic || product.name)) || ""),
+    "الاسم الأصلي: " + String((product && product.name) || ""),
+    "الماركة: " + String((product && product.brand) || ""),
+    "الوصف: " + String((product && (product.descriptionArabic || product.description)) || "").slice(0, 700),
+    "المواصفات: " + ((product && (product.specsArabic && product.specsArabic.length ? product.specsArabic : product.specs)) || [])
+      .slice(0, 12).map(function (item) { return (item.label || "") + ": " + (item.value || ""); }).join(" | ").slice(0, 700),
+    "الأقسام الموجودة: " + list.join(" | ")
+  ].join("\n");
+  const models = ["gemini-3.8-flash", "gemini-2.5-flash"];
+  for (let attempt = 0; attempt < 2; attempt++) {
+    for (let index = 0; index < models.length; index++) {
+      try {
+        const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + models[index] + ":generateContent?key=" + encodeURIComponent(key), {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: CATEGORY_PROMPT + "\n\n" + info }] }],
+            generationConfig: { responseMimeType: "application/json", temperature: 0.1, maxOutputTokens: 200 }
+          }),
+          signal: timeoutSignal(25000)
+        });
+        if (!response.ok) continue;
+        const data = await response.json().catch(function () { return {}; });
+        const text = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts || [])
+          .map(function (part) { return part.text || ""; }).join("");
+        let parsed = null;
+        try { parsed = JSON.parse(text); } catch (error) { continue; }
+        const name = String((parsed && parsed.category) || "").trim();
+        if (!name) continue;
+        const existing = list.find(function (item) { return item === name; }) || list.find(function (item) { return item.replace(/\s+/g, "") === name.replace(/\s+/g, ""); });
+        if (existing) return { name: existing, isNew: false };
+        return { name: name.slice(0, 40), isNew: true };
+      } catch (error) { /* جرّب تاني */ }
+    }
+  }
+  return null;
+}
+
 /* --------------------------- PDF import ---------------------------- */
 
 function isPdfTarget(url) {
   return /\.pdf(?:$|[?#])/i.test(String(url || ""));
 }
 
-async function importFromPdfLink(url, env) {
+async function importFromPdfLink(url, env, categories) {
   let pdf;
   try {
     pdf = await fetchPdfBytes(url);
@@ -4811,6 +4864,7 @@ async function importFromPdfLink(url, env) {
     product: product,
     originalText: clean.slice(0, 4000),
     translatedText: translatedText.ok ? translatedText.text.slice(0, 4000) : "",
+    category: await suggestCategory(product, categories, env),
     translation: { ok: translatedText.ok, provider: translatedText.provider, error: translatedText.error || "", aiNote: translatedText.aiNote || "" }
   }, 200);
 }

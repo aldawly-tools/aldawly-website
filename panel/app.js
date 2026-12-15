@@ -1238,7 +1238,7 @@ function editorScreen() {
           '<datalist id="brandList">' + brandList.map(brand => '<option value="' + esc(brand) + '">').join("") + "</datalist>" +
           '<p class="brand-auto" id="brandAuto" hidden></p></div>' +
         '<div><label class="flabel" for="eCat">القسم</label><select class="finput" id="eCat">' +
-          '<option value="">بدون قسم</option>' + catOptions.map(cat => '<option value="' + esc(cat) + '"' + (String(product.cat || "") === cat ? " selected" : "") + ">" + esc(cat) + "</option>").join("") +
+          '<option value="">بدون قسم</option>' + catOptions.map(cat => '<option value="' + esc(cat) + '"' + (String(product.cat || "") === cat ? " selected" : "") + ">" + esc(cat) + (editor.newCategory === cat ? " (قسم جديد)" : "") + "</option>").join("") +
         "</select></div>" +
       "</div></div>" +
 
@@ -2458,6 +2458,8 @@ async function runImport(setStatus) {
     setStatus("حط لينك المنتج، أو افتح صفحة المنتج واعمل Ctrl+A ثم Ctrl+C والصقها هنا.", "err");
     return;
   }
+  /* أقسامه هو بتروح مع الطلب، والموديل يختار منها أو يقترح جديد — مفيش قسم بيتعمل هنا. */
+  if (body) body.categories = categories().map(item => item.name).filter(name => name && name !== "بدون قسم");
   state.busy = true;
   const button = $("#importBtn");
   if (button) button.disabled = true;
@@ -2492,11 +2494,19 @@ async function runImport(setStatus) {
     }
     editor.original = String(data.originalText || "").trim() || [imported.name, imported.description].filter(Boolean).join("\n\n");
     editor.translatedText = String(data.translatedText || "").trim();
+    if (!String(product.cat || "").trim() && data.category && data.category.name) {
+      product.cat = String(data.category.name);
+      editor.newCategory = data.category.isNew ? product.cat : "";
+      filled.push("القسم");
+    }
     editor.url = url;
     render();
     const node = $("#importStatus");
     const parts = [];
     parts.push(filled.length ? "تم جلب: " + filled.join(" و") + ". راجع كل خانة قبل الحفظ." : "الصفحة اتقرأت بس مفيش بيانات جديدة تتضاف للخانات الفاضية.");
+    if (data.category && data.category.name) {
+      parts.push("القسم: " + data.category.name + (data.category.isNew ? " (قسم جديد، هيتضاف لما تحفظ)" : "") + " — تقدر تغيّره من القائمة في البيانات.");
+    }
     if (data.kind === "pdf") {
       parts.unshift("الملف اتقرأ من PDF.");
       if (data.pdf && data.pdf.confident === false) parts.push("الملف مش صفحة منتج واحدة منظمة، فمليت الخانات اللي أنا متأكد منها بس. الترجمة العربية موجودة تحت في «شوف الترجمة العربية»، وتقدر تنسخ منها اللي يعجبك.");
