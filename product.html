@@ -3,7 +3,7 @@
 <head>
 <script src="/price-format.js?v=80fecabd"></script>
 
-<meta charset="utf-8"><script src="/theme.js?v=5"></script>
+<meta charset="utf-8"><script>/* الوضع الليلي ثابت: بنشيل أي أثر قديم لوضع النهار عند أي حد جرّبه */(function(){try{localStorage.removeItem("dawly-theme");}catch(e){}var h=document.documentElement;if(h.getAttribute("data-theme")==="day")h.removeAttribute("data-theme");if(h.id==="dawly-theme-root")h.removeAttribute("id");var rm=function(){var t=document.querySelectorAll(".theme-toggle");for(var i=0;i<t.length;i++)t[i].remove();var l=document.querySelectorAll('link[href*="theme.css"]');for(var j=0;j<l.length;j++)l[j].remove();};rm();document.addEventListener("DOMContentLoaded",rm);})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#12171c">
 <meta name="description" content="🔧 Precision Engineering Magazine Screwdriver – WÜRTH
@@ -962,7 +962,7 @@
   }
 }
 </style>
-<link rel="stylesheet" href="/theme.css?v=12">
+
 </head>
 <body class="v3 product-page" id="v3root">
 <header class="masthead">

@@ -4,7 +4,7 @@
 <head>
 <script src="/price-format.js?v=80fecabd"></script>
 <script src="/site-routing.js?v=92d220a5"></script>
-<meta charset="utf-8"><script src="/theme.js?v=5"></script>
+<meta charset="utf-8"><script>/* الوضع الليلي ثابت: بنشيل أي أثر قديم لوضع النهار عند أي حد جرّبه */(function(){try{localStorage.removeItem("dawly-theme");}catch(e){}var h=document.documentElement;if(h.getAttribute("data-theme")==="day")h.removeAttribute("data-theme");if(h.id==="dawly-theme-root")h.removeAttribute("id");var rm=function(){var t=document.querySelectorAll(".theme-toggle");for(var i=0;i<t.length;i++)t[i].remove();var l=document.querySelectorAll('link[href*="theme.css"]');for(var j=0;j<l.length;j++)l[j].remove();};rm();document.addEventListener("DOMContentLoaded",rm);})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b0d10">
 <meta name="robots" content="noindex,follow">
@@ -583,7 +583,7 @@ html body > aside#cartDrawer.cart-drawer{
 html body > aside#cartDrawer.cart-drawer.open{transform:translate3d(0,0,0) !important}
 html body > aside#cartDrawer.cart-drawer>.drawer-head,
 html body > aside#cartDrawer.cart-drawer>.cdhead{position:sticky !important;top:0 !important;z-index:4 !important;background:inherit !important}</style>
-<link rel="stylesheet" href="/theme.css?v=12">
+
 </head>
 <body>
 
