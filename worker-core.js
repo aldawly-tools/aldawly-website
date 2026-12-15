@@ -4336,6 +4336,9 @@ const handleImportProductLink = (() => {
 const MAX_BYTES = 2000000;
 const MAX_PASTE = 3000000;
 const PASTE_BASE = "https://pasted.invalid/";
+/* كتالوج أو داتاشيت بيوصل كـPDF. الحد 6 ميجا لأن موديل القراءة بيرفض أكبر من كده،
+   وأي ملف أكبر بيتقاله عليه صريح بدل ما الطلب يفشل من غير سبب مفهوم. */
+const PDF_MAX_BYTES = 6000000;
 // The keyless Google endpoint rejects a browser user agent (429), so this sends a
 // plain client user agent and reads the answer as a tool.
 const GOOGLE_UA = "curl/8.5.0";
@@ -4397,6 +4400,11 @@ async function onRequestPost(context) {
     return json({ ok: false, error: "الصق لينك المنتج، أو الصق صفحة المنتج نفسها في الخانة اللي تحت اللينك." }, 400);
   }
 
+  /* لينك ملف PDF: كتالوج أو داتاشيت. بيتقرأ على السيرفر ويرجع بالعربي والإنجليزي/الألماني مع بعض. */
+  if (!rawHtml && !rawText && target && isPdfTarget(target.toString())) {
+    return await importFromPdfLink(target.toString(), env);
+  }
+
   const attempts = [];
   let product = null;
   let via = "";
@@ -4426,6 +4434,10 @@ async function onRequestPost(context) {
       attempts.push({ via: "direct", status: page.status });
     } catch (error) {
       attempts.push({ via: "direct", status: (error && error.status) || 0 });
+      /* اللينك ممكن يبقى PDF من غير ما يكون آخره .pdf: النوع هو اللي بيقول. */
+      if (error && /pdf/i.test(String(error.message || ""))) {
+        return await importFromPdfLink(finalUrl, env);
+      }
       if (error && error.html) {
         page = { html: error.html, finalUrl: error.finalUrl || finalUrl, status: error.status || 0, via: "direct" };
       }
@@ -4737,6 +4749,306 @@ function detectListing(html, url) {
   const urlListing = /\/product-categories\/|\.cgid\b|\/collections\/[^/]+\/?$|\/(?:search|category|catalog|kategorie)\b/i.test(target);
   const isListing = urlListing || count >= 3 || (variantTable && count > 1);
   return { isListing: isListing, count: count };
+}
+
+/* --------------------------- PDF import ---------------------------- */
+
+function isPdfTarget(url) {
+  return /\.pdf(?:$|[?#])/i.test(String(url || ""));
+}
+
+async function importFromPdfLink(url, env) {
+  let pdf;
+  try {
+    pdf = await fetchPdfBytes(url);
+  } catch (error) {
+    const status = (error && error.status) || 0;
+    const blocked = status === 403 || status === 401 || status === 429 || status === 503;
+    return json({ ok: false, code: blocked ? "blocked" : "pdf-fetch", error: blocked
+      ? "الموقع بيرفض طلبات السيرفر للملف ده (كود " + status + "). نزّل الـPDF على جهازك، افتحه، وانسخ النص والصقه في الخانة اللي تحت اللينك."
+      : "تعذر فتح ملف الـPDF: " + (error && error.message ? error.message : "الموقع رفض الطلب.") }, 502);
+  }
+  if (!pdf.bytes || !pdf.bytes.byteLength) {
+    return json({ ok: false, code: "pdf-empty", error: "اللينك فتح ملف فاضي. راجع اللينك." }, 422);
+  }
+  if (pdf.bytes.byteLength > PDF_MAX_BYTES) {
+    return json({ ok: false, code: "pdf-big", error: "ملف الـPDF أكبر من 6 ميجا، ومش هينفع يتقرأ هنا. نزّله، افتح صفحة المنتج منه، والصق نصها في الخانة اللي تحت اللينك." }, 413);
+  }
+
+  /* الموديل بيقرا الـPDF نفسه (اسم، رقم قطعة، مواصفات، وترجمة عربي) في طلب واحد. */
+  const geminiKey = env && (env.GEMINI_API_KEY || env.GOOGLE_API_KEY);
+  if (geminiKey) {
+    const viaAi = await pdfViaGemini(pdf.bytes, geminiKey);
+    if (viaAi && viaAi.ok) return json(viaAi.body, 200);
+    if (viaAi && viaAi.body && viaAi.body.error && !viaAi.retryable) return json(viaAi.body, viaAi.status || 422);
+  }
+
+  /* من غير مفتاح: بنستخرج النص من الملف نفسه، والترجمة بالمترجم المجاني. */
+  const text = await pdfTextFromBytes(pdf.bytes);
+  const clean = tidyPdfText(text);
+  if (!clean) {
+    return json({ ok: false, code: "pdf-scan", error: "الملف ده صور مش نص (سكان)، فمفيش حاجة تتقرأ منه. خد سكرين شوت لصفحة المنتج واستخدم تحليل الصورة، أو الصق نص الصفحة في الخانة اللي تحت اللينك." }, 422);
+  }
+  const parsed = pdfProductFromText(clean);
+  if (parsed.multi > 1) {
+    return json({ ok: false, code: "listing", pdf: { productCount: parsed.multi, names: parsed.names.slice(0, 8) }, error: pdfManyMessage(parsed.multi, parsed.names) }, 422);
+  }
+  if (!parsed.name && !parsed.sku && !parsed.specs.length) {
+    return json({ ok: false, code: "pdf-empty", error: "الملف اتفتح بس مفيش بيانات منتج واضحة فيه. جرّب صفحة المنتج لوحدها كـPDF، أو الصق نصها." }, 422);
+  }
+  const translated = await translateProduct({
+    name: parsed.name, brand: parsed.brand, sku: parsed.sku, gtin: "", price: parsed.price, currency: "",
+    description: parsed.description, specs: parsed.specs, images: [], sourceUrl: url
+  }, env);
+  return json({
+    ok: true,
+    kind: "pdf",
+    url: url,
+    pdf: { productCount: 1, language: parsed.language },
+    product: translated.product,
+    originalText: clean.slice(0, 4000),
+    translation: { ok: translated.ok, provider: translated.provider, error: translated.error || "" }
+  }, 200);
+}
+
+function pdfManyMessage(count, names) {
+  const list = (names || []).filter(Boolean).slice(0, 5);
+  return "الملف ده فيه " + count + " منتجات مش منتج واحد" + (list.length ? " (زي: " + list.join("، ") + ")" : "") +
+    "، ومش هحط أول واحد منهم لوحده من غير ما تعرف. نزّل صفحة المنتج اللي عايزه لوحدها كـPDF، أو افتح صفحة المنتج على المتجر والصقها هنا.";
+}
+
+async function fetchPdfBytes(startUrl) {
+  let current = startUrl;
+  let referer = "";
+  for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
+    const headers = Object.assign({}, BROWSER_HEADERS, { accept: "application/pdf,*/*" });
+    if (referer) headers.referer = referer;
+    let response;
+    try {
+      response = await fetch(current, { redirect: "manual", headers: headers, signal: timeoutSignal(20000) });
+    } catch (error) {
+      const failure = new Error("تعذر الوصول للموقع.");
+      failure.status = 0;
+      throw failure;
+    }
+    if (response.status >= 300 && response.status < 400) {
+      const location = response.headers.get("location");
+      if (!location) throw new Error("الموقع حوّل الطلب بدون عنوان.");
+      const next = new URL(location, current);
+      if (!normalizeUrl(next.toString())) throw new Error("الموقع حوّل الطلب لعنوان غير مسموح.");
+      try { referer = new URL(current).origin + "/"; } catch (error) { referer = ""; }
+      current = next.toString();
+      continue;
+    }
+    if (!response.ok) {
+      const failure = new Error("الموقع رجّع خطأ " + response.status + ".");
+      failure.status = response.status;
+      throw failure;
+    }
+    const type = String(response.headers.get("content-type") || "").toLowerCase();
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    const looksPdf = type.indexOf("pdf") >= 0 || (bytes.length > 4 && String.fromCharCode(bytes[0], bytes[1], bytes[2], bytes[3]) === "%PDF");
+    if (!looksPdf) {
+      const failure = new Error("اللينك مش ملف PDF (نوع الملف: " + (type || "غير معروف") + ").");
+      failure.status = 415;
+      throw failure;
+    }
+    return { bytes: bytes, finalUrl: current };
+  }
+  throw new Error("الموقع حوّل الطلب مرات كتير.");
+}
+
+/* الـPDF بيخزّن النص جوه streams مضغوطة. بنفك الضغط ونقرا أوامر النص (Tj / TJ). */
+async function pdfTextFromBytes(bytes) {
+  const raw = latin1FromBytes(bytes);
+  const chunks = [];
+  let index = 0;
+  while (index < raw.length) {
+    const start = raw.indexOf("stream", index);
+    if (start < 0) break;
+    let dataStart = start + 6;
+    if (raw[dataStart] === "\r") dataStart++;
+    if (raw[dataStart] === "\n") dataStart++;
+    const end = raw.indexOf("endstream", dataStart);
+    if (end < 0) break;
+    const dictStart = raw.lastIndexOf("<<", start);
+    const dict = dictStart >= 0 ? raw.slice(dictStart, start) : "";
+    const slice = bytes.subarray(dataStart, end);
+    index = end + 9;
+    let data = null;
+    if (/FlateDecode/.test(dict)) data = await inflateBytes(slice);
+    else if (!/\/Filter/.test(dict)) data = slice;
+    if (!data || !data.byteLength) continue;
+    const content = latin1FromBytes(data);
+    if (!/\bTj\b|\bTJ\b/.test(content)) continue;
+    const text = pdfTextFromContent(content);
+    if (text) chunks.push(text);
+  }
+  return chunks.join("\n");
+}
+
+async function inflateBytes(slice) {
+  for (const format of ["deflate", "deflate-raw"]) {
+    try {
+      const stream = new Blob([slice]).stream().pipeThrough(new DecompressionStream(format));
+      return new Uint8Array(await new Response(stream).arrayBuffer());
+    } catch (error) { /* جرّب الصيغة التانية */ }
+  }
+  return null;
+}
+
+function latin1FromBytes(bytes) {
+  let out = "";
+  const step = 8192;
+  for (let index = 0; index < bytes.length; index += step) {
+    out += String.fromCharCode.apply(null, bytes.subarray(index, Math.min(index + step, bytes.length)));
+  }
+  return out;
+}
+
+function pdfTextFromContent(content) {
+  const out = [];
+  const re = /\((?:\\.|[^\\()])*\)|<[0-9A-Fa-f\s]+>|\bTd\b|\bTD\b|\bT\*\b|\bET\b/g;
+  let line = "";
+  let match;
+  while ((match = re.exec(content))) {
+    const token = match[0];
+    if (token === "Td" || token === "TD" || token === "T*" || token === "ET") {
+      if (line.trim()) out.push(line.trim());
+      line = "";
+      continue;
+    }
+    line += token.charAt(0) === "(" ? decodePdfString(token.slice(1, -1)) : decodePdfHex(token.slice(1, -1));
+  }
+  if (line.trim()) out.push(line.trim());
+  return out.join("\n");
+}
+
+function decodePdfString(value) {
+  return String(value)
+    .replace(/\\([nrtbf])/g, function (_, flag) { return ({ n: "\n", r: "\n", t: " ", b: "", f: "" })[flag] || ""; })
+    .replace(/\\([0-7]{1,3})/g, function (_, octal) { return String.fromCharCode(parseInt(octal, 8)); })
+    .replace(/\\([\\()])/g, "$1");
+}
+
+function decodePdfHex(value) {
+  const hex = String(value).replace(/[^0-9A-Fa-f]/g, "");
+  if (hex.length < 4) return "";
+  const codes = [];
+  for (let index = 0; index + 1 < hex.length; index += 2) codes.push(parseInt(hex.slice(index, index + 2), 16));
+  /* نص UTF-16BE: البايت الفردي بيتكرر صفر. غير كده CID ومش هيتقري من غير خريطة الخط. */
+  const zeroHeavy = codes.filter(function (code, position) { return position % 2 === 0 && code === 0; }).length;
+  if (zeroHeavy >= Math.floor(codes.length / 4)) {
+    let out = "";
+    for (let index = 0; index + 1 < codes.length; index += 2) out += String.fromCharCode((codes[index] << 8) | codes[index + 1]);
+    return out;
+  }
+  return codes.map(function (code) { return code >= 32 && code < 127 ? String.fromCharCode(code) : " "; }).join("");
+}
+
+/* سطور الـPDF بتيجي مقطّعة. بنلم السطور اللي شكلها نص حقيقي ونسيب الباقي. */
+function tidyPdfText(text) {
+  const lines = String(text || "").split(/\r?\n/).map(function (line) {
+    return line.replace(/[ \t]+/g, " ").replace(/[^\x20-\x7E\u00A0-\u024F\u0600-\u06FF]/g, "").trim();
+  }).filter(Boolean);
+  const good = lines.filter(function (line) {
+    const letters = (line.match(/[A-Za-zÀ-ÿا-ي]/g) || []).length;
+    return line.length >= 3 && letters >= Math.max(2, Math.floor(line.length * 0.4));
+  });
+  return good.join("\n").slice(0, 12000);
+}
+
+function pdfProductFromText(text) {
+  const lines = String(text || "").split("\n").map(function (line) { return line.trim(); }).filter(Boolean);
+  const joined = lines.join("\n");
+  const partPattern = /(?:Art(?:ikel)?[\s.-]?(?:Nr\.?|nummer)|Bestell[\s.-]?Nr\.?|Part\s*(?:No\.?|Number)|Item\s*(?:No\.?|Number)|Ref\.?|SKU)\s*[:.]?\s*([A-Za-z0-9][A-Za-z0-9.\-\/]{2,})/gi;
+  const hits = [];
+  let partMatch;
+  while ((partMatch = partPattern.exec(joined))) hits.push(partMatch[1]);
+  const sku = hits.length ? hits[0] : "";
+  const priceMatch = /(\d{1,3}(?:[.\s]\d{3})*(?:,\d{2})?|\d+[.,]\d{2})\s*(?:€|EUR)/i.exec(joined);
+  const brandLine = lines.find(function (line) { return /^[A-Z][A-Za-z0-9&.\- ]{2,24}$/.test(line) && line === line.toUpperCase(); }) || "";
+  const nameLine = lines.filter(function (line) { return line.length >= 8 && line.length <= 120 && /[A-Za-zÀ-ÿ]/.test(line); })
+    .sort(function (a, b) { return b.length - a.length; })[0] || "";
+  const specs = [];
+  lines.forEach(function (line) {
+    const split = /^([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ0-9 .\-\/()]{1,40})\s*[:\u2013-]\s*(.{1,90})$/.exec(line);
+    if (split && specs.length < 20) specs.push({ label: split[1].trim(), value: split[2].trim() });
+  });
+  const description = lines.filter(function (line) { return line.length >= 40; }).slice(0, 6).join("\n");
+  const language = /[äöüßÄÖÜ]/.test(joined) ? "de" : "en";
+  const names = lines.filter(function (line) { return /^[A-Z0-9][A-Za-z0-9 .\-\/]{6,60}$/.test(line); }).slice(0, 8);
+  return { name: nameLine, brand: brandLine, sku: sku, price: priceMatch ? priceMatch[0] : "", description: description, specs: specs, language: language, multi: hits.length, names: names };
+}
+
+const PDF_AI_PROMPT = "أنت بتقرا ملف PDF لمنتج من متجر عدد ومستلزمات ورش. اقرا الملف كله وأعد JSON فقط بالشكل ده: " +
+  "{\"language\":\"de|en|other\",\"productCount\":رقم,\"products\":[{\"name\":\"\",\"brand\":\"\",\"partNumber\":\"\",\"description\":\"\",\"specs\":[{\"label\":\"\",\"value\":\"\"}],\"nameArabic\":\"\",\"descriptionArabic\":\"\",\"specsArabic\":[{\"label\":\"\",\"value\":\"\"}]}]}. " +
+  "productCount هو عدد المنتجات المختلفة اللي في الملف فعلاً. لو الملف فيه منتج واحد بس، حط 1 وسيب products فيها عنصر واحد. " +
+  "ممنوع تخترع أي رقم أو مقاس أو مواصفة مش مكتوبة في الملف. لو معلومة مش موجودة سيبها فاضية. " +
+  "name و specs باللغة الأصلية زي ما هي في الملف، و nameArabic و descriptionArabic و specsArabic بالعربي المصري اللي بتكتبه محلات العدد. ";
+
+async function pdfViaGemini(bytes, key) {
+  let response;
+  try {
+    response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(key), {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: PDF_AI_PROMPT }, { inline_data: { mime_type: "application/pdf", data: base64FromBytes(bytes) } }] }],
+        generationConfig: { responseMimeType: "application/json", temperature: 0.1, maxOutputTokens: 2048 }
+      }),
+      signal: timeoutSignal(45000)
+    });
+  } catch (error) {
+    return { ok: false, retryable: true, body: { ok: false, error: "خدمة قراءة الـPDF مش متاحة دلوقتي." }, status: 502 };
+  }
+  const data = await response.json().catch(function () { return {}; });
+  if (!response.ok) {
+    console.error("Gemini PDF read failed", response.status);
+    return { ok: false, retryable: true, body: { ok: false, error: "خدمة قراءة الـPDF رجّعت خطأ " + response.status + "." }, status: 502 };
+  }
+  const text = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts || [])
+    .map(function (part) { return part.text || ""; }).join("");
+  let parsed = null;
+  try { parsed = JSON.parse(text); } catch (error) { return { ok: false, retryable: true, body: { ok: false, error: "رد قراءة الـPDF مش مفهوم." }, status: 502 }; }
+  const products = Array.isArray(parsed.products) ? parsed.products : [];
+  const count = Math.max(Number(parsed.productCount) || products.length, products.length);
+  const names = products.map(function (item) { return String(item && (item.name || item.nameArabic) || "").trim(); }).filter(Boolean);
+  if (count > 1) {
+    return { ok: false, body: { ok: false, code: "listing", pdf: { productCount: count, names: names.slice(0, 8) }, error: pdfManyMessage(count, names) }, status: 422 };
+  }
+  const first = products[0] || {};
+  const specs = Array.isArray(first.specs) ? first.specs : [];
+  const specsArabic = Array.isArray(first.specsArabic) ? first.specsArabic : [];
+  const product = {
+    name: String(first.name || "").trim(),
+    nameArabic: String(first.nameArabic || "").trim(),
+    brand: String(first.brand || "").trim(),
+    sku: String(first.partNumber || "").trim(),
+    gtin: "",
+    price: "",
+    currency: "",
+    description: String(first.description || "").trim(),
+    descriptionArabic: String(first.descriptionArabic || "").trim(),
+    specs: specs.slice(0, 20).map(function (item) { return { label: String(item && item.label || "").trim(), value: String(item && item.value || "").trim() }; }).filter(function (item) { return item.label || item.value; }),
+    specsArabic: specsArabic.slice(0, 20).map(function (item) { return { label: String(item && item.label || "").trim(), value: String(item && item.value || "").trim() }; }).filter(function (item) { return item.label || item.value; }),
+    images: [],
+    sourceUrl: ""
+  };
+  if (!product.name && !product.sku && !product.specs.length && !product.description) {
+    return { ok: false, body: { ok: false, code: "pdf-empty", error: "الملف اتقرأ بس مفيش بيانات منتج واضحة فيه. جرّب صفحة المنتج لوحدها كـPDF، أو الصق نصها." }, status: 422 };
+  }
+  return {
+    ok: true,
+    body: {
+      ok: true,
+      kind: "pdf",
+      pdf: { productCount: 1, language: String(parsed.language || "") },
+      product: product,
+      originalText: [product.name, product.description].filter(Boolean).join("\n\n"),
+      translation: { ok: true, provider: "gemini", error: "" }
+    }
+  };
 }
 
 function listingMessage(count) {
@@ -5511,10 +5823,11 @@ async function translateWithAi(text, provider, env) {
 
 async function translateWithMyMemory(text) {
   const chunks = chunkText(text, 450).slice(0, 12);
+  const source = guessSourceLanguage(text);
   const parts = [];
   for (let index = 0; index < chunks.length; index++) {
     const chunk = chunks[index];
-    const response = await fetch("https://api.mymemory.translated.net/get?q=" + encodeURIComponent(chunk) + "&langpair=en|ar", {
+    const response = await fetch("https://api.mymemory.translated.net/get?q=" + encodeURIComponent(chunk) + "&langpair=" + source + "|ar", {
       signal: timeoutSignal(12000)
     });
     if (!response.ok) throw new Error("MyMemory " + response.status);
@@ -5524,6 +5837,15 @@ async function translateWithMyMemory(text) {
     parts.push(decodeEntities(String(translated)).trim());
   }
   return parts.join("\n");
+}
+
+/* المترجم المجاني لازم يعرف لغة الأصل: كتالوجات المتاجر الأوروبية ألماني أو إنجليزي. */
+function guessSourceLanguage(text) {
+  const value = String(text || "");
+  if (/[äöüßÄÖÜ]/.test(value)) return "de";
+  const german = (value.match(/\b(?:und|für|mit|ohne|Stück|Größe|Gewicht|Material|Ausführung|Lieferumfang|aus|der|die|das)\b/gi) || []).length;
+  const english = (value.match(/\b(?:and|for|with|without|piece|size|weight|material|type|from|the)\b/gi) || []).length;
+  return german > english ? "de" : "en";
 }
 
 function chunkText(text, limit) {

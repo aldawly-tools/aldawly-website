@@ -1207,9 +1207,9 @@ function editorScreen() {
       '<div class="form-col">' +
     '<div class="card-block import-card" data-block="import">' +
       '<h2>جيب البيانات من لينك</h2>' +
-      '<p class="hint">حط لينك صفحة المنتج من أي متجر، وهنجيب الاسم والسعر والصور والوصف ونحطهم في الخانات الفاضية بس. اللي كتبته بنفسك مش بيتغير.</p>' +
+      '<p class="hint">حط لينك صفحة المنتج من أي متجر، أو لينك ملف PDF (كتالوج أو داتاشيت)، وهنجيب الاسم ورقم القطعة والصور والوصف والمواصفات ونحطهم في الخانات الفاضية بس. اللي كتبته بنفسك مش بيتغير. ملف الـPDF بيترجم كمان: العربي بيتحط في الخانات، والأصل بتلاقيه تحت.</p>' +
       '<p class="hint">افتح صفحة المنتج في المتصفح، اضغط Ctrl+A بعدين Ctrl+C، والصقها تحت. أو حط اللينك على طول لو الصفحة بتفتح.</p>' +
-      '<label class="flabel" for="impUrl">رابط المنتج</label>' +
+      '<label class="flabel" for="impUrl">رابط المنتج أو ملف PDF</label>' +
       '<input class="finput ltr" id="impUrl" dir="ltr" inputmode="url" autocomplete="off" placeholder="https://..." value="' + esc(editor.url || "") + '">' +
       '<label class="flabel" for="impPaste">أو الصق صفحة المنتج</label>' +
       '<textarea class="finput" id="impPaste" rows="3" placeholder="الصق هنا بالـ Ctrl+V"></textarea>' +
@@ -2481,17 +2481,19 @@ async function runImport(setStatus) {
       product.specs = specs.map(item => String(item.label || "مواصفة") + ": " + String(item.value || "")).join("\n");
       filled.push("المواصفات");
     }
+    if (!String(product.partNumber || "").trim() && imported.sku && $("#ePartNumber")) { product.partNumber = String(imported.sku).trim(); filled.push("رقم القطعة"); }
     if (Array.isArray(imported.images) && imported.images.length) {
       editor.imported = imported.images.slice(0, 8);
       if (!editor.imageUrl) editor.imageUrl = editor.imported[0];
       filled.push("الصور");
     }
-    editor.original = [imported.name, imported.description].filter(Boolean).join("\n\n");
+    editor.original = String(data.originalText || "").trim() || [imported.name, imported.description].filter(Boolean).join("\n\n");
     editor.url = url;
     render();
     const node = $("#importStatus");
     const parts = [];
     parts.push(filled.length ? "تم جلب: " + filled.join(" و") + ". راجع كل خانة قبل الحفظ." : "الصفحة اتقرأت بس مفيش بيانات جديدة تتضاف للخانات الفاضية.");
+    if (data.kind === "pdf") parts.unshift("الملف اتقرأ من PDF.");
     if (data.translation && data.translation.ok === false) parts.push("الترجمة مش متاحة دلوقتي، فالنص الأصلي اتحط زي ما هو.");
     if (imported.price) parts.push("السعر على الصفحة: " + imported.price + " — سعر المتجر صاحب الصفحة، مش سعرك، فمش اتحط في خانة السعر.");
     else parts.push("السعر مش منشور على الصفحة.");
