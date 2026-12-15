@@ -5833,6 +5833,7 @@ async function translateWithAi(text, provider, env) {
        الترجمة تفشل كلها. gemini-2.0-flash كان بيوقع كده بالظبط. */
     const models = [env.GEMINI_TRANSLATE_MODEL, "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"].filter(Boolean);
     let lastStatus = 0;
+    let lastDetail = "";
     for (let index = 0; index < models.length; index++) {
       const model = models[index];
       const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(key), {
@@ -5847,34 +5848,51 @@ async function translateWithAi(text, provider, env) {
       });
       if (!response.ok) {
         lastStatus = response.status;
+        const detail = await response.text().catch(function () { return ""; });
+        lastDetail = (model + " " + response.status + " " + String(detail || "").replace(/\s+/g, " ").slice(0, 220));
         if (response.status === 404) continue;
-        throw new Error("AI " + response.status);
+        throw new Error("AI " + response.status + " " + String(detail || "").replace(/\s+/g, " ").slice(0, 220));
       }
       const data = await response.json();
       const parts = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts;
       return Array.isArray(parts) ? parts.map(function (item) { return item.text || ""; }).join("").trim() : "";
     }
-    throw new Error("AI " + (lastStatus || 404));
+    throw new Error("AI " + (lastStatus || 404) + " " + lastDetail);
   }
   return "";
+}
+
+async function myMemoryRequest(chunk, source, viaProxy) {
+  const query = "https://api.mymemory.translated.net/get?q=" + encodeURIComponent(chunk) + "&langpair=" + source + "|ar";
+  /* لما الموقع بيرفض IP الوركر، بنعدي الطلب من نفس البروكسي اللي بنستخدمه للصفحات المحجوبة. */
+  const target = viaProxy ? "https://api.allorigins.win/raw?url=" + encodeURIComponent(query) : query;
+  const response = await fetch(target, { headers: { "user-agent": UA }, signal: timeoutSignal(viaProxy ? 22000 : 12000) });
+  if (!response.ok) throw new Error("MyMemory " + response.status);
+  const data = await response.json();
+  const translated = data && data.responseData && data.responseData.translatedText;
+  if (!translated) throw new Error("رد فارغ من المترجم");
+  if (/MYMEMORY WARNING|QUERY LENGTH LIMIT|INVALID LANGUAGE|USED ALL AVAILABLE/i.test(String(translated))) {
+    throw new Error("MyMemory: " + String(translated).replace(/\s+/g, " ").slice(0, 120));
+  }
+  return decodeEntities(String(translated)).trim();
 }
 
 async function translateWithMyMemory(text) {
   const chunks = chunkText(text, 450).slice(0, 12);
   const source = guessSourceLanguage(text);
-  const parts = [];
-  for (let index = 0; index < chunks.length; index++) {
-    const chunk = chunks[index];
-    const response = await fetch("https://api.mymemory.translated.net/get?q=" + encodeURIComponent(chunk) + "&langpair=" + source + "|ar", {
-      signal: timeoutSignal(12000)
-    });
-    if (!response.ok) throw new Error("MyMemory " + response.status);
-    const data = await response.json();
-    const translated = data && data.responseData && data.responseData.translatedText;
-    if (!translated) throw new Error("رد فارغ من المترجم");
-    parts.push(decodeEntities(String(translated)).trim());
+  let lastError = "";
+  for (const viaProxy of [false, true]) {
+    try {
+      const parts = [];
+      for (let index = 0; index < chunks.length; index++) {
+        parts.push(await myMemoryRequest(chunks[index], source, viaProxy));
+      }
+      if (parts.length) return parts.join("\n");
+    } catch (error) {
+      lastError = (error && error.message) || "failed";
+    }
   }
-  return parts.join("\n");
+  throw new Error("MyMemory رفض الطلب من السيرفر ومن البروكسي: " + lastError);
 }
 
 /* المترجم المجاني لازم يعرف لغة الأصل: كتالوجات المتاجر الأوروبية ألماني أو إنجليزي. */
