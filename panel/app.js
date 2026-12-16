@@ -28,7 +28,7 @@ function fxDateLabel(raw) {
   const parsed = new Date(String(raw || ""));
   if (isNaN(parsed.getTime())) return "";
   try {
-    return new Intl.DateTimeFormat("ar-EG", { day: "numeric", month: "long", year: "numeric" }).format(parsed);
+    return new Intl.DateTimeFormat("ar-EG-u-nu-latn", { day: "numeric", month: "long", year: "numeric" }).format(parsed);
   } catch (_) { return parsed.toISOString().slice(0, 10); }
 }
 async function loadFxRates() {
@@ -64,7 +64,11 @@ function fxRender() {
   const amount = Number(String((document.getElementById("fxAmount") || {}).value || "").replace(",", "."));
   const currency = String((document.getElementById("fxCur") || {}).value || "EUR");
   const rate = Number(fxRatesCache[currency] || 0);
-  const rateLine = "سعر الصرف: 1 " + (FX_CURRENCY_NAMES[currency] || currency) + " = " + money(rate) + " ج.م" +
+  /* سعر الصرف بخانتين عشريتين: تقريبه لجنيه كامل بيفرق في الحسبة. */
+  let rateText = "";
+  try { rateText = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(rate); }
+  catch (_) { rateText = String(rate); }
+  const rateLine = "سعر الصرف: 1 " + (FX_CURRENCY_NAMES[currency] || currency) + " = " + rateText + " ج.م" +
     (fxRatesCache.dateLabel ? " · تحديث " + fxRatesCache.dateLabel : "");
   if (!(amount > 0)) {
     box.innerHTML = '<p class="hint">' + esc(rateLine) + "</p>";
