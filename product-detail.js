@@ -63,6 +63,17 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       if (head.children.length) art.insertBefore(head, art.firstElementChild);
     }
 
+    /* رقم المصنع بيتحط تحت الاسم في كل مرة، مش مرة واحدة وقت بناء الهيدر: المنتج بترسم
+       الأول من غير الرقم وبعدين بترسم تاني لما الكتالوج يوصل، فالرقم كان بيفضل في مكانه
+       القديم جوه بلوك التفاصيل (آخر الصفحة على الموبايل). */
+    var headNow = art.querySelector('.dy-pd-head');
+    var idChips = info.querySelector('.detail-id-chips');
+    if (headNow && idChips && idChips.parentElement !== headNow) {
+      var viewsNow = headNow.querySelector('.product-view-count');
+      if (viewsNow) headNow.insertBefore(idChips, viewsNow);
+      else headNow.appendChild(idChips);
+    }
+
     var specsCol = art.querySelector('.product-specs-column');
     if (specsCol && !info.contains(specsCol)) {
       var actions = info.querySelector('.product-detail-actions');
