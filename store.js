@@ -172,7 +172,9 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
        naming is fixed, and a miss costs a free 404 on Pages instead of a function call.
        The error hook below swaps it to the proxy for an image uploaded since the export. */
     if (/^[A-Za-z0-9]+_\d+_\d+$/.test(key)) {
-      return "/assets/products/" + encodeURIComponent(key) + ".webp";
+      /* الكارت بياخد المصغّر (حوالي 9 كيلو بدل 32) عشان الشبكة البطيئة تفتح بسرعة.
+         لو المصغّر مش موجود، هاندلر الخطأ تحت بيرجع للأصل ثم للبروكسي. */
+      return "/assets/products/thumbs/" + encodeURIComponent(key) + ".webp";
     }
     return "/fb-product-image?id=" + encodeURIComponent(key);
   }
@@ -183,10 +185,16 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     const image = event.target;
     if (!image || image.tagName !== "IMG") return;
     const source = String(image.currentSrc || image.src || "");
-    const match = source.match(/\/assets\/products\/([^/?#]+)\.webp/);
+    const match = source.match(/\/assets\/products\/(?:thumbs\/)?([^/?#]+)\.webp/);
     if (!match || image.dataset.imageProxyTried === "1") return;
+    const key = decodeURIComponent(match[1]);
+    if (source.indexOf("/thumbs/") >= 0) {
+      /* مفيش مصغّر لهذا المنتج: نجيب الأصل قبل ما نروح للبروكسي. */
+      image.src = "/assets/products/" + encodeURIComponent(key) + ".webp";
+      return;
+    }
     image.dataset.imageProxyTried = "1";
-    image.src = "/fb-product-image?id=" + encodeURIComponent(decodeURIComponent(match[1]));
+    image.src = "/fb-product-image?id=" + encodeURIComponent(key);
   }, true);
 
   function showProductImageFallback(image) {
