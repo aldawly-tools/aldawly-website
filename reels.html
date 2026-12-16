@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0b0f14">
+<title>ريلز الدولى</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:#0b0f14;color:#e9eef4;font-family:Cairo,Tahoma,system-ui,sans-serif;height:100%;overscroll-behavior-y:contain}
+  #feed{height:100vh;height:100dvh;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none}
+  #feed::-webkit-scrollbar{display:none}
+  .reel{position:relative;height:100vh;height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#05080b}
+  .reel video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#05080b}
+  .shade{position:absolute;inset:0;background:linear-gradient(to top,rgba(5,8,11,.92) 0%,rgba(5,8,11,.35) 32%,rgba(5,8,11,0) 55%,rgba(5,8,11,.55) 100%);pointer-events:none}
+  .wordmark{position:fixed;top:0;right:0;left:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:14px 16px;pointer-events:none;background:linear-gradient(to bottom,rgba(5,8,11,.75),rgba(5,8,11,0))}
+  .wordmark b{font-size:26px;font-weight:900;color:#e11d2a;letter-spacing:-.5px;text-shadow:0 2px 10px rgba(0,0,0,.5)}
+  .info{position:absolute;right:0;left:0;bottom:0;z-index:10;padding:0 18px calc(26px + env(safe-area-inset-bottom))}
+  .cat{font-size:12.5px;font-weight:800;color:#ff6b73;margin:0 0 7px;letter-spacing:.3px}
+  .name{font-size:19px;font-weight:900;line-height:1.4;margin:0 0 16px;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+  .row{display:flex;align-items:center;gap:10px}
+  .order{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#d71920;color:#fff;border:0;border-radius:14px;padding:15px 18px;font-family:inherit;font-size:16px;font-weight:900;text-decoration:none;box-shadow:0 8px 22px rgba(215,25,32,.32)}
+  .sound{flex:none;width:52px;height:52px;border-radius:14px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);color:#fff;font-size:19px;display:inline-flex;align-items:center;justify-content:center;backdrop-filter:blur(6px)}
+  .tap{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;border:0;background:none;padding:0;cursor:pointer}
+  .tap span{width:74px;height:74px;border-radius:50%;background:rgba(215,25,32,.92);color:#fff;font-size:26px;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 30px rgba(0,0,0,.45);transition:opacity .2s,transform .2s}
+  .reel.is-playing .tap span{opacity:0;transform:scale(.8)}
+  .hint{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));left:0;right:0;z-index:20;text-align:center;font-size:11.5px;font-weight:700;color:rgba(233,238,244,.55);pointer-events:none}
+</style>
+</head>
+<body>
+<div class="wordmark"><b>الدولى</b></div>
+<div id="feed"></div>
+<div class="hint">اسحب لأعلى للمنتج التالى · دوس على الفيديو للصوت</div>
+<script>
+(function () {
+  var REELS = [
+    { id: "186", file: "reels/a.mp4", poster: "reels/a.jpg" },
+    { id: "200", file: "reels/b.mp4", poster: "reels/b.jpg" },
+    { id: "181", file: "reels/c.mp4", poster: "reels/c.jpg" }
+  ];
+  var feed = document.getElementById("feed");
+
+  function esc(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+
+  function screen(reel, product) {
+    var name = product ? product.name : "منتج الدولى";
+    var cat = product ? (product.cat || product.catGroup || "عدد وأدوات") : "عدد وأدوات";
+    var el = document.createElement("section");
+    el.className = "reel";
+    el.innerHTML =
+      '<video src="' + reel.file + '" poster="' + reel.poster + '" muted loop playsinline preload="metadata" aria-label="' + esc(name) + '"></video>' +
+      '<div class="shade"></div>' +
+      '<button class="tap" type="button" aria-label="تشغيل الفيديو"><span>▶</span></button>' +
+      '<div class="info">' +
+        '<p class="cat">' + esc(cat) + '</p>' +
+        '<p class="name">' + esc(name) + '</p>' +
+        '<div class="row">' +
+          '<a class="order" href="/product?id=' + encodeURIComponent(reel.id) + '">اطلب</a>' +
+          '<button class="sound" type="button" aria-label="الصوت">🔇</button>' +
+        '</div>' +
+      '</div>';
+    return el;
+  }
+
+  function wire(el) {
+    var video = el.querySelector("video");
+    var tap = el.querySelector(".tap");
+    var sound = el.querySelector(".sound");
+    function toggleSound() {
+      video.muted = !video.muted;
+      sound.textContent = video.muted ? "🔇" : "🔊";
+      if (!video.muted) video.play().catch(function () {});
+    }
+    tap.addEventListener("click", function () {
+      el.classList.add("is-playing");
+      video.play().catch(function () {});
+    });
+    sound.addEventListener("click", function (event) { event.stopPropagation(); toggleSound(); });
+    video.addEventListener("click", toggleSound);
+  }
+
+  fetch("/api/catalog", { cache: "no-store" })
+    .then(function (r) { return r.json(); })
+    .then(function (payload) {
+      var list = (payload && payload.products) || [];
+      var byId = {};
+      list.forEach(function (p) { byId[String(p.id)] = p; });
+      REELS.forEach(function (reel) {
+        var el = screen(reel, byId[reel.id]);
+        feed.appendChild(el);
+        wire(el);
+      });
+      observe();
+    })
+    .catch(function () {
+      REELS.forEach(function (reel) { var el = screen(reel, null); feed.appendChild(el); wire(el); });
+      observe();
+    });
+
+  function observe() {
+    var videos = [].slice.call(feed.querySelectorAll("video"));
+    if (!("IntersectionObserver" in window)) {
+      videos.forEach(function (v) { v.play().catch(function () {}); });
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        var video = entry.target;
+        if (entry.intersectionRatio > 0.6) {
+          video.play().catch(function () {});
+          video.closest(".reel").classList.add("is-playing");
+        } else {
+          video.pause();
+          video.closest(".reel").classList.remove("is-playing");
+        }
+      });
+    }, { threshold: [0, 0.6, 1] });
+    videos.forEach(function (v) { io.observe(v); });
+  }
+})();
+</script>
+</body>
+</html>
