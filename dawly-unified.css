@@ -11791,8 +11791,13 @@ html body#v3root#v3root#v3root header.masthead .head-action.qs-wa>span,html body
 /* card add-to-cart row, same as the home page cards */
 html body#v3root#v3root#v3root .product-card .card-cart-actions{display:flex!important;align-items:stretch!important;gap:6px!important;margin-top:auto!important}
 html body#v3root#v3root#v3root .product-card .card-cart-actions .dy-card-buy{flex:0 0 38px!important;width:38px!important;height:36px!important;min-height:36px!important;min-width:0!important;padding:0!important;margin:0!important;border:1px solid #2a333d!important;border-radius:11px!important;background:#e11d26!important;color:#fff!important;font-size:0!important;line-height:1!important;display:grid!important;place-items:center!important;box-shadow:none!important}
-html body#v3root#v3root#v3root .product-card .card-cart-actions .dy-card-buy::before{content:'+';font:900 20px/1 Cairo,Arial,sans-serif;color:#fff}
-html body#v3root#v3root#v3root .product-card .card-cart-actions .dy-card-buy>span{display:none!important}
+html body#v3root#v3root#v3root .product-card .card-cart-actions .dy-card-buy:not(.is-ask)::before{content:'+';font:900 20px/1 Cairo,Arial,sans-serif;color:#fff}
+html body#v3root#v3root#v3root .product-card .card-cart-actions .dy-card-buy:not(.is-ask)>span{display:none!important}
+/* المنتج اللي مالوش سعر مش بيتضاف للسلة، وكان زراره بياخد شكل «+» أحمر مع إنه بيفتح
+   صفحة المنتج أو واتساب — يعني علامة إضافة سلة بتعمل حاجة تانية. دلوقتي علامة «+»
+   بقت للزرار اللي بيضيف فعلاً بس، والمنتج اللي سعره عند الاستفسار بيبقى له زرار «اطلب»
+   لوحده. أول ما السعر يتحط، الزرار الأحمر بيرجع لوحده. */
+html body#v3root#v3root#v3root .product-card .card-cart-actions .dy-card-buy.is-ask{display:none!important}
 html body#v3root#v3root#v3root .product-card .card-cart-actions .dy-card-wa{flex:1 1 auto!important;height:36px!important;min-height:36px!important;border:1px solid #2a333d!important;border-radius:11px!important;background:#1a2128!important;color:#eef1f4!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;padding:0 8px!important}
 html body#v3root#v3root#v3root .product-card .card-cart-actions .dy-card-wa svg{width:16px!important;height:16px!important;color:#eef1f4!important}
 html body#v3root#v3root#v3root .product-card .card-cart-actions .dy-card-wa::after{content:'اطلب';font:800 11.5px/1 Cairo,Arial,sans-serif;color:#eef1f4}

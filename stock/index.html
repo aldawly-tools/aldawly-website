@@ -27,5 +27,5 @@ function download(name,data,type){let a=document.createElement('a'),u=URL.create
 function exportCSV(){let rows=[['code','name','brand','unit','qty','buy','sell','min'],...db.items.map(p=>[p.code,p.name,p.brand,p.unit,p.qty,p.buy,p.sell,p.min])];download('dawly-stock.csv','\\uFEFF'+rows.map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(',')).join('\\n'),'text/csv;charset=utf-8')}
 function importCSV(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{let lines=r.result.replace(/^\\uFEFF/,'').split(/\\r?\\n/).slice(1);let added=0;for(let line of lines){let a=line.split(',').map(x=>x.replace(/^"|"$/g,''));let [code,name,brand,unit,qty,buy,sell,min]=a;if(code&&name&&!db.items.some(p=>p.code===code)){db.items.push({id:crypto.randomUUID(),code,name,brand,unit:unit||'قطعة',qty:n(qty),buy:n(buy),sell:n(sell),min:n(min)});added++}}save();msg('تم استيراد '+added+' صنف')};r.readAsText(f);e.target.value=''}
 draw();
-</script><script src="/scroll-chrome.js?v=fe15d6d8" defer></script>
+</script><script src="/scroll-chrome.js?v=381c4b18" defer></script>
 </body></html>
