@@ -12432,3 +12432,10 @@ html body > aside#cartDrawer.cart-drawer>.cdhead{position:sticky !important;top:
   font-size:34px !important;color:#fff !important;text-shadow:0 2px 10px rgba(0,0,0,.55) !important;
   background:rgba(12,14,17,.28) !important;
 }
+
+/* صفحة المنتج على الموبايل: الصورة تطلع فوق الاسم والسعر. كانت بتقع بعد كل التفاصيل
+   فالمستخدم بيفتح المنتج ومايشوفش صورته خالص في أول شاشة. */
+@media screen and (max-width:1000px){
+  body .product-detail-layout{display:flex!important;flex-direction:column!important}
+  body .product-detail-layout>.product-gallery-column{order:-1!important;width:100%!important}
+}

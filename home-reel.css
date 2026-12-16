@@ -86,3 +86,9 @@
   .vhero .vframe{aspect-ratio:4/3;border-radius:14px}
   .vhero .vfill{filter:blur(20px) brightness(.42) saturate(1.15);transform:scale(1.22)}
 }
+
+/* الحجم بيتثبت بأهمية عالية: قواعد قديمة على نفس العنصر بتسيب عرض 203px */
+body .vhero .vframe{width:100%!important;max-width:1120px!important;height:auto!important;aspect-ratio:16/9!important}
+@media (max-width:700px){
+  body .vhero .vframe{width:100%!important;max-width:100%!important;aspect-ratio:4/3!important}
+}
