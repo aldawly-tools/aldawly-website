@@ -12444,3 +12444,14 @@ html body > aside#cartDrawer.cart-drawer>.cdhead{position:sticky !important;top:
   body .product-detail-layout{display:flex!important;flex-direction:column!important}
   body .product-detail-layout>.product-gallery-column{order:-1!important;width:100%!important}
 }
+
+/* قائمة الأقسام في الهيدر: كانت بتبقى مربعات بيضاء والنص فاتح فوقها، يعني مش مقروءة. */
+html body#v3root#v3root#v3root .header-category-menu a,
+html body#v3root#v3root#v3root .header-brands-menu.header-category-menu a{
+  background:transparent!important;border-color:#2a333d!important;color:var(--ald-text)!important}
+html body#v3root#v3root#v3root .header-category-menu a:hover,
+html body#v3root#v3root#v3root .header-brands-menu.header-category-menu a:hover{
+  background:#1a2128!important;border-color:var(--ald-accent)!important;color:#fff!important}
+/* حالة التحميل في شبكة المنتجات */
+@keyframes dy-spin{to{transform:rotate(360deg)}}
+.catalog-spinner{width:16px;height:16px;border-radius:50%;border:2px solid rgba(147,160,173,.35);border-top-color:#e11d26;display:inline-block;animation:dy-spin .8s linear infinite}

@@ -2,6 +2,9 @@
 var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberFormat(l || "en-US", { maximumFractionDigits: 0 }).format(Math.round(Number(n) || 0)); }, after: function (b, p) { var q = Math.max(0, Math.min(90, Number(p) || 0)); return q ? Math.round(Number(b) * (1 - q / 100)) : Number(b); } };
 (() => {
   let products = Array.isArray(window.DAWLY_PRODUCTS) ? window.DAWLY_PRODUCTS : [];
+  /* الكتالوج لسه مجاش؟ العميل يشوف «بيتم تحميل المنتجات» بدل «لا توجد منتجات مطابقة»
+     اللي كانت بتظهر وتختفي في أول ثانية. */
+  let catalogReady = products.length > 0;
   const isHomePage = document.querySelector('main[data-page="home"]') !== null;
   const grid = document.getElementById("productGrid");
   const offersSection = document.getElementById("homeOffers");
@@ -1255,7 +1258,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
         '</div>' +
         '<div class="product-card-tools" aria-label="إجراءات المنتج"><button class="quick-view-trigger" type="button" data-quick-view="' + escapeHtml(item.id) + '" aria-label="معاينة سريعة" title="معاينة سريعة">◉</button><button class="share-product-button" type="button" data-share-product="' + escapeHtml(item.id) + '" aria-label="مشاركة المنتج" title="مشاركة المنتج">↗</button></div>' +
         '</div></article>';
-    }).join("") || emptyMarkup;
+    }).join("") || (catalogReady ? emptyMarkup : '<div class="catalog-loading" style="grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:10px;padding:36px 16px;color:#93a0ad;font:800 13.5px Tahoma,Arial,sans-serif"><span class="catalog-spinner" aria-hidden="true"></span>بيتم تحميل المنتجات…</div>');
     observeCloudImages();
     if (offersSection && offersGrid) {
       const activeOffers = products.filter(function(item) {
@@ -1602,6 +1605,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
   window.addEventListener("dawly-products-updated", function (event) {
     if (!Array.isArray(event.detail)) return;
     products = event.detail;
+    catalogReady = products.length > 0;
     productSearchCache = new WeakMap();
     drawCategories();
     renderBrandAvailability();
