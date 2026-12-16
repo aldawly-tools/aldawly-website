@@ -1,11 +1,11 @@
 /* فيديو التعريف على الرئيسية: عمود واحد في الموبايل والديسكتوب، بملء العرض على الموبايل
    وبعمود محدود العرض على الشاشات الكبيرة، ومفيش أي أسعار جواه. */
-.vhero{display:flex;justify-content:center;padding-top:14px}
+.vhero{display:block;padding-top:14px}
 /* الفريم بالعرض (لاندسكيب) مش عمود طويل: الريل نفسه عمودي، فبيتقصّ لجوه الفريم
    بالكامل (contain) والفراغ على الجانبين بيتغطى بنفس البوستر مموّه، فالطول والعرض
    بيفضلوا زي ما هما ومفيش قص لأي كلام في الفيديو. */
 .vhero .vframe{
-  position:relative;width:100%;max-width:1120px;height:auto;aspect-ratio:16/9;
+  position:relative;width:100%;max-width:1120px;margin:0 auto;height:auto;aspect-ratio:16/9;
   border-radius:18px;overflow:hidden;background:#0b0f14;
   border:1px solid rgba(255,255,255,.07);
   box-shadow:0 18px 40px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.3) inset;
