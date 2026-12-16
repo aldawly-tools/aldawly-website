@@ -1,5 +1,11 @@
 /* prices: one shared rule, see price-format.js - whole pounds, no fractions */
 var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberFormat(l || "en-US", { maximumFractionDigits: 0 }).format(Math.round(Number(n) || 0)); }, after: function (b, p) { var q = Math.max(0, Math.min(90, Number(p) || 0)); return q ? Math.round(Number(b) * (1 - q / 100)) : Number(b); } };
+
+/* أسعار السوق متوقّفة دلوقتي (١٦ ديسمبر): الأرقام اللي كانت بتظهر مصدرها ١٣ متجر أوروبي
+   باليورو، ولما المتجر مالوش نفس الموديل بيرجّع «منتجات قد تهمك» — يعني سعر قطعة تانية
+   خالص بتتقرا كسعر سوق. الكود والبيانات لسه موجودين تحت زي ما هم؛ رجّع الزرار بـ true
+   لما يبقى فيه مصدر مصري حقيقي بنقدر نثق في رقمه. */
+const MARKET_PRICES_ENABLED = false;
 /* لوحة الإدارة — الدولي
    A second, mobile-first admin page beside /admin. It reads the catalogue from the same
    products.json the shop serves and writes through the same Firestore documents and the
@@ -653,7 +659,7 @@ function productCard(product) {
     "</div><span class=\"pchev\" aria-hidden=\"true\">›</span></button>" +
     '<div class="pquick-row">' +
       '<button class="pquick-price" type="button" data-price-edit="' + esc(idOf(product)) + '">تعديل السعر</button>' +
-      '<button class="pquick-price" type="button" data-market="' + esc(idOf(product)) + '">أسعار السوق</button>' +
+      (MARKET_PRICES_ENABLED ? '<button class="pquick-price" type="button" data-market="' + esc(idOf(product)) + '">أسعار السوق</button>' : '') +
     "</div>" +
     "</div>";
 }
@@ -1124,6 +1130,8 @@ async function loadMarket(id, options) {
   }
 }
 function openMarketSheet(id) {
+  /* الباب الوحيد للشاشة دي: لو الزرار مش موجود، الشاشة مش بتتفتح من أي مكان تاني. */
+  if (!MARKET_PRICES_ENABLED) return;
   const product = state.products.find(item => idOf(item) === String(id));
   if (!product) return;
   closeMarketSheet();
@@ -1202,7 +1210,7 @@ function editorScreen() {
     '<div class="editor-head">' +
       '<button class="back" type="button" id="closeEditor" aria-label="رجوع للوحة"><span aria-hidden="true">‹</span><b>رجوع</b></button>' +
       '<h1>' + (isNew ? "منتج جديد" : "تعديل المنتج") + "</h1>" +
-      (isNew ? "" : '<button class="btn ghost small" type="button" data-market="' + esc(idOf(product)) + '">أسعار السوق</button>') +
+      (isNew || !MARKET_PRICES_ENABLED ? "" : '<button class="btn ghost small" type="button" data-market="' + esc(idOf(product)) + '">أسعار السوق</button>') +
       (isNew ? "" : '<button class="danger-text" type="button" id="deleteProduct">حذف</button>') +
     "</div>" +
     /* A fixed twin of that button: it appears the moment the header scrolls out of view,
