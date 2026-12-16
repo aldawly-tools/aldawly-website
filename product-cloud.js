@@ -108,7 +108,9 @@ if (!config.apiKey || !config.projectId) {
       const cached = imageCache.get(key);
       if (cached) return cached;
       const pending = loadStaticImageIndex().then(function (ids) {
-        if (ids && ids.has(key)) return location.origin + STATIC_IMAGE_BASE + encodeURIComponent(key) + ".webp";
+        /* الكروت بتاخد المصغّر (320 بكسل، ~9 كيلو بدل 32) عشان الشبكة البطيئة تفتح
+           بسرعة. صفحة المنتج بتحمّل الأصل من مسارها لوحدها. */
+        if (ids && ids.has(key)) return location.origin + "/assets/products/thumbs/" + encodeURIComponent(key) + ".webp";
         return location.origin + "/fb-product-image?id=" + encodeURIComponent(key);
       });
       imageCache.set(key, pending);
