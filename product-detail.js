@@ -24,7 +24,8 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
   /* Section titles inside a description the owner wrote as one line, see renderRunOnDescription. */
   st.textContent += "\n#v3root#v3root #productDetail .product-detail-description .product-detail-desc-title{font-size:14px !important;font-weight:900 !important;letter-spacing:.2px;color:#0f1113 !important;margin:20px 0 9px !important;display:flex;align-items:center;gap:9px;line-height:1.5 !important}"
     + "\n#v3root#v3root #productDetail .product-detail-description .product-detail-desc-title::before{content:\"\" !important;width:3px;height:15px;border-radius:2px;background:#d71920 !important;display:inline-block !important;flex:none}"
-    + "\n#v3root#v3root #productDetail .product-detail-description .product-detail-desc-title:first-child{margin-top:0 !important}";
+    + "\n#v3root#v3root #productDetail .product-detail-description .product-detail-desc-title:first-child{margin-top:0 !important}"
+    + "\n#v3root#v3root #productDetail .product-detail-description .product-desc-rows{margin:16px 0 0 !important}";
   (document.head || document.documentElement).appendChild(st);
 
   /* related products: show the live discount on the card, like the rest of the store */
@@ -191,8 +192,52 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     });
     return out.join("");
   }
-  function renderDescription(value) {
+  /* A product whose data carries its description as label/value rows gets the same row treatment the
+     specs table already uses, so the two blocks read as one page. A product with no rows keeps the
+     bullets, so nothing ever disappears from a product page. */
+  function normaliseDescRows(rows) {
+    if (!Array.isArray(rows)) return [];
+    return rows.map(function (row) {
+      if (typeof row === "string") {
+        const parts = String(row).split(/[:：]/);
+        if (parts.length < 2) return null;
+        const label = parts.shift().trim();
+        const value = parts.join(":").trim();
+        return label && value ? { label: label, value: value } : null;
+      }
+      if (!row || typeof row !== "object") return null;
+      const label = String(row.label != null ? row.label : (row.name != null ? row.name : (row.key != null ? row.key : ""))).trim();
+      const value = String(row.value != null ? row.value : (row.text != null ? row.text : (row.val != null ? row.val : ""))).trim();
+      return label && value ? { label: label, value: value } : null;
+    }).filter(Boolean);
+  }
+  /* The line above the rows: the description's own opening line, before any «---» section. */
+  function descIntroLine(raw) {
+    let text = String(raw || "");
+    if (text.indexOf("\n") !== -1) {
+      const first = text.split("\n").map(function (line) { return line.trim(); }).filter(Boolean)[0] || "";
+      text = first;
+    } else {
+      const dash = text.search(DASH_RUN);
+      if (dash > 0) text = text.slice(0, dash);
+    }
+    return text.replace(/^[\s*\u2022\u00b7]+/, "").replace(/[\s\-\u2013\u2014]+$/, "").trim();
+  }
+  function renderDescRows(intro, rows) {
+    const out = [];
+    if (intro) out.push("<p>" + linkifyYouTubeText(intro) + "</p>");
+    out.push('<div class="product-specs-table product-desc-rows">' + rows.map(function (row) {
+      return '<div class="product-spec-row"><strong>' + escapeHtml(row.label) + '</strong><span>' + formatSpecValue(row.value) + '</span></div>';
+    }).join("") + "</div>");
+    return out.join("");
+  }
+  /* The description block on its own, so a preview page can render a layout with the real renderer
+     and the real CSS. It renders only; the product page never calls it. */
+  window.DAWLY_RENDER_DESCRIPTION = function (value, rows) { return renderDescription(value, rows); };
+  function renderDescription(value, rows) {
     const raw = cleanProductCopy(value || "للاستفسار عن مواصفات المنتج وتفاصيله، تواصل معنا مباشرة.");
+    const rowList = normaliseDescRows(rows);
+    if (rowList.length) return renderDescRows(descIntroLine(raw), rowList);
     if (raw.indexOf("\n") === -1 && DASH_RUN.test(raw)) {
       const runOn = renderRunOnDescription(raw);
       if (runOn) return runOn;
@@ -579,7 +624,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       idChipsHtml +
       (unavailable ? '<span class="detail-availability-badge">غير متاح</span>' : '') +
       '<div class="product-view-count" data-product-view-count="' + escapeHtml(item.id) + '" style="align-items:center;gap:7px;margin:5px 0 12px;padding:6px 11px;border:1px solid #e6e9ed;border-radius:20px;background:#f8fafc;color:#58616b;font-size:12px;font-weight:800"><span aria-hidden="true">👁</span><span>المشاهدات: </span><strong data-view-number>—</strong></div>' +
-      '<div class="product-detail-description">' + renderDescription(item.desc) + '</div>' + (productVideoLink(item) ? '<a class="product-youtube-link product-youtube-link-featured" style="display:inline-flex;align-items:center;gap:8px;margin:10px 0;padding:11px 16px;border-radius:12px;background:#e62117;color:#fff;font-weight:800;text-decoration:none" href="' + escapeHtml(productVideoLink(item)) + '" target="_blank" rel="noopener noreferrer">▶ مشاهدة فيديو المنتج على YouTube</a>' : '') +
+      '<div class="product-detail-description">' + renderDescription(item.desc, item.descRows) + '</div>' + (productVideoLink(item) ? '<a class="product-youtube-link product-youtube-link-featured" style="display:inline-flex;align-items:center;gap:8px;margin:10px 0;padding:11px 16px;border-radius:12px;background:#e62117;color:#fff;font-weight:800;text-decoration:none" href="' + escapeHtml(productVideoLink(item)) + '" target="_blank" rel="noopener noreferrer">▶ مشاهدة فيديو المنتج على YouTube</a>' : '') +
       offerTimerHtml + '<div class="product-detail-price"><span class="detail-price-value">' + price + conditionBadge(item) + '</span>' + (item.saleByPiece === true ? '<small class="product-price-note" style="display:inline-block;margin-inline-start:8px;color:#68717b;font-weight:700">· متاح البيع بالقطعة</small>' : '') + '<small>' + (hasPriceValue(item.price) ? 'السعر بالجنيه المصري' : 'يُرجى تأكيد السعر عند التواصل') + '</small></div>' + stockHtml +
       '<div class="product-detail-actions product-detail-actions-compact">' +
       (unavailable

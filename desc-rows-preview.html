@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>معاينة صفوف الوصف</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;padding:0;background:#fff;color:#0f1113;font-family:Cairo,Tahoma,system-ui,sans-serif}
+  .shell{max-width:430px;margin:0 auto;padding:16px 14px 40px}
+  .shell h1{font-size:15px;font-weight:900;margin:0 0 4px}
+  .shell p.note{font-size:11.5px;color:#6b737b;margin:0 0 16px;line-height:1.7}
+  .prodname{font-size:22px;font-weight:900;margin:0 0 6px;line-height:1.25}
+  .cat{font-size:11.5px;font-weight:800;color:#6b737b;margin:0 0 14px}
+  .divider{height:1px;background:#e8eaed;margin:18px 0}
+</style>
+</head>
+<body id="v3root">
+<div id="productDetail">
+  <div class="shell">
+    <h1>معاينة: الوصف بصفوف (شكل ب)</h1>
+    <p class="note">نفس الـ CSS ونفس دالة العرض اللي على صفحة المنتج. الصفوف هنا مكتوبة يدويًا للمعاينة بس.</p>
+    <article class="product-detail-layout">
+      <div class="product-detail-info">
+        <p class="prodname">شنطة عدة كتف WÜRTH</p>
+        <p class="cat">مفاتيح وأدوات ربط</p>
+        <div class="product-detail-description" id="descSlot"></div>
+        <div class="divider"></div>
+        <p class="note">تحت الوصف بيجي جدول المواصفات الفنية زي ما هو، من غير أي تغيير.</p>
+      </div>
+    </article>
+  </div>
+</div>
+<script src="/product-detail.js?v=fold15"></script>
+<script>
+(function () {
+  var ROWS = [
+    { label: "الألواح الداخلية", value: "قابلة للفك (وجهين + وجه واحد) لتنظيم الأدوات بدقة" },
+    { label: "التثبيت", value: "نظام مطاطي يمنع حركة الأدوات أثناء النقل" },
+    { label: "أماكن صغيرة", value: "مخصصة لعلب المسامير والقطع الصغيرة" },
+    { label: "الخامات", value: "قوية + علاقات تحميل من الألومنيوم" },
+    { label: "الجيب الخلفي", value: "شفاف للكارت التعريفي" },
+    { label: "القاعدة", value: "مقاومة للمياه لحماية الأدوات" }
+  ];
+  fetch("/api/catalog", { cache: "no-store" })
+    .then(function (r) { return r.json(); })
+    .then(function (payload) {
+      var list = (payload && payload.products) || [];
+      var product = null;
+      for (var i = 0; i < list.length; i++) { if (String(list[i].id) === "200") { product = list[i]; break; } }
+      var desc = product ? product.desc : "";
+      var slot = document.getElementById("descSlot");
+      if (typeof window.DAWLY_RENDER_DESCRIPTION === "function") {
+        slot.innerHTML = window.DAWLY_RENDER_DESCRIPTION(desc, ROWS);
+      } else {
+        slot.textContent = "renderer not available";
+      }
+    })
+    .catch(function () { document.getElementById("descSlot").textContent = "catalog failed"; });
+})();
+</script>
+</body>
+</html>
