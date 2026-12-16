@@ -26,6 +26,9 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     + "\n#v3root#v3root #productDetail .product-detail-description .product-detail-desc-title::before{content:\"\" !important;width:3px;height:15px;border-radius:2px;background:#d71920 !important;display:inline-block !important;flex:none}"
     + "\n#v3root#v3root #productDetail .product-detail-description .product-detail-desc-title:first-child{margin-top:0 !important}"
     + "\n#v3root#v3root #productDetail .product-detail-description .product-desc-rows{margin:16px 0 0 !important}";
+    + "\n#v3root#v3root #productDetail .product-desc-rows .product-spec-row{align-items:baseline !important;gap:16px !important}"
+    + "\n#v3root#v3root #productDetail .product-desc-rows .product-spec-row strong{flex:0 0 auto !important;white-space:nowrap !important;min-width:0 !important;max-width:46% !important;overflow:hidden !important;text-overflow:ellipsis !important}"
+    + "\n#v3root#v3root #productDetail .product-desc-rows .product-spec-row span{flex:1 1 auto !important;min-width:0 !important;white-space:normal !important;overflow-wrap:anywhere !important;text-align:left !important}"
   (document.head || document.documentElement).appendChild(st);
 
   /* related products: show the live discount on the card, like the rest of the store */
