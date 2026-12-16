@@ -905,7 +905,32 @@ async function handleProductImage(request, env, imageId) {
     return response;
   } catch (error) {
     console.error("Product image route failed", {name:error && error.name || "Error", message:safeErrorMessage(error)});
-    return productImageMissing();
+  }
+  /* الصور المرفوعة بقت ملفات ثابتة في المستودع. لو مفيش نسخة في D1 ولا في فايرستور،
+     بنجيب الملف الثابت نفسه بدل ما نرجّع 404 — الفولباك اللي بيفشل دايمًا أسوأ من مفيش. */
+  const staticResponse = await serveStaticProductImage(env, url, imageId);
+  if (staticResponse) {
+    try { await cache.put(cacheKey, staticResponse.clone()); } catch (_) {}
+    return staticResponse;
+  }
+  return productImageMissing();
+}
+async function serveStaticProductImage(env, url, imageId) {
+  try {
+    if (!env || !env.ASSETS || !/^[A-Za-z0-9_-]{1,120}$/.test(String(imageId || ""))) return null;
+    const assetUrl = new URL("/assets/products/" + encodeURIComponent(imageId) + ".webp", url.origin);
+    const asset = await env.ASSETS.fetch(new Request(assetUrl.toString(), {method:"GET"}));
+    if (!asset || !asset.ok) return null;
+    const type = asset.headers.get("content-type") || "image/webp";
+    if (!/^image\//i.test(type)) return null;
+    return new Response(asset.body, {status:200, headers:{
+      "content-type": type,
+      "cache-control": "public, max-age=86400, immutable",
+      "x-content-type-options": "nosniff"
+    }});
+  } catch (error) {
+    console.warn("Static product image fallback skipped", safeErrorMessage(error));
+    return null;
   }
 }
 function replaceMeta(html, selector, attribute, content) {
