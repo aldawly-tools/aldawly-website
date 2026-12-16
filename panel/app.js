@@ -19,6 +19,79 @@ function googleSearchLink(product, cls) {
   return '<a class="' + (cls || "pquick-price") + '" href="' + esc(googleSearchUrl(product)) + '" target="_blank" rel="noopener noreferrer">ابحث في جوجل</a>';
 }
 
+/* حوّل سعر من اليورو أو الدولار للجنيه بسعر الصرف الرسمي، بيتجاب لحظة الاستخدام
+   (open.er-api.com، نفس المصدر اللي شاشة أسعار السوق القديمة كانت بتاخد منه).
+   مفيش رقم بيتخزن ولا بيتحسب من بيانات المنتج: هو بيكتب المبلغ اللي لقاه، إحنا بنحوله. */
+const FX_API_URL = "https://open.er-api.com/v6/latest/EUR";
+const FX_CURRENCY_NAMES = { EUR: "يورو", USD: "دولار" };
+function fxDateLabel(raw) {
+  const parsed = new Date(String(raw || ""));
+  if (isNaN(parsed.getTime())) return "";
+  try {
+    return new Intl.DateTimeFormat("ar-EG", { day: "numeric", month: "long", year: "numeric" }).format(parsed);
+  } catch (_) { return parsed.toISOString().slice(0, 10); }
+}
+async function loadFxRates() {
+  const response = await fetchWithTimeout(FX_API_URL, { cache: "no-store", headers: { accept: "application/json" } }, 12000);
+  if (!response.ok) throw new Error("HTTP " + response.status);
+  const data = await response.json();
+  const egpPerEur = Number(data && data.rates && data.rates.EGP);
+  const usdPerEur = Number(data && data.rates && data.rates.USD);
+  if (!(egpPerEur > 0) || !(usdPerEur > 0)) throw new Error("no rate");
+  return {
+    EUR: egpPerEur,
+    USD: egpPerEur / usdPerEur,
+    dateLabel: fxDateLabel(data && data.time_last_update_utc)
+  };
+}
+function fxSheetHtml() {
+  return '<div class="psheet-backdrop" id="fxSheet">' +
+    '<div class="psheet" role="dialog" aria-modal="true" aria-labelledby="fxSheetTitle">' +
+      '<div class="psheet-head"><b id="fxSheetTitle">حوّل السعر للجنيه</b><button class="psheet-x" type="button" data-fx-close aria-label="إغلاق">✕</button></div>' +
+      '<p class="hint">اكتب المبلغ اللي لقيته في بحث جوجل، واختار عملته، والرقم بالجنيه بيظهر على طول. مفيش حاجة بتتحفظ.</p>' +
+      '<label class="flabel" for="fxAmount">المبلغ</label>' +
+      '<input class="finput" id="fxAmount" type="number" inputmode="decimal" min="0" step="0.01" placeholder="مثال: 89.90" dir="ltr">' +
+      '<label class="flabel" for="fxCur">العملة</label>' +
+      '<select class="finput" id="fxCur"><option value="EUR">يورو (EUR)</option><option value="USD">دولار (USD)</option></select>' +
+      '<div class="fx-result" id="fxResult"><p class="status">بجيب سعر الصرف…</p></div>' +
+    '</div></div>';
+}
+let fxRatesCache = null;
+function fxRender() {
+  const box = document.getElementById("fxResult");
+  if (!box) return;
+  if (!fxRatesCache) { box.innerHTML = '<p class="status">بجيب سعر الصرف…</p>'; return; }
+  const amount = Number(String((document.getElementById("fxAmount") || {}).value || "").replace(",", "."));
+  const currency = String((document.getElementById("fxCur") || {}).value || "EUR");
+  const rate = Number(fxRatesCache[currency] || 0);
+  const rateLine = "سعر الصرف: 1 " + (FX_CURRENCY_NAMES[currency] || currency) + " = " + money(rate) + " ج.م" +
+    (fxRatesCache.dateLabel ? " · تحديث " + fxRatesCache.dateLabel : "");
+  if (!(amount > 0)) {
+    box.innerHTML = '<p class="hint">' + esc(rateLine) + "</p>";
+    return;
+  }
+  box.innerHTML = '<div class="fx-egp">' + esc(money(Math.round(amount * rate))) + ' ج.م</div>' +
+    '<p class="hint">' + esc(rateLine) + "</p>";
+}
+async function openFxSheet() {
+  if (document.getElementById("fxSheet")) return;
+  document.body.insertAdjacentHTML("beforeend", fxSheetHtml());
+  const sheet = document.getElementById("fxSheet");
+  const close = () => { if (sheet && sheet.parentNode) sheet.parentNode.removeChild(sheet); };
+  if (sheet) sheet.addEventListener("click", event => { if (event.target === sheet || event.target.closest("[data-fx-close]")) close(); });
+  document.getElementById("fxAmount").addEventListener("input", fxRender);
+  document.getElementById("fxCur").addEventListener("change", fxRender);
+  try {
+    fxRatesCache = await loadFxRates();
+  } catch (error) {
+    fxRatesCache = null;
+    const box = document.getElementById("fxResult");
+    if (box) box.innerHTML = '<div class="err">السعر مش متاح دلوقتي. جرّب تاني بعد شوية.</div>';
+    return;
+  }
+  fxRender();
+}
+
 /* لوحة الإدارة — الدولي
    A second, mobile-first admin page beside /admin. It reads the catalogue from the same
    products.json the shop serves and writes through the same Firestore documents and the
@@ -673,6 +746,7 @@ function productCard(product) {
     '<div class="pquick-row">' +
       '<button class="pquick-price" type="button" data-price-edit="' + esc(idOf(product)) + '">تعديل السعر</button>' +
       googleSearchLink(product) +
+      '<button class="pquick-price" type="button" data-fx-open>حوّل سعر</button>' +
     "</div>" +
     "</div>";
 }
@@ -1224,6 +1298,7 @@ function editorScreen() {
       '<button class="back" type="button" id="closeEditor" aria-label="رجوع للوحة"><span aria-hidden="true">‹</span><b>رجوع</b></button>' +
       '<h1>' + (isNew ? "منتج جديد" : "تعديل المنتج") + "</h1>" +
       (isNew ? "" : googleSearchLink(product, "btn ghost small")) +
+      '<button class="btn ghost small" type="button" data-fx-open>حوّل سعر</button>' +
       (isNew ? "" : '<button class="danger-text" type="button" id="deleteProduct">حذف</button>') +
     "</div>" +
     /* A fixed twin of that button: it appears the moment the header scrolls out of view,
@@ -5575,6 +5650,7 @@ document.addEventListener("click", event => {
 
 $("#view").addEventListener("click", event => {
   const target = event.target;
+  if (target.closest("[data-fx-open]")) { openFxSheet(); return; }
   const marketOpen = target.closest("[data-market]");
   if (marketOpen) { openMarketSheet(marketOpen.dataset.market); return; }
   if (target.closest("[data-market-close]")) { closeMarketSheet(); return; }
