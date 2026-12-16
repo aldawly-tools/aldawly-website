@@ -92,3 +92,19 @@ body .vhero .vframe{width:100%!important;max-width:1120px!important;height:auto!
 @media (max-width:700px){
   body .vhero .vframe{width:100%!important;max-width:100%!important;aspect-ratio:4/3!important}
 }
+
+/* الفيديو نفسه بيملأ الفريم بالعرض: الريل العمودي بيتقص من فوق وتحت (cover) ومفيش
+   ضباب على الجنبين. 4:3 على الموبايل و3:2 على الديسكتوب بيخلّوا أكبر جزء من الكارت
+   باين مع إن الفريم بالعرض. */
+body .vhero .vfill{display:none!important}
+body .vhero .vposter,body .vhero .vreel{object-fit:cover!important;object-position:50% 45%!important}
+@media (max-width:700px){
+  body .vhero .vframe{width:100%!important;max-width:100%!important;aspect-ratio:4/3!important}
+}
+@media (min-width:900px){
+  main{display:block!important}
+  main > .vhero{display:block!important;position:static!important;padding-top:14px!important;width:100%!important}
+  body .vhero .vframe{position:relative!important;inset:auto!important;right:auto!important;left:auto!important;
+    bottom:auto!important;top:auto!important;width:100%!important;max-width:980px!important;height:auto!important;
+    aspect-ratio:3/2!important;margin:0 auto!important}
+}
