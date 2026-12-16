@@ -10,9 +10,9 @@ const MARKET_PRICES_ENABLED = false;
 /* بحث جوجل بدل «أسعار السوق»: اللوحة بتفتح بحث جوجل باسم المنتج (وكود الموديل لو الاسم فيه
    واحد) في تاب جديد، وهو يشوف السوق بنفسه. مفيش سحب صفحات، ومفيش رقم بيتخزن أو بيتعرض. */
 function googleSearchUrl(product) {
-  const name = String(panelProductName(product && product.name) || (product && product.name) || "").replace(/\s+/g, " ").trim();
-  const extra = Array.from(dupModels(name)).filter(code => name.toLowerCase().indexOf(String(code).toLowerCase()) === -1);
-  const query = [name].concat(extra).join(" ").replace(/\s+/g, " ").trim();
+  /* الاسم زي ما هو: كود الموديل بيتكتب جوّه الاسم أصلاً (WÜRTH C60، U90-S 82)،
+     وأي كلمة زيادة بتبوّظ البحث على جوجل. */
+  const query = String(panelProductName(product && product.name) || (product && product.name) || "").replace(/\s+/g, " ").trim();
   return "https://www.google.com/search?q=" + encodeURIComponent(query);
 }
 function googleSearchLink(product, cls) {
