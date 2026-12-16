@@ -9,11 +9,23 @@
      (شاشة الموبايل الدقيقة بتاخد 1080، والشاشة العادية بتاخد 360) عشان تطلع حادة وخفيفة. */
 (function () {
   var REELS = [
-    { id: "reel-01", mp4: "/video/reel-720.mp4", poster: "/video/reel-poster.jpg",
+    { id: "reel-a", mp4: "/video/reel-a-720.mp4", poster: "/video/reel-a-poster.jpg",
       posterSizes: [
-        { src: "/video/reel-poster-360.jpg", w: 360 },
-        { src: "/video/reel-poster.jpg", w: 720 },
-        { src: "/video/reel-poster-1080.jpg", w: 1080 }
+        { src: "/video/reel-a-poster-360.jpg", w: 360 },
+        { src: "/video/reel-a-poster.jpg", w: 720 },
+        { src: "/video/reel-a-poster-1080.jpg", w: 1080 }
+      ] },
+    { id: "reel-b", mp4: "/video/reel-b-720.mp4", poster: "/video/reel-b-poster.jpg",
+      posterSizes: [
+        { src: "/video/reel-b-poster-360.jpg", w: 360 },
+        { src: "/video/reel-b-poster.jpg", w: 720 },
+        { src: "/video/reel-b-poster-1080.jpg", w: 1080 }
+      ] },
+    { id: "reel-c", mp4: "/video/reel-c-720.mp4", poster: "/video/reel-c-poster.jpg",
+      posterSizes: [
+        { src: "/video/reel-c-poster-360.jpg", w: 360 },
+        { src: "/video/reel-c-poster.jpg", w: 720 },
+        { src: "/video/reel-c-poster-1080.jpg", w: 1080 }
       ] }
   ];
   var MAX_REELS = 3;
