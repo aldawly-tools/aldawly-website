@@ -71,6 +71,8 @@
     /* البوستر والملف بيتغيّروا للريل اللي وقع عليه الاختيار. اللي في الصفحة هو الأحدث،
        فاللي مش محتاج تغيير بيفضل زي ما هو. */
     if (video.getAttribute("poster") !== reel.poster) video.setAttribute("poster", reel.poster);
+    var fillImg = wrap.querySelector(".vfill");
+    if (fillImg && fillImg.getAttribute("src") !== reel.poster) fillImg.setAttribute("src", reel.poster);
     var posterImg = wrap.querySelector(".vposter");
     if (posterImg) {
       if (posterImg.getAttribute("src") !== reel.poster) posterImg.setAttribute("src", reel.poster);
