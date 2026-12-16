@@ -160,20 +160,11 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
   // Card images get a real src at render time so the browser starts downloading
   // them with the card instead of waiting for the async image loader module.
   function cloudImageSrc(id) {
-    /* Images that ship as static files are served straight from /assets/products/, so a card
-       costs no Pages Function invocation. The index is published by product-cloud.js; until it
-       has loaded (or for an image added since the last export) the proxy is still correct. */
+    /* الكارت بياخد المصغّر (320 بكسل، حوالي 9 كيلو بدل 32) عشان الشبكة البطيئة تفتح
+       بسرعة، وصفحة المنتج لوحدها هي اللي بتحمّل الأصل. لو المصغّر مش موجود، هاندلر
+       الخطأ تحت بيرجع للأصل ثم للبروكسي. */
     const key = String(id || "");
-    const index = window.DAWLY_STATIC_IMAGES;
-    if (key && index && typeof index.has === "function" && index.has(key)) {
-      return "/assets/products/" + encodeURIComponent(key) + ".webp";
-    }
-    /* Before the index has loaded, a product image id still goes to the static file: the
-       naming is fixed, and a miss costs a free 404 on Pages instead of a function call.
-       The error hook below swaps it to the proxy for an image uploaded since the export. */
     if (/^[A-Za-z0-9]+_\d+_\d+$/.test(key)) {
-      /* الكارت بياخد المصغّر (حوالي 9 كيلو بدل 32) عشان الشبكة البطيئة تفتح بسرعة.
-         لو المصغّر مش موجود، هاندلر الخطأ تحت بيرجع للأصل ثم للبروكسي. */
       return "/assets/products/thumbs/" + encodeURIComponent(key) + ".webp";
     }
     return "/fb-product-image?id=" + encodeURIComponent(key);
