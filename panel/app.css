@@ -967,6 +967,8 @@ button.metric.metric-btn .metric-go{position:absolute;inset-inline-end:10px;top:
 .pcard-wrap .pcard{width:100%}
 .pquick-price{display:block;width:100%;margin-top:6px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-family:inherit;font-size:12px;font-weight:800;cursor:pointer}
 .pquick-price:active{background:#f2efea}
+/* «ابحث في جوجل» لينك بنفس شكل زرار «تعديل السعر» اللي جنبه. */
+a.pquick-price{text-decoration:none;text-align:center;box-sizing:border-box}
 
 /* شيت تعديل السعر: خفيف، نص الشاشة، فوق أي حاجة تانية. */
 .psheet-backdrop{position:fixed;inset:0;z-index:9000;background:rgba(20,18,16,.45);display:flex;align-items:flex-end;justify-content:center;padding:0}

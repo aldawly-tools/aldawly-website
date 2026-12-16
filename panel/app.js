@@ -6,6 +6,19 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
    خالص بتتقرا كسعر سوق. الكود والبيانات لسه موجودين تحت زي ما هم؛ رجّع الزرار بـ true
    لما يبقى فيه مصدر مصري حقيقي بنقدر نثق في رقمه. */
 const MARKET_PRICES_ENABLED = false;
+
+/* بحث جوجل بدل «أسعار السوق»: اللوحة بتفتح بحث جوجل باسم المنتج (وكود الموديل لو الاسم فيه
+   واحد) في تاب جديد، وهو يشوف السوق بنفسه. مفيش سحب صفحات، ومفيش رقم بيتخزن أو بيتعرض. */
+function googleSearchUrl(product) {
+  const name = String(panelProductName(product && product.name) || (product && product.name) || "").replace(/\s+/g, " ").trim();
+  const extra = Array.from(dupModels(name)).filter(code => name.toLowerCase().indexOf(String(code).toLowerCase()) === -1);
+  const query = [name].concat(extra).join(" ").replace(/\s+/g, " ").trim();
+  return "https://www.google.com/search?q=" + encodeURIComponent(query);
+}
+function googleSearchLink(product, cls) {
+  return '<a class="' + (cls || "pquick-price") + '" href="' + esc(googleSearchUrl(product)) + '" target="_blank" rel="noopener noreferrer">ابحث في جوجل</a>';
+}
+
 /* لوحة الإدارة — الدولي
    A second, mobile-first admin page beside /admin. It reads the catalogue from the same
    products.json the shop serves and writes through the same Firestore documents and the
@@ -659,7 +672,7 @@ function productCard(product) {
     "</div><span class=\"pchev\" aria-hidden=\"true\">›</span></button>" +
     '<div class="pquick-row">' +
       '<button class="pquick-price" type="button" data-price-edit="' + esc(idOf(product)) + '">تعديل السعر</button>' +
-      (MARKET_PRICES_ENABLED ? '<button class="pquick-price" type="button" data-market="' + esc(idOf(product)) + '">أسعار السوق</button>' : '') +
+      googleSearchLink(product) +
     "</div>" +
     "</div>";
 }
@@ -1210,7 +1223,7 @@ function editorScreen() {
     '<div class="editor-head">' +
       '<button class="back" type="button" id="closeEditor" aria-label="رجوع للوحة"><span aria-hidden="true">‹</span><b>رجوع</b></button>' +
       '<h1>' + (isNew ? "منتج جديد" : "تعديل المنتج") + "</h1>" +
-      (isNew || !MARKET_PRICES_ENABLED ? "" : '<button class="btn ghost small" type="button" data-market="' + esc(idOf(product)) + '">أسعار السوق</button>') +
+      (isNew ? "" : googleSearchLink(product, "btn ghost small")) +
       (isNew ? "" : '<button class="danger-text" type="button" id="deleteProduct">حذف</button>') +
     "</div>" +
     /* A fixed twin of that button: it appears the moment the header scrolls out of view,
