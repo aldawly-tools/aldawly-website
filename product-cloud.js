@@ -110,8 +110,11 @@ if (!config.apiKey || !config.projectId) {
       const pending = loadStaticImageIndex().then(function (ids) {
         /* الكروت بتاخد المصغّر (320 بكسل، ~9 كيلو بدل 32) عشان الشبكة البطيئة تفتح
            بسرعة. صفحة المنتج بتحمّل الأصل من مسارها لوحدها. */
-        if (ids && ids.has(key)) return location.origin + "/assets/products/thumbs/" + encodeURIComponent(key) + ".webp";
-        return location.origin + "/fb-product-image?id=" + encodeURIComponent(key);
+        /* في صور ليها ملف ثابت ومش مذكورة في الفهرس اللي اللوحة بتكتبه، فبنجرّب
+           الملف الثابت الأول: الـ404 بتاعه ملف ساكن مش استدعاء Function، وهاندلر
+           الخطأ في store.js بينقل الصورة للبروكسي لو الملف مش موجود. */
+        if (!ids || ids.has(key)) return location.origin + "/assets/products/thumbs/" + encodeURIComponent(key) + ".webp";
+        return location.origin + "/assets/products/thumbs/" + encodeURIComponent(key) + ".webp";
       });
       imageCache.set(key, pending);
       return pending;

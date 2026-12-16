@@ -1,4 +1,4 @@
-const CACHE_NAME = "aldawly-tools-v43-device-reset";
+const CACHE_NAME = "aldawly-tools-v44-images";
 /* A cached page may stand in for a failed load for five minutes only. A stale page next to a new
    stylesheet is what turns a bad connection into a broken shop, so an old copy is never served. */
 const PAGE_FRESH_MS = 5 * 60 * 1000;

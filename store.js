@@ -164,10 +164,12 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
        بسرعة، وصفحة المنتج لوحدها هي اللي بتحمّل الأصل. لو المصغّر مش موجود، هاندلر
        الخطأ تحت بيرجع للأصل ثم للبروكسي. */
     const key = String(id || "");
-    if (/^[A-Za-z0-9]+_\d+_\d+$/.test(key)) {
-      return "/assets/products/thumbs/" + encodeURIComponent(key) + ".webp";
-    }
-    return "/fb-product-image?id=" + encodeURIComponent(key);
+    if (!key) return "";
+    /* كل صورة في الكتالوج ليها ملف ثابت، حتى اللي اسمها بينتهي بلاحقة زي
+       img_1797307877027_0_xt9tz9. الشرط القديم كان بيقبل شكل واحد بس من الأسماء،
+       فـ11 منتج كانوا بيروحوا على /fb-product-image اللي بيرجع 404، والكارت يفضل
+       مكان الصورة مفتاح إنجليزي. */
+    return "/assets/products/thumbs/" + encodeURIComponent(key) + ".webp";
   }
 
   /* A product image added after the last export has no static file yet: the first miss
@@ -188,13 +190,50 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     image.src = "/fb-product-image?id=" + encodeURIComponent(key);
   }, true);
 
+  function imageKeyFor(image) {
+    if (!image) return "";
+    if (image.dataset.cloudImage) return String(image.dataset.cloudImage);
+    const match = String(image.currentSrc || image.src || "").match(/\/assets\/products\/(?:thumbs\/)?([^/?#]+)\.webp/);
+    return match ? decodeURIComponent(match[1]) : "";
+  }
+  /* المفتاح الإنجليزي مش حكم نهائي: على شبكة بطيئة الصورة ممكن توصل بعد دقيقة، وكمان
+     ممكن يكون الفون خزّن رد فاشل للرابط، فالوضع الحالي كان بيسيب الكارت من غير صورة
+     لحد ما العميل يعمل تحديث. دلوقتي الصورة تفضل في الصفحة (مخفية) ورا المفتاح،
+     وبنعيد المحاولة بباراميتر جديد كل 6 ثواني، وأول ما توصل المفتاح يتشال. */
   function showProductImageFallback(image) {
-    if (!image || !image.parentNode) return;
+    if (!image || !image.parentNode || image.dataset.cloudPlaceholder === "1") return;
+    const key = imageKeyFor(image);
+    if (!key) {
+      const bare = document.createElement("span");
+      bare.className = "product-placeholder";
+      bare.setAttribute("aria-hidden", "true");
+      bare.textContent = "🔧";
+      image.parentNode.replaceChild(bare, image);
+      return;
+    }
+    image.dataset.cloudPlaceholder = "1";
+    image.style.display = "none";
     const placeholder = document.createElement("span");
     placeholder.className = "product-placeholder";
     placeholder.setAttribute("aria-hidden", "true");
     placeholder.textContent = "🔧";
-    image.parentNode.replaceChild(placeholder, image);
+    image.parentNode.insertBefore(placeholder, image);
+    let tries = 0;
+    const timer = window.setInterval(function () {
+      if (!image.isConnected || image.dataset.cloudPlaceholder !== "1" || tries >= 20) {
+        window.clearInterval(timer);
+        return;
+      }
+      tries += 1;
+      image.onload = function () {
+        image.onload = null;
+        image.style.display = "";
+        image.dataset.cloudPlaceholder = "0";
+        if (placeholder.parentNode) placeholder.parentNode.removeChild(placeholder);
+        window.clearInterval(timer);
+      };
+      image.src = "/assets/products/thumbs/" + encodeURIComponent(key) + ".webp?retry=" + tries;
+    }, 6000);
   }
 
   // A blank card is usually a slow or failed image-route response, not a missing product:
