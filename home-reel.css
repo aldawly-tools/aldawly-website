@@ -57,7 +57,7 @@
   /* الفريم على الموبايل بقى على قد الكارت نفسه (9:16) ومصغّر: كان بياخد عرض الشاشة كلها
      وارتفاع نص الشاشة الأولى، فالكارت كان بيقعد جوه صندوق غامق كبير. دلوقتي الكارت هو
      الفريم، والحواف الغامقة اللي كانت على الجنبين مش موجودة، والمنتجات بقت أقرب تحته. */
-  .vhero .vframe{width:min(52vw,210px);height:auto;max-width:none;aspect-ratio:9/16;border-radius:14px}
+  .vhero .vframe{width:100%;height:auto;max-width:100%;aspect-ratio:4/3;border-radius:14px}
   .vhero .vplay span{width:54px;height:54px}
   .vhero .vplay svg{width:22px;height:22px}
   .vhero .vsound{width:32px;height:32px;inset-inline-start:9px;bottom:9px}
