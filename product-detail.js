@@ -993,10 +993,23 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
         showGalleryImage(current + (event.key === "ArrowLeft" ? 1 : -1));
       });
     }
-    if (mainImage) mainImage.addEventListener("error", function () {
-      const holder = document.getElementById("detailImage");
-      if (holder) holder.innerHTML = '<span class="product-detail-placeholder" aria-hidden="true">🔧</span>';
-    }, {once:true});
+    if (mainImage) {
+      /* الصورة كانت بتظهر لحظة وتختفي: لو الرابط اللي اتحمّل 404 (منتج جديد مش في
+         فهرس الصور القديم فبيروح على البروكسي)، هاندلر الخطأ كان بيشيل الصورة فورًا.
+         بنجرب الملف الثابت مرة قبل ما نستسلم ونحط أيقونة المفتاح. */
+      let triedStaticFile = false;
+      mainImage.addEventListener("error", function () {
+        const firstSource = uniqueGallery[0] || null;
+        const imageKey = firstSource && firstSource.id ? String(firstSource.id) : "";
+        if (!triedStaticFile && imageKey) {
+          triedStaticFile = true;
+          mainImage.src = "/assets/products/" + encodeURIComponent(imageKey) + ".webp";
+          return;
+        }
+        const holder = document.getElementById("detailImage");
+        if (holder) holder.innerHTML = '<span class="product-detail-placeholder" aria-hidden="true">🔧</span>';
+      });
+    }
   }
 
 
