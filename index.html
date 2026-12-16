@@ -1085,7 +1085,11 @@ function renderKit(){
   if(kt){
     /* مفيش سعر لأي قطعة في الطقم: السطر كله يتشال بدل ما يتكتب «بعد الخصم —». */
     var ktrow=kt.closest('.ktrow');
-    if(ktrow) ktrow.hidden=!now;
+    var ktbox=kt.closest('.kittotal');
+    /* .kittotal .ktrow{display:flex} بيغلب [hidden]، فلازم display صريح كمان.
+       ومن غير إجمالي، الصندوق المنقّط كله بيتشال بدل سطر «بعد الخصم» الفاضي. */
+    if(ktrow){ktrow.hidden=!now;ktrow.style.setProperty('display',now?'flex':'none','important');}
+    if(ktbox){ktbox.hidden=!now;ktbox.style.setProperty('display',now?'flex':'none','important');}
     kt.textContent=now?fmt(now):'';
     kt.style.setProperty('display','block','important');
     kt.style.setProperty('visibility','visible','important');
