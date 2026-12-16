@@ -21,6 +21,10 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
   /* The button carries its own visible label, so it needs no second, nowrap copy in a
      ::after bubble: that bubble was invisible but still as wide as its text, which made the
      button's own box overflow on a narrow phone. */
+  /* Section titles inside a description the owner wrote as one line, see renderRunOnDescription. */
+  st.textContent += "\n#v3root#v3root #productDetail .product-detail-description .product-detail-desc-title{font-size:14px !important;font-weight:900 !important;letter-spacing:.2px;color:#0f1113 !important;margin:20px 0 9px !important;display:flex;align-items:center;gap:9px;line-height:1.5 !important}"
+    + "\n#v3root#v3root #productDetail .product-detail-description .product-detail-desc-title::before{content:\"\" !important;width:3px;height:15px;border-radius:2px;background:#d71920 !important;display:inline-block !important;flex:none}"
+    + "\n#v3root#v3root #productDetail .product-detail-description .product-detail-desc-title:first-child{margin-top:0 !important}";
   (document.head || document.documentElement).appendChild(st);
 
   /* related products: show the live discount on the card, like the rest of the store */
@@ -127,8 +131,72 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       return parsed.href;
     } catch (_) { return ""; }
   }
+  /* A description written as one line with «---» between its parts reached the page as a single
+     bullet with the dashes printed in the middle of the sentence. A run of dashes is a section
+     break: what follows it opens with a short title, and the rest of that part is a list. This
+     only runs when the text has no line break of its own, so a description already written line
+     by line renders exactly as it did before. */
+  const RUN_ON_TITLE_WORDS = 2;
+  /* Words this shop's copy actually uses to open a new item. Deliberately short and conservative:
+     a word that also appears in the middle of a phrase (مقاومة، وزن، عرض، قوة) is left out, because
+     splitting there cuts a phrase in half instead of starting a new bullet. */
+  const ITEM_STARTERS = ["نظام","أنظمة","ألواح","أماكن","خامات","جيب","قاعدة","وصول","تنظيم","حمل","سعة","مقاس","مقاسات","أبعاد","مناسب","مناسبة","مصنوع","قياس","ارتفاع","عمق","سماكة","يشمل","يحتوي","علبة","شنطة","حقيبة","يتوفر","متوفر","تصميم"];
+  const DASH_RUN = /-{2,}|\u2013{2,}|\u2014{2,}/;
+  function isItemStarter(word) {
+    const bare = String(word || "").replace(/^[\s\u00ab\u00bb"'()\u060c.:\u061b\u2013\u2014-]+/, "").replace(/[\s\u00ab\u00bb"'()\u060c.:\u061b\u2013\u2014-]+$/, "");
+    return !!bare && ITEM_STARTERS.indexOf(bare) !== -1;
+  }
+  function splitRunOnItems(text) {
+    const words = String(text || "").split(/\s+/).filter(Boolean);
+    const items = [];
+    let current = [];
+    words.forEach(function (word, index) {
+      if (index && isItemStarter(word)) { items.push(current.join(" ")); current = []; }
+      current.push(word);
+    });
+    if (current.length) items.push(current.join(" "));
+    return items.map(function (item) { return item.trim(); }).filter(Boolean);
+  }
+  function splitRunOnTitle(segment) {
+    const text = String(segment || "").trim();
+    const equals = text.indexOf("=");
+    if (equals > 0) {
+      const head = text.slice(0, equals).trim();
+      const tail = text.slice(equals + 1).trim();
+      if (head && head.split(/\s+/).length <= 3 && tail) return { title: head, body: tail };
+    }
+    const words = text.split(/\s+/);
+    if (words.length <= RUN_ON_TITLE_WORDS + 2) return { title: "", body: text };
+    return { title: words.slice(0, RUN_ON_TITLE_WORDS).join(" "), body: words.slice(RUN_ON_TITLE_WORDS).join(" ") };
+  }
+  function renderRunOnDescription(raw) {
+    const text = String(raw || "").replace(/^[\s*\u2022\u00b7]+/, "");
+    const segments = text.split(/\s*(?:-{2,}|\u2013{2,}|\u2014{2,})\s*/).map(function (part) {
+      return part.replace(/^[\s*\u2022\u00b7]+/, "").trim();
+    }).filter(function (part) { return part.length; });
+    if (segments.length < 2) return "";
+    const out = [];
+    segments.forEach(function (segment, index) {
+      if (!index) { out.push("<p>" + linkifyYouTubeText(segment) + "</p>"); return; }
+      const split = splitRunOnTitle(segment);
+      if (split.title) out.push('<p class="product-detail-desc-title">' + escapeHtml(split.title) + "</p>");
+      const items = splitRunOnItems(split.body);
+      if (items.length > 1) {
+        out.push('<ul class="product-detail-bullets">' + items.map(function (item) {
+          return "<li>" + linkifyYouTubeText(item) + "</li>";
+        }).join("") + "</ul>");
+      } else if (split.body) {
+        out.push("<p>" + linkifyYouTubeText(split.body) + "</p>");
+      }
+    });
+    return out.join("");
+  }
   function renderDescription(value) {
     const raw = cleanProductCopy(value || "للاستفسار عن مواصفات المنتج وتفاصيله، تواصل معنا مباشرة.");
+    if (raw.indexOf("\n") === -1 && DASH_RUN.test(raw)) {
+      const runOn = renderRunOnDescription(raw);
+      if (runOn) return runOn;
+    }
     const tidy = function (line) { return line.replace(/\s+([.\u060c\u061b:!\u061f])/g, "$1").trim(); };
     const lines = String(raw).replace(/\r/g, "").split("\n").map(tidy).filter(function (line) { return line.length; });
     const isBullet = function (line) { return /^[*\u2022\u00b7\u2013\u2014-]\s*/.test(line); };
