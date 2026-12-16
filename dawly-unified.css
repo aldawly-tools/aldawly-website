@@ -12439,3 +12439,21 @@ html body > aside#cartDrawer.cart-drawer>.cdhead{position:sticky !important;top:
   body .product-detail-layout{display:flex!important;flex-direction:column!important}
   body .product-detail-layout>.product-gallery-column{order:-1!important;width:100%!important}
 }
+
+/* فيديو المنتج المستضاف (mp4 بالعرض في /video/): صندوق 16:9، البوستر ظاهر، وزر تشغيل
+   فوقه. الملف نفسه مش بيتحمّل غير لما الزبون يدوس عشان الصفحة تفضل خفيفة. */
+.detail-video.is-native{margin:22px 0 0}
+.detail-video-frame{position:relative;border-radius:16px;overflow:hidden;background:#0b0f14;border:1px solid #232a31}
+.detail-video-el{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#0b0f14}
+.detail-video-cover{position:absolute;inset:0;display:grid;place-items:center;gap:10px;border:0;cursor:pointer;
+  background:linear-gradient(180deg,rgba(0,0,0,.10),rgba(0,0,0,.55));color:#fff;padding:0}
+.detail-video-cover .detail-video-play{width:66px;height:66px;border-radius:50%;background:#d71920;
+  display:grid;place-items:center;font-size:24px;box-shadow:0 10px 24px rgba(0,0,0,.45);padding-inline-start:4px}
+.detail-video-cover small{font:800 12.5px/1.4 Tahoma,Arial,sans-serif;color:#fff;opacity:.92}
+.detail-video.is-playing .detail-video-cover{display:none}
+.detail-video.is-native figcaption{display:flex;flex-direction:column;gap:2px;margin-top:9px;font-size:12.5px;color:#8b97a5}
+.detail-video.is-native figcaption b{color:#dfe6ee;font-size:13px}
+@media (max-width:700px){
+  .detail-video-frame{border-radius:12px}
+  .detail-video-cover .detail-video-play{width:56px;height:56px;font-size:20px}
+}

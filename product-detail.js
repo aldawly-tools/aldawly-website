@@ -403,12 +403,32 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       : '<span class="product-detail-placeholder" aria-hidden="true">' + escapeHtml(item.icon || "🔧") + '</span>';
     /* فيديو المنتج: بيتحط تحت الصور زي ما العميل بيلاقيه، وبيبان بس لو المنتج له فيديو متأكد منه.
        مش بنجيب فيديو من عندنا: الرابط والقناة والعنوان بييجوا من بيانات المنتج نفسها. */
+    /* فيديو مستضاف معانا: ملف mp4 بالعرض في /video/ بنفس رقم المنتج + صورة بوستر.
+       بيشتغل بس لما المنتج ملهوش لينك فيديو أصلي (embedUrl)، فالطريقة القديمة تفضل شغالة. */
+    const localVideoFile = String(item.videoFile || "").trim();
+    const localVideoPoster = String(item.videoPoster || "").trim();
+    const localVideo = (localVideoFile && !(item.video && String(item.video.url || "").trim())) ? {
+      src: /^https?:/i.test(localVideoFile) ? localVideoFile : ("/video/" + encodeURIComponent(localVideoFile)),
+      poster: localVideoPoster ? (/^https?:/i.test(localVideoPoster) ? localVideoPoster : ("/video/" + encodeURIComponent(localVideoPoster))) : ""
+    } : null;
     const video = (item.video && String(item.video.url || "").trim()) ? item.video : null;
     /* صورة المنتج نفسها كخلفية للفيديو اللي مش بيشتغل: لينك جاهز، أو معرّف صورة سحابية
        بيتحمّل بنفس طريقة صور المعرض. */
     const posterFallback = firstGallery ? String(firstGallery.url || "") : "";
     const posterCloud = firstGallery && !firstGallery.url ? String(firstGallery.id || "") : "";
-    const videoBlock = video ? (function () {
+    const nativeVideoBlock = localVideo ? ('<figure class="detail-video is-native" data-local-video>' +
+      '<div class="detail-video-frame">' +
+        '<video class="detail-video-el" muted loop playsinline preload="none" controlsList="nodownload" disablepictureinpicture' +
+          (localVideo.poster ? ' poster="' + escapeHtml(localVideo.poster) + '"' : '') +
+          ' data-src="' + escapeHtml(localVideo.src) + '" aria-label="فيديو المنتج: ' + escapeHtml(name) + '"></video>' +
+        '<button class="detail-video-cover" type="button" data-video-play aria-label="شغّل فيديو المنتج">' +
+          '<span class="detail-video-play" aria-hidden="true">▶</span>' +
+          '<small>شوف المنتج شغال</small>' +
+        '</button>' +
+      '</div>' +
+      '<figcaption><b>فيديو المنتج</b><span>' + escapeHtml(name) + '</span></figcaption>' +
+    '</figure>') : "";
+    const videoBlock = nativeVideoBlock || (video ? (function () {
       const url = String(video.url);
       /* اللينك اللي اعتمده بنفسه بياخد الامبد بتاعه زي ما هو؛ ولو المنصة مش بتسمح بالعرض
          جوه الصفحة، بنعرض صورتها ولينك يفتحها — مش صندوق فاضي. */
@@ -441,7 +461,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
           posterImg +
           '<span class="detail-video-play" aria-hidden="true">▶</span>' +
         '</a>' + caption + '</figure>';
-    })() : "";
+    })() : "");
 
     const galleryHtml = uniqueGallery.length > 1 ? '<div class="detail-image-thumbs" id="detailImageThumbs" aria-label="صور المنتج"></div><div class="detail-gallery-dots" id="detailGalleryDots" aria-label="التنقل بين صور المنتج">' + uniqueGallery.map(function(_,index){return '<button type="button" data-gallery-dot="' + index + '" class="' + (index===0?'active':'') + '" aria-label="الصورة ' + (index+1) + '" aria-current="' + (index===0?'true':'false') + '"></button>';}).join("") + '</div>' : '';
     const galleryControls = uniqueGallery.length > 1 ? '<button class="detail-gallery-nav prev" type="button" data-gallery-step="-1" hidden aria-label="الصورة السابقة">‹</button><button class="detail-gallery-nav next" type="button" data-gallery-step="1" hidden aria-label="الصورة التالية">›</button>' : '';
@@ -1230,4 +1250,57 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
   render();
   // Keep a compact, fixed cart shortcut visible while the customer continues browsing.
   if (typeof window.renderMiniCart === "function") { window.renderMiniCart(); }
+
+/* لو المنتج ملوش فيديو في الكتالوج، بنبص هل فيه ملف مستضاف بنفس رقمه في /video/.
+   كده أي فيديو يتحط في المجلد بيشتغل لوحده من غير ما نعدّل الكتالوج لكل منتج. */
+(function () {
+  function mountHostedVideo() {
+    if (document.querySelector("[data-local-video]") || document.querySelector(".detail-video")) return;
+    const gallery = document.querySelector(".product-gallery-column");
+    const holder = document.getElementById("productDetail");
+    if (!gallery || !holder) return;
+    const id = String(new URLSearchParams(location.search).get("id") || "").trim();
+    if (!/^[0-9]+$/.test(id)) return;
+    const src = "/video/" + encodeURIComponent(id) + ".mp4";
+    fetch(src, {method:"HEAD", cache:"no-store"}).then(function (response) {
+      if (!response.ok) return;
+      if (document.querySelector("[data-local-video]")) return;
+      const figure = document.createElement("figure");
+      figure.className = "detail-video is-native";
+      figure.setAttribute("data-local-video", "");
+      figure.innerHTML = '<div class="detail-video-frame">' +
+        '<video class="detail-video-el" muted loop playsinline preload="none" controlsList="nodownload" disablepictureinpicture data-src="' + src + '" aria-label="فيديو المنتج"></video>' +
+        '<button class="detail-video-cover" type="button" data-video-play aria-label="شغّل فيديو المنتج">' +
+          '<span class="detail-video-play" aria-hidden="true">▶</span><small>شوف المنتج شغال</small>' +
+        '</button></div><figcaption><b>فيديو المنتج</b></figcaption>';
+      gallery.appendChild(figure);
+    }).catch(function () {});
+  }
+  window.addEventListener("dawly-catalog-ready", function () { setTimeout(mountHostedVideo, 300); });
+  setTimeout(mountHostedVideo, 1200);
+})();
+
+/* فيديو المنتج المستضاف: الصفحة مش بتحمّل الملف غير لما الزبون يدوس، والفيديو بيشتغل
+   من غير صوت وبيعيد لوحده، وأزرار التحكم بتظهر بعد التشغيل. */
+document.addEventListener("click", function (event) {
+  const cover = event.target && event.target.closest ? event.target.closest("[data-video-play]") : null;
+  if (!cover) return;
+  const figure = cover.closest(".detail-video");
+  const player = figure ? figure.querySelector("video") : null;
+  if (!player) return;
+  event.preventDefault();
+  if (!player.getAttribute("src")) player.src = player.getAttribute("data-src") || "";
+  player.controls = true;
+  player.muted = false;
+  const started = player.play();
+  if (started && typeof started.then === "function") {
+    started.then(function () { figure.classList.add("is-playing"); }).catch(function () {
+      player.muted = true;
+      player.play().then(function () { figure.classList.add("is-playing"); }).catch(function () {});
+    });
+  } else {
+    figure.classList.add("is-playing");
+  }
+}, true);
+
 })();
