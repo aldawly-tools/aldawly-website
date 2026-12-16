@@ -45,17 +45,25 @@
    نفسه لونه غامق فالحواف بتبان جزء من التصميم. الديسكتوب زي ما هو: البانر هناك 9:16 بالظبط. */
 @media (max-width:899px){
   .vhero .vposter,.vhero .vreel{object-fit:contain}
+  /* الفريم على الموبايل بقى على قد الكارت نفسه (9:16) ومصغّر: كان بياخد عرض الشاشة كلها
+     وارتفاع نص الشاشة الأولى، فالكارت كان بيقعد جوه صندوق غامق كبير. دلوقتي الكارت هو
+     الفريم، والحواف الغامقة اللي كانت على الجنبين مش موجودة، والمنتجات بقت أقرب تحته. */
+  .vhero .vframe{width:min(52vw,210px);height:auto;max-width:none;aspect-ratio:9/16;border-radius:14px}
+  .vhero .vplay span{width:54px;height:54px}
+  .vhero .vplay svg{width:22px;height:22px}
+  .vhero .vsound{width:32px;height:32px;inset-inline-start:9px;bottom:9px}
+  .vhero .vsound svg{width:16px;height:16px}
 }
 @media (min-width:900px){
   /* على الديسكتوب الفيديو بقى بانر صغير على جنب، مش بلوك في النص: بياخد عمود ضيق على
      يمين الصفحة على قد عنوان الموقع، والهيرو بيقف جنبه، فالمنتجات بتطلع لفوق.
      البانر متعلّق في العمود ومطاط على طول الهيرو بالظبط، فمفيش أي فراغ ميت تحته ولا جنبه.
      الموبايل زي ما هو، مفيش أي حاجة هنا بتشتغل تحت 900px. */
-  main{display:grid;grid-template-columns:max(200px,calc((100% - 1180px)/2 + 200px)) minmax(0,1fr);column-gap:0;row-gap:0;align-items:start}
+  main{display:grid;grid-template-columns:max(170px,calc((100% - 1180px)/2 + 170px)) minmax(0,1fr);column-gap:0;row-gap:0;align-items:start}
   main > *{grid-column:1/-1}
   main > .vhero{grid-column:1;grid-row:1;position:relative;padding:0;display:block;min-height:0;width:100%;align-self:stretch}
   main > .hero{grid-column:2;grid-row:1}
-  .vhero .vframe{position:absolute;top:22px;right:14px;left:auto;height:calc(100% - 22px);width:auto;max-width:none;aspect-ratio:9/16;border-radius:16px}
+  .vhero .vframe{position:absolute;top:auto;bottom:14px;right:12px;left:auto;height:calc(100% - 64px);width:auto;max-width:none;aspect-ratio:9/16;border-radius:14px}
   .vhero .vplay span{width:54px;height:54px}
   .vhero .vsound{width:34px;height:34px}
 }
