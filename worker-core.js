@@ -104,8 +104,12 @@ const D1_CATALOG_TRUST_MS = 5 * 60 * 1000;
 const CATALOG_FRESH_KEY = "/__internal/products-catalog-v4";
 const CATALOG_STALE_KEY = "/__internal/products-catalog-stale-v3";
 const CATALOG_PUBLIC_KEY = "/api/catalog";
-const CATALOG_PUBLIC_VERSION_KEY = "/api/catalog?v=4";
-const CATALOG_PUBLIC_STALE_KEY = "/api/catalog?__catalog_stale=1";
+/* The rendered product page is cached under a key that carries this version, so a change in how
+   a page is rendered (a product taken off the store, a new block) shows at once instead of
+   waiting for the old copy to age out. Bump it with any such change. */
+const PRODUCT_PAGE_KEY_VERSION = "2";
+const CATALOG_PUBLIC_VERSION_KEY = "/api/catalog?v=5";
+const CATALOG_PUBLIC_STALE_KEY = "/api/catalog?__catalog_stale=2";
 let d1CatalogSchemaReady = false;
 async function ensureD1Catalog(env) {
   if (!env || !env.DB) return false;
@@ -1061,7 +1065,7 @@ async function handleProductPage(request, env) {
   /* The key carries the catalogue revision, so a saved edit is a different key and shows at
      once instead of waiting for the old copy to expire. The revision is one single-row read. */
   const rev = await catalogRevision(env);
-  const cacheKey = new Request(url.origin + url.pathname + "?id=" + encodeURIComponent(id) + "&rev=" + rev, {method:"GET"});
+  const cacheKey = new Request(url.origin + url.pathname + "?id=" + encodeURIComponent(id) + "&pv=" + PRODUCT_PAGE_KEY_VERSION + "&rev=" + rev, {method:"GET"});
   const cached = await cache.match(cacheKey);
   if (cached) return cached;
   try {
