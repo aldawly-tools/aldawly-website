@@ -587,7 +587,10 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     const stockKnown = Number.isInteger(item.stock) && item.stock >= 0;
     /* «غير متاح» comes from the panel and outranks the stock count: he switched the product
        off, so the page says so and no order button is left live. */
-    const unavailable = item.availability === "unavailable";
+    /* منتج متشال من المتجر (hiddenFromStore) بيتعامل على صفحته كمنتج غير متاح:
+       رسالة واضحة وزرار مقفول، ومفيش دعوة لطلب. نفس المفتاح اللي في اللوحة بيرجّعه. */
+    const hiddenFromStore = item.hiddenFromStore === true;
+    const unavailable = item.availability === "unavailable" || hiddenFromStore;
     const stockHtml = unavailable
       ? '<div class="detail-stock-status out detail-availability-out">غير متاح حاليًا — مش بنستقبل طلبات على المنتج ده دلوقتي</div>'
       : stockKnown
@@ -652,7 +655,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
           ? ''
           : '<button class="button-primary detail-order-now" type="button" data-detail-order-now="' + escapeHtml(item.id) + '"><span class="detail-action-icon" aria-hidden="true">🛒</span><span>أكمل طلبك الآن</span></button>') +
 
-      (askForPrice ? '' : '<button class="detail-whatsapp-button" type="button" data-whatsapp-share="' + escapeHtml(item.id) + '" aria-label="الاستفسار عبر واتساب" title="الاستفسار عبر واتساب"><span class="detail-action-icon" aria-hidden="true">💬</span><span>استفسر عبر واتساب</span></button>') +
+      (askForPrice || hiddenFromStore ? '' : '<button class="detail-whatsapp-button" type="button" data-whatsapp-share="' + escapeHtml(item.id) + '" aria-label="الاستفسار عبر واتساب" title="الاستفسار عبر واتساب"><span class="detail-action-icon" aria-hidden="true">💬</span><span>استفسر عبر واتساب</span></button>') +
       '<button class="button-outline share-product-button detail-share-icon" type="button" data-share-product="' + escapeHtml(item.id) + '" aria-label="مشاركة المنتج" title="مشاركة المنتج"><svg width="21" height="21" style="display:block!important;width:21px!important;height:21px!important;max-width:21px!important;max-height:21px!important;flex:none!important;overflow:visible" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 16V3m0 0L7 8m5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>مشاركة المنتج</span></button>' +
       '<a class="detail-back-link" href="/products">← العودة إلى المنتجات</a></div>' + '<div class="product-trust-strip" aria-label="مميزات الخدمة"><div><b>🚚</b><span>شحن لكل محافظات مصر</span></div><div><b>✓</b><span>تأكيد الطلب عبر واتساب</span></div><div><b>🛠</b><span>مساعدة في اختيار العدد</span></div></div>' + '</div>' + (specsHtml ? '<div class="product-specs-column">' + specsHtml + '</div>' : '<div class="product-specs-column product-specs-empty"></div>') + '</article>';
 
