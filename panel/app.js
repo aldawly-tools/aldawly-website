@@ -2457,7 +2457,9 @@ function nextProductId(after) {
 /* QR المنتج: نفس اللي كان في اللوحة القديمة — رابط قصير /go/<id> هو اللي بيتحوّل
    لباركود و QR على الملصق، مش رابط الصفحة الطويل. */
 function productQrUrl(product) {
-  return location.origin + "/go/" + encodeURIComponent(String(idOf(product)));
+  /* صفحة المنتج نفسها، مش رابط تحويل: المسح بيفتح المنتج على طول، ومفيش تحويل
+     يقدر أي نسخة service worker قديمة توقفه. */
+  return location.origin + "/product?id=" + encodeURIComponent(String(idOf(product)));
 }
 function productBarcode(product) {
   const own = String(product && product.barcode || "").trim();
