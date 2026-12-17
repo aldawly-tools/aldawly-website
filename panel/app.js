@@ -751,6 +751,11 @@ function productCard(product) {
       '<button class="pquick-price" type="button" data-price-edit="' + esc(idOf(product)) + '">تعديل السعر</button>' +
       googleSearchLink(product) +
       '<button class="pquick-price" type="button" data-fx-open>حوّل سعر</button>' +
+      '<button class="pquick-price" type="button" data-print-barcode="' + esc(productBarcode(product)) + '"' +
+        ' data-product-id="' + esc(idOf(product)) + '"' +
+        ' data-product-name="' + esc(panelProductName(product.name)) + '"' +
+        ' data-product-url="' + esc(productQrUrl(product)) + '"' +
+        ' aria-label="باركود و QR المنتج" title="باركود و QR المنتج">QR</button>' +
     "</div>" +
     "</div>";
 }
@@ -2422,6 +2427,15 @@ function nextProductId(after) {
   return Math.max(top, Number(after) || 0) + 1;
 }
 
+/* QR المنتج: نفس اللي كان في اللوحة القديمة — رابط قصير /go/<id> هو اللي بيتحوّل
+   لباركود و QR على الملصق، مش رابط الصفحة الطويل. */
+function productQrUrl(product) {
+  return location.origin + "/go/" + encodeURIComponent(String(idOf(product)));
+}
+function productBarcode(product) {
+  const own = String(product && product.barcode || "").trim();
+  return own || makeBarcode(idOf(product));
+}
 function makeBarcode(id) {
   return "DL" + String(id).replace(/[^0-9]/g, "").padStart(8, "0");
 }
