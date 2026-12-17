@@ -11,8 +11,12 @@ import worker from "../worker-core.js";
 
 export const onRequest = async (context) => {
   /* The Merchant Center feed is its own function: it never goes through the store worker. */
+  const pathname = new URL(context.request.url).pathname;
   try {
-    if (new URL(context.request.url).pathname === "/feed.xml") return context.next();
+    if (pathname === "/feed.xml") return context.next();
+    /* بوت الواتساب عنده فانكشن مستقلة تحت /api/wa/ (functions/api/wa/[[path]].js).
+       المسارات دي مابتدخلش الـ store worker خالص، فالكود بتاعه معزول عن المتجر. */
+    if (pathname.startsWith("/api/wa/")) return context.next();
     return await worker.fetch(context.request, context.env, context);
   } catch (error) {
     console.error("worker-core fetch failed:", error && (error.stack || error.message) || String(error));
