@@ -12483,3 +12483,8 @@ html body#v3root#v3root#v3root button.qs-brand-toggle{
 html body#v3root#v3root#v3root .footer-accordion-content a{
   display:inline-block;padding:6px 0;min-height:34px;
 }
+
+/* عدّاد الماركات جوه زر «الماركات»: كان وردي فاتح بنص رمادي فاتح. */
+html body#v3root#v3root#v3root button.qs-brand-toggle > b{
+  background:#c8102e!important;color:#fff!important;-webkit-text-fill-color:#fff!important;
+}
