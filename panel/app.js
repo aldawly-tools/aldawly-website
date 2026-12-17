@@ -407,6 +407,19 @@ function priceOf(product) {
 }
 const PLACEHOLDER = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128"><rect width="128" height="128" fill="#f1efeb"/><path d="M42 84l18-22 14 16 10-12 16 18z" fill="#dcd8d1"/><circle cx="48" cy="46" r="8" fill="#dcd8d1"/></svg>');
+/* صورة الكارت في اللستة: المصغّر (320 بكسل) مش الأصل (700 بكسل). الكارت نفسه 64 بكسل،
+   و245 صورة بالأصل معناها مئات الميجابايت في ذاكرة الموبايل. المصغّر بيرجع للأصل لو
+   مفيش مصغّر للصورة دي. */
+function thumbFor(product) {
+  const ids = [];
+  if (Array.isArray(product.imageIds)) ids.push(...product.imageIds);
+  if (product.imageId) ids.push(product.imageId);
+  for (const id of ids) {
+    const key = String(id || "").trim();
+    if (key && state.staticIds.has(key)) return "/assets/products/thumbs/" + encodeURIComponent(key) + ".webp";
+  }
+  return "";
+}
 function imageFor(product) {
   const direct = String(product.image || "").trim();
   if (/^(https?:)?\/\//.test(direct) || direct.startsWith("/")) return direct;
@@ -742,7 +755,7 @@ function productCard(product) {
   if (stock != null && stock > 0) tags.push('<span class="tag">الكمية ' + stock + "</span>");
   return '<div class="pcard-wrap">' +
     '<button class="pcard' + (product.hiddenFromStore ? " is-hidden" : "") + '" type="button" data-edit="' + esc(idOf(product)) + '">' +
-    '<img class="pthumb" src="' + esc(imageFor(product)) + '" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=\'' + PLACEHOLDER + '\'">' +
+    '<img class="pthumb" src="' + esc(thumbFor(product) || imageFor(product)) + '" data-full="' + esc(imageFor(product)) + '" alt="" loading="lazy" decoding="async" onerror="if(this.dataset.full&&this.src.indexOf(this.dataset.full)<0){this.src=this.dataset.full}else{this.onerror=null;this.src=\'' + PLACEHOLDER + '\'}">' +
     '<div class="pbody"><div class="pname">' + esc(panelProductName(product.name)) + "</div>" +
       '<div class="prow">' + priceHtml + flags.join("") + "</div>" +
       (tags.length ? '<div class="ptags">' + tags.join("") + "</div>" : "") +
@@ -997,6 +1010,20 @@ function brandChips() {
   return all + list.map(brand => '<button class="chip brandchip' + (state.brand === brand.name ? " is-on" : "") + '" type="button" data-brand="' + esc(brand.name) + '">' + esc(brand.name) + " <b>" + brand.count + "</b></button>").join("");
 }
 
+/* اللستة بتترسم على دُفعات: 40 كارت الأول و«عرض المزيد» للباقي. 245 كارت مرة واحدة
+   مع صورهم هو اللي كان بيوقّع التاب على الموبايل. */
+const LIST_PAGE = 40;
+function listHtml(rows) {
+  if (!rows.length) return '<div class="empty"><b>مفيش نتائج</b>جرّب كلمة تانية أو اختار قسم مختلف.</div>';
+  const limit = state.listLimit || LIST_PAGE;
+  const shown = rows.slice(0, limit);
+  let html = shown.map(productCard).join("");
+  if (rows.length > shown.length) {
+    html += '<button class="btn ghost wide listmore" type="button" id="listMore">عرض المزيد · باقي ' + (rows.length - shown.length) + ' منتج</button>';
+  }
+  return html;
+}
+
 function productsScreen() {
   const cats = categories();
   const rows = filtered();
@@ -1008,7 +1035,7 @@ function productsScreen() {
   if (!state.ready) body = skeleton();
   else if (state.error) body = '<div class="err">تعذر تحميل المنتجات (' + esc(state.error) + ').<br><button type="button" id="retryBtn">حاول تاني</button></div>';
   else if (!rows.length) body = '<div class="empty"><b>مفيش نتائج</b>جرّب كلمة تانية أو اختار قسم مختلف.</div>';
-  else body = rows.map(productCard).join("");
+  else body = listHtml(rows);
   const meta = state.ready && !state.error
     ? "<span><strong>" + rows.length + "</strong>" + (rows.length === total ? " منتج" : " من " + total) + "</span>"
     : "<span>جارٍ التحميل…</span>";
@@ -5544,8 +5571,8 @@ function wireProducts() {
       state.q = event.target.value;
       const rows = filtered();
       const list = $("#plist");
-      if (list) list.innerHTML = rows.length ? rows.map(productCard).join("")
-        : '<div class="empty"><b>مفيش نتائج</b>جرّب كلمة تانية أو اختار قسم مختلف.</div>';
+      state.listLimit = LIST_PAGE;
+      if (list) list.innerHTML = listHtml(rows);
       const meta = $(".listmeta span");
       if (meta) meta.innerHTML = "<strong>" + rows.length + "</strong>" + (rows.length === state.products.length ? " منتج" : " من " + state.products.length);
       input.closest(".search")?.classList.toggle("has-value", !!state.q);
@@ -5695,12 +5722,20 @@ $("#view").addEventListener("click", event => {
   if (clearBtn) { clearAnalyticsReport(clearBtn.dataset.clearReport, clearBtn.dataset.clearName || ""); return; }
   const restoreBtn = target.closest("[data-restore-clear]");
   if (restoreBtn) { restoreAnalyticsClear(restoreBtn.dataset.restoreClear); return; }
+  const more = target.closest("#listMore");
+  if (more) {
+    state.listLimit = (state.listLimit || LIST_PAGE) + LIST_PAGE;
+    const list = $("#plist");
+    if (list) list.innerHTML = listHtml(filtered());
+    return;
+  }
   const cat = target.closest("[data-cat]");
-  if (cat) { state.cat = cat.dataset.cat; render(); syncPanelURL(false); return; }
+  if (cat) { state.cat = cat.dataset.cat; state.listLimit = LIST_PAGE; render(); syncPanelURL(false); return; }
   const brand = target.closest("[data-brand]");
   if (brand) {
     const next = brand.dataset.brand;
     state.brand = (next === "all" || state.brand === next) ? "all" : next;
+    state.listLimit = LIST_PAGE;
     render();
     syncPanelURL(false);
     return;
@@ -5784,7 +5819,7 @@ $("#view").addEventListener("click", event => {
 
 $("#view").addEventListener("change", event => {
   const sort = event.target.closest("#productSort");
-  if (sort) { state.sort = sort.value || "name"; render(); return; }
+  if (sort) { state.sort = sort.value || "name"; state.listLimit = LIST_PAGE; render(); return; }
   const status = event.target.closest("[data-order-status]");
   if (status && status.tagName === "SELECT") { changeOrderStatus(status); return; }
   const logStatus = event.target.closest("[data-order-log-status]");

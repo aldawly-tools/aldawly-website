@@ -1,4 +1,4 @@
-const CACHE_NAME = "aldawly-tools-v45-images";
+const CACHE_NAME = "aldawly-tools-v46-images";
 /* A cached page may stand in for a failed load for five minutes only. A stale page next to a new
    stylesheet is what turns a bad connection into a broken shop, so an old copy is never served. */
 const PAGE_FRESH_MS = 5 * 60 * 1000;
@@ -109,6 +109,9 @@ self.addEventListener("fetch", event => {
   if (requestUrl.pathname === "/admin" || requestUrl.pathname === "/admin.html") return;
   // The push opt-in page must always be the live copy: a cached one would hide a fix.
   if (requestUrl.pathname === "/push-optin" || requestUrl.pathname === "/push-optin.html") return;
+  // روابط الـQR القصيرة (/go/<id>) تحويل على السيرفر. الـSW مايمسكهاش: طلب التنقّل
+  // بيرجع redirect:"manual" ورد التحويل بيبقى فاضي، فالصفحة كانت بتقفل بـERR_FAILED.
+  if (requestUrl.pathname.startsWith("/go/")) return;
   // Respect the site's Cache-Control headers so versioned JS/CSS and images
   // can use the browser HTTP cache on repeat visits.
   /* redirect:"follow" مقصودة: نسخة طلب التنقّل بتاخد redirect:"manual" من المتصفح،

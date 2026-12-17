@@ -6803,7 +6803,20 @@ async function serveStore(request, env, ctx) {
       }
       const target = new URL("/product", url.origin);
       target.searchParams.set("id", id);
-      return new Response(null, {status:302, headers:{"location":target.toString(),"cache-control":"no-store"}});
+      /* 302 مش كفاية: الـservice worker على الموبايل بيمسك تنقّل الصفحة وبيرجّع رد
+         التحويل فاضي، فالمتصفح بيقفل الصفحة بـERR_FAILED (ده اللي كان بيخلي مسح
+         الـQR مايشتغلش). صفحة صغيرة بتعمل التحويل بنفسها بتوصل لنفس المكان وبتشتغل
+         على أي نسخة service worker، حتى القديمة اللي لسه على الفون. */
+      const targetHref = target.toString();
+      const html = '<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8">'
+        + '<meta name="viewport" content="width=device-width,initial-scale=1">'
+        + '<meta name="robots" content="noindex">'
+        + '<title>الدولي — جارٍ فتح المنتج</title>'
+        + '<script>location.replace(' + JSON.stringify(targetHref) + ');</script>'
+        + '<body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#0b0d10;color:#eef1f4;font-family:Cairo,Tahoma,Arial,sans-serif;text-align:center;padding:24px">'
+        + '<div><p style="font-size:15px;font-weight:800;margin:0 0 14px">جارٍ فتح صفحة المنتج…</p>'
+        + '<p style="margin:0"><a href="' + targetHref.replace(/&/g, "&amp;").replace(/"/g, "&quot;") + '" style="color:#ff8a90;font-weight:800;font-size:14px">اضغط هنا لو الصفحة ما فتحتش</a></p></div></body></html>';
+      return new Response(html, {status:200, headers:{"content-type":"text/html; charset=utf-8","cache-control":"no-store"}});
     }
     if (url.pathname.startsWith("/img/")) {
       let imageId = "";
