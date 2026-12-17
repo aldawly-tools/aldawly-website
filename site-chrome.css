@@ -14,7 +14,10 @@
 .dawly-site-nav::-webkit-scrollbar { display: none; }
 .dawly-site-nav a {
   flex: 0 0 auto;
-  padding: 9px 12px;
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  padding: 10px 12px;
   border-radius: 10px;
   color: #dfe5ec;
   font: 800 13px/1 Cairo, Tahoma, Arial, sans-serif;
@@ -68,13 +71,13 @@
 .sf-acc[open] summary::after { content: "−"; }
 .sf-body { padding: 0 0 12px; }
 .sf-body p { margin: 6px 0; color: #c3ccd6; font: 700 13px/1.9 Cairo, Tahoma, Arial, sans-serif; }
-.sf-body a { color: #fff; text-decoration: none; }
+.sf-body a { color: #fff; text-decoration: none; display: inline-block; padding: 5px 0; min-height: 32px; }
 .sf-links { display: flex; flex-direction: column; gap: 7px; }
-.sf-links a { color: #dfe5ec; font: 800 13px/1.6 Cairo, Tahoma, Arial, sans-serif; }
+.sf-links a { color: #dfe5ec; font: 800 13px/1.6 Cairo, Tahoma, Arial, sans-serif; padding: 6px 0; min-height: 34px; display: inline-block; }
 .sf-wa { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
 .sf-wa-btn {
-  background: #1faa53;
-  color: #fff;
+  background: #25d366;
+  color: #06240f;
   border-radius: 12px;
   padding: 12px 18px;
   font: 900 13.5px/1 Cairo, Tahoma, Arial, sans-serif;
@@ -85,6 +88,7 @@
 .sf-admin a:hover { color: #dfe5ec; }
 
 @media (max-width: 700px) {
+  .dawly-site-nav { flex-wrap: wrap; overflow: visible; }
   .sf-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .site-foot { padding: 22px 0 96px; }
 }

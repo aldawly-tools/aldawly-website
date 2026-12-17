@@ -12455,3 +12455,20 @@ html body#v3root#v3root#v3root .header-brands-menu.header-category-menu a:hover{
 /* حالة التحميل في شبكة المنتجات */
 @keyframes dy-spin{to{transform:rotate(360deg)}}
 .catalog-spinner{width:16px;height:16px;border-radius:50%;border:2px solid rgba(147,160,173,.35);border-top-color:#e11d26;display:inline-block;animation:dy-spin .8s linear infinite}
+
+/* أزرار واتساب في الفوتر: النص كان رمادي فاتح على أخضر (2:1) فماكانش يتقري.
+   نفس أخضر زر الطقم في الرئيسية مع نص غامق. */
+html body#v3root#v3root#v3root .footer-smart-grid .footer-whatsapp-row .button-primary,
+html body#v3root#v3root#v3root footer .footer-whatsapp-row .button-primary{
+  background:#25d366!important;color:#06240f!important;-webkit-text-fill-color:#06240f!important;
+  font-weight:900!important;
+}
+
+/* أزرار البحث والصوت في الهيدر كانت 22 بكسل ارتفاع على الموبايل — مساحة لمس صغيرة.
+   نفس ارتفاع خانة البحث (40 بكسل) وعرض كفاية للإصبع. */
+@media (max-width:820px){
+  html body#v3root#v3root#v3root .masthead .search-form .dawly-voice-search,
+  html body#v3root#v3root#v3root .masthead .search-form button[type="submit"]{
+    height:40px!important;min-height:40px!important;min-width:44px!important;
+  }
+}
