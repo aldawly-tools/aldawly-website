@@ -1,7 +1,7 @@
 /* لوحة الدولي — خدمة الحفظ للأوفلاين.
    اللوحة نفسها بتقرا من المتجر على طول، فالكاش هنا غرضه إن التطبيق يفتح بسرعة ولو النت قطع
    يبان صفحة واضحة بتقول كده، مش صفحة خطأ من المتصفح. */
-const CACHE = "aldawly-panel-v30";
+const CACHE = "aldawly-panel-v31";
 const SHELL = ["/panel/offline", "/panel/offline.html", "/panel/icons/panel-192.png", "/panel/icons/panel-512.png", "/panel/icons/panel-maskable-512.png"];
 
 /* One file at a time, so a single miss cannot empty the offline copy. */
@@ -49,18 +49,19 @@ self.addEventListener("fetch", event => {
     return;
   }
 
-  /* Styles, scripts and icons: serve from the cache at once and refresh it in the background,
-     so a returning open is instant and a new deploy still lands on the next visit. */
+  /* Styles, scripts and icons: من الشبكة الأول وبعدين الكاش.
+     الأول كان كاش الأول، وده معناه إن نسخة قديمة من app.js تفضل على الفون للأبد لأن
+     اسم الملف ما بيتغيرش — وده اللي خلّى تعديلات اللوحة ماتوصلش له. الكاش بقى
+     احتياطي للأوفلاين بس. */
   event.respondWith(
-    caches.match(request).then(cached => {
-      const network = fetch(request).then(response => {
+    fetch(request)
+      .then(response => {
         if (response && response.ok) {
           const copy = response.clone();
-          caches.open(CACHE).then(cache => cache.put(request, copy));
+          caches.open(CACHE).then(cache => cache.put(request, copy)).catch(() => {});
         }
         return response;
-      }).catch(() => cached);
-      return cached || network;
-    })
+      })
+      .catch(() => caches.match(request).then(cached => cached || new Response("", { status: 504 })))
   );
 });

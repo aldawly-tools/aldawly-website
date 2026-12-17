@@ -6798,6 +6798,8 @@ async function serveStore(request, env, ctx) {
     if (url.pathname.startsWith("/go/")) {
       let id = "";
       try { id = decodeURIComponent(url.pathname.slice(4)); } catch (_) {}
+      /* كاميرا الموبايل أو متصفح بيحط شرطة زيادة في الآخر أو باراميتر: نشيلهم بدل 404. */
+      id = String(id).replace(/\/+$/, "").trim();
       if (!id || id.length > 120 || id.includes("/") || id === "." || id === "..") {
         return new Response("QR link not valid", {status:404, headers:{"content-type":"text/plain; charset=utf-8","cache-control":"no-store"}});
       }
