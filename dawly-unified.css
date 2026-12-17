@@ -12472,3 +12472,14 @@ html body#v3root#v3root#v3root footer .footer-whatsapp-row .button-primary{
     height:40px!important;min-height:40px!important;min-width:44px!important;
   }
 }
+
+/* زر «الماركات» في شريط الفلتر: خلفيته وردي فاتح ونصه رمادي فاتح (1.6:1) — ماكانش يتقري.
+   نفس خلفية باقي أدوات الفلتر الليلية. */
+html body#v3root#v3root#v3root button.qs-brand-toggle{
+  background:#1a2128!important;border-color:#2a333d!important;
+}
+
+/* روابط الفوتر كانت 23 بكسل ارتفاع — مساحة لمس صغيرة على الموبايل. */
+html body#v3root#v3root#v3root .footer-accordion-content a{
+  display:inline-block;padding:6px 0;min-height:34px;
+}
