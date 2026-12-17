@@ -3109,7 +3109,9 @@ async function saveEditor(setStatus) {
     /* Say when the shop is still showing the old numbers: a saved price that no customer can
        buy yet must never look like a finished change. */
     try {
-      const live = await verifyLivePrice(String(id), product.price);
+      /* A hidden product is not on the shop at all, so "the site still shows the old price"
+         would be a false alarm: there is no price on the site to compare against. */
+      const live = stored.hiddenFromStore === true ? {ok:true} : await verifyLivePrice(String(id), product.price);
       if (!live.ok) {
         setStatus("اتحفظ في المتجر، لكن الموقع لسه بيوري " + (live.shown ? "«" + live.shown + "»" : "سعر قديم") + ". حدّث الصفحة بعد لحظة، ولو فضل زي ما هو قوللي.", "err");
       }
@@ -5953,9 +5955,11 @@ async function deleteBackup(record) {
 async function reloadCatalogueNow() {
   let loaded = false;
   try {
-    const response = await fetch("/api/catalog?t=" + Date.now(), { cache: "no-store", headers: { accept: "application/json" } });
+    /* products.json, not /api/catalog: the public catalogue leaves out unpublished products,
+       and the panel must still list them so one flip brings them back. */
+    const response = await fetch("/products.json?t=" + Date.now(), { cache: "no-store", headers: { accept: "application/json" } });
     const payload = await response.json().catch(() => null);
-    const list = payload && Array.isArray(payload.products) ? payload.products : null;
+    const list = Array.isArray(payload) ? payload : (payload && Array.isArray(payload.products) ? payload.products : null);
     if (list && list.length) {
       state.products = list.filter(item => item && String(item.name || "").trim());
       writeCache(state.products);

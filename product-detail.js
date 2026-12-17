@@ -471,6 +471,9 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
   function render() {
     const matchesId = function (product) { return String(product.id) === String(productId); };
     const item = (cloudProducts || []).find(matchesId) || fallbackProducts.find(matchesId);
+    /* منتج مسحوب من المتجر مش موجود على الموقع بالمرة: لا عنوان ولا صورة ولا مواصفات. السجل
+       نفسه محفوظ في products.json، فمفتاح «ظاهر في المتجر» في اللوحة بيرجّعه زي ما هو. */
+    if (item && item.hiddenFromStore === true) { showMissing(); return; }
     if (!item) {
       if (!catalogReady) {
         root.innerHTML = '<div class="product-detail-loading">جارٍ تحميل المنتج…</div>';

@@ -311,6 +311,15 @@ function catalogFingerprint(products) {
     return String(a._docId || a.id).localeCompare(String(b._docId || b.id), "en");
   }));
 }
+/* What the storefront is allowed to see. A product the owner unpublished is not in the public
+   catalogue at all, so no page, search, shelf, brand list or sitemap can render it. The record
+   itself stays in products.json, which is the file the panel reads and the file one flip of
+   «ظاهر في المتجر» restores. */
+function publicCatalogue(products) {
+  return (Array.isArray(products) ? products : []).filter(function (item) {
+    return item && item.hiddenFromStore !== true;
+  });
+}
 /* Puts an already-known catalogue in front of the shop: every cache key the catalogue can be
    served from is cleared and rewritten, and the D1 copy is replaced. Used after a commit,
    because the deployed products.json only changes once Pages finishes the build. */
@@ -323,7 +332,7 @@ async function publishCatalogSnapshot(env, products, origin) {
   let d1WriteError = null;
   try { await writeD1Catalog(env, list); } catch (error) { d1WriteError = safeErrorMessage(error); }
   const rev = await catalogRevision(env);
-  const publicPayload = JSON.stringify({products:list, updatedAt:Date.now()});
+  const publicPayload = JSON.stringify({products:publicCatalogue(list), updatedAt:Date.now()});
   const publicResponse = () => new Response(publicPayload, {status:200, headers:{
     "content-type":"application/json; charset=utf-8",
     "cache-control":"public, max-age=30, s-maxage=600, stale-while-revalidate=3600",
@@ -1022,7 +1031,7 @@ body{margin:0;font-family:Cairo,Tahoma,Arial,sans-serif;background:#f4f6f8;color
 <p>يمكن الرابط قديم أو المنتج اتشال من المتجر. تصفح باقي المنتجات، أو اسألنا على واتساب وهنساعدك تلاقي البديل.</p>
 <div class="nf-actions"><a class="nf-btn" href="/products">تصفح كل المنتجات</a><a class="nf-btn nf-btn-wa" href="https://wa.me/201024787222" target="_blank" rel="noopener">اسألنا على واتساب</a></div>
 </div></main>
-<footer class="nf-foot">الدولي — عدد أصلية ومستوردة — طنطا، الغربية</footer>
+<footer class="nf-foot">الدولي — عدد أصلية ومستوردة</footer>
 </body></html>`;
   return new Response(html, {status:404, headers:{
     "content-type":"text/html; charset=utf-8",
@@ -1070,7 +1079,9 @@ async function handleProductPage(request, env) {
     } catch (_) { products = null; }
     if (!products) products = await loadProducts(env.FIRESTORE_API_KEY || FIREBASE_WEB_API_KEY, env);
     const product = products.find(item => String(item.id) === String(id));
-    if (!product) return productNotFoundResponse();
+    /* A product taken off the store has no page: no title, no photo, no specs. The panel still
+       opens it through ?preview=1, which returns above, before this check. */
+    if (!product || product.hiddenFromStore === true) return productNotFoundResponse();
     const assetUrl = new URL("/product.html", url.origin);
     assetUrl.searchParams.set("id", id);
     const assetResponse = await env.ASSETS.fetch(new Request(assetUrl.toString(), {method:"GET", headers:request.headers}));
@@ -1292,6 +1303,7 @@ function buildProductSitemap(products) {
   ];
   const urls = fixed.map(loc => "<url><loc>" + xmlEsc(loc) + "</loc></url>");
   for (const product of products) {
+    if (!product || product.hiddenFromStore === true) continue;
     const loc = SITE + "/product?id=" + encodeURIComponent(String(product.id));
     const images = productImageUrls(product).map(imageUrl =>
       "<image:image><image:loc>" + xmlEsc(imageUrl) + "</image:loc></image:image>"
@@ -6948,7 +6960,7 @@ async function serveStore(request, env, ctx) {
       try {
         const sourceReport = {};
         const products = await loadProducts(env.FIRESTORE_API_KEY || FIREBASE_WEB_API_KEY, env, {report:sourceReport});
-        const payload = {products, updatedAt:Date.now()};
+        const payload = {products:publicCatalogue(products), updatedAt:Date.now()};
         const response = new Response(JSON.stringify(payload), {status:200, headers:{
           "content-type":"application/json; charset=utf-8",
           "cache-control":"public, max-age=30, s-maxage=600, stale-while-revalidate=3600",

@@ -51,6 +51,7 @@ export async function getProductById(id) {
   const products = await listProducts();
   const wanted = normalizedCode(id);
   return products.find(item => {
+    if (item.hiddenFromStore === true) return false;
     if ([item.id, item._docId].some(value => normalizedCode(value) === wanted)) return true;
     return [item.code, item.sku, item.barcode, item.barCode, item.ean, item.manufacturerBarcode]
       .some(value => normalizedCode(value) === wanted);
