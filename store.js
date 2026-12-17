@@ -1040,6 +1040,24 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     productSortMode = sortParam;
     productSort.value = sortParam;
   }
+  /* ترتيب السعر مالوش معنى طول ما الأسعار «عند الاستفسار»: الخيارين بيظهروا
+     بس لما يبقى فيه سعرين حقيقيين على الأقل يتقارنوا ببعض. */
+  function updatePriceSortVisibility() {
+    if (!productSort) return;
+    const pricedCount = products.filter(function (item) {
+      return item.hiddenFromStore !== true && productPricing(item).current !== null;
+    }).length;
+    const showPriceSort = pricedCount >= 2;
+    productSort.querySelectorAll('option[value="price-asc"], option[value="price-desc"]').forEach(function (option) {
+      option.hidden = !showPriceSort;
+      option.disabled = !showPriceSort;
+    });
+    if (!showPriceSort && productSortMode !== "newest") {
+      productSortMode = "newest";
+      productSort.value = "newest";
+    }
+  }
+  updatePriceSortVisibility();
   if (productSort) productSort.addEventListener("change", function () {
     visibleProductCount = pageSize;
     productSortMode = productSort.value;
@@ -1613,6 +1631,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     if (!Array.isArray(event.detail)) return;
     products = event.detail;
     catalogReady = products.length > 0;
+    updatePriceSortVisibility();
     productSearchCache = new WeakMap();
     drawCategories();
     renderBrandAvailability();

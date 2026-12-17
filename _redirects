@@ -18,3 +18,9 @@
 /push-key                     /push-optin.html     301
 /push-key.html                /push-optin.html     301
 /api/catalog.html             /api/catalog         301
+
+# Legacy nav links: support now lives at /advisor; craft kits are a homepage section.
+/support        /advisor.html   301
+/support.html   /advisor.html   301
+/craft-kits     /               301
+/craft-kits.html /              301
