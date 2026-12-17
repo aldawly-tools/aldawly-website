@@ -472,9 +472,12 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     return fallback.length > 46 ? fallback.slice(0, 45) + "\u2026" : fallback;
   }
   function dyCardWa(item, name, priceText) {
-    const message = "\u0623\u0646\u0627 \u0639\u0627\u064a\u0632 \u0623\u0637\u0644\u0628: " + name +
-      (priceText ? " \u2014 " + priceText : "") + "\n" +
-      location.origin + "/product?id=" + encodeURIComponent(String(item.id));
+    /* الرسالة الموحّدة: اسم المنتج ورابطه وسؤال جاهز عن السعر والمتوفر والشحن. */
+    const message = window.DAWLY_WA
+      ? window.DAWLY_WA.productText(name, item.id)
+      : "\u0623\u0646\u0627 \u0639\u0627\u064a\u0632 \u0623\u0637\u0644\u0628: " + name +
+        (priceText ? " \u2014 " + priceText : "") + "\n" +
+        location.origin + "/product?id=" + encodeURIComponent(String(item.id));
     /* The price the form carries is the one the card shows, read from the product itself so the
        card and the sheet can never disagree. */
     const cardPricing = productPricing(item);
@@ -654,7 +657,11 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       wurth:"WÜRTH",bosch:"BOSCH",wera:"WERA",knipex:"KNIPEX",beta:"Beta",
       dewalt:"DEWALT",gesipa:"GESIPA",bahco:"BAHCO",hazet:"HAZET",
       koken:"KOKEN",modeco:"MODECO",luxtools:"LUX-TOOLS",riss:"RISS",elora:"ELORA",
-      nissad:"NISSAD",workpro:"WORKPRO"
+      nissad:"NISSAD",workpro:"WORKPRO",
+      /* كل ماركة موجودة في الكتالوج ليها اسم واحد معروض، أي كتابة تانية (كابيتال أو
+         مسافات أو أقواس) بتتجمع عليه بدل ما تطلع ماركة تانية في الفلتر. */
+      usag:"USAG",asta:"ASTA",sulzer:"SULZER",stahlwille:"STAHLWILLE",heuer:"HEUER",
+      nes:"Nes",normex:"Normex",ozito:"Ozito",swag:"Swag",tetools:"T&E TOOLS"
     };
     return labels[normalizeBrand(name)] || cleanProductCopy(name);
   }

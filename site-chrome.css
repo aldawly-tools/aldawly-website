@@ -1,0 +1,90 @@
+/* الشريط العلوي والفوتر الموحّد للصفحات اللي مش شايلة ماستهد المنتجات.
+   نفس الروابط ونفس الترتيب ونفس الشكل الليلي: مفيش أبيض ومفيش ألوان نهارية. */
+
+.dawly-site-nav {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding: 6px 0;
+  border-top: 1px solid #1b222a;
+  margin-top: 6px;
+}
+.dawly-site-nav::-webkit-scrollbar { display: none; }
+.dawly-site-nav a {
+  flex: 0 0 auto;
+  padding: 9px 12px;
+  border-radius: 10px;
+  color: #dfe5ec;
+  font: 800 13px/1 Cairo, Tahoma, Arial, sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.dawly-site-nav a:hover { background: #1a2128; color: #fff; }
+.dawly-site-nav a.is-active { background: #c8101e; color: #fff; }
+
+.site-foot {
+  margin-top: 34px;
+  background: #171b20;
+  border-top: 4px solid #c8101e;
+  padding: 28px 0 74px;
+  color: #eef0f2;
+}
+.sf-wrap { width: min(1120px, calc(100% - 28px)); margin: auto; }
+.sf-brand h3 {
+  margin: 0 0 8px;
+  font: 900 17px/1.5 Cairo, Tahoma, Arial, sans-serif;
+  color: #fff;
+}
+.sf-about {
+  margin: 0 0 8px;
+  color: #b9c3ce;
+  font: 700 13px/1.95 Cairo, Tahoma, Arial, sans-serif;
+  max-width: 62ch;
+}
+.sf-about bdi { color: #dfe5ec; }
+.sf-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 18px;
+}
+.sf-acc {
+  border-radius: 12px;
+  background: #12161b;
+  border: 1px solid #242c35;
+  padding: 4px 14px;
+}
+.sf-acc summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 10px 0;
+  color: #fff;
+  font: 900 14px/1.4 Cairo, Tahoma, Arial, sans-serif;
+}
+.sf-acc summary::-webkit-details-marker { display: none; }
+.sf-acc summary::after { content: "＋"; float: left; color: #8b96a2; font-weight: 900; }
+.sf-acc[open] summary::after { content: "−"; }
+.sf-body { padding: 0 0 12px; }
+.sf-body p { margin: 6px 0; color: #c3ccd6; font: 700 13px/1.9 Cairo, Tahoma, Arial, sans-serif; }
+.sf-body a { color: #fff; text-decoration: none; }
+.sf-links { display: flex; flex-direction: column; gap: 7px; }
+.sf-links a { color: #dfe5ec; font: 800 13px/1.6 Cairo, Tahoma, Arial, sans-serif; }
+.sf-wa { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.sf-wa-btn {
+  background: #1faa53;
+  color: #fff;
+  border-radius: 12px;
+  padding: 12px 18px;
+  font: 900 13.5px/1 Cairo, Tahoma, Arial, sans-serif;
+  text-decoration: none;
+}
+.sf-admin { margin: 16px 0 0; }
+.sf-admin a { color: #8b96a2; font: 700 12.5px/1.6 Cairo, Tahoma, Arial, sans-serif; text-decoration: none; }
+.sf-admin a:hover { color: #dfe5ec; }
+
+@media (max-width: 700px) {
+  .sf-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .site-foot { padding: 22px 0 96px; }
+}

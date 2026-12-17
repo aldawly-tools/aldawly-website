@@ -654,7 +654,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
 
       (askForPrice ? '' : '<button class="detail-whatsapp-button" type="button" data-whatsapp-share="' + escapeHtml(item.id) + '" aria-label="الاستفسار عبر واتساب" title="الاستفسار عبر واتساب"><span class="detail-action-icon" aria-hidden="true">💬</span><span>استفسر عبر واتساب</span></button>') +
       '<button class="button-outline share-product-button detail-share-icon" type="button" data-share-product="' + escapeHtml(item.id) + '" aria-label="مشاركة المنتج" title="مشاركة المنتج"><svg width="21" height="21" style="display:block!important;width:21px!important;height:21px!important;max-width:21px!important;max-height:21px!important;flex:none!important;overflow:visible" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 16V3m0 0L7 8m5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>مشاركة المنتج</span></button>' +
-      '<a class="detail-back-link" href="/products">← العودة إلى المنتجات</a></div>' + '<div class="product-trust-strip" aria-label="مميزات الخدمة"><div><b>🚚</b><span>شحن لجميع المحافظات</span></div><div><b>✓</b><span>تأكيد الطلب عبر واتساب</span></div><div><b>🛠</b><span>مساعدة في اختيار العدد</span></div></div>' + '</div>' + (specsHtml ? '<div class="product-specs-column">' + specsHtml + '</div>' : '<div class="product-specs-column product-specs-empty"></div>') + '</article>';
+      '<a class="detail-back-link" href="/products">← العودة إلى المنتجات</a></div>' + '<div class="product-trust-strip" aria-label="مميزات الخدمة"><div><b>🚚</b><span>شحن لكل محافظات مصر</span></div><div><b>✓</b><span>تأكيد الطلب عبر واتساب</span></div><div><b>🛠</b><span>مساعدة في اختيار العدد</span></div></div>' + '</div>' + (specsHtml ? '<div class="product-specs-column">' + specsHtml + '</div>' : '<div class="product-specs-column product-specs-empty"></div>') + '</article>';
 
 
     // Record one view per visitor/product/Cairo day for the homepage popular-products shelf.
@@ -1266,15 +1266,18 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       const offerLines = pricing.percent > 0
         ? "🔥 عرض ساري - خصم " + arabicDigits(pricing.percent) + "٪\nالسعر قبل الخصم: " + formatPrice(pricing.base) + "\nالسعر بعد الخصم: " + formatPrice(pricing.current) + (pricing.endsAt ? "\nينتهي العرض: " + new Date(pricing.endsAt).toLocaleString("ar-EG") : "")
         : "💰 السعر: " + formatPrice(item.price);
-      const caption = [
-        "🧰 " + name,
-        offerLines,
-        item.cat ? "📂 القسم: " + item.cat : "",
-        "📝 المواصفات:\n" + description.slice(0, 700),
-        "📞 للتواصل: 01002878301",
-        "🔗 رابط المنتج:\n" + productUrl,
-        "الدولي — عدد أصلية ومستوردة"
-      ].filter(Boolean).join("\n");
+      /* نفس رسالة الكارت: الاسم والرابط وسؤال جاهز عن السعر والمتوفر والشحن. */
+      const caption = window.DAWLY_WA
+        ? window.DAWLY_WA.productText(name, item.id)
+        : [
+          "🧰 " + name,
+          offerLines,
+          item.cat ? "📂 القسم: " + item.cat : "",
+          "📝 المواصفات:\n" + description.slice(0, 700),
+          "📞 للتواصل: 01002878301",
+          "🔗 رابط المنتج:\n" + productUrl,
+          "الدولي — عدد أصلية ومستوردة"
+        ].filter(Boolean).join("\n");
       showWhatsAppChoice(caption, item, productUrl, whatsappButton);
       return;
     }
