@@ -49,7 +49,11 @@ function render(){
  const section=document.getElementById("recentlyViewedSection"),host=document.getElementById("recentlyViewedProducts");
  if(!section||!host)return;
  const live=liveById();
- const list=read().filter(x=>x&&x.id);
+ const hasCatalog=Array.isArray(window.DAWLY_PRODUCTS)&&window.DAWLY_PRODUCTS.length>0;
+ /* منتج مسحوب من المتجر مش بيتعرض في «شوهدت مؤخرًا» ولا بيفضل رابط لصفحة مش موجودة: الشريط
+    بيقرا من الكتالوج العام، فأي صنف مش موجود فيه بيتشال من الشريط ومن ذاكرة الجهاز. */
+ const list=read().filter(x=>x&&x.id).filter(x=>!hasCatalog||!!live[String(x.id)]);
+ if(hasCatalog&&list.length!==read().length)save(list);
  if(!list.length){section.hidden=true;host.innerHTML="";return}
  section.hidden=false;
  host.innerHTML=list.map(function(x){
