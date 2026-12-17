@@ -995,7 +995,10 @@ a.pquick-price{text-decoration:none;text-align:center;box-sizing:border-box}
 .adrow .switchish[data-on="1"]{border-color:#b7e2c6;background:#eefaf2;color:#147a3e}
 
 /* أسعار السوق — نتيجة بحث حقيقية في متجر، بسعرها ولينكها */
-.pquick-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:6px}
+/* أربع أزرار في الصف دلوقتي (تعديل السعر، جوجل، حوّل سعر، QR): اتنين في سطرين على
+   الموبايل عشان مايتزنقوش، وأربعة في سطر واحد لما الصفحة تبقى واسعة. */
+.pquick-row{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+@media (min-width:720px){.pquick-row{grid-template-columns:repeat(4,1fr)}}
 /* نتيجة محوّل السعر */
 .fx-result{margin-top:12px}
 .fx-egp{font-size:26px;font-weight:900;color:var(--ink);line-height:1.3}
