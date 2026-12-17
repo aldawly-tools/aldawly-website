@@ -872,11 +872,14 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
      narrows the grid, and the phone menu reads from the same list. */
   function drawCategories() {
     if (!filterBar && !mobileMenuCategories) return;
+    /* An unpublished product is out of the store, so the chip counts leave it out too:
+       a chip must never promise more products than the grid behind it can show. */
+    const publicScope = products.filter(function (item) { return item.hiddenFromStore !== true; });
     const scopeProducts = activeBrand
-      ? products.filter(function (item) {
+      ? publicScope.filter(function (item) {
           return normalizeBrand(productBrand(item) || "بدون ماركة") === normalizeBrand(activeBrand);
         })
-      : products;
+      : publicScope;
     const categoryCounts = new Map();
     scopeProducts.forEach(function (item) {
       const group = categoryGroupOf(item);
