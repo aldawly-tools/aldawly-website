@@ -105,6 +105,9 @@ body .vhero .vposter,body .vhero .vreel{object-fit:cover!important;object-positi
   main{display:block!important}
   main > .vhero{display:block!important;position:static!important;padding-top:14px!important;width:100%!important}
   body .vhero .vframe{position:relative!important;inset:auto!important;right:auto!important;left:auto!important;
-    bottom:auto!important;top:auto!important;width:100%!important;max-width:980px!important;height:auto!important;
+    /* الديسكتوب: الفريم اتقصّر من 980x653 لـ 720x480 بنفس نسبة 3:2، فالفيديو بقى بانر
+       تحت أول شاشة مش هو أول شاشة (كان 85% من ارتفاع شاشة لابتوب 768، بقى 63%). نفس القص
+       (cover) ونفس البوستر والضباب والكلام في مكانهم — العرض بس هو اللي اتحدد. */
+    bottom:auto!important;top:auto!important;width:100%!important;max-width:720px!important;height:auto!important;
     aspect-ratio:3/2!important;margin:0 auto!important}
 }
