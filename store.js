@@ -2500,7 +2500,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     ctx.strokeStyle = "#e5e7eb"; ctx.beginPath(); ctx.moveTo(75, y); ctx.lineTo(w - 75, y); ctx.stroke();
     write("شكرًا لثقتكم في الدولي ❤️", w - 90, y + 70, 28, "#c8101e", "bold");
     write("نسعد بخدمتكم دائمًا", w - 90, y + 120, 23, "#555");
-    write("aldawly-website.pages.dev", w - 90, h - 95, 20, "#777");
+    write("aldawly.pages.dev", w - 90, h - 95, 20, "#777");
     const JsPDF = await loadJsPdfLibrary();
     const pdf = new JsPDF({orientation:"portrait", unit:"mm", format:"a4", compress:true});
     pdf.addImage(canvas.toDataURL("image/jpeg", 0.94), "JPEG", 0, 0, 210, 297, undefined, "FAST");

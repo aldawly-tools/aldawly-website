@@ -17,7 +17,7 @@ export async function sendAdminPush(env, { title, body, url, data }) {
     filters: [{ field: "tag", key: ADMIN_TAG, relation: "=", value: "true" }],
     headings: { en: title, ar: title },
     contents: { en: body, ar: body },
-    url: url || "https://aldawly-website.pages.dev/admin#orders"
+    url: url || "https://aldawly.pages.dev/admin#orders"
   };
   if (data && typeof data === "object") payload.data = data;
   try {

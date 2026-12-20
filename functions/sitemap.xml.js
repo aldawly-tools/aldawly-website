@@ -1,6 +1,6 @@
 import { listProducts, htmlEscape } from "./_lib/product-og.js";
 
-const ORIGIN = "https://aldawly-website.pages.dev";
+const ORIGIN = "https://aldawly.pages.dev";
 
 function xml(value) {
   return htmlEscape(value).replace(/&#39;/g, "&apos;");

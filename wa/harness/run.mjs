@@ -90,7 +90,7 @@ function payload({ waId, name, text, type = "text", id }) {
 function signedRequest(body, { secret = APP_SECRET, path = "/api/wa/webhook", method = "POST" } = {}) {
   const raw = typeof body === "string" ? body : JSON.stringify(body);
   const signature = "sha256=" + createHmac("sha256", secret).update(raw).digest("hex");
-  return new Request("https://aldawly-website.pages.dev" + path, {
+  return new Request("https://aldawly.pages.dev" + path, {
     method,
     headers: { "content-type": "application/json", "x-hub-signature-256": signature },
     body: method === "GET" ? undefined : raw
@@ -134,12 +134,12 @@ const CUSTOMERS = [
 
 console.log("=== 1) تحقق ميتا (GET) ===");
 const verifyOk = await call(new Request(
-  "https://aldawly-website.pages.dev/api/wa/webhook?hub.mode=subscribe&hub.verify_token=" + VERIFY_TOKEN + "&hub.challenge=CHALLENGE-12345",
+  "https://aldawly.pages.dev/api/wa/webhook?hub.mode=subscribe&hub.verify_token=" + VERIFY_TOKEN + "&hub.challenge=CHALLENGE-12345",
   { method: "GET" }
 ));
 console.log("verify ok  ->", verifyOk.status, JSON.stringify(verifyOk.data));
 const verifyBad = await call(new Request(
-  "https://aldawly-website.pages.dev/api/wa/webhook?hub.mode=subscribe&hub.verify_token=wrong&hub.challenge=x",
+  "https://aldawly.pages.dev/api/wa/webhook?hub.mode=subscribe&hub.verify_token=wrong&hub.challenge=x",
   { method: "GET" }
 ));
 console.log("verify bad ->", verifyBad.status, JSON.stringify(verifyBad.data));
@@ -169,13 +169,13 @@ const dupResult = await send(dupPayload);
 console.log("second delivery ->", JSON.stringify(dupResult.data.results[0]));
 
 console.log("\n=== 4) صندوق الوارد ===");
-const list = await call(new Request("https://aldawly-website.pages.dev/api/wa/conversations", { method: "GET" }));
+const list = await call(new Request("https://aldawly.pages.dev/api/wa/conversations", { method: "GET" }));
 console.log("conversations:", JSON.stringify(list.data.counts));
 for (const row of list.data.conversations) console.log("  ", row.wa_id, "|", row.name, "|", row.status, "|", (row.last_preview || "").slice(0, 40));
 
 const target = list.data.conversations.find(c => c.status === "needs_human");
 if (target) {
-  const reply = await call(new Request("https://aldawly-website.pages.dev/api/wa/reply", {
+  const reply = await call(new Request("https://aldawly.pages.dev/api/wa/reply", {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ wa_id: target.wa_id, body: "أهلاً يا فندم، البوكليز المتوفر عندنا 150 مم و6 بوصة. تحب أبعتلك السعر والتوفر؟" })
@@ -188,12 +188,12 @@ const queued = await call(signedRequest(payload({ waId: "201055667788", name: "�
 console.log("بدون رقم مربوط ->", JSON.stringify(queued.data.results[0] && { delivered: queued.data.results[0].delivered, line3: (queued.data.results[0].reply || "").split("\n")[2] }));
 
 console.log("\n=== 5) health ===");
-const health = await call(new Request("https://aldawly-website.pages.dev/api/wa/health", { method: "GET" }));
+const health = await call(new Request("https://aldawly.pages.dev/api/wa/health", { method: "GET" }));
 console.log(JSON.stringify(health.data));
 
 console.log("\n=== 6) الصندوق من غير تسجيل دخول ===");
 const noAuthEnv = { ...env, WA_DEV_MODE: "0" };
-const denied = await call(new Request("https://aldawly-website.pages.dev/api/wa/conversations", { method: "GET" }), noAuthEnv);
+const denied = await call(new Request("https://aldawly.pages.dev/api/wa/conversations", { method: "GET" }), noAuthEnv);
 console.log("بدون توكن ->", denied.status, JSON.stringify(denied.data));
 
 if (process.argv.includes("--serve")) {

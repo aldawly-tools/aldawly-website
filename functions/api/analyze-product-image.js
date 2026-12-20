@@ -4,7 +4,7 @@ const ALLOWED_EMAILS = new Set([
   "ahmedelgohare90@gmail.com"
 ]);
 const ALLOWED_ORIGINS = new Set([
-  "https://aldawly-website.pages.dev",
+  "https://aldawly.pages.dev", "https://aldawly-website.pages.dev",
   "https://aldawlytools.com.eg",
   "https://www.aldawlytools.com.eg"
 ]);

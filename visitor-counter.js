@@ -5,7 +5,7 @@
   if (!totalNode && !todayNode) return;
 
   const format = value => new Intl.NumberFormat("ar-EG").format(value);
-  const VISIT_API = "https://aldawly-website.pages.dev/api/visit-counts";
+  const VISIT_API = "https://aldawly.pages.dev/api/visit-counts";
   const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Africa/Cairo", year: "numeric", month: "2-digit", day: "2-digit"
   }).formatToParts(new Date());

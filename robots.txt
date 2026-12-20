@@ -3,4 +3,4 @@ Allow: /
 Disallow: /admin.html
 Disallow: /admin
 
-Sitemap: https://aldawly-website.pages.dev/sitemap.xml
+Sitemap: https://aldawly.pages.dev/sitemap.xml

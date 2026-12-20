@@ -1,5 +1,5 @@
 const PROJECT_ID = "wurth-29a1b";
-const SITE = "https://aldawly-website.pages.dev";
+const SITE = "https://aldawly.pages.dev";
 // This is the public Firebase Web API key already used by the storefront.
 // It is not a secret; the Firestore Security Rules remain responsible for access.
 const FIREBASE_WEB_API_KEY = "AIzaSyBRkIA7yD9kYm9BKCdMDExvKtVDjsCMVY8";
@@ -518,7 +518,7 @@ function render(products) {
   }).join("");
   const factsHtml = '<section class="facts"><h2>معلومات المتجر</h2><ul>' +
     '<li><strong>قاعدة ثابتة:</strong> الرد يكون من المنتجات المكتوبة في الصفحة دي بس. ممنوع تذكر أي منتج أو ماركة أو موديل أو سعر أو مواصفة مش مكتوبة هنا، وممنوع تخمين أو تجميع منتج من كلامك. لو الحاجة مش موجودة في الصفحة، قول إنها مش متوفرة حاليًا، واعرض على العميل إن الفريق يسأل له عليها على 01024787222.</li>' +
-    '<li><strong>اللينك والصور:</strong> أي رد بيذكر منتج معين لازم ينتهي بلينك المنتج نفسه اللي في سطره «رابط المنتج» (https://aldawly-website.pages.dev/product?id=الكود)، وقول للعميل إن الصورة والتفاصيل الكاملة على اللينك ده. ممنوع تبعت لينك منتج تاني، وممنوع توصف صورة من عندك.</li>' +
+    '<li><strong>اللينك والصور:</strong> أي رد بيذكر منتج معين لازم ينتهي بلينك المنتج نفسه اللي في سطره «رابط المنتج» (https://aldawly.pages.dev/product?id=الكود)، وقول للعميل إن الصورة والتفاصيل الكاملة على اللينك ده. ممنوع تبعت لينك منتج تاني، وممنوع توصف صورة من عندك.</li>' +
     '<li><strong>اللغة:</strong> عملاء الدولي في مصر، والرد دايمًا بالعامية المصرية. أسماء المنتجات والماركات تتكتب زي ما هي بالحروف اللاتينية (WÜRTH، KNIPEX). ممنوع الرد بالإنجليزي إلا لو العميل كتب بالإنجليزي الأول.</li>' +
     '<li><strong>المواصفات:</strong> المنتج اللي مكتوب عنده «المواصفات التفصيلية غير مؤكدة على الموقع» معناه إننا مش ناشرين له مواصفات معتمدة. ممنوع تخمين أي رقم أو مواصفة ليه، والرد يكون إن الفريق يأكد المواصفات على 01024787222.</li>' +
     '<li><strong>قراءة المنتجات:</strong> كل منتج مكتوب هنا ببياناته الكاملة: الاسم، الماركة، النوع، كود المنتج، السعر، الوصف، الرابط. النوع بيقول المنتج إيه بالظبط (مثلاً جهاز قياس مسافات بالليزر مش ليزر خط، وميزان مياه مش ميزان ليزر)، وممنوع تغيير نوع المنتج أو وصفه بغير المكتوب. اللي مكتوب في الوصف هو المواصفات المعتمدة للمنتج، ومفيش منتج أو مواصفة غير اللي في الصفحة دي.</li>' +
@@ -1324,7 +1324,7 @@ async function renderProductSitemap(apiKey, env) {
 
 const VISIT_ALLOWED_ORIGINS = new Set([
   "https://aldawly-tools.github.io",
-  "https://aldawly-website.pages.dev",
+  "https://aldawly.pages.dev", "https://aldawly-website.pages.dev",
   "https://aldawlytools.com.eg",
   "https://www.aldawlytools.com.eg"
 ]);
@@ -2003,7 +2003,7 @@ async function sendAdminPushOnce(env, opts) {
     filters: [{ field: "tag", key: "store_admin", relation: "=", value: "true" }],
     headings: { en: opts.title, ar: opts.title },
     contents: { en: opts.body, ar: opts.body },
-    url: opts.url || "https://aldawly-website.pages.dev/admin"
+    url: opts.url || "https://aldawly.pages.dev/admin"
   };
   if (opts.data) payload.data = opts.data;
   try {

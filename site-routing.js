@@ -1,7 +1,7 @@
 /* Canonical storefront routing and Dawly installable app support. */
 (function () {
   "use strict";
-  var PRIMARY = "aldawly-website.pages.dev";
+  var PRIMARY = "aldawly.pages.dev";
   var LEGACY = "aldawly-tools.github.io";
   var host = window.location.hostname.toLowerCase();
 

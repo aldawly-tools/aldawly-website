@@ -2,7 +2,7 @@ import { sendAdminPush, ensurePushState } from "../_lib/push.js";
 
 const ALLOWED_ORIGINS = new Set([
   "https://aldawly-tools.github.io",
-  "https://aldawly-website.pages.dev"
+  "https://aldawly.pages.dev", "https://aldawly-website.pages.dev"
 ]);
 
 function corsHeaders(request) {
@@ -115,7 +115,7 @@ async function notifyNewVisit(env) {
   await sendAdminPush(env, {
     title: "👀 زوار على متجر الدولي",
     body: pending === 1 ? "زائر جديد دخل الموقع الآن." : "دخل " + pending + " زوار جدد على الموقع في آخر ١٠ دقائق.",
-    url: "https://aldawly-website.pages.dev/admin",
+    url: "https://aldawly.pages.dev/admin",
     data: { kind: "visit", count: pending }
   });
 }

@@ -33,7 +33,7 @@ class MainActivity : Activity() {
     private var fileChooserCallback: android.webkit.ValueCallback<Array<Uri>>? = null
     private var cameraPhotoFile: File? = null
     private var pendingWebPermission: PermissionRequest? = null
-    private val homeUrl = "https://aldawly-website.pages.dev/"
+    private val homeUrl = "https://aldawly.pages.dev/"
     private val fileChooserRequest = 4101
     private val webPermissionRequest = 4102
 
@@ -87,7 +87,7 @@ class MainActivity : Activity() {
                     } catch (_: Exception) { true }
                 }
                 val host = uri.host?.lowercase() ?: return true
-                if (host == "aldawly-website.pages.dev" || host.endsWith(".aldawly-website.pages.dev")) return false
+                if (host == "aldawly.pages.dev" || host.endsWith(".aldawly.pages.dev")) return false
                 return try {
                     startActivity(Intent(Intent.ACTION_VIEW, uri))
                     true
@@ -216,7 +216,7 @@ class MainActivity : Activity() {
                         val host = uri.host?.lowercase() ?: return true
                         // Keep Google/Firebase OAuth and report pages inside the popup.
                         if (host == "accounts.google.com" || host.endsWith(".google.com") ||
-                            host == "aldawly-website.pages.dev" || host.endsWith(".aldawly-website.pages.dev") ||
+                            host == "aldawly.pages.dev" || host.endsWith(".aldawly.pages.dev") ||
                             host.endsWith(".firebaseapp.com") || host.endsWith(".web.app")) return false
                         return try { startActivity(Intent(Intent.ACTION_VIEW, uri)); true } catch (_: Exception) { true }
                     }

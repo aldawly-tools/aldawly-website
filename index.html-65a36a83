@@ -7,14 +7,14 @@
 <meta name="theme-color" content="#171717">
 <meta name="application-name" content="الدولي للعدد الأصلية والمستوردة">
 <meta name="description" content="الدولي للعدد الأصلية والمستوردة في طنطا، الغربية. اكتشف أدوات WÜRTH وWera وKNIPEX وBOSCH والعدد اليدوية والكهربائية ومستلزمات الورش، مع الشحن لجميع محافظات مصر. Dawly Tools Egypt.">
-<link rel="canonical" href="https://aldawly-website.pages.dev/">
+<link rel="canonical" href="https://aldawly.pages.dev/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ar_EG">
 <meta property="og:site_name" content="الدولي للعدد الأصلية والمستوردة">
 <meta property="og:title" content="الدولي للعدد الأصلية والمستوردة | أدوات WÜRTH وBOSCH وKNIPEX وHAZET وGEDORE في مصر">
 <meta property="og:description" content="متجر الدولي للعدد الأصلية والمستوردة في طنطا، الغربية. أدوات يدوية وكهربائية ومستلزمات صناعية من WÜRTH وBOSCH وKNIPEX وHAZET وGEDORE، والشحن لجميع محافظات مصر.">
-<meta property="og:url" content="https://aldawly-website.pages.dev/">
-<meta property="og:image" content="https://aldawly-website.pages.dev/assets/store-hero.png">
+<meta property="og:url" content="https://aldawly.pages.dev/">
+<meta property="og:image" content="https://aldawly.pages.dev/assets/store-hero.png">
 <meta name="twitter:card" content="summary_large_image">
 <title>الدولي للعدد الأصلية والمستوردة | أدوات WÜRTH وWERA وKNIPEX في مصر</title>
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
@@ -206,12 +206,12 @@ footer.footer .button-primary { color:#fff !important; font-weight:1000 !importa
   "@graph": [
     {
       "@type": "Store",
-      "@id": "https://aldawly-website.pages.dev/#store",
+      "@id": "https://aldawly.pages.dev/#store",
       "name": "الدولي للعدد الأصلية والمستوردة",
       "alternateName": ["الدولي للعدد", "Dawly Tools"],
-      "url": "https://aldawly-website.pages.dev/",
+      "url": "https://aldawly.pages.dev/",
       "description": "متجر متخصص في العدد اليدوية والكهربائية والأدوات الصناعية الأصلية والمستوردة.",
-      "image": "https://aldawly-website.pages.dev/assets/store-hero.png",
+      "image": "https://aldawly.pages.dev/assets/store-hero.png",
       "priceRange": "أسعار متنوعة حسب المنتج",
       "telephone": ["+201024787222", "+201002878301"],
       "address": {
@@ -244,12 +244,12 @@ footer.footer .button-primary { color:#fff !important; font-weight:1000 !importa
     },
     {
       "@type": "WebSite",
-      "@id": "https://aldawly-website.pages.dev/#website",
-      "url": "https://aldawly-website.pages.dev/",
+      "@id": "https://aldawly.pages.dev/#website",
+      "url": "https://aldawly.pages.dev/",
       "name": "الدولي للعدد الأصلية والمستوردة",
       "alternateName": ["الدولي للعدد", "Dawly Tools"],
       "inLanguage": "ar-EG",
-      "publisher": {"@id": "https://aldawly-website.pages.dev/#store"}
+      "publisher": {"@id": "https://aldawly.pages.dev/#store"}
     }
   ]
 }
@@ -1792,7 +1792,7 @@ html body .masthead .search-form button{height:100%!important;background:#fff!im
 <script id="qs-order-buttons">
 (function(){
   var WA='https://wa.me/201024787222?text=';
-  var SITE='https://aldawly-website.pages.dev';
+  var SITE='https://aldawly.pages.dev';
   function nameOf(card){
     var a=card.querySelector('.product-name-link, .product-name a, .product-name');
     return (a&&a.textContent||'').replace(/\s+/g,' ').trim();

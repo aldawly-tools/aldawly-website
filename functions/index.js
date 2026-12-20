@@ -59,7 +59,7 @@ exports.notifyNewProductOnOneSignal = onDocumentCreated(
     await sendStorePush(
       "🆕 منتج جديد في متجر الدولي",
       name + (brand ? " — " + brand : "") + " أصبح متاحًا في المتجر.",
-      "https://aldawly-website.pages.dev/admin#products"
+      "https://aldawly.pages.dev/admin#products"
     );
   }
 );
@@ -87,7 +87,7 @@ exports.notifyConfirmedOrderOnOneSignal = onDocumentUpdated(
     await sendStorePush(
       "✅ تم تأكيد طلب من متجر الدولي",
       "تم تأكيد الطلب " + orderNumber + (customer ? " للعميل " + customer : "") + ". افتح لوحة الإدارة لمتابعته.",
-      "https://aldawly-website.pages.dev/admin#orders"
+      "https://aldawly.pages.dev/admin#orders"
     );
 
     // Mark successful delivery; the status-transition guard prevents repeat sends
@@ -197,13 +197,13 @@ const geminiApiKey = defineSecret("GEMINI_API_KEY");
 const storeAdminEmails = ["elgoharemahmoud@gmail.com", "ahmedelgohare90@gmail.com"];
 
 exports.analyzeProductImage = onRequest(
-  { region: "me-central1", cors: ["https://aldawly-website.pages.dev", "https://aldawlytools.com.eg", "https://www.aldawlytools.com.eg"], secrets: [geminiApiKey], timeoutSeconds: 60, memory: "512MiB" },
+  { region: "me-central1", cors: ["https://aldawly.pages.dev", "https://aldawly-website.pages.dev", "https://aldawlytools.com.eg", "https://www.aldawlytools.com.eg"], secrets: [geminiApiKey], timeoutSeconds: 60, memory: "512MiB" },
   async (req, res) => {
     res.set("Cache-Control", "no-store");
     if (req.method !== "POST") return res.status(405).json({ error: "الطلب غير مدعوم." });
     try {
       const origin = req.get("origin") || "";
-      const allowedOrigins = ["https://aldawly-website.pages.dev", "https://aldawlytools.com.eg", "https://www.aldawlytools.com.eg"];
+      const allowedOrigins = ["https://aldawly.pages.dev", "https://aldawly-website.pages.dev", "https://aldawlytools.com.eg", "https://www.aldawlytools.com.eg"];
       if (origin && !allowedOrigins.includes(origin)) return res.status(403).json({ error: "مصدر الطلب غير مسموح." });
       const authorization = String(req.get("authorization") || "");
       const match = authorization.match(/^Bearer (.+)$/);
@@ -280,7 +280,7 @@ exports.aggregateProductViews = onDocumentCreated(
 
 // Public visitor totals only. Raw siteVisits documents remain admin-only.
 exports.getPublicVisitCounts = onRequest(
-  { region: "me-central1", cors: ["https://aldawly-website.pages.dev"] },
+  { region: "me-central1", cors: ["https://aldawly.pages.dev", "https://aldawly-website.pages.dev"] },
   async (req, res) => {
     if (req.method !== "GET") {
       res.set("Allow", "GET").status(405).json({ error: "Method not allowed" });
@@ -313,7 +313,7 @@ exports.getPublicVisitCounts = onRequest(
 exports.notifySiteVisit = onRequest(
   {
     region: "me-central1",
-    cors: ["https://aldawly-website.pages.dev", "https://aldawlytools.com.eg", "https://www.aldawlytools.com.eg"],
+    cors: ["https://aldawly.pages.dev", "https://aldawly-website.pages.dev", "https://aldawlytools.com.eg", "https://www.aldawlytools.com.eg"],
     secrets: [oneSignalRestApiKey],
     timeoutSeconds: 20
   },
@@ -324,7 +324,7 @@ exports.notifySiteVisit = onRequest(
       return;
     }
     const origin = req.get("origin") || "";
-    const allowedOrigins = ["https://aldawly-website.pages.dev", "https://aldawlytools.com.eg", "https://www.aldawlytools.com.eg"];
+    const allowedOrigins = ["https://aldawly.pages.dev", "https://aldawly-website.pages.dev", "https://aldawlytools.com.eg", "https://www.aldawlytools.com.eg"];
     if (!allowedOrigins.includes(origin)) {
       res.status(403).json({ error: "Origin not allowed." });
       return;
@@ -369,7 +369,7 @@ exports.notifySiteVisit = onRequest(
       await sendStorePush(
         "👀 زيارة جديدة لمتجر الدولي",
         "زائر جديد فتح الموقع اليوم. الصفحة: " + (page || "الرئيسية") + " — " + day,
-        "https://aldawly-website.pages.dev/admin#orders"
+        "https://aldawly.pages.dev/admin#orders"
       );
       await visitRef.update({ status: "sent", sentAt: FieldValue.serverTimestamp() });
       res.status(200).json({ ok: true, notified: true });

@@ -20,7 +20,7 @@
    ملاحظة عن التوقيت: كل التواريخ milliseconds.
    ─────────────────────────────────────────────────────────────────────────── */
 
-const SITE = "https://aldawly-website.pages.dev";
+const SITE = "https://aldawly.pages.dev";
 const CATALOG_URL = SITE + "/api/catalog";
 const DEFAULT_GRAPH_VERSION = "v27.0";
 const FIREBASE_PROJECT_ID = "wurth-29a1b";

@@ -36,7 +36,7 @@ export async function onRequest({ request, env, waitUntil }) {
       await sendAdminPush(env, {
         title: "🛒 طلب جديد من متجر الدولي",
         body: "الطلب " + orderNumber + (customer ? " — " + customer : "") + (total ? " — " + total : ""),
-        url: "https://aldawly-website.pages.dev/admin",
+        url: "https://aldawly.pages.dev/admin",
         data: { kind: "order", orderNumber }
       });
     } catch (error) {

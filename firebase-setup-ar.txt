@@ -2,7 +2,7 @@
 
 بعد اكتمال الربط الأولي، لا تحتاج إلى فتح GitHub لإضافة المنتجات أو تعديلها.
 
-1. افتح https://aldawly-website.pages.dev/admin.html
+1. افتح https://aldawly.pages.dev/admin.html
 2. في أول مرة فقط، فعّل مزوّد Email/Password من Firebase Console > Authentication > Sign-in method، مع إبقاء Google مفعّلًا لخطوة ربط كلمة المرور.
 3. في لوحة الإدارة اكتب اسم المستخدم admin وكلمة مرور جديدة لا تقل عن 8 أحرف، ثم افتح «إعداد كلمة المرور لأول مرة» واضغط «تفعيل كلمة المرور» وسجّل بحساب Google الإداري الأساسي elgoharemahmoud@gmail.com. بعد نجاح الربط، استخدم admin وكلمة المرور في مرات الدخول التالية.
 4. لا تضع كلمة المرور في ملفات الموقع أو GitHub ولا تشاركها.
