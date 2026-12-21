@@ -992,7 +992,14 @@ function renderProductPage(template, product, socialImage) {
     }
     html = replaceMeta(html, "property", "og:image:alt", name);
   }
-  html = html.replace("</head>", '<meta name="robots" content="index,follow,max-image-preview:large"><script id="dawlyProductStructuredData" type="application/ld+json">' + JSON.stringify(schema).replace(/</g, "\\u003c") + "</script></head>");
+  html = replaceMeta(html, "name", "twitter:title", name + " | الدولي — عدد أصلية ومستوردة");
+  html = replaceMeta(html, "name", "twitter:description", description);
+  if (images[0]) html = replaceMeta(html, "name", "twitter:image", images[0]);
+  else if (shareImage) html = replaceMeta(html, "name", "twitter:image", shareImage.url);
+  html = replaceMeta(html, "property", "og:image:alt", name);
+  html = replaceMeta(html, "name", "robots", "index,follow,max-image-preview:large");
+  const breadcrumb = {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"الرئيسية","item":SITE + "/"},{"@type":"ListItem","position":2,"name":"المنتجات","item":SITE + "/products"},{"@type":"ListItem","position":3,"name":name,"item":canonical}]};
+  html = html.replace("</head>", '<script id="dawlyProductStructuredData" type="application/ld+json">' + JSON.stringify(schema).replace(/</g, "\\u003c") + '</script><script type="application/ld+json">' + JSON.stringify(breadcrumb).replace(/</g, "\\u003c") + "</script></head>");
   return html;
 }
 function productNotFoundResponse() {
