@@ -2,5 +2,8 @@ User-agent: *
 Allow: /
 Disallow: /admin.html
 Disallow: /admin
+Disallow: /panel/
+Disallow: /api/
+Disallow: /ai-catalog.html
 
 Sitemap: https://aldawly-website.pages.dev/sitemap.xml
