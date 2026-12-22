@@ -498,6 +498,7 @@ header.head.dawly-header-pinned{position:fixed!important;top:0!important;left:0!
 header.head.dawly-header-pinned.dawly-scroll-away{transform:translateY(-100%)!important}
 @media(prefers-reduced-motion:reduce){header.head.dawly-header-pinned{transition:none!important}}
 </style>
+<script>/* التقاط حدث تثبيت التطبيق بدري قبل ما ملف الزرار يتحمل */window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__dawlyInstallPrompt=e;});</script>
 <link rel="manifest" href="/manifest.webmanifest?v=pwa-20261213">
 <link rel="icon" href="/assets/app-icon-192.png" type="image/png" sizes="192x192">
 <link rel="icon" href="/assets/app-icon.svg" type="image/svg+xml">
@@ -1866,7 +1867,7 @@ document.getElementById('fabPush').addEventListener('click',pushOptIn);
 <link rel="stylesheet" href="/card-design.css?v=20a64e73">
 <script type="module" src="/owner-visits.js?v=168e35f3" defer></script>
 <script src="/scroll-chrome.js?v=381c4b18" defer></script>
-<script src="/install-app.js?v=e55dbdc5" defer></script>
+<script src="/install-app.js?v=pwa-fix-20261223" defer></script>
 <script src="/catalog-live.js?v=1912bd0b" defer></script>
 <script src="/shipping.js?v=2bc3db0e" defer></script>
 <script src="/ask-live.js?v=c8596a0a" defer></script>
