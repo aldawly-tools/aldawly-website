@@ -2244,7 +2244,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     if (paymentProofLink) {
       if (saved && orderWhatsappUrl) {
         const proofMessage = "مرحباً، هذا إيصال الدفع الخاص بالطلب رقم " + orderNumber + ".";
-        paymentProofLink.href = "https://wa.me/201002878301?text=" + encodeURIComponent(proofMessage);
+        paymentProofLink.href = "https://wa.me/201024787222?text=" + encodeURIComponent(proofMessage);
         paymentProofLink.hidden = false;
       } else {
         paymentProofLink.hidden = true;

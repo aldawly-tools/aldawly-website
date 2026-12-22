@@ -901,7 +901,7 @@ document.addEventListener('keydown', function(e){ if(e.key==='Escape' && QO) qui
     <details class="sf-acc"><summary>روابط سريعة</summary><div class="sf-body sf-links"><a href="/products">المنتجات</a><a href="/advisor">مساعد اختيار العدد</a><a href="/brands">الماركات</a></div></details>
     <details class="sf-acc"><summary>تابعنا على فيسبوك</summary><div class="sf-body"><a href="https://www.facebook.com/wurth.tools" target="_blank" rel="noopener noreferrer">صفحة الدولي على فيسبوك</a></div></details>
   </div>
-  <div class="sf-wa"><a class="sf-wa-btn" href="https://wa.me/201024787222" target="_blank" rel="noopener">واتساب 01024787222</a><a class="sf-wa-btn" href="https://wa.me/201002878301" target="_blank" rel="noopener">واتساب 01002878301</a></div>
+  <div class="sf-wa"><a class="sf-wa-btn" href="https://wa.me/201024787222" target="_blank" rel="noopener">واتساب 01024787222</a></div>
   <p class="sf-admin"><a href="/door.html">الدخول للإدارة</a></p>
   <div class="installrow" id="installRow" hidden style="margin-top:14px;display:flex;flex-direction:column;gap:8px;align-items:flex-start">
     <button class="installbtn" id="installApp" type="button" hidden style="display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border:1px solid #2a333d;border-radius:999px;background:#12161b;color:#f2f5f8;font-family:inherit;font-size:12.5px;font-weight:900;cursor:pointer">
@@ -1034,13 +1034,13 @@ function rowHTML(p){
      so the name and the category get the room that is actually there instead of a
      fixed column width. The price sits with the text, never squeezed by the buttons. */
   var cr=cur(p);
-  return '<div class="row product-card"><a class="thumb" href="/product?id='+p.id+'"><img src="'+esc(imgOf(p))+'" alt="" loading="lazy"></a>'+
+  return '<div class="row product-card"><a class="thumb" href="/product?id='+p.id+'"><img src="'+esc(imgOf(p))+'" alt="" loading="lazy" decoding="async"></a>'+
   '<div class="rtext"><a href="/product?id='+p.id+'"><h3>'+esc(cleanName(p.name))+'</h3></a><span class="meta">'+esc((p.brand||'').replace(/[()]/g,'').trim()||'الدولي')+' · '+esc(p.catGroup||p.cat||'')+'</span><span class="p product-price">'+priceHTML(p)+discountTag(p)+'</span></div>'+
   '<div class="racts">'+(cr.now===null?'':'<button class="rowadd" type="button" data-add="'+esc(String(p.id))+'" aria-label="أضف للسلة">+</button>')+'<a class="wabtn" data-ord="1" data-ord-id="'+esc(String(p.id))+'" data-ord-count="1" data-ord-name="'+esc(cleanName(p.name))+'" href="'+waLink(orderText(p))+'" aria-label="اطلب على واتساب">'+waIcon()+'</a></div></div>';
 }
 function cardHTML(p){
   var c=cur(p),u='/product?id='+p.id;
-  return '<div class="pcard product-card"><a class="pimg" href="'+u+'"><img src="'+esc(imgOf(p))+'" alt="" loading="lazy">'+(c.pct?'<span class="badge">خصم '+c.pct+'٪</span>':'')+'</a>'+
+  return '<div class="pcard product-card"><a class="pimg" href="'+u+'"><img src="'+esc(imgOf(p))+'" alt="" loading="lazy" decoding="async">'+(c.pct?'<span class="badge">خصم '+c.pct+'٪</span>':'')+'</a>'+
   '<div class="pbody"><a href="'+u+'"><span class="pname">'+esc(cleanName(p.name))+'</span></a><span class="pprice product-price">'+priceHTML(p)+'</span><div class="pbtns">'+(c.now===null?'':'<button class="padd" type="button" data-add="'+esc(String(p.id))+'" aria-label="أضف للسلة">+</button>')+'<a class="pbtn" data-ord="1" data-ord-id="'+esc(String(p.id))+'" data-ord-count="1" data-ord-name="'+esc(cleanName(p.name))+'" href="'+waLink(orderText(p))+'">'+waIcon()+' اطلب</a></div></div></div>';
 }
 function chipsHTML(){
@@ -1168,7 +1168,7 @@ function renderKit(){
 })();
 function renderBrands(){
   document.getElementById('brow').innerHTML=BRANDS.filter(function(b){return ALL.some(function(p){return bkey(p.brand)===b.key})})
-   .map(function(b){return '<a class="bcard" href="/brands/'+b.slug+'"><span class="bl"><img src="'+b.logo+'" alt="'+esc(b.name)+'" loading="lazy"></span>'+esc(b.name)+'</a>'}).join('');
+   .map(function(b){return '<a class="bcard" href="/brands/'+b.slug+'"><span class="bl"><img src="'+b.logo+'" alt="'+esc(b.name)+'" loading="lazy" decoding="async"></span>'+esc(b.name)+'</a>'}).join('');
 }
 function renderBest(){
   var ids=[],row=document.getElementById('prow');
@@ -1427,7 +1427,7 @@ function renderCart(){
         var line=pr.current===null?'السعر عند الاستفسار':moneyAr(pr.current)+' × '+arDig(l.qty)+' = '+moneyAr(pr.current*l.qty);
         var stl=stockOf(p);
         var capNote=stl!==null?'<span class="clcap" style="display:block;margin-top:3px;font-size:11px;font-weight:800;color:#9aa4b0">المتاح '+arDig(stl)+'</span>':'';
-        return '<div class="cline"><img src="'+esc(imgOf(p))+'" alt="" loading="lazy"><div><b>'+esc(cleanName(p.name))+'</b><span class="clp">'+line+'</span>'+capNote+
+        return '<div class="cline"><img src="'+esc(imgOf(p))+'" alt="" loading="lazy" decoding="async"><div><b>'+esc(cleanName(p.name))+'</b><span class="clp">'+line+'</span>'+capNote+
           '<span class="qty"><button type="button" data-q="-1" data-id="'+esc(String(p.id))+'" aria-label="تقليل الكمية">−</button><span>'+arDig(l.qty)+'</span><button type="button" data-q="1" data-id="'+esc(String(p.id))+'" aria-label="زيادة الكمية">+</button></span></div>'+
           '<button class="rm" type="button" data-rm="'+esc(String(p.id))+'" aria-label="حذف من السلة">✕</button></div>';
       }).join('');
@@ -1486,7 +1486,7 @@ function showHomeQuickbar(p){
   var bar=document.getElementById('cartQuickbar'); if(!bar)return;
   var t0=document.getElementById('toast'); if(t0){t0.classList.remove('on'); clearTimeout(t0._h);}
   var t=cartTotals();
-  var img=p&&imgOf(p)?'<img src="'+esc(imgOf(p))+'" alt="" style="width:36px;height:36px;border-radius:9px;object-fit:cover;background:#11161b;flex:0 0 auto">':'';
+  var img=p&&imgOf(p)?'<img src="'+esc(imgOf(p))+'" alt="" style="width:36px;height:36px;border-radius:9px;object-fit:cover;background:#11161b;flex:0 0 auto" loading="lazy" decoding="async">':'';
   bar.innerHTML=img+
     '<span class="cart-quickbar-copy" style="flex:1 1 auto;min-width:0;overflow:hidden"><strong style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;line-height:1.35">'+esc(cleanName(p?p.name:''))+'</strong>'+
     '<span style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;line-height:1.3">'+arDig(t.units)+' في السلة'+(t.priced?' · '+moneyAr(t.total):'')+'</span></span>'+
