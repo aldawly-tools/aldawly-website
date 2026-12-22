@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تثبيت تطبيق الدولي — أندرويد وآيفون</title>
+<meta name="description" content="ثبّت تطبيق الدولي للعدد الأصلية والمستوردة على موبايلك أندرويد أو آيفون من الموقع مباشرة، من غير متجر تطبيقات.">
+<link rel="canonical" href="https://aldawly-website.pages.dev/install.html">
+<meta property="og:title" content="تثبيت تطبيق الدولي — أندرويد وآيفون">
+<meta property="og:description" content="ثبّت تطبيق الدولي على موبايلك من الموقع مباشرة.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://aldawly-website.pages.dev/install.html">
+<link rel="manifest" href="/manifest.webmanifest?v=pwa-20261213">
+<meta name="theme-color" content="#d71920">
+<link rel="apple-touch-icon" href="/assets/app-icon-192.png">
+<script>window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__dawlyInstallPrompt=e;var b=document.getElementById("androidInstallBtn");if(b)b.hidden=false;});</script>
+<style>
+body{margin:0;font-family:"Cairo",system-ui,sans-serif;background:#f6f7f9;color:#14181d;line-height:1.9}
+.wrap{max-width:720px;margin:0 auto;padding:28px 18px 48px}
+h1{font-size:28px;margin:8px 0 4px}
+.sub{color:#5a6572;font-weight:700;margin:0 0 22px}
+.card{background:#fff;border:1px solid #e3e8ee;border-radius:18px;padding:22px;margin:0 0 18px;box-shadow:0 4px 18px #14181d0d}
+.card h2{margin:0 0 10px;font-size:21px}
+.card ol{margin:0;padding-inline-start:22px;font-weight:700;color:#333c46}
+.btn{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:12px 22px;border:0;border-radius:999px;background:#d71920;color:#fff;font-family:inherit;font-size:16px;font-weight:900;cursor:pointer;text-decoration:none}
+.btn[hidden]{display:none}
+.note{color:#5a6572;font-weight:700;font-size:14px;margin:12px 0 0}
+.links{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 22px}
+.links a{padding:10px 18px;border:1.5px solid #d71920;border-radius:999px;color:#d71920;font-weight:900;text-decoration:none;background:#fff}
+.foot{text-align:center;color:#5a6572;font-weight:700}
+.foot a{color:#d71920;font-weight:900}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>تثبيت تطبيق الدولي</h1>
+  <p class="sub">ثبّت التطبيق على موبايلك من الموقع مباشرة، من غير متجر تطبيقات ومن غير فلوس. اختار جهازك:</p>
+  <nav class="links">
+    <a href="#android">تثبيت على أندرويد</a>
+    <a href="#iphone">تثبيت على آيفون</a>
+  </nav>
+
+  <section class="card" id="android">
+    <h2>تثبيت على أندرويد</h2>
+    <ol>
+      <li>افتح الموقع ده في متصفح كروم على موبايلك.</li>
+      <li>اضغط زرار «ثبّت التطبيق» اللي تحت لو ظاهر، ووافق على التثبيت.</li>
+      <li>لو الزرار مش ظاهر: اضغط التلات نقط ⋮ فوق في كروم، واختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</li>
+      <li>هتلاقي أيقونة «الدولي» على شاشة موبايلك، افتحها زي أي تطبيق.</li>
+    </ol>
+    <button class="btn" id="androidInstallBtn" type="button" hidden>⬇︎ ثبّت التطبيق</button>
+    <p class="note" id="androidNote">لو التطبيق متثبت أصلاً، افتح «الدولي» من شاشة الموبايل.</p>
+  </section>
+
+  <section class="card" id="iphone">
+    <h2>تثبيت على آيفون</h2>
+    <ol>
+      <li>افتح الموقع ده في متصفح سفاري على الآيفون.</li>
+      <li>اضغط زرار المشاركة ⬆︎ تحت في سفاري.</li>
+      <li>اختار «إضافة إلى الشاشة الرئيسية»، وبعدها «إضافة».</li>
+      <li>هتلاقي أيقونة «الدولي» على شاشة الآيفون، افتحها زي أي تطبيق.</li>
+    </ol>
+    <p class="note">ملحوظة: على الآيفون التثبيت بيتم من سفاري بس، مش من كروم.</p>
+  </section>
+
+  <p class="foot"><a href="/">ارجع لمتجر الدولي</a> · طلبات واتساب: <a href="https://wa.me/201024787222" dir="ltr">01024787222</a></p>
+</main>
+<script>
+(function(){
+  var btn=document.getElementById("androidInstallBtn");
+  if(window.__dawlyInstallPrompt&&btn)btn.hidden=false;
+  if(btn)btn.addEventListener("click",async function(){
+    var p=window.__dawlyInstallPrompt;
+    if(!p)return;
+    p.prompt();
+    var c=await p.userChoice.catch(function(){return null;});
+    window.__dawlyInstallPrompt=null;
+    btn.hidden=true;
+    if(c&&c.outcome==="accepted"){var n=document.getElementById("androidNote");if(n)n.textContent="اتثبت التطبيق ✅ افتح «الدولي» من شاشة موبايلك.";}
+  });
+  if("serviceWorker" in navigator){navigator.serviceWorker.register("/service-worker.js").catch(function(){});}
+})();
+</script>
+</body>
+</html>
