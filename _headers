@@ -18,9 +18,11 @@
   Cache-Control: public, max-age=2592000, stale-while-revalidate=604800
 
 /manifest.webmanifest
+  ! Cache-Control
   Cache-Control: no-cache, no-store, must-revalidate, max-age=0
 
 /service-worker.js
+  ! Cache-Control
   Cache-Control: no-cache, no-store, must-revalidate, max-age=0
 
 /push-optin
@@ -43,6 +45,7 @@
   Cache-Control: no-cache, no-store, must-revalidate, max-age=0
 
 /install-app.js
+  ! Cache-Control
   Cache-Control: public, max-age=600
 
 /apps/*.apk
