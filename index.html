@@ -709,11 +709,9 @@ html body > aside#cartDrawer.cart-drawer>.cdhead{position:sticky !important;top:
       <button class="cta" id="toDetails" type="button">متابعة إلى بيانات التوصيل ←</button>
     </section>
     <section id="step-details" hidden>
-      <div class="cdfield"><label for="orderAdminChoice">إرسال الطلب إلى <span>*</span></label>
+      <div class="cdfield"><label for="orderAdminChoice">إرسال طلب واتساب إلى</label>
         <select id="orderAdminChoice">
-          <option value="">اختار المسؤول المناسب</option>
-          <option value="201002878301">المسؤول الأول · 01002878301</option>
-          <option value="201024787222">المسؤول الثاني · 01024787222</option>
+   <option value="201024787222" selected>طلبات واتساب · 01024787222</option>
         </select>
       </div>
       <div class="cdfield"><label for="customerName">الاسم بالكامل <span>*</span></label>
@@ -725,7 +723,7 @@ html body > aside#cartDrawer.cart-drawer>.cdhead{position:sticky !important;top:
       <div class="cdfield"><label for="customerAddress">عنوان التوصيل بالتفصيل <span>*</span></label>
         <textarea id="customerAddress" autocomplete="street-address" maxlength="300" rows="3" placeholder="المحافظة - المدينة - الشارع - رقم العقار - الدور - أقرب علامة مميزة"></textarea>
       </div>
-      <button class="cta" id="checkout" type="button">إرسال الطلب عبر واتساب</button>
+      <button class="cta" id="checkout" type="button">إرسال الطلب عبر واتساب 01024787222</button>
       <button class="cdback" id="backReview" type="button">→ الرجوع لمراجعة المنتجات</button>
     </section>
     <section id="step-wa" class="cdwa" hidden>
@@ -733,7 +731,7 @@ html body > aside#cartDrawer.cart-drawer>.cdhead{position:sticky !important;top:
       <div class="okmark">✓</div>
       <h3>طلبك جاهز للإرسال</h3>
       <p id="checkoutWhatsappSummary"></p>
-      <a class="cta" id="orderWhatsappLink" href="https://wa.me/201024787222?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B3%D8%AA%D9%81%D8%B3%D8%B1%20%D8%B9%D9%86%20%D8%B9%D8%AF%D8%AF%20%D9%85%D9%86%20%D8%A7%D9%84%D8%AF%D9%88%D9%84%D9%8A" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.08-.3-.15-1.26-.46-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.87 1.21 3.07c.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.69.62.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2-1.42.25-.69.25-1.29.18-1.41-.07-.13-.27-.2-.57-.35M12.05 21.8h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.89-9.88 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.88 9.88M20.46 3.5A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.59 5.94L.06 24l6.3-1.65a11.88 11.88 0 0 0 5.69 1.45h.01c6.55 0 11.89-5.34 11.89-11.9 0-3.17-1.24-6.16-3.49-8.4"/></svg> فتح رسالة الطلب على واتساب</a>
+      <a class="cta" id="orderWhatsappLink" href="https://wa.me/201024787222?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B3%D8%AA%D9%81%D8%B3%D8%B1%20%D8%B9%D9%86%20%D8%B9%D8%AF%D8%AF%20%D9%85%D9%86%20%D8%A7%D9%84%D8%AF%D9%88%D9%84%D9%8A" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.08-.3-.15-1.26-.46-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.87 1.21 3.07c.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.69.62.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2-1.42.25-.69.25-1.29.18-1.41-.07-.13-.27-.2-.57-.35M12.05 21.8h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.89-9.88 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.88 9.88M20.46 3.5A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.59 5.94L.06 24l6.3-1.65a11.88 11.88 0 0 0 5.69 1.45h.01c6.55 0 11.89-5.34 11.89-11.9 0-3.17-1.24-6.16-3.49-8.4"/></svg> فتح رسالة الطلب على واتساب 01024787222</a>
       <button class="cdback" id="orderNextPart" type="button" hidden></button>
       </div>
       <p class="cdhint" style="text-align:center;margin-top:10px">مهم: الطلب لا يُعتبر مرسلاً إلا بعد الضغط على زر إرسال داخل واتساب.</p>
@@ -897,11 +895,11 @@ document.addEventListener('keydown', function(e){ if(e.key==='Escape' && QO) qui
   <p class="sf-about">عدد يدوية وعدد كهربائية وأدوات قياس ومستلزمات ورش، أصلية ومستوردة من ماركات زي <bdi dir="ltr">WÜRTH · WERA · KNIPEX · BETA · USAG · HAZET</bdi></p>
   <p class="sf-about">الشحن لكل محافظات مصر، والدفع متاح بطرق سهلة ومريحة. تفاصيل الطلب والدفع والشحن على واتساب.</p>
   <div class="sf-grid">
-    <details class="sf-acc"><summary>اتصل بنا</summary><div class="sf-body"><p>خدمة العملاء: <a href="tel:+201024787222" dir="ltr">01024787222</a></p><p>خدمة العملاء: <a href="tel:+201002878301" dir="ltr">01002878301</a></p><p><a href="https://www.google.com/maps/search/?api=1&query=%D8%A7%D9%84%D8%AF%D9%88%D9%84%D9%89+%D9%84%D9%84%D8%B9%D8%AF%D8%AF+%D8%A7%D9%84%D8%A7%D8%B5%D9%84%D9%8A%D9%87+%D9%88%D8%A7%D9%84%D9%85%D8%B3%D8%AA%D9%88%D8%B1%D8%AF%D8%A9+%D8%B7%D9%86%D8%B7%D8%A7" target="_blank" rel="noopener noreferrer">الموقع على خرائط جوجل</a></p></div></details>
+    <details class="sf-acc"><summary>اتصل بنا</summary><div class="sf-body"><p>طلبات واتساب: <a href="https://wa.me/201024787222" target="_blank" rel="noopener" dir="ltr">01024787222</a></p><p>اتصال: <a href="tel:+201002878301" dir="ltr">01002878301</a></p><p><a href="https://www.google.com/maps/search/?api=1&query=%D8%A7%D9%84%D8%AF%D9%88%D9%84%D9%89+%D9%84%D9%84%D8%B9%D8%AF%D8%AF+%D8%A7%D9%84%D8%A7%D8%B5%D9%84%D9%8A%D9%87+%D9%88%D8%A7%D9%84%D9%85%D8%B3%D8%AA%D9%88%D8%B1%D8%AF%D8%A9+%D8%B7%D9%86%D8%B7%D8%A7" target="_blank" rel="noopener noreferrer">الموقع على خرائط جوجل</a></p></div></details>
     <details class="sf-acc"><summary>روابط سريعة</summary><div class="sf-body sf-links"><a href="/products">المنتجات</a><a href="/advisor">مساعد اختيار العدد</a><a href="/brands">الماركات</a></div></details>
     <details class="sf-acc"><summary>تابعنا على فيسبوك</summary><div class="sf-body"><a href="https://www.facebook.com/wurth.tools" target="_blank" rel="noopener noreferrer">صفحة الدولي على فيسبوك</a></div></details>
   </div>
-  <div class="sf-wa"><a class="sf-wa-btn" href="https://wa.me/201024787222" target="_blank" rel="noopener">واتساب 01024787222</a></div>
+  <div class="sf-wa"><a class="sf-wa-btn" href="https://wa.me/201024787222" target="_blank" rel="noopener">اطلب واتساب: 01024787222</a></div>
   <p class="sf-admin"><a href="/door.html">الدخول للإدارة</a></p>
   <div class="installrow" id="installRow" hidden style="margin-top:14px;display:flex;flex-direction:column;gap:8px;align-items:flex-start">
     <button class="installbtn" id="installApp" type="button" hidden style="display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border:1px solid #2a333d;border-radius:999px;background:#12161b;color:#f2f5f8;font-family:inherit;font-size:12.5px;font-weight:900;cursor:pointer">
