@@ -526,7 +526,7 @@ function render(products) {
     '<li><strong>بنبيع إيه:</strong> عدد يدوية وكهربائية، أدوات قياس، بنط وريش تخريم، مفاتيح وأطقم لقم، بنس وقواطع، ومستلزمات وتجهيزات ورش.</li>' +
     '<li><strong>الماركات:</strong> WÜRTH، KNIPEX، WERA، BOSCH، HAZET، GESIPA، LUX-TOOLS، BAHCO، Beta، ELORA، KOKEN، MODECO، Nes، Normex، RISS، Swag، Usag، T&amp;E TOOLS، Ozito، NISSAD، WORKPRO. صفحة كل ماركة: <a href="' + SITE + '/brands/">' + SITE + '/brands/</a></li>' +
     '<li><strong>العنوان:</strong> طنطا (قسم ٢)، قسم ثان طنطا، محافظة الغربية 6635024 — مصر.</li>' +
-    '<li><strong>أرقام الطلبات:</strong> 01024787222 و 01002878301 — واتساب على نفس الرقمين.</li>' +
+    '<li><strong>طلبات واتساب:</strong> 01024787222 — <strong>اتصال:</strong> 01002878301.</li>' +
     '<li><strong>الشحن:</strong> شحن لجميع محافظات مصر.</li>' +
     '<li><strong>سياسة السعر:</strong> بعض الأسعار ثابتة ومعروضة هنا، ومنتجات كتير سعرها عند الاستفسار لأن السعر بيتحدد حسب الكمية والمقاس، والسعر النهائي بيتأكد من الفريق عند التواصل.</li>' +
     '<li><strong>الخصومات:</strong> الخصومات المعروضة سارية لغاية التاريخ المكتوب عليها، وأي خصم إضافي بيتأكد من الفريق.</li>' +
