@@ -472,15 +472,15 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     return fallback.length > 46 ? fallback.slice(0, 45) + "\u2026" : fallback;
   }
   function dyCardWa(item, name, priceText) {
-    /* الرسالة الموحّدة: اسم المنتج ورابطه وسؤال جاهز عن السعر والمتوفر والشحن. */
-    const message = window.DAWLY_WA
-      ? window.DAWLY_WA.productText(name, item.id)
-      : "\u0623\u0646\u0627 \u0639\u0627\u064a\u0632 \u0623\u0637\u0644\u0628: " + name +
-        (priceText ? " \u2014 " + priceText : "") + "\n" +
-        location.origin + "/product?id=" + encodeURIComponent(String(item.id));
     /* The price the form carries is the one the card shows, read from the product itself so the
        card and the sheet can never disagree. */
     const cardPricing = productPricing(item);
+    /* الرسالة الموحّدة: الاسم والكود والسعر المكتوب (أو سؤال عن السعر) والرابط. */
+    const message = window.DAWLY_WA
+      ? window.DAWLY_WA.productText(name, item.id, item.sku || item.code || item.model || item.partNumber || "", cardPricing.current)
+      : "\u0623\u0646\u0627 \u0639\u0627\u064a\u0632 \u0623\u0637\u0644\u0628: " + name +
+        (priceText ? " \u2014 " + priceText : "") + "\n" +
+        location.origin + "/product?id=" + encodeURIComponent(String(item.id));
     const cardPrice = cardPricing.current === null ? "" : money(cardPricing.current);
     const cardAmount = Number(String(cardPrice).replace(/[^0-9.]/g, ""));
     return '<a class="dy-card-wa" href="https://wa.me/' + DY_CARD_WA + '?text=' + encodeURIComponent(message) +
@@ -2008,7 +2008,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       const caption = [
         "🧰 " + name,
         item.brand ? "🏷️ الماركة: " + displayBrand(item.brand) : "",
-        "💰 السعر: " + formatPrice(item.price),
+        "💰 السعر: " + (productPricing(item).current === null ? "عند الاستفسار" : money(productPricing(item).current)),
         item.cat ? "📂 القسم: " + item.cat : "",
         "📝 التفاصيل: " + description.slice(0, 700),
         "🔗 رابط المنتج: " + productUrl,

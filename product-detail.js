@@ -927,7 +927,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       const waBar = document.createElement("a");
       waBar.id = "dawlyStickyWa";
       waBar.target = "_blank"; waBar.rel = "noopener";
-      waBar.href = window.DAWLY_WA ? window.DAWLY_WA.productHref(item.name || "منتج من الدولي", item.id, null, item.barcode || item.code || "") : "https://wa.me/201024787222";
+      waBar.href = window.DAWLY_WA ? window.DAWLY_WA.productHref(item.name || "منتج من الدولي", item.id, null, item.sku || item.barcode || item.code || item.model || item.partNumber || "", productPricing(item).current) : "https://wa.me/201024787222";
       waBar.textContent = "اطلب على واتساب: 01024787222";
       waBar.setAttribute("aria-label", "طلب " + (item.name || "المنتج") + " على واتساب");
       waBar.style.cssText = "position:fixed;inset-inline:12px;bottom:calc(82px + env(safe-area-inset-bottom,0px));z-index:10060;display:flex;align-items:center;justify-content:center;min-height:52px;padding:12px 18px;border-radius:999px;background:#119b55;color:#fff;font:900 16px Tahoma,Arial,sans-serif;text-decoration:none;box-shadow:0 10px 28px rgba(0,0,0,.28)";
@@ -1282,10 +1282,10 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       const pricing = productPricing(item);
       const offerLines = pricing.percent > 0
         ? "🔥 عرض ساري - خصم " + arabicDigits(pricing.percent) + "٪\nالسعر قبل الخصم: " + formatPrice(pricing.base) + "\nالسعر بعد الخصم: " + formatPrice(pricing.current) + (pricing.endsAt ? "\nينتهي العرض: " + new Date(pricing.endsAt).toLocaleString("ar-EG") : "")
-        : "💰 السعر: " + formatPrice(item.price);
+        : "💰 السعر: " + (pricing.current === null ? "عند الاستفسار" : money(pricing.current));
       /* نفس رسالة الكارت: الاسم والرابط وسؤال جاهز عن السعر والمتوفر والشحن. */
       const caption = window.DAWLY_WA
-        ? window.DAWLY_WA.productText(name, item.id)
+        ? window.DAWLY_WA.productText(name, item.id, item.sku || item.barcode || item.code || item.model || item.partNumber || "", pricing.current)
         : [
           "🧰 " + name,
           offerLines,
@@ -1309,7 +1309,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     const pricing = productPricing(item);
     const offerLines = pricing.percent > 0
       ? "🔥 عرض ساري - خصم " + arabicDigits(pricing.percent) + "٪\nالسعر قبل الخصم: " + formatPrice(pricing.base) + "\nالسعر بعد الخصم: " + formatPrice(pricing.current) + (pricing.endsAt ? "\nينتهي العرض: " + new Date(pricing.endsAt).toLocaleString("ar-EG") : "")
-      : "💰 السعر: " + formatPrice(item.price);
+      : "💰 السعر: " + (pricing.current === null ? "عند الاستفسار" : money(pricing.current));
     const caption = [
       "🧰 " + name,
       offerLines,
