@@ -18,14 +18,16 @@
   var ADMIN_LOGIN_EMAIL = "elgoharemahmoud@gmail.com";
   var PANEL_APP_NAME = "aldawly-panel";
   var MARGINS = [14, 10, 20];
-  var COST_SOURCE = "سعر البراند الرسمي - تقديري بالجنيه بدون شحن وجمارك 24-12-2026";
-  var MARKET_SEED_VERSION = "2026-12-24-official-brand";
-  /* أسعار البراند الرسمية العلنية بس (Würth وغيره) محولة بالجنيه، بدون شحن/جمارك. مش تكلفة المحل الحقيقية. اللي سعره الرسمي مش علني بيتساب فاضي.
+  var COST_SOURCE = "18 سعر براند رسمي + باقي الأصناف تقديري - أقل سعر سوق، بدون شحن وجمارك 24-12-2026";
+  var MARKET_SEED_VERSION = "2026-12-24-official-plus-market";
+  /* 228 صنف: 18 بسعر البراند الرسمي العلني (OFFICIAL_SEED_IDS) والباقي بأقل سعر سوق أوروبي
+     تقديري بعد مراجعة النوع/المقاس، بالجنيه بدون شحن/جمارك. مش تكلفة المحل الحقيقية.
      بتتزرع مرة واحدة عند دخول الإدارة في الأصناف اللي تكلفتها فاضية أو تقديرية بس،
      وأي رقم كتبه صاحب المحل بنفسه ما بيتلعبش فيه. */
-  var MARKET_SEED = {"21":67722,"108":13272,"196":25864,"191":98690,"197":1206,"78":15859,"146":3403,"27":98690,"47":50893,"60":5731,"7":2284,"20":817,"41":6224,"48":6281,"101":26068,"119":6281,"141":2421,"226":17529};
-  /* أصناف السعر الرسمي بتاعها مش علني: تتشال تكلفتها التقديرية القديمة وتتساب فاضية، وأي رقم كتبه صاحب المحل بنفسه ما بيتلعبش فيه. */
-  var MARKET_SEED_BLANK = ["1", "8", "15", "29", "35", "43", "49", "56", "63", "69", "76", "82", "88", "96", "102", "114", "120", "127", "135", "144", "150", "156", "163", "169", "177", "184", "190", "202", "208", "215", "221", "227", "233", "240", "246", "252", "258", "264", "3", "9", "16", "24", "30", "36", "44", "50", "57", "64", "70", "77", "83", "90", "97", "103", "109", "115", "121", "128", "136", "145", "151", "157", "164", "172", "178", "185", "203", "209", "216", "222", "228", "234", "241", "247", "253", "259", "265", "4", "11", "17", "25", "31", "37", "45", "51", "58", "65", "72", "84", "91", "98", "104", "110", "116", "122", "131", "138", "152", "159", "165", "173", "179", "186", "192", "198", "204", "210", "217", "223", "229", "236", "242", "248", "254", "260", "266", "5", "12", "18", "26", "32", "38", "46", "52", "59", "66", "73", "79", "85", "93", "99", "105", "111", "117", "123", "132", "139", "147", "153", "160", "166", "174", "180", "187", "193", "199", "205", "211", "218", "224", "230", "237", "243", "249", "255", "261", "267", "6", "13", "19", "33", "40", "53", "67", "74", "80", "86", "94", "100", "106", "112", "118", "125", "133", "140", "148", "154", "161", "167", "175", "182", "188", "194", "200", "206", "212", "219", "225", "231", "238", "244", "250", "256", "262", "14", "28", "34", "54", "62", "68", "75", "81", "87", "95", "107", "113", "126", "134", "149", "155", "162", "168", "176", "183", "189", "195", "201", "207", "213", "220", "232", "239", "245", "251", "257", "263"];
+  var MARKET_SEED = {"1":23017,"8":3748,"15":6055,"21":67722,"29":1068,"43":3551,"49":1483,"56":1920,"63":8199,"69":2807,"76":1073,"82":4764,"96":10081,"102":2548,"108":13272,"114":5543,"120":1324,"127":3806,"135":4728,"144":235,"150":958,"156":1727,"163":10380,"169":625,"177":4786,"184":20781,"190":17070,"196":25864,"202":8340,"208":10265,"215":3279,"221":1473,"233":54729,"240":1580,"246":21912,"252":14994,"258":1032,"3":23067,"9":2016,"16":2016,"24":12087,"30":7324,"36":2685,"44":8191,"50":3321,"57":559,"64":4602,"83":474,"90":2555,"97":807,"103":2201,"115":11529,"121":9170,"128":2034,"136":12978,"145":15084,"157":6012,"164":2117,"172":2698,"178":3339,"185":1730,"191":98690,"197":1206,"203":10682,"209":6205,"216":25915,"222":2882,"228":1915,"234":4502,"241":1153,"247":1480,"253":15084,"259":10834,"4":15398,"11":3183,"17":1237,"25":1638,"31":4499,"37":10415,"45":1339,"51":1148,"58":2216,"65":7875,"72":7287,"78":15859,"84":3458,"91":4941,"98":540,"104":864,"110":4369,"116":1975,"122":13033,"131":804,"138":634,"146":3403,"152":682,"159":1369,"165":5228,"173":3633,"179":715,"186":916,"192":1237,"198":1844,"204":622,"210":4369,"217":1020,"229":3290,"236":1674,"242":3325,"248":797,"260":855,"266":6577,"5":640,"18":4717,"26":3026,"32":3655,"38":2595,"46":11676,"52":1495,"59":5931,"66":1661,"73":760,"79":3281,"85":4382,"93":11420,"99":2254,"105":3460,"117":1986,"123":12720,"132":4371,"139":984,"147":29179,"153":1089,"160":1915,"166":1621,"174":3378,"180":621,"187":3979,"193":4269,"199":7411,"205":8068,"211":3343,"218":3501,"230":3988,"237":1326,"243":413,"249":1492,"255":3080,"261":7082,"267":13398,"6":8099,"13":12122,"19":1036,"27":98690,"33":2491,"40":1084,"47":50893,"53":4961,"60":5731,"67":35370,"74":4412,"80":5029,"86":824,"94":40738,"100":4498,"106":5244,"112":3333,"118":15344,"125":1305,"133":966,"140":1435,"148":4954,"154":4322,"161":8068,"167":1297,"175":623,"182":8987,"194":749,"200":2808,"206":7983,"212":2998,"219":10092,"225":1116,"231":2416,"238":768,"244":2015,"250":7499,"256":4325,"262":2710,"7":2284,"14":1839,"20":817,"28":4611,"34":51115,"41":6224,"48":6281,"54":1609,"62":2503,"68":1900,"75":1521,"81":10841,"87":27104,"95":1441,"101":26068,"107":2414,"113":1188,"119":6281,"126":3101,"134":1713,"141":2421,"155":5212,"162":3953,"168":836,"176":8997,"183":4035,"189":4642,"195":5720,"201":1268,"207":7042,"213":4563,"220":5104,"226":17529,"232":5075,"239":2203,"245":3056,"251":1210,"257":917,"263":918};
+  var OFFICIAL_SEED_IDS = ["7", "20", "21", "27", "41", "47", "48", "60", "78", "101", "108", "119", "141", "146", "191", "196", "197", "226"];
+  /* 16 صنف نوعها مش مؤكد: تتشال تكلفتها التقديرية القديمة وتتساب فاضية لحد تأكيد النوع. */
+  var MARKET_SEED_BLANK = ["35", "88", "227", "264", "70", "77", "109", "151", "265", "223", "254", "12", "111", "224", "188", "149"];
   var COSTS_PATH = ["storeMeta", "costs"];
 
   var state = {
@@ -34,6 +36,7 @@
     products: [],
     costs: {},
     estimated: {},
+    official: {},
     costsUpdatedAt: null,
     margin: 14,
     filter: "all",
@@ -223,6 +226,7 @@
         underBy: (cost != null && sell != null) ? cost - sell : null,
         pct: (cost != null && sell != null) ? marginPct(sell, cost) : null,
         est: !!state.estimated[id],
+        official: !!state.official[id],
         image: imageFor(product),
         discount: discount
       };
@@ -306,6 +310,7 @@
     var inquiry = rows.filter(function (r) { return r.status === "inquiry"; });
     var nocost = rows.filter(function (r) { return r.status === "nocost"; });
     var est = rows.filter(function (r) { return r.est; });
+    var official = rows.filter(function (r) { return r.official; });
     var totalShould = withCost.reduce(function (sum, r) { return sum + (r.should || 0); }, 0);
     var totalGap = needRise.reduce(function (sum, r) { return sum + r.gap; }, 0);
 
@@ -329,7 +334,7 @@
     if (!withCost.length) {
       html += '<div class="rp-note">مفيش تكاليف محفوظة لحد دلوقتى. اكتب تكلفة أى صنف فى الخانة بتاعته وهتتحفظ على طول.</div>';
     } else if (est.length) {
-      html += '<div class="rp-note">' + money(est.length) + ' صنف تكلفته من سعر البراند الرسمي — مكتوب عليها «تقديرى»، وأول ما تكتب رقمك بتشيل العلامة.</div>';
+      html += '<div class="rp-note">' + money(official.length) + ' صنف بسعر البراند الرسمي، و' + money(est.length - official.length) + ' صنف تقديرى - أقل سعر سوق — وأول ما تكتب رقمك بتشيل العلامة.</div>';
     }
 
     html += '<div class="rp-boxes">' +
@@ -394,7 +399,8 @@
         row.status === "rise" ? "محتاج رفع" :
           row.status === "ok" ? "تمام" :
             row.status === "inquiry" ? "على الاستفسار" : "بدون تكلفة") + "</span>";
-    var estTag = row.est ? '<span class="rp-tag est">تقديرى</span>' : "";
+    var estTag = row.official ? '<span class="rp-tag est">سعر البراند الرسمي</span>'
+      : row.est ? '<span class="rp-tag est">تقديري - أقل سعر سوق</span>' : "";
     var meta = esc(row.brand) + " · " + esc(row.cat) + (row.discount ? " · خصم " + row.discount + "%" : "");
     var costCell = '<label class="rp-cell"><span>التكلفة</span>' +
       '<input class="rp-cost' + (row.cost == null ? " empty" : "") + '" type="text" inputmode="numeric" ' +
@@ -550,10 +556,10 @@
     var text = toLatin(rawValue).replace(/[^0-9.]/g, "");
     var value = text === "" ? null : Math.round(Number(text));
     if (value != null && (!isFinite(value) || value <= 0)) value = null;
-    if (value == null) { delete state.costs[id]; delete state.estimated[id]; }
+    if (value == null) { delete state.costs[id]; delete state.estimated[id]; delete state.official[id]; }
     else state.costs[id] = value;
     /* His own number replaces an estimate: the tag goes away the moment he types over it. */
-    if (value != null && state.estimated[id]) delete state.estimated[id];
+    if (value != null && state.estimated[id]) { delete state.estimated[id]; delete state.official[id]; }
     state.saveState = "جارٍ الحفظ…";
     renderReport();
     clearTimeout(saveTimer);
@@ -569,10 +575,11 @@
       await fb.setDoc(fb.doc(db, COSTS_PATH[0], COSTS_PATH[1]), {
         items: state.costs,
         estimated: Object.keys(state.estimated),
+        official: Object.keys(state.official),
         source: COST_SOURCE,
         marketSeedVersion: MARKET_SEED_VERSION,
         updatedAt: fb.serverTimestamp()
-      }, { mergeFields: ["items", "estimated", "source", "marketSeedVersion", "updatedAt"] });
+      }, { mergeFields: ["items", "estimated", "official", "source", "marketSeedVersion", "updatedAt"] });
       state.saveState = "اتحفظ · " + stamp(new Date());
       state.costsUpdatedAt = new Date();
       syncDot("ok");
@@ -608,7 +615,7 @@
         row.gap == null ? "" : row.gap,
         row.pct == null ? "" : Math.round(row.pct),
         statusText,
-        row.est ? "تقديرى" : ""
+        row.official ? "سعر البراند الرسمي" : row.est ? "تقديري - أقل سعر سوق" : ""
       ].join(","));
     });
     return lines.join("\r\n");
@@ -643,7 +650,7 @@
       if (row.sell == null) return line + " · على الاستفسار";
       line += " · سعره " + money(row.sell);
       if (row.gap > 0) line += " · محتاج +" + money(row.gap);
-      return line + (row.est ? " · تكلفة تقديرية" : "");
+      return line + (row.official ? " · سعر البراند الرسمي" : row.est ? " · تقديري - أقل سعر سوق" : "");
     });
     var text = head + "\n\n" + lines.join("\n") +
       (rows.length > 60 ? "\n… وفيه " + money(rows.length - 60) + " صنف كمان فى الـCSV" : "");
@@ -697,18 +704,24 @@
       (Array.isArray(data && data.estimated) ? data.estimated : []).forEach(function (id) {
         if (state.costs[id] != null) state.estimated[String(id)] = true;
       });
+      state.official = {};
+      (Array.isArray(data && data.official) ? data.official : []).forEach(function (id) {
+        if (state.estimated[String(id)]) state.official[String(id)] = true;
+      });
       state.costsUpdatedAt = (data && data.updatedAt) || null;
       if (!data || data.marketSeedVersion !== MARKET_SEED_VERSION) {
         MARKET_SEED_BLANK.forEach(function (id) {
-          if (state.estimated[id]) { delete state.costs[id]; delete state.estimated[id]; }
+          if (state.estimated[id]) { delete state.costs[id]; delete state.estimated[id]; delete state.official[id]; }
         });
         Object.keys(MARKET_SEED).forEach(function (id) {
           if (state.costs[id] == null || state.estimated[id]) {
             state.costs[id] = MARKET_SEED[id];
             state.estimated[id] = true;
+            if (OFFICIAL_SEED_IDS.indexOf(id) >= 0) state.official[id] = true;
+            else delete state.official[id];
           }
         });
-        state.saveState = "جارٍ إضافة أقل أسعار السوق التقديرية…";
+        state.saveState = "جارٍ إضافة أسعار التكاليف…";
         saveCosts();
       }
       state.error = "";
