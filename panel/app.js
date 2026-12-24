@@ -4679,7 +4679,7 @@ function visitGeoBlock() {
   const note = '<p class="hint">الأماكن دي تقريبية من شبكة الزائر: البلد والمحافظة والمدينة اللي شبكة الدخول متسجلة عليها، مش GPS ومش عنوان. الزائر بيتحسب مرة واحدة في اليوم.</p>' +
     /* He will compare this total with the visits tile above it. They are the same visits, so
        say which pages they are, or the two numbers will look like they disagree. */
-    '<p class="hint">والعدّ بيمشي على نفس الصفحات اللي عدّاد الزيارات بيمشي عليها (صفحات المنتجات)، مش كل صفحات الموقع.</p>' +
+    '<p class="hint">والعدّ بيمشي على صفحات المتجر الحقيقية: الرئيسية والمنتجات وصفحة المنتج والماركات والمفضلة، وبيستبعد الروبوتات وزياراتك انت.</p>' +
     /* What the figure is, in the same breath as the figure: a visitor once a day, not a
        page opening, and not one person followed across days. */
     '<p class="hint">الرقم جنب كل محافظة هو عدد الزوار: الزائر بيتحسب مرة واحدة في اليوم، فلو رجع يوم تاني بيتعد تاني. مش عدد فتحات الصفحات.</p>';
@@ -5000,7 +5000,7 @@ function toggleMyVisits() {
 
 function numbersScreen() {
   if (!state.numbersReady) return '<section class="wrap"><div class="screen-head"><h1>الأرقام</h1></div>' + skeleton(4) + "</section>";
-  if (state.numbersError) return '<section class="wrap"><div class="screen-head"><h1>الأرقام</h1></div><div class="err"><b>الأرقام مش راجعة دلوقتي.</b><br>خدمة العدّ اللي بتقرا منها اللوحة القديمة مش بترد حاليًا، فمفيش أرقام أعرضها. البيانات نفسها مش ضايعة، وهترجع تظهر لوحدها أول ما الخدمة ترجع.<br><button type="button" id="retryNumbers">حاول تاني</button></div></section>';
+  if (state.numbersError) return '<section class="wrap"><div class="screen-head"><h1>الأرقام</h1></div><div class="err"><b>الأرقام مش راجعة دلوقتي.</b><br>خدمة العدّ مش بترد حاليًا، فمفيش أرقام أعرضها. البيانات نفسها مش ضايعة، وهترجع تظهر لوحدها أول ما الخدمة ترجع.<br><button type="button" id="retryNumbers">حاول تاني</button></div></section>';
   const data = state.numbers || {};
   const visits = data.visits || {};
   const stats = visits.stats || {};

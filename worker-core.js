@@ -1360,7 +1360,7 @@ function visitJson(data, status, request) {
 // Counted in the worker, not with a browser script and not with cookies. No IP
 // address is stored: a visitor is a salted SHA-256 of IP + user agent that is
 // re-keyed every Cairo day, so it cannot be traced back or followed across days.
-const PAGEVIEW_BOT_RE = /(bot|crawl|spider|slurp|facebookexternalhit|meta-externalagent|whatsapp|telegram|googlebot|adsbot|yandex|baidu|semrush|ahrefs|mj12|dotbot|petalbot|bytespider|gptbot|chatgpt|claude|perplexity|ccbot|applebot|headless|lighthouse|pingdom|uptime|monitor|preview)/i;
+const PAGEVIEW_BOT_RE = /(bot|crawl|spider|slurp|facebookexternalhit|meta-externalagent|whatsapp|telegram|googlebot|adsbot|yandex|baidu|semrush|ahrefs|mj12|dotbot|petalbot|bytespider|gptbot|chatgpt|claude|perplexity|ccbot|applebot|headless|lighthouse|pingdom|uptime|monitor|preview|curl|wget|python|go-http|java\/|libwww|httpclient|scrapy|node-fetch|axios|postman|insomnia|zgrab|masscan|nmap|bingbot|duckduckbot|amazonbot|storebot|mediapartners|feedfetcher|embedly|pinterest|archive\.org|ia_archiver|w3c_validator|gtmetrix|pagespeed|dataforseo|serpstat|blexbot|diffbot|turnitin|seekport|mojeek|proximic|trendiction)/i;
 const PAGEVIEW_SKIP_RE = /\.(css|js|mjs|json|xml|txt|png|jpe?g|webp|avif|gif|svg|ico|woff2?|ttf|otf|mp4|webm|pdf|zip|map)$/i;
 
 function cairoDayKey(date) {
@@ -1660,15 +1660,25 @@ function recordPageview(request, env, ctx, url, response) {
     const path = url.pathname;
     if (path === "/admin" || path.indexOf("/admin/") === 0 || path === "/admin.html") return;
     if (path.indexOf("/api/") === 0) return;
-    /* Every storefront page now passes through the worker (see _routes.json), but the panel's
-       numbers must keep meaning what they meant: only the pages that were already counted
-       here are counted. Counting the whole site is a separate decision for the owner. */
-    if (path !== "/product" && path !== "/ai-catalog.html") return;
+    /* Count the real shop pages a customer opens: home, product list, a product,
+       brands and favorites. The AI catalogue is fetched by crawlers, not customers,
+       so it is not counted as a visit any more. */
+    const counted = path === "/" || path === "/index.html" || path === "/products" ||
+      path === "/products.html" || path === "/product" || path === "/product.html" ||
+      path === "/favorites" || path === "/favorites.html" || path === "/brands" ||
+      path.indexOf("/brands/") === 0;
+    if (!counted) return;
     if (PAGEVIEW_SKIP_RE.test(path)) return;
     const type = String(response.headers.get("content-type") || "");
     if (type.indexOf("text/html") === -1) return;
     if (response.status !== 200) return;
-    if (PAGEVIEW_BOT_RE.test(String(request.headers.get("user-agent") || ""))) return;
+    const ua = String(request.headers.get("user-agent") || "");
+    if (!ua.trim()) return;
+    if (PAGEVIEW_BOT_RE.test(ua)) return;
+    /* Cloudflare-verified bots (search/AI crawlers) are not customers. */
+    const cf = request.cf || {};
+    if (cf.verifiedBotCategory) return;
+    if (cf.botManagement && cf.botManagement.verifiedBot) return;
     const task = (async () => {
       /* His own device never lands in the count, signed in from the panel or the store. */
       if (await ownerDeviceRequest(request, env)) return;
