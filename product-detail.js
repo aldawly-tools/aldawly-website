@@ -573,7 +573,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
 
     const galleryHtml = uniqueGallery.length > 1 ? '<div class="detail-image-thumbs" id="detailImageThumbs" aria-label="صور المنتج"></div><div class="detail-gallery-dots" id="detailGalleryDots" aria-label="التنقل بين صور المنتج">' + uniqueGallery.map(function(_,index){return '<button type="button" data-gallery-dot="' + index + '" class="' + (index===0?'active':'') + '" aria-label="الصورة ' + (index+1) + '" aria-current="' + (index===0?'true':'false') + '"></button>';}).join("") + '</div>' : '';
     const galleryControls = uniqueGallery.length > 1 ? '<button class="detail-gallery-nav prev" type="button" data-gallery-step="-1" hidden aria-label="الصورة السابقة">‹</button><button class="detail-gallery-nav next" type="button" data-gallery-step="1" hidden aria-label="الصورة التالية">›</button>' : '';
-    const basePrice = parsePrice(item.price);
+    const basePrice = productPricing(item).base;
     const now=Date.now();
     const bulkStart=item.bulkDiscountStartsAt?Date.parse(item.bulkDiscountStartsAt):NaN;
     const bulkEnd=item.bulkDiscountEndsAt?Date.parse(item.bulkDiscountEndsAt):NaN;
@@ -645,7 +645,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       (unavailable ? '<span class="detail-availability-badge">غير متاح</span>' : '') +
       '<div class="product-view-count" data-product-view-count="' + escapeHtml(item.id) + '" style="align-items:center;gap:7px;margin:5px 0 12px;padding:6px 11px;border:1px solid #e6e9ed;border-radius:20px;background:#f8fafc;color:#58616b;font-size:12px;font-weight:800"><span aria-hidden="true">👁</span><span>المشاهدات: </span><strong data-view-number>—</strong></div>' +
       '<div class="product-detail-description">' + renderDescription(item.desc, item.descRows) + '</div>' + (productVideoLink(item) ? '<a class="product-youtube-link product-youtube-link-featured" style="display:inline-flex;align-items:center;gap:8px;margin:10px 0;padding:11px 16px;border-radius:12px;background:#e62117;color:#fff;font-weight:800;text-decoration:none" href="' + escapeHtml(productVideoLink(item)) + '" target="_blank" rel="noopener noreferrer">▶ مشاهدة فيديو المنتج على YouTube</a>' : '') +
-      offerTimerHtml + '<div class="product-detail-price"><span class="detail-price-value">' + price + conditionBadge(item) + '</span>' + (item.saleByPiece === true ? '<small class="product-price-note" style="display:inline-block;margin-inline-start:8px;color:#68717b;font-weight:700">· متاح البيع بالقطعة</small>' : '') + '<small>' + (hasPriceValue(item.price) ? 'السعر بالجنيه المصري' : 'يُرجى تأكيد السعر عند التواصل') + '</small></div>' + stockHtml +
+      offerTimerHtml + '<div class="product-detail-price"><span class="detail-price-value">' + price + conditionBadge(item) + '</span>' + (item.saleByPiece === true ? '<small class="product-price-note" style="display:inline-block;margin-inline-start:8px;color:#68717b;font-weight:700">· متاح البيع بالقطعة</small>' : '') + '<small>' + (finalPrice!==null ? 'السعر بالجنيه المصري' : 'يُرجى تأكيد السعر عند التواصل') + '</small></div>' + stockHtml +
       /* منتج سعره عند الاستفسار: الزرار الأحمر «اسأل عن السعر عبر واتساب» هو نفسه زرار
          الواتساب، فمش بنحط جنبه زرار أخضر تاني بيعمل نفس الشغل. */
       '<div class="product-detail-actions product-detail-actions-compact">' +
@@ -930,9 +930,9 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       waBar.href = window.DAWLY_WA ? window.DAWLY_WA.productHref(item.name || "منتج من الدولي", item.id, null, item.barcode || item.code || "") : "https://wa.me/201024787222";
       waBar.textContent = "اطلب على واتساب: 01024787222";
       waBar.setAttribute("aria-label", "طلب " + (item.name || "المنتج") + " على واتساب");
-      waBar.style.cssText = "position:fixed;inset-inline:12px;bottom:12px;z-index:9990;display:flex;align-items:center;justify-content:center;min-height:52px;padding:12px 18px;border-radius:999px;background:#119b55;color:#fff;font:900 16px Tahoma,Arial,sans-serif;text-decoration:none;box-shadow:0 10px 28px rgba(0,0,0,.28)";
+      waBar.style.cssText = "position:fixed;inset-inline:12px;bottom:calc(82px + env(safe-area-inset-bottom,0px));z-index:10060;display:flex;align-items:center;justify-content:center;min-height:52px;padding:12px 18px;border-radius:999px;background:#119b55;color:#fff;font:900 16px Tahoma,Arial,sans-serif;text-decoration:none;box-shadow:0 10px 28px rgba(0,0,0,.28)";
       document.body.appendChild(waBar);
-      document.body.style.paddingBottom = "84px";
+      document.body.style.paddingBottom = "160px";
     }
     wireBundleBlock();
     /* The co-purchase numbers arrive after the first paint. When they do, only the block is
