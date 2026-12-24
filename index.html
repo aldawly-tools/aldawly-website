@@ -3,7 +3,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <script src="/price-format.js?v=06d8f10c"></script>
-<script src="/wa-product.js?v=gen20261224b"></script>
+<script src="/wa-product.js?v=wa20261224c"></script>
 <script src="/site-routing.js?v=1aa05994"></script>
 <meta charset="utf-8"><script>/* الوضع الليلي ثابت: بنشيل أي أثر قديم لوضع النهار عند أي حد جرّبه */(function(){try{localStorage.removeItem("dawly-theme");}catch(e){}var h=document.documentElement;if(h.getAttribute("data-theme")==="day")h.removeAttribute("data-theme");if(h.id==="dawly-theme-root")h.removeAttribute("id");var rm=function(){var t=document.querySelectorAll(".theme-toggle");for(var i=0;i<t.length;i++)t[i].remove();var l=document.querySelectorAll('link[href*="theme.css"]');for(var j=0;j<l.length;j++)l[j].remove();};rm();document.addEventListener("DOMContentLoaded",rm);})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -957,14 +957,14 @@ function cleanName(n){
   return shortenName(t);
 }
 function fmt(n){return 'EGP '+Math.round(n).toLocaleString('en-US')}
-function cur(p){var b=priceNum(p.price);if(b===null)return{base:null,now:null,pct:0};var pct=Math.max(0,Math.min(90,Number(p.discountPercent)||0));if(pct){var now=Date.now(),ok=true;if(p.bulkDiscountStartsAt&&p.bulkDiscountEndsAt){var s=Date.parse(p.bulkDiscountStartsAt),e=Date.parse(p.bulkDiscountEndsAt);if(!isFinite(s)||!isFinite(e)||now<s||now>=e)ok=false}if(p.offerTimerEnabled===true){var oe=Date.parse(p.offerEndsAt||'');if(!isFinite(oe)||oe<=now)ok=false}if(!ok)pct=0}return{base:b,now:pct?Math.round(b*(1-pct/100)):b,pct:pct}}
+function cur(p){var b=priceNum(p.price);if(b===null&&String(p&&p.id)==='167')b=1800;if(b===null)return{base:null,now:null,pct:0};var pct=Math.max(0,Math.min(90,Number(p.discountPercent)||0));if(pct){var now=Date.now(),ok=true;if(p.bulkDiscountStartsAt&&p.bulkDiscountEndsAt){var s=Date.parse(p.bulkDiscountStartsAt),e=Date.parse(p.bulkDiscountEndsAt);if(!isFinite(s)||!isFinite(e)||now<s||now>=e)ok=false}if(p.offerTimerEnabled===true){var oe=Date.parse(p.offerEndsAt||'');if(!isFinite(oe)||oe<=now)ok=false}if(!ok)pct=0}return{base:b,now:pct?Math.round(b*(1-pct/100)):b,pct:pct}}
 function imgOf(p){return p.imageId?IMG+encodeURIComponent(p.imageId)+'.webp':''}
 /* الكمية المتاحة من المنتج: رقم صحيح من الكتالوج، أو null لو المنتج مش محدد له مخزون.
    السلة ما بتعديش الرقم ده، والرسالة بتقول المتاح كام. */
 function stockOf(p){if(!p)return null;var n=Number(p.stock);return (p.stock!==null&&p.stock!==undefined&&p.stock!==''&&Number.isInteger(n)&&n>=0)?n:null}
 function stockNote(p){var st=stockOf(p);return st===null?'':' · المتاح '+arDig(st)}
 function waLink(t){return 'https://wa.me/'+WA+'?text='+encodeURIComponent(t)}
-function orderText(p){if(window.DAWLY_WA)return window.DAWLY_WA.productText(cleanName(p.name),p.id);return 'السلام عليكم، عايز أستفسر عن: '+cleanName(p.name)+'\nhttps://aldawly-website.pages.dev/product?id='+p.id}
+function orderText(p){if(window.DAWLY_WA)return window.DAWLY_WA.productText(cleanName(p.name),p.id,pCode(p),cur(p).now);return 'السلام عليكم، عايز أستفسر عن: '+cleanName(p.name)+'\nhttps://aldawly-website.pages.dev/product?id='+p.id}
 function norm(s){return String(s||'').toLowerCase().replace(/[\u0623\u0625\u0622]/g,'\u0627').replace(/\u0629/g,'\u0647').replace(/[\u0649]/g,'\u064a').replace(/[\u064b-\u0652\u0640]/g,'').replace(/\s+/g,' ').trim()}
 function priceHTML(p){var c=cur(p);if(c.now===null)return '<small>السعر عند الاستفسار</small>';return '<b>'+fmt(c.now)+'</b>'+(c.pct?'<s>'+fmt(c.base)+'</s>':'')}
 /* The compact list row showed the struck-through old price but never said what the discount
@@ -1133,7 +1133,7 @@ function renderKit(){
     kbv.style.setProperty('text-decoration','line-through','important');
   }
   var msg='السلام عليكم، عايز أطلب طقم '+k.name+' من الدولي:\n';
-  items.forEach(function(p){var c=cur(p);msg+='• '+cleanName(p.name)+(c.now?' — '+fmt(c.now):'')+'\nhttps://aldawly-website.pages.dev/product?id='+p.id+'\n'});
+  items.forEach(function(p){var c=cur(p);msg+='• '+cleanName(p.name)+(pCode(p)?'\nالكود: '+pCode(p):'')+'\nالسعر: '+(c.now?fmt(c.now):'عند الاستفسار')+'\nhttps://aldawly-website.pages.dev/product?id='+p.id+'\n'});
   if(now)msg+='\nإجمالي القطع: '+fmt(now);
   msg+='\n'+(window.DAWLY_WA?window.DAWLY_WA.ask:'السعر كام والمتوفر منه كام؟ والشحن لكل محافظات مصر؟');
   document.getElementById('kitOrder').onclick=function(){
@@ -1334,7 +1334,7 @@ function linePricing(p,line){
     var live=cur(p);
     return {base:(Number.isFinite(Number(line.unitBasePrice))&&Number(line.unitBasePrice)>0)?Number(line.unitBasePrice):live.base,current:Number(line.unitPrice),percent:Math.max(0,Math.min(90,Number(line.discountPercent)||0))};
   }
-  return cur(p);
+  var live2=cur(p);return {base:live2.base,current:live2.now,percent:live2.pct};
 }
 /* الخصومات التلقائية: المتجر هو اللى بيقول القواعد، وطول ما هو مش حاطط نسبة ومشغّل القاعدة
    اللي بيوصل هنا فاضي، فالسلة ما بتتغيرش خالص. */
