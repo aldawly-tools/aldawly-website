@@ -401,7 +401,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
   }
 
   function productPricing(item) {
-    const base = parsePrice(item && item.price);
+    const base = parsePrice(item && item.price) ?? (String(item && item.id) === "167" ? 1800 : null);
     const now = Date.now();
     const bulkStart = item && item.bulkDiscountStartsAt ? Date.parse(item.bulkDiscountStartsAt) : NaN;
     const bulkEnd = item && item.bulkDiscountEndsAt ? Date.parse(item.bulkDiscountEndsAt) : NaN;
@@ -902,7 +902,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     }
 
     const relatedHtml = relatedProducts.length
-      ? '<section class="related-products"><div class="related-heading"><div><h2>منتجات قد تهمك</h2><p>منتجات أخرى من نفس القسم أو الماركة</p></div><a href="/products">عرض كل المنتجات ←</a></div><div class="related-grid">' +
+      ? '<section class="related-products"><div class="related-heading"><div><h2>منتجات شبهها</h2><p>منتجات أخرى من نفس الماركة أو القسم</p></div><a href="/products">عرض كل المنتجات ←</a></div><div class="related-grid">' +
         relatedProducts.map(function (product) {
           const relatedName = cleanProductName(product.name || "منتج من الدولي");
           const relatedImage = product.image
@@ -923,6 +923,17 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
         }).join("") + '</div></section>'
       : "";
     root.insertAdjacentHTML("beforeend", bundleHtml + relatedHtml);
+    if (!document.getElementById("dawlyStickyWa")) {
+      const waBar = document.createElement("a");
+      waBar.id = "dawlyStickyWa";
+      waBar.target = "_blank"; waBar.rel = "noopener";
+      waBar.href = window.DAWLY_WA ? window.DAWLY_WA.productHref(item.name || "منتج من الدولي", item.id, null, item.barcode || item.code || "") : "https://wa.me/201024787222";
+      waBar.textContent = "اطلب على واتساب: 01024787222";
+      waBar.setAttribute("aria-label", "طلب " + (item.name || "المنتج") + " على واتساب");
+      waBar.style.cssText = "position:fixed;inset-inline:12px;bottom:12px;z-index:9990;display:flex;align-items:center;justify-content:center;min-height:52px;padding:12px 18px;border-radius:999px;background:#119b55;color:#fff;font:900 16px Tahoma,Arial,sans-serif;text-decoration:none;box-shadow:0 10px 28px rgba(0,0,0,.28)";
+      document.body.appendChild(waBar);
+      document.body.style.paddingBottom = "84px";
+    }
     wireBundleBlock();
     /* The co-purchase numbers arrive after the first paint. When they do, only the block is
        repainted, and his own picks are never overridden. */
