@@ -151,6 +151,7 @@ const state = {
   backupsBusy: "",
   backupsError: "",
   q: "",
+  gap: "all",
   cat: "all",
   brand: "all",
   ready: false,
@@ -707,6 +708,7 @@ function brandsWithCounts() {
   }
   return Array.from(counts.values()).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "ar"));
 }
+function hasProductImage(product) { return imageFor(product) !== PLACEHOLDER; }
 function filtered() {
   const q = norm(state.q);
   const rows = state.products.filter(product => {
@@ -715,6 +717,8 @@ function filtered() {
       if (cat !== state.cat) return false;
     }
     if (state.brand !== "all" && brandKey(product.brand) !== brandKey(state.brand)) return false;
+    if (state.gap === "noprice" && priceOf(product).kind !== "inquiry") return false;
+    if (state.gap === "noimage" && hasProductImage(product)) return false;
     if (!q) return true;
     const hay = norm([product.name, product.brand, product.cat, product.catGroup, product.barcode, product.id]
       .filter(Boolean).join(" "));
@@ -867,6 +871,8 @@ async function savePrice(id, button) {
   if (!toInquiry && priceTouched && !(value > 0)) { say("اكتب سعر أكبر من صفر.", "err"); return; }
   if (!priceTouched && currentPrice.kind !== "inquiry") { say("اكتب السعر، أو اضغط «السعر عند الاستفسار».", "err"); return; }
   if (!priceTouched && stockValue === null) { say("مفيش حاجة تتغير: اكتب سعر أو كمية.", "err"); return; }
+  const priceSummary = toInquiry ? "السعر عند الاستفسار" : (priceTouched ? money(value) + " ج.م" : "السعر زي ما هو");
+  if (!window.confirm("تأكيد الحفظ؟\n\n" + product.name + "\n" + priceSummary + (stockValue !== null ? "\nالكمية: " + stockValue : ""))) return;
   if (button) { button.disabled = true; button.textContent = "بيحفظ…"; }
   say("جارٍ حفظ السعر…");
   try {
@@ -1049,6 +1055,11 @@ function productsScreen() {
     '<div class="brandbar" id="brandbar"><div class="brandbar-in">' + brandChips() + "</div></div>" +
     "</div>" +
     '<div class="chips" id="chips">' + chips + "</div>" +
+    '<div class="chips" id="gapChips">' +
+      '<button class="chip' + (state.gap === "all" ? " is-on" : "") + '" type="button" data-gap="all">كل المنتجات</button>' +
+      '<button class="chip' + (state.gap === "noprice" ? " is-on" : "") + '" type="button" data-gap="noprice">من غير سعر <b>' + state.products.filter(item => priceOf(item).kind === "inquiry").length + "</b></button>" +
+      '<button class="chip' + (state.gap === "noimage" ? " is-on" : "") + '" type="button" data-gap="noimage">من غير صورة <b>' + state.products.filter(item => !hasProductImage(item)).length + "</b></button>" +
+    "</div>" +
     '<div class="listmeta"><span>' + meta + '</span><label class="sortline">ترتيب <select id="productSort">' +
       '<option value="name"' + (state.sort === "name" ? " selected" : "") + '>الاسم</option>' +
       '<option value="price"' + (state.sort === "price" ? " selected" : "") + '>السعر</option>' +
@@ -2991,6 +3002,8 @@ async function saveEditor(setStatus) {
     }
   }
 
+  const savePriceText = $("#eInquiry") && $("#eInquiry").checked ? "السعر عند الاستفسار" : (String($("#ePrice").value || "").trim() || "السعر عند الاستفسار");
+  if (!window.confirm((editor.id ? "تأكيد حفظ التعديلات؟" : "تأكيد إضافة المنتج؟") + "\n\n" + name + "\n" + savePriceText)) return;
   state.busy = true;
   const button = $("#saveProduct");
   if (button) button.disabled = true;
@@ -3961,9 +3974,10 @@ function orderCard(order) {
     '<div class="ohead"><div><strong>' + esc(order.orderNumber || order.id) + "</strong><small>" + esc(dateText(order.createdAt)) + "</small></div>" +
       '<span class="osource' + (fromWhatsApp ? " is-wa" : "") + '">' + (fromWhatsApp ? "جاي من واتساب" : "من الموقع") + "</span>" +
       '<span class="pill ' + esc(currentStatus) + '">' + esc(ORDER_LABELS[currentStatus] || "جديد") + "</span></div>" +
-    '<div class="ocustomer"><span>' + esc(order.customerName || "بدون اسم") + "</span>" +
-      (phone ? '<a href="tel:' + esc(phone) + '">' + esc(phone) + "</a>" : "") + "</div>" +
-    (order.customerAddress ? '<p class="oaddr">' + esc(order.customerAddress) + "</p>" : "") +
+    '<div class="ocustomer"><span>الاسم: ' + esc(order.customerName || "بدون اسم") + "</span>" +
+      (phone ? '<a href="tel:' + esc(phone) + '">الموبايل: ' + esc(phone) + "</a>" : "<span>الموبايل: مش مكتوب</span>") + "</div>" +
+    (order.customerAddress ? '<p class="oaddr">العنوان: ' + esc(order.customerAddress) + "</p>" : "") +
+    '<p class="oaddr">المنتجات: ' + items.length + " · الإجمالي: " + esc(order.totalText || "يحدد عند التأكيد") + "</p>" +
     (rows ? '<ul class="oitems">' + rows + "</ul>" : "") +
     discountRow(order, items) +
     '<div class="ototal"><span>الإجمالي</span><b>' + esc(order.totalText || "يحدد عند التأكيد") + "</b></div>" +
@@ -5733,6 +5747,8 @@ $("#view").addEventListener("click", event => {
     if (list) list.innerHTML = listHtml(filtered());
     return;
   }
+  const gap = target.closest("[data-gap]");
+  if (gap) { state.gap = gap.dataset.gap; state.listLimit = LIST_PAGE; render(); return; }
   const cat = target.closest("[data-cat]");
   if (cat) { state.cat = cat.dataset.cat; state.listLimit = LIST_PAGE; render(); syncPanelURL(false); return; }
   const brand = target.closest("[data-brand]");
