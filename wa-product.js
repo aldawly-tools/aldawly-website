@@ -13,13 +13,14 @@
     return location.origin + "/product?id=" + encodeURIComponent(String(id));
   }
 
-  function productText(name, id) {
+  function productText(name, id, code) {
     var n = String(name == null ? "" : name).replace(/\s+/g, " ").trim();
-    return "السلام عليكم، عايز أستفسر عن: " + n + "\n" + productLink(id) + "\n" + ASK;
+    var c = String(code == null ? "" : code).trim();
+    return "السلام عليكم، عايز أستفسر عن: " + n + (c ? "\nالكود: " + c : "") + "\n" + productLink(id) + "\n" + ASK;
   }
 
-  function productHref(name, id, phone) {
-    return "https://wa.me/" + (phone || PHONE) + "?text=" + encodeURIComponent(productText(name, id));
+  function productHref(name, id, phone, code) {
+    return "https://wa.me/" + (phone || PHONE) + "?text=" + encodeURIComponent(productText(name, id, code));
   }
 
   window.DAWLY_WA = {

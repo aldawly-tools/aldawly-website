@@ -432,7 +432,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     return amount === null ? cleanProductCopy(value || "السعر عند الاستفسار") : money(amount);
   }
   function productPricing(item) {
-    const base=parsePrice(item && item.price);
+    const base=parsePrice(item && item.price) ?? (String(item && item.id)==="167" ? 1800 : null);
     const now=Date.now();
     const bulkStart=item&&item.bulkDiscountStartsAt?Date.parse(item.bulkDiscountStartsAt):NaN;
     const bulkEnd=item&&item.bulkDiscountEndsAt?Date.parse(item.bulkDiscountEndsAt):NaN;
