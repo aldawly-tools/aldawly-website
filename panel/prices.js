@@ -40,6 +40,7 @@
     group: "product",
     expanded: {},
     q: "",
+    staticIds: {},
     ready: false,
     error: "",
     saveState: ""
@@ -165,6 +166,27 @@
     return d.getFullYear() + "-" + two(d.getMonth() + 1) + "-" + two(d.getDate());
   }
 
+  /* صورة المنتج من كتالوج الموقع نفسه، زي لوحة الإدارة بالظبط: الصورة الثابتة
+     تحت /assets/products/ لو موجودة في الفهرس، وإلا من وكيل الصور. والمنتج اللي
+     من غير صورة بيظهر مكانه فاضي بسيط. */
+  var PLACEHOLDER = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128"><rect width="128" height="128" fill="#f1efeb"/><path d="M42 84l18-22 14 16 10-12 16 18z" fill="#dcd8d1"/><circle cx="48" cy="46" r="8" fill="#dcd8d1"/></svg>');
+
+  function imageFor(product) {
+    var direct = String(product.image || "").trim();
+    if (/^(https?:)?\/\//.test(direct) || direct.charAt(0) === "/") return direct;
+    var ids = [];
+    if (Array.isArray(product.imageIds)) ids = ids.concat(product.imageIds);
+    if (product.imageId) ids.push(product.imageId);
+    for (var i = 0; i < ids.length; i++) {
+      var key = String(ids[i] || "").trim();
+      if (!key) continue;
+      if (state.staticIds[key]) return "/assets/products/" + encodeURIComponent(key) + ".webp";
+      return "/fb-product-image?id=" + encodeURIComponent(key);
+    }
+    return PLACEHOLDER;
+  }
+
   /* ---------------- the rows ---------------- */
 
   function buildRows() {
@@ -201,6 +223,7 @@
         underBy: (cost != null && sell != null) ? cost - sell : null,
         pct: (cost != null && sell != null) ? marginPct(sell, cost) : null,
         est: !!state.estimated[id],
+        image: imageFor(product),
         discount: discount
       };
     });
@@ -396,8 +419,10 @@
     }
 
     return '<article class="rp-row st-' + row.status + '" data-row="' + esc(row.id) + '">' +
-      '<div class="rp-top"><h3 class="rp-name">' + esc(row.name) + "</h3><div style=\"display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end\">" + estTag + tag + "</div></div>" +
-      '<div class="rp-meta">' + meta + "</div>" +
+      '<div class="rp-head"><img class="rp-thumb" src="' + esc(row.image) + '" alt="" loading="lazy" ' +
+      'onerror="this.onerror=null;this.src=\'' + PLACEHOLDER + '\'">' +
+      '<div class="rp-head-main"><div class="rp-top"><h3 class="rp-name">' + esc(row.name) + "</h3><div style=\"display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end\">" + estTag + tag + "</div></div>" +
+      '<div class="rp-meta">' + meta + "</div></div></div>" +
       '<div class="rp-strip">' + costCell + shouldCell + hisCell + "</div>" +
       '<div class="rp-gap">' + gap + "</div>" +
       "</article>";
@@ -644,6 +669,16 @@
   async function loadData() {
     syncDot();
     try {
+      try {
+        var indexResponse = await fetch("/assets/products/index.json", { cache: "force-cache" });
+        if (indexResponse.ok) {
+          var indexPayload = await indexResponse.json();
+          var indexList = Array.isArray(indexPayload) ? indexPayload
+            : (indexPayload && Array.isArray(indexPayload.images) ? indexPayload.images : []);
+          state.staticIds = {};
+          indexList.forEach(function (key) { state.staticIds[String(key)] = true; });
+        }
+      } catch (_) { /* الصور هتروح لوكيل الصور لو الفهرس ما اتحملش */ }
       var response = await fetch("/api/catalog", { cache: "no-store" });
       if (!response.ok) throw new Error("catalog " + response.status);
       var payload = await response.json();
