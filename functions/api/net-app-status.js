@@ -129,7 +129,7 @@ export async function onRequest(context) {
       downMbps: row.down_mbps,
       upMbps: row.up_mbps,
       pingMs: row.ping_ms,
-      devices: row.devices,
+      deviceCount: row.devices,
       uptime: row.uptime,
       cpuLoad: row.cpu_load,
       freeMemMb: row.free_mem_mb,

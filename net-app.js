@@ -127,7 +127,7 @@ function drawChart(data) {
   ctx.fillText(label, W - 8 - ctx.measureText(label).width, H - 8);
 }
 function devicesCard(data) {
-  const list = data.devices || [];
+  const list = Array.isArray(data.devices) ? data.devices : [];
   if (!list.length) return '<section class="net-card"><h2>الأجهزة</h2><p class="hint">تفاصيل الأجهزة هتظهر بعد تثبيت ملف المراقبة المحدّث على الراوتر. لحد وقتها العدد الإجمالي بس اللي ظاهر فوق.</p></section>';
   const total = data.todayTotal || { down: 0, up: 0 };
   let rows = "";
@@ -173,7 +173,7 @@ function renderStatus(data) {
     '<div class="metric"><div class="label">التحميل دلوقتي</div><div class="value">' + fmtSpeed(data.downMbps) + '</div><div class="unit">Mbps</div></div>' +
     '<div class="metric"><div class="label">الرفع دلوقتي</div><div class="value">' + fmtSpeed(data.upMbps) + '</div><div class="unit">Mbps</div></div>' +
     '<div class="metric"><div class="label">البنج</div><div class="value">' + (data.pingMs === null || data.pingMs === undefined ? "—" : Math.round(Number(data.pingMs))) + '</div><div class="unit">ms</div></div>' +
-    '<div class="metric"><div class="label">أجهزة متصلة</div><div class="value">' + (data.devices === null || data.devices === undefined ? "—" : esc(data.devices)) + '</div><div class="unit">جهاز</div></div>' +
+    '<div class="metric"><div class="label">أجهزة متصلة</div><div class="value">' + (data.deviceCount === null || data.deviceCount === undefined ? "—" : esc(data.deviceCount)) + '</div><div class="unit">جهاز</div></div>' +
     '</section>' +
     '<section class="net-card"><h2>الراوتر</h2><div class="rows">' +
     '<div class="row"><span>شغال من</span><b>' + esc(data.uptime || "—") + '</b></div>' +
