@@ -2,7 +2,7 @@
 // minute with a secret key; only the SHA-256 hash of that key lives here.
 // Reading the latest row with GET requires a verified Firebase ID token for
 // an admin email, same as /api/net-app-status. POST/DELETE are unchanged.
-const KEY_HASH = "d3b97d270809d418e2996c1a235528293a98fc002dec1258fa43d921f17d1425";
+const KEY_HASH = "354e55b0319bfb8375aabd256ee3654071ab09ea71dd1d125bbd6a208215635c";
 const PROJECT_ID = "wurth-29a1b";
 const ADMIN_EMAILS = new Set(["elgoharemahmoud@gmail.com", "ahmedelgohare90@gmail.com"]);
 const JWKS_URL = "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com";
