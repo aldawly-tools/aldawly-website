@@ -47,6 +47,102 @@ function installCard() {
     '<div style="height:10px"></div><button class="btn primary" id="installBtn" type="button">إضافة للشاشة الرئيسية</button></section>';
 }
 
+
+function fmtBytes(v) {
+  const n = Number(v) || 0;
+  if (n >= 1073741824) return (n / 1073741824).toFixed(2) + " GB";
+  if (n >= 1048576) return (n / 1048576).toFixed(1) + " MB";
+  if (n >= 1024) return Math.round(n / 1024) + " KB";
+  return Math.round(n) + " B";
+}
+function gaugeCard(data, stale) {
+  const down = Number(data.downMbps) || 0;
+  const max = 70;
+  const frac = Math.max(0, Math.min(1, down / max));
+  const angle = -90 + frac * 180;
+  const color = stale ? "#e8a13a" : (data.online ? "#22a259" : "#d81f36");
+  return '<section class="net-card gauge-card"><h2>عداد التحميل دلوقتي</h2>' +
+    '<svg viewBox="0 0 200 118" class="gauge" role="img" aria-label="عداد سرعة التحميل">' +
+    '<path d="M20 105 A80 80 0 0 1 180 105" fill="none" stroke="#e6e9ee" stroke-width="16" stroke-linecap="round"/>' +
+    '<path d="M20 105 A80 80 0 0 1 180 105" fill="none" stroke="' + color + '" stroke-width="16" stroke-linecap="round" stroke-dasharray="' + (frac * 251.3).toFixed(1) + ' 251.3"/>' +
+    '<line x1="100" y1="105" x2="100" y2="42" stroke="#12171c" stroke-width="4" stroke-linecap="round" transform="rotate(' + angle.toFixed(1) + ' 100 105)"/>' +
+    '<circle cx="100" cy="105" r="7" fill="#12171c"/></svg>' +
+    '<div class="gauge-num">' + fmtSpeed(down) + ' <span>Mbps تحميل</span></div>' +
+    '<p class="hint">العداد لحد 70 Mbps، وهي سرعة باقتك تقريبًا. دي السرعة الشغالة لحظة الإرسال، مش أقصى سرعة الخط.</p></section>';
+}
+function statsCard(data) {
+  const st = data.stats || {};
+  if (!st.samples) return '<section class="net-card"><h2>النهاردة</h2><p class="hint">لسه بنجمع بيانات النهاردة، الأرقام هتظهر مع الإرسالات الجاية كل دقيقة.</p></section>';
+  return '<section class="net-card"><h2>النهاردة</h2><div class="rows">' +
+    '<div class="row"><span>أعلى تحميل اتقاس</span><b>' + fmtSpeed(st.maxDown) + ' Mbps</b></div>' +
+    '<div class="row"><span>أعلى رفع اتقاس</span><b>' + fmtSpeed(st.maxUp) + ' Mbps</b></div>' +
+    '<div class="row"><span>متوسط البنج</span><b>' + (st.avgPing === null || st.avgPing === undefined ? "—" : Math.round(st.avgPing) + " ms") + '</b></div>' +
+    '</div></section>';
+}
+function chartCard(data) {
+  const h = data.history || [];
+  if (h.length < 2) return '<section class="net-card"><h2>آخر 24 ساعة</h2><p class="hint">الرسم بيتبني من إرسالات الراوتر كل دقيقة، وهيبان أوضح بعد شوية.</p></section>';
+  return '<section class="net-card"><h2>آخر 24 ساعة</h2>' +
+    '<canvas id="netChart" width="600" height="240" class="chart"></canvas>' +
+    '<div class="legend"><span><i class="lg down"></i>تحميل</span><span><i class="lg up"></i>رفع</span><span><i class="lg ping"></i>بنج</span></div>' +
+    '<p class="hint">كل نقطة إرسال من الراوتر. الفراغات معناها مفيش إرسال وصل وقتها.</p></section>';
+}
+function drawChart(data) {
+  const c = document.getElementById("netChart");
+  if (!c || !data.history || data.history.length < 2) return;
+  const ctx = c.getContext("2d");
+  const W = c.width, H = c.height, pad = 34;
+  const now = data.serverNow || Date.now();
+  const t0 = now - 24 * 3600 * 1000;
+  const pts = data.history.filter((p) => p.ts >= t0);
+  const maxSpeed = Math.max(10, ...pts.map((p) => Math.max(p.down || 0, p.up || 0)));
+  const maxPing = Math.max(50, ...pts.map((p) => p.ping || 0));
+  ctx.clearRect(0, 0, W, H);
+  ctx.strokeStyle = "#e6e9ee"; ctx.fillStyle = "#5c6672"; ctx.font = "20px Cairo, sans-serif"; ctx.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) {
+    const y = pad + (H - pad * 1.6) * i / 4;
+    ctx.beginPath(); ctx.moveTo(pad, y); ctx.lineTo(W - 8, y); ctx.stroke();
+    ctx.fillText(String(Math.round(maxSpeed * (1 - i / 4))), 2, y + 6);
+  }
+  const x = (ts) => pad + (W - pad - 8) * (ts - t0) / (24 * 3600 * 1000);
+  const yS = (v) => pad + (H - pad * 1.6) * (1 - Math.min(1, (v || 0) / maxSpeed));
+  const yP = (v) => pad + (H - pad * 1.6) * (1 - Math.min(1, (v || 0) / maxPing));
+  function line(get, yFn, color, width) {
+    ctx.strokeStyle = color; ctx.lineWidth = width; ctx.beginPath();
+    let pen = false, lastTs = 0;
+    for (const p of pts) {
+      const v = get(p);
+      if (v === null || v === undefined || p.ts - lastTs > 5 * 60 * 1000) pen = false;
+      if (!pen) { ctx.moveTo(x(p.ts), yFn(v)); pen = true; } else ctx.lineTo(x(p.ts), yFn(v));
+      lastTs = p.ts;
+    }
+    ctx.stroke();
+  }
+  line((p) => p.ping, yP, "#e8a13a", 2);
+  line((p) => p.up, yS, "#7c5cd6", 2.5);
+  line((p) => p.down, yS, "#22a259", 3);
+  ctx.fillStyle = "#5c6672";
+  ctx.fillText("من 24 ساعة", pad, H - 8);
+  const label = "دلوقتي";
+  ctx.fillText(label, W - 8 - ctx.measureText(label).width, H - 8);
+}
+function devicesCard(data) {
+  const list = data.devices || [];
+  if (!list.length) return '<section class="net-card"><h2>الأجهزة</h2><p class="hint">تفاصيل الأجهزة هتظهر بعد تثبيت ملف المراقبة المحدّث على الراوتر. لحد وقتها العدد الإجمالي بس اللي ظاهر فوق.</p></section>';
+  const total = data.todayTotal || { down: 0, up: 0 };
+  let rows = "";
+  for (const d of list) {
+    const name = d.hostname && d.hostname.trim() ? d.hostname : "جهاز من غير اسم";
+    rows += '<div class="device"><div class="device-head"><b>' + esc(name) + '</b>' +
+      '<span class="device-rate">⬇ ' + fmtSpeed(d.rateDown) + ' · ⬆ ' + fmtSpeed(d.rateUp) + ' Mbps</span></div>' +
+      '<div class="device-meta">' + esc(d.ip || "—") + ' · ' + esc(d.mac || "") + '</div>' +
+      '<div class="device-meta">استهلاك النهاردة: تحميل ' + fmtBytes(d.todayDown) + ' · رفع ' + fmtBytes(d.todayUp) + '</div></div>';
+  }
+  return '<section class="net-card"><h2>الأجهزة (' + list.length + ')</h2>' + rows +
+    '<div class="rows" style="margin-top:12px"><div class="row"><span>إجمالي استهلاك النهاردة</span><b>تحميل ' + fmtBytes(total.down) + ' · رفع ' + fmtBytes(total.up) + '</b></div></div>' +
+    '<p class="hint">السرعة والاستهلاك تقريبيين: بيتحسبوا من بايتات الاتصالات الشغالة كل دقيقة، من غير ما نبطّأ النت. الاستهلاك بيتصفر كل يوم بتوقيت القاهرة.</p></section>';
+}
+
 function renderStatus(data) {
   const view = $("#netView");
   if (!data || data.waiting) {
@@ -69,8 +165,10 @@ function renderStatus(data) {
     '<div class="status-word">' + word + '</div>' +
     '<div class="status-sub">آخر تحديث ' + agoText(ageMs) + ' (' + esc(updated) + ')</div>' +
     '</div></div>' +
-    (stale ? '<div style="height:12px"></div><div class="warn">مفيش تحديث من الراوتر من أكتر من 3 دقايق. ده معناه غالبًا إن النت قاطع أو الراوتر واقف أو الكهربا قطعت. الأرقام اللي تحت دي آخر حالة وصلت قبل القطع.</div>' : "") +
     '</section>' +
+    (stale ? '<div class="alert stale-alert">⚠️ مفيش تحديث من الراوتر من أكتر من 3 دقايق. غالبًا النت قاطع أو الراوتر واقف أو الكهربا قطعت. الأرقام اللي تحت آخر حالة وصلت قبل القطع.</div>'
+      : (!data.online ? '<div class="alert off-alert">🔴 النت قاطع دلوقتي حسب آخر إرسال من الراوتر.</div>' : "")) +
+    gaugeCard(data, stale) +
     '<section class="grid2">' +
     '<div class="metric"><div class="label">التحميل دلوقتي</div><div class="value">' + fmtSpeed(data.downMbps) + '</div><div class="unit">Mbps</div></div>' +
     '<div class="metric"><div class="label">الرفع دلوقتي</div><div class="value">' + fmtSpeed(data.upMbps) + '</div><div class="unit">Mbps</div></div>' +
@@ -82,8 +180,10 @@ function renderStatus(data) {
     '<div class="row"><span>المعالج CPU</span><b>' + (data.cpuLoad === null || data.cpuLoad === undefined ? "—" : esc(data.cpuLoad) + "%") + '</b></div>' +
     '<div class="row"><span>ذاكرة فاضية</span><b>' + (data.freeMemMb === null || data.freeMemMb === undefined ? "—" : fmtSpeed(data.freeMemMb) + " MB") + '</b></div>' +
     '</div><p class="hint">سرعة التحميل والرفع دي اللي شغالة لحظة الإرسال، مش أقصى سرعة الخط. أقصى سرعة اتقاست قبل كده 60 تحميل و19 رفع.</p></section>' +
+    statsCard(data) + chartCard(data) + devicesCard(data) +
     snrCard() + installCard();
   wireInstall();
+  drawChart(data);
 }
 
 function wireInstall() {

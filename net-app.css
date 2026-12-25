@@ -35,3 +35,21 @@ body{margin:0;background:#f5f6f8;color:#12171c;font-family:"Cairo","Segoe UI",Ta
 .btn.wide{width:100%}
 .net-loading{text-align:center;color:#5c6672;font-weight:800}
 @media (max-width:420px){.metric .value{font-size:30px}.status-word{font-size:28px}}
+
+.alert{border-radius:16px;padding:16px;font-weight:900;line-height:1.9;font-size:16px}
+.stale-alert{background:#fdf2df;border:2px solid #e8a13a;color:#7a5410}
+.off-alert{background:#fdecef;border:2px solid #d81f36;color:#8f1224}
+.gauge-card{text-align:center}
+.gauge{width:100%;max-width:340px;height:auto}
+.gauge-num{font-size:40px;font-weight:900;line-height:1.1}
+.gauge-num span{font-size:15px;color:#5c6672;font-weight:800}
+.chart{width:100%;height:auto;background:#fbfcfd;border:1px solid #e6e9ee;border-radius:14px}
+.legend{display:flex;gap:18px;justify-content:center;font-weight:800;color:#5c6672;margin-top:8px;font-size:13.5px}
+.lg{display:inline-block;width:14px;height:4px;border-radius:2px;vertical-align:middle;margin-left:5px}
+.lg.down{background:#22a259}.lg.up{background:#7c5cd6}.lg.ping{background:#e8a13a}
+.device{border-bottom:1px dashed #e6e9ee;padding:12px 0}
+.device:last-of-type{border-bottom:0}
+.device-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:16px}
+.device-rate{font-weight:900;color:#15803d}
+.device-meta{color:#5c6672;font-weight:700;font-size:13.5px;margin-top:3px;direction:ltr;text-align:right}
+.device-meta:last-child{direction:rtl}
