@@ -73,6 +73,10 @@ function num(value, min, max) {
   return n;
 }
 
+function cairoDay(ts) {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(ts));
+}
+
 async function ensureTable(db) {
   await db.prepare(
     "CREATE TABLE IF NOT EXISTS net_status (" +
@@ -80,6 +84,55 @@ async function ensureTable(db) {
       "ping_ms REAL, devices INTEGER, uptime TEXT, cpu_load INTEGER, free_mem_mb REAL, " +
       "test INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL)"
   ).run();
+  await db.prepare(
+    "CREATE TABLE IF NOT EXISTS net_history (ts INTEGER NOT NULL, online INTEGER NOT NULL, " +
+      "down_mbps REAL, up_mbps REAL, ping_ms REAL, devices INTEGER)"
+  ).run();
+  await db.prepare("CREATE INDEX IF NOT EXISTS net_history_ts ON net_history (ts)").run();
+  await db.prepare(
+    "CREATE TABLE IF NOT EXISTS net_devices (mac TEXT PRIMARY KEY, ip TEXT, hostname TEXT, " +
+      "down_bytes INTEGER NOT NULL DEFAULT 0, up_bytes INTEGER NOT NULL DEFAULT 0, " +
+      "day TEXT, day_down INTEGER NOT NULL DEFAULT 0, day_up INTEGER NOT NULL DEFAULT 0, " +
+      "rate_down REAL NOT NULL DEFAULT 0, rate_up REAL NOT NULL DEFAULT 0, last_seen INTEGER NOT NULL)"
+  ).run();
+}
+
+async function storeDevices(db, text, now) {
+  // One line per device: mac|ip|hostname|downBytes|upBytes
+  // Bytes are cumulative counters of currently tracked connections, so the
+  // server works on positive differences only. Approximate by design: it
+  // avoids queues/accounting that would fight FastTrack or slow the line.
+  const day = cairoDay(now);
+  for (const line of String(text || "").split("\n").slice(0, 64)) {
+    const parts = line.trim().split("|");
+    if (parts.length < 5) continue;
+    const mac = parts[0].trim().toUpperCase().slice(0, 17);
+    if (!/^[0-9A-F:]{17}$/.test(mac)) continue;
+    const ip = parts[1].trim().slice(0, 45);
+    const hostname = parts.slice(2, -2).join("|").trim().slice(0, 64);
+    const downBytes = num(parts[parts.length - 2], 0, 1e15);
+    const upBytes = num(parts[parts.length - 1], 0, 1e15);
+    if (downBytes === null || upBytes === null) continue;
+    const prev = await db.prepare("SELECT * FROM net_devices WHERE mac = ?").bind(mac).first().catch(() => null);
+    let dayDown = 0, dayUp = 0, rateDown = 0, rateUp = 0;
+    if (prev) {
+      const elapsed = Math.max(1, (now - prev.last_seen) / 1000);
+      const dDown = Math.max(0, downBytes - prev.down_bytes);
+      const dUp = Math.max(0, upBytes - prev.up_bytes);
+      if (elapsed <= 600) {
+        rateDown = (dDown * 8) / elapsed / 1000000;
+        rateUp = (dUp * 8) / elapsed / 1000000;
+        if (prev.day === day) { dayDown = prev.day_down + dDown; dayUp = prev.day_up + dUp; }
+        else { dayDown = dDown; dayUp = dUp; }
+      } else if (prev.day === day) { dayDown = prev.day_down; dayUp = prev.day_up; }
+    }
+    await db.prepare(
+      "INSERT INTO net_devices (mac, ip, hostname, down_bytes, up_bytes, day, day_down, day_up, rate_down, rate_up, last_seen) " +
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(mac) DO UPDATE SET ip=excluded.ip, hostname=excluded.hostname, " +
+        "down_bytes=excluded.down_bytes, up_bytes=excluded.up_bytes, day=excluded.day, day_down=excluded.day_down, " +
+        "day_up=excluded.day_up, rate_down=excluded.rate_down, rate_up=excluded.rate_up, last_seen=excluded.last_seen"
+    ).bind(mac, ip, hostname, Math.round(downBytes), Math.round(upBytes), day, Math.round(dayDown), Math.round(dayUp), rateDown, rateUp, now).run();
+  }
 }
 
 export async function onRequest(context) {
@@ -114,7 +167,11 @@ export async function onRequest(context) {
 
     if (request.method === "POST" || request.method === "DELETE") {
       let body = {};
-      try { body = await request.json(); } catch (_) { /* empty body */ }
+      let rawText = "";
+      try {
+        rawText = await request.text();
+        if (rawText) { try { body = JSON.parse(rawText); } catch (_) { body = {}; } }
+      } catch (_) { /* empty body */ }
       const params = new URL(request.url).searchParams;
       for (const f of ["online","downBps","upBps","pingMs","devices","cpuLoad","freeMemMb","uptime"]) {
         if (body[f] === undefined && params.has(f)) body[f] = params.get(f);
@@ -125,6 +182,8 @@ export async function onRequest(context) {
       }
       if (request.method === "DELETE") {
         await env.DB.prepare("DELETE FROM net_status WHERE id = 1").run();
+        await env.DB.prepare("DELETE FROM net_history").run().catch(() => {});
+        await env.DB.prepare("DELETE FROM net_devices").run().catch(() => {});
         return json({ ok: true, cleared: true });
       }
       const online = body.online === true || body.online === 1 || body.online === "1";
@@ -152,6 +211,16 @@ export async function onRequest(context) {
         cpu === null ? null : Math.round(cpu), mem,
         body.test === true ? 1 : 0, Date.now()
       ).run();
+      if (body.test !== true) {
+        const now = Date.now();
+        try {
+          await env.DB.prepare(
+            "INSERT INTO net_history (ts, online, down_mbps, up_mbps, ping_ms, devices) VALUES (?, ?, ?, ?, ?, ?)"
+          ).bind(now, online ? 1 : 0, down, up, ping, devices === null ? null : Math.round(devices)).run();
+          await env.DB.prepare("DELETE FROM net_history WHERE ts < ?").bind(now - 48 * 3600 * 1000).run();
+        } catch (_) { /* history is best-effort */ }
+        try { if (rawText && rawText.includes("|")) await storeDevices(env.DB, rawText, now); } catch (_) { /* devices best-effort */ }
+      }
       return json({ ok: true });
     }
 

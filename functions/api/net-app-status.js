@@ -73,7 +73,57 @@ export async function onRequest(context) {
   try {
     const row = await env.DB.prepare("SELECT * FROM net_status WHERE id = 1").first().catch(() => null);
     if (!row) return json({ waiting: true });
+    const now = Date.now();
+    // History: last 24 hours, one point per minute as received.
+    let history = [];
+    try {
+      const res = await env.DB.prepare(
+        "SELECT ts, online, down_mbps, up_mbps, ping_ms FROM net_history WHERE ts >= ? ORDER BY ts ASC"
+      ).bind(now - 24 * 3600 * 1000).all();
+      history = (res.results || []).map((r) => ({
+        ts: r.ts, online: r.online === 1, down: r.down_mbps, up: r.up_mbps, ping: r.ping_ms,
+      }));
+    } catch (_) { history = []; }
+    // Today's peaks and average ping, Cairo day.
+    const dayFmt = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo", year: "numeric", month: "2-digit", day: "2-digit" });
+    const today = dayFmt.format(new Date(now));
+    let stats = { maxDown: null, maxUp: null, avgPing: null, samples: 0 };
+    try {
+      const res = await env.DB.prepare(
+        "SELECT ts, down_mbps, up_mbps, ping_ms FROM net_history WHERE ts >= ? ORDER BY ts ASC"
+      ).bind(now - 36 * 3600 * 1000).all();
+      const rows = (res.results || []).filter((r) => dayFmt.format(new Date(r.ts)) === today);
+      if (rows.length) {
+        const pings = rows.map((r) => r.ping_ms).filter((v) => v !== null && v !== undefined);
+        stats = {
+          maxDown: Math.max(...rows.map((r) => r.down_mbps || 0)),
+          maxUp: Math.max(...rows.map((r) => r.up_mbps || 0)),
+          avgPing: pings.length ? pings.reduce((a, b) => a + b, 0) / pings.length : null,
+          samples: rows.length,
+        };
+      }
+    } catch (_) { /* stats optional */ }
+    // Devices seen in the last 10 minutes, busiest first.
+    let devices = [];
+    let todayTotal = { down: 0, up: 0 };
+    try {
+      const res = await env.DB.prepare(
+        "SELECT mac, ip, hostname, day, day_down, day_up, rate_down, rate_up, last_seen FROM net_devices WHERE last_seen >= ?"
+      ).bind(now - 10 * 60 * 1000).all();
+      devices = (res.results || []).map((r) => ({
+        mac: r.mac, ip: r.ip, hostname: r.hostname,
+        rateDown: r.rate_down, rateUp: r.rate_up,
+        todayDown: r.day === today ? r.day_down : 0,
+        todayUp: r.day === today ? r.day_up : 0,
+        lastSeen: r.last_seen,
+      })).sort((a, b) => (b.rateDown + b.rateUp) - (a.rateDown + a.rateUp) || (b.todayDown + b.todayUp) - (a.todayDown + a.todayUp));
+      todayTotal = {
+        down: devices.reduce((a, d) => a + d.todayDown, 0),
+        up: devices.reduce((a, d) => a + d.todayUp, 0),
+      };
+    } catch (_) { devices = []; }
     return json({
+      history, stats, devices, todayTotal,
       waiting: false,
       online: row.online === 1,
       downMbps: row.down_mbps,
