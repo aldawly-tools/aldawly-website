@@ -1,13 +1,65 @@
 // Net monitor status: the home MikroTik POSTs one small status object every
 // minute with a secret key; only the SHA-256 hash of that key lives here.
-// The admin page (behind Firebase login) reads the latest row with GET.
+// Reading the latest row with GET requires a verified Firebase ID token for
+// an admin email, same as /api/net-app-status. POST/DELETE are unchanged.
 const KEY_HASH = "54135e372cfc00ff056e6dbfb01736be2d6b0412717ed0dc9920a189e47b6ea4";
+const PROJECT_ID = "wurth-29a1b";
+const ADMIN_EMAILS = new Set(["elgoharemahmoud@gmail.com", "ahmedelgohare90@gmail.com"]);
+const JWKS_URL = "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com";
+let jwksCache = { keys: null, expiresAt: 0 };
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
     headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
   });
+}
+
+function b64urlToBytes(text) {
+  const b64 = text.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(text.length / 4) * 4, "=");
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes;
+}
+function b64urlToJson(text) {
+  return JSON.parse(new TextDecoder().decode(b64urlToBytes(text)));
+}
+
+async function getKeys() {
+  if (jwksCache.keys && Date.now() < jwksCache.expiresAt) return jwksCache.keys;
+  const res = await fetch(JWKS_URL);
+  if (!res.ok) throw new Error("jwks " + res.status);
+  const data = await res.json();
+  const maxAge = /max-age=(\d+)/.exec(res.headers.get("cache-control") || "");
+  jwksCache = { keys: data.keys || [], expiresAt: Date.now() + (maxAge ? Number(maxAge[1]) * 1000 : 3600000) };
+  return jwksCache.keys;
+}
+
+async function verifyToken(token) {
+  const parts = String(token || "").split(".");
+  if (parts.length !== 3) return null;
+  let header, payload;
+  try { header = b64urlToJson(parts[0]); payload = b64urlToJson(parts[1]); } catch (_) { return null; }
+  if (header.alg !== "RS256" || !header.kid) return null;
+  const now = Math.floor(Date.now() / 1000);
+  if (payload.aud !== PROJECT_ID) return null;
+  if (payload.iss !== "https://securetoken.google.com/" + PROJECT_ID) return null;
+  if (!payload.sub || typeof payload.exp !== "number" || payload.exp <= now) return null;
+  if (typeof payload.iat !== "number" || payload.iat > now + 300) return null;
+  const email = String(payload.email || "").toLowerCase();
+  if (!ADMIN_EMAILS.has(email)) return null;
+  const jwk = (await getKeys()).find((k) => k.kid === header.kid);
+  if (!jwk) return null;
+  const key = await crypto.subtle.importKey(
+    "jwk", jwk, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]
+  );
+  const ok = await crypto.subtle.verify(
+    "RSASSA-PKCS1-v1_5", key,
+    b64urlToBytes(parts[2]),
+    new TextEncoder().encode(parts[0] + "." + parts[1])
+  );
+  return ok ? payload : null;
 }
 
 async function sha256Hex(text) {
@@ -37,6 +89,11 @@ export async function onRequest(context) {
     await ensureTable(env.DB);
 
     if (request.method === "GET") {
+      const auth = request.headers.get("authorization") || "";
+      const token = auth.startsWith("Bearer ") ? auth.slice(7) : "";
+      let user = null;
+      try { user = await verifyToken(token); } catch (_) { user = null; }
+      if (!user) return json({ error: "Unauthorized" }, 401);
       const row = await env.DB.prepare("SELECT * FROM net_status WHERE id = 1").first();
       if (!row) return json({ waiting: true });
       return json({
