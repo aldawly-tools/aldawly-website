@@ -2646,7 +2646,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       ? "إجمالي المنتجات: " + money(pricing.total)
       : pricing.pricedCount ? "مجموع المنتجات المسعّرة: " + money(pricing.total) + "\nبعض المنتجات سعرها عند الاستفسار"
       : "الإجمالي النهائي بعد تأكيد الأسعار") + depositLine;
-    /* ترتيب الواتساب: صورة التحويلة لوحدها، ثم الأوردر لوحده، ثم بيانات العميل لوحدها. */
+    /* الإرسال مدمج: صورة التحويلة والأوردر وبيانات العميل مع بعض في إرسال واحد. */
     const orderHeader = ["🛒 أوردر جديد من متجر الدولي", "رقم الطلب: " + orderNumber,
       "عدد المنتجات: " + pricing.itemCount, ""].join("\n");
     const proofMessage = "🧾 صورة تحويل مقدم الطلب رقم " + orderNumber;
@@ -2688,8 +2688,11 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       };
     }).filter(Boolean);
 
+    const combinedMessage = proofMessage + "\n\n" + messages.join("\n\n") + "\n\n" + customerMessage;
     return {
       number:orderNumber,
+      combinedMessage:combinedMessage,
+      combinedUrl:"https://wa.me/" + selectedAdmin + "?text=" + encodeURIComponent(combinedMessage),
       message:messages.join("\\n\\n"),
       messages:messages,
       url:"https://wa.me/" + selectedAdmin + "?text=" + encodeURIComponent(messages[0]),
@@ -2807,7 +2810,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       '<p id="paymentProofMsg" style="margin:6px 0;font-weight:800">لسه مفيش صورة تحويل — تأكيد الطلب مقفول لحد ما ترفعها.</p>' +
       '<strong style="font-size:17px">٣) أكّد الطلب على واتساب</strong>' +
       '<button type="button" id="confirmAfterProof" disabled style="display:block;width:100%;margin-top:8px;padding:14px;border:0;border-radius:12px;background:#16834a;color:#fff;font-family:inherit;font-size:16px;font-weight:900;cursor:pointer;opacity:.45">التالي: الإرسال على واتساب ←</button>' +
-      '<small style="display:block;margin-top:6px">هتبعت على واتساب بالترتيب، كل حاجة لوحدها تحت بعضها: ١) صورة التحويلة ٢) الأوردر ٣) بياناتك.</small>';
+      '<small style="display:block;margin-top:6px">هتبعت كله مع بعض في إرسال واحد على واتساب: صورة التحويلة والأوردر وبياناتك.</small>';
     setCheckoutStep("payment");
     const fileInput = document.getElementById("paymentProofFile");
     const confirmBtn = document.getElementById("confirmAfterProof");
@@ -2818,7 +2821,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       if (!file) { paymentProofReady = false; paymentProofFile = null; confirmBtn.disabled = true; confirmBtn.style.opacity = ".45"; return; }
       paymentProofReady = true; paymentProofFile = file;
       confirmBtn.disabled = false; confirmBtn.style.opacity = "1";
-      msg.textContent = "✓ صورة التحويلة جاهزة: " + file.name + " — دلوقتي كمّل الإرسال بالترتيب.";
+      msg.textContent = "✓ صورة التحويلة جاهزة: " + file.name + " — دلوقتي كمّل، وكله هيتبعت مع بعض في إرسال واحد.";
       try { img.src = URL.createObjectURL(file); img.style.display = "block"; } catch (_) {}
     });
     confirmBtn.addEventListener("click", function () {
@@ -2865,127 +2868,52 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     }
     const link = document.getElementById("orderWhatsappLink");
     const summary = document.getElementById("checkoutWhatsappSummary");
-    /* الإرسال على واتساب ٣ خطوات منفصلة بالترتيب، كل حاجة لوحدها تحت بعضها:
-       ١) صورة التحويلة لوحدها  ٢) الأوردر لوحده  ٣) بيانات العميل لوحدها.
-       كل خطوة مقفولة لحد ما اللي قبلها تتبعت. */
+    /* الإرسال مدمج في خطوة واحدة: صورة التحويلة والأوردر وبيانات العميل
+       مع بعض في إرسال واحد على واتساب، بدل ٣ إرسالات منفصلة. */
     let proofBtn = document.getElementById("orderWhatsappProof");
     if (!proofBtn && link) {
       proofBtn = document.createElement("button");
       proofBtn.id = "orderWhatsappProof";
       proofBtn.type = "button";
       proofBtn.className = "checkout-back-button";
-      proofBtn.style.cssText = "display:block;width:100%;margin:12px 0";
+      proofBtn.style.cssText = "display:block;width:100%;margin:12px 0;background:#16834a;color:#fff;font-weight:900";
       link.insertAdjacentElement("beforebegin", proofBtn);
     }
-    let customerBtn = document.getElementById("orderWhatsappCustomer");
-    if (!customerBtn && link) {
-      customerBtn = document.createElement("a");
-      customerBtn.id = "orderWhatsappCustomer";
-      customerBtn.className = "checkout-back-button";
-      customerBtn.style.cssText = "display:block;width:100%;margin-top:12px;text-align:center;text-decoration:none";
-      customerBtn.target = "_blank";
-      customerBtn.rel = "noopener";
-      link.insertAdjacentElement("afterend", customerBtn);
-    }
-    let partControl = document.getElementById("orderWhatsappNextPart");
-    if (!partControl && link) {
-      partControl = document.createElement("button");
-      partControl.id = "orderWhatsappNextPart";
-      partControl.type = "button";
-      partControl.className = "checkout-back-button";
-      partControl.style.cssText = "display:block;width:100%;margin-top:12px";
-      link.insertAdjacentElement("afterend", partControl);
-    }
-    let proofSent = false, orderSent = false, proofChatOpened = false, nextPartIndex = 1;
-    function lockStep(el, locked) {
-      if (!el) return;
-      el.style.opacity = locked ? ".45" : "1";
-      el.style.pointerEvents = locked ? "none" : "";
-      el.setAttribute("aria-disabled", locked ? "true" : "false");
-    }
-    function unlockOrder() {
-      proofSent = true;
-      if (proofBtn) proofBtn.textContent = "✓ ١) صورة التحويلة اتبعتت لوحدها";
-      lockStep(link, false);
-      if (summary) summary.textContent = "تمام، صورة التحويلة اتبعتت لوحدها. دلوقتي دوس «٢) ابعت الأوردر لوحده» وابعت الرسالة، وبعدها ارجع هنا.";
-      if (link) link.focus();
-    }
-    function unlockCustomer() {
-      orderSent = true;
-      lockStep(customerBtn, false);
-      if (summary) summary.textContent = "تمام، الأوردر اتبعت لوحده. آخر خطوة: دوس «٣) ابعت بياناتك لوحدها» وابعت الرسالة. كده الطلب رقم " + order.number + " كامل: صورة التحويلة، ثم الأوردر، ثم بياناتك.";
-      if (customerBtn) customerBtn.focus();
-    }
-    if (link) {
-      link.href = order.url;
-      link.dataset.orderReady = "1";
-      link.textContent = "٢) ابعت الأوردر لوحده — طلب رقم " + order.number;
-      lockStep(link, true);
-      link.onclick = function(event) {
-        if (!proofSent) { event.preventDefault(); return; }
-        link.href = order.url;
-        if (order.messages.length < 2) unlockCustomer();
-        else if (partControl) {
-          partControl.hidden = false; partControl.disabled = false;
-          partControl.textContent = "٢) كمّل الأوردر: افتح الجزء التالي (2 من " + order.messages.length + ")";
-          if (summary) summary.textContent = "ابعت جزء الأوردر الأول، وارجع هنا افتح باقي الأجزاء ورا بعض، وبعد آخر جزء هتتفتح خطوة بياناتك.";
+    ["orderWhatsappLink", "orderWhatsappCustomer", "orderWhatsappNextPart"].forEach(function(id) {
+      const el = document.getElementById(id);
+      if (el) el.hidden = true;
+    });
+    if (link) link.dataset.orderReady = "1";
+    let mergedSent = false;
+    if (proofBtn) {
+      proofBtn.hidden = false;
+      proofBtn.textContent = "ابعت كله مع بعض على واتساب — طلب رقم " + order.number;
+      proofBtn.onclick = function() {
+        if (mergedSent) return;
+        if (paymentProofFile && navigator.canShare && navigator.canShare({files:[paymentProofFile], text:order.combinedMessage})) {
+          /* صورة التحويلة والأوردر وبيانات العميل في إرسال واحد. */
+          navigator.share({files:[paymentProofFile], text:order.combinedMessage, title:"طلب الدولي رقم " + order.number}).then(function() {
+            mergedSent = true;
+            proofBtn.textContent = "✓ اتبعت كله مع بعض — طلب رقم " + order.number;
+            if (summary) summary.textContent = "تمام، اتبعت كله مع بعض في إرسال واحد: صورة التحويلة والأوردر وبياناتك. رقم الطلب " + order.number + ".";
+          }).catch(function(error) {
+            if (summary) summary.textContent = error && error.name === "AbortError"
+              ? "لسه ما بعتّش. دوس «ابعت كله مع بعض على واتساب» واختار واتساب الدولي وابعت."
+              : "المشاركة ما اشتغلتش. دوس الزر تاني.";
+          });
+        } else {
+          window.open(order.combinedUrl, "_blank");
+          if (summary) summary.textContent = "فتحنا واتساب الدولي بالأوردر وبياناتك مع بعض. ارفق صورة التحويلة في نفس الرسالة قبل ما تدوس إرسال، عشان كله يوصل مع بعض.";
         }
       };
     }
-    if (partControl) {
-      partControl.hidden = true; partControl.disabled = true;
-      partControl.onclick = function() {
-        if (!proofSent || nextPartIndex >= order.messages.length) return;
-        const partUrl = "https://wa.me/" + order.selectedAdmin + "?text=" + encodeURIComponent(order.messages[nextPartIndex]);
-        window.open(partUrl, "_blank");
-        nextPartIndex++;
-        if (nextPartIndex < order.messages.length) partControl.textContent = "٢) كمّل الأوردر: افتح الجزء التالي (" + (nextPartIndex + 1) + " من " + order.messages.length + ")";
-        else { partControl.textContent = "✓ أجزاء الأوردر كلها اتفتحت"; partControl.disabled = true; unlockCustomer(); }
-      };
-    }
-    if (customerBtn) {
-      customerBtn.hidden = false;
-      customerBtn.href = order.customerUrl;
-      customerBtn.textContent = "٣) ابعت بياناتك لوحدها";
-      lockStep(customerBtn, true);
-      customerBtn.onclick = function(event) {
-        if (!orderSent) { event.preventDefault(); return; }
-        customerBtn.href = order.customerUrl;
-        customerBtn.textContent = "✓ ٣) بياناتك جاهزة للإرسال لوحدها";
-      };
-    }
-    if (proofBtn) {
-      proofBtn.hidden = false;
-      proofBtn.textContent = "١) ابعت صورة التحويلة لوحدها";
-      lockStep(proofBtn, false);
-      proofBtn.onclick = function() {
-        if (proofSent) return;
-        if (paymentProofFile && navigator.canShare && navigator.canShare({files:[paymentProofFile]})) {
-          /* الصورة لوحدها من غير أي نص معاها، والعميل يختار واتساب الدولي. */
-          navigator.share({files:[paymentProofFile]}).then(unlockOrder).catch(function(error) {
-            if (summary) summary.textContent = error && error.name === "AbortError"
-              ? "لسه ما بعتّش صورة التحويلة. دوس «١) ابعت صورة التحويلة لوحدها» واختار واتساب وابعتها لوحدها الأول."
-              : "المشاركة ما اشتغلتش. دوس الزر تاني، أو افتح واتساب وارفق صورة التحويلة لوحدها وابعتها.";
-            proofChatOpened = true;
-            proofBtn.textContent = "١) بعتّ صورة التحويلة؟ دوس هنا لتفعيل الخطوة ٢";
-          });
-        } else if (!proofChatOpened) {
-          proofChatOpened = true;
-          window.open(order.proofUrl, "_blank");
-          proofBtn.textContent = "١) بعتّ صورة التحويلة؟ دوس هنا لتفعيل الخطوة ٢";
-          if (summary) summary.textContent = "فتحنا محادثة واتساب الدولي. ارفق صورة التحويلة لوحدها وابعتها، وبعدين ارجع هنا ودوس الزر تاني عشان تتفتح خطوة الأوردر.";
-        } else unlockOrder();
-      };
-    }
-    if (summary) summary.textContent = "ابعت على واتساب بالترتيب، كل حاجة لوحدها تحت بعضها: ١) صورة التحويلة لوحدها، ٢) الأوردر لوحده" +
-      (order.messages.length > 1 ? " (الأوردر متقسم " + order.messages.length + " أجزاء، ابعتهم ورا بعض)" : "") +
-      "، ٣) بياناتك لوحدها. رقم الطلب " + order.number + ". ابدأ بالخطوة ١.";
+    if (summary) summary.textContent = "دوس الزر وهتبعت كله مع بعض في إرسال واحد على واتساب: صورة التحويلة والأوردر وبياناتك. رقم الطلب " + order.number + ".";
     setCheckoutStep("whatsapp");
     if (proofBtn) proofBtn.focus();
     // Download the A4 packing slip separately; it contains no prices.
     downloadPackingSlip(order).catch(function(error) {
       console.error("Packing slip generation failed:", error);
-      alert("تعذر تنزيل ورقة تجهيز الطلب، لكن خطوات إرسال الطلب على واتساب شغالة زي ما هي بالترتيب.");
+      alert("تعذر تنزيل ورقة تجهيز الطلب، لكن إرسال الطلب على واتساب شغال زي ما هو.");
     });
     // The order snapshot is already prepared and WhatsApp has been opened. Clear the cart
     // only after a copy of the order is confirmed saved, so a failed save cannot lose it.
@@ -3002,7 +2930,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       }
       if (summary) {
         summary.textContent = "لم نتأكد من حفظ الطلب رقم " + order.number +
-          " على السيرفر، وسلة الطلب لم تُمسح. كمّل خطوات الإرسال على واتساب بالترتيب: صورة التحويلة، ثم الأوردر، ثم بياناتك.";
+          " على السيرفر، وسلة الطلب لم تُمسح. كمّل الإرسال على واتساب: كله مع بعض في إرسال واحد.";
       }
     });
   });

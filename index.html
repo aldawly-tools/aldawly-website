@@ -1616,7 +1616,9 @@ function buildOrderDraft(){
       code:pCode(item),brand:pBrand(item)};
   }).filter(Boolean);
 
-  return {number:orderNumber,messages:messages,url:'https://wa.me/'+selectedAdmin+'?text='+encodeURIComponent(messages[0]),
+  var proofMessage='🧾 صورة تحويل مقدم الطلب رقم '+orderNumber;
+  var combinedMessage=proofMessage+'\n\n'+messages.join('\n\n')+'\n\n'+customerMessage;
+  return {number:orderNumber,messages:messages,combinedMessage:combinedMessage,combinedUrl:'https://wa.me/'+selectedAdmin+'?text='+encodeURIComponent(combinedMessage),url:'https://wa.me/'+selectedAdmin+'?text='+encodeURIComponent(messages[0]),
     proofUrl:'https://wa.me/'+selectedAdmin,customerMessage:customerMessage,customerUrl:'https://wa.me/'+selectedAdmin+'?text='+encodeURIComponent(customerMessage),
     customerName:customerName,customerPhone:customerPhone,customerAddress:customerAddress,customerGovernorate:pickedGov,selectedAdmin:selectedAdmin,
     orderItems:orderItems,totalText:totalText,productSubtotal:pricing.total,totalIsComplete:pricing.priced===pricing.items,
@@ -1640,14 +1642,14 @@ function showPaymentProofStep(){
   '<p id="paymentProofMsg" style="margin:6px 0;font-weight:800">لسه مفيش صورة تحويل — تأكيد الطلب مقفول لحد ما ترفعها.</p>'+
   '<strong style="font-size:17px">٣) بعد الصورة: الإرسال</strong>'+
   '<button type="button" id="confirmAfterProof" disabled style="display:block;width:100%;margin-top:8px;padding:14px;border:0;border-radius:12px;background:#16834a;color:#fff;font-family:inherit;font-size:16px;font-weight:900;cursor:pointer;opacity:.45">التالي: الإرسال على واتساب ←</button>'+
-  '<small style="display:block;margin-top:6px">هتبعت على واتساب بالترتيب، كل حاجة لوحدها تحت بعضها: ١) صورة التحويلة ٢) الأوردر ٣) بياناتك.</small>';
+  '<small style="display:block;margin-top:6px">هتبعت كله مع بعض في إرسال واحد على واتساب: صورة التحويلة والأوردر وبياناتك.</small>';
   showStep('payment');
   var fileInput=document.getElementById('paymentProofFile'),confirmBtn=document.getElementById('confirmAfterProof');
   fileInput.addEventListener('change',function(){
     var file=fileInput.files&&fileInput.files[0];
     if(!file){paymentProofReady=false;paymentProofFile=null;confirmBtn.disabled=true;confirmBtn.style.opacity='.45';return;}
     paymentProofReady=true;paymentProofFile=file;confirmBtn.disabled=false;confirmBtn.style.opacity='1';
-    document.getElementById('paymentProofMsg').textContent='✓ صورة التحويلة جاهزة: '+file.name+' — دلوقتي كمّل الإرسال بالترتيب.';
+    document.getElementById('paymentProofMsg').textContent='✓ صورة التحويلة جاهزة: '+file.name+' — دلوقتي كمّل، وكله هيتبعت مع بعض في إرسال واحد.';
     var img=document.getElementById('paymentProofPreview');try{img.src=URL.createObjectURL(file);img.style.display='block';}catch(e){}
   });
   confirmBtn.addEventListener('click',function(){if(paymentProofReady)submitOrder();});
@@ -1659,47 +1661,28 @@ function submitOrder(){
   if(btn){btn.disabled=true;btn.textContent='جاري تجهيز الطلب…'}
   try{if(typeof window.DAWLY_TRACK_CONVERSION==='function')window.DAWLY_TRACK_CONVERSION('whatsapp_order',{itemCount:order.orderItems.length,productNames:order.orderItems.map(function(i){return i.name})})}catch(e){}
 
-  /* الإرسال على واتساب ٣ خطوات منفصلة بالترتيب، كل حاجة لوحدها تحت بعضها:
-     ١) صورة التحويلة لوحدها  ٢) الأوردر لوحده  ٣) بيانات العميل لوحدها.
-     كل خطوة مقفولة لحد ما اللي قبلها تتبعت، ومفيش فتح تلقائي للأوردر. */
+  /* الإرسال مدمج في خطوة واحدة: صورة التحويلة والأوردر وبيانات العميل
+     مع بعض في إرسال واحد على واتساب، بدل ٣ إرسالات منفصلة. */
   var link=document.getElementById('orderWhatsappLink');
   var sum=document.getElementById('checkoutWhatsappSummary');
   var proofBtn=document.getElementById('orderWhatsappProof');
   if(!proofBtn&&link){proofBtn=document.createElement('button');proofBtn.id='orderWhatsappProof';proofBtn.type='button';proofBtn.className='cta';link.insertAdjacentElement('beforebegin',proofBtn);}
-  var partBtn=document.getElementById('orderNextPart');
-  var customerBtn=document.getElementById('orderWhatsappCustomer');
-  if(!customerBtn&&link){customerBtn=document.createElement('a');customerBtn.id='orderWhatsappCustomer';customerBtn.className='cta';customerBtn.target='_blank';customerBtn.rel='noopener';(partBtn||link).insertAdjacentElement('afterend',customerBtn);}
-  var proofSent=false,orderSent=false,proofChatOpened=false,nextPart=1;
-  function lockStep(el,locked){if(!el)return;el.style.opacity=locked?'.45':'1';el.style.pointerEvents=locked?'none':'';el.setAttribute('aria-disabled',locked?'true':'false');}
-  function unlockOrder(){proofSent=true;if(proofBtn)proofBtn.textContent='✓ ١) صورة التحويلة اتبعتت لوحدها';lockStep(link,false);
-    if(sum)sum.textContent='تمام، صورة التحويلة اتبعتت لوحدها. دلوقتي دوس «٢) ابعت الأوردر لوحده» وابعت الرسالة، وبعدها ارجع هنا.';if(link)link.focus();}
-  function unlockCustomer(){orderSent=true;lockStep(customerBtn,false);
-    if(sum)sum.textContent='تمام، الأوردر اتبعت لوحده. آخر خطوة: دوس «٣) ابعت بياناتك لوحدها» وابعت الرسالة. كده الطلب رقم '+order.number+' كامل: صورة التحويلة، ثم الأوردر، ثم بياناتك.';
-    if(customerBtn)customerBtn.focus();}
-  if(link){link.href=order.url;link.setAttribute('data-order-ready','1');
-    link.textContent='٢) ابعت الأوردر لوحده — طلب رقم '+order.number;lockStep(link,true);
-    link.onclick=function(e){if(!proofSent){e.preventDefault();return;}link.href=order.url;
-      if(order.messages.length<2)unlockCustomer();
-      else if(partBtn){partBtn.hidden=false;partBtn.disabled=false;partBtn.textContent='٢) كمّل الأوردر: افتح الجزء التالي (2 من '+arDig(order.messages.length)+')';
-        if(sum)sum.textContent='ابعت جزء الأوردر الأول، وارجع هنا افتح باقي الأجزاء ورا بعض، وبعد آخر جزء هتتفتح خطوة بياناتك.';}};}
-  if(partBtn){partBtn.hidden=true;partBtn.disabled=true;
-    partBtn.onclick=function(){if(!proofSent||nextPart>=order.messages.length)return;
-      window.open('https://wa.me/'+order.selectedAdmin+'?text='+encodeURIComponent(order.messages[nextPart]),'_blank');nextPart++;
-      if(nextPart<order.messages.length)partBtn.textContent='٢) كمّل الأوردر: افتح الجزء التالي ('+arDig(nextPart+1)+' من '+arDig(order.messages.length)+')';
-      else{partBtn.textContent='✓ أجزاء الأوردر كلها اتفتحت';partBtn.disabled=true;unlockCustomer();}};}
-  if(customerBtn){customerBtn.hidden=false;customerBtn.href=order.customerUrl;customerBtn.textContent='٣) ابعت بياناتك لوحدها';lockStep(customerBtn,true);
-    customerBtn.onclick=function(e){if(!orderSent){e.preventDefault();return;}customerBtn.href=order.customerUrl;customerBtn.textContent='✓ ٣) بياناتك جاهزة للإرسال لوحدها';};}
-  if(proofBtn){proofBtn.hidden=false;proofBtn.textContent='١) ابعت صورة التحويلة لوحدها';lockStep(proofBtn,false);
-    proofBtn.onclick=function(){if(proofSent)return;
-      if(paymentProofFile&&navigator.canShare&&navigator.canShare({files:[paymentProofFile]})){
-        navigator.share({files:[paymentProofFile]}).then(unlockOrder).catch(function(err){
-          if(sum)sum.textContent=(err&&err.name==='AbortError')?'لسه ما بعتّش صورة التحويلة. دوس «١) ابعت صورة التحويلة لوحدها» واختار واتساب وابعتها لوحدها الأول.':'المشاركة ما اشتغلتش. دوس الزر تاني، أو افتح واتساب وارفق صورة التحويلة لوحدها وابعتها.';
-          proofChatOpened=true;proofBtn.textContent='١) بعتّ صورة التحويلة؟ دوس هنا لتفعيل الخطوة ٢';});
-      }else if(!proofChatOpened){proofChatOpened=true;window.open(order.proofUrl,'_blank');
-        proofBtn.textContent='١) بعتّ صورة التحويلة؟ دوس هنا لتفعيل الخطوة ٢';
-        if(sum)sum.textContent='فتحنا محادثة واتساب الدولي. ارفق صورة التحويلة لوحدها وابعتها، وبعدين ارجع هنا ودوس الزر تاني عشان تتفتح خطوة الأوردر.';
-      }else unlockOrder();};}
-  if(sum)sum.textContent='ابعت على واتساب بالترتيب، كل حاجة لوحدها تحت بعضها: ١) صورة التحويلة لوحدها، ٢) الأوردر لوحده'+(order.messages.length>1?' (الأوردر متقسم '+arDig(order.messages.length)+' أجزاء، ابعتهم ورا بعض)':'')+'، ٣) بياناتك لوحدها. رقم الطلب '+order.number+'. ابدأ بالخطوة ١.';
+  ['orderWhatsappLink','orderWhatsappCustomer','orderNextPart'].forEach(function(id){var el=document.getElementById(id);if(el)el.hidden=true;});
+  if(link)link.setAttribute('data-order-ready','1');
+  var mergedSent=false;
+  if(proofBtn){proofBtn.hidden=false;proofBtn.textContent='ابعت كله مع بعض على واتساب — طلب رقم '+order.number;
+    proofBtn.onclick=function(){if(mergedSent)return;
+      if(paymentProofFile&&navigator.canShare&&navigator.canShare({files:[paymentProofFile],text:order.combinedMessage})){
+        navigator.share({files:[paymentProofFile],text:order.combinedMessage,title:'طلب الدولي رقم '+order.number}).then(function(){
+          mergedSent=true;proofBtn.textContent='✓ اتبعت كله مع بعض — طلب رقم '+order.number;
+          if(sum)sum.textContent='تمام، اتبعت كله مع بعض في إرسال واحد: صورة التحويلة والأوردر وبياناتك. رقم الطلب '+order.number+'.';
+        }).catch(function(err){
+          if(sum)sum.textContent=(err&&err.name==='AbortError')?'لسه ما بعتّش. دوس «ابعت كله مع بعض على واتساب» واختار واتساب الدولي وابعت.':'المشاركة ما اشتغلتش. دوس الزر تاني.';
+        });
+      }else{window.open(order.combinedUrl,'_blank');
+        if(sum)sum.textContent='فتحنا واتساب الدولي بالأوردر وبياناتك مع بعض. ارفق صورة التحويلة في نفس الرسالة قبل ما تدوس إرسال، عشان كله يوصل مع بعض.';}
+    };}
+  if(sum)sum.textContent='دوس الزر وهتبعت كله مع بعض في إرسال واحد على واتساب: صورة التحويلة والأوردر وبياناتك. رقم الطلب '+order.number+'.';
   showStep('wa');
   if(proofBtn)proofBtn.focus();
 
@@ -1711,10 +1694,10 @@ function submitOrder(){
     var s=document.getElementById('checkoutWhatsappSummary');
     if(ok){
       CART=[]; cartSave(); renderCart();
-      if(s&&!proofSent)s.textContent='تم حفظ الطلب رقم '+order.number+' في سجل المتجر. ابعت على واتساب بالترتيب: ١) صورة التحويلة لوحدها، ٢) الأوردر لوحده، ٣) بياناتك لوحدها.';
+      if(s&&!mergedSent)s.textContent='تم حفظ الطلب رقم '+order.number+' في سجل المتجر. ابعت كله مع بعض في إرسال واحد على واتساب: صورة التحويلة والأوردر وبياناتك.';
       try{window.dispatchEvent(new CustomEvent('dawly:order-confirmed',{detail:{orderNumber:order.number}}))}catch(e){}
     }else if(s){
-      s.textContent='مش متأكدين إن الطلب رقم '+order.number+' اتسجل على السيرفر، والسلة ما اتمسحتش. كمّل خطوات الإرسال على واتساب بالترتيب: صورة التحويلة، ثم الأوردر، ثم بياناتك.';
+      s.textContent='مش متأكدين إن الطلب رقم '+order.number+' اتسجل على السيرفر، والسلة ما اتمسحتش. كمّل الإرسال على واتساب: كله مع بعض في إرسال واحد.';
     }
   }
   fetch('/api/order',{method:'POST',keepalive:true,headers:{'content-type':'application/json','accept':'application/json'},body:JSON.stringify(body)})
