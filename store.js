@@ -2257,7 +2257,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     if (paymentProofLink) {
       if (saved && orderWhatsappUrl) {
         const proofMessage = "مرحباً، هذا إيصال الدفع الخاص بالطلب رقم " + orderNumber + ".";
-        paymentProofLink.href = "https://wa.me/201024787222?text=" + encodeURIComponent(proofMessage);
+        paymentProofLink.href = "https://wa.me/201024787222";
         paymentProofLink.hidden = false;
       } else {
         paymentProofLink.hidden = true;
@@ -2676,7 +2676,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       messages:messages,
       url:"https://wa.me/" + selectedAdmin + "?text=" + encodeURIComponent(messages[0]),
       proofMessage:proofMessage,
-      proofUrl:"https://wa.me/" + selectedAdmin + "?text=" + encodeURIComponent(proofMessage),
+      proofUrl:"https://wa.me/" + selectedAdmin,
       customerMessage:customerMessage,
       customerUrl:"https://wa.me/" + selectedAdmin + "?text=" + encodeURIComponent(customerMessage),
       customerName:customerName,
@@ -2841,12 +2841,9 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     }
     const link = document.getElementById("orderWhatsappLink");
     const summary = document.getElementById("checkoutWhatsappSummary");
-    if (link) {
-      link.href = order.url;
-      link.dataset.orderReady = "1";
-      link.textContent = "٢) ابعت الأوردر لوحده — طلب رقم " + order.number;
-    }
-    /* ١) صورة التحويلة لوحدها، ٢) الأوردر لوحده، ٣) بيانات العميل لوحدها. */
+    /* الإرسال على واتساب ٣ خطوات منفصلة بالترتيب، كل حاجة لوحدها تحت بعضها:
+       ١) صورة التحويلة لوحدها  ٢) الأوردر لوحده  ٣) بيانات العميل لوحدها.
+       كل خطوة مقفولة لحد ما اللي قبلها تتبعت. */
     let proofBtn = document.getElementById("orderWhatsappProof");
     if (!proofBtn && link) {
       proofBtn = document.createElement("button");
@@ -2855,18 +2852,6 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       proofBtn.className = "checkout-back-button";
       proofBtn.style.cssText = "display:block;width:100%;margin:12px 0";
       link.insertAdjacentElement("beforebegin", proofBtn);
-    }
-    if (proofBtn) {
-      proofBtn.hidden = false;
-      proofBtn.textContent = "١) ابعت صورة التحويلة لوحدها";
-      proofBtn.onclick = function() {
-        if (paymentProofFile && navigator.canShare && navigator.canShare({files:[paymentProofFile]})) {
-          navigator.share({files:[paymentProofFile]}).catch(function() {});
-        } else {
-          window.open(order.proofUrl, "_blank");
-          if (summary) summary.textContent = "افتح واتساب وارفق صورة التحويلة لوحدها الأول، وبعدها ارجع وابعت الأوردر لوحده، وبعدين بياناتك لوحدها.";
-        }
-      };
     }
     let customerBtn = document.getElementById("orderWhatsappCustomer");
     if (!customerBtn && link) {
@@ -2878,12 +2863,6 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       customerBtn.rel = "noopener";
       link.insertAdjacentElement("afterend", customerBtn);
     }
-    if (customerBtn) {
-      customerBtn.hidden = false;
-      customerBtn.href = order.customerUrl;
-      customerBtn.textContent = "٣) ابعت بياناتك لوحدها";
-    }
-    let nextPartIndex = 1;
     let partControl = document.getElementById("orderWhatsappNextPart");
     if (!partControl && link) {
       partControl = document.createElement("button");
@@ -2893,28 +2872,96 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       partControl.style.cssText = "display:block;width:100%;margin-top:12px";
       link.insertAdjacentElement("afterend", partControl);
     }
+    let proofSent = false, orderSent = false, proofChatOpened = false, nextPartIndex = 1;
+    function lockStep(el, locked) {
+      if (!el) return;
+      el.style.opacity = locked ? ".45" : "1";
+      el.style.pointerEvents = locked ? "none" : "";
+      el.setAttribute("aria-disabled", locked ? "true" : "false");
+    }
+    function unlockOrder() {
+      proofSent = true;
+      if (proofBtn) proofBtn.textContent = "✓ ١) صورة التحويلة اتبعتت لوحدها";
+      lockStep(link, false);
+      if (summary) summary.textContent = "تمام، صورة التحويلة اتبعتت لوحدها. دلوقتي دوس «٢) ابعت الأوردر لوحده» وابعت الرسالة، وبعدها ارجع هنا.";
+      if (link) link.focus();
+    }
+    function unlockCustomer() {
+      orderSent = true;
+      lockStep(customerBtn, false);
+      if (summary) summary.textContent = "تمام، الأوردر اتبعت لوحده. آخر خطوة: دوس «٣) ابعت بياناتك لوحدها» وابعت الرسالة. كده الطلب رقم " + order.number + " كامل: صورة التحويلة، ثم الأوردر، ثم بياناتك.";
+      if (customerBtn) customerBtn.focus();
+    }
+    if (link) {
+      link.href = order.url;
+      link.dataset.orderReady = "1";
+      link.textContent = "٢) ابعت الأوردر لوحده — طلب رقم " + order.number;
+      lockStep(link, true);
+      link.onclick = function(event) {
+        if (!proofSent) { event.preventDefault(); return; }
+        link.href = order.url;
+        if (order.messages.length < 2) unlockCustomer();
+        else if (partControl) {
+          partControl.hidden = false; partControl.disabled = false;
+          partControl.textContent = "٢) كمّل الأوردر: افتح الجزء التالي (2 من " + order.messages.length + ")";
+          if (summary) summary.textContent = "ابعت جزء الأوردر الأول، وارجع هنا افتح باقي الأجزاء ورا بعض، وبعد آخر جزء هتتفتح خطوة بياناتك.";
+        }
+      };
+    }
     if (partControl) {
-      partControl.disabled = false;
-      partControl.hidden = order.messages.length < 2;
-      partControl.textContent = order.messages.length > 1 ? "فتح الجزء التالي (2 من " + order.messages.length + ")" : "";
+      partControl.hidden = true; partControl.disabled = true;
       partControl.onclick = function() {
-        if (nextPartIndex >= order.messages.length) return;
+        if (!proofSent || nextPartIndex >= order.messages.length) return;
         const partUrl = "https://wa.me/" + order.selectedAdmin + "?text=" + encodeURIComponent(order.messages[nextPartIndex]);
         window.open(partUrl, "_blank");
         nextPartIndex++;
-        if (nextPartIndex < order.messages.length) partControl.textContent = "فتح الجزء التالي (" + (nextPartIndex + 1) + " من " + order.messages.length + ")";
-        else { partControl.textContent = "تم فتح جميع أجزاء الطلب"; partControl.disabled = true; }
+        if (nextPartIndex < order.messages.length) partControl.textContent = "٢) كمّل الأوردر: افتح الجزء التالي (" + (nextPartIndex + 1) + " من " + order.messages.length + ")";
+        else { partControl.textContent = "✓ أجزاء الأوردر كلها اتفتحت"; partControl.disabled = true; unlockCustomer(); }
+      };
+    }
+    if (customerBtn) {
+      customerBtn.hidden = false;
+      customerBtn.href = order.customerUrl;
+      customerBtn.textContent = "٣) ابعت بياناتك لوحدها";
+      lockStep(customerBtn, true);
+      customerBtn.onclick = function(event) {
+        if (!orderSent) { event.preventDefault(); return; }
+        customerBtn.href = order.customerUrl;
+        customerBtn.textContent = "✓ ٣) بياناتك جاهزة للإرسال لوحدها";
+      };
+    }
+    if (proofBtn) {
+      proofBtn.hidden = false;
+      proofBtn.textContent = "١) ابعت صورة التحويلة لوحدها";
+      lockStep(proofBtn, false);
+      proofBtn.onclick = function() {
+        if (proofSent) return;
+        if (paymentProofFile && navigator.canShare && navigator.canShare({files:[paymentProofFile]})) {
+          /* الصورة لوحدها من غير أي نص معاها، والعميل يختار واتساب الدولي. */
+          navigator.share({files:[paymentProofFile]}).then(unlockOrder).catch(function(error) {
+            if (summary) summary.textContent = error && error.name === "AbortError"
+              ? "لسه ما بعتّش صورة التحويلة. دوس «١) ابعت صورة التحويلة لوحدها» واختار واتساب وابعتها لوحدها الأول."
+              : "المشاركة ما اشتغلتش. دوس الزر تاني، أو افتح واتساب وارفق صورة التحويلة لوحدها وابعتها.";
+            proofChatOpened = true;
+            proofBtn.textContent = "١) بعتّ صورة التحويلة؟ دوس هنا لتفعيل الخطوة ٢";
+          });
+        } else if (!proofChatOpened) {
+          proofChatOpened = true;
+          window.open(order.proofUrl, "_blank");
+          proofBtn.textContent = "١) بعتّ صورة التحويلة؟ دوس هنا لتفعيل الخطوة ٢";
+          if (summary) summary.textContent = "فتحنا محادثة واتساب الدولي. ارفق صورة التحويلة لوحدها وابعتها، وبعدين ارجع هنا ودوس الزر تاني عشان تتفتح خطوة الأوردر.";
+        } else unlockOrder();
       };
     }
     if (summary) summary.textContent = "ابعت على واتساب بالترتيب، كل حاجة لوحدها تحت بعضها: ١) صورة التحويلة لوحدها، ٢) الأوردر لوحده" +
       (order.messages.length > 1 ? " (الأوردر متقسم " + order.messages.length + " أجزاء، ابعتهم ورا بعض)" : "") +
-      "، ٣) بياناتك لوحدها. رقم الطلب " + order.number + ".";
+      "، ٣) بياناتك لوحدها. رقم الطلب " + order.number + ". ابدأ بالخطوة ١.";
     setCheckoutStep("whatsapp");
     if (proofBtn) proofBtn.focus();
     // Download the A4 packing slip separately; it contains no prices.
     downloadPackingSlip(order).catch(function(error) {
       console.error("Packing slip generation failed:", error);
-      alert("تم فتح واتساب، لكن تعذر تنزيل ورقة تجهيز الطلب. حاول تحديث الصفحة وإعادة الطلب.");
+      alert("تعذر تنزيل ورقة تجهيز الطلب، لكن خطوات إرسال الطلب على واتساب شغالة زي ما هي بالترتيب.");
     });
     // The order snapshot is already prepared and WhatsApp has been opened. Clear the cart
     // only after a copy of the order is confirmed saved, so a failed save cannot lose it.
@@ -2930,8 +2977,8 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
         return;
       }
       if (summary) {
-        summary.textContent = "تم فتح واتساب، لكننا لم نتأكد من حفظ الطلب رقم " + order.number +
-          " على السيرفر. سلة الطلب لم تُمسح. أرسل الرسالة على واتساب، أو اضغط إرسال الطلب مرة أخرى بعد لحظات.";
+        summary.textContent = "لم نتأكد من حفظ الطلب رقم " + order.number +
+          " على السيرفر، وسلة الطلب لم تُمسح. كمّل خطوات الإرسال على واتساب بالترتيب: صورة التحويلة، ثم الأوردر، ثم بياناتك.";
       }
     });
   });
