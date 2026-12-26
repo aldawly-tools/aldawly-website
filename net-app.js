@@ -29,7 +29,7 @@ function agoText(ms) {
 }
 
 function snrCard() {
-  return '<section class="net-card"><h2>SNR Margin — هامش ضوضاء الخط</h2>' +
+  return '<section class="net-card"><h2>📶 SNR Margin — هامش ضوضاء الخط</h2>' +
     '<div class="rows">' +
     '<div class="row"><span>آخر قراءة معروفة (تنزيل)</span><b>' + LAST_SNR.downDb + ' dB</b></div>' +
     '<div class="row"><span>سرعة الخط وقتها</span><b>' + LAST_SNR.syncDown + ' / ' + LAST_SNR.syncUp + ' Mbps</b></div>' +
@@ -42,7 +42,7 @@ function snrCard() {
 }
 
 function installCard() {
-  return '<section class="net-card"><h2>حطها على الشاشة الرئيسية</h2>' +
+  return '<section class="net-card"><h2>📲 حطها على الشاشة الرئيسية</h2>' +
     '<p class="hint">من قائمة المتصفح اختار «إضافة إلى الشاشة الرئيسية» وهتفتح زي تطبيق. البيانات بتتحدث كل دقيقة من الراوتر، والصفحة بتتحدث لوحدها.</p>' +
     '<div style="height:10px"></div><button class="btn primary" id="installBtn" type="button">إضافة للشاشة الرئيسية</button></section>';
 }
@@ -61,28 +61,29 @@ function gaugeCard(data, stale) {
   const frac = Math.max(0, Math.min(1, down / max));
   const angle = -90 + frac * 180;
   const color = stale ? "#e8a13a" : (data.online ? "#22a259" : "#d81f36");
-  return '<section class="net-card gauge-card"><h2>عداد التحميل دلوقتي</h2>' +
+  return '<section class="net-card gauge-card"><h2>⚡ سرعة التحميل دلوقتي</h2>' +
     '<svg viewBox="0 0 200 118" class="gauge" role="img" aria-label="عداد سرعة التحميل">' +
     '<path d="M20 105 A80 80 0 0 1 180 105" fill="none" stroke="#e6e9ee" stroke-width="16" stroke-linecap="round"/>' +
-    '<path d="M20 105 A80 80 0 0 1 180 105" fill="none" stroke="' + color + '" stroke-width="16" stroke-linecap="round" stroke-dasharray="' + (frac * 251.3).toFixed(1) + ' 251.3"/>' +
-    '<line x1="100" y1="105" x2="100" y2="42" stroke="#12171c" stroke-width="4" stroke-linecap="round" transform="rotate(' + angle.toFixed(1) + ' 100 105)"/>' +
+    '<path class="gauge-arc" d="M20 105 A80 80 0 0 1 180 105" fill="none" stroke="' + color + '" stroke-width="16" stroke-linecap="round" stroke-dasharray="' + (frac * 251.3).toFixed(1) + ' 251.3"/>' +
+    '<line class="gauge-needle" x1="100" y1="105" x2="100" y2="42" stroke="#12171c" stroke-width="4" stroke-linecap="round" style="transform:rotate(' + angle.toFixed(1) + 'deg)"/>' +
     '<circle cx="100" cy="105" r="7" fill="#12171c"/></svg>' +
+    '<div class="gauge-scale"><span>0</span><span>35</span><span>70</span></div>' +
     '<div class="gauge-num">' + fmtSpeed(down) + ' <span>Mbps تحميل</span></div>' +
     '<p class="hint">العداد لحد 70 Mbps، وهي سرعة باقتك تقريبًا. دي السرعة الشغالة لحظة الإرسال، مش أقصى سرعة الخط.</p></section>';
 }
 function statsCard(data) {
   const st = data.stats || {};
-  if (!st.samples) return '<section class="net-card"><h2>النهاردة</h2><p class="hint">لسه بنجمع بيانات النهاردة، الأرقام هتظهر مع الإرسالات الجاية كل دقيقة.</p></section>';
-  return '<section class="net-card"><h2>النهاردة</h2><div class="rows">' +
-    '<div class="row"><span>أعلى تحميل اتقاس</span><b>' + fmtSpeed(st.maxDown) + ' Mbps</b></div>' +
-    '<div class="row"><span>أعلى رفع اتقاس</span><b>' + fmtSpeed(st.maxUp) + ' Mbps</b></div>' +
-    '<div class="row"><span>متوسط البنج</span><b>' + (st.avgPing === null || st.avgPing === undefined ? "—" : Math.round(st.avgPing) + " ms") + '</b></div>' +
+  if (!st.samples) return '<section class="net-card"><h2>📊 النهاردة</h2><p class="hint">لسه بنجمع بيانات النهاردة، الأرقام هتظهر مع الإرسالات الجاية كل دقيقة.</p></section>';
+  return '<section class="net-card"><h2>📊 النهاردة</h2><div class="today-grid">' +
+    '<div class="t"><b>' + fmtSpeed(st.maxDown) + '</b><span>أعلى تحميل Mbps</span></div>' +
+    '<div class="t"><b>' + fmtSpeed(st.maxUp) + '</b><span>أعلى رفع Mbps</span></div>' +
+    '<div class="t"><b>' + (st.avgPing === null || st.avgPing === undefined ? "—" : Math.round(st.avgPing)) + '</b><span>متوسط البنج ms</span></div>' +
     '</div></section>';
 }
 function chartCard(data) {
   const h = data.history || [];
-  if (h.length < 2) return '<section class="net-card"><h2>آخر 24 ساعة</h2><p class="hint">الرسم بيتبني من إرسالات الراوتر كل دقيقة، وهيبان أوضح بعد شوية.</p></section>';
-  return '<section class="net-card"><h2>آخر 24 ساعة</h2>' +
+  if (h.length < 2) return '<section class="net-card"><h2>📈 آخر 24 ساعة</h2><p class="hint">الرسم بيتبني من إرسالات الراوتر كل دقيقة، وهيبان أوضح بعد شوية.</p></section>';
+  return '<section class="net-card"><h2>📈 آخر 24 ساعة</h2>' +
     '<canvas id="netChart" width="600" height="240" class="chart"></canvas>' +
     '<div class="legend"><span><i class="lg down"></i>تحميل</span><span><i class="lg up"></i>رفع</span><span><i class="lg ping"></i>بنج</span></div>' +
     '<p class="hint">كل نقطة إرسال من الراوتر. الفراغات معناها مفيش إرسال وصل وقتها.</p></section>';
@@ -118,6 +119,17 @@ function drawChart(data) {
     }
     ctx.stroke();
   }
+  ctx.beginPath();
+  let started = false, lastTs2 = 0;
+  for (const p of pts) {
+    if (p.ts - lastTs2 > 5 * 60 * 1000) started = false;
+    if (!started) { ctx.moveTo(x(p.ts), yS(p.down)); started = true; } else ctx.lineTo(x(p.ts), yS(p.down));
+    lastTs2 = p.ts;
+  }
+  if (pts.length) { ctx.lineTo(x(pts[pts.length - 1].ts), yS(0)); ctx.lineTo(x(pts[0].ts), yS(0)); ctx.closePath();
+    const grad = ctx.createLinearGradient(0, pad, 0, H);
+    grad.addColorStop(0, "rgba(34,197,94,.35)"); grad.addColorStop(1, "rgba(34,197,94,.02)");
+    ctx.fillStyle = grad; ctx.fill(); }
   line((p) => p.ping, yP, "#e8a13a", 2);
   line((p) => p.up, yS, "#7c5cd6", 2.5);
   line((p) => p.down, yS, "#22a259", 3);
@@ -127,19 +139,29 @@ function drawChart(data) {
   ctx.fillText(label, W - 8 - ctx.measureText(label).width, H - 8);
 }
 function devicesCard(data) {
-  const list = Array.isArray(data.devices) ? data.devices : [];
-  if (!list.length) return '<section class="net-card"><h2>الأجهزة</h2><p class="hint">تفاصيل الأجهزة هتظهر بعد تثبيت ملف المراقبة المحدّث على الراوتر. لحد وقتها العدد الإجمالي بس اللي ظاهر فوق.</p></section>';
+  const list = (Array.isArray(data.devices) ? data.devices.slice() : [])
+    .sort((a, b) => ((Number(b.todayDown) || 0) + (Number(b.todayUp) || 0)) - ((Number(a.todayDown) || 0) + (Number(a.todayUp) || 0)));
+  if (!list.length) return '<section class="net-card"><h2>📱 الأجهزة</h2><p class="hint">تفاصيل الأجهزة هتظهر بعد تثبيت ملف المراقبة المحدّث على الراوتر. لحد وقتها العدد الإجمالي بس اللي ظاهر فوق.</p></section>';
   const total = data.todayTotal || { down: 0, up: 0 };
+  const grand = (Number(total.down) || 0) + (Number(total.up) || 0) ||
+    list.reduce((a, d) => a + (Number(d.todayDown) || 0) + (Number(d.todayUp) || 0), 0);
+  const top = list[0];
+  const topName = top.hostname && top.hostname.trim() ? top.hostname : "جهاز من غير اسم";
   let rows = "";
-  for (const d of list) {
+  list.forEach((d, i) => {
     const name = d.hostname && d.hostname.trim() ? d.hostname : "جهاز من غير اسم";
-    rows += '<div class="device"><div class="device-head"><b>' + esc(name) + '</b>' +
+    const use = (Number(d.todayDown) || 0) + (Number(d.todayUp) || 0);
+    const share = grand > 0 ? Math.round(use / grand * 100) : 0;
+    rows += '<div class="device"><div class="device-head"><span class="device-name"><span class="rank' + (i === 0 ? " first" : "") + '">' + (i + 1) + '</span>' + esc(name) + '</span>' +
       '<span class="device-rate">⬇ ' + fmtSpeed(d.rateDown) + ' · ⬆ ' + fmtSpeed(d.rateUp) + ' Mbps</span></div>' +
       '<div class="device-meta">' + esc(d.ip || "—") + ' · ' + esc(d.mac || "") + '</div>' +
-      '<div class="device-meta">استهلاك النهاردة: تحميل ' + fmtBytes(d.todayDown) + ' · رفع ' + fmtBytes(d.todayUp) + '</div></div>';
-  }
-  return '<section class="net-card"><h2>الأجهزة (' + list.length + ')</h2>' + rows +
-    '<div class="rows" style="margin-top:12px"><div class="row"><span>إجمالي استهلاك النهاردة</span><b>تحميل ' + fmtBytes(total.down) + ' · رفع ' + fmtBytes(total.up) + '</b></div></div>' +
+      '<div class="share"><i style="width:' + share + '%"></i></div>' +
+      '<div class="device-use"><span>استهلاك النهاردة <b>' + fmtBytes(use) + '</b> (' + share + '%)</span>' +
+      '<span>تحميل ' + fmtBytes(d.todayDown) + ' · رفع ' + fmtBytes(d.todayUp) + '</span></div></div>';
+  });
+  return '<section class="net-card"><h2>📱 الأجهزة (' + list.length + ') — مرتبة بالأعلى استهلاكًا</h2>' +
+    '<div class="dev-total"><div class="t total"><span>إجمالي استهلاك اليوم</span><b>' + fmtBytes(grand) + '</b></div>' +
+    '<div class="t top"><span>🏆 أعلى جهاز النهاردة</span><b>' + esc(topName) + '</b></div></div>' + rows +
     '<p class="hint">السرعة والاستهلاك تقريبيين: بيتحسبوا من بايتات الاتصالات الشغالة كل دقيقة، من غير ما نبطّأ النت. الاستهلاك بيتصفر كل يوم بتوقيت القاهرة.</p></section>';
 }
 
@@ -161,21 +183,25 @@ function renderStatus(data) {
   const updated = new Date(data.updatedAt).toLocaleTimeString("ar-EG", { hour: "numeric", minute: "2-digit" });
   view.innerHTML =
     (data.test ? '<div><span class="test-badge">بيانات تجريبية للاختبار</span></div>' : "") +
-    '<section class="net-card"><div class="status-big"><span class="dot ' + dotClass + '"></span><div>' +
+    '<section class="net-card hero ' + dotClass + '"><div class="status-big"><span class="dot ' + dotClass + '"></span><div>' +
     '<div class="status-word">' + word + '</div>' +
     '<div class="status-sub">آخر تحديث ' + agoText(ageMs) + ' (' + esc(updated) + ')</div>' +
     '</div></div>' +
+    '<div class="hero-chips"><span class="chip">⬇ ' + fmtSpeed(data.downMbps) + ' Mbps</span>' +
+    '<span class="chip">⬆ ' + fmtSpeed(data.upMbps) + ' Mbps</span>' +
+    '<span class="chip">البنج ' + (data.pingMs === null || data.pingMs === undefined ? "—" : Math.round(Number(data.pingMs))) + ' ms</span>' +
+    '<span class="chip">' + (data.deviceCount === null || data.deviceCount === undefined ? "—" : esc(data.deviceCount)) + ' جهاز</span></div>' +
     '</section>' +
     (stale ? '<div class="alert stale-alert">⚠️ مفيش تحديث من الراوتر من أكتر من 3 دقايق. غالبًا النت قاطع أو الراوتر واقف أو الكهربا قطعت. الأرقام اللي تحت آخر حالة وصلت قبل القطع.</div>'
       : (!data.online ? '<div class="alert off-alert">🔴 النت قاطع دلوقتي حسب آخر إرسال من الراوتر.</div>' : "")) +
     gaugeCard(data, stale) +
     '<section class="grid2">' +
-    '<div class="metric"><div class="label">التحميل دلوقتي</div><div class="value">' + fmtSpeed(data.downMbps) + '</div><div class="unit">Mbps</div></div>' +
-    '<div class="metric"><div class="label">الرفع دلوقتي</div><div class="value">' + fmtSpeed(data.upMbps) + '</div><div class="unit">Mbps</div></div>' +
-    '<div class="metric"><div class="label">البنج</div><div class="value">' + (data.pingMs === null || data.pingMs === undefined ? "—" : Math.round(Number(data.pingMs))) + '</div><div class="unit">ms</div></div>' +
-    '<div class="metric"><div class="label">أجهزة متصلة</div><div class="value">' + (data.deviceCount === null || data.deviceCount === undefined ? "—" : esc(data.deviceCount)) + '</div><div class="unit">جهاز</div></div>' +
+    '<div class="metric"><div class="ic down">⬇</div><div class="label">التحميل دلوقتي</div><div class="value">' + fmtSpeed(data.downMbps) + '</div><div class="unit">Mbps</div></div>' +
+    '<div class="metric"><div class="ic up">⬆</div><div class="label">الرفع دلوقتي</div><div class="value">' + fmtSpeed(data.upMbps) + '</div><div class="unit">Mbps</div></div>' +
+    '<div class="metric"><div class="ic ping">◉</div><div class="label">البنج</div><div class="value">' + (data.pingMs === null || data.pingMs === undefined ? "—" : Math.round(Number(data.pingMs))) + '</div><div class="unit">ms</div></div>' +
+    '<div class="metric"><div class="ic dev">▦</div><div class="label">أجهزة متصلة</div><div class="value">' + (data.deviceCount === null || data.deviceCount === undefined ? "—" : esc(data.deviceCount)) + '</div><div class="unit">جهاز</div></div>' +
     '</section>' +
-    '<section class="net-card"><h2>الراوتر</h2><div class="rows">' +
+    '<section class="net-card"><h2>🛜 الراوتر</h2><div class="rows">' +
     '<div class="row"><span>شغال من</span><b>' + esc(data.uptime || "—") + '</b></div>' +
     '<div class="row"><span>المعالج CPU</span><b>' + (data.cpuLoad === null || data.cpuLoad === undefined ? "—" : esc(data.cpuLoad) + "%") + '</b></div>' +
     '<div class="row"><span>ذاكرة فاضية</span><b>' + (data.freeMemMb === null || data.freeMemMb === undefined ? "—" : fmtSpeed(data.freeMemMb) + " MB") + '</b></div>' +
