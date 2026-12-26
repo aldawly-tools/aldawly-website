@@ -76,3 +76,5 @@ body{margin:0;background:linear-gradient(180deg,#eef6f0 0,#f6f8fa 320px);color:v
 .device-use{display:flex;justify-content:space-between;font-weight:800;font-size:13.5px;color:#3c4652}
 .device-use b{font-weight:900}
 @media (max-width:420px){.metric .value{font-size:33px}.status-word{font-size:31px}.gauge-num{font-size:40px}.today-grid .t b{font-size:20px}}
+.live-pulse{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--muted);font-weight:800;font-size:13px;margin-top:4px}
+.live-pulse i{width:10px;height:10px;border-radius:50%;background:var(--green2);animation:pulse 1.6s infinite}

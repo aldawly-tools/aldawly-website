@@ -11,7 +11,7 @@ const LAST_SNR = { downDb: 8.2, syncDown: 71.68, syncUp: 20.48, date: "25 ديس
 
 const $ = (s) => document.querySelector(s);
 const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-let F = null, auth = null, timer = null, installPrompt = null;
+let F = null, auth = null, timer = null, installPrompt = null, prevDown = 0;
 
 window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installPrompt = e; });
 
@@ -58,7 +58,7 @@ function fmtBytes(v) {
 function gaugeCard(data, stale) {
   const down = Number(data.downMbps) || 0;
   const max = 70;
-  const frac = Math.max(0, Math.min(1, down / max));
+  const frac = Math.max(0, Math.min(1, Math.log1p(down) / Math.log1p(max))); // مقياس حساس: الحركة باينة حتى عند سرعة قليلة
   const angle = -90 + frac * 180;
   const color = stale ? "#e8a13a" : (data.online ? "#22a259" : "#d81f36");
   return '<section class="net-card gauge-card"><h2>⚡ سرعة التحميل دلوقتي</h2>' +
@@ -67,9 +67,10 @@ function gaugeCard(data, stale) {
     '<path class="gauge-arc" d="M20 105 A80 80 0 0 1 180 105" fill="none" stroke="' + color + '" stroke-width="16" stroke-linecap="round" stroke-dasharray="' + (frac * 251.3).toFixed(1) + ' 251.3"/>' +
     '<line class="gauge-needle" x1="100" y1="105" x2="100" y2="42" stroke="#12171c" stroke-width="4" stroke-linecap="round" style="transform:rotate(' + angle.toFixed(1) + 'deg)"/>' +
     '<circle cx="100" cy="105" r="7" fill="#12171c"/></svg>' +
-    '<div class="gauge-scale"><span>0</span><span>35</span><span>70</span></div>' +
-    '<div class="gauge-num">' + fmtSpeed(down) + ' <span>Mbps تحميل</span></div>' +
-    '<p class="hint">العداد لحد 70 Mbps، وهي سرعة باقتك تقريبًا. دي السرعة الشغالة لحظة الإرسال، مش أقصى سرعة الخط.</p></section>';
+    '<div class="gauge-scale"><span>0</span><span>1</span><span>5</span><span>10</span><span>30</span><span>70</span></div>' +
+    '<div class="gauge-num"><span id="gaugeNum">' + fmtSpeed(prevDown) + '</span> <span>Mbps تحميل</span></div>' +
+    '<div class="live-pulse"><i></i>بيتحدث لوحده كل 15 ثانية</div>' +
+    '<p class="hint">العداد حساس عشان الحركة تبان حتى عند سرعة قليلة، وآخره 70 Mbps وهي سرعة باقتك تقريبًا. دي السرعة الشغالة لحظة الإرسال، مش أقصى سرعة الخط.</p></section>';
 }
 function statsCard(data) {
   const st = data.stats || {};
@@ -210,8 +211,22 @@ function renderStatus(data) {
     snrCard() + installCard();
   wireInstall();
   drawChart(data);
+  animateGaugeNum(Number(data.downMbps) || 0);
 }
 
+function animateGaugeNum(target) {
+  const el = document.getElementById("gaugeNum");
+  if (!el) return;
+  const from = prevDown, t0 = performance.now(), dur = 1100;
+  function step(t) {
+    const k = Math.min(1, (t - t0) / dur);
+    const eased = 1 - Math.pow(1 - k, 3);
+    el.textContent = fmtSpeed(from + (target - from) * eased);
+    if (k < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+  prevDown = target;
+}
 function wireInstall() {
   const btn = $("#installBtn");
   if (!btn) return;
