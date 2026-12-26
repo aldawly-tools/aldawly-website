@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b3b36">
+<meta name="robots" content="noindex,nofollow">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="مراقب شبكتي">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>مراقب شبكتي</title>
+<link rel="manifest" href="/net-manifest.webmanifest">
+<link rel="icon" href="/net-icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/net-icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/net-app.css?v=netchef1">
+</head>
+<body>
+<header class="rc-top">
+  <div class="rc-title">مراقب شبكتي</div>
+  <button type="button" id="signOutBtn" class="rc-settings" hidden>الإعدادات</button>
+</header>
+<main id="netView" class="rc-wrap">
+  <section class="rc-card rc-loading">جارٍ التحميل…</section>
+</main>
+<script src="/firebase-config.js"></script>
+<script type="module" src="/net-app.js?v=netchef1"></script>
+</body>
+</html>
