@@ -2627,21 +2627,24 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     const totalText = autoLine + codeLine + shippingLine + (pricing.pricedCount === pricing.itemCount
       ? "إجمالي المنتجات: " + money(pricing.total)
       : pricing.pricedCount ? "مجموع المنتجات المسعّرة: " + money(pricing.total) + "\nبعض المنتجات سعرها عند الاستفسار"
-      : "الإجمالي النهائي بعد تأكيد الأسعار") + depositLine + "\nحوّلت مقدم تأكيد الطلب، وهبعت صورة التحويل هنا في نفس المحادثة.";
-    const customerHeader = ["🛒 طلب جديد من متجر الدولي", "رقم الطلب: " + orderNumber,
-      "العميل: " + customerName, "الهاتف: " + customerPhone, "العنوان: " + customerAddress,
+      : "الإجمالي النهائي بعد تأكيد الأسعار") + depositLine;
+    /* ترتيب الواتساب: صورة التحويلة لوحدها، ثم الأوردر لوحده، ثم بيانات العميل لوحدها. */
+    const orderHeader = ["🛒 أوردر جديد من متجر الدولي", "رقم الطلب: " + orderNumber,
       "عدد المنتجات: " + pricing.itemCount, ""].join("\n");
+    const proofMessage = "🧾 صورة تحويل مقدم الطلب رقم " + orderNumber;
+    const customerMessage = ["👤 بيانات العميل", "رقم الطلب: " + orderNumber,
+      "الاسم: " + customerName, "الهاتف: " + customerPhone, "العنوان: " + customerAddress].join("\n");
     const rawParts = [];
     let currentPart = "";
     productBlocks.forEach(function(block) {
       const candidate = currentPart ? currentPart + "\n\n" + block : block;
-      if (currentPart && customerHeader.length + candidate.length + 250 > 1800) {
+      if (currentPart && orderHeader.length + candidate.length + 250 > 1800) {
         rawParts.push(currentPart); currentPart = block;
       } else currentPart = candidate;
     });
     if (currentPart) rawParts.push(currentPart);
     const messages = rawParts.map(function(part, index) {
-      return customerHeader + "المنتجات — الجزء " + (index + 1) + " من " + rawParts.length + "\n" + part +
+      return orderHeader + "المنتجات — الجزء " + (index + 1) + " من " + rawParts.length + "\n" + part +
         (index === rawParts.length - 1 ? "\n\n" + totalText + "\nبرجاء تأكيد توفر المنتجات." : "\n\nيتبع الطلب في الجزء التالي.");
     });
 
@@ -2672,6 +2675,10 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       message:messages.join("\\n\\n"),
       messages:messages,
       url:"https://wa.me/" + selectedAdmin + "?text=" + encodeURIComponent(messages[0]),
+      proofMessage:proofMessage,
+      proofUrl:"https://wa.me/" + selectedAdmin + "?text=" + encodeURIComponent(proofMessage),
+      customerMessage:customerMessage,
+      customerUrl:"https://wa.me/" + selectedAdmin + "?text=" + encodeURIComponent(customerMessage),
       customerName:customerName,
       customerPhone:customerPhone,
       customerAddress:customerAddress,
@@ -2752,6 +2759,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
   
   /* ترتيب التأكيد: الدفع وصورة التحويل الأول، وبعدين بس تأكيد الطلب على واتساب. */
   let paymentProofReady = false;
+  let paymentProofFile = null;
   function showPaymentProofStep() {
     const pricing = cartPricing();
     const deposit = pricing.pricedCount ? money(Math.ceil(pricing.total / 2)) : "يتحدد بعد تأكيد الأسعار";
@@ -2775,7 +2783,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       '<p id="paymentProofMsg" style="margin:6px 0;font-weight:800">لسه مفيش صورة تحويل — تأكيد الطلب مقفول لحد ما ترفعها.</p>' +
       '<strong style="font-size:17px">٣) أكّد الطلب على واتساب</strong>' +
       '<button type="button" id="confirmAfterProof" disabled style="display:block;width:100%;margin-top:8px;padding:14px;border:0;border-radius:12px;background:#16834a;color:#fff;font-family:inherit;font-size:16px;font-weight:900;cursor:pointer;opacity:.45">تأكيد الطلب على واتساب</button>' +
-      '<small style="display:block;margin-top:6px">بعد التأكيد ابعت صورة التحويل اللي اخترتها في نفس محادثة واتساب.</small>';
+      '<small style="display:block;margin-top:6px">هتبعت على واتساب بالترتيب، كل حاجة لوحدها تحت بعضها: ١) صورة التحويلة ٢) الأوردر ٣) بياناتك.</small>';
     box.scrollIntoView({behavior:"smooth", block:"center"});
     const fileInput = document.getElementById("paymentProofFile");
     const confirmBtn = document.getElementById("confirmAfterProof");
@@ -2783,10 +2791,10 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       const file = fileInput.files && fileInput.files[0];
       const msg = document.getElementById("paymentProofMsg");
       const img = document.getElementById("paymentProofPreview");
-      if (!file) { paymentProofReady = false; confirmBtn.disabled = true; confirmBtn.style.opacity = ".45"; return; }
-      paymentProofReady = true;
+      if (!file) { paymentProofReady = false; paymentProofFile = null; confirmBtn.disabled = true; confirmBtn.style.opacity = ".45"; return; }
+      paymentProofReady = true; paymentProofFile = file;
       confirmBtn.disabled = false; confirmBtn.style.opacity = "1";
-      msg.textContent = "✓ صورة التحويل جاهزة: " + file.name + " — دلوقتي أكّد الطلب.";
+      msg.textContent = "✓ صورة التحويلة جاهزة: " + file.name + " — دلوقتي كمّل الإرسال بالترتيب.";
       try { img.src = URL.createObjectURL(file); img.style.display = "block"; } catch (_) {}
     });
     confirmBtn.addEventListener("click", function () {
@@ -2836,7 +2844,44 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     if (link) {
       link.href = order.url;
       link.dataset.orderReady = "1";
-      link.textContent = "فتح واتساب وإرسال الطلب رقم " + order.number;
+      link.textContent = "٢) ابعت الأوردر لوحده — طلب رقم " + order.number;
+    }
+    /* ١) صورة التحويلة لوحدها، ٢) الأوردر لوحده، ٣) بيانات العميل لوحدها. */
+    let proofBtn = document.getElementById("orderWhatsappProof");
+    if (!proofBtn && link) {
+      proofBtn = document.createElement("button");
+      proofBtn.id = "orderWhatsappProof";
+      proofBtn.type = "button";
+      proofBtn.className = "checkout-back-button";
+      proofBtn.style.cssText = "display:block;width:100%;margin:12px 0";
+      link.insertAdjacentElement("beforebegin", proofBtn);
+    }
+    if (proofBtn) {
+      proofBtn.hidden = false;
+      proofBtn.textContent = "١) ابعت صورة التحويلة لوحدها";
+      proofBtn.onclick = function() {
+        if (paymentProofFile && navigator.canShare && navigator.canShare({files:[paymentProofFile]})) {
+          navigator.share({files:[paymentProofFile]}).catch(function() {});
+        } else {
+          window.open(order.proofUrl, "_blank");
+          if (summary) summary.textContent = "افتح واتساب وارفق صورة التحويلة لوحدها الأول، وبعدها ارجع وابعت الأوردر لوحده، وبعدين بياناتك لوحدها.";
+        }
+      };
+    }
+    let customerBtn = document.getElementById("orderWhatsappCustomer");
+    if (!customerBtn && link) {
+      customerBtn = document.createElement("a");
+      customerBtn.id = "orderWhatsappCustomer";
+      customerBtn.className = "checkout-back-button";
+      customerBtn.style.cssText = "display:block;width:100%;margin-top:12px;text-align:center;text-decoration:none";
+      customerBtn.target = "_blank";
+      customerBtn.rel = "noopener";
+      link.insertAdjacentElement("afterend", customerBtn);
+    }
+    if (customerBtn) {
+      customerBtn.hidden = false;
+      customerBtn.href = order.customerUrl;
+      customerBtn.textContent = "٣) ابعت بياناتك لوحدها";
     }
     let nextPartIndex = 1;
     let partControl = document.getElementById("orderWhatsappNextPart");
@@ -2861,14 +2906,11 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
         else { partControl.textContent = "تم فتح جميع أجزاء الطلب"; partControl.disabled = true; }
       };
     }
-    if (summary) summary.textContent = order.messages.length > 1
-      ? "الطلب رقم " + order.number + " يحتوي على " + order.orderItems.length + " منتجًا. تم تقسيمه إلى " + order.messages.length + " رسائل لضمان وصول كل المنتجات. أرسل الجزء الأول ثم ارجع واضغط زر الجزء التالي حتى تكتمل الرسائل."
-      : "تم تجهيز الطلب رقم " + order.number + " ويشمل " + order.orderItems.length + " منتجات. أرسل الرسالة من واتساب لتأكيد الطلب.";
+    if (summary) summary.textContent = "ابعت على واتساب بالترتيب، كل حاجة لوحدها تحت بعضها: ١) صورة التحويلة لوحدها، ٢) الأوردر لوحده" +
+      (order.messages.length > 1 ? " (الأوردر متقسم " + order.messages.length + " أجزاء، ابعتهم ورا بعض)" : "") +
+      "، ٣) بياناتك لوحدها. رقم الطلب " + order.number + ".";
     setCheckoutStep("whatsapp");
-    // Open WhatsApp immediately so the existing customer-send flow is not blocked.
-    const whatsappWindow = window.open(order.url, "_blank");
-    if (whatsappWindow) { try { whatsappWindow.opener = null; } catch (error) {} }
-    else if (link) link.focus();
+    if (proofBtn) proofBtn.focus();
     // Download the A4 packing slip separately; it contains no prices.
     downloadPackingSlip(order).catch(function(error) {
       console.error("Packing slip generation failed:", error);
