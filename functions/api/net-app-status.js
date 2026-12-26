@@ -103,27 +103,34 @@ export async function onRequest(context) {
         };
       }
     } catch (_) { /* stats optional */ }
-    // Devices seen in the last 10 minutes, busiest first.
+    // Keep the last known device list visible: the router sends basic status
+    // every few seconds but device details only every ~30 seconds, so a
+    // short last_seen window emptied the section between device sends.
+    // Show every device seen today (for daily usage) plus anything seen in
+    // the last 2 hours; rates go to zero once a device send is stale.
     let devices = [];
+    let devicesUpdatedAt = null;
     let todayTotal = { down: 0, up: 0 };
     try {
       const res = await env.DB.prepare(
-        "SELECT mac, ip, hostname, day, day_down, day_up, rate_down, rate_up, last_seen FROM net_devices WHERE last_seen >= ?"
-      ).bind(now - 10 * 60 * 1000).all();
+        "SELECT mac, ip, hostname, day, day_down, day_up, rate_down, rate_up, last_seen FROM net_devices WHERE day = ? OR last_seen >= ?"
+      ).bind(today, now - 2 * 3600 * 1000).all();
       devices = (res.results || []).map((r) => ({
         mac: r.mac, ip: r.ip, hostname: r.hostname,
-        rateDown: r.rate_down, rateUp: r.rate_up,
+        rateDown: now - r.last_seen <= 120000 ? r.rate_down : 0,
+        rateUp: now - r.last_seen <= 120000 ? r.rate_up : 0,
         todayDown: r.day === today ? r.day_down : 0,
         todayUp: r.day === today ? r.day_up : 0,
         lastSeen: r.last_seen,
       })).sort((a, b) => (b.rateDown + b.rateUp) - (a.rateDown + a.rateUp) || (b.todayDown + b.todayUp) - (a.todayDown + a.todayUp));
+      if (devices.length) devicesUpdatedAt = Math.max(...devices.map((d) => d.lastSeen || 0));
       todayTotal = {
         down: devices.reduce((a, d) => a + d.todayDown, 0),
         up: devices.reduce((a, d) => a + d.todayUp, 0),
       };
     } catch (_) { devices = []; }
     return json({
-      history, stats, devices, todayTotal,
+      history, stats, devices, devicesUpdatedAt, todayTotal,
       waiting: false,
       online: row.online === 1,
       downMbps: row.down_mbps,
