@@ -1574,38 +1574,20 @@ function buildOrderDraft(){
   if(!customerPhone){alert('رقم الموبايل لازم 11 رقم ويبدأ بـ 010 أو 011 أو 012 أو 015 — زي 01012345678.');phoneEl.focus();return null}
 
   var orderNumber=createOrderNumber(),pricing=cartTotals(),bad=false;
+  /* رسالة واتساب مختصرة: المنتج والكمية والإجمالي والمقدم والاسم والهاتف والعنوان بس. */
   var blocks=CART.map(function(line,index){
     var item=cartFind(line.id); if(!item){bad=true;return ''}
-    var pr=linePricing(item,line),price=pr.current,code=pCode(item),brand=pBrand(item);
-    var url='https://aldawly-website.pages.dev/product?id='+encodeURIComponent(item.id);
-    return (index+1)+') '+cleanName(item.name).slice(0,160)+
-      (brand?'\nالماركة: '+brand:'')+(code?'\nالكود: '+String(code).slice(0,70):'')+
-      (pr.percent>0?'\n🔥 عرض ساري - خصم '+arDig(pr.percent)+'٪\nالسعر قبل الخصم: '+moneyAr(pr.base)+'\nالسعر بعد الخصم: '+moneyAr(price):'\nالسعر: '+(price===null?'عند الاستفسار':moneyAr(price)))+
-      '\nالكمية: '+arDig(line.qty)+
-      '\nالإجمالي: '+(price===null?'عند الاستفسار':moneyAr(price*line.qty))+
-      '\nرابط المنتج: '+url;
+    return (index+1)+') '+cleanName(item.name).slice(0,160)+' ×'+arDig(line.qty);
   });
   if(bad||!blocks.length){alert('تعذر تحميل بيانات أحد المنتجات. حدّث الصفحة ثم راجع طلبك.');return null}
 
-  var autoLine=pricing.autoDiscount>0?'خصم تلقائى: - '+moneyAr(pricing.autoDiscount)+(pricing.autoPercent>0?' ('+arDig(pricing.autoPercent)+'٪)':'')+'\n':'';
-  var depositLine=pricing.priced===pricing.items?'\nمقدم تأكيد الطلب 50%: '+moneyAr(Math.ceil(pricing.total/2))+' (إنستا باي 01024787222 / فودافون كاش 01024097414)، والباقي عند الاستلام'
-    :(pricing.priced?'\nمقدم تأكيد الطلب 50% من المنتجات المسعّرة: '+moneyAr(Math.ceil(pricing.total/2))+' (إنستا باي 01024787222 / فودافون كاش 01024097414)، وباقي المنتجات بعد تأكيد سعرها'
-    :'\nمقدم تأكيد الطلب 50% يتحدد بعد تأكيد الأسعار (إنستا باي 01024787222 / فودافون كاش 01024097414)');
-  var totalText=autoLine+'الشحن يتحدد عند التواصل\n'+(pricing.priced===pricing.items?'إجمالي المنتجات: '+moneyAr(pricing.total)
-    :(pricing.priced?'مجموع المنتجات المسعّرة: '+moneyAr(pricing.total)+'\nبعض المنتجات سعرها عند الاستفسار':'الإجمالي النهائي بعد تأكيد الأسعار'))+depositLine;
-  var header=['🛒 أوردر جديد من متجر الدولي','رقم الطلب: '+orderNumber,'عدد المنتجات: '+arDig(pricing.items),''].join('\n');
-  var customerMessage=['👤 بيانات العميل','رقم الطلب: '+orderNumber,'الاسم: '+customerName,'الهاتف: '+customerPhone,'العنوان: '+customerAddress].join('\n');
-  var parts=[],curPart='';
-  blocks.forEach(function(block){
-    var candidate=curPart?curPart+'\n\n'+block:block;
-    if(curPart&&header.length+candidate.length+250>1800){parts.push(curPart);curPart=block}
-    else curPart=candidate;
-  });
-  if(curPart)parts.push(curPart);
-  var messages=parts.map(function(part,index){
-    return header+'المنتجات — الجزء '+arDig(index+1)+' من '+arDig(parts.length)+'\n'+part+
-      (index===parts.length-1?'\n\n'+totalText+'\nبرجاء تأكيد توفر المنتجات.':'\n\nيتبع الطلب في الجزء التالي.');
-  });
+  var totalLine=pricing.priced===pricing.items?'الإجمالي: '+moneyAr(pricing.total)
+    :(pricing.priced?'الإجمالي (المسعّرة): '+moneyAr(pricing.total):'الإجمالي: عند الاستفسار');
+  var depositLine=pricing.priced?'المقدم 50%: '+moneyAr(Math.ceil(pricing.total/2))
+    :'المقدم 50%: يتحدد بعد تأكيد الأسعار';
+  var totalText=totalLine;
+  var customerMessage=['الاسم: '+customerName,'الهاتف: '+customerPhone,'العنوان: '+customerAddress].join('\n');
+  var messages=[['🛒 طلب '+orderNumber].concat(blocks,[totalLine,depositLine]).join('\n')];
 
   var orderItems=CART.map(function(line){
     var item=cartFind(line.id); if(!item)return null;
@@ -1616,8 +1598,8 @@ function buildOrderDraft(){
       code:pCode(item),brand:pBrand(item)};
   }).filter(Boolean);
 
-  var proofMessage='🧾 صورة تحويل مقدم الطلب رقم '+orderNumber;
-  var combinedMessage=proofMessage+'\n\n'+messages.join('\n\n')+'\n\n'+customerMessage;
+  var proofMessage='🧾 صورة تحويل المقدم';
+  var combinedMessage=proofMessage+'\n'+messages[0]+'\n'+customerMessage;
   return {number:orderNumber,messages:messages,combinedMessage:combinedMessage,combinedUrl:'https://wa.me/'+selectedAdmin+'?text='+encodeURIComponent(combinedMessage),url:'https://wa.me/'+selectedAdmin+'?text='+encodeURIComponent(messages[0]),
     proofUrl:'https://wa.me/'+selectedAdmin,customerMessage:customerMessage,customerUrl:'https://wa.me/'+selectedAdmin+'?text='+encodeURIComponent(customerMessage),
     customerName:customerName,customerPhone:customerPhone,customerAddress:customerAddress,customerGovernorate:pickedGov,selectedAdmin:selectedAdmin,
