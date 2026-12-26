@@ -1537,6 +1537,18 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     } else {
       totalBox.innerHTML = codeBlock + summary + '<div class="cart-total-row"><span>الإجمالي</span><strong>بعد تأكيد الأسعار</strong></div>';
     }
+    if (count) {
+      var depositText = pricing.pricedCount === pricing.itemCount
+        ? money(Math.ceil(pricing.total / 2))
+        : pricing.pricedCount
+          ? money(Math.ceil(pricing.total / 2)) + " + باقي المنتجات بعد تأكيد سعرها"
+          : "يتحدد بعد تأكيد الأسعار";
+      totalBox.innerHTML += '<div class="cart-total-row cart-deposit" style="display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important;gap:12px!important;width:100%!important;direction:rtl!important;padding:7px 0!important"><span>مقدم تأكيد الطلب 50%</span><strong style="white-space:nowrap!important;text-align:left!important;color:#3ddc84!important">' + escapeHtml(depositText) + '</strong></div>' +
+        (pricing.pricedCount === pricing.itemCount ? '<div class="cart-total-row cart-remaining" style="display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important;gap:12px!important;width:100%!important;direction:rtl!important;padding:7px 0!important"><span>المتبقي عند الاستلام</span><strong style="white-space:nowrap!important;text-align:left!important">' + escapeHtml(money(pricing.total - Math.ceil(pricing.total / 2))) + '</strong></div>' : '') +
+        '<div class="cart-pay-box" style="margin-top:8px;padding:10px 12px;border:1px solid #2a333d;border-radius:10px;line-height:1.8">لتأكيد الطلب حوّل المقدم إنستا باي / فودافون كاش على الرقم <b dir="ltr">01024787222</b> ' +
+        '<button type="button" class="cart-copy-pay" onclick="navigator.clipboard&&navigator.clipboard.writeText(\'01024787222\');this.textContent=\'اتنسخ ✓\'" style="margin-inline-start:6px;padding:4px 12px;border:0;border-radius:8px;background:#16834a;color:#fff;font-family:inherit;font-weight:900;cursor:pointer">نسخ الرقم</button>' +
+        '<small style="display:block">ارفع/ابعت صورة تحويل المقدم على واتساب 01024787222 مع رسالة الطلب لتأكيد الحجز.</small></div>';
+    }
   }
 
   window.addEventListener("dawly:governorate-change", function () { renderCart(); });
@@ -2606,10 +2618,15 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       : "";
     /* سطر الشحن في رسالة واتساب: مفيش مبلغ، الشركة هي اللي بتحدده. */
     const shippingLine = "الشحن يتحدد عند التواصل\n";
+    const depositLine = pricing.pricedCount === pricing.itemCount
+      ? "\nمقدم تأكيد الطلب 50%: " + money(Math.ceil(pricing.total / 2)) + " (إنستا باي / فودافون كاش على 01024787222)، والباقي عند الاستلام"
+      : pricing.pricedCount
+        ? "\nمقدم تأكيد الطلب 50% من المنتجات المسعّرة: " + money(Math.ceil(pricing.total / 2)) + " (إنستا باي / فودافون كاش على 01024787222)، وباقي المنتجات بعد تأكيد سعرها"
+        : "\nمقدم تأكيد الطلب 50% يتحدد بعد تأكيد الأسعار (إنستا باي / فودافون كاش على 01024787222)";
     const totalText = autoLine + codeLine + shippingLine + (pricing.pricedCount === pricing.itemCount
       ? "إجمالي المنتجات: " + money(pricing.total)
       : pricing.pricedCount ? "مجموع المنتجات المسعّرة: " + money(pricing.total) + "\nبعض المنتجات سعرها عند الاستفسار"
-      : "الإجمالي النهائي بعد تأكيد الأسعار");
+      : "الإجمالي النهائي بعد تأكيد الأسعار") + depositLine + "\nهبعت صورة تحويل المقدم هنا على واتساب لتأكيد الحجز.";
     const customerHeader = ["🛒 طلب جديد من متجر الدولي", "رقم الطلب: " + orderNumber,
       "العميل: " + customerName, "الهاتف: " + customerPhone, "العنوان: " + customerAddress,
       "عدد المنتجات: " + pricing.itemCount, ""].join("\n");
@@ -2671,7 +2688,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       pendingOrder = null;
       const staleLink = document.getElementById("orderWhatsappLink");
       if (staleLink) staleLink.dataset.orderReady = "0";
-      checkout.textContent = "تجهيز الطلب وفتحه على واتساب";
+      checkout.textContent = "إتمام الطلب — 50% مقدم إنستا باي / فودافون كاش";
       checkout.dataset.orderPrepared = "false";
       const followup = document.getElementById("paymentFollowup");
       if (followup) followup.hidden = true;
