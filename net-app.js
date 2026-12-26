@@ -69,7 +69,7 @@ function gaugeCard(data, stale) {
     '<circle cx="100" cy="105" r="7" fill="#12171c"/></svg>' +
     '<div class="gauge-scale"><span>0</span><span>1</span><span>5</span><span>10</span><span>30</span><span>70</span></div>' +
     '<div class="gauge-num"><span id="gaugeNum">' + fmtSpeed(prevDown) + '</span> <span>Mbps تحميل</span></div>' +
-    '<div class="live-pulse"><i></i>بيتحدث لوحده كل 3 ثواني</div>' +
+    '<div class="live-pulse"><i></i>بيتحدث لحظيًا كل ثانية</div>' +
     '<p class="hint">العداد حساس عشان الحركة تبان حتى عند سرعة قليلة، وآخره 70 Mbps وهي سرعة باقتك تقريبًا. دي السرعة الشغالة لحظة الإرسال، مش أقصى سرعة الخط.</p></section>';
 }
 function statsCard(data) {
@@ -236,7 +236,10 @@ function wireInstall() {
   });
 }
 
+let refreshing = false;
 async function refresh() {
+  if (refreshing) return;
+  refreshing = true;
   try {
     const res = await fetch("/api/net-app-status", { cache: "no-store", headers: { authorization: "Bearer " + (await auth.currentUser.getIdToken()) } });
     if (res.status === 401 || res.status === 403) { renderLogin("سجّل الدخول عشان تشوف حالة النت."); return; }
@@ -244,7 +247,7 @@ async function refresh() {
     renderStatus(await res.json());
   } catch (_) {
     $("#netView").innerHTML = '<section class="net-card"><div class="warn">تعذر تحميل حالة النت دلوقتي. اتأكد إن موبايلك فيه إنترنت وحاول تاني.</div></section>' + snrCard();
-  }
+  } finally { refreshing = false; }
 }
 
 function renderLogin(message) {
@@ -304,7 +307,7 @@ async function boot() {
     }
     $("#signOutBtn").hidden = false;
     refresh();
-    timer = setInterval(refresh, 3000);
+    timer = setInterval(refresh, 1000);
   });
 }
 if (typeof document !== "undefined") boot();
