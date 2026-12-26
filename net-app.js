@@ -69,7 +69,7 @@ function gaugeCard(data, stale) {
     '<circle cx="100" cy="105" r="7" fill="#12171c"/></svg>' +
     '<div class="gauge-scale"><span>0</span><span>1</span><span>5</span><span>10</span><span>30</span><span>70</span></div>' +
     '<div class="gauge-num"><span id="gaugeNum">' + fmtSpeed(prevDown) + '</span> <span>Mbps تحميل</span></div>' +
-    '<div class="live-pulse"><i></i>بيتحدث لوحده كل 15 ثانية</div>' +
+    '<div class="live-pulse"><i></i>بيتحدث لوحده كل 3 ثواني</div>' +
     '<p class="hint">العداد حساس عشان الحركة تبان حتى عند سرعة قليلة، وآخره 70 Mbps وهي سرعة باقتك تقريبًا. دي السرعة الشغالة لحظة الإرسال، مش أقصى سرعة الخط.</p></section>';
 }
 function statsCard(data) {
@@ -304,7 +304,7 @@ async function boot() {
     }
     $("#signOutBtn").hidden = false;
     refresh();
-    timer = setInterval(refresh, 15000);
+    timer = setInterval(refresh, 3000);
   });
 }
 if (typeof document !== "undefined") boot();
