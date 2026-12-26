@@ -17,7 +17,8 @@ export const onRequest = async (context) => {
     /* بوت الواتساب عنده فانكشن مستقلة تحت /api/wa/ (functions/api/wa/[[path]].js).
        المسارات دي مابتدخلش الـ store worker خالص، فالكود بتاعه معزول عن المتجر. */
     if (pathname.startsWith("/api/wa/")) return context.next();
-    /* تطبيق مراقب النت المستقل بيقرأ حالته من فانكشن محمية بتسجيل الدخول. */
+    /* تطبيق مراقب شبكتي: إرسال الراوتر وقراءة التطبيق لهما فانكشن مستقلة. */
+    if (pathname === "/api/net-status" || pathname === "/api/net-app-status") return context.next();
     return await worker.fetch(context.request, context.env, context);
   } catch (error) {
     console.error("worker-core fetch failed:", error && (error.stack || error.message) || String(error));
