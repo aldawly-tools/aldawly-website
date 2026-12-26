@@ -163,7 +163,7 @@ function devicesCard(data) {
   return '<section class="net-card"><h2>📱 الأجهزة (' + list.length + ') — مرتبة بالأعلى استهلاكًا</h2>' +
     '<div class="dev-total"><div class="t total"><span>إجمالي استهلاك اليوم</span><b>' + fmtBytes(grand) + '</b></div>' +
     '<div class="t top"><span>🏆 أعلى جهاز النهاردة</span><b>' + esc(topName) + '</b></div></div>' + rows +
-    '<p class="hint">السرعة والاستهلاك تقريبيين: بيتحسبوا من بايتات الاتصالات الشغالة كل دقيقة، من غير ما نبطّأ النت. الاستهلاك بيتصفر كل يوم بتوقيت القاهرة.</p></section>';
+    '<p class="hint">آخر تحديث للأجهزة ' + (data.devicesUpdatedAt ? agoText((data.serverNow || Date.now()) - data.devicesUpdatedAt) : "—") + '، وبيتحدث كل 30 ثانية. السرعة والاستهلاك تقريبيين: بيتحسبوا من بايتات الاتصالات الشغالة، من غير ما نبطّأ النت. الاستهلاك بيتصفر كل يوم بتوقيت القاهرة.</p></section>';
 }
 
 function renderStatus(data) {
