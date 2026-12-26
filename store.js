@@ -1,6 +1,21 @@
 /* prices: one shared rule, see price-format.js - whole pounds, no fractions */
 var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberFormat(l || "en-US", { maximumFractionDigits: 0 }).format(Math.round(Number(n) || 0)); }, after: function (b, p) { var q = Math.max(0, Math.min(90, Number(p) || 0)); return q ? Math.round(Number(b) * (1 - q / 100)) : Number(b); } };
 (() => {
+
+  /* كل خطوة في شاشة لوحدها + خانات بيانات واسعة على الموبايل */
+  (function(){var st=document.createElement("style");st.id="dw-cart-pages-css";st.textContent=
+  "@media(max-width:760px){#cartDrawer.cart-drawer{width:100vw!important;max-width:100vw!important;left:0!important;right:0!important}}"+
+  "#cartDrawer .checkout-fields{padding:18px!important;gap:12px!important}"+
+  "#cartDrawer .checkout-fields label{font-size:15px!important;margin-top:8px!important}"+
+  "#cartDrawer .checkout-fields input,#cartDrawer .checkout-fields select,#cartDrawer .checkout-fields textarea{width:100%!important;box-sizing:border-box!important;min-height:58px!important;padding:16px!important;font-size:17px!important;border-radius:14px!important}"+
+  "#cartDrawer .checkout-fields textarea{min-height:120px!important;line-height:1.7!important}"+
+  "#cartDrawer .order-progress{display:flex;gap:6px;flex-wrap:wrap}"+
+  "#checkoutPaymentStep{padding:4px 2px 18px}"+
+  "#paymentProofStep{margin-top:0!important;padding:20px!important}"+
+  "#paymentProofStep a{min-height:54px;display:inline-flex;align-items:center;font-size:16px!important}"+
+  ".dw-step-title{font-size:22px;font-weight:1000;margin:6px 0 14px}"+
+  ".dw-back{display:block;width:100%;margin-top:12px;padding:14px;border-radius:12px;font-family:inherit;font-size:16px;font-weight:900;cursor:pointer}";
+  document.head.appendChild(st);})();
   let products = Array.isArray(window.DAWLY_PRODUCTS) ? window.DAWLY_PRODUCTS : [];
   /* الكتالوج لسه مجاش؟ العميل يشوف «بيتم تحميل المنتجات» بدل «لا توجد منتجات مطابقة»
      اللي كانت بتظهر وتختفي في أول ثانية. */
@@ -755,6 +770,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     const steps = {
       review: document.getElementById("cartReviewStep"),
       details: document.getElementById("checkoutDetailsStep"),
+      payment: document.getElementById("checkoutPaymentStep"),
       whatsapp: document.getElementById("checkoutWhatsappStep")
     };
     if (step === "whatsapp" && steps.whatsapp) {
@@ -762,19 +778,21 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       if (!link || link.dataset.orderReady !== "1") step = "details";
     }
     Object.keys(steps).forEach(function(key) { if (steps[key]) steps[key].hidden = key !== step; });
+    const prog0 = cartDrawer && cartDrawer.querySelector(".order-progress");
+    if (prog0 && !prog0.dataset.dw4) { prog0.dataset.dw4="1"; prog0.innerHTML='<span data-checkout-step="review"><b>1</b> المنتجات</span><i></i><span data-checkout-step="details"><b>2</b> البيانات</span><i></i><span data-checkout-step="payment"><b>3</b> الدفع والصورة</span><i></i><span data-checkout-step="whatsapp"><b>4</b> الإرسال</span>'; }
     const progress = cartDrawer && cartDrawer.querySelector(".order-progress");
-    const activeIndex = ({review:0,details:1,whatsapp:2}[step]);
+    const activeIndex = ({review:0,details:1,payment:2,whatsapp:3}[step]);
     if (progress) progress.querySelectorAll("[data-checkout-step]").forEach(function(node, index) {
       node.classList.toggle("is-active", index === activeIndex);
       node.classList.toggle("is-complete", index < activeIndex);
       if (index === activeIndex) node.setAttribute("aria-current", "step");
       else node.removeAttribute("aria-current");
-      const available = index !== 2 || !!(steps.whatsapp && document.getElementById("orderWhatsappLink") && document.getElementById("orderWhatsappLink").dataset.orderReady === "1");
+      const available = index !== 3 || !!(steps.whatsapp && document.getElementById("orderWhatsappLink") && document.getElementById("orderWhatsappLink").dataset.orderReady === "1");
       node.disabled = !available;
       node.setAttribute("aria-disabled", String(!available));
     });
     const totalBox = document.querySelector(".cart-sticky-footer");
-    if (totalBox) totalBox.hidden = step === "whatsapp";
+    if (totalBox) totalBox.hidden = step === "whatsapp" || step === "payment";
     if (checkout) checkout.hidden = step !== "details";
     const scrollArea = cartDrawer && cartDrawer.querySelector(".cart-scroll-area");
     if (scrollArea) scrollArea.scrollTop = 0;
@@ -2696,7 +2714,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       pendingOrder = null;
       const staleLink = document.getElementById("orderWhatsappLink");
       if (staleLink) staleLink.dataset.orderReady = "0";
-      checkout.textContent = "التالي: دفع المقدم 50% وصورة التحويل";
+      checkout.textContent = "التالي: الدفع وصورة التحويلة ←";
       checkout.dataset.orderPrepared = "false";
       const followup = document.getElementById("paymentFollowup");
       if (followup) followup.hidden = true;
@@ -2768,9 +2786,15 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       box = document.createElement("div");
       box.id = "paymentProofStep";
       box.style.cssText = "margin-top:12px;padding:14px;border:2px solid #16834a;border-radius:14px;line-height:1.9";
-      const host = document.getElementById("checkoutDetailsStep") || checkout.parentNode;
+      let host = document.getElementById("checkoutPaymentStep");
+      if (!host) { host = document.createElement("section"); host.id="checkoutPaymentStep"; host.hidden=true;
+        host.innerHTML='<div class="dw-step-title">الدفع وصورة التحويلة</div>';
+        const wa=document.getElementById("checkoutWhatsappStep");
+        if (wa && wa.parentNode) wa.parentNode.insertBefore(host, wa); else checkout.parentNode.appendChild(host); }
       host.appendChild(box);
+      if (!document.getElementById("backToDetailsFromPayment")) { const bb=document.createElement("button"); bb.type="button"; bb.id="backToDetailsFromPayment"; bb.className="dw-back checkout-back-button"; bb.textContent="→ الرجوع للبيانات"; bb.onclick=function(){ setCheckoutStep("details"); }; host.appendChild(bb); }
     }
+    { const host2=document.getElementById("checkoutPaymentStep"); if(host2 && box.parentNode!==host2) host2.insertBefore(box, host2.children[1]||null); }
     box.innerHTML =
       '<strong style="font-size:17px">١) ادفع مقدم تأكيد الطلب 50%: ' + escapeHtml(deposit) + '</strong>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0">' +
@@ -2782,9 +2806,9 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       '<img id="paymentProofPreview" alt="صورة التحويل" style="display:none;max-width:100%;border-radius:12px;margin:8px 0">' +
       '<p id="paymentProofMsg" style="margin:6px 0;font-weight:800">لسه مفيش صورة تحويل — تأكيد الطلب مقفول لحد ما ترفعها.</p>' +
       '<strong style="font-size:17px">٣) أكّد الطلب على واتساب</strong>' +
-      '<button type="button" id="confirmAfterProof" disabled style="display:block;width:100%;margin-top:8px;padding:14px;border:0;border-radius:12px;background:#16834a;color:#fff;font-family:inherit;font-size:16px;font-weight:900;cursor:pointer;opacity:.45">تأكيد الطلب على واتساب</button>' +
+      '<button type="button" id="confirmAfterProof" disabled style="display:block;width:100%;margin-top:8px;padding:14px;border:0;border-radius:12px;background:#16834a;color:#fff;font-family:inherit;font-size:16px;font-weight:900;cursor:pointer;opacity:.45">التالي: الإرسال على واتساب ←</button>' +
       '<small style="display:block;margin-top:6px">هتبعت على واتساب بالترتيب، كل حاجة لوحدها تحت بعضها: ١) صورة التحويلة ٢) الأوردر ٣) بياناتك.</small>';
-    box.scrollIntoView({behavior:"smooth", block:"center"});
+    setCheckoutStep("payment");
     const fileInput = document.getElementById("paymentProofFile");
     const confirmBtn = document.getElementById("confirmAfterProof");
     fileInput.addEventListener("change", function () {
@@ -2803,7 +2827,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     });
   }
 
-  if (checkout) checkout.textContent = "التالي: دفع المقدم 50% وصورة التحويل";
+  if (checkout) checkout.textContent = "التالي: الدفع وصورة التحويلة ←";
   checkout.addEventListener("click", function() {
     if (checkout.disabled || !cart.length) return;
     if (!paymentProofReady) { const draftCheck = buildOrderDraft(); if (!draftCheck) return; showPaymentProofStep(); return; }
