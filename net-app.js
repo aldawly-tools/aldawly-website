@@ -17,7 +17,10 @@ window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); inst
 function fmtSpeed(v) {
   if (v === null || v === undefined || !Number.isFinite(Number(v))) return "—";
   const n = Number(v);
-  return n >= 10 ? String(Math.round(n)) : n.toFixed(1);
+  if (n >= 10) return String(Math.round(n));
+  if (n >= 1) return n.toFixed(1);
+  if (n > 0) return n.toFixed(2);
+  return "0";
 }
 function fmtBytes(v) {
   const n = Number(v) || 0;
@@ -65,7 +68,7 @@ function drawChart(data) {
   if (pts.length < 2) return;
   const start = Math.min(t0, pts[0].ts);
   const span = Math.max(60 * 1000, now - start);
-  const maxSpeed = Math.max(2, ...pts.map((p) => Math.max(p.down || 0, p.up || 0))) * 1.15;
+  const maxSpeed = Math.max(0.5, ...pts.map((p) => Math.max(p.down || 0, p.up || 0))) * 1.15;
   const x = (ts) => pad + (W - pad * 2) * (ts - start) / span;
   const y = (v) => pad + (H - pad * 2) * (1 - Math.min(1, (v || 0) / maxSpeed));
   function line(get, color, width) {
@@ -115,9 +118,12 @@ function devicesTable(data) {
         '</div>';
     }
   }
+  const devAge = data.devicesUpdatedAt ? (data.serverNow || Date.now()) - data.devicesUpdatedAt : null;
+  const devNote = devAge === null ? "" :
+    '<p class="nl-hint">آخر تحديث للأجهزة ' + agoText(devAge) + (devAge > 120000 ? ' — سرعات الأجهزة صفر لحد ما يوصل تحديث جديد من الراوتر.' : '') + '</p>';
   return '<section class="nl-card">' +
     '<div class="nl-table-head"><h2>الأجهزة ' + esc(count) + '</h2><span>' + fmtBytes(grand) + '</span></div>' +
-    body + '</section>';
+    devNote + body + '</section>';
 }
 
 function renderStatus(data) {
