@@ -2609,62 +2609,29 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
 
     const orderNumber = createUniqueOrderNumber();
     const pricing = cartPricing();
-    const productBlocks = cart.map(function(line, index) {
+    /* رسالة واتساب مختصرة: المنتج والكمية والإجمالي والمقدم والاسم والهاتف والعنوان بس. */
+    const productLines = cart.map(function(line, index) {
       const item = products.find(function(entry) {
         return String(entry.id) === String(line.id) || (entry._docId !== undefined && String(entry._docId) === String(line.id));
       });
       if (!item) return "";
-      const productUrl = new URL("/product?id=" + encodeURIComponent(item.id), window.location.href).toString();
-      const itemPricing = cartLinePricing(item, line);
-      const price = itemPricing.current;
-      const brand = productBrand(item);
-      const code = item.sku || item.code || item.model || item.partNumber || "";
-      return (index + 1) + ") " + cleanOrderProductName(item.name).slice(0, 160) +
-        (brand ? "\nالماركة: " + brand : "") + (code ? "\nالكود: " + String(code).slice(0, 70) : "") +
-        (itemPricing.percent > 0 ? "\n🔥 عرض ساري - خصم " + arabicDigits(itemPricing.percent) + "٪\nالسعر قبل الخصم: " + money(itemPricing.base) + "\nالسعر بعد الخصم: " + money(price) + (itemPricing.endsAt ? "\nينتهي العرض: " + new Date(itemPricing.endsAt).toLocaleString("ar-EG") : "") : "\nالسعر: " + (price === null ? "عند الاستفسار" : money(price))) +
-        "\nالكمية: " + line.qty +
-        "\nالإجمالي: " + (price === null ? "عند الاستفسار" : money(price * line.qty)) +
-        "\nرابط المنتج: " + productUrl;
+      return (index + 1) + ") " + cleanOrderProductName(item.name).slice(0, 160) + " ×" + line.qty;
     }).filter(Boolean);
-    if (!productBlocks.length || productBlocks.length !== cart.length) {
+    if (!productLines.length || productLines.length !== cart.length) {
       alert("تعذر تحميل بيانات أحد المنتجات. حدّث الصفحة ثم راجع طلبك.");
       return null;
     }
-    const codeLine = pricing.discountKind === "code" ? "كود الخصم: " + pricing.code + "\nقيمة الخصم: " + money(pricing.discountAmount) + "\n" : "";
-    const autoLine = pricing.discountKind === "auto"
-      ? "خصم تلقائى: - " + money(pricing.discountAmount) + (pricing.autoPercent > 0 ? " (" + arabicDigits(pricing.autoPercent) + "٪)" : "") + "\n"
-        + (pricing.code ? "كود " + pricing.code + " مش مطبق: الخصم التلقائى أعلى.\n" : "")
-      : "";
-    /* سطر الشحن في رسالة واتساب: مفيش مبلغ، الشركة هي اللي بتحدده. */
-    const shippingLine = "الشحن يتحدد عند التواصل\n";
-    const depositLine = pricing.pricedCount === pricing.itemCount
-      ? "\nمقدم تأكيد الطلب 50%: " + money(Math.ceil(pricing.total / 2)) + " (إنستا باي 01024787222 / فودافون كاش 01024097414)، والباقي عند الاستلام"
-      : pricing.pricedCount
-        ? "\nمقدم تأكيد الطلب 50% من المنتجات المسعّرة: " + money(Math.ceil(pricing.total / 2)) + " (إنستا باي 01024787222 / فودافون كاش 01024097414)، وباقي المنتجات بعد تأكيد سعرها"
-        : "\nمقدم تأكيد الطلب 50% يتحدد بعد تأكيد الأسعار (إنستا باي 01024787222 / فودافون كاش 01024097414)";
-    const totalText = autoLine + codeLine + shippingLine + (pricing.pricedCount === pricing.itemCount
-      ? "إجمالي المنتجات: " + money(pricing.total)
-      : pricing.pricedCount ? "مجموع المنتجات المسعّرة: " + money(pricing.total) + "\nبعض المنتجات سعرها عند الاستفسار"
-      : "الإجمالي النهائي بعد تأكيد الأسعار") + depositLine;
-    /* الإرسال مدمج: صورة التحويلة والأوردر وبيانات العميل مع بعض في إرسال واحد. */
-    const orderHeader = ["🛒 أوردر جديد من متجر الدولي", "رقم الطلب: " + orderNumber,
-      "عدد المنتجات: " + pricing.itemCount, ""].join("\n");
-    const proofMessage = "🧾 صورة تحويل مقدم الطلب رقم " + orderNumber;
-    const customerMessage = ["👤 بيانات العميل", "رقم الطلب: " + orderNumber,
-      "الاسم: " + customerName, "الهاتف: " + customerPhone, "العنوان: " + customerAddress].join("\n");
-    const rawParts = [];
-    let currentPart = "";
-    productBlocks.forEach(function(block) {
-      const candidate = currentPart ? currentPart + "\n\n" + block : block;
-      if (currentPart && orderHeader.length + candidate.length + 250 > 1800) {
-        rawParts.push(currentPart); currentPart = block;
-      } else currentPart = candidate;
-    });
-    if (currentPart) rawParts.push(currentPart);
-    const messages = rawParts.map(function(part, index) {
-      return orderHeader + "المنتجات — الجزء " + (index + 1) + " من " + rawParts.length + "\n" + part +
-        (index === rawParts.length - 1 ? "\n\n" + totalText + "\nبرجاء تأكيد توفر المنتجات." : "\n\nيتبع الطلب في الجزء التالي.");
-    });
+    const totalLine = pricing.pricedCount === pricing.itemCount
+      ? "الإجمالي: " + money(pricing.total)
+      : pricing.pricedCount ? "الإجمالي (المسعّرة): " + money(pricing.total)
+      : "الإجمالي: عند الاستفسار";
+    const depositLine = pricing.pricedCount
+      ? "المقدم 50%: " + money(Math.ceil(pricing.total / 2))
+      : "المقدم 50%: يتحدد بعد تأكيد الأسعار";
+    const proofMessage = "🧾 صورة تحويل المقدم";
+    const customerMessage = ["الاسم: " + customerName, "الهاتف: " + customerPhone,
+      "العنوان: " + customerAddress].join("\n");
+    const messages = [["🛒 طلب " + orderNumber].concat(productLines, [totalLine, depositLine]).join("\n")];
 
     const orderItems = cart.map(function(line) {
       const item = products.find(function(entry) {
@@ -2688,7 +2655,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       };
     }).filter(Boolean);
 
-    const combinedMessage = proofMessage + "\n\n" + messages.join("\n\n") + "\n\n" + customerMessage;
+    const combinedMessage = proofMessage + "\n" + messages[0] + "\n" + customerMessage;
     return {
       number:orderNumber,
       combinedMessage:combinedMessage,
