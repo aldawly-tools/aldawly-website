@@ -182,3 +182,28 @@ window.addEventListener("scroll",onScroll,{passive:true});
 window.addEventListener("resize",function(){if(pinned){var sp=ensureSpacer();sp.style.height=(header.offsetHeight)+"px";syncSuggestionGap();}},{passive:true});
 settle();
 })();
+
+/* Login entry point: link the floating-circles login page from the site header.
+   The rest of the old site stays exactly as it is. */
+(function(){
+  try{
+    var path=(location.pathname||"").toLowerCase();
+    if(path.indexOf("login.html")>-1||path.indexOf("admin")>-1||path.indexOf("panel")>-1)return;
+    function addLoginLink(){
+      if(document.querySelector(".dawly-account-link"))return true;
+      var host=document.querySelector(".head-actions");
+      if(!host)return false;
+      var a=document.createElement("a");
+      a.className="dawly-account-link";
+      a.href="/login.html";
+      a.textContent="تسجيل الدخول";
+      a.setAttribute("aria-label","تسجيل الدخول");
+      host.appendChild(a);
+      return true;
+    }
+    if(addLoginLink())return;
+    var tries=0;
+    var iv=setInterval(function(){tries++;if(addLoginLink()||tries>20)clearInterval(iv);},300);
+    document.addEventListener("DOMContentLoaded",addLoginLink);
+  }catch(e){}
+})();
