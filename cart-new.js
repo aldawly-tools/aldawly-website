@@ -32,20 +32,20 @@ function syncCounters(){
   var empty=count===0;
   ["cartCount","dawlyDockCartCount"].forEach(function(id){var el=document.getElementById(id);if(!el)return;
     if(el.textContent!==String(count))el.textContent=String(count);
-    el.hidden=empty;el.setAttribute("data-empty",empty?"1":"0")});
+    if(el.hidden!==empty)el.hidden=empty;var de=empty?"1":"0";if(el.getAttribute("data-empty")!==de)el.setAttribute("data-empty",de)});
   var fb=document.getElementById("floatingHomeCartCount");
-  if(fb){var ft=arDig(count);if(fb.textContent!==ft)fb.textContent=ft;fb.hidden=empty;fb.setAttribute("data-empty",empty?"1":"0")}
+  if(fb){var ft=arDig(count);if(fb.textContent!==ft)fb.textContent=ft;if(fb.hidden!==empty)fb.hidden=empty;var fde=empty?"1":"0";if(fb.getAttribute("data-empty")!==fde)fb.setAttribute("data-empty",fde)}
   [].forEach.call(document.querySelectorAll(".qs-badge"),function(b){
     if(b.textContent!==String(count))b.textContent=String(count);
-    b.hidden=empty;b.setAttribute("data-empty",empty?"1":"0")});
+    if(b.hidden!==empty)b.hidden=empty;var bde=empty?"1":"0";if(b.getAttribute("data-empty")!==bde)b.setAttribute("data-empty",bde)});
   var btn=document.getElementById("floatingHomeCart");
   if(btn){
-    btn.setAttribute("data-empty",empty?"1":"0");
-    btn.dataset.fhcCount=String(count);
+    var btnDe=empty?"1":"0";if(btn.getAttribute("data-empty")!==btnDe)btn.setAttribute("data-empty",btnDe);
+    if(btn.dataset.fhcCount!==String(count))btn.dataset.fhcCount=String(count);
     var tot=btn.querySelector(".fhc-total");
     var totalText=(!empty&&priced)?"EGP "+total.toLocaleString("en-US"):"";
     if(tot&&tot.textContent!==totalText)tot.textContent=totalText;
-    if(empty){
+    if(empty&&btn.style.getPropertyValue("display")!=="none"){
       btn.style.setProperty("display","none","important");
       btn.style.setProperty("opacity","0","important");
       btn.style.setProperty("visibility","hidden","important");
@@ -56,7 +56,7 @@ function syncCounters(){
       btn.style.setProperty("visibility","visible","important");
       btn.style.setProperty("pointer-events","auto","important");
     }
-    btn.setAttribute("aria-label",empty?"سلة المشتريات":"سلة المشتريات — "+arDig(count)+" قطعة");
+    var al=empty?"سلة المشتريات":"سلة المشتريات — "+arDig(count)+" قطعة";if(btn.getAttribute("aria-label")!==al)btn.setAttribute("aria-label",al);
   }
  }catch(e){}
  syncing=false;
