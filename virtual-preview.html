@@ -13,8 +13,13 @@
 body{font-family:Cairo,system-ui,sans-serif;background:#7f9aa5;color:#fff;min-height:100dvh}
 .stage{min-height:100dvh;display:grid;place-items:center;background:radial-gradient(900px 600px at 75% 15%,#a8bfc8,#7f9aa5 55%,#68828e);padding:22px}
 .phone{position:relative;width:min(430px,100%);height:min(900px,calc(100dvh - 44px));min-height:640px;border-radius:46px;overflow:hidden;box-shadow:0 35px 80px rgba(10,25,35,.45),0 8px 22px rgba(10,25,35,.35),inset 0 0 0 1px rgba(255,255,255,.35);background:#223}
-.bg{position:absolute;inset:0;background:url("/assets/store-hero.png") center/cover no-repeat;transform:scale(1.03)}
-.shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(238,246,248,.97) 0%,rgba(226,238,242,.90) 20%,rgba(190,205,210,.48) 40%,rgba(55,38,22,.34) 60%,rgba(20,14,9,.80) 100%)}
+.bg{position:absolute;inset:0;transition:opacity .35s,filter .35s;background:url("/assets/store-hero.png") center/cover no-repeat;transform:scale(1.03)}
+.phone.brands .bg{opacity:.32;filter:blur(3px) saturate(.75)}
+.phone.brands .shade{background:linear-gradient(180deg,rgba(240,247,249,.98) 0%,rgba(232,240,243,.94) 35%,rgba(214,224,227,.88) 65%,rgba(190,198,200,.92) 100%)}
+.phone.brands .row{color:var(--ink);text-shadow:none;border-top-color:rgba(16,21,26,.14)}
+.phone.brands .sub{color:#3d4a52;text-shadow:none}
+.phone.brands .glow{opacity:.35}
+.shade{position:absolute;inset:0;transition:background .35s;background:linear-gradient(180deg,rgba(238,246,248,.97) 0%,rgba(226,238,242,.90) 20%,rgba(190,205,210,.48) 40%,rgba(55,38,22,.34) 60%,rgba(20,14,9,.80) 100%)}
 .glow{position:absolute;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle,rgba(255,30,20,.55),transparent 65%);top:34%;left:-90px;filter:blur(8px);pointer-events:none}
 .note{position:absolute;z-index:5;top:14px;inset-inline-start:16px;background:rgba(157,0,0,.78);backdrop-filter:blur(10px);padding:5px 12px;border-radius:999px;font-size:13px;font-weight:700}
 .content{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;padding:max(20px,env(safe-area-inset-top)) 22px 16px}
@@ -34,7 +39,7 @@ body{font-family:Cairo,system-ui,sans-serif;background:#7f9aa5;color:#fff;min-he
 .rows{margin-top:26px}
 .row{display:flex;align-items:center;gap:16px;width:100%;padding:16px 2px;border:0;border-top:1px solid rgba(255,255,255,.28);background:none;color:#fff;text-decoration:none;text-align:right;font-family:inherit;cursor:pointer;text-shadow:0 2px 12px rgba(0,0,0,.55)}
 .row .ic{width:56px;height:56px;flex:0 0 56px;border-radius:50%;display:grid;place-items:center;font-size:26px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(12px)}
-.row .logoic{width:76px;height:56px;flex:0 0 76px;border-radius:16px;background:#fff;border:1px solid rgba(255,255,255,.65);display:grid;place-items:center;overflow:hidden;padding:5px;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.row .logoic{width:104px;height:72px;flex:0 0 104px;border-radius:16px;background:#fff;border:1px solid rgba(255,255,255,.65);display:grid;place-items:center;overflow:hidden;padding:7px;box-shadow:0 10px 24px rgba(0,0,0,.25)}
 .row .logoic img{width:100%;height:100%;object-fit:contain}
 .row h3{font-size:23px;line-height:1.15}
 .row p{font-size:15px;opacity:.92}
@@ -91,7 +96,7 @@ const price=p=>p.price&&!/استفسار/.test(p.price)?esc(p.price):'السعر
 const save=()=>{localStorage.setItem('vp-cart',JSON.stringify(cart));localStorage.setItem('vp-fav',JSON.stringify(fav))};
 const NAV=[['home','⌂','الرئيسية'],['products','▣','المنتجات'],['brands','🔧','الماركات'],['cart','🛒','السلة'],['more','◉','المساعد']];
 function nav(){$('#nav').innerHTML=NAV.map(n=>`<button class="${cur===n[0]?'active':''}" onclick="go('${n[0]}')"><span>${n[1]}</span>${n[2]}${n[0]==='cart'&&cart.length?' ('+cart.reduce((a,c)=>a+c.qty,0)+')':''}</button>`).join('')}
-function go(v,id){cur=v;nav();$('#view').scrollTop=0;({home,products,brands,cart:cartView,more,detail:()=>detail(id),fav:favView}[v]||home)()}
+function go(v,id){cur=v;document.querySelector('.phone').classList.toggle('brands',v==='brands');nav();$('#view').scrollTop=0;({home,products,brands,cart:cartView,more,detail:()=>detail(id),fav:favView}[v]||home)()}
 function home(){$('#view').innerHTML=`
 <section class="hero"><h1>الدولي</h1><h2>أهلاً بيك</h2><p>عدد أصلية ومستوردة</p>
 <button class="cta" onclick="go('products')">تصفح المنتجات <span>←</span></button><br>
