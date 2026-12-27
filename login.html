@@ -54,6 +54,38 @@ label{display:block;margin-top:9px;font-size:14px;font-weight:900}
 .msg.on{display:block}.msg.good{color:#9ff0b3}.submit[disabled]{opacity:.65;cursor:wait}.hidden{display:none!important}.mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0 2px;padding:5px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2)}.mode-switch button{border:0;border-radius:999px;padding:8px;background:transparent;color:#fff;font:inherit;font-size:14px;font-weight:900;cursor:pointer}.mode-switch button.active{background:linear-gradient(135deg,#ff2a1f,#9d0000)}.text-btn{border:0;background:none;color:#ff8a7a;font:inherit;font-weight:900;cursor:pointer;padding:0}.account-box{text-align:center}.account-box .who{font-size:15px;font-weight:900;line-height:1.7;overflow-wrap:anywhere}.panel{max-height:calc(100dvh - 190px);overflow-y:auto;scrollbar-width:none}.panel::-webkit-scrollbar{display:none}
 @media(max-width:380px){.panel{width:72%;right:12px;padding:16px 15px 13px}.big-name h1{font-size:37px}.arc{width:60px;height:60px;font-size:11.5px}}
 @media(max-height:700px){.panel{top:21.5%}.big-name{top:20px}.field input{min-height:46px}.sub{font-size:12.5px}}
+
+/* sizing fix: fit name, circles and form on a phone screen without overlap */
+.phone{height:auto;min-height:100dvh;overflow:visible}
+.wrap{display:flex;flex-direction:column;align-items:flex-start;height:auto;min-height:100dvh;padding:20px 14px 22px}
+.big-name{position:relative;top:auto;right:auto;max-width:78%}
+.big-name h1{font-size:31px;line-height:1.2}
+.big-sub{font-size:12px;letter-spacing:2.5px;margin-top:6px}
+.rule{margin-top:9px}
+.arc{width:56px;height:56px;font-size:10.5px;white-space:nowrap}
+.arc span{font-size:18px}
+.arc.a1{left:8px;top:118px}.arc.a2{left:8px;top:192px}.arc.a3{left:8px;top:266px}
+.arc.a4{left:8px;top:340px}.arc.a5{left:8px;top:414px}
+.panel{position:relative;top:auto;right:auto;width:calc(100% - 74px);max-width:330px;max-height:none;overflow:visible;margin-top:16px;padding:16px 16px 13px;border-radius:24px}
+.panel h2{font-size:22px}
+.sub{font-size:13px;line-height:1.55}
+label{margin-top:8px;font-size:13px}
+.field input{min-height:48px;padding:11px 14px;font-size:15px;border-radius:15px}
+.field.has-eye input{padding-left:48px}
+.eye{width:36px;height:36px;font-size:15px}
+.mode-switch{margin:8px 0 2px}
+.mode-switch button{padding:9px 4px;font-size:13.5px;white-space:nowrap}
+.row{font-size:12.5px;margin:10px 0 2px}
+.row label{font-size:12.5px}
+.submit{margin-top:11px;padding:12px 16px;font-size:16.5px}
+.links{font-size:12.5px;margin-top:10px}
+@media(max-width:380px){
+ .big-name h1{font-size:28px}
+ .arc{width:52px;height:52px;font-size:10px}
+ .panel{width:calc(100% - 68px);padding:15px 14px 12px}
+ .panel h2{font-size:21px}
+}
+@media(min-width:560px){.phone{height:auto;min-height:min(900px,calc(100dvh - 44px));overflow:hidden}}
 </style>
 </head>
 <body>
@@ -87,7 +119,7 @@ label{display:block;margin-top:9px;font-size:14px;font-weight:900}
         <label for="phoneInput">رقم الموبايل</label>
         <div class="field"><input id="phoneInput" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx"></div>
       </div>
-      <label for="idInput" id="idLabel">رقم الموبايل أو البريد الإلكتروني</label>
+      <label for="idInput" id="idLabel">رقم الموبايل أو البريد</label>
       <div class="field"><input id="idInput" type="email" inputmode="email" autocomplete="email" placeholder="01xxxxxxxxx أو name@email.com"></div>
       <div id="passwordWrap">
         <label for="pwInput">كلمة السر</label>
@@ -156,7 +188,7 @@ function setMode(next){
   $('phoneWrap').classList.toggle('hidden',!signup);
   $('passwordWrap').classList.toggle('hidden',forgot);
   $('loginOptions').classList.toggle('hidden',mode!=='login');
-  $('idLabel').textContent=signup?'البريد الإلكتروني':'رقم الموبايل أو البريد الإلكتروني';
+  $('idLabel').textContent=signup?'البريد الإلكتروني':'رقم الموبايل أو البريد';
   idEl.placeholder=signup?'name@email.com':'01xxxxxxxxx أو name@email.com';
   idEl.autocomplete=signup?'email':'username';
   $('authTitle').textContent=signup?'إنشاء حساب':forgot?'نسيت كلمة السر؟':'تسجيل الدخول';
