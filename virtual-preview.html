@@ -108,7 +108,7 @@ h2.title{font-size:34px;font-weight:900;color:#fff;margin:24px 0 4px;text-shadow
 .phone[data-view="home"] .shade{background:linear-gradient(180deg,rgba(8,6,8,.42),transparent 26%,transparent 52%,rgba(8,6,8,.88) 100%)}
 .phone[data-view="home"] .glow{display:none}
 .big-circle{display:none}
-.big-name{top:56px;bottom:auto;right:24px}.big-name h1{font-size:56px}
+.big-name{top:56px;bottom:auto;right:24px;max-width:320px}.big-name h1{font-size:42px;line-height:1.25}
 
 /* ---- improvements round ---- */
 button,a,input{-webkit-tap-highlight-color:transparent}
@@ -197,7 +197,7 @@ function go(v,id){cur=v;curId=id||null;const h='#'+v+(id?'/'+id:'');if(location.
 function home(){$('#view').innerHTML=`
 <div class="home-circles">
 <div class="big-circle"><div class="big-img" role="img" aria-label="الدولي — عدد أصلية ومستوردة"></div></div>
-<div class="big-name"><h1>الدولي<i>.</i></h1><div class="rule"></div></div>
+<div class="big-name"><h1>الدولى للعدد الاصليه<i>.</i></h1><div class="rule"></div></div>
 <button class="arc a1" onclick="go('home')"><span>⌂</span>الرئيسية</button>
 <button class="arc a2" onclick="go('products')"><span>▣</span>المنتجات</button>
 <button class="arc a3" onclick="go('brands')"><span>🔧</span>الماركات</button>
