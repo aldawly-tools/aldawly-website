@@ -5350,7 +5350,11 @@ function wirePush() {
       let deviceKind = "";
       if (devices && typeof devices.live === "number") {
         if (devices.live > 0) {
-          deviceText = "الإشعارات بتوصل " + devices.live + (devices.live === 1 ? " جهاز." : " أجهزة.");
+          /* «بيوصل ٢ أجهزة» مش كفاية لو الاتنين كمبيوتر والتليفون بطل: بنقولها صريحة. */
+          const liveMobile = (devices.models || []).some(model => /arm|android|iphone|ipad|mobile/i.test(String(model)));
+          deviceText = "الإشعارات بتوصل " + devices.live + (devices.live === 1 ? " جهاز" : " أجهزة") +
+            (liveMobile ? "." : " (كمبيوتر بس — مفيش تليفون بيستلم). اضغط «فعّل الإشعارات على الجهاز ده» من تليفونك.");
+          deviceKind = liveMobile ? "" : "err";
         } else if (devices.tagged > 0) {
           deviceText = "مفيش جهاز بيستلم دلوقتي: " + devices.tagged + " جهاز مسجّل بس كله بطل شغّال. افتح اللوحة من تليفونك واضغط «فعّل الإشعارات على الجهاز ده».";
           deviceKind = "err";
