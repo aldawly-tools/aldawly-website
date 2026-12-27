@@ -263,7 +263,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
         if (placeholder.parentNode) placeholder.parentNode.removeChild(placeholder);
         window.clearInterval(timer);
       };
-      image.src = "/assets/products/thumbs/" + encodeURIComponent(key) + ".webp?retry=" + tries;
+      image.src = "/fb-product-image?id=" + encodeURIComponent(key) + "&retry=" + tries;
     }, 6000);
   }
 
@@ -288,6 +288,11 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
   document.addEventListener("error", function (event) {
     const image = event.target;
     if (!image || image.tagName !== "IMG") return;
+    /* صورة جديدة من الإدارة ممكن ما يكونش ليها مصغّر: أول هاندلر فوق بينقلها
+       للأصل ثم للبروكسي. لو الهاندلر ده اتدخل هنا هيشيل src ويعيد طلب المصغّر
+       المفقود نفسه، فالكارت يفضل فاضي رغم إن الصورة موجودة في الإدارة. */
+    const failedSource = String(image.currentSrc || image.src || "");
+    if (failedSource.indexOf("/assets/products/") >= 0) return;
     if (image.dataset.cloudImage && typeof window.DAWLY_LOAD_PRODUCT_IMAGE === "function") {
       retryCloudImage(image);
       return;

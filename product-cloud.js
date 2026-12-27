@@ -114,7 +114,9 @@ if (!config.apiKey || !config.projectId) {
            الملف الثابت الأول: الـ404 بتاعه ملف ساكن مش استدعاء Function، وهاندلر
            الخطأ في store.js بينقل الصورة للبروكسي لو الملف مش موجود. */
         if (!ids || ids.has(key)) return location.origin + "/assets/products/thumbs/" + encodeURIComponent(key) + ".webp";
-        return location.origin + "/assets/products/thumbs/" + encodeURIComponent(key) + ".webp";
+        /* صورة اتضافت من الإدارة بعد آخر تصدير: مفيش مصغّر ولا ذكر في الفهرس،
+           فالكارت ياخد الأصل على طول بدل مصغّر بيرجع 404. */
+        return location.origin + "/assets/products/" + encodeURIComponent(key) + ".webp";
       });
       imageCache.set(key, pending);
       return pending;
