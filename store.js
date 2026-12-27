@@ -1570,12 +1570,12 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     }
     if (count) {
       var depositText = pricing.pricedCount === pricing.itemCount
-        ? money(Math.ceil(pricing.total / 2))
+        ? money(300)
         : pricing.pricedCount
-          ? money(Math.ceil(pricing.total / 2)) + " + باقي المنتجات بعد تأكيد سعرها"
-          : "يتحدد بعد تأكيد الأسعار";
-      totalBox.innerHTML += '<div class="cart-total-row cart-deposit" style="display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important;gap:12px!important;width:100%!important;direction:rtl!important;padding:7px 0!important"><span>مقدم تأكيد الطلب 50%</span><strong style="white-space:nowrap!important;text-align:left!important;color:#3ddc84!important">' + escapeHtml(depositText) + '</strong></div>' +
-        (pricing.pricedCount === pricing.itemCount ? '<div class="cart-total-row cart-remaining" style="display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important;gap:12px!important;width:100%!important;direction:rtl!important;padding:7px 0!important"><span>المتبقي عند الاستلام</span><strong style="white-space:nowrap!important;text-align:left!important">' + escapeHtml(money(pricing.total - Math.ceil(pricing.total / 2))) + '</strong></div>' : '') +
+          ? money(300)
+          : money(300);
+      totalBox.innerHTML += '<div class="cart-total-row cart-deposit" style="display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important;gap:12px!important;width:100%!important;direction:rtl!important;padding:7px 0!important"><span>مقدم تأكيد الطلب</span><strong style="white-space:nowrap!important;text-align:left!important;color:#3ddc84!important">' + escapeHtml(depositText) + '</strong></div>' +
+        (pricing.pricedCount === pricing.itemCount ? '<div class="cart-total-row cart-remaining" style="display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important;gap:12px!important;width:100%!important;direction:rtl!important;padding:7px 0!important"><span>المتبقي عند الاستلام</span><strong style="white-space:nowrap!important;text-align:left!important">' + escapeHtml(money(Math.max(0, pricing.total - 300))) + '</strong></div>' : '') +
         '<div class="cart-pay-box" style="margin-top:8px;padding:10px 12px;border:1px solid #2a333d;border-radius:10px;line-height:1.8">لتأكيد الطلب حوّل المقدم على:' +
         '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px"><span>إنستا باي: <b dir="ltr">01024787222</b></span><button type="button" class="cart-copy-pay" onclick="navigator.clipboard&&navigator.clipboard.writeText(\'01024787222\');this.textContent=\'اتنسخ ✓\'" style="margin-inline-start:6px;padding:4px 12px;border:0;border-radius:8px;background:#16834a;color:#fff;font-family:inherit;font-weight:900;cursor:pointer">نسخ الرقم</button><a href="https://ipn.eg/S/ycnae3087/instapay/3ZGhaU" target="_blank" rel="noopener" style="margin-inline-start:6px;padding:4px 12px;border-radius:8px;background:#5b2d8e;color:#fff;font-family:inherit;font-weight:900;text-decoration:none">ادفع إنستا باي</a></div>' +
         '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px"><span>فودافون كاش: <b dir="ltr">01024097414</b></span><button type="button" class="cart-copy-pay" onclick="navigator.clipboard&&navigator.clipboard.writeText(\'01024097414\');this.textContent=\'اتنسخ ✓\'" style="margin-inline-start:6px;padding:4px 12px;border:0;border-radius:8px;background:#16834a;color:#fff;font-family:inherit;font-weight:900;cursor:pointer">نسخ الرقم</button><a href="http://vf.eg/vfcash?id=mt&qrId=Jv7yf5" target="_blank" rel="noopener" style="margin-inline-start:6px;padding:4px 12px;border-radius:8px;background:#e60000;color:#fff;font-family:inherit;font-weight:900;text-decoration:none">ادفع فودافون كاش</a></div>' +
@@ -2639,8 +2639,8 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       : pricing.pricedCount ? "الإجمالي (المسعّرة): " + money(pricing.total)
       : "الإجمالي: عند الاستفسار";
     const depositLine = pricing.pricedCount
-      ? "المقدم 50%: " + money(Math.ceil(pricing.total / 2))
-      : "المقدم 50%: يتحدد بعد تأكيد الأسعار";
+      ? "المقدم: " + money(300)
+      : "المقدم: " + money(300);
     const proofMessage = "🧾 صورة تحويل المقدم";
     const customerMessage = ["الاسم: " + customerName, "الهاتف: " + customerPhone,
       "العنوان: " + customerAddress].join("\n");
@@ -2763,7 +2763,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
   let paymentProofFile = null;
   function showPaymentProofStep() {
     const pricing = cartPricing();
-    const deposit = pricing.pricedCount ? money(Math.ceil(pricing.total / 2)) : "يتحدد بعد تأكيد الأسعار";
+    const deposit = money(300);
     let box = document.getElementById("paymentProofStep");
     if (!box) {
       box = document.createElement("div");
@@ -2779,7 +2779,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     }
     { const host2=document.getElementById("checkoutPaymentStep"); if(host2 && box.parentNode!==host2) host2.insertBefore(box, host2.children[1]||null); }
     box.innerHTML =
-      '<strong style="font-size:17px">١) ادفع مقدم تأكيد الطلب 50%: ' + escapeHtml(deposit) + '</strong>' +
+      '<strong style="font-size:17px">١) ادفع مقدم تأكيد الطلب: ' + escapeHtml(deposit) + '</strong>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0">' +
       '<a href="https://ipn.eg/S/ycnae3087/instapay/3ZGhaU" target="_blank" rel="noopener" style="padding:10px 16px;border-radius:10px;background:#5b2d8e;color:#fff;font-weight:900;text-decoration:none">ادفع إنستا باي 01024787222</a>' +
       '<a href="http://vf.eg/vfcash?id=mt&qrId=Jv7yf5" target="_blank" rel="noopener" style="padding:10px 16px;border-radius:10px;background:#e60000;color:#fff;font-weight:900;text-decoration:none">ادفع فودافون كاش 01024097414</a></div>' +
