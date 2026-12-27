@@ -10,7 +10,9 @@ export async function onRequest() {
   try {
     const products = await listProducts();
     const urls = [
-      { loc: ORIGIN + "/", changefreq: "daily", priority: "1.0" },
+      /* "/" is the login door and is noindex, so the homepage Google should index is
+         the shop itself, which lives at /home.html. */
+      { loc: ORIGIN + "/home.html", changefreq: "daily", priority: "1.0" },
       { loc: ORIGIN + "/products", changefreq: "daily", priority: "0.9" },
       { loc: ORIGIN + "/assistant", changefreq: "monthly", priority: "0.6" }
     ];
