@@ -65,6 +65,16 @@ h2.title{font-size:34px;font-weight:900;color:var(--ink);margin:26px 0 4px}
 .card .br{font-size:12px;font-weight:900;color:#ff6b61}
 .card .pr{display:inline-block;color:#c40000;background:#ffe9e8;border:1px solid rgba(225,6,0,.28);border-radius:999px;padding:4px 12px;font-size:19px;line-height:1.35;font-weight:900;margin:6px 0 10px}
 .card .pr.ask{color:#8a4b00;background:#fff3d6;border-color:rgba(180,110,0,.3);font-size:15px}
+
+.card{position:relative}
+.card::before{content:"";position:absolute;inset:6px 8% auto;height:120px;background:radial-gradient(ellipse at center,rgba(255,42,31,.38),rgba(255,42,31,0) 68%);filter:blur(10px);pointer-events:none}
+.card::after{content:"";display:block;height:2px;margin-top:14px;background:linear-gradient(90deg,transparent,rgba(255,42,31,.9),rgba(255,255,255,.65),transparent);box-shadow:0 0 14px rgba(255,42,31,.75)}
+.card img{position:relative;animation:floaty 4.5s ease-in-out infinite}
+.card h4{font-size:16px;font-weight:900;letter-spacing:.1px}
+.card .br{letter-spacing:2px;text-transform:uppercase}
+.card .pr{box-shadow:0 0 18px rgba(225,6,0,.35);backdrop-filter:blur(8px)}
+.card .btn{box-shadow:0 12px 28px rgba(225,6,0,.45),inset 0 1px 0 rgba(255,255,255,.5)}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 .btn{width:100%;padding:10px;border:0;border-radius:999px;background:linear-gradient(135deg,#ff2a1f,var(--teal2));color:#fff;font-family:inherit;font-weight:800;cursor:pointer}
 .btn.ghost{background:rgba(16,21,26,.08);color:var(--ink)}
 .heart{color:#e10600;float:left;background:none;border:0;font-size:20px;cursor:pointer}
