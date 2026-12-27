@@ -191,14 +191,20 @@ settle();
     if(path.indexOf("login.html")>-1||path.indexOf("admin")>-1||path.indexOf("panel")>-1)return;
     function addLoginLink(){
       if(document.querySelector(".dawly-account-link"))return true;
-      var host=document.querySelector(".head-actions");
+      var host=document.querySelector(".head-actions")||document.querySelector("header .hrow")||document.querySelector("header .masthead-grid");
       if(!host)return false;
+      if(!document.getElementById("dawly-account-link-style")){
+        var st=document.createElement("style");st.id="dawly-account-link-style";
+        st.textContent=".dawly-account-link{display:inline-flex;align-items:center;gap:7px;padding:9px 12px;border:1px solid #e11d2e;border-radius:10px;color:#fff!important;background:#e11d2e;font-weight:900;font-size:13px;white-space:nowrap;text-decoration:none}.dawly-account-link:hover{background:#b30f1f}";
+        document.head.appendChild(st);
+      }
       var a=document.createElement("a");
       a.className="dawly-account-link";
       a.href="/login.html";
       a.textContent="تسجيل الدخول";
       a.setAttribute("aria-label","تسجيل الدخول");
-      host.appendChild(a);
+      var before=host.querySelector(".dawly-fav-entry,.cartbtn,.cart-button");
+      if(before&&host.classList.contains("hrow"))host.insertBefore(a,before);else host.appendChild(a);
       return true;
     }
     if(addLoginLink())return;
