@@ -1286,7 +1286,9 @@ function productImageUrls(product) {
 }
 function buildProductSitemap(products) {
   const fixed = [
-    SITE + "/",
+    /* "/" is the login door and is noindex, so the homepage Google should index is the shop
+       at /home.html; listing "/" here would keep pointing the crawler at the login screen. */
+    SITE + "/home.html",
     SITE + "/products",
     SITE + "/assistant",
     SITE + "/brands",
