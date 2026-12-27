@@ -3681,7 +3681,9 @@ async function handleBundleSignals(request, env) {
 const CUSTOMER_COOKIE = "dawly_customer_session";
 const CUSTOMER_SESSION_MS = 30 * 24 * 60 * 60 * 1000;
 const CUSTOMER_SHORT_SESSION_MS = 12 * 60 * 60 * 1000;
-const CUSTOMER_PBKDF2_ITERATIONS = 120000;
+/* Cloudflare Workers rejects PBKDF2 above 100,000 iterations, so this is the
+   platform maximum; 120,000 passed local tests but failed every live signup. */
+const CUSTOMER_PBKDF2_ITERATIONS = 100000;
 let customerTablesReady = null;
 
 function customerDb(env) {
@@ -3752,7 +3754,7 @@ async function verifyCustomerPassword(password, stored) {
   try {
     const parts = String(stored || "").split("$");
     if (parts.length !== 4 || parts[0] !== "pbkdf2-sha256") return false;
-    const iterations = Math.max(10000, Math.min(600000, Number(parts[1]) || 0));
+    const iterations = Math.max(10000, Math.min(CUSTOMER_PBKDF2_ITERATIONS, Number(parts[1]) || 0));
     const expected = base64ToBytes(parts[3]);
     const actual = await customerPasswordHash(password, base64ToBytes(parts[2]), iterations);
     if (actual.length !== expected.length) return false;
