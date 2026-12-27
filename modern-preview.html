@@ -133,7 +133,7 @@ h1 em,h2 em{font-style:normal;background:linear-gradient(90deg,var(--red),#ff7a4
 .noimg{display:grid;place-items:center;gap:6px;padding:18px;text-align:center;color:#7b8b97;font-size:15px;font-weight:900;line-height:1.6}.noimg b{font-size:42px;line-height:1}.numInline{direction:ltr;unicode-bidi:embed;white-space:nowrap}.secHead>div{min-width:0}.offersHero p,.secHead p{overflow-wrap:break-word}.blogo b{text-transform:uppercase;letter-spacing:.08em;text-align:center;line-height:1.35;overflow-wrap:anywhere}
 .offerBadge{position:absolute;bottom:13px;inset-inline-start:13px;z-index:2;padding:6px 13px;border-radius:999px;background:linear-gradient(90deg,var(--red),#ff7a45);color:#fff;font-size:12px;font-weight:950;box-shadow:0 12px 26px #e3061345}
 .offersHero{position:relative;overflow:hidden;border-radius:36px;padding:38px;color:#fff;background:radial-gradient(640px 340px at 92% 0%,#ffb70366,transparent 60%),radial-gradient(560px 320px at 0% 110%,#0a9aa866,transparent 60%),linear-gradient(150deg,#8f0410,#e30613 55%,#b00510);box-shadow:0 28px 58px #e3061340;isolation:isolate}
-.offersHero:before{content:"OFFER";position:absolute;z-index:0;inset-inline-end:14px;top:14px;font-size:clamp(52px,8vw,96px);font-weight:950;letter-spacing:.04em;color:#ffffff42;line-height:1;pointer-events:none}
+.offersHero:before{content:"OFFER";position:absolute;z-index:0;inset-inline-end:14px;top:14px;font-size:clamp(52px,8vw,96px);font-weight:950;letter-spacing:.04em;color:#ffffff2e;line-height:1;pointer-events:none}
 .offersHero>*{position:relative;z-index:1}
 .offerWord{display:inline-block;margin-inline-start:8px;padding:5px 14px;border-radius:999px;background:#ffd166;color:#7a1c00;font-size:13px;font-weight:950;letter-spacing:.14em;vertical-align:middle;box-shadow:0 10px 22px #00000033}
 .offersHero h2{margin:12px 0 8px;font-size:clamp(32px,4.6vw,54px);font-weight:950;line-height:1.15}
@@ -275,12 +275,15 @@ select.sel{padding:0 18px;min-height:52px;border-radius:999px;background:#fff;bo
  .modal{padding:10px}.modalBox{padding:44px 18px 20px;border-radius:26px}
  .foot{padding:34px 20px}.sum{padding:22px 18px}
  .search{min-width:100%}
+ .heroSearch{padding:6px}.heroSearch input{padding:0 10px;font-size:14.5px}.heroSearch button{padding:12px 18px}
+ .steps span{min-height:42px}
+ .offersHero:before{top:8px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
 </style>
 </head>
 <body>
-<div class="preview"><div>معاينة افتراضية&nbsp;<span>— نسخة مصلّحة + عروض أسبوعية</span></div><a href="/home.html">الموقع الحالي</a></div>
+<div class="preview"><div>معاينة افتراضية — <span>نسخة مصلّحة + عروض أسبوعية</span></div><a href="/home.html">الموقع الحالي</a></div>
 <header class="top"><div class="topin">
 <a class="logo" href="#/">الدولي<i>.</i><small>ORIGINAL TOOL</small></a>
 <nav class="nav" id="nav"></nav>
@@ -355,7 +358,13 @@ const prodsAr=n=>n===1?'منتج واحد':n===2?'منتجان':n+' '+countAr(n,
 const toolsOriginalAr=n=>n===1?'أداة واحدة أصلية':n===2?'أداتان أصليتان':toolsAr(n)+' أصلية';
 const piecesAr=n=>n===1?'قطعة واحدة':n===2?'قطعتان':n+' '+countAr(n,'قطعة','قطعتان','قطع','قطعة');
 function waProductText(p,offer){return (offer?'أهلاً الدولي، عاوز عرض الأسبوع على: ':'أهلاً الدولي، عاوز أستفسر عن: ')+cleanText(p.name)+(p.barcode?'\nالكود: '+p.barcode:'')+'\n'+location.origin+'/product?id='+p.id}
-const cleanDesc=d=>cleanText(d).split(/\n+/).filter(l=>!/^\s*[•\-]\s*(الماركة|ماركة)(\s|:|$)/.test(l)).join('\n').trim();
+const cleanDesc=d=>{const lines=cleanText(d).split(/\n+/).map(l=>l.trim()).filter(Boolean);const out=[];
+ for(let i=0;i<lines.length;i++){const l=lines[i];
+  if(/^[•\-*]\s*(الماركة|ماركة)\s*:?\s*$/.test(l)||/^(الماركة|ماركة)\s*:?\s*$/.test(l)){if(lines[i+1]&&!/^[•\-*]/.test(lines[i+1])&&lines[i+1].split(/\s+/).length<=2)i++;continue}
+  if(/^[•\-*]\s*(الماركة|ماركة)\s*:/.test(l))continue;
+  out.push(l)}
+ return out.join('\n').trim()};
+const descIntro=d=>{const t=cleanDesc(d);if(!t)return'';const first=t.split('\n').find(l=>!/^[•\-*]/.test(l));return first||t};
 const isOffer=p=>{try{if(!offerIds)weeklyOffers(12);return !!offerIds&&offerIds.has(p.id)}catch(e){return false}};
 const WAICON='<svg viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.4A8.5 8.5 0 1 1 21 11.5z"/></svg>';
 function pcard(p,offer){const off=offer===true||isOffer(p);return `<article class="pcard">
@@ -372,8 +381,8 @@ window.quickView=(e,id)=>{e.preventDefault();e.stopPropagation();const p=byId(id
  <div class="qgrid"><div class="qimg">${imgTag(p)}</div>
  <div><span class="kicker"><i></i>${esc(brandName(p.brand)||'الدولي')} — ${esc((CATS.find(c=>c.key===p.catGroup)||{}).name||p.catGroup||'')}</span>
  <h2 style="margin:12px 0 10px;font-size:27px;font-weight:950;line-height:1.4">${esc(cleanText(p.name))}</h2>
- <span class="dprice">${esc(p.price||'السعر عند الاستفسار')}</span>${isOffer(p)?'<span class="offerTag">OFFER · عرض الأسبوع</span><span class="offerNote">سعر العرض بيتأكد على واتساب</span>':''}
- ${cleanDesc(p.desc)?`<p style="color:#43535f;line-height:1.9;font-weight:650;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden">${esc(cleanDesc(p.desc))}</p>`:''}
+ <span class="dprice">${esc(p.price||'السعر عند الاستفسار')}</span>${isOffer(p)?'<span class="offerTag">OFFER</span><span class="offerNote">سعر العرض بيتأكد على واتساب</span>':''}
+ ${cleanDesc(p.desc)?`<p style="color:#43535f;line-height:1.9;font-weight:650;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden">${esc(cleanDesc(p.desc))}</p>`:''}
  <div class="dbtns"><button type="button" class="btn red" onclick="addCart(event,${p.id})">ضيف للسلة</button>
  <a class="btn dark" href="#/product/${p.id}" onclick="closeQuick()">شوف التفاصيل</a></div>
  <div class="deposit"><small>مقدم تأكيد الطلب</small><b>300 جنيه</b><span>والباقي عند الاستلام</span></div></div></div>`;
@@ -431,7 +440,7 @@ function offersHero(){const[d,h,m,sec]=cdParts();return `<section class="offersH
  <span class="kicker"><i></i>عروض أسبوعية من الدولي</span>
  <h2>عروض الأسبوع</h2>
  <p>مختارات الأسبوع من الأدوات الأصلية — اسأل على سعر العرض على واتساب، ومقدم تأكيد الطلب 300 جنيه والباقي عند الاستلام.</p>
- <div class="countdown"><span class="cdLabel">العرض شغال لحد آخر الأسبوع — باقي:</span>
+ <div class="countdown"><span class="cdLabel">باقي على نهاية العرض:</span>
  <span class="cdBox"><b id="cdD">${d}</b><span>يوم</span></span>
  <span class="cdBox"><b id="cdH">${h}</b><span>ساعة</span></span>
  <span class="cdBox"><b id="cdM">${m}</b><span>دقيقة</span></span>
@@ -468,7 +477,7 @@ function home(){const feat=P.filter(p=>p.featured&&imgId(p));const heroList=(fea
    <div class="stat"><b>300 ج</b><span>مقدم تأكيد الطلب</span></div></div>
   </div>
   <div class="heroVisual">
-   <span class="heroTag">منتجات <b>أصلية</b> — من الدولي</span>
+   <span class="heroTag"><b>منتجات أصلية</b> — من الدولي</span>
    <a class="heroMain" id="heroLink" href="#/product/${hp?hp.id:''}">${hp?`<img id="heroImg" decoding="async" fetchpriority="high" src="${thumb(hp)}" srcset="${thumb(hp)} 420w, ${full(hp)} 900w" sizes="(max-width:1060px) 90vw, 560px" alt="${esc(cleanText(hp.name))}" onerror="imgFallback(this,'${thumb(hp)}','${full(hp)}')">`:''}</a>
    <div class="floatChip chipA"><span class="dot">✓</span><div>منتجات أصلية<small>ماركات عالمية مضمونة</small></div></div>
    <div class="floatChip chipB"><span class="dot">300</span><div>مقدم تأكيد الطلب<small>والباقي عند الاستلام</small></div></div>
@@ -565,8 +574,8 @@ function product(id){const p=byId(id);if(!p){app.innerHTML='<div class="empty"><
   <div class="gal"><div class="gmain" id="gmain">${ids.length?`<img decoding="async" src="${full(p,ids[0])}" alt="${esc(cleanText(p.name))}" onerror="this.onerror=null;this.src='/assets/products/thumbs/${encodeURIComponent(ids[0])}.webp'">`:'<span class="noimg"><b>🔧</b>الصورة قريبًا</span>'}</div>
   ${ids.length>1?`<div class="gthumbs">${ids.map((im,i)=>`<button class="${i===0?'on':''}" onclick="galImg(this,'${esc(im)}')"><img loading="lazy" src="/assets/products/thumbs/${encodeURIComponent(im)}.webp" onerror="this.src='/assets/products/${encodeURIComponent(im)}.webp'" alt=""></button>`).join('')}</div>`:''}</div>
   <div class="dinfo"><span class="kicker"><i></i>${esc(brandName(p.brand)||'الدولي')} — ${esc((CATS.find(c=>c.key===p.catGroup)||{}).name||p.catGroup||'')}</span>
-   <h1>${esc(cleanText(p.name))}</h1><span class="dprice">${esc(p.price||'السعر عند الاستفسار')}</span>${isOffer(p)?'<span class="offerTag">OFFER · عرض الأسبوع</span><span class="offerNote">سعر العرض بيتأكد على واتساب</span>':''}
-   ${cleanDesc(p.desc)?`<p class="ddesc">${esc(cleanDesc(p.desc))}</p>`:''}
+   <h1>${esc(cleanText(p.name))}</h1><span class="dprice">${esc(p.price||'السعر عند الاستفسار')}</span>${isOffer(p)?'<span class="offerTag">OFFER</span><span class="offerNote">سعر العرض بيتأكد على واتساب</span>':''}
+   ${cleanDesc(p.desc)?`<p class="ddesc">${esc(specs.length?descIntro(p.desc):cleanDesc(p.desc))}</p>`:''}
    ${specs.map(r=>`<div class="spec"><b>${esc(cleanText(r.label))}</b><span>${esc(cleanText(r.value))}</span></div>`).join('')}
    ${p.barcode?`<div class="spec"><b>كود المنتج</b><span>${esc(p.barcode)}</span></div>`:''}
    <div class="dbtns"><span class="qty"><button onclick="qtyCh(-1)">−</button><b id="qtyN">1</b><button onclick="qtyCh(1)">+</button></span>
