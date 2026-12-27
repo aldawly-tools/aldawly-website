@@ -5334,8 +5334,34 @@ function wirePush() {
         : answer
           ? "OneSignal رفضت المفتاح (رد " + answer + ") — اعمل مفتاح جديد والصقه هنا."
           : "معرفتش أسأل OneSignal دلوقتي.";
-      say(status, "مفتاح محفوظ بيبدأ بـ " + String(data.keyPrefix || "") + "… — " + verdict);
-      pushStatus.cached = { text: "مفتاح محفوظ بيبدأ بـ " + String(data.keyPrefix || "") + "… — " + verdict, kind: "" };
+      /* The key being accepted does not mean a phone is listening: OneSignal takes the
+         notification and delivers it to nothing when no live device carries the tag. So the
+         card says how many devices actually receive it, in words he can act on. */
+      let devices = null;
+      try {
+        const subs = await fetchWithTimeout("/api/admin/onesignal-key?diag=1&subs=1", {
+          cache: "no-store",
+          headers: { accept: "application/json", authorization: "Bearer " + await token() }
+        }, 9000);
+        const subsData = await subs.json().catch(() => ({}));
+        devices = subsData && subsData.devices || null;
+      } catch (_) { devices = null; }
+      let deviceText = "";
+      let deviceKind = "";
+      if (devices && typeof devices.live === "number") {
+        if (devices.live > 0) {
+          deviceText = "الإشعارات بتوصل " + devices.live + (devices.live === 1 ? " جهاز." : " أجهزة.");
+        } else if (devices.tagged > 0) {
+          deviceText = "مفيش جهاز بيستلم دلوقتي: " + devices.tagged + " جهاز مسجّل بس كله بطل شغّال. افتح اللوحة من تليفونك واضغط «فعّل الإشعارات على الجهاز ده».";
+          deviceKind = "err";
+        } else {
+          deviceText = "مفيش جهاز مفعّل للإشعارات. اضغط «فعّل الإشعارات على الجهاز ده» من تليفونك مرة واحدة.";
+          deviceKind = "err";
+        }
+      }
+      const line = "مفتاح محفوظ بيبدأ بـ " + String(data.keyPrefix || "") + "… — " + verdict + (deviceText ? " " + deviceText : "");
+      say(status, line, deviceKind);
+      pushStatus.cached = { text: line, kind: deviceKind };
       pushStatus.at = Date.now();
     } catch (error) {
       say(status, "تعذر قراءة حالة الإشعارات.");

@@ -2180,31 +2180,31 @@ async function handleOneSignalKey(request, env) {
     if (admin.error) return visitJson({ error: admin.error }, admin.status, request);
     if (!storedKey) return visitJson({ configured: false }, 200, request);
     if (url.searchParams.get("subs") === "1") {
-      /* Read-only: what OneSignal actually holds for this app, so the admin card and
-         the send result can be checked against reality instead of a local label. */
-      let list;
+      /* Read-only: the real device list, from OneSignal's players endpoint (the newer
+         /apps/{id}/subscriptions path answers 404 for this app). Summarised so the panel can
+         say whether any device actually receives a push, not only that the key works. */
+      let devices;
       try {
-        const response = await fetch("https://api.onesignal.com/apps/" + encodeURIComponent(PUSH_APP_ID) + "/subscriptions?limit=20", {
+        const response = await fetch("https://api.onesignal.com/players?app_id=" + encodeURIComponent(PUSH_APP_ID) + "&limit=50", {
           headers: { authorization: "Key " + storedKey },
           signal: AbortSignal.timeout(10000)
         });
         const data = await response.json().catch(() => ({}));
-        const subs = Array.isArray(data.subscriptions) ? data.subscriptions : [];
-        list = {
+        const players = Array.isArray(data.players) ? data.players : [];
+        const tagged = players.filter(item => item && item.tags && String(item.tags.store_admin) === "true");
+        const live = tagged.filter(item => item.invalid_identifier !== true && item.invalid_identifier !== "true");
+        devices = {
           status: response.status,
-          total: data.total_count === undefined ? subs.length : data.total_count,
-          sample: subs.slice(0, 10).map((item) => ({
-            id: String(item.id || "").slice(0, 8),
-            type: item.type || null,
-            enabled: item.enabled === undefined ? null : item.enabled,
-            tags: item.tags || null,
-            lastActive: item.last_active || null
-          }))
+          total: data.total_count === undefined ? players.length : data.total_count,
+          tagged: tagged.length,
+          live: live.length,
+          dead: tagged.length - live.length,
+          models: live.slice(0, 6).map(item => String(item.device_model || item.device_os || "").slice(0, 24))
         };
       } catch (error) {
-        list = { error: safeErrorMessage(error) };
+        devices = { error: safeErrorMessage(error) };
       }
-      return visitJson({ configured: true, appId: PUSH_APP_ID, subscriptions: list }, 200, request);
+      return visitJson({ configured: true, appId: PUSH_APP_ID, devices }, 200, request);
     }
     if (url.searchParams.get("logs") === "1") {
       let logs = [];
