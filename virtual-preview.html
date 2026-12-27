@@ -240,6 +240,22 @@ html[dir="ltr"] .row{text-align:left}
 html[dir="ltr"] .big-name{text-align:left}
 html[dir="ltr"] .big-name .big-sub::before{margin-right:0;margin-left:0}
 html[dir="ltr"] .topsearch{padding:4px 18px 4px 8px}
+
+.home-sec{margin:26px 2px 0}.sec-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 12px}.sec-head h3{margin:0;font-size:21px;font-weight:900}.sec-head button,.sec-head a{background:none;border:0;color:#ff6b5e;font:inherit;font-weight:800;font-size:13px;cursor:pointer;text-decoration:none}
+.catgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.catbtn{text-align:start;background:rgba(22,22,26,.78);border:1px solid var(--line);color:#fff;border-radius:18px;padding:16px;font:inherit;cursor:pointer;backdrop-filter:blur(10px)}.catbtn b{display:block;font-size:16px}.catbtn span{color:var(--muted);font-size:12px}
+.hscroll{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 14px;scroll-snap-type:x mandatory}.hscroll .card{flex:0 0 168px;scroll-snap-align:start}
+.kitbtn{flex:0 0 auto;background:linear-gradient(135deg,rgba(214,0,0,.9),rgba(120,0,0,.85));border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:999px;padding:13px 18px;font:inherit;font-weight:900;cursor:pointer}
+.svcgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.svc{display:block;text-decoration:none;background:rgba(22,22,26,.8);border:1px solid var(--line);color:#fff;border-radius:18px;padding:16px;font:inherit;text-align:start;cursor:pointer;width:100%}.svc b{display:block;font-size:16px;margin-top:6px}.svc span{color:var(--muted);font-size:12px}.svc .ic2{font-size:24px}
+.disc{position:absolute;top:10px;inset-inline-start:10px;background:#d60000;color:#fff;font-weight:900;font-size:12px;border-radius:999px;padding:4px 9px;z-index:2}
+.avail{font-size:12px;font-weight:800;color:#35d07f}.avail.out{color:#ff8a7a}
+.gallery{display:flex;gap:8px;justify-content:center;margin:10px 0}.gallery button{width:58px;height:58px;border-radius:50%;overflow:hidden;border:2px solid var(--line);background:#fff;padding:0;cursor:pointer}.gallery button.on{border-color:#e60000}.gallery img{width:100%;height:100%;object-fit:contain}
+.spec{width:100%;border-collapse:collapse;font-size:14px}.spec td{padding:9px 4px;border-bottom:1px solid var(--line);vertical-align:top}.spec td:first-child{color:var(--muted);font-weight:800;width:38%}
+.video{width:100%;aspect-ratio:16/9;border:0;border-radius:18px;background:#000}
+.field select,.sel{width:100%;background:rgba(22,22,26,.9);border:1px solid var(--line);color:#fff;border-radius:14px;padding:14px;font:inherit;margin:6px 0 14px}
+.lbl2{display:block;font-weight:900;margin-top:8px}
+.footer{margin:30px 2px 6px;padding:20px;border-radius:20px;background:rgba(10,10,12,.82);border:1px solid var(--line);color:var(--muted);font-size:13px;line-height:1.9}.footer b{color:#fff;font-size:17px}.footer a{color:#ff8a7a;text-decoration:none;font-weight:800}
+.micbtn{background:none;border:0;color:#fff;font-size:18px;cursor:pointer;padding:4px}
+.scanvideo{width:100%;border-radius:20px;background:#000;aspect-ratio:4/3;object-fit:cover}
 </style>
 </head>
 <body>
@@ -248,7 +264,7 @@ html[dir="ltr"] .topsearch{padding:4px 18px 4px 8px}
 <div class="note" id="note">معاينة افتراضية — الموقع كله</div>
 <div class="content">
 <header class="top"><button class="icon" id="menubtn" onclick="go('more')" aria-label="المساعد">☰</button><button class="brand" id="brandbtn" onclick="go('home')" aria-label="الرئيسية">الدولي<i>.</i></button><button class="langbtn" id="langbtn" onclick="toggleLang()" aria-label="English">EN</button><button class="icon" id="searchbtn" onclick="go('products');setTimeout(()=>document.querySelector('#topq')?.focus(),60)" aria-label="بحث">⌕</button></header>
-<label class="topsearch"><span>⌕</span><input id="topq" type="search" placeholder="دوّر على أداة أو ماركة…" aria-label="بحث" oninput="topSearch(this.value)"><button class="clearq" id="clearq" type="button" aria-label="مسح البحث" onclick="clearSearch()">×</button></label>
+<label class="topsearch"><span>⌕</span><input id="topq" type="search" placeholder="دوّر على أداة أو ماركة…" aria-label="بحث" oninput="topSearch(this.value)"><button class="micbtn" type="button" aria-label="بحث صوتي" onclick="voiceSearch()">🎙</button><button class="clearq" id="clearq" type="button" aria-label="مسح البحث" onclick="clearSearch()">×</button></label>
 <div class="view" id="view"></div>
 <a class="wa-float" href="https://wa.me/201024787222" target="_blank" rel="noopener" aria-label="كلمنا على واتساب"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1.1 2.2 1.4 2.5 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2z"/></svg><span id="wafloatlabel">واتساب</span></a>
 <button class="totop" id="totop" aria-label="الصعود لفوق" onclick="document.querySelector('#view').scrollTo({top:0,behavior:'smooth'})">↑</button><div class="toast" id="toast" role="status" aria-live="polite"></div><nav class="nav" id="nav"></nav>
@@ -272,7 +288,7 @@ name:'الاسم',phone:'رقم الموبايل',address:'العنوان وال
 writeName:'اكتب الاسم',writePhone:'اكتب رقم موبايل صحيح',writeAddress:'اكتب العنوان والمحافظة',uploadProofFirst:'ارفع صورة تحويل المقدم الأول',
 orderTitle:'طلب جديد من الدولي',orderTotal:'الإجمالي: ',orderDeposit:'المقدم: ',orderRemainder:'الباقي عند الاستلام: ',orderName:'الاسم: ',orderPhone:'الهاتف: ',orderAddress:'العنوان: ',chooseWa:'اختار واتساب لإرسال الطلب',proofAttached:'صورة التحويل مرفقة في المحادثة',sendProofWa:'ابعت صورة التحويل في واتساب',
 askTool:'اسألنا عن أي أداة',allBrands:'كل الماركات الأصلية',aboutTitle:'عن الدولي',aboutText:'عدد أصلية ومستوردة، ألماني أصلي. الشحن لكل محافظات مصر، ومقدم تأكيد الطلب 300 جنيه والباقي عند الاستلام.',installTitle:'تثبيت التطبيق',installText:'من قائمة المتصفح اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».',
-loadFail:'المنتجات ما اتحمّلتش، جرّب تاني',loadFailShort:'المنتجات ما اتحمّلتش',tryAgain:'جرّب تاني'},
+categories:'الأقسام',seeAll:'شوف الكل ←',tradeKits:'أطقم الحرف',kitSub:'طقم جاهز لكل حرفة',featured:'منتجات مميزة',recentSec:'المنتجات التي شاهدتها',clearHistory:'مسح السجل',youtube:'شوف شغلنا على يوتيوب',youtubeSub:'فيديوهات قصيرة عن العدد الأصلية والورشة',services:'خدمات الدولي السريعة',callStore:'اتصال بالمتجر',support:'الدعم الفني',advisor:'مساعد اختيار العدد',advisorSub:'اختار العِدّة المناسبة لشغلك',scan:'ماسح الباركود',scanSub:'امسح باركود القطعة واعرف تفاصيلها',notifications:'إشعارات العروض',facebook:'صفحة الدولي على فيسبوك',specs:'المواصفات',video:'فيديو المنتج',available:'متوفر',unavailable:'غير متوفر حالياً',discount:'خصم',code:'الكود',category:'القسم',voiceSearch:'بحث صوتي',payLink:'رابط الدفع',shippingInfo:'الشحن والدفع',shippingText:'الشحن لكل محافظات مصر، والدفع متاح بطرق سهلة ومريحة. تفاصيل الطلب والدفع والشحن على واتساب.',quickLinks:'روابط سريعة',contactUs:'تواصل معنا',waOrders:'طلبات واتساب',call:'اتصال',job:'هتستخدم الأداة في إيه؟',material:'هتشتغل على خامة إيه؟',usage:'معدل الاستخدام',power:'نوع التشغيل',budget:'الميزانية التقريبية (اختياري)',recommend:'اعرض الترشيح',recTitle:'ترشيحات من كتالوج الدولي',recNote:'الترشيح إرشادي، والسعر والتوفر النهائي يؤكدهما فريق الدولي قبل الطلب.',sendAdvisorWa:'ابعت احتياجك على واتساب',scanManual:'ابحث برقم الباركود أو الكود',startCam:'تشغيل الكاميرا',stopCam:'إيقاف الكاميرا',scanReady:'وجّه الكاميرا إلى الباركود',scanNoCam:'الكاميرا أو المسح مش متاح في المتصفح ده، ابحث بالرقم يدوياً أو افتح ماسح الدولي.',openScanner:'افتح ماسح الدولي',searchBtn:'بحث',noScanResult:'مفيش منتج بالرقم ده، اسألنا على واتساب.',installAndroid:'تثبيت على أندرويد',installIphone:'تثبيت على آيفون',sortNew:'الأحدث',featuredOnly:'المميزة بس',kitElectric:'كهرباء',kitPlumb:'سباكة',kitWood:'نجارة',kitMech:'ميكانيكا وورش',kitOrder:'اطلب طقم حرفتك على واتساب',loadFail:'المنتجات ما اتحمّلتش، جرّب تاني',loadFailShort:'المنتجات ما اتحمّلتش',tryAgain:'جرّب تاني'},
 en:{note:'Virtual preview — the whole site',phoneAria:'Virtual preview of the whole Aldawly site',brand:'Aldawly',home:'Home',products:'Products',brands:'Brands',cart:'Cart',assistant:'Assistant',whatsapp:'WhatsApp',fav:'Favorites',search:'Search',clearSearch:'Clear search',searchPh:'Search for a tool or brand…',waLabel:'Chat with us on WhatsApp',totop:'Back to top',langBtn:'عربي',langAria:'العربية',title:'Aldawly — Virtual preview of the whole site',
 homeName1:'Aldawly',homeName2:'Original Tools',homeAria:'Aldawly — original imported tools',
 priceAsk:'Price on request',addCart:'Add to cart',loadingProducts:'Loading products…',productWord:'products',searchResult:'results for',all:'All',sort:'Sort:',sortDefault:'Default',sortName:'Name',sortLow:'Lowest price',sortHigh:'Highest price',pricedOnly:'Priced only',recent:'Recently viewed',noMatch:'No matching products',askWaAbout:'Ask on WhatsApp about',showMore:'Show more',remaining:'left',lookingFor:"I'm looking for: ",
@@ -288,7 +304,7 @@ name:'Name',phone:'Mobile number',address:'Address and governorate',clearCart:'E
 writeName:'Enter your name',writePhone:'Enter a valid mobile number',writeAddress:'Enter address and governorate',uploadProofFirst:'Upload the deposit transfer photo first',
 orderTitle:'New order from Aldawly',orderTotal:'Total: ',orderDeposit:'Deposit: ',orderRemainder:'Remaining on delivery: ',orderName:'Name: ',orderPhone:'Phone: ',orderAddress:'Address: ',chooseWa:'Choose WhatsApp to send the order',proofAttached:'Transfer photo attached in the chat',sendProofWa:'Send the transfer photo on WhatsApp',
 askTool:'Ask us about any tool',allBrands:'All original brands',aboutTitle:'About Aldawly',aboutText:'Original imported tools, genuine German. Shipping across Egypt, with a 300 EGP order confirmation deposit and the rest on delivery.',installTitle:'Install the app',installText:'From the browser menu choose “Install app” or “Add to Home screen”.',
-loadFail:'Products did not load, try again',loadFailShort:'Products did not load',tryAgain:'Try again'}};
+categories:'Categories',seeAll:'See all →',tradeKits:'Trade kits',kitSub:'A ready kit for every trade',featured:'Featured products',recentSec:'Recently viewed',clearHistory:'Clear history',youtube:'Watch us on YouTube',youtubeSub:'Short videos about original tools and the workshop',services:'Aldawly quick services',callStore:'Call the store',support:'Technical support',advisor:'Tool advisor',advisorSub:'Choose the right tool for your job',scan:'Barcode scanner',scanSub:'Scan a part barcode to see its details',notifications:'Offer notifications',facebook:'Aldawly on Facebook',specs:'Specifications',video:'Product video',available:'Available',unavailable:'Currently unavailable',discount:'Off',code:'Code',category:'Category',voiceSearch:'Voice search',payLink:'Payment link',shippingInfo:'Shipping & payment',shippingText:'Shipping across Egypt, with easy payment options. Order, payment and shipping details on WhatsApp.',quickLinks:'Quick links',contactUs:'Contact us',waOrders:'WhatsApp orders',call:'Call',job:'What will you use the tool for?',material:'What material?',usage:'How often?',power:'Power type',budget:'Approximate budget (optional)',recommend:'Show recommendations',recTitle:'Recommendations from the Aldawly catalog',recNote:'Guidance only; final price and availability are confirmed by the Aldawly team before ordering.',sendAdvisorWa:'Send your needs on WhatsApp',scanManual:'Search by barcode or code',startCam:'Start camera',stopCam:'Stop camera',scanReady:'Point the camera at the barcode',scanNoCam:'Camera scanning is not available in this browser; search by number or open the Aldawly scanner.',openScanner:'Open Aldawly scanner',searchBtn:'Search',noScanResult:'No product with that number; ask us on WhatsApp.',installAndroid:'Install on Android',installIphone:'Install on iPhone',sortNew:'Newest',featuredOnly:'Featured only',kitElectric:'Electrical',kitPlumb:'Plumbing',kitWood:'Woodwork',kitMech:'Mechanics & workshop',kitOrder:'Order your trade kit on WhatsApp',loadFail:'Products did not load, try again',loadFailShort:'Products did not load',tryAgain:'Try again'}};
 const t=k=>T[lang][k]||k;
 const CATEN={'الكل':'All','العدد اليدوية':'Hand Tools','مستلزمات العدد والورش':'Workshop Supplies','أدوات القياس':'Measuring Tools','العدد الهوائية':'Air Tools','السلامة المهنية':'Safety','العدد الكهربائية':'Power Tools','مفاتيح وأدوات ربط':'Wrenches & Fastening','بنس وقواطع وكماشات':'Pliers & Cutters','عدد يدوية متنوعة':'Assorted Hand Tools','أجهزة قياس متنوعة':'Measuring Devices','تجهيزات ومستلزمات الورش':'Workshop Equipment','ملحقات العدد':'Tool Accessories','بنط وريش تخريم':'Drill Bits','مفكات وأدوات شد':'Screwdrivers','أطقم عدد يدوية':'Hand Tool Sets','عدد هوائية أخرى':'Other Air Tools','معدات الوقاية الشخصية':'Protective Equipment','مطارق ومناشير يدوية':'Hammers & Hand Saws','دباسات ومسدسات هواء':'Air Staplers & Guns','أجهزة القياس الكهربائية':'Electrical Testers','أقراص قطع وتجليخ وصنفرة':'Cutting & Grinding Discs','مناشير كهربائية':'Electric Saws','أجهزة قياس الأبعاد الدقيقة':'Precision Measuring','صواريخ وجلخ وقطع':'Grinders & Cutting','عدد كهربائية':'Power Tools'};
 const catName=c=>lang==='en'?(CATEN[c]||c):c;
@@ -310,7 +326,7 @@ const wa=document.querySelector('.wa-float');if(wa)wa.setAttribute('aria-label',
 const tt=$('#totop');if(tt)tt.setAttribute('aria-label',t('totop'))}
 function toggleLang(){lang=lang==='en'?'ar':'en';localStorage.setItem('vp-lang',lang);applyLang();nav();go(cur,curId)}
 
-let P=[],cat='الكل',q='',shown=80,curId=null,toastTimer,sortBy='default',pricedOnly=false,dq=1,recent=JSON.parse(localStorage.getItem('vp-recent')||'[]'),customer=JSON.parse(localStorage.getItem('vp-customer')||'{}'),cart=JSON.parse(localStorage.getItem('vp-cart')||'[]'),fav=JSON.parse(localStorage.getItem('vp-fav')||'[]'),cur='home';
+let P=[],cat='الكل',q='',shown=80,curId=null,toastTimer,sortBy='default',pricedOnly=false,featuredOnly=false,scanStream=null,dq=1,recent=JSON.parse(localStorage.getItem('vp-recent')||'[]'),customer=JSON.parse(localStorage.getItem('vp-customer')||'{}'),cart=JSON.parse(localStorage.getItem('vp-cart')||'[]'),fav=JSON.parse(localStorage.getItem('vp-fav')||'[]'),cur='home';
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const img=p=>p.imageId?IMG+encodeURIComponent(p.imageId)+'.webp':'';
 const price=p=>p.price&&!/استفسار/.test(p.price)?esc(lang==='en'?String(p.price).replace(/جنيه|ج\.م/g,'EGP'):p.price):t('priceAsk');
@@ -322,7 +338,7 @@ function clearSearch(){const i=$('#topq');i.value='';topSearch('');i.focus()}
 const save=()=>{localStorage.setItem('vp-cart',JSON.stringify(cart));localStorage.setItem('vp-fav',JSON.stringify(fav));localStorage.setItem('vp-recent',JSON.stringify(recent))};
 const NAV=[['home','⌂','home'],['products','▣','products'],['brands','🔧','brands'],['cart','🛒','cart'],['more','◉','assistant']];
 function nav(){const count=cart.reduce((a,c)=>a+c.qty,0);$('#nav').innerHTML=NAV.map(n=>`<button class="${cur===n[0]?'active':''}" onclick="go('${n[0]}')" aria-label="${t(n[2])}"><span>${n[1]}</span>${t(n[2])}${n[0]==='cart'&&count?`<em class="badge" id="cartbadge">${count}</em>`:''}</button>`).join('')}
-function go(v,id){cur=v;curId=id||null;const h='#'+v+(id?'/'+id:'');if(location.hash!==h)history.pushState(null,'',h);document.querySelector('.phone').dataset.view=v;nav();$('#view').scrollTop=0;({home,products,brands,cart:cartView,more,detail:()=>detail(id),fav:favView}[v]||home)()}
+function go(v,id){if(v!=='scan')stopScan();cur=v;curId=id||null;const h='#'+v+(id?'/'+id:'');if(location.hash!==h)history.pushState(null,'',h);document.querySelector('.phone').dataset.view=v;nav();$('#view').scrollTop=0;({home,products,brands,cart:cartView,more,detail:()=>detail(id),fav:favView,advisor,scan:scanView}[v]||home)()}
 function home(){$('#view').innerHTML=`
 <div class="home-circles">
 <div class="big-circle"><div class="big-img" role="img" aria-label="${t('homeAria')}"></div></div>
@@ -333,22 +349,83 @@ function home(){$('#view').innerHTML=`
 <button class="arc a4" onclick="go('cart')"><span>🛒</span>${t('cart')}</button>
 <a class="arc a5 wa" href="https://wa.me/${WA}"><span>◉</span>${t('whatsapp')}</a>
 <button class="arc a6" onclick="go('more')"><span>✦</span>${t('assistant')}</button>
-</div>`}
-function card(p){return `<article class="card"><button class="heart" aria-label="${t('fav')}" onclick="toggleFav(${p.id})">${fav.includes(p.id)?'♥':'♡'}</button>
+</div>${homeSections()}`}
+
+function homeSections(){if(!P.length)return `<div class="home-sec"><div class="skel"></div></div>`;
+const cats=[...new Set(P.map(p=>p.catGroup).filter(Boolean))];
+const feat=P.filter(p=>p.featured).sort((a,b)=>(a.featuredOrder||0)-(b.featuredOrder||0)).slice(0,10);
+const rec=recent.map(id=>P.find(p=>p.id===id)).filter(Boolean).slice(0,8);
+const brandsTop=[...new Set(P.map(p=>p.brand).filter(Boolean))].slice(0,14);
+const kits=[['kitElectric','كهرباء'],['kitPlumb','سباكة'],['kitWood','نجارة'],['kitMech','ورشة']];
+return `
+${rec.length?`<section class="home-sec"><div class="sec-head"><h3>${t('recentSec')}</h3><button onclick="recent=[];save();home()">${t('clearHistory')}</button></div><div class="hscroll">${rec.map(card).join('')}</div></section>`:''}
+<section class="home-sec"><div class="sec-head"><h3>${t('categories')}</h3><button onclick="cat='الكل';q='';go('products')">${t('seeAll')}</button></div>
+<div class="catgrid">${cats.map(c=>`<button class="catbtn" onclick="cat=decodeURIComponent('${encodeURIComponent(c)}');q='';shown=80;go('products')"><b>${esc(catName(c))}</b><span>${P.filter(p=>p.catGroup===c).length} ${t('productWord')}</span></button>`).join('')}</div></section>
+<section class="home-sec"><div class="sec-head"><h3>${t('tradeKits')}</h3><span style="color:var(--muted);font-size:12px">${t('kitSub')}</span></div>
+<div class="hscroll">${kits.map(k=>`<button class="kitbtn" onclick="q=decodeURIComponent('${encodeURIComponent(k[1])}');cat='الكل';shown=80;go('products')">${t(k[0])}</button>`).join('')}
+<a class="kitbtn" style="text-decoration:none" href="https://wa.me/${WA}?text=${encodeURIComponent(t('kitOrder'))}">${t('kitOrder')}</a></div></section>
+${feat.length?`<section class="home-sec"><div class="sec-head"><h3>${t('featured')}</h3><button onclick="featuredOnly=true;cat='الكل';q='';go('products')">${t('seeAll')}</button></div><div class="hscroll">${feat.map(card).join('')}</div></section>`:''}
+<section class="home-sec"><div class="sec-head"><h3>${t('brands')}</h3><button onclick="go('brands')">${t('seeAll')}</button></div>
+<div class="hscroll">${brandsTop.map(x=>`<button class="catbtn" style="flex:0 0 150px" onclick="q=decodeURIComponent('${encodeURIComponent(x)}');cat='الكل';go('products')">${LOGOS[x]?`<img loading="lazy" src="${LOGOS[x]}" alt="${esc(x)}" style="height:38px;max-width:100%;object-fit:contain;background:#fff;border-radius:10px;padding:4px">`:''}<b>${esc(x)}</b><span>${P.filter(p=>p.brand===x).length} ${t('productWord')}</span></button>`).join('')}</div></section>
+<section class="home-sec"><div class="panel"><h3>▶ ${t('youtube')}</h3><p>${t('youtubeSub')}</p><a class="cta" style="text-decoration:none" href="https://youtube.com/@mahmoudwurthgerman" target="_blank" rel="noopener">YouTube</a></div></section>
+${footerHtml()}`}
+function footerHtml(){return `<footer class="footer"><b>${t('brand')} — ${t('brandsSub')}</b><br>${t('shippingText')}<br>
+${t('waOrders')}: <a href="https://wa.me/${WA}" dir="ltr">01024787222</a> · ${t('call')}: <a href="tel:+201002878301" dir="ltr">01002878301</a><br>
+<a href="https://www.facebook.com/wurth.tools" target="_blank" rel="noopener">${t('facebook')}</a> · <a href="https://youtube.com/@mahmoudwurthgerman" target="_blank" rel="noopener">YouTube</a><br>
+<a href="/install.html#android">${t('installAndroid')}</a> · <a href="/install.html#iphone">${t('installIphone')}</a></footer>`}
+function voiceSearch(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){toast(t('search'));return}
+const r=new SR();r.lang=lang==='en'?'en-US':'ar-EG';r.onresult=e=>{const v=e.results[0][0].transcript;const i=$('#topq');if(i)i.value=v;topSearch(v)};r.start()}
+function advisor(){const opt=(v,l)=>`<option value="${v}">${l}</option>`;
+$('#view').innerHTML=`<h2 class="title">${t('advisor')}</h2><p class="sub">${t('advisorSub')}</p><div class="panel">
+<label class="lbl2">${t('job')}</label><select class="sel" id="advJob">${opt('drill','تخريم / Drilling')}${opt('screw','فك وربط / Fastening')}${opt('cut','قطع وتجليخ / Cutting')}${opt('measure','قياس / Measuring')}${opt('other','استخدام تاني / Other')}</select>
+<label class="lbl2">${t('material')}</label><select class="sel" id="advMat">${opt('خرسانة','خرسانة أو طوب')}${opt('حديد','حديد أو معدن')}${opt('خشب','خشب')}${opt('بلاستيك','بلاستيك')}${opt('','مش متأكد')}</select>
+<label class="lbl2">${t('usage')}</label><select class="sel" id="advUse">${opt('منزلي','من وقت للتاني')}${opt('متكرر','شغل متكرر')}${opt('احترافي','يومي / احترافي')}</select>
+<label class="lbl2">${t('power')}</label><select class="sel" id="advPow">${opt('','مش فارقة')}${opt('كهرباء','كهرباء بسلك')}${opt('بطارية','بطارية')}${opt('هواء','هواء')}</select>
+<label class="lbl2">${t('budget')}</label><input class="field" id="advBudget" inputmode="numeric" placeholder="EGP">
+<button class="cta" style="width:100%" onclick="advRecommend()">${t('recommend')}</button>
+<p style="color:var(--muted);font-size:13px">${t('recNote')}</p><div id="advOut"></div></div>`}
+function advRecommend(){const job=$('#advJob').value,mat=$('#advMat').value,pow=$('#advPow').value;
+let list=P.filter(p=>(p.tasks||[]).includes(job)||norm(p.name+' '+p.desc+' '+p.cat).includes(norm(mat))||(pow&&norm(p.name+' '+p.catGroup).includes(norm(pow))));
+if(!list.length)list=P.filter(p=>p.featured);
+list=list.slice(0,8);
+const summary=t('advisor')+': '+$('#advJob').selectedOptions[0].text+' / '+$('#advMat').selectedOptions[0].text+' / '+$('#advUse').selectedOptions[0].text+' / '+$('#advPow').selectedOptions[0].text+($('#advBudget').value?' / '+$('#advBudget').value+' EGP':'');
+$('#advOut').innerHTML=`<h3>${t('recTitle')}</h3><div class="grid">${list.map(card).join('')}</div>
+<a class="cta" style="width:100%;text-decoration:none;background:linear-gradient(135deg,#25d366,#128c4a)" href="https://wa.me/${WA}?text=${encodeURIComponent(summary)}">${t('sendAdvisorWa')}</a>`}
+function scanView(){$('#view').innerHTML=`<h2 class="title">${t('scan')}</h2><p class="sub">${t('scanSub')}</p>
+<video class="scanvideo" id="scanvid" playsinline muted></video><p class="sub" id="scanmsg">${t('scanReady')}</p>
+<button class="cta" style="width:100%" onclick="startScan()">${t('startCam')}</button>
+<button class="cta" style="width:100%;background:rgba(22,22,26,.85);border:1px solid var(--line);box-shadow:none" onclick="stopScan()">${t('stopCam')}</button>
+<div class="panel"><label class="lbl2">${t('scanManual')}</label><input class="field" id="scanq" inputmode="search" placeholder="DL00000000">
+<button class="cta" style="width:100%" onclick="scanSearch($('#scanq').value)">${t('searchBtn')}</button>
+<a class="backbtn" style="display:inline-block;text-decoration:none;margin-top:10px" href="/scan.html">${t('openScanner')}</a><div id="scanout"></div></div>`}
+function scanSearch(v){v=String(v||'').trim().toLowerCase();if(!v)return;
+const p=P.find(x=>String(x.barcode||'').toLowerCase()===v||String(x.id)===v)||P.find(x=>norm(x.name+' '+x.brand+' '+(x.barcode||'')).includes(norm(v)));
+if(p){stopScan();go('detail',p.id)}else{const o=$('#scanout');if(o)o.innerHTML=`<p>${t('noScanResult')}</p><a class="backbtn" style="display:inline-block;text-decoration:none" href="https://wa.me/${WA}?text=${encodeURIComponent(v)}">${t('askWa')}</a>`}}
+async function startScan(){const msg=$('#scanmsg');
+if(!navigator.mediaDevices?.getUserMedia||!('BarcodeDetector' in window)){if(msg)msg.textContent=t('scanNoCam');return}
+try{scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+const vid=$('#scanvid');vid.srcObject=scanStream;await vid.play();
+const det=new BarcodeDetector();
+const tick=async()=>{if(!scanStream)return;try{const codes=await det.detect(vid);if(codes.length){scanSearch(codes[0].rawValue);return}}catch(e){}
+requestAnimationFrame(tick)};tick()}catch(e){if(msg)msg.textContent=t('scanNoCam')}}
+function stopScan(){if(scanStream){scanStream.getTracks().forEach(tr=>tr.stop());scanStream=null}}
+
+function card(p){return `<article class="card">${p.discountPercent?`<span class="disc">${t('discount')} ${p.discountPercent}%</span>`:''}<button class="heart" aria-label="${t('fav')}" onclick="toggleFav(${p.id})">${fav.includes(p.id)?'♥':'♡'}</button>
 ${p.imageId?`<img loading="lazy" decoding="async" src="${img(p)}" alt="${esc(pname(p))}" onerror="this.style.opacity=.15" onclick="go('detail',${p.id})">`:`<div class="noimg" onclick="go('detail',${p.id})">${t('brand')}</div>`}
-<div class="br">${esc(p.brand||catName(p.cat||''))}</div><h4>${esc(pname(p))}</h4><div class="${priceCls(p)}">${price(p)}</div>
+<div class="br">${esc(p.brand||catName(p.cat||''))}</div><div class="avail ${p.availability&&p.availability!=='available'?'out':''}">${p.availability&&p.availability!=='available'?t('unavailable'):t('available')}</div><h4>${esc(pname(p))}</h4><div class="${priceCls(p)}">${price(p)}</div>
 <button class="btn" onclick="add(${p.id})">${t('addCart')}</button></article>`}
 function products(keepScroll){const view=$('#view'),oldScroll=view.scrollTop,tq=$('#topq');if(tq&&tq.value!==q)tq.value=q;$('#clearq')?.classList.toggle('show',!!q);
 if(!P.length){view.innerHTML='<h2 class="title">'+t('products')+'</h2><p class="sub">'+t('loadingProducts')+'</p><div class="grid"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>';return}
 const cats=['الكل',...new Set(P.map(p=>p.catGroup).filter(Boolean))],terms=norm(q).split(/\s+/).filter(Boolean);
-let list=P.filter(p=>(cat==='الكل'||p.catGroup===cat)&&(!pricedOnly||money(p)!==null)&&terms.every(t=>norm(p.name+' '+p.brand+' '+p.cat+' '+(p.barcode||'')).includes(t)));
+let list=P.filter(p=>(cat==='الكل'||p.catGroup===cat)&&(!featuredOnly||p.featured)&&(!pricedOnly||money(p)!==null)&&terms.every(t=>norm(p.name+' '+p.brand+' '+p.cat+' '+(p.barcode||'')).includes(t)));
+if(sortBy==='new')list=[...list].sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||'')));
 if(sortBy==='name')list=[...list].sort((a,b)=>pname(a).localeCompare(pname(b),lang==='en'?'en':'ar'));
 if(sortBy==='low')list=[...list].sort((a,b)=>(money(a)??1e12)-(money(b)??1e12));
 if(sortBy==='high')list=[...list].sort((a,b)=>(money(b)??-1)-(money(a)??-1));
 const recentList=(!q&&cat==='الكل')?recent.map(id=>P.find(p=>p.id===id)).filter(Boolean):[];
 view.innerHTML=`<h2 class="title">${t('products')}</h2><p class="sub">${list.length} ${t('productWord')}${q?' — '+t('searchResult')+' «'+esc(q)+'»':''}</p>
 <div class="chips">${cats.map(c=>`<button class="chip ${c===cat?'on':''}" onclick="cat=decodeURIComponent('${encodeURIComponent(c)}');shown=80;products()">${esc(catName(c))} (${c==='الكل'?P.length:P.filter(p=>p.catGroup===c).length})</button>`).join('')}</div>
-<div class="sortrow"><span class="lbl">${t('sort')}</span>${[['default','sortDefault'],['name','sortName'],['low','sortLow'],['high','sortHigh']].map(o=>`<button class="chip small ${sortBy===o[0]?'on':''}" onclick="sortBy='${o[0]}';shown=80;products()">${t(o[1])}</button>`).join('')}<button class="chip small ${pricedOnly?'on':''}" onclick="pricedOnly=!pricedOnly;shown=80;products()">${t('pricedOnly')} ${pricedOnly?'✓':''}</button></div>
+<div class="sortrow"><span class="lbl">${t('sort')}</span>${[['default','sortDefault'],['new','sortNew'],['name','sortName'],['low','sortLow'],['high','sortHigh']].map(o=>`<button class="chip small ${sortBy===o[0]?'on':''}" onclick="sortBy='${o[0]}';shown=80;products()">${t(o[1])}</button>`).join('')}<button class="chip small ${pricedOnly?'on':''}" onclick="pricedOnly=!pricedOnly;shown=80;products()">${t('pricedOnly')} ${pricedOnly?'✓':''}</button><button class="chip small ${featuredOnly?'on':''}" onclick="featuredOnly=!featuredOnly;shown=80;products()">${t('featuredOnly')}</button></div>
 ${recentList.length?`<h3 class="recent-title">${t('recent')}</h3><div class="recent">${recentList.map(p=>`<button onclick="go('detail',${p.id})">${p.imageId?`<img loading="lazy" src="${img(p)}" alt="${esc(pname(p))}" onerror="this.style.opacity=.15">`:'<span class="rnoimg">'+t('brand')+'</span>'}<span>${esc(pname(p))}</span></button>`).join('')}</div>`:''}
 <div class="grid">${list.slice(0,shown).map(card).join('')||`<div class="empty">${t('noMatch')}<br><button class="backbtn" onclick="clearSearch()">${t('clearSearch')}</button>${q?`<br><a class="backbtn" style="display:inline-block;text-decoration:none;margin-top:10px" href="https://wa.me/${WA}?text=${encodeURIComponent(t('lookingFor')+q)}">${t('askWaAbout')} «${esc(q)}»</a>`:''}</div>`}</div>
 ${list.length>shown?`<button class="btn loadmore" onclick="shown+=80;products(true)">${t('showMore')} (${list.length-shown} ${t('remaining')})</button>`:''}`;
@@ -360,8 +437,16 @@ ${b.map(x=>`<button class="row" onclick="q=decodeURIComponent('${encodeURICompon
 function detail(id){if(!P.length){$('#view').innerHTML='<h2 class="title">'+t('productTitle')+'</h2><p class="sub">'+t('loading')+'</p><div class="skel"></div>';return}const p=P.find(x=>x.id===id);if(!p)return go('products');dq=1;recent=[id,...recent.filter(x=>x!==id)].slice(0,8);save();
 const similar=P.filter(x=>x.id!==p.id&&(x.catGroup===p.catGroup||x.brand===p.brand)).slice(0,4);
 $('#view').innerHTML=`<button class="backbtn" onclick="go('products')">${t('backProducts')}</button><h2 class="title">${esc(pname(p))}</h2><p class="sub">${esc(p.brand||'')} · ${esc(p.barcode||'')}</p>
-<div class="detail-circle">${p.imageId?`<img src="${img(p)}" alt="${esc(pname(p))}" onerror="this.style.opacity=.15">`:'<b style="color:#9d0000;font-size:34px">'+t('brand')+'</b>'}</div>
-<div class="panel"><h3 class="price-big ${priceCls(p)==='pr'?'':'ask'}">${price(p)}</h3><p>${esc(pdesc(p))}</p></div>
+<div class="detail-circle">${p.imageId?`<img id="dimg" src="${img(p)}" alt="${esc(pname(p))}" onerror="this.style.opacity=.15">`:'<b style="color:#9d0000;font-size:34px">'+t('brand')+'</b>'}</div>
+${(p.imageIds&&p.imageIds.length>1)?`<div class="gallery">${p.imageIds.map((im,i)=>`<button class="${i===0?'on':''}" onclick="document.querySelector('#dimg').src='${IMG}'+encodeURIComponent('${im}')+'.webp';this.parentNode.querySelectorAll('button').forEach(b=>b.classList.remove('on'));this.classList.add('on')"><img loading="lazy" src="${IMG}${encodeURIComponent(im)}.webp" alt=""></button>`).join('')}</div>`:''}
+<div class="panel"><h3 class="price-big ${priceCls(p)==='pr'?'':'ask'}">${price(p)}${p.discountPercent?` <span class="disc" style="position:static">${t('discount')} ${p.discountPercent}%</span>`:''}</h3>
+<p class="avail ${p.availability&&p.availability!=='available'?'out':''}">${p.availability&&p.availability!=='available'?t('unavailable'):t('available')}</p>
+<p>${esc(pdesc(p))}</p>
+<table class="spec"><tr><td>${t('code')}</td><td dir="ltr" style="text-align:start">${esc(p.barcode||'')}</td></tr>
+<tr><td>${t('brands')}</td><td>${esc(p.brand||'')}</td></tr><tr><td>${t('category')}</td><td>${esc(catName(p.catGroup||p.cat||''))}</td></tr>
+${(p.descRows||[]).map(r=>`<tr><td>${esc(r.label)}</td><td>${esc(r.value)}</td></tr>`).join('')}
+${p.specs?`<tr><td>${t('specs')}</td><td style="white-space:pre-line">${esc(p.specs)}</td></tr>`:''}</table></div>
+${p.video&&(p.video.embedUrl||p.video.videoId)?`<div class="panel"><h3>${t('video')}</h3><iframe class="video" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" src="${esc(p.video.embedUrl||('https://www.youtube-nocookie.com/embed/'+p.video.videoId))}"></iframe></div>`:''}
 <div class="dqty"><button aria-label="${t('decQty')}" onclick="dq=Math.max(1,dq-1);document.querySelector('#dqv').textContent=dq">−</button><span>${t('qty')}: <b id="dqv">1</b></span><button aria-label="${t('incQty')}" onclick="dq++;document.querySelector('#dqv').textContent=dq">+</button></div>
 <button class="cta" style="width:100%" onclick="addQty(${p.id})">${t('addCart')}</button>
 <button class="cta" style="width:100%;background:rgba(22,22,26,.85);border:1px solid var(--line);box-shadow:none" onclick="shareProduct(${p.id})">${t('share')}</button>
@@ -393,8 +478,8 @@ ${lines.length?`<div class="panel">${allPriced?`<div class="summary"><span>${t('
 <input class="field" id="ad" aria-label="${t('address')}" placeholder="${t('address')}" autocomplete="street-address" value="${esc(customer.address||'')}" oninput="saveCustomer()">
 <button class="clearcart" onclick="clearCart()">${t('clearCart')}</button>
 <div class="panel"><h3>${t('payment')}</h3>
-<div class="payrow"><span>${t('instapay')}<br><b dir="ltr">01024787222</b></span><button class="copybtn" onclick="copyNum('01024787222',t('instapay'))">${t('copy')}</button></div>
-<div class="payrow"><span>${t('vodafone')}<br><b dir="ltr">01024097414</b></span><button class="copybtn" onclick="copyNum('01024097414',t('vodafone'))">${t('copy')}</button></div>
+<div class="payrow"><span>${t('instapay')}<br><b dir="ltr">01024787222</b><br><a href="https://ipn.eg/S/ycnae3087/instapay/3ZGhaU" target="_blank" rel="noopener" style="color:#ff8a7a;font-weight:800">${t('payLink')}</a></span><button class="copybtn" onclick="copyNum('01024787222',t('instapay'))">${t('copy')}</button></div>
+<div class="payrow"><span>${t('vodafone')}<br><b dir="ltr">01024097414</b><br><a href="http://vf.eg/vfcash?id=mt&qrId=Jv7yf5" target="_blank" rel="noopener" style="color:#ff8a7a;font-weight:800">${t('payLink')}</a></span><button class="copybtn" onclick="copyNum('01024097414',t('vodafone'))">${t('copy')}</button></div>
 <label class="proofbox" id="proofbox">${t('uploadProof')}<input type="file" accept="image/*" id="proof" onchange="proofChange(this)"></label></div>
 <button class="cta" style="width:100%" onclick="checkout()">${t('confirmWa')}</button>`:''}`}
 async function checkout(){const name=$('#nm'),phone=$('#ph'),address=$('#ad'),proof=$('#proof');
@@ -417,9 +502,22 @@ function more(){$('#view').innerHTML=`<h2 class="title">${t('assistant')}</h2><p
 <button class="row" onclick="go('fav')"><span class="ic">♡</span><span><h3>${t('fav')}</h3><p>${fav.length} ${t('favSaved')}</p></span><span class="arr">${lang==='en'?'›':'‹'}</span></button>
 <button class="row" onclick="go('brands')"><span class="ic">🔧</span><span><h3>${t('brands')}</h3><p>${t('allBrands')}</p></span><span class="arr">${lang==='en'?'›':'‹'}</span></button></nav>
 <div class="panel"><h3>${t('aboutTitle')}</h3><p>${t('aboutText')}</p></div>
-<div class="panel"><h3>${t('installTitle')}</h3><p>${t('installText')}</p></div>`}
-fetch('/products.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{P=(Array.isArray(d)?d:d.products||[]).filter(p=>!p.hiddenFromStore);if(cur==='products')products();else if(cur==='brands')brands();else if(cur==='detail'&&curId)detail(curId);else if(cur==='fav')favView();else if(cur==='cart')cartView()}).catch(()=>{toast(t('loadFail'));if(!P.length&&cur!=='home')$('#view').innerHTML='<h2 class="title">'+t('products')+'</h2><div class="empty">'+t('loadFailShort')+'<br><button class="backbtn" onclick="location.reload()">'+t('tryAgain')+'</button></div>'});
-function routeFromHash(){const m=location.hash.replace('#','').split('/'),v=m[0]||'home',id=m[1]?+m[1]:null;if(['home','products','brands','cart','more','fav','detail'].includes(v))go(v,id);else go('home')}
+<div class="panel"><h3>${t('installTitle')}</h3><p>${t('installText')}</p>
+<p><a class="backbtn" style="display:inline-block;text-decoration:none" href="/install.html#android">${t('installAndroid')}</a>
+<a class="backbtn" style="display:inline-block;text-decoration:none" href="/install.html#iphone">${t('installIphone')}</a></p></div>
+<h3 class="similar-title">${t('services')}</h3><div class="svcgrid">
+<button class="svc" onclick="go('advisor')"><span class="ic2">🧭</span><b>${t('advisor')}</b><span>${t('advisorSub')}</span></button>
+<button class="svc" onclick="go('scan')"><span class="ic2">📷</span><b>${t('scan')}</b><span>${t('scanSub')}</span></button>
+<a class="svc" href="tel:+201002878301"><span class="ic2">📞</span><b>${t('callStore')}</b><span dir="ltr">01002878301</span></a>
+<a class="svc" href="https://wa.me/${WA}"><span class="ic2">◉</span><b>${t('support')}</b><span dir="ltr">01024787222</span></a>
+<a class="svc" href="/push-optin.html"><span class="ic2">🔔</span><b>${t('notifications')}</b><span>${t('notifications')}</span></a>
+<a class="svc" href="https://www.facebook.com/wurth.tools" target="_blank" rel="noopener"><span class="ic2">f</span><b>Facebook</b><span>${t('facebook')}</span></a>
+<a class="svc" href="https://youtube.com/@mahmoudwurthgerman" target="_blank" rel="noopener"><span class="ic2">▶</span><b>YouTube</b><span>${t('youtubeSub')}</span></a>
+<button class="svc" onclick="go('products')"><span class="ic2">▣</span><b>${t('products')}</b><span>${P.length} ${t('productWord')}</span></button></div>
+<div class="panel"><h3>${t('shippingInfo')}</h3><p>${t('shippingText')}</p><p>${t('depositLineA')}<b>300 ${t('egp')}</b>${t('depositLineB')}</p></div>
+${footerHtml()}`}
+fetch('/products.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{P=(Array.isArray(d)?d:d.products||[]).filter(p=>!p.hiddenFromStore);if(cur==='home')home();else if(cur==='more')more();else if(cur==='cart')cartView();else if(cur==='products')products();else if(cur==='brands')brands();else if(cur==='detail'&&curId)detail(curId);else if(cur==='fav')favView();else if(cur==='cart')cartView()}).catch(()=>{toast(t('loadFail'));if(!P.length&&cur!=='home')$('#view').innerHTML='<h2 class="title">'+t('products')+'</h2><div class="empty">'+t('loadFailShort')+'<br><button class="backbtn" onclick="location.reload()">'+t('tryAgain')+'</button></div>'});
+function routeFromHash(){const m=location.hash.replace('#','').split('/'),v=m[0]||'home',id=m[1]?+m[1]:null;if(['home','products','brands','cart','more','fav','detail','advisor','scan'].includes(v))go(v,id);else go('home')}
 window.addEventListener('hashchange',routeFromHash);
 $('#view').addEventListener('scroll',e=>$('#totop')?.classList.toggle('show',e.target.scrollTop>600),{passive:true});
 applyLang();nav();routeFromHash();
