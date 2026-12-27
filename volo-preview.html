@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>معاينة الدولي — أهلاً بيك</title>
+<meta name="description" content="معاينة افتراضية لشاشة ترحيب الدولي للعدد الاصليه">
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:linear-gradient(160deg,#9db4bd,#7d99a5 55%,#68838f);color:#fff;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+.preview{position:fixed;z-index:50;top:0;inset-inline:0;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 14px;background:#10181bcc;backdrop-filter:blur(10px);font-size:12px;font-weight:800}
+.preview span{color:#8fe3e8}.preview a{border:1px solid #ffffff55;border-radius:999px;padding:5px 11px;white-space:nowrap}
+.stage{min-height:100svh;display:grid;place-items:center;padding:52px 0 0}
+.phone{position:relative;width:min(430px,100vw);min-height:min(932px,calc(100svh - 52px));overflow:hidden;background:#dfe9ec;isolation:isolate}
+@media(min-width:560px){.stage{padding:64px 18px 28px}.phone{min-height:min(880px,calc(100svh - 92px));border-radius:44px;box-shadow:0 34px 80px #23343d99,0 0 0 10px #1b252b,0 0 0 12px #5b6d75}}
+.bg{position:absolute;inset:0;z-index:-3;background:url('/assets/store-hero.webp') center 72%/cover no-repeat;filter:saturate(1.05)}
+.bg:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#eef4f6f2 0%,#e7eff2e8 26%,#cfdde3b8 42%,#5c4a3a66 62%,#17110dcc 100%)}
+.glow{position:absolute;z-index:-2;inset:0;background:
+ radial-gradient(circle at 82% 30%,#fff3cf 0 26px,#ffd98a88 58px,transparent 120px),
+ radial-gradient(circle at 18% 62%,#ffb35c99 0 10px,transparent 54px),
+ radial-gradient(circle at 38% 68%,#ffcf8a88 0 8px,transparent 44px),
+ radial-gradient(circle at 68% 64%,#ffb35c99 0 12px,transparent 60px),
+ radial-gradient(circle at 88% 70%,#ffd98a77 0 9px,transparent 48px),
+ linear-gradient(180deg,transparent 55%,#00000055)}
+.content{position:relative;display:flex;flex-direction:column;min-height:inherit;padding:22px 30px 24px}
+.top{display:flex;align-items:center;justify-content:space-between;color:#22313a}
+.icon{width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:#ffffff66;backdrop-filter:blur(8px);font-size:19px;font-weight:900}
+.brand{font-weight:900;letter-spacing:.02em;font-size:17px;color:#22313a}
+.brand small{display:block;text-align:center;font-size:9px;letter-spacing:.28em;color:#5b6d75;margin-top:1px}
+.hero{margin-top:44px;color:#1d2b33}
+.hero .name{font-size:54px;line-height:1;font-weight:950;letter-spacing:-.02em}
+.hero .name i{font-style:normal;color:#e30613}
+.hero h1{margin:10px 0 0;font-size:44px;line-height:1.12;font-weight:850;color:#fff;text-shadow:0 2px 22px #7d99a5}
+.hero p{margin:12px 0 0;font-size:15.5px;line-height:1.75;color:#33454f;font-weight:650;max-width:300px}
+.cta{margin-top:24px;display:inline-flex;align-items:center;justify-content:center;min-width:196px;padding:15px 30px;border-radius:999px;background:linear-gradient(135deg,#35b6c4,#1d93a5);color:#fff;font-size:17px;font-weight:900;box-shadow:0 14px 30px #1d93a566}
+.cta:active{transform:scale(.98)}
+.quick{margin-top:26px;display:flex;align-items:center;gap:12px}
+.quick a{width:52px;height:52px;display:grid;place-items:center;border-radius:50%;background:#ffffff59;border:1px solid #ffffff8c;backdrop-filter:blur(10px);font-size:21px}
+.quick .note{font-size:12.5px;line-height:1.6;color:#fff;text-shadow:0 1px 10px #0009;font-weight:700}
+.spacer{flex:1;min-height:26px}
+.rows{display:grid;gap:14px;text-shadow:0 1px 12px #000a}
+.row h2{margin:0;font-size:19px;font-weight:900}
+.row p{margin:3px 0 0;font-size:13.5px;line-height:1.65;color:#f2ece5}
+.row .pill{display:inline-block;margin-top:7px;padding:6px 13px;border-radius:999px;background:#ffffff2e;border:1px solid #ffffff55;backdrop-filter:blur(8px);font-size:12.5px;font-weight:800}
+.cards{margin-top:20px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.card{min-height:82px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;border-radius:16px;background:linear-gradient(160deg,#ffffff4d,#7fd4dc33);border:1px solid #ffffff66;backdrop-filter:blur(14px);font-size:13px;font-weight:850;box-shadow:0 10px 24px #00000033}
+.card b{font-size:21px;line-height:1}
+.card.on{background:linear-gradient(160deg,#57c8d4cc,#1d93a5cc)}
+.foot{margin-top:14px;text-align:center;font-size:12px;color:#ffffffcc;font-weight:700;text-shadow:0 1px 8px #000}
+@media(max-height:760px){.hero{margin-top:26px}.hero .name{font-size:44px}.hero h1{font-size:36px}.rows{gap:10px}.card{min-height:72px}}
+</style>
+</head>
+<body>
+<div class="preview"><div>معاينة افتراضية <span>— الدولي زي الصورة</span></div><a href="/home.html">الموقع الحالي</a></div>
+<main class="stage">
+<section class="phone" aria-label="معاينة شاشة ترحيب الدولي">
+<div class="bg"></div><div class="glow"></div>
+<div class="content">
+<header class="top">
+<a class="icon" href="/products.html" aria-label="المنتجات">☰</a>
+<div class="brand">الدولي<small>ORIGINAL TOOL</small></div>
+<a class="icon" href="/login.html" aria-label="تسجيل الدخول">◉</a>
+</header>
+
+<div class="hero">
+<div class="name">الدولي<i>.</i></div>
+<h1>أهلاً بيك</h1>
+<p>عدد أصلية ومستوردة، ألماني أصلي — كل أدواتك الأصلية في مكان واحد.</p>
+<a class="cta" href="/login.html">إنشاء حساب</a>
+</div>
+
+<div class="quick">
+<a href="https://wa.me/201024787222" aria-label="واتساب">✆</a>
+<a href="tel:+201002878301" aria-label="اتصال">☎</a>
+<div class="note">للطلب والاستفسار<br>واتساب 01024787222</div>
+</div>
+
+<div class="spacer"></div>
+
+<div class="rows">
+<div class="row"><h2>منتجات أصلية</h2><p>عدد يدوية وكهرباء وهواء من ماركات عالمية أصلية.</p></div>
+<div class="row"><h2>طلبك أسهل</h2><p>مقدم تأكيد الطلب 300 جنيه، والباقي عند الاستلام.</p><span class="pill">شحن لكل محافظات مصر</span></div>
+</div>
+
+<nav class="cards" aria-label="أقسام الدولي">
+<a class="card on" href="/home.html"><b>⌂</b>الرئيسية</a>
+<a class="card" href="/products.html"><b>▦</b>المنتجات</a>
+<a class="card" href="/products.html"><b>🛒</b>السلة</a>
+<a class="card" href="https://wa.me/201024787222"><b>✆</b>واتساب</a>
+</nav>
+<div class="foot">الدولى للعدد الاصليه</div>
+</div>
+</section>
+</main>
+</body>
+</html>
