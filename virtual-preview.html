@@ -42,6 +42,8 @@ body{font-family:Cairo,system-ui,sans-serif;background:#0b0908;color:#fff;min-he
 .big-name{position:absolute;z-index:3;right:22px;bottom:19%;text-align:right}
 .big-name h1{font-size:64px;line-height:1;font-weight:900;color:#fff;text-shadow:0 4px 26px rgba(0,0,0,.55)}
 .big-name h1 i{color:var(--red);font-style:normal}
+.big-name .big-sub{margin-top:8px;color:#fff;font-size:19px;font-weight:800;letter-spacing:3px;text-transform:uppercase;text-shadow:0 3px 18px rgba(0,0,0,.65)}
+.big-name .big-sub::before{content:"";display:inline-block;width:26px;height:2px;margin-right:10px;vertical-align:middle;background:var(--red)}
 .big-name .rule{height:2px;margin-top:12px;background:linear-gradient(90deg,var(--red) 0 26%,rgba(255,255,255,.75) 26%)}
 .arc{position:absolute;z-index:4;width:80px;height:80px;border-radius:50%;background:rgba(22,22,26,.92);border:1.5px solid rgba(255,255,255,.75);color:#fff;font-family:inherit;font-weight:800;font-size:13.5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;text-decoration:none;box-shadow:0 14px 32px rgba(0,0,0,.55),0 0 26px rgba(225,6,0,.28);animation:floaty 5s ease-in-out infinite}
 .arc span{font-size:25px;line-height:1.1;font-weight:400}
@@ -197,7 +199,7 @@ function go(v,id){cur=v;curId=id||null;const h='#'+v+(id?'/'+id:'');if(location.
 function home(){$('#view').innerHTML=`
 <div class="home-circles">
 <div class="big-circle"><div class="big-img" role="img" aria-label="الدولي — عدد أصلية ومستوردة"></div></div>
-<div class="big-name"><h1>الدولى للعدد الاصليه<i>.</i></h1><div class="rule"></div></div>
+<div class="big-name"><h1>الدولى للعدد الاصليه<i>.</i></h1><p class="big-sub" dir="ltr">Original tool</p><div class="rule"></div></div>
 <button class="arc a1" onclick="go('home')"><span>⌂</span>الرئيسية</button>
 <button class="arc a2" onclick="go('products')"><span>▣</span>المنتجات</button>
 <button class="arc a3" onclick="go('brands')"><span>🔧</span>الماركات</button>
