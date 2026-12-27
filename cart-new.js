@@ -53,7 +53,8 @@ var css="#dwCartNew{position:fixed;inset:0;z-index:13000;background:#0a0a0a;colo
 var st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
 var root=document.createElement("div");root.id="dwCartNew";root.setAttribute("role","dialog");
 document.body.appendChild(root);
-function img(p){return p&&(p.image||p.img||"")||""}
+function img(p,l){p=p||{};l=l||{};var id=p.imageId||l.imageId||(p.imageIds&&p.imageIds[0])||(l.imageIds&&l.imageIds[0])||"";
+ return p.image||p.img||l.image||l.img||(id?"/assets/products/"+encodeURIComponent(id)+".webp":"")}
 function head(title){return '<div class="dwc-head"><h2>'+title+'</h2><button class="dwc-lang" data-dwc-lang>'+t().toggle+'</button><button class="dwc-x" data-dwc-close>✕</button></div>'}
 function captureData(){var n=document.getElementById("dwcName");if(n)cust={name:n.value,phone:document.getElementById("dwcPhone").value,addr:document.getElementById("dwcAddr").value}}
 function render(){
@@ -62,7 +63,7 @@ function render(){
  if(step===1){
   root.innerHTML='<div class="dwc-wrap">'+head('🛒 '+L.cart+' <span class="dwc-badge">'+tt.count+' '+L.items+'</span>')
   +'<div class="dwc-sub"><span>'+L.qtyNote+'</span><button class="dwc-clear" data-dwc-clear>🗑 '+L.clear+'</button></div>'
-  +(c.length?c.map(function(l){var p=prod(l.id)||{},pr=price(l);return '<div class="dwc-item">'+(img(p)?'<img src="'+esc(img(p))+'" alt="">':'<img alt="">')
+  +(c.length?c.map(function(l){var p=prod(l.id)||{},pr=price(l);return '<div class="dwc-item">'+(img(p,l)?'<img src="'+esc(img(p,l))+'" alt="'+esc(p.name||L.product)+'">':'<img alt="">')
     +'<div><h3>'+esc(p.name||L.product)+'</h3><div class="dwc-meta">'+(p.code||p.sku?L.code+': '+esc(p.code||p.sku)+' &nbsp; ':'')+L.unit+': '+(pr===null?L.onReq:egp(pr))+'</div>'
     +'<div class="dwc-qty"><button data-dwc-qty="'+esc(l.id)+'" data-d="1">+</button><span>'+l.qty+'</span><button data-dwc-qty="'+esc(l.id)+'" data-d="-1">−</button></div></div>'
     +'<div class="dwc-line">'+(pr===null?"":egp(pr*l.qty))+'</div><button class="dwc-del" data-dwc-del="'+esc(l.id)+'">✕</button></div>'}).join("")
@@ -104,6 +105,7 @@ function render(){
  }
 }
 function open(){step=1;proofFile=null;render();root.classList.add("on");document.body.style.overflow="hidden";
+ if(!prods().length&&window.fetch){fetch("/products.json").then(function(r){return r.json()}).then(function(list){if(Array.isArray(list)&&list.length){window.DAWLY_PRODUCTS=list;if(root.classList.contains("on"))render()}}).catch(function(){})}
  var old=document.getElementById("cartDrawer");if(old){old.classList.remove("open","on")}
  var ov=document.getElementById("cartOverlay");if(ov)ov.classList.remove("open","on");}
 function close(){root.classList.remove("on");document.body.style.overflow=""}
