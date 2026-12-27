@@ -5598,7 +5598,31 @@ function ensureCartLoaded() {
   Promise.resolve(loadCartEvents(false)).catch(() => {}).finally(() => { cartInFlight = false; });
 }
 
+/* اللي بيكتبه في الخانات عايش في الصفحة لحد ما يحفظ، وأي إعادة رسم — وأشهرها لما يحط
+   صورة — كانت بتعيد بناء الشاشة من نسخة قديمة، فيلاقي الاسم والوصف والسعر رجعوا فاضيين
+   والحفظ يقول «اكتب اسم المنتج أولًا». بناخد نسخة من المكتوب قبل أي رسم. */
+function captureEditorFields() {
+  const editor = state.editor;
+  if (!editor) return;
+  const product = editor.product || (editor.product = {});
+  const fields = { eName: "name", eBrand: "brand", eCat: "cat", eCatGroup: "catGroup", eDesc: "desc",
+    eSpecs: "specs", ePrice: "price", eStock: "stock", ePartNumber: "partNumber", eEan: "ean", eCondition: "condition" };
+  for (const id of Object.keys(fields)) {
+    const node = document.getElementById(id);
+    if (node) product[fields[id]] = node.value;
+  }
+  const inquiry = document.getElementById("eInquiry");
+  if (inquiry) editor.inquiry = !!inquiry.checked;
+  const visible = document.getElementById("eVisible");
+  if (visible) editor.visible = !!visible.checked;
+  const featured = document.getElementById("eFeatured");
+  if (featured) editor.featured = !!featured.checked;
+  const discount = document.getElementById("eDiscount");
+  if (discount) editor.discountPercent = Number(discount.value) || 0;
+}
+
 function render() {
+  captureEditorFields();
   const view = $("#view");
   if (!view) return;
   if (!state.user) return;
