@@ -164,6 +164,10 @@ const state = {
   adDraft: null,
   ordersReady: false,
   ordersError: null,
+  customers: [],
+  customersReady: false,
+  customersError: null,
+  customerQ: "",
   ordersMirrorError: false,
   pollBusy: false,
   reviews: [],
@@ -5117,7 +5121,7 @@ const homeInFlight = new Set();
 let editorHistory = false;
 
 function loadHomeData() {
-  [["storeState", loadStoreState], ["orders", loadOrders], ["reviews", loadReviews], ["numbers", loadNumbers], ["discounts", loadCodes]].forEach(pair => {
+  [["storeState", loadStoreState], ["orders", loadOrders], ["customers", loadCustomers], ["reviews", loadReviews], ["numbers", loadNumbers], ["discounts", loadCodes]].forEach(pair => {
     const key = pair[0];
     const loader = pair[1];
     if (state[key + "Ready"] || homeInFlight.has(key)) return;
@@ -5501,6 +5505,7 @@ function homeScreen() {
   const toolsGrid = '<div class="tools-grid">' +
     tool("home", "⌂", "الرئيسية") + tool("products", "☰", "المنتجات") +
     tool("orders", "✓", "الطلبات", "is-red") +
+    tool("customers", "👥", "العملاء") +
     '<a class="tool-tile" href="/panel/pos.html"><i>▤</i><b>الكاشير</b></a>' +
     tool("discounts", "%", "الخصومات") + tool("cart", "◎", "السلة") +
     tool("reviews", "★", "التقييمات") + tool("numbers", "↗", "الأرقام") + '</div>';
@@ -5527,7 +5532,7 @@ function homeScreen() {
 
 /* ---------------- render + wiring ---------------- */
 
-const TAB_TITLES = { home: "الرئيسية", products: "المنتجات", discounts: "الخصومات", orders: "الطلبات", cart: "السلة", reviews: "التقييمات", numbers: "الأرقام" };
+const TAB_TITLES = { home: "الرئيسية", products: "المنتجات", discounts: "الخصومات", orders: "الطلبات", customers: "العملاء", cart: "السلة", reviews: "التقييمات", numbers: "الأرقام" };
 
 /* A tab opened straight from the address (a deep link, or the back gesture) has no tap to
    start its load, so rendering asks for it once. */
@@ -5563,6 +5568,7 @@ function render() {
   }
   else if (state.tab === "discounts") { view.innerHTML = discountsScreen(); wireDiscounts(); }
   else if (state.tab === "orders") view.innerHTML = ordersScreen();
+  else if (state.tab === "customers") view.innerHTML = customersScreen();
   else if (state.tab === "cart") view.innerHTML = cartScreen();
   else if (state.tab === "reviews") view.innerHTML = reviewsScreen();
   else view.innerHTML = numbersScreen();
@@ -5669,7 +5675,7 @@ function applyPanelHash() {
   const openId = tabRaw.indexOf("products/") === 0 ? decodeURIComponent(tabRaw.slice("products/".length)) : "";
   const backupsView = openId === "backups";
   const tab = openId ? "products" : tabRaw;
-  const tabs = ["home", "products", "discounts", "orders", "cart", "reviews", "numbers"];
+  const tabs = ["home", "products", "discounts", "orders", "customers", "cart", "reviews", "numbers"];
   if (!tabs.includes(tab)) return false;
   state.tab = tab;
   state.backupsView = backupsView;
@@ -5700,6 +5706,7 @@ function switchTab(tab) {
   window.scrollTo({ top: 0 });
   if (tab === "home") loadHomeData();
   if (tab === "orders" && !state.ordersReady) loadOrders();
+  if (tab === "customers" && !state.customersReady) loadCustomers();
   /* The cart log says whether a row became an order, so the orders are read too: without
      them every row would read «مش واضح». */
   if (tab === "cart" && !state.ordersReady) loadOrders();
@@ -5786,6 +5793,9 @@ $("#view").addEventListener("click", event => {
   if (target.closest("#bulkUndo")) { undoBulkStock(target.closest("#bulkUndo")); return; }
   if (target.closest("#retryBtn")) { loadProducts(); return; }
   if (target.closest("#retryOrders")) { state.ordersReady = false; loadOrders(); return; }
+  if (target.closest("#retryCustomers")) { state.customersReady = false; loadCustomers(); return; }
+  const customerAction = target.closest("[data-customer-action]");
+  if (customerAction) { customerAdminAction(customerAction.dataset.customerAction, customerAction.dataset.customerId); return; }
   /* سؤال الحذف: زرار واحد بيفتح السؤال، وزرارين بيقفلوه — نفس المسار لكل الصفوف. */
   const askOpen = target.closest("[data-ask]");
   if (askOpen) { state.askKey = String(askOpen.dataset.ask); render(); return; }
@@ -5881,6 +5891,7 @@ $("#refreshBtn")?.addEventListener("click", async event => {
     loadHomeData();
   }
   if (state.tab === "orders") { state.ordersReady = false; await loadOrders(); pollOrders(); }
+  if (state.tab === "customers") { state.customersReady = false; await loadCustomers(); }
   if (state.tab === "cart") { state.cartReady = false; state.cartNext = null; await loadCartEvents(false); }
   if (state.tab === "reviews") { state.reviewsReady = false; await loadReviews(); }
   if (state.tab === "numbers") { state.numbersReady = false; await loadNumbers(); }
@@ -6128,3 +6139,99 @@ if (bootLink && decodeURIComponent(bootLink[1]) !== "backups") {
 }
 loadStaticIndex();
 bootAuth();
+
+
+/* ---------------- customers ---------------- */
+async function loadCustomers() {
+  state.customersError = null;
+  try {
+    const response = await fetchWithTimeout("/api/admin/customers", {
+      cache: "no-store",
+      headers: { accept: "application/json", authorization: "Bearer " + await token() }
+    }, 9000);
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(payload.error || ("HTTP " + response.status));
+    state.customers = Array.isArray(payload.items) ? payload.items : [];
+  } catch (error) {
+    state.customersError = error && error.message ? error.message : "تعذر تحميل العملاء";
+  } finally {
+    state.customersReady = true;
+    if (state.tab === "customers" || state.tab === "home") render();
+  }
+}
+
+function customersScreen() {
+  const q = norm(state.customerQ);
+  const list = state.customers.filter(customer => {
+    if (!q) return true;
+    return norm([customer.name, customer.phone, customer.email].join(" ")).includes(q);
+  });
+  let body;
+  if (!state.customersReady) body = skeleton(4);
+  else if (state.customersError) body = '<div class="err">تعذر تحميل العملاء (' + esc(state.customersError) + ').<br><button type="button" id="retryCustomers">حاول تاني</button></div>';
+  else if (!list.length) body = '<div class="empty"><b>' + (state.customers.length ? "مفيش عميل مطابق للبحث" : "مفيش حسابات عملاء لسه") + '</b>' +
+    (state.customers.length ? "جرّب اسم أو رقم أو بريد تاني." : "أول ما عميل يعمل حساب من صفحة الدخول هيظهر هنا.") + '</div>';
+  else body = list.map(customer => {
+    const disabled = customer.status !== "active";
+    const waPhone = String(customer.phone || "").replace(/\D/g, "").replace(/^0/, "20");
+    return '<article class="card-block" style="margin:0">' +
+      '<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start">' +
+        '<div><h2 style="margin:0">' + esc(customer.name || "عميل") + '</h2>' +
+        '<div style="color:var(--muted);font-size:13px;font-weight:700;line-height:1.8">' +
+          '<span dir="ltr">' + esc(customer.phone || "") + '</span><br><span dir="ltr">' + esc(customer.email || "") + '</span>' +
+        '</div></div>' +
+        '<span class="tag" style="' + (disabled ? "color:#b00020" : "color:#087f3d") + '">' + (disabled ? "موقوف" : "نشط") + '</span>' +
+      '</div>' +
+      '<p class="hint" style="line-height:1.9">الحساب اتعمل: ' + esc(dateText(customer.createdAt) || "—") +
+        '<br>آخر دخول: ' + esc(dateText(customer.lastLoginAt) || "—") +
+        '<br>طلبات الموقع: <strong>' + Number(customer.ordersCount || 0) + '</strong>' +
+        (customer.lastOrderNumber ? ' · آخر طلب ' + esc(customer.lastOrderNumber) + (customer.lastOrderAt ? ' · ' + esc(dateText(customer.lastOrderAt)) : '') : '') +
+      '</p>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">' +
+        '<a class="btn small" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/' + esc(waPhone) + '">واتساب</a>' +
+        '<a class="btn ghost small" style="text-decoration:none" href="tel:' + esc(customer.phone || "") + '">اتصال</a>' +
+        '<button class="btn ghost small" type="button" data-customer-action="reset-password" data-customer-id="' + esc(customer.id) + '">كلمة سر مؤقتة</button>' +
+        '<button class="btn ' + (disabled ? '' : 'danger ') + 'small" type="button" data-customer-action="' + (disabled ? 'enable' : 'disable') + '" data-customer-id="' + esc(customer.id) + '">' + (disabled ? 'تفعيل الحساب' : 'إيقاف الحساب') + '</button>' +
+      '</div></article>';
+  }).join("");
+  return '<section class="wrap">' +
+    '<div class="screen-head"><h1>العملاء</h1><p>حسابات العملاء اللي اتعملت من صفحة دخول الدولي، وطلبات كل عميل.</p></div>' +
+    '<input class="finput" id="customerQ" type="search" placeholder="ابحث بالاسم أو رقم الموبايل أو البريد" value="' + esc(state.customerQ) + '" style="margin-bottom:12px">' +
+    '<div class="listmeta"><span><strong>' + list.length + '</strong> عميل</span><span>قاعدة بيانات العملاء</span></div>' +
+    '<div class="olist">' + body + '</div></section>';
+}
+
+async function customerAdminAction(action, id) {
+  const customer = state.customers.find(item => String(item.id) === String(id));
+  if (!customer) return;
+  let password = "";
+  if (action === "disable" && !confirm("إيقاف حساب " + (customer.name || customer.phone) + "؟")) return;
+  if (action === "reset-password") {
+    password = prompt("اكتب كلمة سر مؤقتة للعميل (8 على الأقل)، وابعتها له بنفسك:", "");
+    if (password == null) return;
+    if (String(password).length < 8) { toast("كلمة السر المؤقتة لازم تكون 8 على الأقل", "err"); return; }
+  }
+  try {
+    const response = await fetchWithTimeout("/api/admin/customers", {
+      method: "POST",
+      headers: { "content-type": "application/json", accept: "application/json", authorization: "Bearer " + await token() },
+      body: JSON.stringify({ id, action, password })
+    }, 9000);
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(payload.error || ("HTTP " + response.status));
+    toast(action === "reset-password" ? "اتعملت كلمة السر المؤقتة" : action === "disable" ? "تم إيقاف الحساب" : "تم تفعيل الحساب", "ok");
+    state.customersReady = false;
+    await loadCustomers();
+  } catch (error) {
+    toast(error && error.message ? error.message : "تعذر تنفيذ الإجراء", "err");
+  }
+}
+
+document.addEventListener("input", event => {
+  if (!event.target || event.target.id !== "customerQ") return;
+  state.customerQ = event.target.value;
+  const start = event.target.selectionStart;
+  render();
+  const input = $("#customerQ");
+  if (input) { input.focus(); try { input.setSelectionRange(start, start); } catch (_) {} }
+});

@@ -2411,6 +2411,11 @@ async function handleOrderSave(request, env) {
     source: "whatsapp",
     whatsappStatus: "awaiting_customer_send"
   };
+  const signedCustomer = await customerFromRequest(request, env).catch(() => null);
+  if (signedCustomer) {
+    payload.customerId = String(signedCustomer.id);
+    payload.customerEmail = String(signedCustomer.email || "");
+  }
   const db = await ensureOrderTable(env).catch(error => { console.error("Order table unavailable:", error && error.message); return null; });
   if (!db) return visitJson({ error: "تعذر حفظ الطلب الآن." }, 503, request);
   let duplicate = false;
@@ -3664,6 +3669,350 @@ async function handleBundleSignals(request, env) {
   } catch (error) {
     console.warn("Bundle signals unavailable:", safeErrorMessage(error));
     return visitJson(empty, 200, request);
+  }
+}
+
+
+/* ---------------- customer accounts (D1) ----------------
+   Real customer accounts live in the site's own D1 database, beside the order
+   log, so the admin panel can list them and orders can carry the account id.
+   Passwords are PBKDF2-SHA256 hashes with a per-account salt; the browser only
+   ever holds an opaque session cookie whose SHA-256 is stored server-side. */
+const CUSTOMER_COOKIE = "dawly_customer_session";
+const CUSTOMER_SESSION_MS = 30 * 24 * 60 * 60 * 1000;
+const CUSTOMER_SHORT_SESSION_MS = 12 * 60 * 60 * 1000;
+const CUSTOMER_PBKDF2_ITERATIONS = 120000;
+let customerTablesReady = null;
+
+function customerDb(env) {
+  return (env && (env.VISITS_DB || env.DB)) || null;
+}
+
+async function ensureCustomerTables(env) {
+  const db = customerDb(env);
+  if (!db) return null;
+  if (!customerTablesReady) {
+    customerTablesReady = (async () => {
+      await db.prepare("CREATE TABLE IF NOT EXISTS customer_accounts (id TEXT PRIMARY KEY, name TEXT NOT NULL, phone TEXT NOT NULL UNIQUE, email TEXT NOT NULL UNIQUE, password_hash TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'active', created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, last_login_at INTEGER)").run();
+      await db.prepare("CREATE TABLE IF NOT EXISTS customer_sessions (token_hash TEXT PRIMARY KEY, customer_id TEXT NOT NULL, expires_at INTEGER NOT NULL, created_at INTEGER NOT NULL, last_seen_at INTEGER NOT NULL)").run();
+      await db.prepare("CREATE INDEX IF NOT EXISTS idx_customer_sessions_customer ON customer_sessions(customer_id)").run();
+      await db.prepare("CREATE TABLE IF NOT EXISTS customer_auth_attempts (attempt_key TEXT PRIMARY KEY, failures INTEGER NOT NULL DEFAULT 0, window_started_at INTEGER NOT NULL, locked_until INTEGER NOT NULL DEFAULT 0)").run();
+      return db;
+    })().catch(error => { customerTablesReady = null; throw error; });
+  }
+  return customerTablesReady;
+}
+
+function customerJson(data, status, request, cookie) {
+  const headers = Object.assign({}, visitCorsHeaders(request));
+  if (cookie) headers["set-cookie"] = cookie;
+  return new Response(JSON.stringify(data), { status: status || 200, headers });
+}
+
+function customerOriginOk(request) {
+  const origin = request.headers.get("Origin") || "";
+  return !origin || origin === new URL(request.url).origin;
+}
+
+function bytesToBase64(bytes) {
+  let binary = "";
+  bytes.forEach(byte => { binary += String.fromCharCode(byte); });
+  return btoa(binary);
+}
+
+function base64ToBytes(value) {
+  const binary = atob(String(value || ""));
+  return Uint8Array.from(binary, char => char.charCodeAt(0));
+}
+
+function randomToken(bytes) {
+  const value = new Uint8Array(bytes || 32);
+  crypto.getRandomValues(value);
+  return bytesToBase64(value).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+}
+
+async function customerPasswordHash(password, saltBytes, iterations) {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(String(password)), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits(
+    { name: "PBKDF2", hash: "SHA-256", salt: saltBytes, iterations },
+    key,
+    256
+  );
+  return new Uint8Array(bits);
+}
+
+async function makeCustomerPassword(password) {
+  const salt = new Uint8Array(16);
+  crypto.getRandomValues(salt);
+  const hash = await customerPasswordHash(password, salt, CUSTOMER_PBKDF2_ITERATIONS);
+  return "pbkdf2-sha256$" + CUSTOMER_PBKDF2_ITERATIONS + "$" + bytesToBase64(salt) + "$" + bytesToBase64(hash);
+}
+
+async function verifyCustomerPassword(password, stored) {
+  try {
+    const parts = String(stored || "").split("$");
+    if (parts.length !== 4 || parts[0] !== "pbkdf2-sha256") return false;
+    const iterations = Math.max(10000, Math.min(600000, Number(parts[1]) || 0));
+    const expected = base64ToBytes(parts[3]);
+    const actual = await customerPasswordHash(password, base64ToBytes(parts[2]), iterations);
+    if (actual.length !== expected.length) return false;
+    let diff = 0;
+    for (let i = 0; i < actual.length; i++) diff |= actual[i] ^ expected[i];
+    return diff === 0;
+  } catch (_) {
+    return false;
+  }
+}
+
+function publicCustomer(row) {
+  if (!row) return null;
+  return {
+    id: String(row.id),
+    name: String(row.name || ""),
+    phone: String(row.phone || ""),
+    email: String(row.email || ""),
+    status: String(row.status || "active"),
+    createdAt: Number(row.created_at) || 0,
+    lastLoginAt: Number(row.last_login_at) || 0
+  };
+}
+
+function customerCookie(token, remember) {
+  const maxAge = remember ? "; Max-Age=" + Math.floor(CUSTOMER_SESSION_MS / 1000) : "";
+  return CUSTOMER_COOKIE + "=" + encodeURIComponent(token) + "; Path=/; HttpOnly; Secure; SameSite=Lax" + maxAge;
+}
+
+function clearCustomerCookie() {
+  return CUSTOMER_COOKIE + "=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0";
+}
+
+function customerSessionToken(request) {
+  const cookie = String(request.headers.get("Cookie") || "");
+  const match = cookie.match(new RegExp("(?:^|;\\s*)" + CUSTOMER_COOKIE + "=([^;]+)"));
+  try { return match ? decodeURIComponent(match[1]) : ""; } catch (_) { return ""; }
+}
+
+async function createCustomerSession(db, customerId, remember) {
+  const token = randomToken(32);
+  const now = Date.now();
+  const expires = now + (remember ? CUSTOMER_SESSION_MS : CUSTOMER_SHORT_SESSION_MS);
+  await db.prepare("INSERT INTO customer_sessions (token_hash, customer_id, expires_at, created_at, last_seen_at) VALUES (?, ?, ?, ?, ?)")
+    .bind(await sha256Hex(token), customerId, expires, now, now).run();
+  return token;
+}
+
+async function customerFromRequest(request, env) {
+  const token = customerSessionToken(request);
+  if (!token) return null;
+  const db = await ensureCustomerTables(env).catch(() => null);
+  if (!db) return null;
+  const tokenHash = await sha256Hex(token);
+  const row = await db.prepare(
+    "SELECT c.* FROM customer_sessions s JOIN customer_accounts c ON c.id = s.customer_id " +
+    "WHERE s.token_hash = ? AND s.expires_at > ? AND c.status = 'active'"
+  ).bind(tokenHash, Date.now()).first().catch(() => null);
+  if (!row) return null;
+  db.prepare("UPDATE customer_sessions SET last_seen_at = ? WHERE token_hash = ?")
+    .bind(Date.now(), tokenHash).run().catch(() => {});
+  return row;
+}
+
+async function customerAttemptKey(request, identifier) {
+  const ip = request.headers.get("CF-Connecting-IP") || request.headers.get("X-Forwarded-For") || "unknown";
+  return sha256Hex(String(ip).split(",")[0].trim() + "|" + String(identifier || "").toLowerCase());
+}
+
+async function customerLoginLocked(db, key) {
+  const row = await db.prepare("SELECT locked_until FROM customer_auth_attempts WHERE attempt_key = ?").bind(key).first().catch(() => null);
+  return !!(row && Number(row.locked_until) > Date.now());
+}
+
+async function recordCustomerLoginFailure(db, key) {
+  const now = Date.now();
+  const row = await db.prepare("SELECT failures, window_started_at FROM customer_auth_attempts WHERE attempt_key = ?").bind(key).first().catch(() => null);
+  const fresh = !row || now - Number(row.window_started_at || 0) > 15 * 60 * 1000;
+  const failures = fresh ? 1 : Number(row.failures || 0) + 1;
+  const lockedUntil = failures >= 8 ? now + 15 * 60 * 1000 : 0;
+  await db.prepare(
+    "INSERT INTO customer_auth_attempts (attempt_key, failures, window_started_at, locked_until) VALUES (?, ?, ?, ?) " +
+    "ON CONFLICT(attempt_key) DO UPDATE SET failures = excluded.failures, window_started_at = excluded.window_started_at, locked_until = excluded.locked_until"
+  ).bind(key, failures, fresh ? now : Number(row.window_started_at), lockedUntil).run().catch(() => {});
+}
+
+async function handleCustomerAuth(request, env, action) {
+  if (!customerOriginOk(request)) return customerJson({ error: "Forbidden" }, 403, request);
+  const db = await ensureCustomerTables(env).catch(error => {
+    console.error("Customer tables unavailable:", safeErrorMessage(error));
+    return null;
+  });
+  if (!db) return customerJson({ error: "قاعدة بيانات العملاء مش متاحة دلوقتي." }, 503, request);
+
+  if (action === "me") {
+    if (request.method !== "GET") return customerJson({ error: "Method not allowed" }, 405, request);
+    const customer = await customerFromRequest(request, env);
+    return customerJson({ customer: publicCustomer(customer) }, 200, request);
+  }
+
+  if (request.method !== "POST") return customerJson({ error: "Method not allowed" }, 405, request);
+  let body;
+  try { body = await request.json(); } catch { return customerJson({ error: "بيانات غير صحيحة." }, 400, request); }
+
+  if (action === "logout") {
+    const token = customerSessionToken(request);
+    if (token) {
+      await db.prepare("DELETE FROM customer_sessions WHERE token_hash = ?")
+        .bind(await sha256Hex(token)).run().catch(() => {});
+    }
+    return customerJson({ ok: true, customer: null }, 200, request, clearCustomerCookie());
+  }
+
+  const password = String(body && body.password || "");
+  if (password.length < 8 || password.length > 128) {
+    return customerJson({ error: "كلمة السر لازم تكون 8 حروف أو أرقام على الأقل." }, 400, request);
+  }
+  const remember = !!(body && body.remember);
+
+  if (action === "signup") {
+    const name = String(body && body.name || "").trim().slice(0, 80);
+    const phone = normaliseEgyptMobile(body && body.phone);
+    const email = String(body && body.email || "").trim().toLowerCase().slice(0, 160);
+    if (name.length < 2) return customerJson({ error: "اكتب اسمك." }, 400, request);
+    if (!phone) return customerJson({ error: "اكتب رقم موبايل مصري صحيح." }, 400, request);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return customerJson({ error: "اكتب بريد إلكتروني صحيح." }, 400, request);
+    const existing = await db.prepare("SELECT email, phone FROM customer_accounts WHERE email = ? OR phone = ?")
+      .bind(email, phone).first().catch(() => null);
+    if (existing) {
+      return customerJson({
+        error: String(existing.email) === email
+          ? "البريد ده له حساب بالفعل، سجّل دخولك."
+          : "رقم الموبايل ده له حساب بالفعل، سجّل دخولك."
+      }, 409, request);
+    }
+    const id = "cus_" + randomToken(18);
+    const now = Date.now();
+    try {
+      await db.prepare(
+        "INSERT INTO customer_accounts (id, name, phone, email, password_hash, status, created_at, updated_at, last_login_at) " +
+        "VALUES (?, ?, ?, ?, ?, 'active', ?, ?, ?)"
+      ).bind(id, name, phone, email, await makeCustomerPassword(password), now, now, now).run();
+    } catch (error) {
+      if (/unique|constraint/i.test(String(error && error.message || ""))) {
+        return customerJson({ error: "البريد أو رقم الموبايل له حساب بالفعل، سجّل دخولك." }, 409, request);
+      }
+      console.error("Customer signup failed:", safeErrorMessage(error));
+      return customerJson({ error: "تعذر إنشاء الحساب دلوقتي، جرّب تاني." }, 503, request);
+    }
+    const row = await db.prepare("SELECT * FROM customer_accounts WHERE id = ?").bind(id).first();
+    const token = await createCustomerSession(db, id, remember);
+    return customerJson({ ok: true, customer: publicCustomer(row) }, 201, request, customerCookie(token, remember));
+  }
+
+  if (action === "login") {
+    const identifierRaw = String(body && (body.identifier || body.email || body.phone) || "").trim().toLowerCase();
+    const phone = normaliseEgyptMobile(identifierRaw);
+    const identifier = phone || identifierRaw;
+    if (!identifier || (!phone && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier))) {
+      return customerJson({ error: "اكتب رقم الموبايل أو البريد الإلكتروني." }, 400, request);
+    }
+    const attemptKey = await customerAttemptKey(request, identifier);
+    if (await customerLoginLocked(db, attemptKey)) {
+      return customerJson({ error: "محاولات كتير، استنى 15 دقيقة وجرّب تاني." }, 429, request);
+    }
+    const row = phone
+      ? await db.prepare("SELECT * FROM customer_accounts WHERE phone = ?").bind(phone).first().catch(() => null)
+      : await db.prepare("SELECT * FROM customer_accounts WHERE email = ?").bind(identifier).first().catch(() => null);
+    const ok = row
+      ? await verifyCustomerPassword(password, row.password_hash)
+      : await verifyCustomerPassword(password, "pbkdf2-sha256$" + CUSTOMER_PBKDF2_ITERATIONS + "$AAAAAAAAAAAAAAAAAAAAAA==$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=");
+    if (!row || !ok) {
+      await recordCustomerLoginFailure(db, attemptKey);
+      return customerJson({ error: "رقم الموبايل أو البريد أو كلمة السر مش صح." }, 401, request);
+    }
+    if (String(row.status || "active") !== "active") {
+      return customerJson({ error: "الحساب ده موقوف، كلّمنا على واتساب." }, 403, request);
+    }
+    await db.prepare("DELETE FROM customer_auth_attempts WHERE attempt_key = ?").bind(attemptKey).run().catch(() => {});
+    await db.prepare("UPDATE customer_accounts SET last_login_at = ?, updated_at = ? WHERE id = ?")
+      .bind(Date.now(), Date.now(), row.id).run().catch(() => {});
+    const token = await createCustomerSession(db, row.id, remember);
+    return customerJson({ ok: true, customer: publicCustomer(Object.assign({}, row, { last_login_at: Date.now() })) }, 200, request, customerCookie(token, remember));
+  }
+
+  return customerJson({ error: "Not found" }, 404, request);
+}
+
+/* GET /api/admin/customers — owner only. Accounts plus how many site orders
+   belong to each one, matched by account id first and by mobile second. */
+async function handleAdminCustomers(request, env) {
+  const auth = await adminEmailFromRequest(request);
+  if (auth.error) return visitJson({ error: auth.error }, auth.status || 401, request);
+  const db = await ensureCustomerTables(env).catch(() => null);
+  if (!db) return visitJson({ error: "قاعدة بيانات العملاء مش متاحة دلوقتي." }, 503, request);
+
+  if (request.method === "POST") {
+    if (!customerOriginOk(request)) return visitJson({ error: "Forbidden" }, 403, request);
+    let body;
+    try { body = await request.json(); } catch { return visitJson({ error: "Invalid JSON" }, 400, request); }
+    const id = String(body && body.id || "").trim();
+    const action = String(body && body.action || "").trim();
+    if (!/^cus_[A-Za-z0-9_-]{10,80}$/.test(id)) return visitJson({ error: "حساب غير صحيح." }, 400, request);
+    const row = await db.prepare("SELECT id FROM customer_accounts WHERE id = ?").bind(id).first().catch(() => null);
+    if (!row) return visitJson({ error: "الحساب مش موجود." }, 404, request);
+    if (action === "disable" || action === "enable") {
+      const status = action === "disable" ? "disabled" : "active";
+      await db.prepare("UPDATE customer_accounts SET status = ?, updated_at = ? WHERE id = ?")
+        .bind(status, Date.now(), id).run();
+      if (status === "disabled") {
+        await db.prepare("DELETE FROM customer_sessions WHERE customer_id = ?").bind(id).run().catch(() => {});
+      }
+      return visitJson({ ok: true, id, status }, 200, request);
+    }
+    if (action === "reset-password") {
+      const password = String(body && body.password || "");
+      if (password.length < 8 || password.length > 128) {
+        return visitJson({ error: "كلمة السر المؤقتة لازم تكون 8 على الأقل." }, 400, request);
+      }
+      await db.prepare("UPDATE customer_accounts SET password_hash = ?, updated_at = ? WHERE id = ?")
+        .bind(await makeCustomerPassword(password), Date.now(), id).run();
+      await db.prepare("DELETE FROM customer_sessions WHERE customer_id = ?").bind(id).run().catch(() => {});
+      return visitJson({ ok: true, id }, 200, request);
+    }
+    return visitJson({ error: "إجراء غير معروف." }, 400, request);
+  }
+
+  if (request.method !== "GET") return visitJson({ error: "Method not allowed" }, 405, request);
+  try {
+    const result = await db.prepare(
+      "SELECT id, name, phone, email, status, created_at, updated_at, last_login_at " +
+      "FROM customer_accounts ORDER BY created_at DESC LIMIT 500"
+    ).all();
+    const customers = (result.results || []).map(row => Object.assign(publicCustomer(row), {
+      updatedAt: Number(row.updated_at) || 0,
+      ordersCount: 0,
+      lastOrderAt: 0,
+      lastOrderNumber: ""
+    }));
+    const byId = new Map(customers.map(customer => [customer.id, customer]));
+    const byPhone = new Map(customers.map(customer => [customer.phone, customer]));
+    try {
+      const orders = await db.prepare("SELECT order_number, created_at, payload FROM web_orders ORDER BY created_at DESC LIMIT 1000").all();
+      (orders.results || []).forEach(order => {
+        let payload = {};
+        try { payload = JSON.parse(String(order.payload || "{}")); } catch (_) {}
+        const customer = byId.get(String(payload.customerId || "")) ||
+          byPhone.get(normaliseEgyptMobile(payload.customerPhone));
+        if (!customer) return;
+        customer.ordersCount += 1;
+        if (!customer.lastOrderAt) {
+          customer.lastOrderAt = Number(order.created_at) || 0;
+          customer.lastOrderNumber = String(order.order_number || "");
+        }
+      });
+    } catch (_) {}
+    return visitJson({ items: customers, total: customers.length }, 200, request);
+  } catch (error) {
+    console.error("Admin customers read failed:", safeErrorMessage(error));
+    return visitJson({ error: "تعذر تحميل العملاء." }, 503, request);
   }
 }
 
@@ -6917,6 +7266,11 @@ async function serveStore(request, env, ctx) {
     if (url.pathname === "/api/store-status") return handleStoreStatus(request, env);
     if (url.pathname === "/api/admin/store-status") return handleAdminStoreStatus(request, env);
     if (url.pathname === "/api/order") return handleOrderSave(request, env);
+    if (url.pathname === "/api/customer-auth/signup") return handleCustomerAuth(request, env, "signup");
+    if (url.pathname === "/api/customer-auth/login") return handleCustomerAuth(request, env, "login");
+    if (url.pathname === "/api/customer-auth/me") return handleCustomerAuth(request, env, "me");
+    if (url.pathname === "/api/customer-auth/logout") return handleCustomerAuth(request, env, "logout");
+    if (url.pathname === "/api/admin/customers") return handleAdminCustomers(request, env);
     if (url.pathname === "/api/admin/orders") return handleAdminOrders(request, env);
     if (url.pathname === "/api/admin/cart-events") return handleAdminCartEvents(request, env, url);
     if (url.pathname === "/api/admin/cart-event") return handleAdminCartEventDelete(request, env, url);

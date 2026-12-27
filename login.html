@@ -51,7 +51,7 @@ label{display:block;margin-top:9px;font-size:14px;font-weight:900}
 .guest{display:block;text-align:center;width:100%;margin-top:9px;border:1.5px solid rgba(255,255,255,.5);border-radius:999px;padding:10px 16px;background:rgba(22,22,26,.62);color:#fff;font-weight:900;text-decoration:none}
 .links{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:11px;font-size:13px;font-weight:800;color:rgba(255,255,255,.78)}
 .msg{display:none;margin-top:10px;text-align:center;font-size:13px;font-weight:800;line-height:1.6;color:#ffd9a0}
-.msg.on{display:block}
+.msg.on{display:block}.msg.good{color:#9ff0b3}.submit[disabled]{opacity:.65;cursor:wait}.hidden{display:none!important}.mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0 2px;padding:5px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2)}.mode-switch button{border:0;border-radius:999px;padding:8px;background:transparent;color:#fff;font:inherit;font-size:14px;font-weight:900;cursor:pointer}.mode-switch button.active{background:linear-gradient(135deg,#ff2a1f,#9d0000)}.text-btn{border:0;background:none;color:#ff8a7a;font:inherit;font-weight:900;cursor:pointer;padding:0}.account-box{text-align:center}.account-box .who{font-size:15px;font-weight:900;line-height:1.7;overflow-wrap:anywhere}.panel{max-height:calc(100dvh - 190px);overflow-y:auto;scrollbar-width:none}.panel::-webkit-scrollbar{display:none}
 @media(max-width:380px){.panel{width:72%;right:12px;padding:16px 15px 13px}.big-name h1{font-size:37px}.arc{width:60px;height:60px;font-size:11.5px}}
 @media(max-height:700px){.panel{top:21.5%}.big-name{top:20px}.field input{min-height:46px}.sub{font-size:12.5px}}
 </style>
@@ -66,31 +66,173 @@ label{display:block;margin-top:9px;font-size:14px;font-weight:900}
   <a class="arc a3" href="brands/"><span>🔧</span>الماركات</a>
   <a class="arc a4" href="favorites.html"><span>♥</span>المفضلة</a>
   <a class="arc a5 wa" href="https://wa.me/201024787222" target="_blank" rel="noopener"><span>●</span>واتساب</a>
-  <form class="panel" id="loginForm" novalidate>
-    <h2>تسجيل الدخول</h2>
-    <p class="sub">أهلاً بيك في الدولي، سجّل دخولك وكمّل طلبك بسرعة.</p>
-    <label for="idInput">رقم الموبايل أو البريد الإلكتروني</label>
-    <div class="field"><input id="idInput" autocomplete="username" placeholder="01xxxxxxxxx"></div>
-    <label for="pwInput">كلمة السر</label>
-    <div class="field has-eye"><input id="pwInput" type="password" autocomplete="current-password" placeholder="اكتب كلمة السر"><button class="eye" type="button" id="eyeBtn" aria-label="إظهار كلمة السر">◉</button></div>
-    <div class="row"><label><input type="checkbox" id="remember"> افتكرني</label><a href="https://wa.me/201024787222?text=%D9%86%D8%B3%D9%8A%D8%AA%20%D9%83%D9%84%D9%85%D8%A9%20%D8%A7%D9%84%D8%B3%D8%B1" target="_blank" rel="noopener">نسيت كلمة السر؟</a></div>
-    <button class="submit" type="submit">دخول</button>
-    <a class="guest" href="index.html">تصفح كضيف</a>
-    <div class="links"><span>لسه ما عندكش حساب؟</span><a href="https://wa.me/201024787222?text=%D8%B9%D8%A7%D9%88%D8%B2%20%D8%A3%D8%B9%D9%85%D9%84%20%D8%AD%D8%B3%D8%A7%D8%A8" target="_blank" rel="noopener">إنشاء حساب</a></div>
-    <p class="msg" id="msg"></p>
+  <form class="panel" id="authForm" novalidate>
+    <h2 id="authTitle">تسجيل الدخول</h2>
+    <p class="sub" id="authSub">أهلاً بيك في الدولي، سجّل دخولك وكمّل طلبك بسرعة.</p>
+    <div class="mode-switch" id="modeSwitch" role="tablist" aria-label="الدخول أو إنشاء حساب">
+      <button type="button" id="loginTab" class="active">دخول</button>
+      <button type="button" id="signupTab">إنشاء حساب</button>
+    </div>
+    <div id="accountBox" class="account-box hidden">
+      <p class="who" id="accountWho"></p>
+      <button class="submit" type="button" id="continueBtn">كمّل التسوق</button>
+      <button class="guest" type="button" id="signOutBtn">تسجيل الخروج</button>
+    </div>
+    <div id="authFields">
+      <div id="nameWrap" class="hidden">
+        <label for="nameInput">الاسم</label>
+        <div class="field"><input id="nameInput" autocomplete="name" placeholder="اكتب اسمك"></div>
+      </div>
+      <div id="phoneWrap" class="hidden">
+        <label for="phoneInput">رقم الموبايل</label>
+        <div class="field"><input id="phoneInput" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx"></div>
+      </div>
+      <label for="idInput" id="idLabel">رقم الموبايل أو البريد الإلكتروني</label>
+      <div class="field"><input id="idInput" type="email" inputmode="email" autocomplete="email" placeholder="01xxxxxxxxx أو name@email.com"></div>
+      <div id="passwordWrap">
+        <label for="pwInput">كلمة السر</label>
+        <div class="field has-eye"><input id="pwInput" type="password" autocomplete="current-password" placeholder="اكتب كلمة السر"><button class="eye" type="button" id="eyeBtn" aria-label="إظهار كلمة السر">◉</button></div>
+      </div>
+      <div class="row" id="loginOptions"><label><input type="checkbox" id="remember" checked> افتكرني</label><button class="text-btn" type="button" id="forgotBtn">نسيت كلمة السر؟</button></div>
+      <button class="submit" type="submit" id="submitBtn">دخول</button>
+      <a class="guest" href="index.html">تصفح كضيف</a>
+      <div class="links"><span id="switchText">لسه ما عندكش حساب؟</span><button class="text-btn" type="button" id="switchBtn">إنشاء حساب</button></div>
+    </div>
+    <p class="msg" id="msg" role="status" aria-live="polite"></p>
   </form>
 </div>
 </div></div>
 <script>
-var pw=document.getElementById('pwInput'),eye=document.getElementById('eyeBtn');
-eye.onclick=function(){pw.type=pw.type==='password'?'text':'password';};
-document.getElementById('loginForm').addEventListener('submit',function(e){
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var form=$('authForm'),msg=$('msg'),submitBtn=$('submitBtn');
+var idEl=$('idInput'),pw=$('pwInput'),nameEl=$('nameInput'),phoneEl=$('phoneInput');
+var mode='login',busy=false;
+
+function nextUrl(){
+  var next=new URLSearchParams(location.search).get('next')||'index.html';
+  return /^[a-z0-9._/-]+(?:\?[a-z0-9._~!$&'()*+,;=:@%/-]*)?$/i.test(next)&&next.indexOf('//')!==0?next:'index.html';
+}
+function show(text,good){
+  msg.textContent=text||'';
+  msg.classList.toggle('on',!!text);
+  msg.classList.toggle('good',!!good);
+}
+function setBusy(value,label){
+  busy=value;submitBtn.disabled=value;
+  if(label)submitBtn.textContent=label;
+}
+function cleanPhone(v){
+  var d=String(v||'').replace(/\D/g,'');
+  if(d.indexOf('0020')===0)d=d.slice(2);
+  if(d.indexOf('20')===0&&d.length===12)d='0'+d.slice(2);
+  if(d.length===10&&d.charAt(0)==='1')d='0'+d;
+  return d;
+}
+function validEmail(v){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)}
+function validPhone(v){return /^01[0125][0-9]{8}$/.test(cleanPhone(v))}
+function mark(el,bad){el.classList.toggle('bad',bad);return !bad}
+function saveLocalProfile(customer){
+  try{localStorage.setItem('dawly-customer-profile',JSON.stringify(customer||{}))}catch(_){}
+}
+function showAccount(customer){
+  var signed=!!customer;
+  $('accountBox').classList.toggle('hidden',!signed);
+  $('authFields').classList.toggle('hidden',signed);
+  $('modeSwitch').classList.toggle('hidden',signed);
+  if(signed){
+    $('authTitle').textContent='حسابك في الدولي';
+    $('authSub').textContent='انت مسجّل دخولك.';
+    $('accountWho').textContent=(customer.name?customer.name+'\n':'')+customer.phone+'\n'+customer.email;
+    saveLocalProfile(customer);
+  }
+}
+function setMode(next){
+  mode=next;
+  var signup=mode==='signup',forgot=mode==='forgot';
+  $('loginTab').classList.toggle('active',mode==='login');
+  $('signupTab').classList.toggle('active',signup);
+  $('nameWrap').classList.toggle('hidden',!signup);
+  $('phoneWrap').classList.toggle('hidden',!signup);
+  $('passwordWrap').classList.toggle('hidden',forgot);
+  $('loginOptions').classList.toggle('hidden',mode!=='login');
+  $('idLabel').textContent=signup?'البريد الإلكتروني':'رقم الموبايل أو البريد الإلكتروني';
+  idEl.placeholder=signup?'name@email.com':'01xxxxxxxxx أو name@email.com';
+  idEl.autocomplete=signup?'email':'username';
+  $('authTitle').textContent=signup?'إنشاء حساب':forgot?'نسيت كلمة السر؟':'تسجيل الدخول';
+  $('authSub').textContent=signup?'اعمل حسابك في الدولي عشان طلبك يبقى أسرع.':forgot?'كلّمنا واتساب من رقمك المسجّل وهنساعدك ترجع حسابك.':'أهلاً بيك في الدولي، سجّل دخولك وكمّل طلبك بسرعة.';
+  submitBtn.textContent=signup?'إنشاء الحساب':forgot?'كلّمنا على واتساب':'دخول';
+  $('switchText').textContent=signup||forgot?'عندك حساب؟':'لسه ما عندكش حساب؟';
+  $('switchBtn').textContent=signup||forgot?'تسجيل الدخول':'إنشاء حساب';
+  pw.autocomplete=signup?'new-password':'current-password';
+  show('');
+}
+async function api(path,options){
+  var response=await fetch(path,Object.assign({
+    credentials:'same-origin',cache:'no-store',
+    headers:{'content-type':'application/json','accept':'application/json'}
+  },options||{}));
+  var data={};
+  try{data=await response.json()}catch(_){}
+  if(!response.ok)throw new Error(data.error||'حصلت مشكلة، جرّب تاني.');
+  return data;
+}
+
+$('eyeBtn').onclick=function(){pw.type=pw.type==='password'?'text':'password';pw.focus()};
+$('loginTab').onclick=function(){setMode('login')};
+$('signupTab').onclick=function(){setMode('signup')};
+$('forgotBtn').onclick=function(){setMode('forgot')};
+$('switchBtn').onclick=function(){setMode(mode==='login'?'signup':'login')};
+$('continueBtn').onclick=function(){location.href=nextUrl()};
+$('signOutBtn').onclick=async function(){
+  try{await api('/api/customer-auth/logout',{method:'POST',body:'{}'});saveLocalProfile(null);showAccount(null);setMode('login');show('تم تسجيل الخروج.',true)}
+  catch(e){show(e.message)}
+};
+if(new URLSearchParams(location.search).get('mode')==='signup')setMode('signup');
+api('/api/customer-auth/me').then(function(data){if(data.customer)showAccount(data.customer)}).catch(function(){});
+
+form.addEventListener('submit',async function(e){
   e.preventDefault();
-  var id=document.getElementById('idInput'),msg=document.getElementById('msg'),ok=true;
-  [id,pw].forEach(function(f){f.classList.toggle('bad',!f.value.trim());if(!f.value.trim())ok=false;});
-  msg.classList.add('on');
-  msg.textContent=ok?'تسجيل الدخول هيتفعل قريباً — دلوقتي تقدر تتصفح كضيف وتطلب على واتساب.':'اكتب رقم الموبايل وكلمة السر الأول.';
+  if(busy)return;
+  if(mode==='forgot'){
+    var who=idEl.value.trim();
+    var text='أهلاً، نسيت كلمة سر حسابي في الدولي'+(who?' — '+who:'');
+    window.open('https://wa.me/201024787222?text='+encodeURIComponent(text),'_blank','noopener');
+    return;
+  }
+  var identifier=idEl.value.trim().toLowerCase();
+  var password=pw.value;
+  var ok=true;
+  if(mode==='signup'){
+    ok=mark(nameEl,nameEl.value.trim().length<2)&&ok;
+    ok=mark(phoneEl,!validPhone(phoneEl.value))&&ok;
+    ok=mark(idEl,!validEmail(identifier))&&ok;
+    ok=mark(pw,password.length<8)&&ok;
+    if(!ok){show('راجع الاسم ورقم الموبايل والبريد وكلمة السر (8 على الأقل).');return}
+  }else{
+    ok=mark(idEl,!(validEmail(identifier)||validPhone(identifier)))&&ok;
+    ok=mark(pw,password.length<8)&&ok;
+    if(!ok){show('اكتب رقم الموبايل أو البريد وكلمة السر (8 على الأقل).');return}
+  }
+  setBusy(true,mode==='signup'?'بنعمل الحساب...':'بندخّلك...');
+  show('');
+  try{
+    var body=mode==='signup'
+      ?{name:nameEl.value.trim(),phone:cleanPhone(phoneEl.value),email:identifier,password:password,remember:true}
+      :{identifier:validPhone(identifier)?cleanPhone(identifier):identifier,password:password,remember:$('remember').checked};
+    var data=await api('/api/customer-auth/'+mode,{method:'POST',body:JSON.stringify(body)});
+    saveLocalProfile(data.customer);
+    show(mode==='signup'?'تم إنشاء حسابك وتسجيل دخولك ✅':'تم تسجيل الدخول ✅',true);
+    setTimeout(function(){location.href=nextUrl()},650);
+  }catch(error){
+    show(error.message||'حصلت مشكلة، جرّب تاني.');
+  }finally{
+    setBusy(false);
+    submitBtn.textContent=mode==='signup'?'إنشاء الحساب':'دخول';
+  }
 });
+})();
 </script>
 </body>
 </html>
