@@ -104,7 +104,7 @@ h2.title{font-size:34px;font-weight:900;color:#fff;margin:24px 0 4px;text-shadow
 </style>
 </head>
 <body>
-<main class="stage"><section class="phone" aria-label="معاينة افتراضية لموقع الدولي كله">
+<main class="stage"><section class="phone" data-view="home" aria-label="معاينة افتراضية لموقع الدولي كله">
 <div class="bg"></div><div class="shade"></div><div class="glow"></div>
 <div class="note">معاينة افتراضية — الموقع كله</div>
 <div class="content">
@@ -127,15 +127,16 @@ const NAV=[['home','⌂','الرئيسية'],['products','▣','المنتجات
 function nav(){$('#nav').innerHTML=NAV.map(n=>`<button class="${cur===n[0]?'active':''}" onclick="go('${n[0]}')"><span>${n[1]}</span>${n[2]}${n[0]==='cart'&&cart.length?' ('+cart.reduce((a,c)=>a+c.qty,0)+')':''}</button>`).join('')}
 function go(v,id){cur=v;document.querySelector('.phone').dataset.view=v;nav();$('#view').scrollTop=0;({home,products,brands,cart:cartView,more,detail:()=>detail(id),fav:favView}[v]||home)()}
 function home(){$('#view').innerHTML=`
-<section class="hero"><h1>الدولي</h1><h2>أهلاً بيك</h2><p>عدد أصلية ومستوردة</p>
-<button class="cta" onclick="go('products')">تصفح المنتجات <span>←</span></button><br>
-<div class="deposit">مقدم تأكيد الطلب <b>300 جنيه</b>، والباقي عند الاستلام</div></section>
-<nav class="rows">
-<button class="row" onclick="go('products')"><span class="ic">🏆</span><span><h3>الأكثر طلباً</h3><p>${P.length||244} منتج أصلي</p></span><span class="arr">‹</span></button>
-<button class="row" onclick="go('brands')"><span class="ic">🔧</span><span><h3>عدد ألمانية أصلية</h3><p>جودة تدوم معاك</p></span><span class="arr">‹</span></button>
-<button class="row" onclick="go('fav')"><span class="ic">♡</span><span><h3>المفضلة</h3><p>منتجاتك المحفوظة</p></span><span class="arr">‹</span></button>
-<a class="row" href="https://wa.me/${WA}"><span class="ic">◉</span><span><h3>اطلب على واتساب</h3><p>01024787222 — رد سريع وخدمة مباشرة</p></span><span class="arr">‹</span></a>
-</nav>`}
+<div class="home-circles">
+<div class="big-circle"><img src="/assets/store-hero.png" alt="الدولي — عدد أصلية ومستوردة"></div>
+<div class="big-name"><h1>الدولي<i>.</i></h1><div class="rule"></div></div>
+<button class="arc a1" onclick="go('home')"><span>⌂</span>الرئيسية</button>
+<button class="arc a2" onclick="go('products')"><span>▣</span>المنتجات</button>
+<button class="arc a3" onclick="go('brands')"><span>🔧</span>الماركات</button>
+<button class="arc a4" onclick="go('cart')"><span>🛒</span>السلة</button>
+<a class="arc a5 wa" href="https://wa.me/${WA}"><span>◉</span>واتساب</a>
+<button class="arc a6" onclick="go('more')"><span>✦</span>المساعد</button>
+</div>`}
 function card(p){return `<article class="card"><button class="heart" onclick="toggleFav(${p.id})">${fav.includes(p.id)?'♥':'♡'}</button>
 <img loading="lazy" src="${img(p)}" alt="" onclick="go('detail',${p.id})">
 <div class="br">${esc(p.brand||p.cat||'')}</div><h4>${esc(p.name)}</h4><div class="${priceCls(p)}">${price(p)}</div>
