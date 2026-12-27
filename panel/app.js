@@ -2504,11 +2504,16 @@ async function commitToRepo(product, options) {
   payload.updatedAt = new Date().toISOString();
   const body = { product: payload };
   if (options && options.expectNew) body.expectNew = true;
+  /* A commit to the repository can take a while, but it must not be able to hang the screen
+     for ever: after 90 seconds the request is cut and the panel says what to check. */
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 90000);
   const response = await fetch("/api/admin/catalog-product", {
     method: "POST",
     headers: { "content-type": "application/json", authorization: "Bearer " + await token() },
-    body: JSON.stringify(body)
-  });
+    body: JSON.stringify(body),
+    signal: controller.signal
+  }).finally(() => clearTimeout(timer));
   const result = await response.json().catch(() => ({}));
   if (response.status === 409) {
     const conflict = new Error(result.error || "conflict");
@@ -2910,6 +2915,21 @@ function applyQuotaState() {
 }
 /* Firestore retries a refused write for about half a minute. That is too long to look
    like nothing is happening, so the status line admits it is still trying. */
+/* زرار الحفظ بيعدّ الثواني على نفسه. على الموبايل الشريط اللي تحت هو اللي قدام عينه،
+   وسطر الحالة الصغير فوق مش باين، فالحفظ كان بيبان كأنه علّق وهو شغال. */
+function startSaveProgress(button, label) {
+  if (!button) return () => {};
+  const originalHtml = button.innerHTML;
+  const started = Date.now();
+  const tick = () => {
+    const seconds = Math.round((Date.now() - started) / 1000);
+    button.textContent = label + (seconds >= 1 ? "… " + seconds + " ث" : "…");
+  };
+  tick();
+  const timer = setInterval(tick, 1000);
+  return () => { clearInterval(timer); button.innerHTML = originalHtml; };
+}
+
 function slowHint(setStatus, ms) {
   const timer = setTimeout(() => {
     try { setStatus("الكتابة واخدة وقت — لسه بحاول…"); } catch (_) {}
@@ -3011,6 +3031,7 @@ async function saveEditor(setStatus) {
   state.busy = true;
   const button = $("#saveProduct");
   if (button) button.disabled = true;
+  const stopProgress = startSaveProgress(button, editor.id ? "بنحفظ التعديلات" : "بنضيف المنتج");
   setStatus("جارٍ الحفظ…");
   const stopHint = slowHint(setStatus);
   let storedInDatabase = false;
@@ -3139,11 +3160,16 @@ async function saveEditor(setStatus) {
     if (!storedInDatabase) {
       for (const imageId of uploadedIds) await discardProductImage(imageId);
     }
-    if (isQuotaError(error)) setStatus(blockOnQuota(error), "err");
+    if (error && (error.name === "AbortError" || error.name === "TimeoutError")) {
+      /* The commit may already have landed when the connection stalled, so he must look
+         before saving again: a second save of the same name is refused as a duplicate. */
+      setStatus("السيرفر بطّأ أكتر من دقيقة والاتصال قطع. افتح المنتجات وشوف المنتج اتحفظ ولا لأ قبل ما تحاول تاني — لو موجود يبقى خلص.", "err");
+    } else if (isQuotaError(error)) setStatus(blockOnQuota(error), "err");
     else if (storedInDatabase) setStatus("المنتج اتحفظ في قاعدة البيانات، لكن ملف المتجر لسه ما اتحدثش: " + errorText(error), "err");
     else setStatus("تعذر الحفظ: " + errorText(error), "err");
   } finally {
     stopHint();
+    stopProgress();
     state.busy = false;
     const node = $("#saveProduct");
     if (node) node.disabled = false;
