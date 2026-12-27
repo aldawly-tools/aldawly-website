@@ -168,6 +168,19 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid rgba(
 .dqty{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:16px;font-weight:900;font-size:19px}
 .dqty button{width:46px;height:46px;border-radius:50%;border:1.5px solid rgba(255,255,255,.65);background:rgba(22,22,26,.88);color:#fff;font-size:24px;font-weight:900;cursor:pointer}
 .clearcart{margin-top:14px;width:100%;border:1px solid rgba(255,176,32,.6);background:rgba(255,176,32,.1);color:#ffd9a0;border-radius:999px;padding:11px;font-family:inherit;font-weight:900;cursor:pointer}
+
+/* fix: name panel must not cover circle labels */
+.big-name{top:58px;right:14px;max-width:min(54%,230px);padding:12px 16px 14px;z-index:7}
+.big-name h1{font-size:30px;line-height:1.35}
+.big-name .big-sub{font-size:15px;letter-spacing:2px}
+.arc{z-index:9;width:76px;height:76px}
+.arc.a1{left:4%;top:11%}
+.arc.a2{left:3%;top:25.5%}
+.arc.a3{left:3%;top:40%}
+.arc.a4{left:6%;top:54.5%}
+.arc.a5{left:13%;top:69%}
+.arc.a6{left:27%;top:83%}
+@media(max-width:560px){.big-name h1{font-size:30px}}
 </style>
 </head>
 <body>
