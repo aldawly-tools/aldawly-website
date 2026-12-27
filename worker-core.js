@@ -3779,6 +3779,31 @@ async function verifyCustomerPassword(password, stored) {
   }
 }
 
+/* Customers type passwords on Arabic phone keyboards, so the same password
+   may arrive with Arabic-Indic digits or a stray space from autofill at
+   signup and Latin digits at login (or the reverse). New passwords are
+   stored in one canonical form, and login accepts every equivalent form so
+   accounts created before this fix can still sign in. */
+function latinDigitString(value) {
+  return String(value || "")
+    .replace(/[٠-٩]/g, c => String("٠١٢٣٤٥٦٧٨٩".indexOf(c)))
+    .replace(/[۰-۹]/g, c => String("۰۱۲۳۴۵۶۷۸۹".indexOf(c)));
+}
+function canonicalCustomerPassword(password) {
+  return latinDigitString(String(password || "").trim());
+}
+function customerPasswordVariants(password) {
+  const raw = String(password || "");
+  return [...new Set([raw, raw.trim(), latinDigitString(raw), canonicalCustomerPassword(raw)])]
+    .filter(variant => variant.length >= 8 && variant.length <= 128);
+}
+async function verifyCustomerPasswordAny(password, stored) {
+  for (const variant of customerPasswordVariants(password)) {
+    if (await verifyCustomerPassword(variant, stored)) return true;
+  }
+  return false;
+}
+
 function publicCustomer(row) {
   if (!row) return null;
   return {
@@ -3909,7 +3934,7 @@ async function handleCustomerAuth(request, env, action) {
       await db.prepare(
         "INSERT INTO customer_accounts (id, name, phone, email, password_hash, status, created_at, updated_at, last_login_at) " +
         "VALUES (?, ?, ?, ?, ?, 'active', ?, ?, ?)"
-      ).bind(id, name, phone, email, await makeCustomerPassword(password), now, now, now).run();
+      ).bind(id, name, phone, email, await makeCustomerPassword(canonicalCustomerPassword(password)), now, now, now).run();
     } catch (error) {
       if (/unique|constraint/i.test(String(error && error.message || ""))) {
         return customerJson({ error: "البريد أو رقم الموبايل له حساب بالفعل، سجّل دخولك." }, 409, request);
@@ -3937,7 +3962,7 @@ async function handleCustomerAuth(request, env, action) {
       ? await db.prepare("SELECT * FROM customer_accounts WHERE phone = ?").bind(phone).first().catch(() => null)
       : await db.prepare("SELECT * FROM customer_accounts WHERE email = ?").bind(identifier).first().catch(() => null);
     const ok = row
-      ? await verifyCustomerPassword(password, row.password_hash)
+      ? await verifyCustomerPasswordAny(password, row.password_hash)
       : await verifyCustomerPassword(password, "pbkdf2-sha256$" + CUSTOMER_PBKDF2_ITERATIONS + "$AAAAAAAAAAAAAAAAAAAAAA==$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=");
     if (!row || !ok) {
       await recordCustomerLoginFailure(db, attemptKey);
@@ -3988,7 +4013,7 @@ async function handleAdminCustomers(request, env) {
         return visitJson({ error: "كلمة السر المؤقتة لازم تكون 8 على الأقل." }, 400, request);
       }
       await db.prepare("UPDATE customer_accounts SET password_hash = ?, updated_at = ? WHERE id = ?")
-        .bind(await makeCustomerPassword(password), Date.now(), id).run();
+        .bind(await makeCustomerPassword(canonicalCustomerPassword(password)), Date.now(), id).run();
       await db.prepare("DELETE FROM customer_sessions WHERE customer_id = ?").bind(id).run().catch(() => {});
       return visitJson({ ok: true, id }, 200, request);
     }
