@@ -22,5 +22,5 @@
 # Legacy nav links: support now lives at /advisor; craft kits are a homepage section.
 /support        /advisor.html   301
 /support.html   /advisor.html   301
-/craft-kits     /               301
-/craft-kits.html /              301
+/craft-kits     /home.html      301
+/craft-kits.html /home.html     301

@@ -61,7 +61,7 @@ label{display:block;margin-top:9px;font-size:14px;font-weight:900}
 <div class="bg"></div><div class="shade"></div>
 <div class="wrap">
   <div class="big-name"><h1>الدولى للعدد<br>الاصليه<i>.</i></h1><div class="big-sub">Original Tool</div><div class="rule"></div></div>
-  <a class="arc a1" href="index.html"><span>⌂</span>الرئيسية</a>
+  <a class="arc a1" href="home.html"><span>⌂</span>الرئيسية</a>
   <a class="arc a2" href="products.html"><span>▦</span>المنتجات</a>
   <a class="arc a3" href="brands/"><span>🔧</span>الماركات</a>
   <a class="arc a4" href="favorites.html"><span>♥</span>المفضلة</a>
@@ -110,8 +110,8 @@ var idEl=$('idInput'),pw=$('pwInput'),nameEl=$('nameInput'),phoneEl=$('phoneInpu
 var mode='login',busy=false;
 
 function nextUrl(){
-  var next=new URLSearchParams(location.search).get('next')||'index.html';
-  return /^[a-z0-9._/-]+(?:\?[a-z0-9._~!$&'()*+,;=:@%/-]*)?$/i.test(next)&&next.indexOf('//')!==0?next:'index.html';
+  var next=new URLSearchParams(location.search).get('next')||'home.html';
+  return /^[a-z0-9._/-]+(?:\?[a-z0-9._~!$&'()*+,;=:@%/-]*)?$/i.test(next)&&next.indexOf('//')!==0?next:'home.html';
 }
 function show(text,good){
   msg.textContent=text||'';
