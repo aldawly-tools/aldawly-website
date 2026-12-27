@@ -205,6 +205,32 @@ settle();
       a.setAttribute("aria-label","تسجيل الدخول");
       var before=host.querySelector(".dawly-fav-entry,.cartbtn,.cart-button");
       if(before&&host.classList.contains("hrow"))host.insertBefore(a,before);else host.appendChild(a);
+      /* Signed-in customer: show their name instead of the login label.
+         The saved profile paints instantly; /me confirms it with the server. */
+      function showName(customer){
+        if(!customer||!customer.name)return false;
+        var name=String(customer.name).trim();
+        if(!name)return false;
+        a.textContent="👤 "+name;
+        a.setAttribute("aria-label","حسابي: "+name);
+        a.title="حسابي";
+        return true;
+      }
+      try{showName(JSON.parse(localStorage.getItem("dawly-customer-profile")||"null"));}catch(e){}
+      fetch("/api/customer-auth/me",{credentials:"same-origin",headers:{"Accept":"application/json"}})
+        .then(function(r){return r.ok?r.json():null;})
+        .then(function(data){
+          if(data&&data.customer){
+            showName(data.customer);
+            try{localStorage.setItem("dawly-customer-profile",JSON.stringify(data.customer));}catch(e){}
+          }else if(data){
+            a.textContent="تسجيل الدخول";
+            a.setAttribute("aria-label","تسجيل الدخول");
+            a.removeAttribute("title");
+            try{localStorage.removeItem("dawly-customer-profile");}catch(e){}
+          }
+        })
+        .catch(function(){});
       return true;
     }
     if(addLoginLink())return;

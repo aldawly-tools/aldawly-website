@@ -116,5 +116,33 @@ a{color:inherit;text-decoration:none}
 </div>
 </section>
 </main>
+<script>
+/* Signed-in customer: the login button shows their name instead. */
+(function(){
+  var btn=document.querySelector(".login-cta");
+  if(!btn)return;
+  function showName(customer){
+    if(!customer||!customer.name)return;
+    var name=String(customer.name).trim();
+    if(!name)return;
+    btn.textContent="👤 "+name;
+    btn.setAttribute("aria-label","حسابي: "+name);
+  }
+  try{showName(JSON.parse(localStorage.getItem("dawly-customer-profile")||"null"));}catch(e){}
+  fetch("/api/customer-auth/me",{credentials:"same-origin",headers:{"Accept":"application/json"}})
+    .then(function(r){return r.ok?r.json():null;})
+    .then(function(data){
+      if(data&&data.customer){
+        showName(data.customer);
+        try{localStorage.setItem("dawly-customer-profile",JSON.stringify(data.customer));}catch(e){}
+      }else if(data){
+        btn.textContent="تسجيل الدخول";
+        btn.setAttribute("aria-label","تسجيل الدخول");
+        try{localStorage.removeItem("dawly-customer-profile");}catch(e){}
+      }
+    })
+    .catch(function(){});
+})();
+</script>
 </body>
 </html>
