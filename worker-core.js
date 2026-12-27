@@ -2357,8 +2357,13 @@ function cleanOrderItem(item) {
 /* An Egyptian mobile is 11 digits starting 010, 011, 012 or 015. It can arrive as +20…,
    0020…, 20… or with the leading zero missing, so it is normalised to the local 11-digit
    form here. Anything else is refused: a number we cannot dial is worse than no order. */
+function latinDigits(value) {
+  return String(value || "")
+    .replace(/[٠-٩]/g, c => String("٠١٢٣٤٥٦٧٨٩".indexOf(c)))
+    .replace(/[۰-۹]/g, c => String("۰۱۲۳۴۵۶۷۸۹".indexOf(c)));
+}
 function normaliseEgyptMobile(value) {
-  let digits = String(value || "").replace(/[^0-9]/g, "");
+  let digits = latinDigits(value).replace(/[^0-9]/g, "");
   if (digits.startsWith("00")) digits = digits.slice(2);
   if (digits.startsWith("20")) digits = digits.slice(2);
   digits = digits.replace(/^0+/, "");
@@ -3758,11 +3763,17 @@ async function verifyCustomerPassword(password, stored) {
     if (parts.length !== 4 || parts[0] !== "pbkdf2-sha256") return false;
     const iterations = Math.max(10000, Math.min(CUSTOMER_PBKDF2_ITERATIONS, Number(parts[1]) || 0));
     const expected = base64ToBytes(parts[3]);
-    const actual = await customerPasswordHash(password, base64ToBytes(parts[2]), iterations);
-    if (actual.length !== expected.length) return false;
-    let diff = 0;
-    for (let i = 0; i < actual.length; i++) diff |= actual[i] ^ expected[i];
-    return diff === 0;
+    const variants = [String(password)];
+    const latin = latinDigits(password);
+    if (latin !== variants[0]) variants.push(latin);
+    for (const variant of variants) {
+      const actual = await customerPasswordHash(variant, base64ToBytes(parts[2]), iterations);
+      if (actual.length !== expected.length) continue;
+      let diff = 0;
+      for (let i = 0; i < actual.length; i++) diff |= actual[i] ^ expected[i];
+      if (diff === 0) return true;
+    }
+    return false;
   } catch (_) {
     return false;
   }
@@ -3879,7 +3890,7 @@ async function handleCustomerAuth(request, env, action) {
   if (action === "signup") {
     const name = String(body && body.name || "").trim().slice(0, 80);
     const phone = normaliseEgyptMobile(body && body.phone);
-    const email = String(body && body.email || "").trim().toLowerCase().slice(0, 160);
+    const email = latinDigits(body && body.email).trim().toLowerCase().replace(/\s+/g, "").slice(0, 160);
     if (name.length < 2) return customerJson({ error: "اكتب اسمك." }, 400, request);
     if (!phone) return customerJson({ error: "اكتب رقم موبايل مصري صحيح." }, 400, request);
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return customerJson({ error: "اكتب بريد إلكتروني صحيح." }, 400, request);
@@ -3912,7 +3923,7 @@ async function handleCustomerAuth(request, env, action) {
   }
 
   if (action === "login") {
-    const identifierRaw = String(body && (body.identifier || body.email || body.phone) || "").trim().toLowerCase();
+    const identifierRaw = latinDigits(body && (body.identifier || body.email || body.phone)).trim().toLowerCase().replace(/\s+/g, "");
     const phone = normaliseEgyptMobile(identifierRaw);
     const identifier = phone || identifierRaw;
     if (!identifier || (!phone && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier))) {

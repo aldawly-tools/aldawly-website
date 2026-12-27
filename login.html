@@ -120,7 +120,7 @@ label{margin-top:8px;font-size:13px}
         <div class="field"><input id="phoneInput" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx"></div>
       </div>
       <label for="idInput" id="idLabel">رقم الموبايل أو البريد</label>
-      <div class="field"><input id="idInput" type="email" inputmode="email" autocomplete="email" placeholder="01xxxxxxxxx أو name@email.com"></div>
+      <div class="field"><input id="idInput" type="text" inputmode="tel" autocomplete="username" placeholder="01xxxxxxxxx أو name@email.com"></div>
       <div id="passwordWrap">
         <label for="pwInput">كلمة السر</label>
         <div class="field has-eye"><input id="pwInput" type="password" autocomplete="current-password" placeholder="اكتب كلمة السر"><button class="eye" type="button" id="eyeBtn" aria-label="إظهار كلمة السر">◉</button></div>
@@ -154,8 +154,9 @@ function setBusy(value,label){
   busy=value;submitBtn.disabled=value;
   if(label)submitBtn.textContent=label;
 }
+function latinDigits(v){return String(v||'').replace(/[٠-٩]/g,function(c){return '٠١٢٣٤٥٦٧٨٩'.indexOf(c)}).replace(/[۰-۹]/g,function(c){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(c)})}
 function cleanPhone(v){
-  var d=String(v||'').replace(/\D/g,'');
+  var d=latinDigits(v).replace(/\D/g,'');
   if(d.indexOf('0020')===0)d=d.slice(2);
   if(d.indexOf('20')===0&&d.length===12)d='0'+d.slice(2);
   if(d.length===10&&d.charAt(0)==='1')d='0'+d;
@@ -190,7 +191,7 @@ function setMode(next){
   $('loginOptions').classList.toggle('hidden',mode!=='login');
   $('idLabel').textContent=signup?'البريد الإلكتروني':'رقم الموبايل أو البريد';
   idEl.placeholder=signup?'name@email.com':'01xxxxxxxxx أو name@email.com';
-  idEl.autocomplete=signup?'email':'username';
+  idEl.autocomplete=signup?'email':'username';idEl.inputMode=signup?'email':'tel';
   $('authTitle').textContent=signup?'إنشاء حساب':forgot?'نسيت كلمة السر؟':'تسجيل الدخول';
   $('authSub').textContent=signup?'اعمل حسابك في الدولي عشان طلبك يبقى أسرع.':forgot?'كلّمنا واتساب من رقمك المسجّل وهنساعدك ترجع حسابك.':'أهلاً بيك في الدولي، سجّل دخولك وكمّل طلبك بسرعة.';
   submitBtn.textContent=signup?'إنشاء الحساب':forgot?'كلّمنا على واتساب':'دخول';
@@ -232,7 +233,7 @@ form.addEventListener('submit',async function(e){
     window.open('https://wa.me/201024787222?text='+encodeURIComponent(text),'_blank','noopener');
     return;
   }
-  var identifier=idEl.value.trim().toLowerCase();
+  var identifier=latinDigits(idEl.value).trim().toLowerCase().replace(/\s+/g,'');
   var password=pw.value;
   var ok=true;
   if(mode==='signup'){
