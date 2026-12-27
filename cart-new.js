@@ -5,7 +5,7 @@ var PAY={
  instapay:{label:"InstaPay",ar:"إنستا باي",num:"01024787222",link:"https://ipn.eg/S/ycnae3087/instapay/3ZGhaU",acct:"ycnae3087@instapay"},
  vodafone:{label:"Vodafone Cash",ar:"فودافون كاش",num:"01024097414",link:"http://vf.eg/vfcash?id=mt&qrId=Jv7yf5",acct:"01024097414"}
 };
-var lang="ar";try{lang=localStorage.getItem("dawly_cart_lang")==="en"?"en":"ar"}catch(e){}
+var lang="ar";try{lang=(localStorage.getItem("dawly_site_lang")||localStorage.getItem("dawly_cart_lang"))==="en"?"en":"ar"}catch(e){}
 var T={
  ar:{cart:"سلة المشتريات",items:"منتج",qtyNote:"الكمية = عدد القطع اللي عاوز تشتريها",clear:"مسح الكل",code:"الكود",unit:"سعر الوحدة",onReq:"عند الاستفسار",empty:"السلة فارغة حاليًا",unitNote:"السعر المعروض للقطعة الواحدة",subtotal:"الإجمالي الفرعي",checkout:"إتمام الطلب - مقدم 50%",depNote:function(){return "لازم دفع مقدم 50% إنستا باي "+PAY.instapay.num+" أو فودافون كاش "+PAY.vodafone.num+" لتأكيد الطلب."},product:"منتج",afterPrices:"بعد تأكيد الأسعار",
  data:"بياناتك",name:"الاسم بالكامل *",namePh:"اكتب اسمك",phone:"رقم الهاتف *",addr:"العنوان *",addrPh:"المحافظة - المدينة - الشارع",nextPay:"التالي: الدفع ←",backCart:"→ الرجوع للسلة",
@@ -27,14 +27,14 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){retur
 function egp(n){return (Math.round(n*100)/100).toLocaleString("en-US",{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})+(lang==="ar"?" ج.م":" EGP")}
 function totals(){var c=cart(),t2=0,priced=true;c.forEach(function(l){var p=price(l);if(p===null)priced=false;else t2+=p*l.qty});return{total:t2,priced:priced,count:c.reduce(function(s,l){return s+l.qty},0)}}
 var css="#dwCartNew{position:fixed;inset:0;z-index:13000;background:#0a0a0a;color:#f5f5f5;font-family:Cairo,Tahoma,Arial,sans-serif;overflow:auto;display:none}"
-+"#dwCartNew.on{display:block}.dwc-wrap{max-width:560px;margin:0 auto;padding:18px 16px 40px}"
-+".dwc-head{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid #262626;padding-bottom:14px}"
-+".dwc-head h2{margin:0;font-size:26px;font-weight:900}.dwc-badge{background:#3a2f0b;color:#f5c542;border-radius:999px;padding:3px 12px;font-size:13px;font-weight:800;vertical-align:middle}"
-+".dwc-x{background:#171717;color:#fff;border:1px solid #333;border-radius:12px;width:44px;height:44px;font-size:18px;cursor:pointer;flex:none}"
-+".dwc-lang{background:#171717;color:#f5c542;border:1px solid #444;border-radius:999px;padding:9px 16px;font:900 14px Cairo,Tahoma,Arial,sans-serif;cursor:pointer;flex:none}"
++"#dwCartNew.on{display:block}.dwc-wrap{box-sizing:border-box;width:100%;max-width:560px;margin:0 auto;padding:18px 16px 40px}"
++".dwc-head{display:flex;align-items:center;gap:8px;border-bottom:1px solid #262626;padding-bottom:14px;flex-wrap:nowrap}"
++".dwc-head h2{margin:0;flex:1 1 auto;min-width:0;font-size:clamp(19px,5.6vw,26px);line-height:1.25;font-weight:900;overflow-wrap:break-word}.dwc-badge{display:inline-block;white-space:nowrap;margin-inline-start:6px;background:#3a2f0b;color:#f5c542;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:800;vertical-align:middle}"
++".dwc-x{background:#171717;color:#fff;border:1px solid #333;border-radius:12px;width:38px;height:38px;font-size:16px;cursor:pointer;flex:none}"
++".dwc-lang{background:#171717;color:#f5c542;border:1px solid #444;border-radius:999px;height:32px;padding:0 11px;font:800 12px Cairo,Tahoma,Arial,sans-serif;cursor:pointer;flex:none}"
 +".dwc-sub{display:flex;justify-content:space-between;gap:10px;color:#9a9a9a;font-size:14px;padding:14px 2px}.dwc-clear{background:none;border:0;color:#ccc;font:inherit;cursor:pointer;flex:none}"
 +".dwc-item{display:flex;gap:14px;background:#111;border:1px solid #262626;border-radius:18px;padding:14px;margin-bottom:14px}"
-+".dwc-item img{width:96px;height:96px;object-fit:cover;border-radius:12px;background:#1c1c1c}.dwc-item h3{margin:0 0 6px;font-size:18px}"
++".dwc-item img{width:96px;height:96px;flex:none;object-fit:cover;border-radius:12px;background:#1c1c1c}.dwc-item>div{min-width:0}.dwc-item h3{margin:0 0 6px;font-size:18px}"
 +".dwc-meta{color:#9a9a9a;font-size:14px;line-height:1.7}.dwc-qty{display:inline-flex;align-items:center;gap:16px;background:#171717;border:1px solid #333;border-radius:12px;padding:8px 14px;margin-top:10px}"
 +".dwc-qty button{background:none;border:0;color:#f5c542;font-size:20px;cursor:pointer}.dwc-line{margin-inline-start:auto;align-self:flex-end;color:#f5c542;font-weight:900;font-size:18px;white-space:nowrap}"
 +".dwc-del{background:none;border:0;color:#999;font-size:18px;cursor:pointer;align-self:flex-start}"
@@ -124,7 +124,7 @@ function confirmOrder(){
 }
 root.addEventListener("click",function(e){
  var b;
- if(e.target.closest("[data-dwc-lang]")){captureData();lang=lang==="ar"?"en":"ar";try{localStorage.setItem("dawly_cart_lang",lang)}catch(err){}return render()}
+ if(e.target.closest("[data-dwc-lang]")){captureData();lang=lang==="ar"?"en":"ar";try{localStorage.setItem("dawly_cart_lang",lang);localStorage.setItem("dawly_site_lang",lang)}catch(err){}return render()}
  if(e.target.closest("[data-dwc-close]"))return close();
  if(e.target.closest("[data-dwc-clear]")){save([]);return render()}
  if(b=e.target.closest("[data-dwc-del]")){save(cart().filter(function(l){return String(l.id)!==b.dataset.dwcDel}));return render()}
