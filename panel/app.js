@@ -3989,7 +3989,7 @@ function orderCard(order) {
       '<button class="btn ghost small" type="button" data-print-order="' + esc(order.id) + '">اطبع للعميل</button>' +
       (wa ? whatsappMenuHtml(order) : '<span class="btn ghost small is-off" title="رقم الموبايل المخزن مش مكتمل، فمفيش محادثة تفتح عليه.">رقم الواتساب ناقص</span>') +
       (currentStatus === "delivered" ? '<button class="btn primary small" type="button" data-review-ask="' + esc(order.orderNumber || order.id) + '">اطلب تقييم</button>' : "") +
-      '<button class="btn ghost small danger-text" type="button" data-delete-order="' + esc(order.id) + '">حذف</button>' +
+      '<button class="btn danger small del-order" type="button" data-delete-order="' + esc(order.id) + '">حذف الطلب</button>' +
     "</div></article>";
 }
 
@@ -5481,13 +5481,34 @@ function homeScreen() {
 
   const latest = (state.orders || []).slice(0, 3);
   const latestRows = latest.length
-    ? latest.map(order => '<div class="olrow"><div><b>' + esc(order.orderNumber || order.id) + "</b><span>" + esc(String(order.customerName || "بدون اسم").slice(0, 26)) + "</span></div>" +
-        '<span class="pill ' + esc(order.status || "new") + '">' + esc(ORDER_LABELS[order.status || "new"] || "جديد") + "</span></div>").join("")
+    ? latest.map(order => {
+        const st = orderStatusOf(order);
+        const first = (Array.isArray(order.items) && order.items[0]) ? String(order.items[0].name || "") : "";
+        return '<div class="olrow modern"><div class="olmain"><b>' + esc(first || order.customerName || "طلب") + '</b><span dir="ltr">' + esc(order.orderNumber || order.id) + '</span>' +
+          '<em>' + esc(order.totalText || "عند الاستفسار") + '</em></div>' +
+          '<div class="olside"><span class="pill ' + esc(st) + '">' + esc(ORDER_LABELS[st] || "جديد") + '</span>' +
+          '<button class="btn danger small del-order" type="button" data-delete-order="' + esc(order.id) + '">حذف الطلب</button></div></div>';
+      }).join("")
     : (state.ordersReady ? '<p class="hint">مفيش طلبات لسه. أول ما يجي طلب هيظهر هنا.</p>' : skeleton(2));
+  const hour = Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hour12: false, timeZone: "Africa/Cairo" }).format(new Date()));
+  const greeting = hour < 12 ? "صباح الخير يا محمود" : "مساء الخير يا محمود";
+  const visitsToday = numbersKnown && stats.today ? money(stats.today.pageviews) : "—";
+  const statCards =
+    '<button class="mstat" type="button" data-goto-tab="orders"><span>طلبات جديدة</span><strong class="red">' + ordersValue + '</strong></button>' +
+    '<button class="mstat" type="button" data-goto-tab="products"><span>منتجات</span><strong>' + money((state.products || []).length) + '</strong></button>' +
+    '<button class="mstat" type="button" data-stat="visits"><span>زيارات اليوم</span><strong>' + visitsToday + '</strong></button>';
+  const tool = (tab, icon, label, cls) => '<button class="tool-tile ' + (cls || "") + '" type="button" data-goto-tab="' + tab + '"><i>' + icon + '</i><b>' + label + '</b></button>';
+  const toolsGrid = '<div class="tools-grid">' +
+    tool("home", "⌂", "الرئيسية") + tool("products", "☰", "المنتجات") +
+    tool("orders", "✓", "الطلبات", "is-red") +
+    '<a class="tool-tile" href="/panel/pos.html"><i>▤</i><b>الكاشير</b></a>' +
+    tool("discounts", "%", "الخصومات") + tool("cart", "◎", "السلة") +
+    tool("reviews", "★", "التقييمات") + tool("numbers", "↗", "الأرقام") + '</div>';
 
-  return '<section class="wrap home">' +
-    '<div class="screen-head"><h1>الرئيسية</h1><p>نظرة سريعة على المتجر النهاردة.</p></div>' +
-    '<div class="metrics three">' + numbersRow + "</div>" +
+  return '<section class="wrap home modern-home">' +
+    '<div class="greet"><h1>' + greeting + '</h1><p>كل أدوات المحل في مكان واحد</p></div>' +
+    '<div class="mstats">' + statCards + "</div>" +
+    '<h2 class="sec-title">الأدوات</h2>' + toolsGrid +
     (state.numbersFromCache && !state.numbersFreshAt ? '<p class="hint" id="homeNumbersStamp">أرقام آخر قراءة ' + esc(new Date(state.numbersFromCache).toLocaleString("ar-EG-u-ca-gregory", { hour: "2-digit", minute: "2-digit", day: "numeric", month: "short", timeZone: "Africa/Cairo" })) + " — بنحدّث دلوقتي.</p>" : "") +
     (state.numbersError ? '<p class="hint"><button class="linklike" type="button" data-goto-tab="numbers">الأرقام مش راجعة دلوقتي</button> — البيانات مش ضايعة.</p>' : "") +
     visitsCard() +
@@ -5498,8 +5519,8 @@ function homeScreen() {
     '<div class="card-block"><h2>محتاج رد منك</h2><div class="rlist">' + replyRows + "</div>" +
       (nothingWaiting ? '<p class="hint">مفيش حاجة مستنية ردك دلوقتي.</p>' : "") +
       (state.reviewsError ? '<p class="hint">التقييمات مش مقروءة لسه: قواعد Firebase محتاجة تنشر.</p>' : "") + "</div>" +
-    '<div class="card-block"><h2>آخر الطلبات</h2><div class="olist-home">' + latestRows + "</div>" +
-      '<button class="linklike more" type="button" data-goto-tab="orders">كل الطلبات</button></div>' +
+    '<div class="latest-head"><h2 class="sec-title">آخر الطلبات</h2><button class="all-orders" type="button" data-goto-tab="orders">كل الطلبات</button></div>' +
+    '<div class="olist-home">' + latestRows + "</div>" +
     pushCard() +
   "</section>";
 }
