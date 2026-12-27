@@ -269,6 +269,48 @@ html[dir="ltr"] .topsearch{padding:4px 18px 4px 8px}
 .hscroll{scrollbar-width:none}.hscroll::-webkit-scrollbar{display:none}
 @media(max-width:380px){.home-rest{margin-inline:-16px;padding-inline:16px}}
 @media(max-height:700px){.home-circles{min-height:520px}}
+
+/* ---- login: same floating-circles design ---- */
+.phone[data-view="login"] .bg{inset:0;filter:saturate(1.1) contrast(1.06);transform:none;background-position:center 42%}
+.phone[data-view="login"] .shade{background:linear-gradient(180deg,rgba(8,6,8,.46),rgba(8,6,8,.08) 30%,rgba(8,6,8,.78) 100%)}
+.phone[data-view="login"] .glow{display:none}
+.phone[data-view="login"] .brand,.phone[data-view="login"] .topsearch,.phone[data-view="login"] .nav,.phone[data-view="login"] .wa-float,.phone[data-view="login"] .totop{display:none}
+.phone[data-view="login"] .top{justify-content:flex-end;gap:10px}
+.phone[data-view="login"] .top .icon:first-child{display:none}
+.phone[data-view="login"] .content{padding-top:max(18px,env(safe-area-inset-top))}
+.phone[data-view="login"] .view{overflow-y:auto;overflow-x:hidden;padding-bottom:22px;scrollbar-width:none}
+.login-circles{position:relative;min-height:min(790px,calc(100dvh - 96px))}
+.login-circles .big-name{top:34px;right:2px;max-width:64%}
+.login-circles .arc{width:68px;height:68px;font-size:12px}
+.login-circles .arc span{font-size:22px}
+.login-circles .arc.a1{left:1%;top:8%}.login-circles .arc.a2{left:0;top:22%}.login-circles .arc.a3{left:0;top:36%}
+.login-circles .arc.a4{left:2%;top:50%}.login-circles .arc.a5{left:7%;top:64%}.login-circles .arc.a6{left:18%;top:78%}
+.login-panel{position:absolute;z-index:8;top:31%;right:0;width:min(72%,292px);padding:20px 18px 16px;border-radius:28px;background:rgba(13,12,15,.72);border:1px solid rgba(255,255,255,.28);box-shadow:0 28px 70px rgba(0,0,0,.62),0 0 34px rgba(225,6,0,.24);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.login-panel h2{font-size:28px;line-height:1.25;font-weight:900;text-shadow:0 3px 16px rgba(0,0,0,.7)}
+.login-panel .login-sub{margin:3px 0 16px;color:rgba(255,255,255,.78);font-size:14px;font-weight:700;line-height:1.6}
+.login-panel label{display:block;margin-top:12px;font-size:14px;font-weight:900}
+.login-field{position:relative;margin-top:6px}
+.login-field input{width:100%;min-height:54px;border-radius:17px;border:1.5px solid rgba(255,255,255,.34);background:rgba(255,255,255,.1);color:#fff;padding:13px 16px;font:inherit;font-size:16px;font-weight:800;outline:none}
+.login-field input::placeholder{color:rgba(255,255,255,.52)}
+.login-field input:focus{border-color:#ff4b42;box-shadow:0 0 0 4px rgba(225,6,0,.22)}
+.login-field input.bad{border-color:#ffb020;box-shadow:0 0 0 4px rgba(255,176,32,.2)}
+.login-field.has-eye input{padding-inline-end:52px}
+.eye{position:absolute;inset-inline-end:7px;top:50%;transform:translateY(-50%);width:42px;height:42px;border:0;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;font-size:19px;cursor:pointer}
+.login-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0 4px;font-size:13px;font-weight:800}
+.login-row label{display:flex;align-items:center;gap:7px;margin:0;font-size:13px;cursor:pointer}
+.login-row input{width:19px;height:19px;accent-color:#e10600}
+.login-row a,.login-links a{color:#ff8a7a;text-decoration:none;font-weight:900}
+.login-submit{width:100%;margin-top:14px;border:0;border-radius:999px;padding:15px 18px;background:linear-gradient(135deg,#ff2a1f,#9d0000);color:#fff;font:inherit;font-size:18px;font-weight:900;cursor:pointer;box-shadow:0 16px 36px rgba(225,6,0,.42)}
+.login-submit:active{transform:scale(.97)}
+.login-guest{width:100%;margin-top:10px;border:1.5px solid rgba(255,255,255,.5);border-radius:999px;padding:12px 16px;background:rgba(22,22,26,.62);color:#fff;font:inherit;font-weight:900;cursor:pointer}
+.login-links{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:14px;font-size:13px;font-weight:800;color:rgba(255,255,255,.76)}
+.login-demo{margin-top:12px;text-align:center;color:rgba(255,255,255,.62);font-size:11.5px;font-weight:700;line-height:1.6}
+html[dir="ltr"] .login-circles .big-name{right:auto;left:2px;text-align:left}
+html[dir="ltr"] .login-panel{right:auto;left:0}
+html[dir="ltr"] .login-circles .arc.a1{left:auto;right:1%}html[dir="ltr"] .login-circles .arc.a2{left:auto;right:0}html[dir="ltr"] .login-circles .arc.a3{left:auto;right:0}
+html[dir="ltr"] .login-circles .arc.a4{left:auto;right:2%}html[dir="ltr"] .login-circles .arc.a5{left:auto;right:7%}html[dir="ltr"] .login-circles .arc.a6{left:auto;right:18%}
+@media(max-width:380px){.login-panel{width:74%;padding:17px 15px 14px}.login-panel h2{font-size:25px}.login-circles .arc{width:62px;height:62px;font-size:11.5px}.login-circles .big-name{max-width:62%}}
+@media(max-height:700px){.login-circles{min-height:620px}.login-panel{top:29%}.login-circles .big-name{top:22px}}
 </style>
 </head>
 <body>
@@ -288,6 +330,7 @@ let lang=localStorage.getItem('vp-lang')==='en'?'en':'ar';
 const T={
 ar:{note:'معاينة افتراضية — الموقع كله',phoneAria:'معاينة افتراضية لموقع الدولي كله',brand:'الدولي',home:'الرئيسية',products:'المنتجات',brands:'الماركات',cart:'السلة',assistant:'المساعد',whatsapp:'واتساب',fav:'المفضلة',search:'بحث',clearSearch:'مسح البحث',searchPh:'دوّر على أداة أو ماركة…',waLabel:'كلمنا على واتساب',totop:'الصعود لفوق',langBtn:'EN',langAria:'English',title:'الدولي — معاينة افتراضية للموقع كله',
 homeName1:'الدولى للعدد',homeName2:'الاصليه',homeAria:'الدولي — عدد أصلية ومستوردة',
+login:'تسجيل الدخول',loginSub:'أهلاً بيك في الدولي، سجّل دخولك وكمل طلبك بسرعة.',loginId:'رقم الموبايل أو البريد الإلكتروني',loginIdPh:'01xxxxxxxxx',password:'كلمة السر',passwordPh:'اكتب كلمة السر',remember:'افتكرني',forgot:'نسيت كلمة السر؟',loginBtn:'دخول',guest:'تصفح كضيف',noAccount:'لسه معندكش حساب؟',createAccount:'اعمل حساب',loginDemo:'دي معاينة افتراضية، وكلمة السر مش بتتحفظ ولا بتتبعت.',loginBadId:'اكتب رقم موبايل أو بريد إلكتروني صحيح',loginBadPass:'اكتب كلمة السر',loginWelcome:'أهلاً بيك في الدولي ✓',showPass:'إظهار كلمة السر',hidePass:'إخفاء كلمة السر',loginHelp:'عاوز مساعدة في تسجيل الدخول لحسابي في الدولي',createHelp:'عاوز أعمل حساب جديد في الدولي',
 priceAsk:'السعر عند الاستفسار',addCart:'أضف للسلة',loadingProducts:'بنحمّل المنتجات…',productWord:'منتج',searchResult:'نتيجة بحث',all:'الكل',sort:'ترتيب:',sortDefault:'الافتراضي',sortName:'الاسم',sortLow:'السعر الأقل',sortHigh:'السعر الأعلى',pricedOnly:'بسعر مكتوب',recent:'آخر ما شفته',noMatch:'مفيش منتجات مطابقة',askWaAbout:'اسأل على واتساب عن',showMore:'عرض المزيد',remaining:'باقي',lookingFor:'بدوّر على: ',
 brandsSub:'عدد أصلية ومستوردة',logoOf:'شعار',
 backProducts:'→ رجوع للمنتجات',productTitle:'المنتج',loading:'بنحمّل…',qty:'الكمية',decQty:'تقليل الكمية',incQty:'زيادة الكمية',share:'↗ شارك المنتج',inFav:'♥ في المفضلة',addFav:'♡ ضيف للمفضلة',askWa:'اسأل على واتساب',similar:'منتجات مشابهة',inquiry:'عاوز أستفسر عن: ',
@@ -304,6 +347,7 @@ askTool:'اسألنا عن أي أداة',allBrands:'كل الماركات ال�
 categories:'الأقسام',seeAll:'شوف الكل ←',tradeKits:'أطقم الحرف',kitSub:'طقم جاهز لكل حرفة',featured:'منتجات مميزة',recentSec:'المنتجات التي شاهدتها',clearHistory:'مسح السجل',youtube:'شوف شغلنا على يوتيوب',youtubeSub:'فيديوهات قصيرة عن العدد الأصلية والورشة',services:'خدمات الدولي السريعة',callStore:'اتصال بالمتجر',support:'الدعم الفني',advisor:'مساعد اختيار العدد',advisorSub:'اختار العِدّة المناسبة لشغلك',scan:'ماسح الباركود',scanSub:'امسح باركود القطعة واعرف تفاصيلها',notifications:'إشعارات العروض',facebook:'صفحة الدولي على فيسبوك',specs:'المواصفات',video:'فيديو المنتج',available:'متوفر',unavailable:'غير متوفر حالياً',discount:'خصم',code:'الكود',category:'القسم',voiceSearch:'بحث صوتي',payLink:'رابط الدفع',shippingInfo:'الشحن والدفع',shippingText:'الشحن لكل محافظات مصر، والدفع متاح بطرق سهلة ومريحة. تفاصيل الطلب والدفع والشحن على واتساب.',quickLinks:'روابط سريعة',contactUs:'تواصل معنا',waOrders:'طلبات واتساب',call:'اتصال',job:'هتستخدم الأداة في إيه؟',material:'هتشتغل على خامة إيه؟',usage:'معدل الاستخدام',power:'نوع التشغيل',budget:'الميزانية التقريبية (اختياري)',recommend:'اعرض الترشيح',recTitle:'ترشيحات من كتالوج الدولي',recNote:'الترشيح إرشادي، والسعر والتوفر النهائي يؤكدهما فريق الدولي قبل الطلب.',sendAdvisorWa:'ابعت احتياجك على واتساب',scanManual:'ابحث برقم الباركود أو الكود',startCam:'تشغيل الكاميرا',stopCam:'إيقاف الكاميرا',scanReady:'وجّه الكاميرا إلى الباركود',scanNoCam:'الكاميرا أو المسح مش متاح في المتصفح ده، ابحث بالرقم يدوياً أو افتح ماسح الدولي.',openScanner:'افتح ماسح الدولي',searchBtn:'بحث',noScanResult:'مفيش منتج بالرقم ده، اسألنا على واتساب.',installAndroid:'تثبيت على أندرويد',installIphone:'تثبيت على آيفون',sortNew:'الأحدث',featuredOnly:'المميزة بس',kitElectric:'كهرباء',kitPlumb:'سباكة',kitWood:'نجارة',kitMech:'ميكانيكا وورش',kitOrder:'اطلب طقم حرفتك على واتساب',loadFail:'المنتجات ما اتحمّلتش، جرّب تاني',loadFailShort:'المنتجات ما اتحمّلتش',tryAgain:'جرّب تاني'},
 en:{note:'Virtual preview — the whole site',phoneAria:'Virtual preview of the whole Aldawly site',brand:'Aldawly',home:'Home',products:'Products',brands:'Brands',cart:'Cart',assistant:'Assistant',whatsapp:'WhatsApp',fav:'Favorites',search:'Search',clearSearch:'Clear search',searchPh:'Search for a tool or brand…',waLabel:'Chat with us on WhatsApp',totop:'Back to top',langBtn:'عربي',langAria:'العربية',title:'Aldawly — Virtual preview of the whole site',
 homeName1:'Aldawly',homeName2:'Original Tools',homeAria:'Aldawly — original imported tools',
+login:'Sign in',loginSub:'Welcome to Aldawly. Sign in and continue your order quickly.',loginId:'Mobile number or email',loginIdPh:'01xxxxxxxxx',password:'Password',passwordPh:'Enter your password',remember:'Remember me',forgot:'Forgot password?',loginBtn:'Sign in',guest:'Browse as guest',noAccount:'New to Aldawly?',createAccount:'Create account',loginDemo:'This is a virtual preview. Your password is not saved or sent.',loginBadId:'Enter a valid mobile number or email',loginBadPass:'Enter your password',loginWelcome:'Welcome to Aldawly ✓',showPass:'Show password',hidePass:'Hide password',loginHelp:'I need help signing in to my Aldawly account',createHelp:'I want to create a new Aldawly account',
 priceAsk:'Price on request',addCart:'Add to cart',loadingProducts:'Loading products…',productWord:'products',searchResult:'results for',all:'All',sort:'Sort:',sortDefault:'Default',sortName:'Name',sortLow:'Lowest price',sortHigh:'Highest price',pricedOnly:'Priced only',recent:'Recently viewed',noMatch:'No matching products',askWaAbout:'Ask on WhatsApp about',showMore:'Show more',remaining:'left',lookingFor:"I'm looking for: ",
 brandsSub:'Original imported tools',logoOf:'logo',
 backProducts:'← Back to products',productTitle:'Product',loading:'Loading…',qty:'Quantity',decQty:'Decrease quantity',incQty:'Increase quantity',share:'↗ Share product',inFav:'♥ In favorites',addFav:'♡ Add to favorites',askWa:'Ask on WhatsApp',similar:'Similar products',inquiry:'I want to ask about: ',
@@ -351,7 +395,7 @@ function clearSearch(){const i=$('#topq');i.value='';topSearch('');i.focus()}
 const save=()=>{localStorage.setItem('vp-cart',JSON.stringify(cart));localStorage.setItem('vp-fav',JSON.stringify(fav));localStorage.setItem('vp-recent',JSON.stringify(recent))};
 const NAV=[['home','⌂','home'],['products','▣','products'],['brands','🔧','brands'],['cart','🛒','cart'],['more','◉','assistant']];
 function nav(){const count=cart.reduce((a,c)=>a+c.qty,0);$('#nav').innerHTML=NAV.map(n=>`<button class="${cur===n[0]?'active':''}" onclick="go('${n[0]}')" aria-label="${t(n[2])}"><span>${n[1]}</span>${t(n[2])}${n[0]==='cart'&&count?`<em class="badge" id="cartbadge">${count}</em>`:''}</button>`).join('')}
-function go(v,id){if(v!=='scan')stopScan();cur=v;curId=id||null;const h='#'+v+(id?'/'+id:'');if(location.hash!==h)history.pushState(null,'',h);document.querySelector('.phone').dataset.view=v;nav();$('#view').scrollTop=0;({home,products,brands,cart:cartView,more,detail:()=>detail(id),fav:favView,advisor,scan:scanView}[v]||home)()}
+function go(v,id){if(v!=='scan')stopScan();cur=v;curId=id||null;const h='#'+v+(id?'/'+id:'');if(location.hash!==h)history.pushState(null,'',h);document.querySelector('.phone').dataset.view=v;nav();$('#view').scrollTop=0;({home,products,brands,cart:cartView,more,detail:()=>detail(id),fav:favView,advisor,scan:scanView,login:loginView}[v]||home)()}
 function home(){$('#view').innerHTML=`
 <div class="home-circles">
 <div class="big-circle"><div class="big-img" role="img" aria-label="${t('homeAria')}"></div></div>
@@ -363,6 +407,37 @@ function home(){$('#view').innerHTML=`
 <a class="arc a5 wa" href="https://wa.me/${WA}"><span>◉</span>${t('whatsapp')}</a>
 <button class="arc a6" onclick="go('more')"><span>✦</span>${t('assistant')}</button>
 <div class="scroll-hint" aria-hidden="true">↓</div></div><div class="home-rest">${homeSections()}</div>`}
+
+function loginView(){const saved=localStorage.getItem('vp-login-id')||'';$('#view').innerHTML=`
+<div class="login-circles">
+<div class="big-name"><h1><span>${t('homeName1')}</span><span>${t('homeName2')}<i>.</i></span></h1><p class="big-sub" dir="ltr">Original tool</p><div class="rule"></div></div>
+<button class="arc a1" onclick="go('home')"><span>⌂</span>${t('home')}</button>
+<button class="arc a2" onclick="go('products')"><span>▣</span>${t('products')}</button>
+<button class="arc a3" onclick="go('brands')"><span>🔧</span>${t('brands')}</button>
+<button class="arc a4" onclick="go('cart')"><span>🛒</span>${t('cart')}</button>
+<a class="arc a5 wa" href="https://wa.me/${WA}"><span>◉</span>${t('whatsapp')}</a>
+<button class="arc a6" onclick="go('more')"><span>✦</span>${t('assistant')}</button>
+<form class="login-panel" onsubmit="return submitLogin(event)" novalidate>
+<h2>${t('login')}</h2><p class="login-sub">${t('loginSub')}</p>
+<label for="loginId">${t('loginId')}</label>
+<div class="login-field"><input id="loginId" name="username" type="text" inputmode="email" autocomplete="username" placeholder="${t('loginIdPh')}" value="${esc(saved)}"></div>
+<label for="loginPass">${t('password')}</label>
+<div class="login-field has-eye"><input id="loginPass" name="password" type="password" autocomplete="current-password" placeholder="${t('passwordPh')}"><button class="eye" id="loginEye" type="button" aria-label="${t('showPass')}" onclick="togglePass()">◉</button></div>
+<div class="login-row"><label><input id="loginRemember" type="checkbox" ${saved?'checked':''}>${t('remember')}</label><a href="https://wa.me/${WA}?text=${encodeURIComponent(t('loginHelp'))}" target="_blank" rel="noopener">${t('forgot')}</a></div>
+<button class="login-submit" type="submit">${t('loginBtn')}</button>
+<button class="login-guest" type="button" onclick="go('home')">${t('guest')}</button>
+<div class="login-links"><span>${t('noAccount')}</span><a href="https://wa.me/${WA}?text=${encodeURIComponent(t('createHelp'))}" target="_blank" rel="noopener">${t('createAccount')}</a></div>
+<p class="login-demo">${t('loginDemo')}</p>
+</form></div>`;
+setTimeout(()=>$('#loginId')?.focus({preventScroll:true}),80)}
+function togglePass(){const p=$('#loginPass'),e=$('#loginEye');if(!p||!e)return;const show=p.type==='password';p.type=show?'text':'password';e.textContent=show?'◎':'◉';e.setAttribute('aria-label',show?t('hidePass'):t('showPass'));p.focus()}
+function submitLogin(ev){ev.preventDefault();const id=$('#loginId'),pass=$('#loginPass'),v=id.value.trim(),digits=v.replace(/\D/g,'');
+const ok=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)||(/^01\d{9}$/.test(digits)&&digits.length===11);
+id.classList.toggle('bad',!ok);pass.classList.toggle('bad',!pass.value);
+if(!ok){toast(t('loginBadId'));id.focus();return false}
+if(!pass.value){toast(t('loginBadPass'));pass.focus();return false}
+if($('#loginRemember').checked)localStorage.setItem('vp-login-id',v);else localStorage.removeItem('vp-login-id');
+pass.value='';toast(t('loginWelcome'));go('home');return false}
 
 function homeSections(){if(!P.length)return `<div class="home-sec"><div class="skel"></div></div>`;
 const cats=[...new Set(P.map(p=>p.catGroup).filter(Boolean))];
@@ -519,6 +594,7 @@ function more(){$('#view').innerHTML=`<h2 class="title">${t('assistant')}</h2><p
 <p><a class="backbtn" style="display:inline-block;text-decoration:none" href="/install.html#android">${t('installAndroid')}</a>
 <a class="backbtn" style="display:inline-block;text-decoration:none" href="/install.html#iphone">${t('installIphone')}</a></p></div>
 <h3 class="similar-title">${t('services')}</h3><div class="svcgrid">
+<button class="svc" onclick="go('login')"><span class="ic2">◉</span><b>${t('login')}</b><span>${t('loginSub')}</span></button>
 <button class="svc" onclick="go('advisor')"><span class="ic2">🧭</span><b>${t('advisor')}</b><span>${t('advisorSub')}</span></button>
 <button class="svc" onclick="go('scan')"><span class="ic2">📷</span><b>${t('scan')}</b><span>${t('scanSub')}</span></button>
 <a class="svc" href="tel:+201002878301"><span class="ic2">📞</span><b>${t('callStore')}</b><span dir="ltr">01002878301</span></a>
@@ -529,8 +605,8 @@ function more(){$('#view').innerHTML=`<h2 class="title">${t('assistant')}</h2><p
 <button class="svc" onclick="go('products')"><span class="ic2">▣</span><b>${t('products')}</b><span>${P.length} ${t('productWord')}</span></button></div>
 <div class="panel"><h3>${t('shippingInfo')}</h3><p>${t('shippingText')}</p><p>${t('depositLineA')}<b>300 ${t('egp')}</b>${t('depositLineB')}</p></div>
 ${footerHtml()}`}
-fetch('/products.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{P=(Array.isArray(d)?d:d.products||[]).filter(p=>!p.hiddenFromStore);if(cur==='home')home();else if(cur==='more')more();else if(cur==='cart')cartView();else if(cur==='products')products();else if(cur==='brands')brands();else if(cur==='detail'&&curId)detail(curId);else if(cur==='fav')favView();else if(cur==='cart')cartView()}).catch(()=>{toast(t('loadFail'));if(!P.length&&cur!=='home')$('#view').innerHTML='<h2 class="title">'+t('products')+'</h2><div class="empty">'+t('loadFailShort')+'<br><button class="backbtn" onclick="location.reload()">'+t('tryAgain')+'</button></div>'});
-function routeFromHash(){const m=location.hash.replace('#','').split('/'),v=m[0]||'home',id=m[1]?+m[1]:null;if(['home','products','brands','cart','more','fav','detail','advisor','scan'].includes(v))go(v,id);else go('home')}
+fetch('/products.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{P=(Array.isArray(d)?d:d.products||[]).filter(p=>!p.hiddenFromStore);if(cur==='home')home();else if(cur==='more')more();else if(cur==='cart')cartView();else if(cur==='products')products();else if(cur==='brands')brands();else if(cur==='detail'&&curId)detail(curId);else if(cur==='fav')favView();else if(cur==='cart')cartView()}).catch(()=>{toast(t('loadFail'));if(!P.length&&cur!=='home'&&cur!=='login')$('#view').innerHTML='<h2 class="title">'+t('products')+'</h2><div class="empty">'+t('loadFailShort')+'<br><button class="backbtn" onclick="location.reload()">'+t('tryAgain')+'</button></div>'});
+function routeFromHash(){const m=location.hash.replace('#','').split('/'),v=m[0]||'home',id=m[1]?+m[1]:null;if(['home','products','brands','cart','more','fav','detail','advisor','scan','login'].includes(v))go(v,id);else go('home')}
 window.addEventListener('hashchange',routeFromHash);
 $('#view').addEventListener('scroll',e=>$('#totop')?.classList.toggle('show',e.target.scrollTop>600),{passive:true});
 applyLang();nav();routeFromHash();
