@@ -19,7 +19,51 @@ function mLabel(m){return lang==="ar"?m.ar:m.label}
 var method="instapay", proofFile=null, combinedFile=null, step=1, cust={};
 function key(){var d=localStorage.getItem("dawly_cart_device_v1");return d?"dawly_cart_v3_"+d:"dawly_cart_v3_default";}
 function cart(){try{return JSON.parse(localStorage.getItem(key())||"[]")}catch(e){return[]}}
-function save(c){try{localStorage.setItem(key(),JSON.stringify(c));localStorage.setItem("dawly_cart_last_updated_v1",String(Date.now()))}catch(e){}}
+/* العداد اللي بره السلة (الشريط العائم والهيدر والدوك) لازم يطابق اللي في السلة فعلًا:
+   السلة دي بتكتب في التخزين مباشرة، وكود الصفحة ماسك نسخة قديمة في الذاكرة، فمن غير
+   المزامنة دي العداد يفضل 1 والسلة فاضية بعد المسح أو تأكيد الطلب. */
+function arDig(n){try{return new Intl.NumberFormat("ar-EG",{maximumFractionDigits:0,useGrouping:false}).format(n)}catch(e){return String(n)}}
+var syncing=false;
+function syncCounters(){
+ if(syncing)return; syncing=true;
+ try{
+  var c=cart(),count=0,total=0,priced=true;
+  c.forEach(function(l){var q=Number(l.qty);if(!Number.isInteger(q)||q<1)return;count+=q;var pr=price(l);if(pr===null)priced=false;else total+=pr*q});
+  var empty=count===0;
+  ["cartCount","dawlyDockCartCount"].forEach(function(id){var el=document.getElementById(id);if(!el)return;
+    if(el.textContent!==String(count))el.textContent=String(count);
+    el.hidden=empty;el.setAttribute("data-empty",empty?"1":"0")});
+  var fb=document.getElementById("floatingHomeCartCount");
+  if(fb){var ft=arDig(count);if(fb.textContent!==ft)fb.textContent=ft;fb.hidden=empty;fb.setAttribute("data-empty",empty?"1":"0")}
+  [].forEach.call(document.querySelectorAll(".qs-badge"),function(b){
+    if(b.textContent!==String(count))b.textContent=String(count);
+    b.hidden=empty;b.setAttribute("data-empty",empty?"1":"0")});
+  var btn=document.getElementById("floatingHomeCart");
+  if(btn){
+    btn.setAttribute("data-empty",empty?"1":"0");
+    btn.dataset.fhcCount=String(count);
+    var tot=btn.querySelector(".fhc-total");
+    var totalText=(!empty&&priced)?"EGP "+total.toLocaleString("en-US"):"";
+    if(tot&&tot.textContent!==totalText)tot.textContent=totalText;
+    if(empty){
+      btn.style.setProperty("display","none","important");
+      btn.style.setProperty("opacity","0","important");
+      btn.style.setProperty("visibility","hidden","important");
+      btn.style.setProperty("pointer-events","none","important");
+    }else if(btn.style.getPropertyValue("display")==="none"){
+      btn.style.setProperty("display","inline-flex","important");
+      btn.style.setProperty("opacity","1","important");
+      btn.style.setProperty("visibility","visible","important");
+      btn.style.setProperty("pointer-events","auto","important");
+    }
+    btn.setAttribute("aria-label",empty?"سلة المشتريات":"سلة المشتريات — "+arDig(count)+" قطعة");
+  }
+ }catch(e){}
+ syncing=false;
+}
+function save(c){try{localStorage.setItem(key(),JSON.stringify(c));localStorage.setItem("dawly_cart_last_updated_v1",String(Date.now()))}catch(e){}
+ syncCounters();
+ try{window.dispatchEvent(new CustomEvent("dawly:cart-changed"))}catch(e){}}
 function prods(){return window.DAWLY_PRODUCTS||[]}
 function prod(id){return prods().find(function(p){return String(p.id)===String(id)})}
 function price(line){var p=prod(line.id);if(Number(line.unitPrice)>0)return Number(line.unitPrice);if(p&&Number(p.price)>0)return Number(p.price);return null}
@@ -117,7 +161,7 @@ function open(){step=1;proofFile=null;combinedFile=null;render();root.classList.
  if(!prods().length&&window.fetch){fetch("/products.json").then(function(r){return r.json()}).then(function(list){if(Array.isArray(list)&&list.length){window.DAWLY_PRODUCTS=list;if(root.classList.contains("on"))render()}}).catch(function(){})}
  var old=document.getElementById("cartDrawer");if(old){old.classList.remove("open","on")}
  var ov=document.getElementById("cartOverlay");if(ov)ov.classList.remove("open","on");}
-function close(){root.classList.remove("on");document.body.style.overflow=""}
+function close(){root.classList.remove("on");document.body.style.overflow="";syncCounters()}
 
 function productImages(){var seen={},out=[];cart().forEach(function(l){var pr=prod(l.id)||{},u=img(pr,l);if(u&&!seen[u]){seen[u]=1;out.push({url:u,name:pr.name||"منتج"})}});return out}
 function bitmapFromBlob(blob){
@@ -196,4 +240,16 @@ document.addEventListener("click",function(e){
    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();open();}
 },true);
 window.DAWLY_OPEN_CART_NEW=open;
+syncCounters();
+window.addEventListener("storage",function(e){if(!e.key||e.key===key()||e.key==="dawly_cart_last_updated_v1")syncCounters()});
+window.addEventListener("pageshow",syncCounters);
+window.addEventListener("focus",syncCounters);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)syncCounters()});
+if(window.MutationObserver){
+ var observed=[];
+ ["cartCount","floatingHomeCartCount","dawlyDockCartCount"].forEach(function(id){
+   var el=document.getElementById(id);if(!el)return;observed.push(el);
+   new MutationObserver(function(){syncCounters()}).observe(el,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:["hidden","data-empty"]});
+ });
+}
 })();

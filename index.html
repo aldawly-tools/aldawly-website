@@ -1325,6 +1325,11 @@ function normalizeCart(v){
   return clean;
 }
 function cartSave(){try{localStorage.setItem(CART_KEY,JSON.stringify(CART));localStorage.setItem('dawly_cart_last_updated_v1',String(Date.now()))}catch(e){}}
+/* السلة الجديدة بتغيّر التخزين مباشرة؛ من غير إعادة القراءة دي نسخة CART في الذاكرة
+   تفضل قديمة والعداد العائم يقول 1 والسلة فاضية، وأي إضافة ترجّع اللي اتمسح. */
+function cartReloadFromStorage(){try{var raw=localStorage.getItem(CART_KEY);CART=raw?normalizeCart(JSON.parse(raw)):[]}catch(e){}try{renderCart()}catch(e){}}
+window.addEventListener('dawly:cart-changed',cartReloadFromStorage);
+window.addEventListener('storage',function(e){if(!e.key||e.key===CART_KEY||e.key==='dawly_cart_last_updated_v1')cartReloadFromStorage()});
 function cartFind(id){for(var i=0;i<ALL.length;i++){if(String(ALL[i].id)===String(id))return ALL[i]}return null}
 function linePricing(p,line){
   /* منتج بقى «السعر عند الاستفسار» ما بيفضلش في السلة بسعر قديم اتاخد وقت الإضافة.
@@ -1895,6 +1900,6 @@ document.getElementById('fabPush').addEventListener('click',pushOptIn);
 <script src="/catalog-live.js?v=1912bd0b" defer></script>
 <script src="/shipping.js?v=2bc3db0e" defer></script>
 <script src="/ask-live.js?v=c8596a0a" defer></script>
-<script src="/cart-new.js?v=waimg1" defer></script><script src="/site-lang.js?v=lang1" defer></script></body>
+<script src="/cart-new.js?v=counter1" defer></script><script src="/site-lang.js?v=lang1" defer></script></body>
 </html>
 

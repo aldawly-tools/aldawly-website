@@ -164,6 +164,19 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       localStorage.setItem("dawly_cart_last_updated_v1", String(Date.now()));
     } catch (error) {}
   }
+  /* السلة الجديدة بتغيّر التخزين مباشرة؛ إعادة القراءة دي بتخلي العداد والشريط
+     العائم يطابقوا اللي في السلة فعلًا بدل نسخة الذاكرة القديمة. */
+  function reloadCartFromStorage() {
+    try {
+      const raw = localStorage.getItem(cartStorageKey);
+      cart = raw ? normalizeCart(JSON.parse(raw)) : [];
+    } catch (error) {}
+    try { renderCart(true); } catch (error) {}
+  }
+  window.addEventListener("dawly:cart-changed", reloadCartFromStorage);
+  window.addEventListener("storage", function (event) {
+    if (!event.key || event.key === cartStorageKey || event.key === "dawly_cart_last_updated_v1") reloadCartFromStorage();
+  });
   let cloudImageObserver = null;
 
   function getProductImageId(item) {
