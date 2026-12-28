@@ -86,9 +86,10 @@ h1 em,h2 em{font-style:normal;background:linear-gradient(90deg,var(--red),#ff7a4
  radial-gradient(520px 380px at 0% 100%,#0a9aa855,transparent 60%),
  linear-gradient(160deg,#1b2a38,#0b141d 72%);box-shadow:var(--sh);isolation:isolate}
 .heroVisual:before{content:"ALDAWLY";position:absolute;z-index:-1;inset-inline-start:-8px;top:18px;font-size:92px;font-weight:950;letter-spacing:.02em;color:#ffffff0d;line-height:1}
-.heroMain{position:absolute;inset:76px 34px 118px;border-radius:32px;background:#fff;display:grid;place-items:center;overflow:hidden;box-shadow:0 34px 70px #00000055}
-.heroMain img{width:100%;height:100%;object-fit:contain;object-position:center;padding:10px;transition:opacity .45s,transform .45s}
-.heroMain img.fade{opacity:0;transform:scale(.96)}
+.heroMain{position:absolute;inset:76px 34px 118px;border-radius:32px;background:#fff;overflow:hidden;box-shadow:0 34px 70px #00000055;touch-action:pan-y}
+.heroMain img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;padding:10px;opacity:0;transition:opacity .6s ease;pointer-events:none}
+.heroMain img.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.heroMain img{transition:none}}
 .heroTag{position:absolute;top:26px;inset-inline-start:26px;z-index:3;padding:9px 16px;border-radius:999px;background:#ffffff1f;border:1px solid #ffffff40;color:#fff;font-size:13px;font-weight:900;backdrop-filter:blur(12px)}
 .heroTag b{color:#ffd166}
 .floatChip{position:absolute;z-index:4;display:flex;align-items:center;gap:10px;padding:13px 17px;border-radius:20px;background:#ffffffeb;backdrop-filter:blur(14px);box-shadow:0 22px 44px #00000040;font-weight:900;font-size:13.5px;animation:floaty 5s ease-in-out infinite}
@@ -516,22 +517,62 @@ window.heroSearch=e=>{e.preventDefault();query=$('#heroQ').value.trim();curCat='
 window.quickSearch=q=>{query=q;curCat='';curBrand='';showN=24;syncProductsHash();products();window.scrollTo({top:0})};
 window.quickCat=k=>{curCat=k;curBrand='';query='';showN=24;syncProductsHash();products();window.scrollTo({top:0})};
 window.clearFilters=()=>{curCat='';curBrand='';query='';sortBy='featured';showN=24;syncProductsHash();products();window.scrollTo({top:0})};
-function heroShow(i){if(!heroListG.length)return;heroIdx=((i%heroListG.length)+heroListG.length)%heroListG.length;const p=heroListG[heroIdx],img=$('#heroImg');if(!img)return;img.onerror=()=>imgFallback(img,thumb(p),full(p));img.removeAttribute('srcset');img.src=full(p);img.alt=cleanText(p.name);const n=$('#heroName'),l=$('#heroLink'),d=$('#heroDots');if(n)n.textContent=cleanText(p.name);if(l)l.href='#/product/'+p.id;if(d)d.textContent=(heroIdx+1)+' / '+heroListG.length}
-window.heroCtl=a=>{if(a==='toggle'){heroPaused=!heroPaused;const b=document.querySelector('[data-hero-ctl="toggle"]');if(b)b.textContent=heroPaused?'▶':'⏸'}else heroShow(heroIdx+(a==='next'?1:-1))};
-function startHero(list){clearInterval(heroTimer);heroListG=list;if(list.length<2)return;
- if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
- let paused=false;const vis=$('.heroVisual');
- if(vis){vis.addEventListener('mouseenter',()=>paused=true);vis.addEventListener('mouseleave',()=>paused=false);
-  vis.addEventListener('focusin',()=>paused=true);vis.addEventListener('focusout',()=>paused=false)}
- const preload=i=>{const q=list[(i+1)%list.length];if(q){const im=new Image();im.src=full(q)}};
- preload(heroIdx);
- heroTimer=setInterval(()=>{if(document.hidden||paused||heroPaused)return;const img=$('#heroImg');if(!img){clearInterval(heroTimer);return}
-  heroIdx=(heroIdx+1)%list.length;const p=list[heroIdx];img.classList.add('fade');
-  setTimeout(()=>{img.onerror=()=>imgFallback(img,thumb(p),full(p));img.removeAttribute('srcset');img.src=full(p);img.alt=cleanText(p.name);
+let heroSeq=0,heroHover=false,heroReduced=false,heroCache={},heroSwipeAt=0,heroVisBound=false;
+const heroNorm=i=>((i%heroListG.length)+heroListG.length)%heroListG.length;
+function heroLoad(p){return new Promise(res=>{const im=new Image();let tried=false;
+ im.onload=()=>{const done=()=>res(im.src);if(im.decode)im.decode().then(done).catch(done);else done()};
+ im.onerror=()=>{if(!tried){tried=true;im.src=thumb(p)}else res('')};
+ im.src=full(p)})}
+function heroPreload(i){if(!heroListG.length)return Promise.resolve('');i=heroNorm(i);
+ if(!heroCache[i])heroCache[i]=heroLoad(heroListG[i]);return heroCache[i]}
+function scheduleHero(){clearTimeout(heroTimer);
+ if(heroListG.length<2||heroPaused||heroHover||heroReduced)return;
+ heroTimer=setTimeout(()=>{if(document.hidden){scheduleHero();return}
+  if(!document.querySelector('.heroMain'))return;heroShow(heroIdx+1,1)},4200)}
+async function heroShow(i,dir){if(!heroListG.length)return;clearTimeout(heroTimer);
+ const seq=++heroSeq;let idx=heroNorm(i);
+ for(let tries=0;tries<Math.min(8,heroListG.length);tries++){
+  const p=heroListG[idx],src=await heroPreload(idx);
+  if(seq!==heroSeq||!document.querySelector('.heroMain'))return;
+  if(src){const cur=document.querySelector('.heroMain img.on'),
+    nxt=document.querySelector('.heroMain img:not(.on)');
+   if(!nxt)return;
+   nxt.removeAttribute('srcset');nxt.src=src;nxt.alt=cleanText(p.name);
+   nxt.removeAttribute('aria-hidden');if(cur)cur.setAttribute('aria-hidden','true');
+   void nxt.offsetWidth;nxt.classList.add('on');if(cur)cur.classList.remove('on');
+   heroIdx=idx;
    const n=$('#heroName'),l=$('#heroLink'),d=$('#heroDots');
    if(n)n.textContent=cleanText(p.name);if(l)l.href='#/product/'+p.id;
-   if(d)d.textContent=(heroIdx+1)+' / '+list.length;
-   img.classList.remove('fade');preload(heroIdx)},380)},2800)}
+   if(d)d.textContent=(heroIdx+1)+' / '+heroListG.length;
+   heroPreload(idx+1);scheduleHero();return}
+  idx=heroNorm(idx+(dir<0?-1:1))}
+ scheduleHero()}
+window.heroCtl=a=>{if(a==='toggle'){heroPaused=!heroPaused;
+  const b=document.querySelector('[data-hero-ctl="toggle"]');
+  if(b)b.textContent=heroPaused?'\u25B6':'\u23F8';scheduleHero()}
+ else heroShow(heroIdx+(a==='next'?1:-1),a==='next'?1:-1)};
+function startHero(list){clearTimeout(heroTimer);heroSeq++;heroListG=list;
+ heroPaused=false;heroHover=false;heroCache={};
+ heroReduced=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+ const b=document.querySelector('[data-hero-ctl="toggle"]');if(b)b.textContent='\u23F8';
+ if(list.length<2)return;
+ const vis=$('.heroVisual');
+ if(vis){let sx=0,sy=0,down=false;
+  const hold=()=>{heroHover=true;clearTimeout(heroTimer)};
+  const release=()=>{heroHover=false;scheduleHero()};
+  vis.addEventListener('mouseenter',hold);vis.addEventListener('mouseleave',release);
+  vis.addEventListener('focusin',hold);vis.addEventListener('focusout',release);
+  vis.addEventListener('pointerdown',e=>{down=true;sx=e.clientX;sy=e.clientY;hold()});
+  vis.addEventListener('pointerup',e=>{if(!down)return;down=false;heroHover=false;
+   const dx=e.clientX-sx,dy=e.clientY-sy;
+   if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.4){heroSwipeAt=Date.now();
+    heroShow(heroIdx+(dx<0?1:-1),dx<0?1:-1)}else scheduleHero()});
+  vis.addEventListener('pointercancel',()=>{down=false;release()});
+  vis.addEventListener('click',e=>{if(Date.now()-heroSwipeAt<400){
+   e.preventDefault();e.stopPropagation()}},true)}
+ if(!heroVisBound){heroVisBound=true;
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)scheduleHero()})}
+ heroPreload(heroIdx+1);scheduleHero()}
 </script>
 <script>
 function offerEnd(){const d=new Date();const end=new Date(d.getFullYear(),d.getMonth(),d.getDate(),23,59,59);
@@ -582,7 +623,7 @@ function home(){const feat=P.filter(p=>p.featured&&imgId(p));const allImg=P.filt
    <a href="#/brands">كل الماركات</a></div>
   <div class="heroVisual">
    <span class="heroTag"><b>منتجات أصلية</b>، من الدولي</span>
-   <a class="heroMain" id="heroLink" href="#/product/${hp?hp.id:''}">${hp?`<img id="heroImg" decoding="async" fetchpriority="high" src="${thumb(hp)}" srcset="${thumb(hp)} 420w, ${full(hp)} 900w" sizes="(max-width:1060px) 90vw, 560px" alt="${esc(cleanText(hp.name))}" onerror="imgFallback(this,'${thumb(hp)}','${full(hp)}')">`:''}</a>
+   <a class="heroMain" id="heroLink" href="#/product/${hp?hp.id:''}">${hp?`<img class="on" decoding="async" fetchpriority="high" src="${thumb(hp)}" srcset="${thumb(hp)} 420w, ${full(hp)} 900w" sizes="(max-width:1060px) 90vw, 560px" alt="${esc(cleanText(hp.name))}" onerror="imgFallback(this,'${thumb(hp)}','${full(hp)}')"><img decoding="async" alt="" aria-hidden="true">`:''}</a>
    <div class="floatChip chipA"><span class="dot">✓</span><div>منتجات أصلية<small>ماركات عالمية مضمونة</small></div></div>
    <div class="heroFoot"><div><b id="heroName">${hp?esc(cleanText(hp.name)):''}</b><span>اضغط على الصورة لعرض المنتج</span></div>
    <div class="heroDots" id="heroDots" aria-label="رقم الصورة">1 / ${heroList.length}</div></div>
