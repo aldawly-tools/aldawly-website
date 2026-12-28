@@ -2328,9 +2328,16 @@ async function handleOneSignalKey(request, env) {
    of the order was the WhatsApp message the customer may never send. This endpoint runs
    on the site's own worker, so it is the copy that always lands. One row per order
    number, so a retry or the notify-order call cannot duplicate it. */
+let orderTableReady = false;
 async function ensureOrderTable(env) {
   if (!env || !env.VISITS_DB) return null;
-  await env.VISITS_DB.prepare("CREATE TABLE IF NOT EXISTS web_orders (order_number TEXT PRIMARY KEY, created_at INTEGER NOT NULL, visit_day TEXT NOT NULL, payload TEXT NOT NULL)").run();
+  if (!orderTableReady) {
+    await env.VISITS_DB.prepare("CREATE TABLE IF NOT EXISTS web_orders (order_number TEXT PRIMARY KEY, created_at INTEGER NOT NULL, visit_day TEXT NOT NULL, payload TEXT NOT NULL)").run();
+    /* Admin lists read ORDER BY created_at DESC LIMIT n; without this index
+       every list scanned and sorted the whole orders table. */
+    await env.VISITS_DB.prepare("CREATE INDEX IF NOT EXISTS idx_web_orders_created ON web_orders(created_at)").run();
+    orderTableReady = true;
+  }
   return env.VISITS_DB;
 }
 
@@ -4329,7 +4336,9 @@ function visitDayList(from, to) {
 
 const STORE_EVENT_TYPES = new Set(["add_to_cart", "whatsapp_order"]);
 
+let analyticsTablesReady = false;
 async function ensureAnalyticsTables(env) {
+  if (analyticsTablesReady) return;
   await env.VISITS_DB.prepare(
     "CREATE TABLE IF NOT EXISTS traffic_sources (visitor_id TEXT NOT NULL, source TEXT NOT NULL, visit_day TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY (visitor_id, visit_day))"
   ).run();
@@ -4350,6 +4359,19 @@ async function ensureAnalyticsTables(env) {
   await env.VISITS_DB.prepare(
     "CREATE TABLE IF NOT EXISTS analytics_clears (id TEXT PRIMARY KEY, report TEXT NOT NULL, product_name TEXT NOT NULL, cleared_before TEXT NOT NULL, created_at TEXT NOT NULL)"
   ).run();
+  /* The event reports filter by type/day and page by type/created_at; the day
+     index alone still scanned every event of the day (or the whole table for
+     the all-time cart count) on each admin load. */
+  for (const sql of [
+    "CREATE INDEX IF NOT EXISTS idx_store_events_type_day ON store_events(event_type, visit_day)",
+    "CREATE INDEX IF NOT EXISTS idx_store_events_visitor_day ON store_events(visitor_id, visit_day)",
+    "CREATE INDEX IF NOT EXISTS idx_store_events_type_created ON store_events(event_type, created_at, id)",
+    "CREATE INDEX IF NOT EXISTS idx_site_visits_day ON site_visits(visit_day)",
+  ]) {
+    try { await env.VISITS_DB.prepare(sql).run(); }
+    catch (error) { console.warn("Analytics index:", safeErrorMessage(error)); }
+  }
+  analyticsTablesReady = true;
 }
 
 function cleanTrafficSource(input) {
@@ -4642,6 +4664,7 @@ async function handleAdminCartEventDelete(request, env, url) {
   }
 }
 
+let productViewsReady = false;
 async function handleProductViewCount(request, env) {
   if (request.method === "OPTIONS") {
     return new Response(null, { status: 204, headers: visitCorsHeaders(request) });
@@ -4650,9 +4673,17 @@ async function handleProductViewCount(request, env) {
     return visitJson({ error: "Visit counter database binding VISITS_DB is missing." }, 503, request);
   }
   try {
-    await env.VISITS_DB.prepare(
-      "CREATE TABLE IF NOT EXISTS product_views (visitor_id TEXT NOT NULL, product_id TEXT NOT NULL, visit_day TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY (visitor_id, product_id, visit_day))"
-    ).run();
+    if (!productViewsReady) {
+      await env.VISITS_DB.prepare(
+        "CREATE TABLE IF NOT EXISTS product_views (visitor_id TEXT NOT NULL, product_id TEXT NOT NULL, visit_day TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY (visitor_id, product_id, visit_day))"
+      ).run();
+      /* The table is keyed visitor-first, so COUNT by product scanned the
+         whole table on every product view. This index makes it a lookup. */
+      await env.VISITS_DB.prepare(
+        "CREATE INDEX IF NOT EXISTS idx_product_views_product_day ON product_views(product_id, visit_day)"
+      ).run();
+      productViewsReady = true;
+    }
 
     if (request.method === "POST") {
       /* One row per browser, product and Cairo day, plus same-origin, so this cannot be

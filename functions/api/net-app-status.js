@@ -70,39 +70,54 @@ export async function onRequest(context) {
   try { user = await verifyToken(token); } catch (_) { user = null; }
   if (!user) return json({ error: "Unauthorized" }, 401);
   if (!env.DB) return json({ error: "Net monitor database is unavailable" }, 503);
+  /* D1 budget: this endpoint used to read 24h + 36h of net_history on every
+     1-second poll. The router posts every ~3s, so that was ~72k rows read per
+     poll and burned 88% of the 5M daily free rows_read in about a minute of
+     the app being open. Now: mode=lite reads the single status row (the 3s
+     live poll), mode=devices adds the device list (30s), and the full mode
+     (5 min) adds only the last 2 hours of history bucketed per minute, which
+     is all the chart draws. Today's peaks/average are maintained on the
+     status row by the router POST, so they cost no scan at all. */
+  const mode = new URL(request.url).searchParams.get("mode") || "full";
   try {
-    const row = await env.DB.prepare("SELECT * FROM net_status WHERE id = 1").first().catch(() => null);
+    const row = await env.DB.prepare("SELECT * FROM net_status WHERE id = 1").first();
     if (!row) return json({ waiting: true });
     const now = Date.now();
-    // History: last 24 hours, one point per minute as received.
-    let history = [];
-    try {
-      const res = await env.DB.prepare(
-        "SELECT ts, online, down_mbps, up_mbps, ping_ms FROM net_history WHERE ts >= ? ORDER BY ts ASC"
-      ).bind(now - 24 * 3600 * 1000).all();
-      history = (res.results || []).map((r) => ({
-        ts: r.ts, online: r.online === 1, down: r.down_mbps, up: r.up_mbps, ping: r.ping_ms,
-      }));
-    } catch (_) { history = []; }
-    // Today's peaks and average ping, Cairo day.
     const dayFmt = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo", year: "numeric", month: "2-digit", day: "2-digit" });
     const today = dayFmt.format(new Date(now));
-    let stats = { maxDown: null, maxUp: null, avgPing: null, samples: 0 };
-    try {
-      const res = await env.DB.prepare(
-        "SELECT ts, down_mbps, up_mbps, ping_ms FROM net_history WHERE ts >= ? ORDER BY ts ASC"
-      ).bind(now - 36 * 3600 * 1000).all();
-      const rows = (res.results || []).filter((r) => dayFmt.format(new Date(r.ts)) === today);
-      if (rows.length) {
-        const pings = rows.map((r) => r.ping_ms).filter((v) => v !== null && v !== undefined);
-        stats = {
-          maxDown: Math.max(...rows.map((r) => r.down_mbps || 0)),
-          maxUp: Math.max(...rows.map((r) => r.up_mbps || 0)),
-          avgPing: pings.length ? pings.reduce((a, b) => a + b, 0) / pings.length : null,
-          samples: rows.length,
-        };
-      }
-    } catch (_) { /* stats optional */ }
+    const status = {
+      waiting: false,
+      online: row.online === 1,
+      downMbps: row.down_mbps,
+      upMbps: row.up_mbps,
+      pingMs: row.ping_ms,
+      deviceCount: row.devices,
+      uptime: row.uptime,
+      cpuLoad: row.cpu_load,
+      freeMemMb: row.free_mem_mb,
+      test: row.test === 1,
+      updatedAt: row.updated_at,
+      serverNow: Date.now(),
+      stats: row.stats_day === today ? {
+        maxDown: row.stats_max_down, maxUp: row.stats_max_up,
+        avgPing: row.stats_ping_n ? row.stats_ping_sum / row.stats_ping_n : null,
+        samples: row.stats_ping_n || 0,
+      } : { maxDown: null, maxUp: null, avgPing: null, samples: 0 },
+    };
+    if (mode === "lite") return json(status);
+    let history = [];
+    if (mode === "full") {
+      try {
+        const res = await env.DB.prepare(
+          "SELECT CAST(ts / 60000 AS INTEGER) * 60000 AS ts, AVG(online) AS online, " +
+          "AVG(down_mbps) AS down_mbps, AVG(up_mbps) AS up_mbps, AVG(ping_ms) AS ping_ms " +
+          "FROM net_history WHERE ts >= ? GROUP BY CAST(ts / 60000 AS INTEGER) ORDER BY ts ASC"
+        ).bind(now - 2 * 3600 * 1000).all();
+        history = (res.results || []).map((r) => ({
+          ts: r.ts, online: r.online >= 0.5, down: r.down_mbps, up: r.up_mbps, ping: r.ping_ms,
+        }));
+      } catch (_) { history = []; }
+    }
     // Keep the last known device list visible: the router sends basic status
     // every few seconds but device details only every ~30 seconds, so a
     // short last_seen window emptied the section between device sends.
@@ -112,9 +127,20 @@ export async function onRequest(context) {
     let devicesUpdatedAt = null;
     let todayTotal = { down: 0, up: 0 };
     try {
+      /* One range on last_seen (indexed) instead of day = ? OR last_seen >= ?,
+         which scanned the whole devices table on every poll. Devices seen
+         today have last_seen today, so the range covers the same set. */
+      const cairoOffset = (() => {
+        const parts = new Intl.DateTimeFormat("en-US", { timeZone: "Africa/Cairo", hour12: false,
+          year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" })
+          .formatToParts(new Date(now));
+        const get = (t) => Number((parts.find((p) => p.type === t) || {}).value || 0);
+        return Date.UTC(get("year"), get("month") - 1, get("day"), get("hour") % 24, get("minute"), get("second")) - now;
+      })();
+      const cairoMidnight = Math.floor((now + cairoOffset) / 86400000) * 86400000 - cairoOffset;
       const res = await env.DB.prepare(
-        "SELECT mac, ip, hostname, day, day_down, day_up, rate_down, rate_up, last_seen FROM net_devices WHERE day = ? OR last_seen >= ?"
-      ).bind(today, now - 2 * 3600 * 1000).all();
+        "SELECT mac, ip, hostname, day, day_down, day_up, rate_down, rate_up, last_seen FROM net_devices WHERE last_seen >= ?"
+      ).bind(Math.min(cairoMidnight, now - 2 * 3600 * 1000)).all();
       devices = (res.results || []).map((r) => ({
         mac: r.mac, ip: r.ip, hostname: r.hostname,
         rateDown: now - r.last_seen <= 120000 ? r.rate_down : 0,
@@ -129,21 +155,7 @@ export async function onRequest(context) {
         up: devices.reduce((a, d) => a + d.todayUp, 0),
       };
     } catch (_) { devices = []; }
-    return json({
-      history, stats, devices, devicesUpdatedAt, todayTotal,
-      waiting: false,
-      online: row.online === 1,
-      downMbps: row.down_mbps,
-      upMbps: row.up_mbps,
-      pingMs: row.ping_ms,
-      deviceCount: row.devices,
-      uptime: row.uptime,
-      cpuLoad: row.cpu_load,
-      freeMemMb: row.free_mem_mb,
-      test: row.test === 1,
-      updatedAt: row.updated_at,
-      serverNow: Date.now(),
-    });
+    return json({ ...status, history, devices, devicesUpdatedAt, todayTotal });
   } catch (error) {
     console.error("Net app status failed", (error && error.message) || error);
     return json({ error: "Net status unavailable" }, 500);

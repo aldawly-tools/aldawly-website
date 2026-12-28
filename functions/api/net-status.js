@@ -77,7 +77,9 @@ function cairoDay(ts) {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(ts));
 }
 
+let schemaReady = false;
 async function ensureTable(db) {
+  if (schemaReady) return;
   await db.prepare(
     "CREATE TABLE IF NOT EXISTS net_status (" +
       "id INTEGER PRIMARY KEY, online INTEGER NOT NULL, down_mbps REAL, up_mbps REAL, " +
@@ -95,6 +97,15 @@ async function ensureTable(db) {
       "day TEXT, day_down INTEGER NOT NULL DEFAULT 0, day_up INTEGER NOT NULL DEFAULT 0, " +
       "rate_down REAL NOT NULL DEFAULT 0, rate_up REAL NOT NULL DEFAULT 0, last_seen INTEGER NOT NULL)"
   ).run();
+  await db.prepare("CREATE INDEX IF NOT EXISTS net_devices_last_seen ON net_devices (last_seen)").run();
+  /* Today's peaks / average ping live on the status row, updated by each router
+     POST, so reading them never scans net_history. */
+  const cols = await db.prepare("SELECT name FROM pragma_table_info('net_status')").all();
+  const have = new Set((cols.results || []).map((r) => r.name));
+  for (const [name, type] of [["stats_day", "TEXT"], ["stats_max_down", "REAL"], ["stats_max_up", "REAL"], ["stats_ping_sum", "REAL"], ["stats_ping_n", "INTEGER"]]) {
+    if (!have.has(name)) await db.prepare("ALTER TABLE net_status ADD COLUMN " + name + " " + type).run();
+  }
+  schemaReady = true;
 }
 
 async function storeDevices(db, text, now) {
@@ -199,25 +210,53 @@ export async function onRequest(context) {
       const mem = body.freeMemMb === null || body.freeMemMb === undefined ? null : num(body.freeMemMb, 0, 100000);
       const uptime = typeof body.uptime === "string" && body.uptime.length <= 40 ? body.uptime : null;
       if (down === null || up === null) return json({ error: "Invalid speeds" }, 400);
+      const nowMs = Date.now();
+      const today = cairoDay(nowMs);
+      let stats = { day: today, maxDown: down, maxUp: up, pingSum: ping || 0, pingN: ping === null ? 0 : 1 };
+      if (body.test !== true) {
+        try {
+          const prev = await env.DB.prepare(
+            "SELECT stats_day, stats_max_down, stats_max_up, stats_ping_sum, stats_ping_n FROM net_status WHERE id = 1"
+          ).first();
+          if (prev && prev.stats_day === today) {
+            stats = {
+              day: today,
+              maxDown: Math.max(prev.stats_max_down || 0, down),
+              maxUp: Math.max(prev.stats_max_up || 0, up),
+              pingSum: (prev.stats_ping_sum || 0) + (ping || 0),
+              pingN: (prev.stats_ping_n || 0) + (ping === null ? 0 : 1),
+            };
+          }
+        } catch (_) { /* stats are best-effort */ }
+      }
       await env.DB.prepare(
-        "INSERT INTO net_status (id, online, down_mbps, up_mbps, ping_ms, devices, uptime, cpu_load, free_mem_mb, test, updated_at) " +
-          "VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) " +
+        "INSERT INTO net_status (id, online, down_mbps, up_mbps, ping_ms, devices, uptime, cpu_load, free_mem_mb, test, updated_at, stats_day, stats_max_down, stats_max_up, stats_ping_sum, stats_ping_n) " +
+          "VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) " +
           "ON CONFLICT(id) DO UPDATE SET online=excluded.online, down_mbps=excluded.down_mbps, up_mbps=excluded.up_mbps, " +
           "ping_ms=excluded.ping_ms, devices=excluded.devices, uptime=excluded.uptime, cpu_load=excluded.cpu_load, " +
-          "free_mem_mb=excluded.free_mem_mb, test=excluded.test, updated_at=excluded.updated_at"
+          "free_mem_mb=excluded.free_mem_mb, test=excluded.test, updated_at=excluded.updated_at, " +
+          "stats_day=excluded.stats_day, stats_max_down=excluded.stats_max_down, stats_max_up=excluded.stats_max_up, " +
+          "stats_ping_sum=excluded.stats_ping_sum, stats_ping_n=excluded.stats_ping_n"
       ).bind(
         online ? 1 : 0, down, up, ping,
         devices === null ? null : Math.round(devices), uptime,
         cpu === null ? null : Math.round(cpu), mem,
-        body.test === true ? 1 : 0, Date.now()
+        body.test === true ? 1 : 0, nowMs,
+        stats.day, stats.maxDown, stats.maxUp, stats.pingSum, stats.pingN
       ).run();
       if (body.test !== true) {
-        const now = Date.now();
+        const now = nowMs;
         try {
-          await env.DB.prepare(
-            "INSERT INTO net_history (ts, online, down_mbps, up_mbps, ping_ms, devices) VALUES (?, ?, ?, ?, ?, ?)"
-          ).bind(now, online ? 1 : 0, down, up, ping, devices === null ? null : Math.round(devices)).run();
-          await env.DB.prepare("DELETE FROM net_history WHERE ts < ?").bind(now - 48 * 3600 * 1000).run();
+          /* One history point per minute, not one per router POST (~3s): the
+             chart only draws the last 30 minutes, and a 3s history made every
+             read of it scan tens of thousands of rows. */
+          const last = await env.DB.prepare("SELECT MAX(ts) AS ts FROM net_history").first();
+          if (!last || !last.ts || now - last.ts >= 55000) {
+            await env.DB.prepare(
+              "INSERT INTO net_history (ts, online, down_mbps, up_mbps, ping_ms, devices) VALUES (?, ?, ?, ?, ?, ?)"
+            ).bind(now, online ? 1 : 0, down, up, ping, devices === null ? null : Math.round(devices)).run();
+            await env.DB.prepare("DELETE FROM net_history WHERE ts < ?").bind(now - 48 * 3600 * 1000).run();
+          }
         } catch (_) { /* history is best-effort */ }
         try { if (rawText && rawText.includes("|")) await storeDevices(env.DB, rawText, now); } catch (_) { /* devices best-effort */ }
       }

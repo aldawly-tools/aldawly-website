@@ -1,6 +1,6 @@
 /* مراقب شبكتي — بأسلوب Router Chef
    شاشة رئيسية بكروت خضراء: الأجهزة المتصلة، معلومات الخط، استهلاك
-   اليوم، قياس السرعة، إعدادات الشبكة، تنبيهات. تحديث لحظي كل ثانية. */
+   اليوم، قياس السرعة، إعدادات الشبكة، تنبيهات. تحديث كل 3 ثواني. */
 
 const ADMIN_EMAILS = new Set(["elgoharemahmoud@gmail.com", "ahmedelgohare90@gmail.com"]);
 const ADMIN_LOGIN_EMAIL = "elgoharemahmoud@gmail.com";
@@ -77,7 +77,7 @@ function homeView(data) {
     tile("alerts", "alerts", "تنبيهات", "لو النت قطع أو جهاز غريب دخل") +
     '</div>' +
     '<button class="rc-install" id="installBtn" type="button">إضافة للشاشة الرئيسية</button>' +
-    '<div class="rc-foot">بيتحدث لحظيًا كل ثانية · الأجهزة كل 30 ثانية</div>';
+    '<div class="rc-foot">بيتحدث كل 3 ثواني · الأجهزة كل 30 ثانية</div>';
 }
 
 function backBtn() { return '<button type="button" class="rc-back" data-view="home">رجوع</button>'; }
@@ -226,15 +226,20 @@ function renderStatus(data) {
   drawChart(data);
 }
 
+/* D1 budget: the live numbers poll the 1-row lite mode every 3s (the router
+   itself posts every ~3s), devices every 30s, and history only every 5 min.
+   Polling the full history every second is what burned the daily D1 quota. */
 let refreshing = false;
-async function refresh() {
+async function refresh(mode) {
   if (refreshing || !auth || !auth.currentUser) return;
+  if (document.visibilityState === "hidden") return;
   refreshing = true;
   try {
-    const res = await fetch("/api/net-app-status", { cache: "no-store", headers: { authorization: "Bearer " + (await auth.currentUser.getIdToken()) } });
+    const res = await fetch("/api/net-app-status?mode=" + (mode || "lite"), { cache: "no-store", headers: { authorization: "Bearer " + (await auth.currentUser.getIdToken()) } });
     if (res.status === 401 || res.status === 403) { renderLogin("سجّل الدخول عشان تشوف حالة النت."); return; }
     if (!res.ok) throw new Error("status " + res.status);
-    renderStatus(await res.json());
+    const data = await res.json();
+    renderStatus(lastData && !data.waiting ? { ...lastData, ...data } : data);
   } catch (_) {
     if (!lastData) $("#netView").innerHTML = '<section class="rc-card"><p class="rc-hint">تعذر تحميل حالة النت دلوقتي. اتأكد إن موبايلك فيه إنترنت وحاول تاني.</p></section>';
   } finally { refreshing = false; }
@@ -297,8 +302,14 @@ async function boot() {
       return;
     }
     $("#signOutBtn").hidden = false;
-    refresh();
-    timer = setInterval(refresh, 1000);
+    refresh("full");
+    let tick = 0;
+    timer = setInterval(() => {
+      tick++;
+      if (tick % 100 === 0) refresh("full");
+      else if (tick % 10 === 0) refresh("devices");
+      else refresh("lite");
+    }, 3000);
   });
 }
 if (typeof document !== "undefined") boot();
