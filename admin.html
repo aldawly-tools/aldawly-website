@@ -13,7 +13,7 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js?v=pr3">
-<link rel="stylesheet" href="/panel/app.css?v=modern1">
+<link rel="stylesheet" href="/panel/app.css?v=offers1">
 
 </head>
 <body>
@@ -42,7 +42,7 @@
       </div>
     </div>
 
-  <nav class="tabbar" id="tabbar" aria-label="أقسام اللوحة" style="grid-template-columns:repeat(9,1fr)">
+  <nav class="tabbar" id="tabbar" aria-label="أقسام اللوحة" style="grid-template-columns:repeat(10,1fr)">
     <button class="tab is-on" type="button" data-tab="home">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.2 12 4.6l8 6.6V20h-5.4v-5.2H9.4V20H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
       <span>الرئيسية</span>
@@ -54,6 +54,10 @@
     <button class="tab" type="button" data-tab="discounts">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15 15 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="9.5" cy="9.5" r="1.6" fill="currentColor"/><circle cx="14.5" cy="14.5" r="1.6" fill="currentColor"/><path d="M12 3.6 20.4 12 12 20.4 3.6 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
       <span>الخصومات</span>
+    </button>
+    <button class="tab" type="button" data-tab="offers" aria-label="عروض الأسبوع">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="7.5" cy="7.5" r="1.4" fill="currentColor"/></svg>
+      <span>العروض</span>
     </button>
     <button class="tab" type="button" data-tab="orders">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 7a3 3 0 0 1 6 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
@@ -90,7 +94,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="/firebase-config.js"></script>
-<script src="/tool-families.js?v=cd9719d5"></script><script src="/barcode-utils.js?v=ba1c7d20"></script><script type="module" src="/panel/app.js?v=keepfields1"></script>
+<script src="/tool-families.js?v=cd9719d5"></script><script src="/barcode-utils.js?v=ba1c7d20"></script><script type="module" src="/panel/app.js?v=offers1"></script>
 <script>
 /* The page puts the scroll back where it was when the customer comes back to it.
    The filters live in the address, so the address is also the key: the same view
@@ -120,5 +124,5 @@
 </script>
 <script src="/quick-order.js?v=30334229"></script>
 <script type="module" src="/panel/review-prices.js?v=reviewprices1"></script>
-<script src="/panel/admin-lang.js?v=adminlang1" defer></script></body>
+<script src="/panel/admin-lang.js?v=offers1" defer></script></body>
 </html>

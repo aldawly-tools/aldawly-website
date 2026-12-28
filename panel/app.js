@@ -5563,7 +5563,7 @@ function homeScreen() {
     tool("orders", "✓", "الطلبات", "is-red") +
     tool("customers", "👥", "العملاء") +
     '<a class="tool-tile" href="/panel/pos.html"><i>▤</i><b>الكاشير</b></a>' +
-    tool("discounts", "%", "الخصومات") + tool("cart", "◎", "السلة") +
+    tool("discounts", "%", "الخصومات") + tool("offers", "🏷", "عروض الأسبوع") + tool("cart", "◎", "السلة") +
     tool("reviews", "★", "التقييمات") + tool("numbers", "↗", "الأرقام") + '</div>';
 
   return '<section class="wrap home modern-home">' +
@@ -5586,9 +5586,81 @@ function homeScreen() {
   "</section>";
 }
 
+
+/* ---------------- عروض الأسبوع ----------------
+   نفس اختيار المعاينة الحديثة بالحرف (modern-preview): 12 منتج بيتختاروا ببذرة
+   تاريخ نهاية الأسبوع (السبت بالليل)، موزعين على الأقسام بالتناوب، فاللي محمود
+   شايفه هنا هو اللي العميل شايفه في عروض الأسبوع. مفيش سعر عرض مخترع: اللي له
+   سعر مكتوب بيظهر بسعره، والباقي سعر العرض بيتأكد على واتساب. */
+function weeklyOfferEnd() {
+  const d = new Date();
+  const end = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59, 59);
+  let add = (6 - end.getDay() + 7) % 7;
+  if (add === 0 && d > end) add = 7;
+  end.setDate(end.getDate() + add);
+  return end;
+}
+function weeklyOffers() {
+  const seen = new Set();
+  const all = (state.products || []).filter(p => {
+    if (!p || p.id == null || !p.name || p.hiddenFromStore || seen.has(String(p.id))) return false;
+    seen.add(String(p.id)); return true;
+  });
+  const imgId = p => p.imageId || (Array.isArray(p.imageIds) && p.imageIds[0]) || "";
+  const pool = all.filter(p => imgId(p) && String(p.brand || "").trim() && String(p.desc || "").length > 20);
+  const src = (pool.length >= 12 ? pool : all.filter(p => imgId(p))).slice();
+  const end = weeklyOfferEnd();
+  let seed = end.getFullYear() * 10000 + (end.getMonth() + 1) * 100 + end.getDate();
+  const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+  for (let i = src.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const t = src[i]; src[i] = src[j]; src[j] = t; }
+  const catKeys = ["العدد اليدوية", "مستلزمات العدد والورش", "أدوات القياس", "العدد الهوائية", "العدد الكهربائية", "السلامة المهنية"];
+  const groups = catKeys.map(k => src.filter(p => p.catGroup === k)).filter(g => g.length);
+  const out = [];
+  for (let round = 0; out.length < 12; round++) {
+    let added = false;
+    for (const g of groups) { if (g[round] && out.length < 12) { out.push(g[round]); added = true; } }
+    if (!added) break;
+  }
+  return out;
+}
+function offersScreen() {
+  const end = weeklyOfferEnd();
+  let endText = "";
+  try { endText = end.toLocaleDateString("ar-EG", { weekday: "long", day: "numeric", month: "long" }); } catch (_) {}
+  const head = '<div class="screen-head"><h1>عروض الأسبوع</h1>' +
+    '<p>الـ12 منتج اللي ظاهرين للعميل في عروض الأسبوع، وبيتغيروا لوحدهم كل أسبوع. العرض شغال لحد ' + esc(endText) + ' بالليل.</p></div>';
+  if (!state.ready) return '<section class="wrap">' + head + skeleton(3) + "</section>";
+  const list = weeklyOffers();
+  if (!list.length) return '<section class="wrap">' + head + '<p class="hint">مفيش منتجات جاهزة للعروض دلوقتي.</p></section>';
+  const rows = list.map((product, i) => {
+    const price = priceOf(product);
+    const priceHtml = price.kind === "inquiry"
+      ? '<span class="pprice inq">سعر العرض على واتساب</span>'
+      : (price.kind === "sale"
+        ? '<span class="pprice">' + money(price.after) + '<small>ج.م</small></span><span class="pold">' + money(price.base) + '</span><span class="poff">-' + price.percent + '%</span>'
+        : '<span class="pprice">' + money(price.base) + '<small>ج.م</small></span>');
+    const tags = [];
+    if (String(product.brand || "").trim()) tags.push('<span class="tag brand">' + esc(String(product.brand).trim()) + "</span>");
+    if (String(product.catGroup || "").trim()) tags.push('<span class="tag">' + esc(String(product.catGroup).trim()) + "</span>");
+    if (String(product.barcode || "").trim()) tags.push('<span class="tag" dir="ltr">' + esc(String(product.barcode).trim()) + "</span>");
+    return '<div class="pcard-wrap offer-admin-wrap"><span class="offer-admin-badge">OFFER ' + (i + 1) + "</span>" +
+      '<button class="pcard" type="button" data-edit="' + esc(idOf(product)) + '">' +
+      '<img class="pthumb" src="' + esc(thumbFor(product) || imageFor(product)) + '" data-full="' + esc(imageFor(product)) + '" alt="" loading="lazy" decoding="async" onerror="if(this.dataset.full&&this.src.indexOf(this.dataset.full)<0){this.src=this.dataset.full}else{this.onerror=null;this.src=\'' + PLACEHOLDER + '\'}">' +
+      '<div class="pbody"><div class="pname">' + esc(panelProductName(product.name)) + "</div>" +
+      '<div class="prow">' + priceHtml + "</div>" +
+      (tags.length ? '<div class="ptags">' + tags.join("") + "</div>" : "") +
+      '</div><span class="pchev" aria-hidden="true">›</span></button></div>';
+  }).join("");
+  return '<section class="wrap">' + head +
+    '<div class="card-block offer-admin-note"><h2>دي نفس عروض المعاينة</h2>' +
+    '<p class="hint">اضغط على أي منتج عشان تعدّله. سعر العرض بيتأكد على واتساب، ومقدم تأكيد الطلب 300 جنيه والباقي عند الاستلام.</p>' +
+    '<p class="hint"><a class="linklike" href="/modern-preview.html#/offers" target="_blank" rel="noopener">شوف عروض الأسبوع زي العميل</a></p></div>' +
+    '<div class="plist offer-admin-list">' + rows + "</div></section>";
+}
+
 /* ---------------- render + wiring ---------------- */
 
-const TAB_TITLES = { home: "الرئيسية", products: "المنتجات", discounts: "الخصومات", orders: "الطلبات", customers: "العملاء", cart: "السلة", reviews: "التقييمات", numbers: "الأرقام" };
+const TAB_TITLES = { home: "الرئيسية", products: "المنتجات", discounts: "الخصومات", offers: "عروض الأسبوع", orders: "الطلبات", customers: "العملاء", cart: "السلة", reviews: "التقييمات", numbers: "الأرقام" };
 
 /* A tab opened straight from the address (a deep link, or the back gesture) has no tap to
    start its load, so rendering asks for it once. */
@@ -5647,6 +5719,7 @@ function render() {
     if (!state.backupsView) syncEditorSticky();
   }
   else if (state.tab === "discounts") { view.innerHTML = discountsScreen(); wireDiscounts(); }
+  else if (state.tab === "offers") { view.innerHTML = offersScreen(); }
   else if (state.tab === "orders") view.innerHTML = ordersScreen();
   else if (state.tab === "customers") view.innerHTML = customersScreen();
   else if (state.tab === "cart") view.innerHTML = cartScreen();
@@ -5755,7 +5828,7 @@ function applyPanelHash() {
   const openId = tabRaw.indexOf("products/") === 0 ? decodeURIComponent(tabRaw.slice("products/".length)) : "";
   const backupsView = openId === "backups";
   const tab = openId ? "products" : tabRaw;
-  const tabs = ["home", "products", "discounts", "orders", "customers", "cart", "reviews", "numbers"];
+  const tabs = ["home", "products", "discounts", "offers", "orders", "customers", "cart", "reviews", "numbers"];
   if (!tabs.includes(tab)) return false;
   state.tab = tab;
   state.backupsView = backupsView;

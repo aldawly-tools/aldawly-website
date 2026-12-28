@@ -13,7 +13,7 @@ var D={
 "الدولي":"Aldawly","لوحة الإدارة":"Admin panel","لوحة الإدارة · الدولي":"Admin panel · Aldawly",
 "لوحة الدولي":"Aldawly panel","الموقع":"Store","العودة إلى الموقع":"Back to store","خروج":"Sign out",
 "تحديث البيانات":"Refresh data","أقسام اللوحة":"Panel sections","الرئيسية":"Home","المنتجات":"Products",
-"الخصومات":"Discounts","الطلبات":"Orders","العملاء":"Customers","الكاشير":"Cashier","السلة":"Cart",
+"الخصومات":"Discounts","عروض الأسبوع":"Weekly Offers","العروض":"Offers","الطلبات":"Orders","العملاء":"Customers","الكاشير":"Cashier","السلة":"Cart",
 "التقييمات":"Reviews","الأرقام":"Numbers","اللوحة":"Panel","جارٍ التحميل":"Loading","جارٍ التحميل…":"Loading…",
 "م":"M","حاول تاني":"Try again","إعادة التحميل":"Reload","رجوع":"Back","‹ رجوع":"‹ Back","› رجوع":"› Back",
 "إغلاق":"Close","حذف":"Delete","إلغاء":"Cancel","حفظ":"Save","مسح":"Clear","تعديل":"Edit","فتح":"Open",
