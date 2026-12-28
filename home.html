@@ -517,30 +517,35 @@ window.heroSearch=e=>{e.preventDefault();query=$('#heroQ').value.trim();curCat='
 window.quickSearch=q=>{query=q;curCat='';curBrand='';showN=24;syncProductsHash();products();window.scrollTo({top:0})};
 window.quickCat=k=>{curCat=k;curBrand='';query='';showN=24;syncProductsHash();products();window.scrollTo({top:0})};
 window.clearFilters=()=>{curCat='';curBrand='';query='';sortBy='featured';showN=24;syncProductsHash();products();window.scrollTo({top:0})};
-let heroSeq=0,heroHover=false,heroReduced=false,heroCache={},heroSwipeAt=0,heroVisBound=false;
+let heroSeq=0,heroHover=false,heroCache={},heroSwipeAt=0,heroVisBound=false,heroLastChange=Date.now(),heroHoldAt=0,heroDown=false,heroWatch=null;
 const heroNorm=i=>((i%heroListG.length)+heroListG.length)%heroListG.length;
-function heroLoad(p){return new Promise(res=>{const im=new Image();let tried=false;
- im.onload=()=>{const done=()=>res(im.src);if(im.decode)im.decode().then(done).catch(done);else done()};
- im.onerror=()=>{if(!tried){tried=true;im.src=thumb(p)}else res('')};
+function heroLoad(p){return new Promise(res=>{const im=new Image();let tried=false,settled=false;
+ const finish=v=>{if(!settled){settled=true;clearTimeout(to);res(v)}};
+ const to=setTimeout(()=>{if(!tried){tried=true;im.src=thumb(p);
+   setTimeout(()=>finish(''),4000)}else finish('')},5000);
+ im.onload=()=>{const done=()=>finish(im.src);
+  if(im.decode)Promise.race([im.decode(),new Promise(r=>setTimeout(r,800))]).then(done).catch(done);else done()};
+ im.onerror=()=>{if(!tried){tried=true;im.src=thumb(p)}else finish('')};
  im.src=full(p)})}
 function heroPreload(i){if(!heroListG.length)return Promise.resolve('');i=heroNorm(i);
  if(!heroCache[i])heroCache[i]=heroLoad(heroListG[i]);return heroCache[i]}
 function scheduleHero(){clearTimeout(heroTimer);
- if(heroListG.length<2||heroPaused||heroHover||heroReduced)return;
+ if(heroListG.length<2||heroPaused||heroHover)return;
  heroTimer=setTimeout(()=>{if(document.hidden){scheduleHero();return}
   if(!document.querySelector('.heroMain'))return;heroShow(heroIdx+1,1)},4200)}
 async function heroShow(i,dir){if(!heroListG.length)return;clearTimeout(heroTimer);
  const seq=++heroSeq;let idx=heroNorm(i);
  for(let tries=0;tries<Math.min(8,heroListG.length);tries++){
   const p=heroListG[idx],src=await heroPreload(idx);
-  if(seq!==heroSeq||!document.querySelector('.heroMain'))return;
+  if(seq!==heroSeq)return;
+  if(!document.querySelector('.heroMain'))return;
   if(src){const cur=document.querySelector('.heroMain img.on'),
     nxt=document.querySelector('.heroMain img:not(.on)');
-   if(!nxt)return;
+   if(!nxt){scheduleHero();return}
    nxt.removeAttribute('srcset');nxt.src=src;nxt.alt=cleanText(p.name);
    nxt.removeAttribute('aria-hidden');if(cur)cur.setAttribute('aria-hidden','true');
    void nxt.offsetWidth;nxt.classList.add('on');if(cur)cur.classList.remove('on');
-   heroIdx=idx;
+   heroIdx=idx;heroLastChange=Date.now();
    const n=$('#heroName'),l=$('#heroLink'),d=$('#heroDots');
    if(n)n.textContent=cleanText(p.name);if(l)l.href='#/product/'+p.id;
    if(d)d.textContent=(heroIdx+1)+' / '+heroListG.length;
@@ -549,29 +554,36 @@ async function heroShow(i,dir){if(!heroListG.length)return;clearTimeout(heroTime
  scheduleHero()}
 window.heroCtl=a=>{if(a==='toggle'){heroPaused=!heroPaused;
   const b=document.querySelector('[data-hero-ctl="toggle"]');
-  if(b)b.textContent=heroPaused?'\u25B6':'\u23F8';scheduleHero()}
+  if(b)b.textContent=heroPaused?'\u25B6':'\u23F8';heroLastChange=Date.now();scheduleHero()}
  else heroShow(heroIdx+(a==='next'?1:-1),a==='next'?1:-1)};
 function startHero(list){clearTimeout(heroTimer);heroSeq++;heroListG=list;
- heroPaused=false;heroHover=false;heroCache={};
- heroReduced=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+ heroPaused=false;heroHover=false;heroDown=false;heroCache={};heroLastChange=Date.now();
  const b=document.querySelector('[data-hero-ctl="toggle"]');if(b)b.textContent='\u23F8';
  if(list.length<2)return;
  const vis=$('.heroVisual');
  if(vis){let sx=0,sy=0,down=false;
-  const hold=()=>{heroHover=true;clearTimeout(heroTimer)};
-  const release=()=>{heroHover=false;scheduleHero()};
-  vis.addEventListener('mouseenter',hold);vis.addEventListener('mouseleave',release);
-  vis.addEventListener('focusin',hold);vis.addEventListener('focusout',release);
-  vis.addEventListener('pointerdown',e=>{down=true;sx=e.clientX;sy=e.clientY;hold()});
-  vis.addEventListener('pointerup',e=>{if(!down)return;down=false;heroHover=false;
+  const hold=()=>{heroHover=true;heroHoldAt=Date.now();clearTimeout(heroTimer)};
+  const release=()=>{heroHover=false;heroLastChange=Date.now();scheduleHero()};
+  if(window.matchMedia&&window.matchMedia('(hover:hover) and (pointer:fine)').matches){
+   vis.addEventListener('mouseenter',hold);vis.addEventListener('mouseleave',release)}
+  vis.addEventListener('pointerdown',e=>{down=true;heroDown=true;sx=e.clientX;sy=e.clientY;hold()});
+  const up=e=>{if(!down)return;down=false;heroDown=false;heroHover=false;
    const dx=e.clientX-sx,dy=e.clientY-sy;
    if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.4){heroSwipeAt=Date.now();
-    heroShow(heroIdx+(dx<0?1:-1),dx<0?1:-1)}else scheduleHero()});
-  vis.addEventListener('pointercancel',()=>{down=false;release()});
+    heroShow(heroIdx+(dx<0?1:-1),dx<0?1:-1)}else{heroLastChange=Date.now();scheduleHero()}};
+  vis.addEventListener('pointerup',up);
+  window.addEventListener('pointerup',up);
+  vis.addEventListener('pointercancel',()=>{down=false;heroDown=false;release()});
+  window.addEventListener('pointercancel',()=>{if(down){down=false;heroDown=false;release()}});
   vis.addEventListener('click',e=>{if(Date.now()-heroSwipeAt<400){
    e.preventDefault();e.stopPropagation()}},true)}
  if(!heroVisBound){heroVisBound=true;
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)scheduleHero()})}
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){heroLastChange=Date.now();scheduleHero()}})}
+ if(heroWatch)clearInterval(heroWatch);
+ heroWatch=setInterval(()=>{if(heroListG.length<2||heroPaused||document.hidden)return;
+  if(!document.querySelector('.heroMain'))return;
+  if(heroHover&&!heroDown&&Date.now()-heroHoldAt>12000)heroHover=false;
+  if(!heroHover&&!heroDown&&Date.now()-heroLastChange>12000)heroShow(heroIdx+1,1)},3000);
  heroPreload(heroIdx+1);scheduleHero()}
 </script>
 <script>
