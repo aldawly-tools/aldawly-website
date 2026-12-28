@@ -535,11 +535,7 @@ function home(){const feat=P.filter(p=>p.featured&&imgId(p));const heroList=(fea
  <section class="pgrid">${rec.map(pcard).join('')}</section>`:''}
 
  <div class="secHead rv"><div><span class="kicker"><i></i>جاهزة على طول</span><h2>أطقم <em>الحرف</em></h2><p>أطقم كاملة لشغل كل حرفة.</p></div></div>
- <section class="trade">
-  <button class="tcard rv" style="--bg:linear-gradient(155deg,#3a2430,#1c1016 72%);--glow:#e30613;text-align:start" onclick="quickSearch('طقم لقم')"><span class="icon">🧰</span><h3>أطقم لقم</h3><p>لقم ورتشتات بمقاسات مختلفة.</p></button>
-  <button class="tcard rv" style="--bg:linear-gradient(155deg,#24344a,#101c2b 72%);--glow:#1d93a5;text-align:start" onclick="quickSearch('طقم مفكات')"><span class="icon">🪛</span><h3>أطقم مفكات</h3><p>مفكات عادة وصليبة وتوركس.</p></button>
-  <button class="tcard rv" style="--bg:linear-gradient(155deg,#123d24,#081f12 72%);--glow:#2ecc71;text-align:start" onclick="quickSearch('طقم مفاتيح')"><span class="icon">🔧</span><h3>أطقم مفاتيح</h3><p>مفاتيح بلدي ومشرشر وربط.</p></button>
- </section>
+ <section class="trade">${kitCards()}</section>
  <div class="secHead rv"><div><span class="kicker"><i></i>الناس بتدور عليها</span><h2>الأكثر <em>مشاهدة</em></h2><p>من أكتر الأدوات اللي العملاء بيشوفوها عندنا.</p></div>
  <a class="more" href="#/products">شوف الكل ←</a></div>
  <section class="hscroll">${(feat.length>10?feat.slice(10,20):P.filter(p=>imgId(p)).slice(10,20)).map(pcard).join('')}</section>
@@ -752,6 +748,25 @@ function renderNav(cur){const name=profile&&profile.name?String(profile.name).tr
  $('#nav').innerHTML=NAV.filter(([k])=>k!=='favorites'&&k!=='cart').map(([k,n,u])=>`<a href="${u}" class="${cur===k?'on':''}">${k==='account'&&name?'👤 '+esc(name):n}</a>`).join('');
  $('#bottomNav').innerHTML=NAV.filter(([k,,,,desk])=>k!=='favorites'&&k!=='brands'&&!desk).map(([k,n,u,short])=>`<a href="${u}" class="${cur===k?'on':''}"><svg viewBox="0 0 24 24">${BICON[k]}</svg>${short||n}${k==='cart'?'<b id="bCart" hidden>0</b>':''}</a>`).join('');
  badges()}
+const KITS=[
+ {k:'e',name:'كهرباء',icon:'⚡',desc:'مفكات عزل، قص كابلات، أفوميتر، سحب أسلاك',ids:[104,22,112,85,65,127]},
+ {k:'p',name:'سباكة',icon:'🔩',desc:'بنسة جاز، قواطع مواسير، مشابك خراطيم',ids:[32,44,165,69,14]},
+ {k:'c',name:'نجارة',icon:'🪚',desc:'شاكوش، ميزان، بوكليز، مكبس تجميع',ids:[159,75,167,149,73]},
+ {k:'m',name:'ميكانيكا',icon:'⚙️',desc:'سوكيت إمباكت، مفتاح صدمات، لقم ربط',ids:[173,45,115,61]}];
+const kitItems=kit=>kit.ids.map(byId).filter(Boolean);
+function kitCards(){return KITS.map(kit=>{const items=kitItems(kit);
+ return `<a class="tcard rv" style="--bg:linear-gradient(155deg,#24344a,#101c2b 72%);--glow:#e30613;text-decoration:none" href="#/kit/${kit.k}">
+ <span class="icon">${kit.icon}</span><h3>طقم ${kit.name}</h3><p>${kit.desc}</p><p>${piecesAr(items.length)} في الطقم</p></a>`}).join('')}
+window.addKit=k=>{const kit=KITS.find(x=>x.k===k);if(!kit)return;kitItems(kit).forEach(p=>{cart[p.id]=Math.min(99,(cart[p.id]||0)+1)});save();toast('اتضاف طقم '+kit.name+' كامل للسلة 🛒')};
+function kitPage(k){const kit=KITS.find(x=>x.k===k);if(!kit){app.innerHTML='<div class="empty"><b>الطقم مش موجود</b><a href="#/">ارجع للرئيسية</a></div>'+footer();return}
+ const items=kitItems(kit);const priced=items.map(priceInfo).filter(c=>c.now!==null);
+ const total=priced.length?priced.reduce((a,c)=>a+c.now,0):null;
+ const waText='أهلاً الدولي، عاوز أطلب طقم '+kit.name+' كامل:\n'+items.map(p=>'- '+cleanText(p.name)+(priceInfo(p).now!==null?' ('+fmtEGP(priceInfo(p).now)+')':'')).join('\n');
+ app.innerHTML=`<div class="secHead rv"><div><span class="kicker"><i></i>أطقم الحرف</span><h2>طقم <em>${kit.name}</em></h2><p>${kit.desc} — ${piecesAr(items.length)} في الطقم.</p>
+ ${total!==null?`<p>المعروف سعره من الطقم: <b dir="ltr">${fmtEGP(total)}</b>${priced.length<items.length?'، وباقي الأسعار بتتأكد على واتساب':''}</p>`:'<p>سعر الطقم بيتأكد على واتساب قبل تأكيد الطلب.</p>'}</div></div>
+ <div class="heroBtns" style="margin-bottom:22px"><button type="button" class="btn red" onclick="addKit('${kit.k}')">ضيف الطقم كامل للسلة</button>
+ <a class="btn green" target="_blank" rel="noopener" href="${waLink(waText)}">اطلب الطقم كامل على واتساب</a></div>
+ <section class="pgrid">${items.map(pcard).join('')}</section>${footer()}`}
 function categoriesPage(){app.innerHTML=`<div class="secHead rv"><div><span class="kicker"><i></i>تصفح بسرعة</span><h2>الأقسام <em>بشكل عصري</em></h2><p>اختار القسم وادخل على منتجاته على طول.</p></div>
  <a class="more" href="#/products">كل المنتجات ←</a></div><section class="grid">${catCards()}</section>
  <a class="all rv" href="#/products"><div><b>كل المنتجات</b><span>${toolsOriginalAr(P.length)} — شحن لكل محافظات مصر</span></div><span class="arrow">←</span></a>${footer()}`}
@@ -785,6 +800,7 @@ function render(scroll=true){closeQuick();const rawHash=location.hash||'#/';
  else if(page==='cart')cartPage();
  else if(page==='account')account();
  else if(page==='categories')categoriesPage();
+ else if(page==='kit')kitPage(arg);
  else if(page==='contact')contactPage();
  else if(page==='about')aboutPage();
  else if(!page||page==='home')home();
