@@ -268,7 +268,7 @@ select.sel{padding:0 18px;min-height:52px;border-radius:999px;background:#fff;bo
  .topin{gap:9px}.acts{gap:6px}.act{width:40px;height:40px;border-radius:13px}.logo{font-size:21px}
  .floatChip{padding:10px 13px;font-size:12.5px;border-radius:16px}.floatChip .dot{width:32px;height:32px}
  .bcard{padding:16px}.blogo{height:62px;margin-bottom:12px}.bcard h3{font-size:17px}
- .chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}.chip{flex:none}
+ .chips{flex-wrap:wrap;overflow:visible;padding-bottom:6px}.chip{flex:none}
  .cdLabel{flex-basis:100%}.offersHero:before{font-size:54px;opacity:.55}
  .steps{gap:6px}.steps span{font-size:11.5px;padding:9px 4px}
  .accountGrid{grid-template-columns:1fr}
@@ -280,6 +280,8 @@ select.sel{padding:0 18px;min-height:52px;border-radius:999px;background:#fff;bo
  .steps span{min-height:42px}
  .offersHero:before{top:8px}
 }
+.promise{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:26px 0 6px;padding:20px 24px;border-radius:24px;background:linear-gradient(135deg,#e7f8ee,#d3f2df);border:1px solid #b9e6c9}.promise b{display:block;font-size:19px;color:#0b5136}.promise span{color:#33584a;font-weight:800}.acts a[href="#/cart"]{}
+@media(max-width:900px){.acts a[href="#/cart"]{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
 </style>
 </head>
@@ -498,15 +500,16 @@ function home(){const feat=P.filter(p=>p.featured&&imgId(p));const heroList=(fea
   </div>
  </section>
  ${marquee()}
+ <section class="promise rv"><div><b>💬 السعر بيوصلك على واتساب في خلال ٥ دقايق</b><span>اسأل عن أي أداة، وهنرد عليك بالسعر على طول.</span></div><a class="btn green" target="_blank" rel="noopener" href="${waLink('أهلاً الدولي، عاوز أعرف سعر منتج')}">اسأل على واتساب</a></section>
 
- <div class="secHead rv"><div><span class="kicker"><i></i>خدمات سريعة</span><h2>خدمات <em>الدولي</em></h2><p>كل اللي كان في الموقع القديم، هنا كمان.</p></div></div>
+ <div class="secHead rv"><div><span class="kicker"><i></i>خدمات الدولي السريعة</span><h2>خدمات <em>الدولي</em></h2><p>كل اللي كان في الموقع القديم، هنا كمان.</p></div></div>
  <section class="serv">
   <a class="scard rv" href="/advisor"><span class="icon">🤖</span><h3>المساعد الذكي</h3><p>مش عارف تختار؟ اسأله ويرشح لك الأداة المناسبة.</p></a>
   <a class="scard rv" href="/push-optin.html"><span class="icon">🔔</span><h3>إشعارات العروض</h3><p>فعّل الإشعارات ويوصلك جديد العروض أول بأول.</p></a>
   <a class="scard rv" href="/install.html"><span class="icon">📱</span><h3>تثبيت التطبيق</h3><p>ثبّت الدولي على موبايلك مجانًا من الموقع.</p></a>
   <a class="scard rv" href="/scan.html"><span class="icon">📷</span><h3>مسح باركود</h3><p>امسح باركود المنتج واعرف تفاصيله على طول.</p></a>
   <a class="scard rv" href="/rate.html"><span class="icon">⭐</span><h3>قيّم تجربتك</h3><p>رأيك بيهمنا وبيساعدنا نطوّر الخدمة.</p></a>
-  <a class="scard rv" href="https://youtube.com/@mahmoudwurthgerman" target="_blank" rel="noopener"><span class="icon">▶️</span><h3>يوتيوب الدولي</h3><p>فيديوهات قصيرة للمنتجات على قناتنا.</p></a>
+  <a class="scard rv" href="https://youtube.com/@mahmoudwurthgerman" target="_blank" rel="noopener"><span class="icon">▶️</span><h3>يوتيوب الدولي</h3><p>شوف شغلنا على يوتيوب — فيديوهات قصيرة للمنتجات.</p></a>
  </section>
  <div style="height:24px"></div>${offersHero()}
  <div class="secHead rv"><div><span class="kicker"><i></i>جاهزة للطلب</span><h2>اختيارات <em>الأسبوع</em></h2><p>مرّر يمين وشمال — واسأل على سعر العرض واتساب.</p></div>
@@ -830,13 +833,13 @@ window.voiceSearch=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRe
  const r=new SR();r.lang='ar-EG';r.interimResults=false;
  r.onresult=e=>{const q=e.results[0][0].transcript.trim();const i=document.getElementById('heroQ');if(i)i.value=q;quickSearch(q)};
  r.onerror=()=>toast('معرفناش نسمعك، جرّب تاني');r.start();toast('اتكلم دلوقتي…')};
-const I18N={'الرئيسية':'Home','المنتجات':'Products','عروض الأسبوع':'Weekly Offers','الماركات':'Brands','حسابي':'My Account','المفضلة':'Favorites','السلة':'Cart','ابحث':'Search','شوف المنتجات':'Shop Products','إنشاء حساب':'Create Account','تسجيل الدخول':'Login','كل المنتجات':'All Products','الأقسام بشكل عصري':'Categories','اختيارات الأسبوع':'Weekly Picks','منتجات مميزة':'Featured Products','الماركات الأصلية':'Original Brands','خدمات الدولي':'Aldawly Services','أطقم الحرف':'Trade Kits','الأكثر مشاهدة':'Most Viewed','اختار حسب حرفتك':'Shop by Trade','شفتها قريب':'Recently Viewed','خدمة تطمنك':'Why Aldawly','أهلاً بيك في':'Welcome to','عن الدولي':'About Aldawly','الأقسام':'Categories','الدعم الفني':'Technical Support','تواصل معنا':'Contact Us','الدولي':'Aldawly'};
+const I18N={'السعر بيوصلك على واتساب في خلال ٥ دقايق':'Get the price on WhatsApp within 5 minutes','اسأل عن أي أداة، وهنرد عليك بالسعر على طول.':'Ask about any tool and we will reply with the price right away.','خدمات الدولي السريعة':'Aldawly Quick Services','شوف شغلنا على يوتيوب':'Watch our work on YouTube','كل عروض الأسبوع':'All Weekly Offers','كل الماركات':'All Brands','كل المنتجات':'All Products','شوف المنتجات':'Shop Products','شوف الكل':'See All','الأقسام بشكل عصري':'Modern Categories','اختيارات الأسبوع':'Weekly Picks','منتجات مميزة':'Featured Products','الماركات الأصلية':'Original Brands','خدمات الدولي':'Aldawly Services','أطقم الحرف':'Trade Kits','الأكثر مشاهدة':'Most Viewed','اختار حسب حرفتك':'Shop by Trade','شفتها قريب':'Recently Viewed','خدمة تطمنك':'Why Aldawly','عروض الأسبوع':'Weekly Offers','السعر عند الاستفسار':'Price on request','سعر العرض على واتساب':'Offer price on WhatsApp','سعر العرض بيتأكد على واتساب':'Offer price confirmed on WhatsApp','مقدم تأكيد الطلب':'Order confirmation deposit','والباقي عند الاستلام':'remainder on delivery','الباقي عند الاستلام':'remainder on delivery','شحن لكل محافظات مصر':'Shipping to all Egyptian governorates','اسأل على واتساب':'Ask on WhatsApp','ضيف للسلة':'Add to Cart','إنشاء حساب':'Create Account','تسجيل الدخول':'Login','الدعم الفني':'Technical Support','تواصل معنا':'Contact Us','عن الدولي':'About Aldawly','الرئيسية':'Home','المنتجات':'Products','الماركات':'Brands','الأقسام':'Categories','حسابي':'My Account','المفضلة':'Favorites','السلة':'Cart','العروض':'Offers','ابحث':'Search','أهلاً بيك في':'Welcome to','الدولي للعدد الأصلية':'Aldawly Original Tools','منتجات أصلية':'Original products','من الدولي':'from Aldawly','ماركات عالمية مضمونة':'Trusted global brands','أداة أصلية':'original tools','ماركة عالمية':'global brands','300 ج':'300 EGP','خدمات':'Services','اختيارات':'Weekly','الأسبوع':'Picks','بشكل عصري':'Modern','اختار':'Shop by','حسب حرفتك':'Trade','منتجات':'Products','مميزة':'Featured','أطقم':'Trade','الحرف':'Kits','الأكثر':'Most','مشاهدة':'Viewed','الأصلية':'Original','خدمة':'Why','تطمنك':'Aldawly','شفتها':'Recently','قريب':'Viewed','الدولي':'Aldawly'};
 let LANG=localStorage.getItem('aldawly-lang')||'ar';
 function applyLang(){document.documentElement.lang=LANG;document.documentElement.dir=LANG==='en'?'ltr':'rtl';
  const b=document.getElementById('langBtn');if(b)b.textContent=LANG==='en'?'عربي':'EN';
  if(LANG!=='en')return;
  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
- while(n=w.nextNode()){let s=n.nodeValue;for(const k in I18N){if(s.includes(k))s=s.split(k).join(I18N[k])}if(s!==n.nodeValue)n.nodeValue=s}}
+ const keys=Object.keys(I18N).sort((a,b)=>b.length-a.length);while(n=w.nextNode()){let s=n.nodeValue;for(const k of keys){if(s.includes(k))s=s.split(k).join(I18N[k])}if(s!==n.nodeValue)n.nodeValue=s}document.querySelectorAll('input[placeholder]').forEach(i=>{if(i.placeholder.includes('دوّر'))i.placeholder='Search for a tool…'})}
 window.toggleLang=()=>{LANG=LANG==='en'?'ar':'en';localStorage.setItem('aldawly-lang',LANG);render(false);applyLang()};
 document.addEventListener('DOMContentLoaded',()=>{const nav=document.getElementById('nav');
  if(nav&&!document.getElementById('langBtn')){const b=document.createElement('button');b.id='langBtn';b.className='langBtn';b.onclick=toggleLang;nav.parentNode.insertBefore(b,nav.nextSibling)}
