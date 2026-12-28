@@ -145,7 +145,7 @@ function loadDraft() {
   try {
     const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null");
     if (!d) return;
-    if (Array.isArray(d.lines)) state.lines = d.lines.filter(l => l && l.id && Number(l.price) > 0);
+    if (Array.isArray(d.lines)) state.lines = d.lines.filter(l => l && l.id && Number(l.price) >= 0);
     if (d.customer) state.customer = Object.assign(state.customer, d.customer);
     state.payMethod = d.payMethod || "cash";
     state.discount = d.discount || ""; state.discountType = d.discountType || "amount";
@@ -191,8 +191,8 @@ function renderApp() {
         '<button class="btn" id="codeBtn" type="button">بالكود</button>' +
         '<button class="btn primary btn-scan" id="scanBtn" type="button">مسح باركود بالكاميرا</button>' +
       "</div>" +
-      '<p class="hint">اكتب كود المنتج (زي DL00000167) واضغط «بالكود»، أو امسح الباركود بالموبايل. المنتج اللي سعره «عند الاستفسار» اكتب سعر بيعه قبل ما تضيفه.</p>' +
-      '<p class="hint results-msg" id="resultsMsg" role="status"></p><div class="results" id="results"></div>' +
+      '<p class="hint">اكتب كود المنتج (زي DL00000167) واضغط «بالكود»، أو امسح الباركود بالموبايل. دوس «إضافة» والمنتج هينزل في الفاتورة تحت، واكتب سعر بيعه هناك. أغلب المنتجات سعرها عند الاستفسار فالسعر بتكتبه إنت.</p>' +
+      '<p class="hint" id="productsStatus">جارٍ تحميل المنتجات…</p><p class="hint results-msg" id="resultsMsg" role="status"></p><div class="results" id="results"></div>' +
     "</section>" +
 
     '<section class="pos-card"><h2>الفاتورة</h2><div id="lines"></div>' +
@@ -237,6 +237,8 @@ function renderApp() {
 function bindApp() {
   const search = $("#searchInput");
   search.addEventListener("input", () => renderResults(search.value));
+  search.addEventListener("keyup", () => renderResults(search.value));
+  search.addEventListener("search", () => renderResults(search.value));
   search.addEventListener("keydown", ev => { if (ev.key === "Enter") { ev.preventDefault(); addByCode(search.value); } });
   $("#codeBtn").addEventListener("click", () => addByCode(search.value));
   $("#scanBtn").addEventListener("click", startScan);
@@ -297,7 +299,15 @@ function searchProducts(query) {
 function renderResults(query) {
   const box = $("#results");
   if (!box) return;
-  if (!norm(query)) { box.innerHTML = ""; const m = $("#resultsMsg"); if (m) m.textContent = ""; return; }
+  if (!norm(query)) {
+    const m = $("#resultsMsg"); if (m) m.textContent = "";
+    if (state.productsState === "ready") {
+      renderProductResults(state.products.slice(0, 12));
+      const st = $("#productsStatus");
+      if (st) st.textContent = "المنتجات جاهزة (" + state.products.length + " منتج). دي أول منتجات — ابحث بالاسم أو الكود، ودوس إضافة.";
+    } else box.innerHTML = "";
+    return;
+  }
   if (state.productsState === "loading") {
     box.innerHTML = '<div class="empty">جارٍ تحميل المنتجات… استنى ثانية وابحث تاني.</div>'; return;
   }
@@ -323,7 +333,7 @@ function renderProductResults(found) {
       '<div class="rmeta">' + esc([p.brand, p.barcode, stock].filter(Boolean).join(" · ")) + "</div>" +
       (price != null
         ? '<div class="rprice">' + money(price) + " ج.م</div>"
-        : '<div class="rprice inquiry">السعر عند الاستفسار — اكتب سعر البيع هنا واضغط إضافة</div>') +
+        : '<div class="rprice inquiry">السعر عند الاستفسار — دوس إضافة واكتب السعر في الفاتورة</div>') +
       "</div>" +
       '<div class="radd"><input inputmode="decimal" placeholder="سعر البيع" data-price-for="' + esc(String(p.id)) + '" value="' + (price != null ? price : "") + '">' +
       '<button type="button" data-add="' + esc(String(p.id)) + '">إضافة</button></div></div>';
@@ -346,15 +356,9 @@ function renderProductResults(found) {
 }
 function addLine(product, price, input) {
   if (!product) return;
-  if (!(price > 0)) {
-    const msg = "اكتب سعر بيع المنتج في الخانة الحمرا الأول — سعره عند الاستفسار ومش هنخترع سعر.";
-    toast(msg, "err");
-    const note = $("#resultsMsg"); if (note) note.textContent = msg;
-    if (input) { input.classList.add("err"); input.focus(); input.scrollIntoView({ block: "center", behavior: "smooth" }); }
-    return;
-  }
+  if (!(price > 0)) price = 0; /* ينزل الفاتورة والسعر يتكتب هناك — مش هنخترع سعر */
   const existing = state.lines.find(l => l.id === String(product.id));
-  if (existing) { existing.qty += 1; existing.price = price; }
+  if (existing) { existing.qty += 1; if (price > 0) existing.price = price; }
   else {
     state.lines.push({
       id: String(product.id), name: product.name, brand: product.brand || "",
@@ -365,8 +369,15 @@ function addLine(product, price, input) {
   state.lastInvoice = null; updateSaveBtn();
   saveDraft(); renderLines();
   const note = $("#resultsMsg"); if (note) note.textContent = "";
-  toast("اتضاف: " + product.name + " — شوفه تحت في الفاتورة.", "ok");
-  const linesBox = $("#lines"); if (linesBox) linesBox.scrollIntoView({ block: "start", behavior: "smooth" });
+  const line = state.lines.find(l => l.id === String(product.id));
+  if (line && !(line.price > 0)) {
+    toast("اتضاف: " + product.name + " — اكتب سعر بيعه في الخانة الحمرا في الفاتورة.", "ok");
+    const priceInput = document.querySelector('[data-line-price="' + state.lines.indexOf(line) + '"]');
+    if (priceInput) { priceInput.scrollIntoView({ block: "center", behavior: "smooth" }); setTimeout(() => priceInput.focus(), 350); }
+  } else {
+    toast("اتضاف: " + product.name + " — شوفه تحت في الفاتورة.", "ok");
+    const linesBox = $("#lines"); if (linesBox) linesBox.scrollIntoView({ block: "start", behavior: "smooth" });
+  }
 }
 function addByCode(code) {
   if (state.productsState !== "ready") { renderResults(code || " "); toast("المنتجات لسه بتتحمّل أو ما اتحمّلتش — جرّب تاني بعد ثانية.", "err"); return; }
@@ -374,12 +385,7 @@ function addByCode(code) {
   if (product) {
     const price = priceOf(product);
     if (price != null) { addLine(product, price); $("#searchInput").value = ""; renderResults(""); return; }
-    renderProductResults([product]);
-    const msg = "المنتج موجود بس سعره عند الاستفسار — اكتب سعر البيع في الخانة الحمرا واضغط إضافة.";
-    toast(msg, "err");
-    const note = $("#resultsMsg"); if (note) note.textContent = msg;
-    const input = document.querySelector('[data-price-for="' + String(product.id) + '"]');
-    if (input) { input.classList.add("err"); input.focus(); input.scrollIntoView({ block: "center", behavior: "smooth" }); }
+    addLine(product, 0);
     return;
   }
   renderResults(code);
@@ -400,7 +406,7 @@ function renderLines() {
         '<label>الكمية<span class="qty-row"><button type="button" data-dec="' + i + '">−</button>' +
           '<input inputmode="numeric" data-qty="' + i + '" value="' + l.qty + '">' +
           '<button type="button" data-inc="' + i + '">+</button></span></label>' +
-        '<label>سعر البيع (جنيه)<input inputmode="decimal" data-line-price="' + i + '" value="' + l.price + '"></label>' +
+        '<label>سعر البيع (جنيه)<input inputmode="decimal" data-line-price="' + i + '" placeholder="اكتب السعر" class="' + (l.price > 0 ? "" : "err") + '" value="' + (l.price > 0 ? l.price : "") + '"></label>' +
         '<label>المخزون قبل البيع<input inputmode="numeric" data-stock="' + i + '" placeholder="' + (l.stockKnown == null ? "غير محدد" : "") + '" value="' + esc(l.stockEdit !== "" ? l.stockEdit : (l.stockKnown == null ? "" : l.stockKnown)) + '"></label>' +
         '<label>إجمالي البند<span class="line-total">' + money(round2(l.qty * l.price)) + " ج.م</span></label>" +
       "</div></div>"
@@ -422,8 +428,7 @@ function renderLines() {
     box.querySelectorAll("[data-line-price]").forEach(inp => inp.addEventListener("change", () => {
       const l = state.lines[Number(inp.dataset.linePrice)];
       const v = parsePrice(inp.value);
-      if (!(v > 0)) { toast("سعر البيع لازم يكون رقم أكبر من صفر.", "err"); renderLines(); return; }
-      l.price = v; invalidateSaved(); saveDraft(); renderLines();
+      l.price = v > 0 ? v : 0; invalidateSaved(); saveDraft(); renderLines();
     }));
     box.querySelectorAll("[data-stock]").forEach(inp => inp.addEventListener("input", () => {
       state.lines[Number(inp.dataset.stock)].stockEdit = inp.value.replace(/[^0-9]/g, "");
@@ -458,7 +463,13 @@ async function saveInvoice() {
   if (state.busy) return;
   if (state.lastInvoice) { toast("الفاتورة دي اتحفظت خلاص برقم " + state.lastInvoice.orderNumber + " — اضغط «فاتورة جديدة» لبيع جديد.", "err"); return; }
   if (!state.lines.length) { toast("الفاتورة فاضية. ضيف منتج الأول.", "err"); return; }
-  if (state.lines.some(l => !(l.price > 0) || !(l.qty >= 1))) { toast("في بند من غير سعر أو كمية صحيحة.", "err"); return; }
+  if (state.lines.some(l => !(l.price > 0) || !(l.qty >= 1))) {
+    toast("اكتب سعر بيع كل منتج في الفاتورة الأول (الخانة الحمرا) وبعدين احفظ.", "err");
+    const bad = state.lines.findIndex(l => !(l.price > 0));
+    const inp = document.querySelector('[data-line-price="' + bad + '"]');
+    if (inp) { inp.scrollIntoView({ block: "center", behavior: "smooth" }); setTimeout(() => inp.focus(), 350); }
+    return;
+  }
   const t = totals();
   if (state.payMethod === "cod" && t.paid <= 0 &&
       !window.confirm("الدفع عند الاستلام من غير عربون. متأكد؟")) return;
@@ -765,9 +776,18 @@ async function startScan() {
 async function loadProducts() {
   state.productsState = "loading"; state.productsError = "";
   try {
+    const fetchProducts = async () => {
+      const urls = ["/products.json", "https://aldawly-website.pages.dev/products.json", "https://aldawly.dpdns.org/products.json"];
+      let lastErr = null;
+      for (const url of urls) {
+        try { const r = await fetch(url, { cache: "no-store" }); if (r.ok) return r; lastErr = new Error("الخادم رد " + r.status); }
+        catch (e) { lastErr = e; }
+      }
+      throw lastErr || new Error("تعذر تحميل المنتجات");
+    };
     const [indexRes, productsRes] = await Promise.all([
       fetch("/assets/products/index.json", { cache: "force-cache" }).catch(() => null),
-      fetch("/products.json", { cache: "no-store" })
+      fetchProducts()
     ]);
     if (indexRes && indexRes.ok) {
       const payload = await indexRes.json().catch(() => null);
@@ -779,9 +799,13 @@ async function loadProducts() {
     state.products = (Array.isArray(list) ? list : []).filter(p => p && String(p.name || "").trim());
     if (!state.products.length) throw new Error("قائمة المنتجات فاضية");
     state.productsState = "ready"; state.ready = true;
+    const st = $("#productsStatus");
+    if (st) st.textContent = "المنتجات جاهزة (" + state.products.length + " منتج). ابحث بالاسم أو الكود ودوس إضافة.";
   } catch (error) {
     state.productsState = "error";
     state.productsError = error && error.message ? error.message : String(error);
+    const st = $("#productsStatus");
+    if (st) st.textContent = "المنتجات ما اتحمّلتش: " + state.productsError + " — دوس «حمّل المنتجات تاني» تحت.";
     toast("تعذر تحميل المنتجات: " + state.productsError, "err");
   }
 }
@@ -832,7 +856,7 @@ async function boot() {
     renderApp();
     loadProducts().then(() => {
       const q = $("#searchInput");
-      if (q && q.value) renderResults(q.value);
+      renderResults(q ? q.value : "");
     });
     loadToday();
   });

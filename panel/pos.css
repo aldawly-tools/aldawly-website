@@ -121,3 +121,6 @@ button,input,select,textarea{font:inherit}
   .result .radd button{padding:10px 22px}
   .search-row .finput{font-size:16px}
 }
+
+.line-grid input.err{border:2px solid var(--warn);background:#fdecec}
+#productsStatus{font-weight:800;color:var(--ok)}
