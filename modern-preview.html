@@ -359,7 +359,18 @@ const toolsAr=n=>n===1?'أداة واحدة':n===2?'أداتين':n+' '+countAr(
 const prodsAr=n=>n===1?'منتج واحد':n===2?'منتجان':n+' '+countAr(n,'منتج','منتجان','منتجات','منتجًا');
 const toolsOriginalAr=n=>n===1?'أداة واحدة أصلية':n===2?'أداتان أصليتان':toolsAr(n)+' أصلية';
 const piecesAr=n=>n===1?'قطعة واحدة':n===2?'قطعتان':n+' '+countAr(n,'قطعة','قطعتان','قطع','قطعة');
-function waProductText(p,offer){return (offer?'أهلاً الدولي، عاوز عرض الأسبوع على: ':'أهلاً الدولي، عاوز أستفسر عن: ')+cleanText(p.name)+(p.barcode?'\nالكود: '+p.barcode:'')+'\n'+location.origin+'/product?id='+p.id}
+const priceNum=v=>{const m=String(v??'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[^0-9.]/g,'');if(!m)return null;const n=parseFloat(m);return isFinite(n)&&n>0?n:null};
+const fmtEGP=n=>'EGP '+Math.round(n).toLocaleString('en-US');
+function priceInfo(p){let b=priceNum(p&&p.price);if(b===null&&String(p&&p.id)==='167')b=1800;if(b===null)return{base:null,now:null,pct:0};
+ let pct=Math.max(0,Math.min(90,Number(p.discountPercent)||0));
+ if(pct){const now=Date.now();let ok=true;
+  if(p.bulkDiscountStartsAt&&p.bulkDiscountEndsAt){const st=Date.parse(p.bulkDiscountStartsAt),en=Date.parse(p.bulkDiscountEndsAt);if(!isFinite(st)||!isFinite(en)||now<st||now>=en)ok=false}
+  if(p.offerTimerEnabled===true){const oe=Date.parse(p.offerEndsAt||'');if(!isFinite(oe)||oe<=now)ok=false}
+  if(!ok)pct=0}
+ return{base:b,now:pct?Math.round(b*(1-pct/100)):b,pct}}
+function priceHTML(p){const c=priceInfo(p);if(c.now===null)return 'السعر عند الاستفسار';
+ return '<b dir="ltr">'+fmtEGP(c.now)+'</b>'+(c.pct?' <s dir="ltr" style="color:#8a94a0;font-size:.86em">'+fmtEGP(c.base)+'</s> <span style="color:#c40010">خصم '+c.pct+'٪</span>':'')}
+function waProductText(p,offer){return (offer?'أهلاً الدولي، عاوز عرض الأسبوع على: ':'أهلاً الدولي، عاوز أستفسر عن: ')+cleanText(p.name)+(p.barcode?'\nالكود: '+p.barcode:'')+(priceInfo(p).now!==null?'\nالسعر: '+fmtEGP(priceInfo(p).now):'')+'\n'+location.origin+'/product?id='+p.id}
 const cleanDesc=d=>{const lines=cleanText(d).split(/\n+/).map(l=>l.trim()).filter(Boolean);const out=[];
  for(let i=0;i<lines.length;i++){const l=lines[i];
   if(/^[•\-*]\s*(الماركة|ماركة)\s*:?\s*$/.test(l)||/^(الماركة|ماركة)\s*:?\s*$/.test(l)){if(lines[i+1]&&!/^[•\-*]/.test(lines[i+1])&&lines[i+1].split(/\s+/).length<=2)i++;continue}
@@ -375,7 +386,7 @@ function pcard(p,offer){const off=offer===true||isOffer(p);return `<article clas
  <button type="button" class="quickBtn" onclick="quickView(event,${p.id})">معاينة سريعة</button></div>
  <div class="pbody"><span class="pcat">${esc((CATS.find(c=>c.key===p.catGroup)||{}).name||p.catGroup||'')}</span>
  <a href="#/product/${p.id}"><h3 class="pname">${esc(cleanText(p.name))}</h3></a>
- <div class="pprice">${esc(p.price||'السعر عند الاستفسار')}${off?'<span class="offerNote">سعر العرض على واتساب</span>':''}</div>
+ <div class="pprice">${priceHTML(p)}${off?'<span class="offerNote">سعر العرض على واتساب</span>':''}</div>
  <div class="prow"><button type="button" class="add" onclick="addCart(event,${p.id})">ضيف للسلة</button>
  <a class="ask" target="_blank" rel="noopener" href="${waLink(waProductText(p,off))}" aria-label="اسأل واتساب">${WAICON}</a></div></div></article>`}
 window.quickView=(e,id)=>{e.preventDefault();e.stopPropagation();const p=byId(id);if(!p)return;
@@ -383,7 +394,7 @@ window.quickView=(e,id)=>{e.preventDefault();e.stopPropagation();const p=byId(id
  <div class="qgrid"><div class="qimg">${imgTag(p)}</div>
  <div><span class="kicker"><i></i>${esc(brandName(p.brand)||'الدولي')} — ${esc((CATS.find(c=>c.key===p.catGroup)||{}).name||p.catGroup||'')}</span>
  <h2 style="margin:12px 0 10px;font-size:27px;font-weight:950;line-height:1.4">${esc(cleanText(p.name))}</h2>
- <span class="dprice">${esc(p.price||'السعر عند الاستفسار')}</span>${isOffer(p)?'<span class="offerTag">OFFER</span><span class="offerNote">سعر العرض بيتأكد على واتساب</span>':''}
+ <span class="dprice">${priceHTML(p)}</span>${isOffer(p)?'<span class="offerTag">OFFER</span><span class="offerNote">سعر العرض بيتأكد على واتساب</span>':''}
  ${cleanDesc(p.desc)?`<p style="color:#43535f;line-height:1.9;font-weight:650;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden">${esc(cleanDesc(p.desc))}</p>`:''}
  <div class="dbtns"><button type="button" class="btn red" onclick="addCart(event,${p.id})">ضيف للسلة</button>
  <a class="btn dark" href="#/product/${p.id}" onclick="closeQuick()">شوف التفاصيل</a></div>
@@ -404,7 +415,7 @@ function marquee(){const make=hide=>brands().map(([b])=>{const logo=brandLogo(b)
  return `<div class="marquee" aria-label="الماركات"><div class="mtrack">${make(false)}${make(true)}</div></div>`}
 function footer(){return `<footer class="foot"><div class="bigName" dir="ltr">ALDAWLY.</div>
  <p>الدولي للعدد الأصلية — عدد أصلية ومستوردة من ماركات عالمية.<br>شحن لكل محافظات مصر، والدفع متاح بطرق سهلة ومريحة.<br>واتساب للطلب والاستفسار، والرقم التاني للاتصال.</p>
- <nav class="footLinks"><a href="#/">الرئيسية</a><a href="#/products">المنتجات</a><a href="#/offers">عروض الأسبوع</a><a href="#/brands">الماركات</a><a href="#/account">حسابي</a><a href="/advisor">المساعد الذكي</a><a href="/install.html">تثبيت التطبيق</a><a href="https://www.facebook.com/wurth.tools" target="_blank" rel="noopener">فيسبوك</a><a href="https://youtube.com/@mahmoudwurthgerman" target="_blank" rel="noopener">يوتيوب</a></nav>
+ <nav class="footLinks"><a href="#/">الرئيسية</a><a href="#/products">المنتجات</a><a href="#/offers">عروض الأسبوع</a><a href="#/brands">الماركات</a><a href="#/account">حسابي</a><a href="#/categories">الأقسام</a><a href="/advisor">الدعم الفني</a><a href="#/contact">تواصل معنا</a><a href="#/about">عن الدولي</a><a href="/advisor">المساعد الذكي</a><a href="/install.html">تثبيت التطبيق</a><a href="/install.html#android">تثبيت على أندرويد</a><a href="/install.html#iphone">تثبيت على آيفون</a><a href="/door.html">الدخول للإدارة</a><a href="https://www.facebook.com/wurth.tools" target="_blank" rel="noopener">فيسبوك</a><a href="https://youtube.com/@mahmoudwurthgerman" target="_blank" rel="noopener">يوتيوب</a></nav>
  <div class="heroBtns" style="justify-content:center"><a class="btn green" target="_blank" rel="noopener" href="${waLink('أهلاً الدولي، عاوز أستفسر عن منتج')}">واتساب للطلب والاستفسار <span class="numInline">01024787222</span></a>
  <a class="btn" href="tel:+201002878301">اتصال <span class="numInline">01002878301</span></a></div></footer>`}
 function syncProductsHash(){const pr=new URLSearchParams();if(curCat)pr.set('cat',curCat);if(curBrand)pr.set('brand',curBrand);if(query)pr.set('q',query);if(sortBy&&sortBy!=='featured')pr.set('sort',sortBy);
@@ -595,7 +606,7 @@ function product(id){const p=byId(id);if(!p){app.innerHTML='<div class="empty"><
   <div class="gal"><div class="gmain" id="gmain">${ids.length?`<img decoding="async" src="${full(p,ids[0])}" alt="${esc(cleanText(p.name))}" onerror="this.onerror=null;this.src='/assets/products/thumbs/${encodeURIComponent(ids[0])}.webp'">`:'<span class="noimg"><b>🔧</b>الصورة قريبًا</span>'}</div>
   ${ids.length>1?`<div class="gthumbs">${ids.map((im,i)=>`<button class="${i===0?'on':''}" onclick="galImg(this,'${esc(im)}')"><img loading="lazy" src="/assets/products/thumbs/${encodeURIComponent(im)}.webp" onerror="this.src='/assets/products/${encodeURIComponent(im)}.webp'" alt=""></button>`).join('')}</div>`:''}</div>
   <div class="dinfo"><span class="kicker"><i></i>${esc(brandName(p.brand)||'الدولي')} — ${esc((CATS.find(c=>c.key===p.catGroup)||{}).name||p.catGroup||'')}</span>
-   <h1>${esc(cleanText(p.name))}</h1><span class="dprice">${esc(p.price||'السعر عند الاستفسار')}</span>${isOffer(p)?'<span class="offerTag">OFFER</span><span class="offerNote">سعر العرض بيتأكد على واتساب</span>':''}
+   <h1>${esc(cleanText(p.name))}</h1><span class="dprice">${priceHTML(p)}</span>${isOffer(p)?'<span class="offerTag">OFFER</span><span class="offerNote">سعر العرض بيتأكد على واتساب</span>':''}
    ${cleanDesc(p.desc)?`<p class="ddesc">${esc(specs.length?descIntro(p.desc):cleanDesc(p.desc))}</p>`:''}
    ${specs.map(r=>`<div class="spec"><b>${esc(cleanText(r.label))}</b><span>${esc(cleanText(r.value))}</span></div>`).join('')}
    ${p.barcode?`<div class="spec"><b>كود المنتج</b><span>${esc(p.barcode)}</span></div>`:''}
@@ -685,7 +696,7 @@ function cartPage(){const items=cartItems();
  if(!items.length){body=`<section class="pgrid"><div class="empty"><b>السلة فاضية</b><a href="#/products">شوف المنتجات وضيف اللي يعجبك</a></div></section>`}
  else if(checkoutStep===1){body=`<div class="cartWrap">
   <div>${items.map(({p,q})=>`<div class="cartItem"><a class="thumb" href="#/product/${p.id}">${imgTag(p)}</a>
-   <div><a href="#/product/${p.id}"><h3>${esc(cleanText(p.name))}</h3></a><p>${esc(p.price||'السعر عند الاستفسار')}</p>
+   <div><a href="#/product/${p.id}"><h3>${esc(cleanText(p.name))}</h3></a><p>${priceHTML(p)}</p>
    <span class="qty" style="margin-top:10px"><button type="button" onclick="qtyBtn(${p.id},${q-1})" aria-label="قلل">−</button><b>${q}</b><button type="button" onclick="setQty(${p.id},${q+1})" aria-label="زوّد">+</button></span></div>
    <button type="button" class="del" onclick="qtyBtn(${p.id},0)" aria-label="شيل">✕</button></div>`).join('')}</div>
   <div class="sum">${stepsHtml()}<h3>سلة المشتريات</h3><p style="margin:0 0 16px;color:#43535f;font-weight:800;line-height:1.9">${piecesAr(count)} في السلة. السعر النهائي بيتأكد على واتساب قبل تأكيد الطلب.</p>
@@ -712,7 +723,7 @@ function cartPage(){const items=cartItems();
    <button type="button" class="btn green" style="width:100%;margin-top:16px" ${proofFile?'':'disabled'} onclick="confirmOrder()">تأكيد الطلب وإرساله واتساب</button>
    <button type="button" class="btn" style="width:100%;margin-top:11px" onclick="checkoutGo(2)">رجوع لبياناتك</button>
    <button type="button" class="btn" style="width:100%;margin-top:11px" onclick="clearCartAfterOrder()">مسح السلة بعد الإرسال</button></div>
-  <div>${items.map(({p,q})=>`<div class="cartItem"><a class="thumb" href="#/product/${p.id}">${imgTag(p)}</a><div><h3>${esc(cleanText(p.name))}</h3><p>الكمية: ${q} · ${esc(p.price||'السعر عند الاستفسار')}</p></div></div>`).join('')}
+  <div>${items.map(({p,q})=>`<div class="cartItem"><a class="thumb" href="#/product/${p.id}">${imgTag(p)}</a><div><h3>${esc(cleanText(p.name))}</h3><p>الكمية: ${q} · ${priceHTML(p)}</p></div></div>`).join('')}
    <div class="sum" style="position:static"><h3>بيانات الطلب</h3><p style="line-height:2;font-weight:750;color:#43535f;margin:0">${esc(customer.name||'')}<br>${esc(cleanPhone(customer.phone||''))}<br>${esc(customer.address||'')}<br>الدفع: ${pay.name}</p></div></div></div>`}
  app.innerHTML=`<span class="kicker"><i></i>طلبك</span><h1>سلة <em>المشتريات</em></h1>
  <p class="sub">${items.length?piecesAr(count)+' في السلة':'السلة فاضية'}</p><div style="height:26px"></div>
@@ -728,7 +739,7 @@ function account(){const name=profile&&profile.name?String(profile.name).trim():
   <a class="scard" href="/login.html"><span class="icon"><svg viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 8l4 4-4 4M14 12H3"/></svg></span><h3>تسجيل الدخول</h3><p>لو عندك حساب، ادخل برقم الموبايل أو البريد.</p></a>`}
  </section>${footer()}`}
 
-const NAV=[['home','الرئيسية','#/'],['products','المنتجات','#/products'],['offers','عروض الأسبوع','#/offers','العروض'],['brands','الماركات','#/brands'],['favorites','المفضلة','#/favorites'],['cart','السلة','#/cart'],['account','حسابي','#/account']];
+const NAV=[['home','الرئيسية','#/'],['brands','الماركات','#/brands'],['products','المنتجات','#/products'],['categories','الأقسام','#/categories',null,1],['advisor','الدعم الفني','/advisor',null,1],['contact','تواصل معنا','#/contact',null,1],['about','عن الدولي','#/about',null,1],['offers','عروض الأسبوع','#/offers','العروض'],['favorites','المفضلة','#/favorites'],['cart','السلة','#/cart'],['account','حسابي','#/account']];
 const BICON={home:'<path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/>',products:'<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/>',offers:'<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.4"/>',brands:'<path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5L12 3z"/>',cart:'<path d="M4 5h2l2.4 11.2A2 2 0 0 0 10.4 18h7.9a2 2 0 0 0 2-1.6L22 8H7"/><circle cx="10.5" cy="21" r="1"/><circle cx="18" cy="21" r="1"/>',account:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/>'};
 function route(){const h=location.hash.replace(/^#\/?/,'');return h.split(/[/?]/)[0]||'home'}
 let observer=null,productsLoaded=false;
@@ -739,8 +750,28 @@ function reveal(){const els=document.querySelectorAll('.rv:not(.in)');
  els.forEach(el=>observer.observe(el))}
 function renderNav(cur){const name=profile&&profile.name?String(profile.name).trim():'';
  $('#nav').innerHTML=NAV.filter(([k])=>k!=='favorites'&&k!=='cart').map(([k,n,u])=>`<a href="${u}" class="${cur===k?'on':''}">${k==='account'&&name?'👤 '+esc(name):n}</a>`).join('');
- $('#bottomNav').innerHTML=NAV.filter(([k])=>k!=='favorites'&&k!=='brands').map(([k,n,u,short])=>`<a href="${u}" class="${cur===k?'on':''}"><svg viewBox="0 0 24 24">${BICON[k]}</svg>${short||n}${k==='cart'?'<b id="bCart" hidden>0</b>':''}</a>`).join('');
+ $('#bottomNav').innerHTML=NAV.filter(([k,,,,desk])=>k!=='favorites'&&k!=='brands'&&!desk).map(([k,n,u,short])=>`<a href="${u}" class="${cur===k?'on':''}"><svg viewBox="0 0 24 24">${BICON[k]}</svg>${short||n}${k==='cart'?'<b id="bCart" hidden>0</b>':''}</a>`).join('');
  badges()}
+function categoriesPage(){app.innerHTML=`<div class="secHead rv"><div><span class="kicker"><i></i>تصفح بسرعة</span><h2>الأقسام <em>بشكل عصري</em></h2><p>اختار القسم وادخل على منتجاته على طول.</p></div>
+ <a class="more" href="#/products">كل المنتجات ←</a></div><section class="grid">${catCards()}</section>
+ <a class="all rv" href="#/products"><div><b>كل المنتجات</b><span>${toolsOriginalAr(P.length)} — شحن لكل محافظات مصر</span></div><span class="arrow">←</span></a>${footer()}`}
+function contactPage(){app.innerHTML=`<div class="secHead rv"><div><span class="kicker"><i></i>تواصل معنا</span><h2>اتصل <em>بينا</em></h2><p>للطلب والاستفسار واتساب، والرقم التاني للاتصال.</p></div></div>
+ <section class="serv">
+  <a class="scard rv" target="_blank" rel="noopener" href="${waLink('أهلاً الدولي، عاوز أستفسر عن منتج')}"><span class="icon">💬</span><h3>طلبات واتساب</h3><p><span class="numInline">01024787222</span></p></a>
+  <a class="scard rv" href="tel:+201002878301"><span class="icon">📞</span><h3>اتصال</h3><p><span class="numInline">01002878301</span></p></a>
+  <a class="scard rv" href="/advisor"><span class="icon">🤖</span><h3>الدعم الفني</h3><p>مساعد اختيار العدد يرشح لك الأداة المناسبة.</p></a>
+  <a class="scard rv" target="_blank" rel="noopener" href="https://www.facebook.com/wurth.tools"><span class="icon">f</span><h3>فيسبوك</h3><p>صفحة الدولي على فيسبوك.</p></a>
+  <a class="scard rv" target="_blank" rel="noopener" href="https://youtube.com/@mahmoudwurthgerman"><span class="icon">▶️</span><h3>يوتيوب</h3><p>فيديوهات قصيرة للمنتجات على قناتنا.</p></a>
+  <a class="scard rv" href="/install.html"><span class="icon">📱</span><h3>ثبّت التطبيق</h3><p>تثبيت على أندرويد أو آيفون مجانًا من الموقع.</p></a>
+ </section>${footer()}`}
+function aboutPage(){app.innerHTML=`<div class="secHead rv"><div><span class="kicker"><i></i>عن الدولي</span><h2>الدولي — <em>عدد أصلية ومستوردة</em></h2>
+ <p>عدد يدوية وعدد كهربائية وأدوات قياس ومستلزمات ورش، أصلية ومستوردة من ماركات زي WÜRTH · WERA · KNIPEX · BETA · USAG · HAZET.</p>
+ <p>الشحن لكل محافظات مصر، والدفع متاح بطرق سهلة ومريحة. تفاصيل الطلب والدفع والشحن على واتساب.</p></div></div>
+ <section class="serv">
+  <div class="scard rv"><span class="icon">🔧</span><h3>${toolsOriginalAr(P.length)}</h3><p>من ماركات عالمية أصلية.</p></div>
+  <div class="scard rv"><span class="icon">🚚</span><h3>شحن لكل المحافظات</h3><p>تفاصيل الشحن على واتساب.</p></div>
+  <div class="scard rv"><span class="icon">💳</span><h3>دفع سهل</h3><p>مقدم تأكيد الطلب 300 جنيه، والباقي عند الاستلام.</p></div>
+ </section>${footer()}`}
 function render(scroll=true){closeQuick();const rawHash=location.hash||'#/';
  const h=rawHash.replace(/^#\/?/,'');const[pathPart,queryPart]=h.split('?');
  const[page,argRaw]=pathPart.split('/');let arg=argRaw||'';
@@ -753,6 +784,9 @@ function render(scroll=true){closeQuick();const rawHash=location.hash||'#/';
  else if(page==='favorites')favorites();
  else if(page==='cart')cartPage();
  else if(page==='account')account();
+ else if(page==='categories')categoriesPage();
+ else if(page==='contact')contactPage();
+ else if(page==='about')aboutPage();
  else if(!page||page==='home')home();
  else app.innerHTML=`<div class="empty"><b>الصفحة دي مش موجودة</b><a href="#/">ارجع للرئيسية</a> · <a href="#/products">شوف المنتجات</a></div>${footer()}`;
  lastHash=rawHash;
@@ -780,7 +814,7 @@ window.voiceSearch=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRe
  const r=new SR();r.lang='ar-EG';r.interimResults=false;
  r.onresult=e=>{const q=e.results[0][0].transcript.trim();const i=document.getElementById('heroQ');if(i)i.value=q;quickSearch(q)};
  r.onerror=()=>toast('معرفناش نسمعك، جرّب تاني');r.start();toast('اتكلم دلوقتي…')};
-const I18N={'الرئيسية':'Home','المنتجات':'Products','عروض الأسبوع':'Weekly Offers','الماركات':'Brands','حسابي':'My Account','المفضلة':'Favorites','السلة':'Cart','ابحث':'Search','شوف المنتجات':'Shop Products','إنشاء حساب':'Create Account','تسجيل الدخول':'Login','كل المنتجات':'All Products','الأقسام بشكل عصري':'Categories','اختيارات الأسبوع':'Weekly Picks','منتجات مميزة':'Featured Products','الماركات الأصلية':'Original Brands','خدمات الدولي':'Aldawly Services','أطقم الحرف':'Trade Kits','الأكثر مشاهدة':'Most Viewed','اختار حسب حرفتك':'Shop by Trade','شفتها قريب':'Recently Viewed','خدمة تطمنك':'Why Aldawly','أهلاً بيك في':'Welcome to','الدولي':'Aldawly'};
+const I18N={'الرئيسية':'Home','المنتجات':'Products','عروض الأسبوع':'Weekly Offers','الماركات':'Brands','حسابي':'My Account','المفضلة':'Favorites','السلة':'Cart','ابحث':'Search','شوف المنتجات':'Shop Products','إنشاء حساب':'Create Account','تسجيل الدخول':'Login','كل المنتجات':'All Products','الأقسام بشكل عصري':'Categories','اختيارات الأسبوع':'Weekly Picks','منتجات مميزة':'Featured Products','الماركات الأصلية':'Original Brands','خدمات الدولي':'Aldawly Services','أطقم الحرف':'Trade Kits','الأكثر مشاهدة':'Most Viewed','اختار حسب حرفتك':'Shop by Trade','شفتها قريب':'Recently Viewed','خدمة تطمنك':'Why Aldawly','أهلاً بيك في':'Welcome to','عن الدولي':'About Aldawly','الأقسام':'Categories','الدعم الفني':'Technical Support','تواصل معنا':'Contact Us','الدولي':'Aldawly'};
 let LANG=localStorage.getItem('aldawly-lang')||'ar';
 function applyLang(){document.documentElement.lang=LANG;document.documentElement.dir=LANG==='en'?'ltr':'rtl';
  const b=document.getElementById('langBtn');if(b)b.textContent=LANG==='en'?'عربي':'EN';
