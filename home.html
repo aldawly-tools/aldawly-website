@@ -546,8 +546,11 @@ async function heroShow(i,dir){if(!heroListG.length)return;clearTimeout(heroTime
    nxt.removeAttribute('aria-hidden');if(cur)cur.setAttribute('aria-hidden','true');
    void nxt.offsetWidth;nxt.classList.add('on');if(cur)cur.classList.remove('on');
    heroIdx=idx;heroLastChange=Date.now();
-   const n=$('#heroName'),l=$('#heroLink'),d=$('#heroDots');
+   const n=$('#heroName'),l=$('#heroLink'),d=$('#heroDots'),bt=$('#heroBrand');
    if(n)n.textContent=cleanText(p.name);if(l)l.href='#/product/'+p.id;
+   if(bt)bt.textContent=brandName(p.brand||'ALDAWLY');
+   const bgc=document.querySelector('.heroBg.on'),bgn=document.querySelector('.heroBg:not(.on)');
+   if(bgn){bgn.src=src;void bgn.offsetWidth;bgn.classList.add('on');if(bgc)bgc.classList.remove('on')}
    if(d)d.textContent=(heroIdx+1)+' / '+heroListG.length;
    heroPreload(idx+1);scheduleHero();return}
   idx=heroNorm(idx+(dir<0?-1:1))}
@@ -634,10 +637,11 @@ function home(){const feat=P.filter(p=>p.featured&&imgId(p));const allImg=P.filt
    <button onclick="quickSearch('مفك')">مفك</button>
    <a href="#/brands">كل الماركات</a></div>
   <div class="heroVisual">
-   <span class="heroTag"><b>منتجات أصلية</b>، من الدولي</span>
+   ${hp?`<img class="heroBg on" decoding="async" alt="" aria-hidden="true" src="${thumb(hp)}" onerror="this.onerror=null;this.src='${full(hp)}'"><img class="heroBg" decoding="async" alt="" aria-hidden="true">`:''}
+   <span class="heroTag" id="heroBrand">${hp?esc(brandName(hp.brand||'ALDAWLY')):'ALDAWLY'}</span>
    <a class="heroMain" id="heroLink" href="#/product/${hp?hp.id:''}">${hp?`<img class="on" decoding="async" fetchpriority="high" src="${thumb(hp)}" srcset="${thumb(hp)} 420w, ${full(hp)} 900w" sizes="(max-width:1060px) 90vw, 560px" alt="${esc(cleanText(hp.name))}" onerror="imgFallback(this,'${thumb(hp)}','${full(hp)}')"><img decoding="async" alt="" aria-hidden="true">`:''}</a>
-   <div class="floatChip chipA"><span class="dot">✓</span><div>منتجات أصلية<small>ماركات عالمية مضمونة</small></div></div>
-   <div class="heroFoot"><div><b id="heroName">${hp?esc(cleanText(hp.name)):''}</b><span>اضغط على الصورة لعرض المنتج</span></div>
+   <div class="heroShade" aria-hidden="true"></div>
+   <div class="heroFoot"><div><span>منتج أصلي من الدولي</span><b id="heroName">${hp?esc(cleanText(hp.name)):''}</b></div>
    <div class="heroDots" id="heroDots" aria-label="رقم الصورة">1 / ${heroList.length}</div></div>
   </div>
  </section>
@@ -1179,6 +1183,34 @@ html,body{overflow-x:hidden!important;max-width:100%}
  .heroSolo .heroVisual{min-height:470px}
  .heroSolo .heroMain{top:62px;bottom:102px}
 }
+</style>
+<style id="aldawly-hero-fullframe">
+/* Suggestion 2 (Mahmoud's pick): full-frame hero — blurred backdrop from the same
+   product image fills the card, product clear and complete in the centre,
+   name in white over a dark gradient at the bottom. */
+.heroSolo .heroVisual{background:#dfe9ef}
+.heroSolo .heroVisual:before{content:none}
+.heroSolo .heroVisual .heroBg{position:absolute;inset:-30px;width:calc(100% + 60px);height:calc(100% + 60px);max-width:none;object-fit:cover;filter:blur(26px) saturate(1.15);opacity:0;transition:opacity .6s ease;pointer-events:none;z-index:0}
+.heroSolo .heroVisual .heroBg.on{opacity:.55}
+.heroSolo .heroVisual .heroMain{inset:0;z-index:1;background:transparent;border-radius:0;box-shadow:none;overflow:hidden}
+.heroSolo .heroVisual .heroMain img{padding:64px max(26px,calc((100% - 780px)/2)) 112px;filter:drop-shadow(0 22px 28px #10182033)}
+.heroSolo .heroVisual .heroShade{position:absolute;inset-inline:0;bottom:0;height:48%;background:linear-gradient(180deg,transparent,#0b141bcc);z-index:2;pointer-events:none}
+.heroSolo .heroVisual .heroTag{z-index:5;background:#101820cc;border:1px solid #ffffff55;color:#fff;letter-spacing:.05em;pointer-events:none}
+.heroSolo .heroVisual .heroFoot{z-index:4;pointer-events:none}
+.heroSolo .heroVisual .heroFoot>div{display:flex;flex-direction:column;gap:2px}
+.heroSolo .heroVisual .heroFoot span{color:#ffd166;font-size:13.5px;font-weight:950}
+.heroSolo .heroVisual .heroFoot b{font-size:19px;text-shadow:0 2px 14px #0008}
+.heroSolo .heroVisual .heroDots{background:#ffffff26;border-color:#ffffff55;backdrop-filter:blur(10px)}
+@media(max-width:640px){
+ .heroSolo .heroVisual .heroMain img{padding:54px 16px 92px}
+ .heroSolo .heroVisual .heroFoot b{font-size:15.5px}
+ .heroSolo .heroVisual .heroFoot span{font-size:12px}
+}
+@media(min-width:901px) and (max-height:820px){
+ .heroSolo .heroVisual .heroMain{top:0;bottom:0}
+ .heroSolo .heroVisual .heroMain img{padding-top:56px;padding-bottom:100px}
+}
+@media(prefers-reduced-motion:reduce){.heroSolo .heroVisual .heroBg{transition:none}}
 </style>
 
 <script>
