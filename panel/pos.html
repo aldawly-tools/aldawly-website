@@ -211,11 +211,20 @@ function normalizePhone(value) {
 }
 const whatsappIntl = v => { const l = normalizePhone(v); return /^01[0-9]{9}$/.test(l) ? "2" + l : ""; };
 function extractCode(scanned) {
-  const text = String(scanned || "").trim();
-  const byId = text.match(/[?&]id=([0-9]+)/);
-  if (byId) return byId[1];
-  const dl = text.match(/DL[0-9]{4,}/i);
-  if (dl) return dl[0].toUpperCase();
+  /* الملصقات المطبوعة فيها أشكال مختلفة: رابط قصير /go/132 (الملصق
+     القديم)، أو product?id=132، أو #/product/132، أو كود DL00000132.
+     كلها لازم توصل لنفس المنتج في الكاشير. */
+  let text = String(scanned || "").trim()
+    .replace(/[٠-٩]/g, d => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)));
+  try { text = decodeURIComponent(text); } catch (_) {}
+  const dl = text.match(/DL\s*-?\s*0*([0-9]+)/i);
+  if (dl) return "DL" + dl[1].padStart(8, "0");
+  const byId = text.match(/[?&]id=(?:DL\s*-?\s*0*)?([0-9]+)/i);
+  if (byId) return byId[1].replace(/^0+(?=[0-9])/, "");
+  const byPath = text.match(/\/(?:go|product|p)\/([0-9]+)(?:[/?#\s]|$)/i)
+    || text.match(/#\/product\/([0-9]+)/i);
+  if (byPath) return byPath[1].replace(/^0+(?=[0-9])/, "");
+  if (/^[0-9]+$/.test(text)) return text.replace(/^0+(?=[0-9])/, "");
   return text;
 }
 const codeOf = p => "DL" + String(p.id || "").replace(/[^0-9]/g, "").padStart(8, "0");
@@ -223,8 +232,11 @@ function matchByCode(products, code) {
   const wanted = extractCode(code).toUpperCase();
   if (!wanted) return null;
   return (products || []).find(p =>
-    [p.barcode, p.manufacturerBarcode, p.partNumber, String(p.id || ""), codeOf(p)]
-      .some(v => String(v || "").trim().toUpperCase() === wanted)) || null;
+    [p.barcode, p.manufacturerBarcode, p.partNumber, p.ean, String(p.id || ""), codeOf(p)]
+      .some(v => {
+        const value = String(v || "").trim().toUpperCase();
+        return value === wanted || extractCode(value).toUpperCase() === wanted;
+      })) || null;
 }
 const cairoDayKey = date => new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo", year: "numeric", month: "2-digit", day: "2-digit" }).format(date || new Date());
 
@@ -396,6 +408,8 @@ function bindApp() {
 function searchProducts(query) {
   const toks = norm(query).split(" ").filter(Boolean);
   if (!toks.length) return state.products.slice(0, 10);
+  const byCode = matchByCode(state.products, query);
+  if (byCode) return [byCode];
   const wanted = extractCode(query).toUpperCase();
   return state.products.map(p => {
     const hay = norm([p.name, p.brand, p.cat, p.barcode, p.manufacturerBarcode, p.partNumber, p.id, codeOf(p), p.specs].join(" "));
