@@ -3288,7 +3288,10 @@ const VIDEO_TOOL_WORDS = [
   ["شاحن","charger"],["لمبة","lamp"],["كشاف","work light"],["مغناطيس","magnetic"],
   ["ملزمة","vise"],["منجلة","vise"],["زرادية","pliers"],["كماشة","pliers"],["مطرقة","hammer"],
   ["شاكوش","hammer"],["إزميل","chisel"],["مبرد","file"],["قلاووظ","tap and die"],["بنط","drill bits"],
-  ["ريشة","drill bit"],["حفر","drilling"],["تخريم","hole saw"],["ثقب","hole saw"]
+  ["ريشة","drill bit"],["حفر","drilling"],["تخريم","hole saw"],["ثقب","hole saw"],
+  ["بيبة","ratchet"],["ألن","hex key"],["حزام أدوات","tool belt"],["حزام","tool belt"],
+  ["متر قياس","tape measure"],["كاشف حوائط","wall detector"],["فك فيش","connector release"],
+  ["صينية","circular saw"],["جلخ","grinder"],["مفتاح ألن","hex key"]
 ];
 function videoNormText(value) {
   return String(value || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
@@ -3300,14 +3303,20 @@ function productVideoQuery(product) {
   const brand = brandRaw === "غير محددة" ? "" : brandRaw;
   const hay = name + " " + String(product.specs || "") + " " + String(product.desc || "").slice(0, 400);
   const latin = [];
+  /* كلمات لاتينية عامة ما تميّزش منتج (Universal / Made in Germany / Extra Long):
+     لو دخلت البحث بتجيب فيديوهات بعيدة عن مجال الشغل، فبتتشال. */
+  const GENERIC_LATIN = /^(wurth|würth|universal|extra|long|variable|handle|made|german|germany|professional|original|premium|quality|tool|tools|set|art|series|master|profi|pro|new|best|top|plus|power|system|assortment|pieces|piece|pcs)$/i;
   (hay.match(/[A-Za-z][A-Za-z0-9-]{2,}/g) || []).forEach(word => {
     const w = word.replace(/-+$/, "");
-    if (!/^(wurth|würth)$/i.test(w) && latin.indexOf(w) === -1 && latin.length < 4) latin.push(w);
+    if (!GENERIC_LATIN.test(w) && latin.indexOf(w) === -1 && latin.length < 4) latin.push(w);
   });
   const codes = [];
   (hay.match(/\d[\d\s./-]{2,}\d/g) || []).forEach(part => {
     const digits = part.replace(/[^\d]/g, "");
-    if (digits.length >= 4 && digits.length <= 12 && codes.indexOf(digits) === -1 && codes.length < 3) codes.push(digits);
+    /* كود الموديل الحقيقي طويل (6 أرقام فأكتر). الأرقام القصيرة زي 1000 و2000
+       مقاسات/سنين، وكانت بتعدّي فيديوهات أفلام وأكل لمجرد إن الرقم في العنوان. */
+    if (digits.length >= 6 && digits.length <= 12 && !/^\d0{4,}$/.test(digits)
+        && codes.indexOf(digits) === -1 && codes.length < 3) codes.push(digits);
   });
   const english = [];
   VIDEO_TOOL_WORDS.forEach(pair => {
@@ -3320,8 +3329,10 @@ function productVideoQuery(product) {
   codes.forEach(c => parts.push(c));
   let query = parts.join(" ").trim();
   if (!english.length && !latin.length) query = (brand + " " + name.replace(brand, "")).replace(/\s+/g, " ").trim();
-  return { query: query.slice(0, 120), brand: brand, codes: codes, english: english,
-           socialQuery: ((brand ? brand + " " : "") + name).replace(/\s+/g, " ").trim().slice(0, 120) };
+  return { query: query.slice(0, 120), brand: brand, codes: codes, english: english, latin: latin,
+           /* بحث المنصات بالمـاركة ونوع الأداة والموديل بالإنجليزي أدق من الاسم
+              العربي الطويل، وبيقلّل النتائج البعيدة عن مجال الشغل. */
+           socialQuery: (english.length || latin.length ? query : ((brand ? brand + " " : "") + name)).replace(/\s+/g, " ").trim().slice(0, 120) };
 }
 function savedProductVideo(product) {
   const video = product && product.video && String(product.video.url || "").trim() ? product.video : null;
@@ -3350,7 +3361,7 @@ async function handleProductVideos(request, env, url) {
   const id = String(url.searchParams.get("id") || "").trim();
   if (!id || id.length > 120) return visitJson({ error: "المنتج مش محدد." }, 400, request);
   const cache = caches.default;
-  const cacheKey = new Request(url.origin + "/api/product-videos?id=" + encodeURIComponent(id) + "&v=2", { method: "GET" });
+  const cacheKey = new Request(url.origin + "/api/product-videos?id=" + encodeURIComponent(id) + "&v=3", { method: "GET" });
   const cached = await cache.match(cacheKey);
   if (cached) return cached;
   let product = null;
@@ -3360,29 +3371,42 @@ async function handleProductVideos(request, env, url) {
   } catch (error) { console.warn("Product videos catalog read failed", safeErrorMessage(error)); }
   if (!product || product.hiddenFromStore === true) return visitJson({ error: "المنتج مش موجود." }, 404, request);
   const built = productVideoQuery(product);
-  const saved = savedProductVideo(product);
+  let saved = savedProductVideo(product);
+  if (saved && /(trailer|teaser|movie|pancake|recipe|cooking|football|soccer|wrestling|cartoon|anime|makeup|fashion|gameplay|song|فيلم|مسلسل|كرتون|طبخ|كورة|مكياج|موضة)/i.test(String(saved.title || ""))) saved = null;
   const timeout = promise => Promise.race([promise, new Promise(resolve => setTimeout(() => resolve({ blocked: true, items: [] }), 9000))]);
   const settled = await Promise.allSettled([timeout(readYouTubeSearch(built.query)), timeout(readDailymotionSearch(built.query))]);
   const brandKey = videoNormText(built.brand).replace(/[^a-z0-9]/g, "");
+  /* عناوين بعيدة عن مجال الشغل بتترفض مهما طابقت كلمة أو رقم: أفلام وأكل
+     وكورة وأغاني وموضة. دي كانت بتعدّي قبل كده برقم مقاس في العنوان. */
+  const OFF_FIELD = /(trailer|teaser|movie|pancake|recipe|cooking|chef|kitchen|football|soccer|wrestling|titantron|cartoon|anime|makeup|fashion|hoodie|sneakers|gameplay|gaming|song|music video|official audio|episode|فيلم|مسلسل|كرتون|أغنية|اغنية|طبخ|وصفة|كورة|مكياج|موضة)/i;
+  const SYNONYMS = { silicone: ["silicone", "silikon"], gun: ["gun", "pistole", "cartridge"], pliers: ["pliers", "zange"], wrench: ["wrench", "schluessel", "schlussel"], saw: ["saw", "saege", "sage", "lochsage"], drill: ["drill", "bohrer"], level: ["level", "wasserwaage"], measure: ["measure", "mess", "distanzmesser", "bandmass"], cutter: ["cutter", "schneider"], hose: ["hose", "schlauch"], lamp: ["lamp", "leuchte"], light: ["light", "leuchte"], rivet: ["rivet", "niet"], impact: ["impact", "schlagschrauber"], ratchet: ["ratchet", "ratsche"], socket: ["socket", "stecknuss"], screwdriver: ["screwdriver", "schraubendreher", "tournevis"], stapler: ["stapler", "tacker"], sander: ["sander", "schleifer"], hammer: ["hammer"], vise: ["vise", "schraubstock"], caliper: ["caliper", "messschieber"], laser: ["laser"], detector: ["detector", "ortungsgerat"], glasses: ["glasses", "schutzbrille", "brille"], gloves: ["gloves", "handschuhe"], crimping: ["crimping", "presszange"], press: ["press", "presse"], extractor: ["extractor", "absaug"], charger: ["charger", "ladegerat"], battery: ["battery", "akku"], insulated: ["insulated", "isoliert", "vde"], magnetic: ["magnetic", "magnet"], trolley: ["trolley", "werkzeugwagen"], bag: ["bag", "tasche", "rucksack", "gurtel"], disc: ["disc", "trennscheibe", "diamant"], grinder: ["grinder", "winkelschleifer"], torque: ["torque", "drehmoment"], belt: ["belt", "gurtel", "werkzeuggurtel"], hex: ["hex", "innensechskant", "stiftschlussel"], connector: ["connector", "stecker"], tape: ["tape measure", "bandmass", "taschenbandmass"], wall: ["wall", "wand", "leitungssucher"], hole: ["hole saw", "lochsage", "zylindersage"] };
+  /* كلمات عامة لوحدها ما تثبتش نوع الأداة: air / electric / cable / oil ... */
+  const GENERIC_TOKENS = { air: 1, electric: 1, cable: 1, oil: 1, pipe: 1, light: 1, gun: 1, tool: 1, set: 1, work: 1, safety: 1, ear: 1, protection: 1, lifting: 1, blow: 1, diamond: 1, angle: 1, rotary: 1, tap: 1, die: 1, file: 1, chisel: 1, key: 1, release: 1, circular: 1 };
+  const toolTokens = [];
+  built.english.forEach(word => word.split(" ").forEach(token => {
+    if (!GENERIC_TOKENS[token] && toolTokens.indexOf(token) === -1) toolTokens.push(token);
+  }));
+  const modelWords = (built.latin || []).map(w => videoNormText(w)).filter(w => w.length >= 3);
   const scored = [];
   settled.forEach(result => {
     if (result.status !== "fulfilled") return;
     (result.value.items || []).forEach(item => {
       const title = videoNormText(item.title), channel = videoNormText(item.channel);
+      if (OFF_FIELD.test(title)) return;
+      const titleKey = title.replace(/[^a-z0-9]/g, ""), channelKey = channel.replace(/[^a-z0-9]/g, "");
       const digits = String(item.title || "").replace(/[^\d]/g, "");
-      let score = 0;
-      if (built.codes.some(code => digits.indexOf(code) !== -1)) score += 5;
-      if (brandKey && (title.replace(/[^a-z0-9]/g, "").indexOf(brandKey) !== -1 || channel.replace(/[^a-z0-9]/g, "").indexOf(brandKey) !== -1)) score += 3;
-      const SYNONYMS = { silicone: ["silicone", "silikon"], gun: ["gun", "pistole"], pliers: ["pliers", "zange"], wrench: ["wrench", "schluessel", "schlussel"], saw: ["saw", "saege", "sage"], drill: ["drill", "bohrer"], level: ["level", "wasserwaage"], measure: ["measure", "mess"], cutter: ["cutter", "schneider"], hose: ["hose", "schlauch"], lamp: ["lamp", "leuchte"], light: ["light", "leuchte"] };
-      built.english.forEach(word => {
-        word.split(" ").forEach(token => {
-          const forms = SYNONYMS[token] || [token];
-          if (forms.some(form => title.indexOf(form) !== -1)) score += 1;
-        });
-      });
-      /* ماركة لوحدها مش كفاية (ديلي موشن بيرجّع أي فيديو للماركة): لازم ماركة
-         ونوع أداة، أو كود موديل، عشان ما نعرضش فيديو منتج تاني. */
-      if (score >= 4) scored.push(Object.assign({}, item, { score: score, saved: false }));
+      const brandInTitle = !!brandKey && titleKey.indexOf(brandKey) !== -1;
+      const brandInChannel = !!brandKey && channelKey.indexOf(brandKey) !== -1;
+      const codeMatch = built.codes.some(code => digits.indexOf(code) !== -1);
+      const modelMatch = modelWords.some(w => title.indexOf(w) !== -1);
+      const toolMatch = toolTokens.some(token => (SYNONYMS[token] || [token]).some(form => title.indexOf(form) !== -1));
+      /* القبول بقى صارم: ماركة في العنوان + نوع أداة مميز، أو كود موديل طويل
+         + نوع أداة، أو قناة الماركة + موديل + نوع أداة. رقم أو ماركة لوحدهم
+         ما يعدّوش أي فيديو تاني. */
+      const accept = toolMatch && (brandInTitle || codeMatch || (brandInChannel && modelMatch));
+      if (!accept) return;
+      const score = (codeMatch ? 5 : 0) + (brandInTitle ? 3 : 0) + (modelMatch ? 2 : 0) + (brandInChannel ? 1 : 0);
+      scored.push(Object.assign({}, item, { score: score, saved: false }));
     });
   });
   scored.sort((a, b) => b.score - a.score);
@@ -3391,8 +3415,9 @@ async function handleProductVideos(request, env, url) {
   [saved].concat(scored).forEach(item => {
     if (!item) return;
     const key = item.platform + ":" + (item.id || item.url);
-    if (seen.has(key) || videos.length >= 6) return;
-    seen.add(key);
+    const titleKey = videoNormText(item.title).replace(/[^a-z0-9\u0600-\u06ff]/g, "");
+    if (seen.has(key) || (titleKey && seen.has("t:" + titleKey)) || videos.length >= 6) return;
+    seen.add(key); if (titleKey) seen.add("t:" + titleKey);
     const copy = Object.assign({}, item); delete copy.score;
     videos.push(copy);
   });
