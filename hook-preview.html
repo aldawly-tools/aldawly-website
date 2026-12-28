@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>عدّتك في ١٠ ثواني — الدولي</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:#fff8ec;color:#17130c;overflow-x:hidden;-webkit-user-select:none;user-select:none}
+a{color:inherit;text-decoration:none}button{font-family:inherit;cursor:pointer}
+.top{position:sticky;top:0;z-index:40;background:#fff8ecE8;backdrop-filter:blur(14px);border-bottom:1px solid #f0dfba}
+.topIn{max-width:1120px;margin:auto;padding:12px 16px;display:flex;align-items:center;gap:12px}
+.logo{flex:1;text-align:center}.logo b{font-size:26px}.logo span{display:block;font-size:11px;letter-spacing:.34em;color:#b07d10;font-weight:900}
+.badge{background:#e30613;color:#fff;border-radius:999px;padding:7px 13px;font-size:12px;font-weight:950;white-space:nowrap}
+.iconBtn{width:44px;height:44px;border-radius:50%;border:1px solid #ecd9ac;background:#fff;font-size:19px;display:grid;place-items:center;flex:none}
+.wrap{max-width:1120px;margin:auto;padding:18px 16px 90px}
+.note{background:#17130c;color:#ffe9bd;border-radius:18px;padding:13px 16px;font-weight:800;line-height:1.9;text-align:center}
+.note b{color:#ffb02e}
+.hero{margin-top:16px;border-radius:38px;overflow:hidden;background:linear-gradient(145deg,#fffdf6,#ffedbe 70%,#ffe08a);border:1px solid #f0d896;box-shadow:0 30px 70px #b07d1026;display:grid;grid-template-columns:1.05fr .95fr;min-height:520px;position:relative}
+.hero:before{content:"ALDAWLY";position:absolute;bottom:2px;inset-inline-start:16px;font-size:clamp(52px,9vw,110px);font-weight:1000;color:#17130c0d;direction:ltr;pointer-events:none}
+.info{padding:44px 40px;display:flex;flex-direction:column;justify-content:center;position:relative;z-index:2}
+.kicker{color:#e30613;font-weight:950;letter-spacing:.14em;font-size:13px;margin-bottom:12px}
+h1{font-size:clamp(40px,6vw,68px);line-height:1.15;margin:0;font-weight:1000}
+h1 em{font-style:normal;color:#e30613}
+.sub{color:#6b5a33;font-weight:800;line-height:1.9;font-size:17px;margin:18px 0 0}
+.start{margin-top:28px;background:#e30613;color:#fff;border:0;border-radius:999px;padding:18px 26px;font-size:19px;font-weight:1000;box-shadow:0 18px 38px #e3061340;transition:transform .15s}
+.start:active{transform:scale(.97)}
+.trust{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.trust span{background:#ffffffc9;border:1px solid #ecd9ac;border-radius:999px;padding:8px 14px;font-weight:900;font-size:13px}
+.stage{position:relative;min-height:520px;background:radial-gradient(circle at 50% 42%,#fff 0,#fff3d6 58%,#ffe6a3 100%)}
+.stage:before{content:"";position:absolute;width:min(420px,82%);aspect-ratio:1;border:2px dashed #e3b94e;border-radius:50%;top:50%;left:50%;transform:translate(-50%,-54%);animation:spin 26s linear infinite}
+@keyframes spin{to{transform:translate(-50%,-54%) rotate(360deg)}}
+.stage img.main{position:absolute;inset:34px 30px 110px;width:calc(100% - 60px);height:calc(100% - 144px);object-fit:contain;opacity:0;transform:scale(.95);transition:opacity .45s,transform .45s;z-index:2;filter:drop-shadow(0 30px 30px #7a520033)}
+.stage img.main.on{opacity:1;transform:scale(1)}
+.brandTag{position:absolute;top:20px;inset-inline-start:20px;z-index:5;background:#17130c;color:#ffb02e;border-radius:999px;padding:8px 16px;font-weight:950;font-size:13px;letter-spacing:.14em;direction:ltr}
+.pName{position:absolute;z-index:5;bottom:18px;left:18px;right:18px;background:#ffffffdd;border:1px solid #ecd9ac;border-radius:20px;padding:12px 16px;font-weight:950;line-height:1.6;text-align:center;backdrop-filter:blur(8px)}
+.quiz{margin-top:34px;background:#fffdf6;border:1px solid #f0dfba;border-radius:34px;padding:28px;box-shadow:0 24px 60px #b07d101c}
+.quiz h2{font-size:clamp(26px,4vw,38px);margin:0;font-weight:1000}.quiz h2 em{font-style:normal;color:#e30613}
+.quiz p{color:#6b5a33;font-weight:800;line-height:1.9}
+.bar{height:10px;background:#f3e3ba;border-radius:99px;overflow:hidden;margin:18px 0 6px}
+.bar i{display:block;height:100%;width:12%;background:linear-gradient(90deg,#ffb02e,#e30613);border-radius:99px;transition:width .4s}
+.stepLab{font-weight:950;color:#b07d10;font-size:13px}
+.q{font-size:22px;font-weight:1000;margin:20px 0 14px}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.opt{background:#fff;border:2px solid #f0dfba;border-radius:24px;padding:20px 14px;text-align:center;font-weight:1000;font-size:18px;transition:transform .15s,border-color .15s}
+.opt small{display:block;color:#6b5a33;font-weight:800;font-size:13px;margin-top:6px;line-height:1.7}
+.opt:active{transform:scale(.97)}.opt.on{border-color:#e30613;background:#fff1f1}
+.results{display:none;margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:18px}
+.card{background:#fff;border:2px solid #f0dfba;border-radius:28px;padding:18px;text-align:center;position:relative;transition:border-color .15s,transform .15s}
+.card:active{transform:scale(.98)}.card.sel{border-color:#1faa55;background:#f2fff6}
+.card img{width:100%;height:170px;object-fit:contain}
+.card span{color:#b07d10;font-weight:950;font-size:12px;letter-spacing:.14em;direction:ltr;display:block}
+.card b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.6;min-height:52px;margin-top:10px}
+.card small{color:#6b5a33;font-weight:900}
+.tick{position:absolute;top:14px;inset-inline-end:14px;width:34px;height:34px;border-radius:50%;border:2px solid #ecd9ac;background:#fff;display:grid;place-items:center;font-weight:1000;color:transparent}
+.card.sel .tick{background:#1faa55;border-color:#1faa55;color:#fff}
+.sendBar{position:sticky;bottom:14px;margin-top:22px;background:#17130c;color:#fff;border-radius:26px;padding:16px;display:flex;align-items:center;gap:14px;box-shadow:0 24px 50px #17130c44}
+.sendBar b{flex:1;line-height:1.7}
+.sendBar a{background:#1faa55;color:#fff;border-radius:999px;padding:15px 24px;font-weight:1000;white-space:nowrap}
+.again{background:#fff;border:2px solid #f0dfba;border-radius:999px;padding:12px 22px;font-weight:1000;margin-top:18px}
+.steps{margin-top:34px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px;text-align:center}
+.steps div{background:#fffdf6;border:1px solid #f0dfba;border-radius:28px;padding:24px}
+.steps i{font-style:normal;display:grid;place-items:center;width:46px;height:46px;margin:0 auto 10px;border-radius:50%;background:#e30613;color:#fff;font-weight:1000;font-size:19px}
+.steps b{display:block;font-size:17px;margin-bottom:6px}.steps p{color:#6b5a33;font-weight:800;line-height:1.8;margin:0}
+@media(max-width:820px){
+ .hero{grid-template-columns:1fr;min-height:0;border-radius:32px}
+ .stage{min-height:400px;order:-1}.stage img.main{inset:26px 20px 104px;width:calc(100% - 40px);height:calc(100% - 130px)}
+ .info{padding:26px 22px 34px;text-align:center}.trust{justify-content:center}
+ .opts{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:repeat(2,1fr);gap:12px}.card img{height:130px}
+ .steps{grid-template-columns:1fr}.badge{display:none}.quiz{padding:22px 16px}
+ .sendBar{flex-direction:column;text-align:center}.sendBar a{width:100%;text-align:center}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="topIn">
+<a class="iconBtn" href="/home.html" aria-label="الموقع الحالي">⌂</a>
+<div class="logo"><b>الدولي</b><span>ALDAWLY</span></div>
+<span class="badge">فكرة جديدة</span>
+</div></header>
+
+<main class="wrap">
+<div class="note">معاينة بس يا محمود — فكرة من عندي: <b>العميل يختار حرفته، والموقع يرشّحله عدته ويبعتها واتساب</b>. الموقع الحالي ما اتغيّرش.</div>
+
+<section class="hero">
+<div class="info">
+<div class="kicker">مش عارف تبدأ منين؟</div>
+<h1>عدّتك الأصلية<br><em>في ١٠ ثواني</em></h1>
+<p class="sub">جاوب سؤالين بس، وهنرشّحلك العدة المناسبة لشغلك من منتجات الدولي الحقيقية — وبعدها ابعت اختيارك واتساب على طول.</p>
+<button class="start" id="startBtn">ابدأ واختار عدّتك ←</button>
+<div class="trust"><span>منتجات أصلية ومستوردة</span><span>شحن لكل المحافظات</span><span>مقدم 300 جنيه والباقي عند الاستلام</span></div>
+</div>
+<div class="stage">
+<span class="brandTag" id="brandTag"></span>
+<img class="main on" id="imgA" alt=""><img class="main" id="imgB" alt="">
+<div class="pName" id="pName">بنحمّل المنتجات…</div>
+</div>
+</section>
+
+<section class="quiz" id="quiz">
+<h2>اختار <em>حرفتك</em>… وسيب الباقي علينا</h2>
+<p>سؤالين بس، من غير تسجيل ومن غير لف كتير.</p>
+<div class="bar"><i id="barFill"></i></div>
+<div class="stepLab" id="stepLab">خطوة ١ من ٢</div>
+<div id="qBox"></div>
+<div class="results" id="results">
+<div class="q" id="resTitle"></div>
+<p style="margin:0">دوس على اللي يعجبك عشان تختاره، وبعدين ابعته واتساب — السعر والشحن بيوصلوك هناك.</p>
+<div class="grid" id="grid"></div>
+<div class="sendBar"><b id="selLab">لسه ما اخترتش حاجة</b><a id="sendBtn" href="https://wa.me/201024787222" target="_blank" rel="noopener">ابعت اختياري واتساب</a></div>
+<button class="again" id="againBtn">↺ ابدأ من الأول</button>
+</div>
+</section>
+
+<section class="steps">
+<div><i>١</i><b>اختار حرفتك</b><p>سؤالين بس في ثواني.</p></div>
+<div><i>٢</i><b>شوف الترشيحات</b><p>منتجات حقيقية من الدولي تناسب شغلك.</p></div>
+<div><i>٣</i><b>ابعت واتساب</b><p>اختيارك يوصلنا جاهز، والسعر والشحن على واتساب 01024787222.</p></div>
+</section>
+</main>
+
+<script>
+var esc=function(s){return String(s||'').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+var imgId=function(p){return p.imageId||(Array.isArray(p.imageIds)&&p.imageIds[0])||''};
+var full=function(p){return '/assets/products/'+encodeURIComponent(imgId(p))+'.webp'};
+var thumb=function(p){return '/assets/products/thumbs/'+encodeURIComponent(imgId(p))+'.webp'};
+var $=function(id){return document.getElementById(id)};
+var all=[],pool=[],idx=0,flip=false,trade=null,need=null,selected={};
+
+var TRADES=[
+ {id:'elec',label:'كهرباء',sub:'تأسيس وصيانة وكابلات',keys:['كهرب','كابل','سلك','عزل','فيش','مفك','بنسة','قصافة','جهد','فولت']},
+ {id:'mech',label:'ميكانيكا وورشة',sub:'محركات وصيانة وربط',keys:['راتشيت','مفتاح','لقمة','سوكت','عزم','بلى','سحب','هواء','كمبروسر','جلخ','صاروخ']},
+ {id:'plumb',label:'سباكة',sub:'مواسير وتوصيلات',keys:['مواسير','ماسورة','سباك','كبس','قاطع','مفتاح انجليزي','جاز','تسليك']},
+ {id:'finish',label:'نجارة وتشطيب',sub:'قص وتثبيت وتشطيب',keys:['منشار','مثقاب','دريل','برشام','مسدس','سيليكون','اسطوانة','صنفرة','قطع']},
+ {id:'measure',label:'قياس ودقة',sub:'ليزر وميزان وبوكليز',keys:['ليزر','قياس','متر','ميزان','بوكليز','حرارة','كشف','زاوية']},
+ {id:'all',label:'كل العدد',sub:'ورّيني أقوى الاختيارات',keys:[]}
+];
+var NEEDS=[
+ {id:'basic',label:'أساسي للشغل',sub:'اللي ما ينفعش الشغل من غيره',keys:[]},
+ {id:'pro',label:'تطوير الورشة',sub:'أدوات أقوى وأسرع',keys:['هواء','كهربائية','احترافي','طقم','جهاز']},
+ {id:'precise',label:'قياس ودقة',sub:'شغل مظبوط على الشعرة',keys:['قياس','ليزر','ميزان','بوكليز','عزم','دقة']}
+];
+
+function score(p,keys){
+ var t=((p.name||'')+' '+(p.cat||'')+' '+(p.catGroup||'')+' '+(p.desc||'')).toLowerCase(),s=p.featured?2:0;
+ keys.forEach(function(k){if(t.indexOf(k)>-1)s+=3});
+ return s;
+}
+function show(i){
+ if(!pool.length)return;
+ idx=((i%pool.length)+pool.length)%pool.length;
+ var p=pool[idx],cur=flip?$('imgB'):$('imgA'),nxt=flip?$('imgA'):$('imgB');flip=!flip;
+ var im=new Image();
+ im.onload=function(){nxt.src=im.src;nxt.alt=p.name||'';nxt.classList.add('on');cur.classList.remove('on')};
+ im.onerror=function(){nxt.src=thumb(p);nxt.classList.add('on');cur.classList.remove('on')};
+ im.src=full(p);
+ $('brandTag').textContent=String(p.brand||'ALDAWLY').toUpperCase();
+ $('pName').textContent=p.name||'';
+}
+setInterval(function(){if(!document.hidden)show(idx+1)},3600);
+
+function renderQ(){
+ var step=trade===null?1:2,opts=step===1?TRADES:NEEDS;
+ $('barFill').style.width=step===1?'45%':'80%';
+ $('stepLab').textContent='خطوة '+(step===1?'١':'٢')+' من ٢';
+ $('qBox').innerHTML='<div class="q">'+(step===1?'حرفتك إيه؟':'عاوز إيه دلوقتي؟')+'</div><div class="opts">'
+  +opts.map(function(o){return '<button type="button" class="opt" data-id="'+o.id+'">'+esc(o.label)+'<small>'+esc(o.sub)+'</small></button>'}).join('')+'</div>';
+ [...$('qBox').querySelectorAll('.opt')].forEach(function(b){b.onclick=function(){
+   b.classList.add('on');
+   setTimeout(function(){
+     if(step===1){trade=TRADES.filter(function(x){return x.id===b.dataset.id})[0];renderQ()}
+     else{need=NEEDS.filter(function(x){return x.id===b.dataset.id})[0];renderResults()}
+   },180);
+ }});
+}
+function renderResults(){
+ $('barFill').style.width='100%';$('stepLab').textContent='خلصنا — دي ترشيحاتك';
+ $('qBox').innerHTML='';
+ var keys=trade.keys.concat(need.keys);
+ var list=all.map(function(p){return{p:p,s:score(p,keys)}}).filter(function(x){return trade.id==='all'||x.s>0})
+   .sort(function(a,b){return b.s-a.s}).slice(0,6).map(function(x){return x.p});
+ if(list.length<6)list=list.concat(pool.filter(function(p){return list.indexOf(p)<0}).slice(0,6-list.length));
+ selected={};
+ $('resTitle').textContent='ترشيحات الدولي لـ'+trade.label+' — '+need.label;
+ $('grid').innerHTML=list.map(function(p){
+  return '<div class="card" data-id="'+esc(p.id)+'" data-name="'+esc(p.name)+'"><span class="tick">✓</span><span>'+esc(String(p.brand||'').toUpperCase())+'</span><img src="'+thumb(p)+'" alt="'+esc(p.name)+'" loading="lazy"><b>'+esc(p.name)+'</b><small>'+esc(p.price||'السعر عند الاستفسار')+'</small></div>';
+ }).join('');
+ [...$('grid').children].forEach(function(c){c.onclick=function(){
+   var id=c.dataset.id;
+   if(selected[id]){delete selected[id];c.classList.remove('sel')}else{selected[id]=c.dataset.name;c.classList.add('sel')}
+   updateSend();
+ }});
+ $('results').style.display='block';updateSend();
+ $('results').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function updateSend(){
+ var names=Object.keys(selected).map(function(k){return selected[k]});
+ $('selLab').textContent=names.length?('اخترت '+names.length+(names.length===1?' منتج':' منتجات')+' — جاهز تبعته؟'):'لسه ما اخترتش حاجة — دوس على منتج';
+ var msg=names.length?('أنا شغال '+trade.label+' واخترت من الدولي:\n- '+names.join('\n- ')+'\nعاوز السعر والشحن'):'عاوز أستفسر عن عدة '+trade.label;
+ $('sendBtn').href='https://wa.me/201024787222?text='+encodeURIComponent(msg);
+}
+$('againBtn').onclick=function(){trade=null;need=null;$('results').style.display='none';renderQ();$('quiz').scrollIntoView({behavior:'smooth'})};
+$('startBtn').onclick=function(){$('quiz').scrollIntoView({behavior:'smooth'})};
+
+fetch('/products.json',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(list){
+ all=(Array.isArray(list)?list:[]).filter(function(p){return p&&imgId(p)&&!p.hiddenFromStore});
+ pool=all.slice().sort(function(a,b){return (b.featured?1:0)-(a.featured?1:0)}).slice(0,24);
+ if(pool.length)show(0);
+ renderQ();
+}).catch(function(){$('pName').textContent='حصلت مشكلة في تحميل المنتجات'});
+</script>
+</body>
+</html>
