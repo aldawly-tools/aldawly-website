@@ -93,26 +93,24 @@ h1 em,h2 em{font-style:normal;background:linear-gradient(90deg,var(--red),#ff7a4
 .more:hover{background:var(--red);color:#fff;border-color:transparent}
 .rv{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
 .rv.in{opacity:1;transform:none}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:212px;gap:16px}
-.card{position:relative;overflow:hidden;border-radius:30px;padding:24px;display:flex;flex-direction:column;justify-content:flex-end;isolation:isolate;border:1px solid #ffffffcc;background:var(--bg);box-shadow:0 18px 42px #10182012;transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:308px;gap:16px}
+.card{position:relative;overflow:hidden;border-radius:30px;padding:22px;display:flex;flex-direction:column;isolation:isolate;border:1px solid #ffffffcc;background:var(--bg);box-shadow:0 18px 42px #10182012;transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
 .card:hover{transform:translateY(-7px);box-shadow:0 32px 60px #10182022}
-.card .cimg{position:absolute;z-index:-1;inset-inline-end:8px;top:28px;width:min(56%,230px);height:auto;aspect-ratio:1/1;object-fit:contain;object-position:center;filter:drop-shadow(0 22px 26px #10182030);transition:transform .45s}
+.catTop{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.catImg{flex:1;min-height:0;display:grid;place-items:center;padding:10px 6px 4px}
+.card .cimg{position:static;width:auto;height:100%;max-height:148px;max-width:82%;object-fit:contain;object-position:center;filter:drop-shadow(0 18px 22px #1018202b);transition:transform .45s}
 .card:hover .cimg{transform:scale(1.08) rotate(-2deg)}
 .card:before{content:"";position:absolute;z-index:-2;width:320px;height:320px;border-radius:50%;background:var(--glow);filter:blur(80px);opacity:.32;inset-inline-end:-110px;top:-140px}
-.card .num{position:absolute;top:20px;inset-inline-start:22px;font-size:13px;font-weight:950;color:#10182066;letter-spacing:.14em}
-.card .go{position:absolute;top:16px;inset-inline-end:16px;width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:#101820;color:#fff;font-size:18px;transition:.3s;z-index:2}
+.card .num{font-size:12.5px;font-weight:950;color:#10182059;letter-spacing:.14em;padding-top:8px}
+.card .go{flex:none;width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:#101820;color:#fff;font-size:18px;transition:.3s;z-index:2}
 .card:hover .go{background:var(--red);transform:rotate(-45deg)}
-.card .icon{margin-bottom:auto}
+.card .icon{flex:none}
 .icon{width:58px;height:58px;display:grid;place-items:center;border-radius:19px;background:#ffffffd9;border:1px solid #ffffff;box-shadow:0 14px 30px #10182014}
 .icon svg{width:30px;height:30px;stroke:var(--ink);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.card h3{margin:14px 0 4px;font-size:25px;font-weight:950;line-height:1.3}
-.card p{margin:0;color:#43535f;font-size:13.5px;line-height:1.7;font-weight:650;max-width:78%}
+.card h3{margin:6px 0 4px;font-size:24px;font-weight:950;line-height:1.3}
+.card p{margin:0;color:#43535f;font-size:13.5px;line-height:1.65;font-weight:650}
 .count{margin-top:13px;display:inline-flex;align-self:flex-start;align-items:center;gap:7px;padding:6px 13px;border-radius:999px;background:#101820;color:#fff;font-size:12.5px;font-weight:900}
 .count i{width:7px;height:7px;border-radius:50%;background:#3ddc97}
-.big{grid-column:span 2;grid-row:span 2}.big h3{font-size:42px}.big p{font-size:15.5px;max-width:390px}
-.big .icon{width:82px;height:82px;border-radius:26px}.big .icon svg{width:46px;height:46px}
-.big .cimg{width:min(58%,360px);top:58px}
-.wide{grid-column:span 2}
 .all{margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:24px 28px;border-radius:30px;color:#fff;background:linear-gradient(90deg,var(--red),var(--red2));box-shadow:0 22px 44px #e306133d;transition:.3s}
 .all:hover{transform:translateY(-4px)}
 .all b{font-size:24px;font-weight:950}.all span{display:block;margin-top:3px;color:#ffd9db;font-size:13.5px;font-weight:750}
@@ -247,14 +245,14 @@ select.sel{padding:0 18px;min-height:52px;border-radius:999px;background:#fff;bo
 @keyframes sp{to{transform:rotate(360deg)}}
 @media(min-width:901px){.toast{bottom:28px}}
 @media(max-width:1060px){.pgrid,.brands{grid-template-columns:repeat(3,1fr)}.hero{grid-template-columns:1fr}.heroVisual{min-height:500px}.detail{grid-template-columns:1fr}.gal{position:static}}
-@media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr);grid-auto-rows:196px}.big{grid-column:span 2;grid-row:span 1}.big h3{font-size:32px}.nav{display:none}.serv,.trade{grid-template-columns:1fr}.cartWrap{grid-template-columns:1fr}.sum{position:static}.wrap{padding-bottom:118px}.bottomNav{display:flex;position:fixed;z-index:85;bottom:12px;inset-inline:12px;gap:6px;padding:8px;border-radius:27px;background:#101820e8;backdrop-filter:blur(18px);border:1px solid #ffffff2b;box-shadow:0 24px 48px #00000055}.bottomNav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 2px;border-radius:20px;font-size:11.5px;font-weight:900;color:#a9bcc9;position:relative}.bottomNav a.on{background:linear-gradient(135deg,var(--red),var(--red2));color:#fff}.bottomNav svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.bottomNav b{position:absolute;top:2px;inset-inline-end:calc(50% - 22px);min-width:18px;height:18px;padding:0 4px;display:grid;place-items:center;border-radius:999px;background:#ffd166;color:#12202e;font-size:10.5px}}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr);grid-auto-rows:282px}.nav{display:none}.serv,.trade{grid-template-columns:1fr}.cartWrap{grid-template-columns:1fr}.sum{position:static}.wrap{padding-bottom:118px}.bottomNav{display:flex;position:fixed;z-index:85;bottom:12px;inset-inline:12px;gap:6px;padding:8px;border-radius:27px;background:#101820e8;backdrop-filter:blur(18px);border:1px solid #ffffff2b;box-shadow:0 24px 48px #00000055}.bottomNav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 2px;border-radius:20px;font-size:11.5px;font-weight:900;color:#a9bcc9;position:relative}.bottomNav a.on{background:linear-gradient(135deg,var(--red),var(--red2));color:#fff}.bottomNav svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.bottomNav b{position:absolute;top:2px;inset-inline-end:calc(50% - 22px);min-width:18px;height:18px;padding:0 4px;display:grid;place-items:center;border-radius:999px;background:#ffd166;color:#12202e;font-size:10.5px}}
 @media(max-width:640px){
  .wrap{padding:20px 14px 112px}.topin{padding:10px 14px}.logo{font-size:23px}
  .pgrid{grid-template-columns:repeat(2,1fr);gap:11px}.brands{grid-template-columns:repeat(2,1fr);gap:11px}
  .pimg,.hscroll .pimg{aspect-ratio:1/1}.pimg img{padding:10px}.pname{font-size:14px;min-height:44px}.pbody{padding:13px 14px 15px}.quickBtn{display:none}
  .heroText{padding:28px 22px;border-radius:30px}.heroVisual{min-height:470px;border-radius:30px}
  .heroMain{inset:70px 20px 112px}.chipA{top:82px}.chipB{bottom:124px}
- .grid{gap:11px;grid-auto-rows:178px}.card{padding:18px;border-radius:25px}.card h3{font-size:20px}.card p{display:none}.big p{display:block;font-size:13.5px;max-width:60%}
+ .grid{gap:11px;grid-auto-rows:226px}.card{padding:16px;border-radius:25px}.card h3{font-size:19px}.card p{display:none}.card .cimg{max-height:104px;max-width:88%}.catImg{padding:6px 2px 2px}.card .go{width:36px;height:36px;font-size:16px}.count{margin-top:9px}
  .card .icon{width:50px;height:50px;border-radius:16px}.card .icon svg{width:27px;height:27px}
  .gmain{aspect-ratio:1/1}.gmain img{padding:14px}.cartItem .thumb{width:78px;height:78px}.dinfo{padding:25px 20px}.stats{gap:8px}.stat b{font-size:21px}
  .qgrid{grid-template-columns:1fr}.qimg{aspect-ratio:1/1;max-height:340px;width:min(100%,340px)}
@@ -269,7 +267,6 @@ select.sel{padding:0 18px;min-height:52px;border-radius:999px;background:#fff;bo
  .preview{padding:8px 12px;font-size:11.5px}.preview a{padding:4px 10px}
  .topin{gap:9px}.acts{gap:6px}.act{width:40px;height:40px;border-radius:13px}.logo{font-size:21px}
  .floatChip{padding:10px 13px;font-size:12.5px;border-radius:16px}.floatChip .dot{width:32px;height:32px}
- .card h3{max-width:64%}.big h3{max-width:58%}
  .bcard{padding:16px}.blogo{height:62px;margin-bottom:12px}.bcard h3{font-size:17px}
  .chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}.chip{flex:none}
  .cdLabel{flex-basis:100%}.offersHero:before{font-size:54px;opacity:.55}
@@ -394,10 +391,9 @@ window.quickView=(e,id)=>{e.preventDefault();e.stopPropagation();const p=byId(id
  $('#modal').classList.add('open');document.body.style.overflow='hidden'};
 window.closeQuick=()=>{$('#modal').classList.remove('open');document.body.style.overflow=''};
 addEventListener('keydown',e=>{if(e.key==='Escape')closeQuick()});
-function catCards(){return CATS.map((c,i)=>{const rep=catRep(c.key);return `<a class="card rv ${i===0?'big':i===5?'wide':''}" href="#/products?cat=${encodeURIComponent(c.key)}" style="--bg:${c.bg};--glow:${c.glow}">
- ${rep?imgTag(rep,'cimg'):''}
- <span class="num">0${i+1}</span><span class="go">←</span>
- <span class="icon"><svg viewBox="0 0 24 24">${c.icon}</svg></span>
+function catCards(){return CATS.map((c,i)=>{const rep=catRep(c.key);return `<a class="card rv" href="#/products?cat=${encodeURIComponent(c.key)}" style="--bg:${c.bg};--glow:${c.glow}">
+ <span class="catTop"><span class="icon"><svg viewBox="0 0 24 24">${c.icon}</svg></span><span class="num">0${i+1}</span><span class="go">←</span></span>
+ <span class="catImg">${rep?imgTag(rep,'cimg'):''}</span>
  <h3>${c.name}</h3><p>${c.desc}</p><span class="count"><i></i>${toolsAr(catCount(c.key))}</span></a>`}).join('')}
 function brandCards(limit){return brands().slice(0,limit||99).map(([b,n],i)=>{const logo=brandLogo(b);
  return `<a class="bcard rv" href="#/products?brand=${encodeURIComponent(b)}" style="--glow:${GLOWS[i%GLOWS.length]}">
