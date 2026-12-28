@@ -76,9 +76,9 @@ h1 em,h2 em{font-style:normal;background:linear-gradient(90deg,var(--red),#ff7a4
 .chipB{bottom:132px;inset-inline-start:22px;animation-delay:1.4s}.chipB .dot{background:linear-gradient(135deg,#12b5c0,#07838f)}
 @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
 .heroFoot{position:absolute;z-index:4;inset-inline:26px;bottom:24px;display:flex;align-items:center;gap:14px;color:#fff}
-.heroFoot div{flex:1;min-width:0}.heroFoot b{display:block;font-size:16px;font-weight:950;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.heroFoot div{flex:1;min-width:0}.heroFoot b{display:-webkit-box;font-size:16px;line-height:1.45;font-weight:950;overflow:hidden;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .heroFoot span{font-size:12.5px;color:#c7d6e1;font-weight:750}
-.heroDots{display:flex;gap:6px}.heroDots i{width:8px;height:8px;border-radius:999px;background:#ffffff44;transition:.3s}.heroDots i.on{width:26px;background:#fff}
+.heroDots{flex:none;padding:7px 13px;border-radius:999px;background:#ffffff1f;border:1px solid #ffffff33;color:#fff;font-size:12.5px;font-weight:900;direction:ltr;white-space:nowrap;backdrop-filter:blur(10px)}
 .marquee{direction:ltr;margin-top:24px;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);border-radius:26px;border:1px solid var(--line);background:#ffffffc9;backdrop-filter:blur(12px);padding:16px 0}
 .mtrack{display:flex;gap:14px;width:max-content;animation:scrollX 34s linear infinite}
 .marquee:hover .mtrack{animation-play-state:paused}
@@ -461,13 +461,18 @@ window.quickSearch=q=>{query=q;curCat='';curBrand='';showN=24;syncProductsHash()
 window.quickCat=k=>{curCat=k;curBrand='';query='';showN=24;syncProductsHash();products();window.scrollTo({top:0})};
 window.clearFilters=()=>{curCat='';curBrand='';query='';sortBy='featured';showN=24;syncProductsHash();products();window.scrollTo({top:0})};
 function startHero(list){clearInterval(heroTimer);if(list.length<2)return;
- heroTimer=setInterval(()=>{if(document.hidden)return;const img=$('#heroImg');if(!img){clearInterval(heroTimer);return}
+ let paused=false;const vis=$('.heroVisual');
+ if(vis){vis.addEventListener('mouseenter',()=>paused=true);vis.addEventListener('mouseleave',()=>paused=false);
+  vis.addEventListener('focusin',()=>paused=true);vis.addEventListener('focusout',()=>paused=false)}
+ const preload=i=>{const q=list[(i+1)%list.length];if(q){const im=new Image();im.src=full(q)}};
+ preload(heroIdx);
+ heroTimer=setInterval(()=>{if(document.hidden||paused)return;const img=$('#heroImg');if(!img){clearInterval(heroTimer);return}
   heroIdx=(heroIdx+1)%list.length;const p=list[heroIdx];img.classList.add('fade');
   setTimeout(()=>{img.onerror=()=>imgFallback(img,thumb(p),full(p));img.removeAttribute('srcset');img.src=full(p);img.alt=cleanText(p.name);
    const n=$('#heroName'),l=$('#heroLink'),d=$('#heroDots');
    if(n)n.textContent=cleanText(p.name);if(l)l.href='#/product/'+p.id;
-   if(d)d.innerHTML=list.map((_,i)=>`<i class="${i===heroIdx?'on':''}"></i>`).join('');
-   img.classList.remove('fade')},380)},4600)}
+   if(d)d.textContent=(heroIdx+1)+' / '+list.length;
+   img.classList.remove('fade');preload(heroIdx)},380)},2800)}
 </script>
 <script>
 function offerEnd(){const d=new Date();const end=new Date(d.getFullYear(),d.getMonth(),d.getDate(),23,59,59);
@@ -503,7 +508,7 @@ function offersPage(){const list=weeklyOffers(12);
  <a class="more" href="#/products">كل المنتجات ←</a></div>
  <section class="pgrid">${list.map(p=>pcard(p,true)).join('')}</section>
  ${footer()}`;startCountdown()}
-function home(){const feat=P.filter(p=>p.featured&&imgId(p));const heroList=(feat.length?feat:P.filter(p=>imgId(p))).slice(0,5);
+function home(){const feat=P.filter(p=>p.featured&&imgId(p));const allImg=P.filter(p=>imgId(p));const heroFirst=feat[0]||allImg[0];const heroRest=allImg.filter(p=>!heroFirst||p.id!==heroFirst.id);for(let i=heroRest.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[heroRest[i],heroRest[j]]=[heroRest[j],heroRest[i]]}const heroList=heroFirst?[heroFirst,...heroRest]:heroRest;
  const pricedFirst=P.filter(p=>priceInfo(p).now!==null&&imgId(p));const show=[...pricedFirst,...(feat.length?feat:P)].filter((p,i,a)=>a.findIndex(x=>x.id===p.id)===i).slice(0,10);const hp=heroList[0]||P[0];heroIdx=0;
  const rec=recent.map(byId).filter(Boolean).slice(0,4);
  app.innerHTML=`
@@ -528,7 +533,7 @@ function home(){const feat=P.filter(p=>p.featured&&imgId(p));const heroList=(fea
    <a class="heroMain" id="heroLink" href="#/product/${hp?hp.id:''}">${hp?`<img id="heroImg" decoding="async" fetchpriority="high" src="${thumb(hp)}" srcset="${thumb(hp)} 420w, ${full(hp)} 900w" sizes="(max-width:1060px) 90vw, 560px" alt="${esc(cleanText(hp.name))}" onerror="imgFallback(this,'${thumb(hp)}','${full(hp)}')">`:''}</a>
    <div class="floatChip chipA"><span class="dot">✓</span><div>منتجات أصلية<small>ماركات عالمية مضمونة</small></div></div>
    <div class="heroFoot"><div><b id="heroName">${hp?esc(cleanText(hp.name)):''}</b><span>اضغط على الصورة لعرض المنتج</span></div>
-   <div class="heroDots" id="heroDots">${heroList.map((_,i)=>`<i class="${i===0?'on':''}"></i>`).join('')}</div></div>
+   <div class="heroDots" id="heroDots" aria-label="رقم الصورة">1 / ${heroList.length}</div></div>
   </div>
  </section>
  ${marquee()}
