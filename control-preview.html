@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>معاينة — اقتراحات التحكم في المنتجات المتحركة | الدولي</title>
+<meta name="theme-color" content="#101820">
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%}
+:root{--ink:#101820;--mut:#5c6d7a;--red:#e30613;--red2:#b00510;--line:#10182014;--sh:0 18px 42px #10182012}
+body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;color:var(--ink);overflow-x:hidden;background:radial-gradient(800px 460px at 92% -6%,#e3061314,transparent 60%),radial-gradient(760px 420px at -6% 16%,#0a9aa81c,transparent 55%),linear-gradient(180deg,#fbf7ef,#f4f1ea 48%,#eef4f4)}
+button{font:inherit;cursor:pointer;color:inherit;background:none;border:0}
+.previewBar{position:sticky;top:0;z-index:50;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 16px;background:#101820;color:#fff;font-size:12.5px;font-weight:850}
+.previewBar span{color:#ffb3b8}.previewBar a{color:#fff;text-decoration:none;border:1px solid #ffffff55;border-radius:999px;padding:5px 12px;white-space:nowrap}
+.wrap{max-width:1180px;margin:0 auto;padding:26px 18px 70px}
+.kicker{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;background:#e306130f;border:1px solid #e3061333;color:#c40510;font-size:12.5px;font-weight:900}
+.kicker i{width:7px;height:7px;border-radius:50%;background:var(--red);box-shadow:0 0 0 5px #e3061322}
+h1{margin:14px 0 8px;font-size:clamp(30px,5vw,52px);line-height:1.15;font-weight:950}
+h1 em{font-style:normal;background:linear-gradient(90deg,var(--red),#ff7a45);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{margin:0;color:var(--mut);font-size:15.5px;line-height:1.9;font-weight:650;max-width:680px}
+.pick{margin-top:18px;display:flex;gap:8px;flex-wrap:wrap}
+.pick a{text-decoration:none;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-size:13.5px;font-weight:900;box-shadow:0 8px 20px #1018200a}
+.pick a b{color:var(--red)}
+.option{margin-top:34px;background:#ffffffb8;border:1px solid #ffffff;border-radius:34px;padding:24px 22px 20px;box-shadow:var(--sh);backdrop-filter:blur(12px)}
+.optHead{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.optHead h2{margin:0;font-size:clamp(23px,3.4vw,34px);font-weight:950;line-height:1.25}
+.optHead h2 em{font-style:normal;color:var(--red)}
+.optHead p{margin:6px 0 0;color:var(--mut);font-size:14px;line-height:1.8;font-weight:650;max-width:560px}
+.badge{flex:none;padding:8px 15px;border-radius:999px;background:#101820;color:#fff;font-size:12.5px;font-weight:950}
+.badge.hot{background:linear-gradient(90deg,var(--red),#ff7a45);box-shadow:0 12px 26px #e3061340}
+.secHead{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin:26px 2px 14px}
+.secHead h3{margin:0;font-size:clamp(24px,3.6vw,38px);font-weight:950;line-height:1.2}
+.secHead h3 em{font-style:normal;background:linear-gradient(90deg,var(--red),#ff7a45);-webkit-background-clip:text;background-clip:text;color:transparent}
+.secHead p{margin:5px 0 0;color:var(--mut);font-size:13.5px;font-weight:650}
+.more{flex:none;padding:10px 18px;border-radius:999px;border:1px solid var(--line);background:#fff;font-weight:900;font-size:13.5px;white-space:nowrap;box-shadow:0 10px 24px #1018200d}
+.stripBox{position:relative}
+.strip{direction:ltr;overflow:hidden;padding:2px 0 4px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent);mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent);cursor:grab;touch-action:pan-y}
+.strip.dragging{cursor:grabbing}
+.track{display:flex;gap:14px;width:max-content;padding:6px 2px 16px;will-change:transform}
+.pcard{position:relative;overflow:hidden;flex:0 0 min(280px,68vw);direction:rtl;border-radius:26px;border:1px solid #ffffffcc;background:#fff;box-shadow:0 16px 40px #10182010;display:flex;flex-direction:column}
+.pimg{position:relative;width:100%;aspect-ratio:1/.82;flex:none;background:linear-gradient(160deg,#f2f5f7,#dde7ed);display:grid;place-items:center;overflow:hidden}
+.pimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;padding:8px}
+.brandTag{position:absolute;top:11px;inset-inline-start:11px;z-index:2;padding:5px 11px;border-radius:999px;background:#101820;color:#fff;font-size:11px;font-weight:950;letter-spacing:.05em}
+.offerBadge{position:absolute;bottom:11px;inset-inline-start:11px;z-index:2;padding:5px 12px;border-radius:999px;background:linear-gradient(90deg,var(--red),#ff7a45);color:#fff;font-size:11.5px;font-weight:950}
+.pbody{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.pcat{font-size:11px;font-weight:900;color:#c40510}
+.pname{margin:0;font-size:15px;font-weight:900;line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:47px}
+.pprice{margin-top:auto;font-size:13.5px;font-weight:950;color:#9a6a00}
+.add{margin-top:8px;padding:11px 8px;border-radius:14px;background:linear-gradient(90deg,var(--red),var(--red2));color:#fff;font-weight:950;font-size:13.5px;text-align:center}
+/* اقتراح ١: شريط صغير تحت المنتجات */
+.ctlBar{margin:2px auto 4px;width:max-content;max-width:100%;display:flex;align-items:center;gap:6px;padding:6px;border-radius:999px;background:#fff;border:1px solid var(--line);box-shadow:0 14px 32px #10182014}
+.ctlBar button{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:17px;font-weight:950;background:#10182008;transition:.25s}
+.ctlBar button:hover{background:#101820;color:#fff}
+.ctlBar .play{background:linear-gradient(90deg,var(--red),var(--red2));color:#fff;font-size:13px;box-shadow:0 10px 22px #e3061340}
+.ctlBar .dots{display:flex;gap:5px;padding:0 8px}
+.ctlBar .dots i{width:7px;height:7px;border-radius:99px;background:#10182026;transition:.3s}
+.ctlBar .dots i.on{width:22px;background:var(--red)}
+/* اقتراح ٢: أسهم صغيرة على الجناب */
+.sideBtn{position:absolute;top:42%;z-index:5;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#ffffffee;border:1px solid var(--line);box-shadow:0 14px 32px #10182026;font-size:19px;font-weight:950;transition:.25s}
+.sideBtn:hover{background:#101820;color:#fff}
+.sideBtn.prev{inset-inline-start:6px}.sideBtn.next{inset-inline-end:6px}
+.cornerPause{position:absolute;bottom:22px;inset-inline-end:10px;z-index:5;display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:999px;background:#101820e6;color:#fff;font-size:12.5px;font-weight:900;box-shadow:0 14px 30px #10182040}
+.cornerPause b{font-size:11px}
+/* اقتراح ٣: من غير أزرار */
+.hintChip{margin:0 auto 10px;width:max-content;max-width:100%;display:flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;background:#10182008;border:1px dashed #10182033;color:#43535f;font-size:13px;font-weight:900}
+.progress{height:5px;border-radius:99px;background:#10182014;overflow:hidden;margin:2px 4px 6px}
+.progress i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--red),#ff7a45)}
+.pausedTag{position:absolute;top:14px;inset-inline-end:14px;z-index:5;padding:7px 14px;border-radius:999px;background:#101820e6;color:#fff;font-size:12.5px;font-weight:900;opacity:0;transform:translateY(-6px);transition:.3s;pointer-events:none}
+.stripBox.isPaused .pausedTag{opacity:1;transform:none}
+.choose{margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px 18px;border-radius:22px;background:#101820;color:#fff}
+.choose b{font-size:16px;font-weight:950}.choose span{display:block;margin-top:3px;color:#c7d6e1;font-size:13px;font-weight:700}
+.choose .num{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(90deg,var(--red),#ff7a45);font-size:22px;font-weight:950;box-shadow:0 14px 30px #e3061355}
+.note{margin-top:30px;padding:18px 20px;border-radius:24px;background:#fff;border:1px solid var(--line);color:#43535f;font-size:14px;line-height:1.9;font-weight:700}
+.note b{color:var(--ink)}
+.loading{padding:44px 10px;text-align:center;color:var(--mut);font-weight:900}
+@media(max-width:640px){
+ .wrap{padding:20px 12px 56px}
+ .option{padding:18px 12px 14px;border-radius:26px}
+ .secHead{margin:20px 2px 10px}.more{padding:8px 13px;font-size:12.5px}
+ .track{gap:10px}.pcard{flex-basis:min(205px,60vw);border-radius:22px}
+ .pname{font-size:13px;min-height:41px}.pbody{padding:12px 13px 13px}
+ .sideBtn{width:38px;height:38px}
+ .choose{padding:14px}
+}
+</style>
+</head>
+<body>
+<div class="previewBar"><div>معاينة بس للتجربة — <span>الموقع الحالي ما اتغيرش</span></div><a href="/home.html">الموقع الحالي</a></div>
+<main class="wrap">
+ <span class="kicker"><i></i>اقتراحات ومعاينة</span>
+ <h1>التحكم في المنتجات <em>المتحركة</em></h1>
+ <p class="lead">الأزرار الكبيرة اللي كانت جنب العنوان اتشالت. دي 3 اقتراحات أخف، وكل واحد شغال فعلًا في المعاينة دي — جرّبهم على موبايلك وقولّي رقم اللي عجبك وأركّبه على الموقع.</p>
+ <nav class="pick" aria-label="الاقتراحات">
+  <a href="#opt1"><b>١</b> شريط صغير تحت</a>
+  <a href="#opt2"><b>٢</b> أسهم على الجناب</a>
+  <a href="#opt3"><b>٣</b> من غير أزرار</a>
+ </nav>
+
+ <section class="option" id="opt1">
+  <div class="optHead"><div><h2>اقتراح ١: شريط صغير <em>تحت المنتجات</em></h2>
+  <p>التحكم كله في كبسولة صغيرة تحت الشريط: سهمين وزر إيقاف ونقط بتوّريك وصلت لفين. العنوان فضل نضيف من غير أزرار جنبه، والسحب بالإيد شغال كمان.</p></div>
+  <span class="badge hot">الأقرب لطلبك ⭐</span></div>
+  <div class="secHead"><div><h3>اختيارات <em>الأسبوع</em></h3><p>بتتحرك لوحدها، واسأل على سعر العرض واتساب.</p></div><span class="more">كل عروض الأسبوع ←</span></div>
+  <div class="stripBox" data-demo="1"><div class="strip"><div class="track"><div class="loading">بنحمّل المنتجات…</div></div></div></div>
+  <div class="ctlBar" role="group" aria-label="التحكم في الحركة">
+   <button type="button" data-act="prev" aria-label="اللي قبله">›</button>
+   <button type="button" class="play" data-act="toggle" aria-label="إيقاف أو تشغيل">⏸</button>
+   <span class="dots" aria-hidden="true"></span>
+   <button type="button" data-act="next" aria-label="اللي بعده">‹</button>
+  </div>
+  <div class="choose"><div><b>عجبك ده؟</b><span>قولّي «اقتراح ١» وأركّبه على الموقع.</span></div><span class="num">١</span></div>
+ </section>
+
+ <section class="option" id="opt2">
+  <div class="optHead"><div><h2>اقتراح ٢: أسهم صغيرة <em>على جناب الشريط</em></h2>
+  <p>سهم صغير على كل جنب فوق المنتجات نفسها، وزر إيقاف صغير في الركن تحت. التحكم باين على طول من غير ما ياخد مساحة من الصفحة.</p></div>
+  <span class="badge">واضح على طول</span></div>
+  <div class="secHead"><div><h3>اختيارات <em>الأسبوع</em></h3><p>بتتحرك لوحدها، واسأل على سعر العرض واتساب.</p></div><span class="more">كل عروض الأسبوع ←</span></div>
+  <div class="stripBox" data-demo="2">
+   <button type="button" class="sideBtn prev" data-act="prev" aria-label="اللي قبله">›</button>
+   <button type="button" class="sideBtn next" data-act="next" aria-label="اللي بعده">‹</button>
+   <div class="strip"><div class="track"><div class="loading">بنحمّل المنتجات…</div></div></div>
+   <button type="button" class="cornerPause" data-act="toggle"><b>⏸</b><span>إيقاف</span></button>
+  </div>
+  <div class="choose"><div><b>عجبك ده؟</b><span>قولّي «اقتراح ٢» وأركّبه على الموقع.</span></div><span class="num">٢</span></div>
+ </section>
+
+ <section class="option" id="opt3">
+  <div class="optHead"><div><h2>اقتراح ٣: <em>من غير أزرار خالص</em></h2>
+  <p>المنتجات بتتحرك لوحدها، والعميل يحرّكها بإيده سحب يمين وشمال، ويدوس على الشريط يوقّفها ويدوس تاني يشغّلها. تحتها شريط تقدّم رفيع بيوري وصل لفين.</p></div>
+  <span class="badge">أنضف شكل</span></div>
+  <div class="secHead"><div><h3>اختيارات <em>الأسبوع</em></h3><p>بتتحرك لوحدها، واسأل على سعر العرض واتساب.</p></div><span class="more">كل عروض الأسبوع ←</span></div>
+  <div class="hintChip">👆 اسحب بإيدك، أو دوس على المنتجات للإيقاف والتشغيل</div>
+  <div class="stripBox" data-demo="3"><span class="pausedTag">⏸ واقفة — دوس للتشغيل</span><div class="strip"><div class="track"><div class="loading">بنحمّل المنتجات…</div></div></div></div>
+  <div class="progress" aria-hidden="true"><i></i></div>
+  <div class="choose"><div><b>عجبك ده؟</b><span>قولّي «اقتراح ٣» وأركّبه على الموقع.</span></div><span class="num">٣</span></div>
+ </section>
+
+ <div class="note"><b>ملحوظة:</b> دي معاينة بس، والموقع الحقيقي زي ما هو من غير أي أزرار تحكم لحد ما تختار. التلاتة فيهم سحب بالإيد، والوقوف على المنتج بيوقّف الحركة، والسلة وطريقتها ما اتغيروش في أي اقتراح.</div>
+</main>
+<script>
+(function(){
+ var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+ var imgId=function(p){return p.imageId||(Array.isArray(p.imageIds)&&p.imageIds[0])||''};
+ function card(p){
+  var id=imgId(p),thumb='/assets/products/thumbs/'+encodeURIComponent(id)+'.webp',full='/assets/products/'+encodeURIComponent(id)+'.webp';
+  return '<article class="pcard"><div class="pimg">'+(p.brand?'<span class="brandTag">'+esc(String(p.brand).toUpperCase())+'</span>':'')+
+   '<img loading="lazy" decoding="async" draggable="false" src="'+thumb+'" alt="'+esc(p.name)+'" onerror="this.onerror=null;this.src=\''+full+'\'">'+
+   '<span class="offerBadge">OFFER</span></div><div class="pbody"><span class="pcat">'+esc(p.catGroup||'')+'</span>'+
+   '<h4 class="pname">'+esc(p.name)+'</h4><div class="pprice">سعر العرض على واتساب</div><div class="add">ضيف للسلة</div></div></article>';
+ }
+ function demo(box,products,mode){
+  var strip=box.querySelector('.strip'),track=box.querySelector('.track');
+  var html=products.map(card).join('');
+  track.innerHTML=html+'<span style="display:contents" aria-hidden="true">'+html+'</span>';
+  var offset=0,playing=true,hover=false,dragging=false,last=performance.now(),half=0,step=0;
+  var dotsBox=box.parentElement.querySelector('.dots');
+  var progress=box.parentElement.querySelector('.progress i');
+  if(dotsBox)dotsBox.innerHTML=products.map(function(_,i){return '<i'+(i===0?' class="on"':'')+'></i>'}).join('');
+  function measure(){half=track.scrollWidth/2;var first=track.querySelector('.pcard');step=first?first.getBoundingClientRect().width+14:300}
+  measure();addEventListener('resize',measure);setTimeout(measure,600);
+  function norm(){if(half>0){offset=((offset%half)+half)%half}}
+  function paint(){
+   norm();track.style.transform='translateX('+(-offset)+'px)';
+   if(dotsBox&&step>0){var idx=Math.round(offset/step)%products.length;
+    Array.prototype.forEach.call(dotsBox.children,function(d,i){d.classList.toggle('on',i===idx)})}
+   if(progress&&half>0)progress.style.width=Math.min(100,offset/half*100)+'%';
+  }
+  function frame(now){
+   var dt=Math.min(50,now-last);last=now;
+   if(playing&&!hover&&!dragging&&!document.hidden)offset+=dt*0.045;
+   paint();requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  function setPlaying(v){
+   playing=v;box.classList.toggle('isPaused',!v);
+   box.parentElement.querySelectorAll('[data-act="toggle"]').forEach(function(b){
+    if(b.classList.contains('cornerPause')){b.querySelector('b').textContent=v?'⏸':'▶';b.querySelector('span').textContent=v?'إيقاف':'تشغيل'}
+    else b.textContent=v?'⏸':'▶';
+   });
+  }
+  box.parentElement.querySelectorAll('[data-act]').forEach(function(b){
+   b.addEventListener('click',function(){
+    var act=b.getAttribute('data-act');
+    if(act==='toggle')setPlaying(!playing);
+    else{measure();offset+=act==='next'?step:-step;paint()}
+   });
+  });
+  strip.addEventListener('mouseenter',function(){hover=true});
+  strip.addEventListener('mouseleave',function(){hover=false});
+  var startX=0,startOffset=0,moved=false;
+  strip.addEventListener('pointerdown',function(e){
+   dragging=true;moved=false;startX=e.clientX;startOffset=offset;
+   strip.classList.add('dragging');
+   try{strip.setPointerCapture(e.pointerId)}catch(_){}
+  });
+  strip.addEventListener('pointermove',function(e){
+   if(!dragging)return;var dx=e.clientX-startX;
+   if(Math.abs(dx)>6)moved=true;
+   if(moved){offset=startOffset-dx;paint()}
+  });
+  function endDrag(){
+   if(!dragging)return;dragging=false;strip.classList.remove('dragging');
+   if(!moved&&mode==='3')setPlaying(!playing);
+  }
+  strip.addEventListener('pointerup',endDrag);
+  strip.addEventListener('pointercancel',endDrag);
+ }
+ fetch('/products.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+ .then(function(data){
+  var P=Array.isArray(data)?data:(data.products||[]);
+  var pool=P.filter(function(p){return imgId(p)&&(p.brand||'').trim()});
+  var seen={},picked=[];
+  pool.forEach(function(p){var b=(p.brand||'').trim().toLowerCase();
+   if(picked.length<8&&!seen[b]){seen[b]=1;picked.push(p)}});
+  if(picked.length<8)pool.forEach(function(p){if(picked.length<8&&picked.indexOf(p)<0)picked.push(p)});
+  document.querySelectorAll('[data-demo]').forEach(function(box){demo(box,picked,box.getAttribute('data-demo'))});
+ })
+ .catch(function(){
+  document.querySelectorAll('.track').forEach(function(t){t.innerHTML='<div class="loading">المنتجات ما اتحمّلتش، حدّث الصفحة</div>'});
+ });
+})();
+</script>
+</body>
+</html>
