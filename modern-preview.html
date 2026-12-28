@@ -534,15 +534,6 @@ function home(){const feat=P.filter(p=>p.featured&&imgId(p));const heroList=(fea
  ${marquee()}
  <section class="promise rv"><div><b>💬 السعر بيوصلك على واتساب في خلال ٥ دقايق</b><span>اسأل عن أي أداة، وهنرد عليك بالسعر على طول.</span></div><a class="btn green" target="_blank" rel="noopener" href="${waLink('أهلاً الدولي، عاوز أعرف سعر منتج')}">اسأل على واتساب</a></section>
 
- <div class="secHead rv"><div><span class="kicker"><i></i>خدمات الدولي السريعة</span><h2>خدمات <em>الدولي</em></h2><p>كل اللي كان في الموقع القديم، هنا كمان.</p></div></div>
- <section class="serv">
-  <a class="scard rv" href="/advisor"><span class="icon">🤖</span><h3>المساعد الذكي</h3><p>مش عارف تختار؟ اسأله ويرشح لك الأداة المناسبة.</p></a>
-  <a class="scard rv" href="/push-optin.html"><span class="icon">🔔</span><h3>إشعارات العروض</h3><p>فعّل الإشعارات ويوصلك جديد العروض أول بأول.</p></a>
-  <a class="scard rv" href="/install.html"><span class="icon">📱</span><h3>تثبيت التطبيق</h3><p>ثبّت الدولي على موبايلك مجانًا من الموقع.</p></a>
-  <a class="scard rv" href="/scan.html"><span class="icon">📷</span><h3>مسح باركود</h3><p>امسح باركود المنتج واعرف تفاصيله على طول.</p></a>
-  <a class="scard rv" href="/rate.html"><span class="icon">⭐</span><h3>قيّم تجربتك</h3><p>رأيك بيهمنا وبيساعدنا نطوّر الخدمة.</p></a>
-  <a class="scard rv" href="https://youtube.com/@mahmoudwurthgerman" target="_blank" rel="noopener"><span class="icon">▶️</span><h3>يوتيوب الدولي</h3><p>شوف شغلنا على يوتيوب، فيديوهات قصيرة للمنتجات.</p></a>
- </section>
  <div style="height:24px"></div>${offersHero()}
  <div class="secHead rv"><div><span class="kicker"><i></i>جاهزة للطلب</span><h2>اختيارات <em>الأسبوع</em></h2><p>بتتحرك لوحدها، وقّف عليها عشان تختار، واسأل على سعر العرض واتساب.</p></div>
  <a class="more" href="#/offers">كل عروض الأسبوع ←</a></div>
@@ -577,6 +568,15 @@ function home(){const feat=P.filter(p=>p.featured&&imgId(p));const heroList=(fea
  <div class="secHead rv"><div><span class="kicker"><i></i>ماركات عالمية</span><h2>الماركات <em>الأصلية</em></h2><p>ماركات عالمية أصلية عند الدولي.</p></div>
  <a class="more" href="#/brands">كل الماركات ←</a></div>
  <section class="brands">${brandCards(8)}</section>
+ <div class="secHead compact rv"><div><span class="kicker"><i></i>خدمات الدولي السريعة</span><h2>خدمات <em>الدولي</em></h2><p>كل اللي كان في الموقع القديم، هنا كمان.</p></div></div>
+ <section class="serv servCompact">
+  <a class="scard rv" href="/advisor"><span class="icon">🤖</span><h3>المساعد الذكي</h3><p>مش عارف تختار؟ اسأله ويرشح لك الأداة المناسبة.</p></a>
+  <a class="scard rv" href="/push-optin.html"><span class="icon">🔔</span><h3>إشعارات العروض</h3><p>فعّل الإشعارات ويوصلك جديد العروض أول بأول.</p></a>
+  <a class="scard rv" href="/install.html"><span class="icon">📱</span><h3>تثبيت التطبيق</h3><p>ثبّت الدولي على موبايلك مجانًا من الموقع.</p></a>
+  <a class="scard rv" href="/scan.html"><span class="icon">📷</span><h3>مسح باركود</h3><p>امسح باركود المنتج واعرف تفاصيله على طول.</p></a>
+  <a class="scard rv" href="/rate.html"><span class="icon">⭐</span><h3>قيّم تجربتك</h3><p>رأيك بيهمنا وبيساعدنا نطوّر الخدمة.</p></a>
+  <a class="scard rv" href="https://youtube.com/@mahmoudwurthgerman" target="_blank" rel="noopener"><span class="icon">▶️</span><h3>يوتيوب الدولي</h3><p>شوف شغلنا على يوتيوب، فيديوهات قصيرة للمنتجات.</p></a>
+ </section>
  <div class="secHead rv"><div><span class="kicker"><i></i>ليه الدولي؟</span><h2>خدمة <em>تطمنك</em></h2></div></div>
  <section class="serv">
   <div class="scard rv"><span class="icon"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg></span><h3>أصلي مضمون</h3><p>عدد أصلية ومستوردة من ماركات عالمية.</p></div>
@@ -882,6 +882,9 @@ document.addEventListener('DOMContentLoaded',()=>{const nav=document.getElementB
 const _renderNav=renderNav;renderNav=function(c){_renderNav(c);applyLang()};
 </script>
 <style>.micBtn{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:0 10px;font-size:18px;cursor:pointer}.langBtn{background:#111827;color:#fff;border:0;border-radius:999px;padding:6px 14px;font-weight:800;cursor:pointer;margin-inline-start:8px}.serv a.scard{text-decoration:none;color:inherit;display:block}.serv .icon{font-size:26px}
+.secHead.compact{margin:42px 0 14px}.secHead.compact h2{margin:8px 0 2px;font-size:clamp(24px,3vw,34px)}.serv.servCompact{grid-template-columns:repeat(6,1fr);gap:10px}.servCompact .scard{padding:16px 12px;border-radius:22px;text-align:center;display:flex;flex-direction:column;align-items:center}.servCompact .icon{width:44px;height:44px;border-radius:14px;font-size:21px}.servCompact h3{margin:10px 0 3px;font-size:15px;line-height:1.4}.servCompact p{font-size:12px;line-height:1.6}
+@media(max-width:1060px){.serv.servCompact{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:640px){.secHead.compact{margin:34px 0 12px}.serv.servCompact{grid-template-columns:repeat(3,1fr);gap:8px}.servCompact .scard{padding:12px 6px;border-radius:18px}.servCompact .icon{width:38px;height:38px;border-radius:12px;font-size:18px}.servCompact h3{margin:8px 0 0;font-size:13px}.servCompact p{display:none}}
 @media(min-width:901px) and (max-width:1240px){.topin{flex-wrap:wrap}.langBtn{order:2}.acts{order:2;margin-inline-start:auto}.nav{order:3;flex:1 1 100%;margin-inline-start:0;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}.nav::-webkit-scrollbar{display:none}.nav a{flex:none;max-width:none;overflow:visible;text-overflow:clip}}</style>
 <style id="aldawly-nocopy-style">body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,select,[contenteditable="true"]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}img{-webkit-user-drag:none;user-drag:none}</style>
 <script id="aldawly-nocopy">(function(){var allow=function(t){return t&&t.closest&&t.closest('input,textarea,select,[contenteditable="true"]')};var block=function(e){if(allow(e.target))return;e.preventDefault();if(e.type==='copy'||e.type==='contextmenu'){try{toast('النسخ مش متاح من الموقع 🔒')}catch(_){}}};['copy','cut','contextmenu','selectstart','dragstart'].forEach(function(ev){document.addEventListener(ev,block,true)});document.addEventListener('keydown',function(e){if(allow(e.target))return;var k=(e.key||'').toLowerCase();if((e.ctrlKey||e.metaKey)&&['c','x','a'].indexOf(k)>-1){e.preventDefault();try{toast('النسخ مش متاح من الموقع 🔒')}catch(_){}}},true);document.addEventListener('DOMContentLoaded',function(){document.querySelectorAll('img').forEach(function(i){i.draggable=false})});new MutationObserver(function(){document.querySelectorAll('img:not([draggable="false"])').forEach(function(i){i.draggable=false})}).observe(document.documentElement,{childList:true,subtree:true})})();</script>
