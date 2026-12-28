@@ -925,6 +925,50 @@ const _renderNav=renderNav;renderNav=function(c){_renderNav(c);applyLang()};
 .secHead.compact{margin:42px 0 14px}.secHead.compact h2{margin:8px 0 2px;font-size:clamp(24px,3vw,34px)}.serv.servCompact{grid-template-columns:repeat(6,1fr);gap:10px}.servCompact .scard{padding:16px 12px;border-radius:22px;text-align:center;display:flex;flex-direction:column;align-items:center}.servCompact .icon{width:44px;height:44px;border-radius:14px;font-size:21px}.servCompact h3{margin:10px 0 3px;font-size:15px;line-height:1.4}.servCompact p{font-size:12px;line-height:1.6}
 @media(max-width:1060px){.serv.servCompact{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:640px){.secHead.compact{margin:34px 0 12px}.serv.servCompact{grid-template-columns:repeat(3,1fr);gap:8px}.servCompact .scard{padding:12px 6px;border-radius:18px}.servCompact .icon{width:38px;height:38px;border-radius:12px;font-size:18px}.servCompact h3{margin:8px 0 0;font-size:13px}.servCompact p{display:none}}
-@media(min-width:901px) and (max-width:1240px){.topin{flex-wrap:wrap}.langBtn{order:2}.acts{order:2;margin-inline-start:auto}.nav{order:3;flex:1 1 100%;margin-inline-start:0;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}.nav::-webkit-scrollbar{display:none}.nav a{flex:none;max-width:none;overflow:visible;text-overflow:clip}}</style>
+@media(min-width:901px) and (max-width:1240px){.topin{flex-wrap:wrap}.langBtn{order:2}.acts{order:2;margin-inline-start:auto}.nav{order:3;flex:1 1 100%;margin-inline-start:0;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}.nav::-webkit-scrollbar{display:none}.nav a{flex:none;max-width:none;overflow:visible;text-overflow:clip}}
+/* Compact phone layout: keep the same design and actions, with less oversized spacing/cards. */
+@media(max-width:640px){
+ .topin{padding:8px 12px;gap:7px}.logo{font-size:19px}.logo small{font-size:8px;letter-spacing:.18em;margin-top:2px}
+ .acts{gap:5px}.act{width:36px;height:36px;border-radius:12px}.act svg{width:18px;height:18px}.langBtn{padding:6px 10px;font-size:12px;margin-inline-start:2px}
+ .wrap{padding:14px 10px 94px}.hero{gap:10px}.heroSearch{padding:5px;gap:6px}.heroSearch input{padding:0 8px;font-size:15px}.heroSearch button{padding:10px 16px;font-size:14px}.micBtn{padding:0 8px;font-size:16px;border-radius:10px}
+ .quick{gap:6px;margin-top:9px}.quick button,.quick a{padding:6px 10px;font-size:12px}
+ .heroSolo .heroVisual,.heroVisual{min-height:300px;border-radius:24px}.heroVisual:before{font-size:58px;top:10px}
+ .heroMain{inset:54px 14px 82px;border-radius:22px}.heroMain img{padding:6px}
+ .heroTag{top:14px;inset-inline-start:14px;padding:6px 10px;font-size:11px}
+ .floatChip{padding:7px 9px;font-size:11px;border-radius:14px;gap:7px}.floatChip small{font-size:10px}.floatChip .dot{width:26px;height:26px;border-radius:9px;font-size:13px}
+ .chipA{top:58px;inset-inline-end:12px}.chipB{bottom:88px;inset-inline-start:12px}
+ .heroFoot{inset-inline:14px;bottom:14px;gap:8px}.heroFoot b{font-size:14px}.heroFoot span{font-size:11px}.heroDots{padding:5px 9px;font-size:11px}
+ .marquee{margin-top:14px;padding:9px 0;border-radius:18px}.mtrack{gap:9px}.mitem{padding:7px 13px;font-size:13px;gap:7px}.mitem img{height:18px;max-width:82px}
+ .secHead{margin:30px 0 14px;gap:10px}.secHead h2{margin:7px 0 2px;font-size:25px}.secHead p{font-size:13.5px;line-height:1.55}
+ .kicker{padding:5px 10px;font-size:11px}.more{padding:8px 14px;font-size:13px}
+ .btn{padding:12px 18px;font-size:14px}
+ .offersHero{padding:20px 16px;border-radius:26px}.offersHero h2{margin:9px 0 5px;font-size:28px}.offersHero p{font-size:14px;line-height:1.65}
+ .countdown{gap:7px;margin-top:14px}.cdBox{min-width:64px;padding:9px 6px;border-radius:15px}.cdBox b{font-size:22px}.cdBox span{font-size:10.5px}.cdLabel{font-size:13px}
+ .hscroll{grid-auto-columns:minmax(168px,58vw);gap:10px;padding-bottom:12px}.offerTrack{gap:10px;padding-bottom:12px}.offerTrack .pcard{flex-basis:min(210px,58vw)}
+ .pgrid{gap:9px}.pcard{border-radius:22px}.pimg,.hscroll .pimg{aspect-ratio:1/.78}.pimg img{padding:6px}
+ .pbody{padding:10px 11px 12px;gap:4px}.pcat{font-size:10.5px}.pname{font-size:13px;line-height:1.45;min-height:38px}.pprice{font-size:12.5px}
+ .prow{gap:6px;margin-top:5px}.add{padding:9px 5px;border-radius:12px;font-size:12.5px}.ask{width:38px;border-radius:12px}.ask svg{width:18px;height:18px}
+ .fav{width:34px;height:34px;top:8px;inset-inline-end:8px;font-size:16px}.brandTag{top:8px;inset-inline-start:8px;padding:4px 9px;font-size:10px}.offerBadge{bottom:8px;inset-inline-start:8px;padding:5px 10px;font-size:10.5px}
+ .grid{gap:9px;grid-auto-rows:196px}.card{border-radius:22px}.catBody{padding:13px}.catCard .catTop{top:10px;inset-inline:10px}
+ .card .icon{width:42px;height:42px;border-radius:14px}.card .icon svg{width:23px;height:23px}.card .go{width:32px;height:32px;font-size:15px}.card .num{font-size:11px;padding:5px 8px}
+ .card h3{font-size:16px;margin:0 0 3px}.count{margin-top:7px;padding:5px 9px;font-size:11px}
+ .all{margin-top:10px;padding:17px 18px;border-radius:22px}.all b{font-size:19px}.all span{font-size:12.5px}.all .arrow{width:42px;height:42px;font-size:18px}
+ .trade{gap:10px}.tcard{min-height:150px;padding:18px;border-radius:22px}.tcard .icon{width:44px;height:44px;border-radius:14px}.tcard h3{margin:10px 0 3px;font-size:20px}.tcard p{font-size:13px;line-height:1.55}
+ .tcard.kitCard{min-height:190px;padding:0}.kitBody{padding:18px}.kitTop{top:12px;inset-inline:12px}.kitCard .icon{font-size:21px}.kitCard .go{width:34px;height:34px;font-size:15px}.kitCard .num{font-size:11px;padding:5px 8px}
+ .brands{gap:9px}.bcard{padding:13px;border-radius:22px}.blogo{height:48px;margin-bottom:9px;border-radius:15px;padding:8px}.blogo img{max-height:34px}.blogo b{font-size:16px}.bcard h3{font-size:15px}.bcard p{font-size:12px}
+ .secHead.compact{margin:26px 0 10px}.secHead.compact h2{font-size:23px}.serv.servCompact{gap:7px}.servCompact .scard{padding:10px 5px;border-radius:16px}.servCompact .icon{width:34px;height:34px;border-radius:11px;font-size:16px}.servCompact h3{font-size:12px}
+ .promise{margin:18px 0 2px;padding:14px 16px;border-radius:20px;gap:10px}.promise b{font-size:16px}.promise span{font-size:13px}
+ .searchbar{gap:8px;margin-bottom:12px}.search{padding:0 14px}.search input{padding:12px 0;font-size:16px}select.sel{min-height:44px;padding:0 13px;font-size:13px}
+ .chips{gap:6px;margin-bottom:16px}.chip{padding:8px 12px;font-size:12.5px}
+ .detail{gap:14px}.gal{padding:12px;border-radius:26px}.gmain{border-radius:20px}.gmain img{padding:8px}.gthumbs{gap:7px;margin-top:9px}.gthumbs button{width:58px;height:58px;border-radius:14px}
+ .dinfo{padding:20px 16px;border-radius:26px}.dinfo h1{font-size:25px}.ddesc{font-size:14px;line-height:1.8;margin:14px 0}.spec{padding:10px 2px;font-size:13px}
+ .deposit{margin-top:16px;padding:16px 18px;border-radius:20px}.deposit b{font-size:23px}
+ .cartItem{gap:10px;padding:11px;border-radius:20px;margin-bottom:9px}.cartItem .thumb{width:64px;height:64px;border-radius:15px}.cartItem h3{font-size:14px}.cartItem p{font-size:12px}
+ .sum{padding:18px;border-radius:24px}.sum h3{font-size:19px;margin-bottom:10px}.steps{margin-bottom:12px}.field{margin-bottom:11px}.field input,.field textarea{padding:13px 15px;border-radius:15px}
+ .payCard{padding:13px;border-radius:18px;margin-bottom:9px}.proofBox{padding:16px;border-radius:19px}
+ .foot{margin-top:42px;padding:28px 16px;border-radius:28px}.foot p{font-size:13.5px;line-height:1.7}.footLinks{gap:7px;margin-top:14px}.footLinks a{padding:7px 12px;font-size:12.5px}
+ .bottomNav{bottom:8px;inset-inline:8px;gap:4px;padding:6px;border-radius:22px}.bottomNav a{gap:2px;padding:6px 1px;border-radius:16px;font-size:10.5px}.bottomNav svg{width:18px;height:18px}
+ .empty{padding:42px 16px;border-radius:22px}.empty b{font-size:19px}.loading{padding:56px 16px}
+}</style>
 </body>
 </html>
