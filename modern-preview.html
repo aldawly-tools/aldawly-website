@@ -551,15 +551,18 @@ function home(){const feat=P.filter(p=>p.featured&&imgId(p));const allImg=P.filt
  <a class="all rv" href="#/products"><div><b>كل المنتجات</b><span>${toolsOriginalAr(P.length)}، شحن لكل محافظات مصر</span></div><span class="arrow">←</span></a>
  <div class="secHead rv"><div><span class="kicker"><i></i>حسب شغلك</span><h2>اختار <em>حسب حرفتك</em></h2><p>أدوات جاهزة لكل شغلانة.</p></div></div>
  <section class="trade">
-  <button class="tcard rv" style="--bg:linear-gradient(155deg,#24344a,#101c2b 72%);--glow:#e30613;text-align:start" onclick="quickElectric()">
-   <span class="icon"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/></svg></span>
-   <h3>شغل كهرباء</h3><p>العدد الكهربائية وأجهزة القياس للشغل الكهربائي.</p></button>
-  <button class="tcard rv" style="--bg:linear-gradient(155deg,#123a3f,#0b1f26 72%);--glow:#1d93a5;text-align:start" onclick="quickCat('العدد اليدوية')">
-   <span class="icon"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7z"/></svg></span>
-   <h3>ورشة وميكانيكا</h3><p>مفاتيح وطقم لقم ورتشتات أصلية.</p></button>
-  <button class="tcard rv" style="--bg:linear-gradient(155deg,#123d24,#081f12 72%);--glow:#2ecc71;text-align:start" onclick="quickCat('أدوات القياس')">
-   <span class="icon"><svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="6" rx="1"/><path d="M7 9v3M11 9v3M15 9v3M19 9v3"/></svg></span>
-   <h3>قياس وتشطيب</h3><p>متر ليزر وبوكليز وقياس دقيق.</p></button>
+  <button class="tcard kitCard rv" style="text-align:start" onclick="quickElectric()">
+   <span class="catBg"><img loading="lazy" decoding="async" src="https://images.pexels.com/photos/9679179/pexels-photo-9679179.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=627&w=1200" alt="شغل كهرباء"></span><span class="catShade"></span>
+   <span class="kitTop"><span class="icon"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/></svg></span><span class="num">01</span><span class="go">←</span></span>
+   <span class="kitBody"><h3>شغل كهرباء</h3><p>العدد الكهربائية وأجهزة القياس للشغل الكهربائي.</p></span></button>
+  <button class="tcard kitCard rv" style="text-align:start" onclick="quickCat('العدد اليدوية')">
+   <span class="catBg"><img loading="lazy" decoding="async" src="https://images.pexels.com/photos/8478262/pexels-photo-8478262.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=627&w=1200" alt="ورشة وميكانيكا"></span><span class="catShade"></span>
+   <span class="kitTop"><span class="icon"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7z"/></svg></span><span class="num">02</span><span class="go">←</span></span>
+   <span class="kitBody"><h3>ورشة وميكانيكا</h3><p>مفاتيح وطقم لقم ورتشتات أصلية.</p></span></button>
+  <button class="tcard kitCard rv" style="text-align:start" onclick="quickCat('أدوات القياس')">
+   <span class="catBg"><img loading="lazy" decoding="async" src="https://images.pexels.com/photos/7778196/pexels-photo-7778196.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940" alt="قياس وتشطيب"></span><span class="catShade"></span>
+   <span class="kitTop"><span class="icon"><svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="6" rx="1"/><path d="M7 9v3M11 9v3M15 9v3M19 9v3"/></svg></span><span class="num">03</span><span class="go">←</span></span>
+   <span class="kitBody"><h3>قياس وتشطيب</h3><p>متر ليزر وبوكليز وقياس دقيق.</p></span></button>
  </section>
  <div class="secHead rv"><div><span class="kicker"><i></i>مختارات الدولي</span><h2>منتجات <em>مميزة</em></h2><p>مرّر يمين وشمال، من أكتر الأدوات المطلوبة عندنا.</p></div>
  <a class="more" href="#/products">شوف الكل ←</a></div>
