@@ -5,12 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>كاشير الدولي</title>
+<script>if(new URLSearchParams(location.search).get("app")==="cashier"||/DawlyCashierApp/.test(navigator.userAgent))document.documentElement.classList.add("cashier-app");</script>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:#101114;color:#fff}
   .phone{max-width:560px;margin:auto;padding:14px 14px 170px}
   .top{background:#e8112d;border-radius:18px;padding:18px;text-align:center;font-size:30px;font-weight:900;box-shadow:0 8px 26px rgba(232,17,45,.35)}
   .nav{display:flex;gap:8px;margin-top:10px}
+  html.cashier-app .nav a{display:none}
   .nav a,.nav button{flex:1;text-align:center;text-decoration:none;border:2px solid #3a3d45;background:#1d1f24;color:#cfd2d8;border-radius:12px;padding:10px 4px;font-size:14.5px;font-weight:800;font-family:inherit;cursor:pointer}
   .scan{width:100%;border:0;border-radius:18px;background:#00c853;color:#fff;font-size:28px;font-weight:900;padding:24px 10px;margin-top:14px;cursor:pointer;box-shadow:0 8px 26px rgba(0,200,83,.3);font-family:inherit}
   .scan:active{transform:scale(.99)}
@@ -175,6 +177,7 @@
 /* كاشير الدولي — الشكل الجديد المعتمد، بحفظ حقيقي: الفواتير في orders
    (source:"pos") والمخزون ينقص في نفس المعاملة لو له قيمة. */
 const ADMIN_EMAILS = new Set(["elgoharemahmoud@gmail.com", "ahmedelgohare90@gmail.com"]);
+const IS_CASHIER_APP = document.documentElement.classList.contains("cashier-app");
 const ADMIN_LOGIN_EMAIL = "elgoharemahmoud@gmail.com";
 const PANEL_APP_NAME = "aldawly-panel";
 const SHOP_WHATSAPP = "01024787222";
@@ -666,7 +669,8 @@ function printReceipt(kind) {
   let style = $("#pageStyle");
   if (!style) { style = document.createElement("style"); style.id = "pageStyle"; document.head.appendChild(style); }
   style.textContent = kind === "58" ? "@page{size:58mm auto;margin:2mm}" : "@page{size:A4;margin:12mm}";
-  window.print();
+  if (window.AndroidCashier && window.AndroidCashier.printPage) setTimeout(() => window.AndroidCashier.printPage(), 60);
+  else window.print();
 }
 $("#print58Btn").addEventListener("click", () => printReceipt("58"));
 $("#printA4Btn").addEventListener("click", () => printReceipt("a4"));
@@ -899,7 +903,7 @@ async function boot() {
   catch (_) { db = fsMod.getFirestore(app); }
   try { await authMod.setPersistence(auth, authMod.browserLocalPersistence); } catch (_) {}
   try { await auth.authStateReady(); } catch (_) {}
-  $("#signOutBtn").addEventListener("click", async () => { await authMod.signOut(auth); location.href = "/admin.html"; });
+  $("#signOutBtn").addEventListener("click", async () => { await authMod.signOut(auth); if (IS_CASHIER_APP) renderLogin(""); else location.href = "/admin.html"; });
   let loginTimer = null;
   authMod.onAuthStateChanged(auth, user => {
     clearTimeout(loginTimer);
