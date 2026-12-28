@@ -404,7 +404,7 @@ function marquee(){const make=hide=>brands().map(([b])=>{const logo=brandLogo(b)
  return `<div class="marquee" aria-label="الماركات"><div class="mtrack">${make(false)}${make(true)}</div></div>`}
 function footer(){return `<footer class="foot"><div class="bigName" dir="ltr">ALDAWLY.</div>
  <p>الدولي للعدد الأصلية — عدد أصلية ومستوردة من ماركات عالمية.<br>شحن لكل محافظات مصر، والدفع متاح بطرق سهلة ومريحة.<br>واتساب للطلب والاستفسار، والرقم التاني للاتصال.</p>
- <nav class="footLinks"><a href="#/">الرئيسية</a><a href="#/products">المنتجات</a><a href="#/offers">عروض الأسبوع</a><a href="#/brands">الماركات</a><a href="#/account">حسابي</a></nav>
+ <nav class="footLinks"><a href="#/">الرئيسية</a><a href="#/products">المنتجات</a><a href="#/offers">عروض الأسبوع</a><a href="#/brands">الماركات</a><a href="#/account">حسابي</a><a href="/advisor">المساعد الذكي</a><a href="/install.html">تثبيت التطبيق</a><a href="https://www.facebook.com/wurth.tools" target="_blank" rel="noopener">فيسبوك</a><a href="https://youtube.com/@mahmoudwurthgerman" target="_blank" rel="noopener">يوتيوب</a></nav>
  <div class="heroBtns" style="justify-content:center"><a class="btn green" target="_blank" rel="noopener" href="${waLink('أهلاً الدولي، عاوز أستفسر عن منتج')}">واتساب للطلب والاستفسار <span class="numInline">01024787222</span></a>
  <a class="btn" href="tel:+201002878301">اتصال <span class="numInline">01002878301</span></a></div></footer>`}
 function syncProductsHash(){const pr=new URLSearchParams();if(curCat)pr.set('cat',curCat);if(curBrand)pr.set('brand',curBrand);if(query)pr.set('q',query);if(sortBy&&sortBy!=='featured')pr.set('sort',sortBy);
@@ -466,7 +466,7 @@ function home(){const feat=P.filter(p=>p.featured&&imgId(p));const heroList=(fea
    <p class="sub">عدد أصلية ومستوردة من ماركات عالمية — كل أدواتك الأصلية في مكان واحد، وشحن لكل محافظات مصر.</p>
    <form class="heroSearch" onsubmit="heroSearch(event)">
     <input id="heroQ" type="search" placeholder="دوّر على أداة…" aria-label="ابحث عن أداة">
-    <button type="submit">ابحث</button></form>
+    <button type="button" class="micBtn" onclick="voiceSearch()" aria-label="بحث صوتي" title="بحث صوتي">🎤</button><button type="submit">ابحث</button></form>
    <div class="quick"><button onclick="quickSearch('متر ليزر')">متر ليزر</button>
    <button onclick="quickSearch('طقم لقم')">طقم لقم</button>
    <button onclick="quickSearch('بنسة')">بنسة</button>
@@ -487,6 +487,16 @@ function home(){const feat=P.filter(p=>p.featured&&imgId(p));const heroList=(fea
   </div>
  </section>
  ${marquee()}
+
+ <div class="secHead rv"><div><span class="kicker"><i></i>خدمات سريعة</span><h2>خدمات <em>الدولي</em></h2><p>كل اللي كان في الموقع القديم، هنا كمان.</p></div></div>
+ <section class="serv">
+  <a class="scard rv" href="/advisor"><span class="icon">🤖</span><h3>المساعد الذكي</h3><p>مش عارف تختار؟ اسأله ويرشح لك الأداة المناسبة.</p></a>
+  <a class="scard rv" href="/push-optin.html"><span class="icon">🔔</span><h3>إشعارات العروض</h3><p>فعّل الإشعارات ويوصلك جديد العروض أول بأول.</p></a>
+  <a class="scard rv" href="/install.html"><span class="icon">📱</span><h3>تثبيت التطبيق</h3><p>ثبّت الدولي على موبايلك مجانًا من الموقع.</p></a>
+  <a class="scard rv" href="/scan.html"><span class="icon">📷</span><h3>مسح باركود</h3><p>امسح باركود المنتج واعرف تفاصيله على طول.</p></a>
+  <a class="scard rv" href="/rate.html"><span class="icon">⭐</span><h3>قيّم تجربتك</h3><p>رأيك بيهمنا وبيساعدنا نطوّر الخدمة.</p></a>
+  <a class="scard rv" href="https://youtube.com/@mahmoudwurthgerman" target="_blank" rel="noopener"><span class="icon">▶️</span><h3>يوتيوب الدولي</h3><p>فيديوهات قصيرة للمنتجات على قناتنا.</p></a>
+ </section>
  <div style="height:24px"></div>${offersHero()}
  <div class="secHead rv"><div><span class="kicker"><i></i>جاهزة للطلب</span><h2>اختيارات <em>الأسبوع</em></h2><p>مرّر يمين وشمال — واسأل على سعر العرض واتساب.</p></div>
  <a class="more" href="#/offers">كل عروض الأسبوع ←</a></div>
@@ -512,6 +522,16 @@ function home(){const feat=P.filter(p=>p.featured&&imgId(p));const heroList=(fea
  <section class="hscroll">${show.map(pcard).join('')}</section>
  ${rec.length?`<div class="secHead rv"><div><span class="kicker"><i></i>رجعنا لك</span><h2>شفتها <em>قريب</em></h2></div></div>
  <section class="pgrid">${rec.map(pcard).join('')}</section>`:''}
+
+ <div class="secHead rv"><div><span class="kicker"><i></i>جاهزة على طول</span><h2>أطقم <em>الحرف</em></h2><p>أطقم كاملة لشغل كل حرفة.</p></div></div>
+ <section class="trade">
+  <button class="tcard rv" style="--bg:linear-gradient(155deg,#3a2430,#1c1016 72%);--glow:#e30613;text-align:start" onclick="quickSearch('طقم لقم')"><span class="icon">🧰</span><h3>أطقم لقم</h3><p>لقم ورتشتات بمقاسات مختلفة.</p></button>
+  <button class="tcard rv" style="--bg:linear-gradient(155deg,#24344a,#101c2b 72%);--glow:#1d93a5;text-align:start" onclick="quickSearch('طقم مفكات')"><span class="icon">🪛</span><h3>أطقم مفكات</h3><p>مفكات عادة وصليبة وتوركس.</p></button>
+  <button class="tcard rv" style="--bg:linear-gradient(155deg,#123d24,#081f12 72%);--glow:#2ecc71;text-align:start" onclick="quickSearch('طقم مفاتيح')"><span class="icon">🔧</span><h3>أطقم مفاتيح</h3><p>مفاتيح بلدي ومشرشر وربط.</p></button>
+ </section>
+ <div class="secHead rv"><div><span class="kicker"><i></i>الناس بتدور عليها</span><h2>الأكثر <em>مشاهدة</em></h2><p>من أكتر الأدوات اللي العملاء بيشوفوها عندنا.</p></div>
+ <a class="more" href="#/products">شوف الكل ←</a></div>
+ <section class="hscroll">${(feat.length>10?feat.slice(10,20):P.filter(p=>imgId(p)).slice(10,20)).map(pcard).join('')}</section>
  <div class="secHead rv"><div><span class="kicker"><i></i>ماركات عالمية</span><h2>الماركات <em>الأصلية</em></h2><p>ماركات عالمية أصلية عند الدولي.</p></div>
  <a class="more" href="#/brands">كل الماركات ←</a></div>
  <section class="brands">${brandCards(8)}</section>
@@ -753,5 +773,26 @@ fetch('/api/customer-auth/me',{credentials:'same-origin',headers:{'Accept':'appl
   if(productsLoaded){renderNav(route()==='product'?'products':route());if(route()==='account')render(false)}})
  .catch(()=>{});
 </script>
+
+<script>
+window.voiceSearch=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){toast('البحث الصوتي مش مدعوم على الجهاز ده');return}
+ const r=new SR();r.lang='ar-EG';r.interimResults=false;
+ r.onresult=e=>{const q=e.results[0][0].transcript.trim();const i=document.getElementById('heroQ');if(i)i.value=q;quickSearch(q)};
+ r.onerror=()=>toast('معرفناش نسمعك، جرّب تاني');r.start();toast('اتكلم دلوقتي…')};
+const I18N={'الرئيسية':'Home','المنتجات':'Products','عروض الأسبوع':'Weekly Offers','الماركات':'Brands','حسابي':'My Account','المفضلة':'Favorites','السلة':'Cart','ابحث':'Search','شوف المنتجات':'Shop Products','إنشاء حساب':'Create Account','تسجيل الدخول':'Login','كل المنتجات':'All Products','الأقسام بشكل عصري':'Categories','اختيارات الأسبوع':'Weekly Picks','منتجات مميزة':'Featured Products','الماركات الأصلية':'Original Brands','خدمات الدولي':'Aldawly Services','أطقم الحرف':'Trade Kits','الأكثر مشاهدة':'Most Viewed','اختار حسب حرفتك':'Shop by Trade','شفتها قريب':'Recently Viewed','خدمة تطمنك':'Why Aldawly','أهلاً بيك في':'Welcome to','الدولي':'Aldawly'};
+let LANG=localStorage.getItem('aldawly-lang')||'ar';
+function applyLang(){document.documentElement.lang=LANG;document.documentElement.dir=LANG==='en'?'ltr':'rtl';
+ const b=document.getElementById('langBtn');if(b)b.textContent=LANG==='en'?'عربي':'EN';
+ if(LANG!=='en')return;
+ const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
+ while(n=w.nextNode()){let s=n.nodeValue;for(const k in I18N){if(s.includes(k))s=s.split(k).join(I18N[k])}if(s!==n.nodeValue)n.nodeValue=s}}
+window.toggleLang=()=>{LANG=LANG==='en'?'ar':'en';localStorage.setItem('aldawly-lang',LANG);render(false);applyLang()};
+document.addEventListener('DOMContentLoaded',()=>{const nav=document.getElementById('nav');
+ if(nav&&!document.getElementById('langBtn')){const b=document.createElement('button');b.id='langBtn';b.className='langBtn';b.onclick=toggleLang;nav.parentNode.insertBefore(b,nav.nextSibling)}
+ applyLang()});
+const _renderNav=renderNav;renderNav=function(c){_renderNav(c);applyLang()};
+</script>
+<style>.micBtn{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:0 14px;font-size:18px;cursor:pointer}.langBtn{background:#111827;color:#fff;border:0;border-radius:999px;padding:6px 14px;font-weight:800;cursor:pointer;margin-inline-start:8px}.serv a.scard{text-decoration:none;color:inherit;display:block}.serv .icon{font-size:26px}</style>
 </body>
 </html>
