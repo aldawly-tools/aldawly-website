@@ -73,6 +73,28 @@ label{display:block;margin-top:11px;font-size:14px;font-weight:900;color:#24414f
 .foot{margin-top:18px;font-size:13px}
 }
 </style>
+
+<style id="aldawly-pc-review">
+/* PC review: welcome text beside the login panel on desktop, cards stay below. */
+@media(min-width:1024px){
+ .content{display:grid;grid-template-columns:minmax(0,1fr) minmax(440px,540px);grid-template-rows:auto 1fr auto auto;column-gap:56px;align-items:center}
+ .top{grid-column:1/-1}
+ .hero{grid-column:1;margin-top:0;align-self:center}
+ .panel{grid-column:2;width:100%;margin-top:0;align-self:center}
+ .spacer{display:none}
+ .cards{grid-column:1/-1;width:100%;max-width:none}
+ .foot{grid-column:1/-1}
+}
+@media(min-width:1024px) and (max-height:820px){
+ .content{padding:24px 48px 26px;column-gap:44px}
+ .hero .name{font-size:62px}
+ .hero h1{font-size:46px}
+ .panel{padding:22px 26px 18px}
+ .cards{margin-top:14px}
+ .card{min-height:78px}
+ .foot{margin-top:12px}
+}
+</style>
 </head>
 <body>
 <main class="stage">
