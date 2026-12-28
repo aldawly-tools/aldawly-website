@@ -3,8 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>الدولى للعدد الاصليه — أهلاً بيك</title>
+<title>الدولي للعدد الأصلية — أهلاً بيك</title>
 <meta name="description" content="الدولي للعدد الأصلية والمستوردة، ألماني أصلي. مقدم تأكيد الطلب 300 جنيه والباقي عند الاستلام، وشحن لكل محافظات مصر.">
+<link rel="canonical" href="https://aldawly.dpdns.org/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="الدولي — عدد أصلية ومستوردة">
+<meta property="og:title" content="الدولي — عدد أصلية ومستوردة">
+<meta property="og:description" content="عدد أصلية ومستوردة من أكبر الماركات الألمانية، والشحن لكل محافظات مصر.">
+<meta property="og:url" content="https://aldawly.dpdns.org/">
+<meta property="og:image" content="https://aldawly.dpdns.org/assets/store-hero.png">
+<style>html,body,body *:not(input):not(textarea):not(select){-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}img,a{-webkit-user-drag:none!important;user-drag:none!important}</style>
+<script>(function(){var block=function(e){e.preventDefault();e.stopPropagation();return false};["copy","cut","contextmenu","selectstart","dragstart"].forEach(function(ev){document.addEventListener(ev,block,true);window.addEventListener(ev,block,true)});document.addEventListener("keydown",function(e){var k=(e.key||"").toLowerCase();if((e.ctrlKey||e.metaKey)&&["c","x","a"].indexOf(k)>-1){e.preventDefault();e.stopPropagation()}},true);document.addEventListener("selectionchange",function(){var sel=window.getSelection&&window.getSelection();if(sel&&sel.rangeCount&&!sel.isCollapsed){try{sel.removeAllRanges()}catch(_){}}})})();</script>
 <style>
 *{box-sizing:border-box}html,body{margin:0;min-height:100%}
 body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:linear-gradient(160deg,#9db4bd,#7d99a5 55%,#68838f);color:#fff;overflow-x:hidden}
@@ -81,7 +90,7 @@ a{color:inherit;text-decoration:none}
 <div class="content">
 <header class="top">
 <a class="icon" href="/home.html#/products" aria-label="المنتجات">☰</a>
-<div class="brand">الدولي<small>ORIGINAL TOOL</small></div>
+<div class="brand">الدولي<small>ORIGINAL TOOLS</small></div>
 <a class="icon" href="/login.html" aria-label="تسجيل الدخول">◉</a>
 </header>
 
@@ -102,7 +111,7 @@ a{color:inherit;text-decoration:none}
 <div class="spacer"></div>
 
 <div class="rows">
-<div class="row"><h2>منتجات أصلية</h2><p>عدد يدوية وكهرباء وهواء من ماركات عالمية أصلية.</p></div>
+<div class="row"><h2>منتجات أصلية</h2><p>عدد يدوية وكهربائية وهوائية من ماركات عالمية أصلية.</p></div>
 <div class="row"><h2>طلبك أسهل</h2><p>مقدم تأكيد الطلب 300 جنيه، والباقي عند الاستلام.</p><span class="pill">شحن لكل محافظات مصر</span></div>
 </div>
 
@@ -112,7 +121,7 @@ a{color:inherit;text-decoration:none}
 <a class="card" href="/home.html#/cart"><b>🛒</b>السلة</a>
 <a class="card" href="https://wa.me/201024787222"><b>✆</b>واتساب</a>
 </nav>
-<div class="foot">الدولى للعدد الاصليه</div>
+<div class="foot">الدولي للعدد الأصلية</div>
 </div>
 </section>
 </main>
@@ -134,6 +143,7 @@ document.addEventListener("click",function(e){
     var name=String(customer.name).trim();
     if(!name)return;
     btn.textContent="👤 "+name;
+    var signup=document.querySelector('.cta:not(.login-cta)');if(signup)signup.style.display="none";
     btn.setAttribute("aria-label","حسابي: "+name);
   }
   try{showName(JSON.parse(localStorage.getItem("dawly-customer-profile")||"null"));}catch(e){}
@@ -145,6 +155,7 @@ document.addEventListener("click",function(e){
         try{localStorage.setItem("dawly-customer-profile",JSON.stringify(data.customer));}catch(e){}
       }else if(data){
         btn.textContent="تسجيل الدخول";
+        var signup=document.querySelector('.cta:not(.login-cta)');if(signup)signup.style.display="";
         btn.setAttribute("aria-label","تسجيل الدخول");
         try{localStorage.removeItem("dawly-customer-profile");}catch(e){}
       }

@@ -61,7 +61,7 @@ import {BrowserMultiFormatReader} from "https://cdn.jsdelivr.net/npm/@zxing/brow
 const $=id=>document.getElementById(id),video=$("video");let db=null,reader=null,controls=null,lastCode="",lastAt=0,installPrompt=null;
 const say=t=>$("status").textContent=t,clean=s=>String(s??"").trim();
 try{if(!window.DAWLY_FIREBASE_CONFIG)throw Error("إعدادات المتجر غير متاحة");db=getFirestore(initializeApp(window.DAWLY_FIREBASE_CONFIG));}
-catch(e){say("تعذر الاتصال بإعدادات المنتجات: "+e.message);}
+catch(e){console.error(e);say("تعذر تحميل المنتجات دلوقتي، حدّث الصفحة أو كلمنا واتساب 01024787222");}
 async function lookup(code){
  code=clean(code);if(!code)throw Error("اكتب رقم الباركود أولًا");
  const ref=collection(db,"products");
@@ -89,7 +89,7 @@ function render(p,code){
 async function search(code){
  if(!db){say("خدمة المنتجات غير جاهزة حاليًا.");return;}
  say("جارٍ البحث عن المنتج…");$("result").classList.remove("show");
- try{render(await lookup(code),clean(code));}catch(e){console.error(e);say("تعذر البحث: "+(e.code||e.message||"خطأ غير معروف"));}
+ try{render(await lookup(code),clean(code));}catch(e){console.error(e);say("تعذر البحث دلوقتي، جرّب تاني أو ابعت الكود واتساب 01024787222");}
 }
 $("searchBtn").addEventListener("click",()=>search($("manualCode").value));
 $("manualCode").addEventListener("keydown",e=>{if(e.key==="Enter")search(e.target.value)});
@@ -107,7 +107,7 @@ $("startBtn").addEventListener("click",async()=>{
    if(result){const code=result.getText(),now=Date.now();if(code!==lastCode||now-lastAt>2500){lastCode=code;lastAt=now;$("manualCode").value=code;search(code);}}
   });
   $("frame").hidden=false;$("stopBtn").disabled=false;say("الكاميرا تعمل. ضع الباركود داخل الإطار.");
- }catch(e){console.error(e);$("startBtn").disabled=false;$("cameraHint").hidden=false;say("لم نتمكن من تشغيل الكاميرا: "+(e.message||e));}
+ }catch(e){console.error(e);$("startBtn").disabled=false;$("cameraHint").hidden=false;say("لم نتمكن من تشغيل الكاميرا، اكتب الكود يدويًا أو اسمح للكاميرا من المتصفح");}
 });
 $("stopBtn").addEventListener("click",stop);window.addEventListener("pagehide",stop);
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;$("installBtn").hidden=false;});
