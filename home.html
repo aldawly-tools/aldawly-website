@@ -632,7 +632,12 @@ function home(){const feat=P.filter(p=>p.featured&&imgId(p));const allImg=P.filt
  <div class="secHead rv"><div><span class="kicker"><i></i>ماركات عالمية</span><h2>الماركات <em>الأصلية</em></h2><p>ماركات عالمية أصلية عند الدولي.</p></div>
  <a class="more" href="#/brands">كل الماركات ←</a></div>
  <section class="brands">${brandCards(8)}</section>
- <div class="secHead compact rv"><div><span class="kicker"><i></i>خدمات الدولي السريعة</span><h2>خدمات <em>الدولي</em></h2><p>خدمات سريعة توصّلك للي محتاجه على طول.</p></div></div>
+ <div class="secHead rv"><div><span class="kicker"><i></i>ليه الدولي؟</span><h2>خدمة <em>تطمنك</em></h2></div></div>
+ <section class="serv">
+  <div class="scard rv"><span class="icon"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg></span><h3>أصلي مضمون</h3><p>عدد أصلية ومستوردة من ماركات عالمية.</p></div>
+  <div class="scard rv"><span class="icon"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg></span><h3>دفع سهل</h3><p>مقدم تأكيد الطلب 300 جنيه، والباقي عند الاستلام.</p></div>
+  <div class="scard rv"><span class="icon"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.4A8.5 8.5 0 1 1 21 11.5z"/></svg></span><h3>رد سريع</h3><p>للطلب والاستفسار واتساب <span class="numInline">01024787222</span>.</p></div>
+ </section> <div class="secHead compact rv"><div><span class="kicker"><i></i>خدمات الدولي السريعة</span><h2>خدمات <em>الدولي</em></h2><p>خدمات سريعة توصّلك للي محتاجه على طول.</p></div></div>
  <section class="serv servCompact">
   <a class="scard rv" href="/advisor"><span class="icon">🤖</span><h3>المساعد الذكي</h3><p>مش عارف تختار؟ اسأله ويرشح لك الأداة المناسبة.</p></a>
   <a class="scard rv" href="/push-optin.html"><span class="icon">🔔</span><h3>إشعارات العروض</h3><p>فعّل الإشعارات ويوصلك جديد العروض أول بأول.</p></a>
@@ -641,12 +646,7 @@ function home(){const feat=P.filter(p=>p.featured&&imgId(p));const allImg=P.filt
   <a class="scard rv" target="_blank" rel="noopener" href="${waLink('أهلاً الدولي، عاوز أقيّم تجربتي معاكم ⭐')}"><span class="icon">⭐</span><h3>قيّم تجربتك</h3><p>رأيك بيهمنا وبيساعدنا نطوّر الخدمة.</p></a>
   <a class="scard rv" href="https://youtube.com/@mahmoudwurthgerman" target="_blank" rel="noopener"><span class="icon">▶️</span><h3>يوتيوب الدولي</h3><p>شوف شغلنا على يوتيوب، فيديوهات قصيرة للمنتجات.</p></a>
  </section>
- <div class="secHead rv"><div><span class="kicker"><i></i>ليه الدولي؟</span><h2>خدمة <em>تطمنك</em></h2></div></div>
- <section class="serv">
-  <div class="scard rv"><span class="icon"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg></span><h3>أصلي مضمون</h3><p>عدد أصلية ومستوردة من ماركات عالمية.</p></div>
-  <div class="scard rv"><span class="icon"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg></span><h3>دفع سهل</h3><p>مقدم تأكيد الطلب 300 جنيه، والباقي عند الاستلام.</p></div>
-  <div class="scard rv"><span class="icon"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.4A8.5 8.5 0 1 1 21 11.5z"/></svg></span><h3>رد سريع</h3><p>للطلب والاستفسار واتساب <span class="numInline">01024787222</span>.</p></div>
- </section>${footer()}`;
+${footer()}`;
  startHero(heroList);startCountdown()}
 const CAT_ALIASES={'عدد يدوية':'العدد اليدوية','مستلزمات ورش':'مستلزمات العدد والورش','أدوات قياس':'أدوات القياس','عدد هوائية':'العدد الهوائية','عدد كهربائية':'العدد الكهربائية','سلامة مهنية':'السلامة المهنية','شغل كهرباء':'__electric','كهرباء':'__electric'};
 const resolveCat=v=>CAT_ALIASES[String(v||'').trim()]||String(v||'').trim();
@@ -1075,6 +1075,56 @@ html,body{overflow-x:hidden!important;max-width:100%}
  .card h3{font-size:15.5px}
  .pname{font-size:12.5px}
  .bottomNav a{font-size:10px}
+}
+</style>
+
+
+<style id="aldawly-pc-review">
+/* PC review: wider, calmer desktop layout. Phone rules above stay untouched. */
+@media(min-width:901px){
+ .wrap{padding-top:34px}
+ .heroSolo{gap:18px}
+ .heroSolo .heroSearch,.heroSolo .quick{width:min(920px,100%);margin-inline:auto}
+ .heroSolo .quick{justify-content:center}
+ .heroSolo .heroVisual{min-height:560px}
+ .heroSolo .heroMain{inset:70px max(34px,calc((100% - 780px)/2)) 112px}
+ .heroSolo .chipA{top:104px;inset-inline-end:max(28px,calc((100% - 980px)/2))}
+ .secHead{margin-top:64px}
+ .pgrid{gap:18px}
+ .detail{gap:26px}
+ .gal,.sum{top:96px}
+ .searchbar{align-items:stretch}
+ .search{min-height:54px}
+ .foot{padding:52px 44px}
+}
+@media(min-width:901px) and (max-width:1240px){
+ .gal,.sum{top:138px}
+ .heroSolo .heroVisual{min-height:520px}
+}
+@media(min-width:1241px) and (max-width:1500px){
+ .topin{gap:10px;padding-inline:16px}
+ .logo{font-size:25px}
+ .nav{gap:1px}
+ .nav a{padding:8px 7px;font-size:13.5px;max-width:150px}
+ .langBtn{padding:6px 11px;margin-inline-start:2px}
+ .acts{gap:6px}
+ .act{width:40px;height:40px}
+}
+@media(min-width:901px) and (max-width:1500px){
+ html[lang=en] .nav a{padding:8px 6px;font-size:12.5px}
+}
+@media(min-width:1600px){
+ .topin,.wrap{max-width:1440px}
+ .pgrid{grid-template-columns:repeat(5,1fr)}
+ .grid{grid-auto-rows:330px}
+ .heroSolo .heroVisual{min-height:600px}
+ .heroSolo .heroMain{inset-inline:max(34px,calc((100% - 820px)/2))}
+}
+@media(min-width:901px) and (max-height:820px){
+ .wrap{padding-top:20px}
+ .heroSolo{gap:12px}
+ .heroSolo .heroVisual{min-height:470px}
+ .heroSolo .heroMain{top:62px;bottom:102px}
 }
 </style>
 
