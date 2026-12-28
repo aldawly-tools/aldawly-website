@@ -952,11 +952,11 @@ function replaceMeta(html, selector, attribute, content) {
   const tag = '<meta ' + selector + '="' + attribute + '" content="' + safe + '">';
   return re.test(html) ? html.replace(re, tag) : html.replace("</head>", tag + "</head>");
 }
-function renderProductPage(template, product, socialImage) {
+function renderProductPage(template, product, socialImage, related) {
   const name = String(product.name || "منتج من الدولي").trim();
   const description = String(product.desc || product.specs || "تفاصيل المنتج ومواصفاته من متجر الدولي — عدد أصلية ومستوردة.").trim().slice(0, 300);
   const brand = product.brand || product.brandName || product.manufacturer || "";
-  const images = productImages(product);
+  const images = productImageUrls(product);
   const shareImage = socialImage && socialImage.url ? socialImage : null;
   const canonical = SITE + "/product?id=" + encodeURIComponent(String(product.id));
   const current = pricing(product, Date.now()).current;
@@ -1000,6 +1000,40 @@ function renderProductPage(template, product, socialImage) {
   html = replaceMeta(html, "name", "robots", "index,follow,max-image-preview:large");
   const breadcrumb = {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"الرئيسية","item":SITE + "/"},{"@type":"ListItem","position":2,"name":"المنتجات","item":SITE + "/products"},{"@type":"ListItem","position":3,"name":name,"item":canonical}]};
   html = html.replace("</head>", '<script id="dawlyProductStructuredData" type="application/ld+json">' + JSON.stringify(schema).replace(/</g, "\\u003c") + '</script><script type="application/ld+json">' + JSON.stringify(breadcrumb).replace(/</g, "\\u003c") + "</script></head>");
+  /* محتوى المنتج الحقيقي في جسم الصفحة من السيرفر، عشان جوجل يقرأ الاسم والوصف
+     والصورة والروابط من أول زحف من غير ما يستنى الجافاسكريبت. واجهة المتصفح
+     بتبدّل المحتوى ده بالعرض الكامل أول ما تحمل، فشكل الصفحة للعميل ما بيتغيرش. */
+  const fullDesc = plainText(product.desc || "").slice(0, 2500);
+  const specLines = (Array.isArray(product.specs) ? product.specs : String(product.specs || "").split(/\n|•/))
+    .map(item => plainText(typeof item === "string" ? item : item && (item.label && item.value ? item.label + ": " + item.value : item.value || item.label || "")))
+    .filter(Boolean).slice(0, 20);
+  const category = plainText(product.cat || product.category || "");
+  const partNumber = plainText(product.partNumber || product.sku || product.code || product.model || "");
+  const priceText = current !== null
+    ? "السعر: " + Number(current).toLocaleString("en-US") + " جنيه"
+    : "السعر عند الاستفسار على واتساب";
+  const waText = encodeURIComponent("السلام عليكم، عايز أستفسر عن " + name + " — " + canonical);
+  const relatedLinks = (Array.isArray(related) ? related : []).slice(0, 8).map(item =>
+    '<li><a href="' + SITE + "/product?id=" + encodeURIComponent(String(item.id)) + '">' + esc(plainText(item.name)) + "</a></li>"
+  ).join("");
+  const ssr =
+    '<article class="product-seo-ssr">' +
+    "<h1>" + esc(name) + "</h1>" +
+    (brand || category ? "<p>" + esc([brandLabel(brand), category].filter(Boolean).join(" — ")) + "</p>" : "") +
+    (images[0] ? '<p><img src="' + esc(images[0]) + '" alt="' + esc(name) + '" width="640" loading="eager"></p>' : "") +
+    (fullDesc ? "<p>" + esc(fullDesc).replace(/\n/g, "<br>") + "</p>" : "") +
+    (specLines.length ? "<h2>مواصفات " + esc(name) + "</h2><ul>" + specLines.map(line => "<li>" + esc(line) + "</li>").join("") + "</ul>" : "") +
+    (partNumber ? "<p>كود المنتج: " + esc(partNumber) + "</p>" : "") +
+    "<p><strong>" + esc(priceText) + "</strong></p>" +
+    '<p><a href="https://wa.me/201024787222?text=' + waText + '">اطلب أو استفسر على واتساب 01024787222</a></p>' +
+    '<p><a href="' + SITE + '/products">كل منتجات الدولي</a> · <a href="' + SITE + '/brands">الماركات الأصلية</a> · <a href="' + SITE + '/home.html">الرئيسية</a></p>' +
+    (relatedLinks ? "<h2>منتجات قريبة من الدولي</h2><ul>" + relatedLinks + "</ul>" : "") +
+    "</article>";
+  if (/<section id="productDetail"[^>]*>[\s\S]*?<\/section>/.test(html)) {
+    html = html.replace(/(<section id="productDetail"[^>]*>)[\s\S]*?(<\/section>)/, "$1" + ssr + "$2");
+  } else {
+    html = html.replace("</main>", ssr + "</main>");
+  }
   return html;
 }
 function productNotFoundResponse() {
@@ -1111,7 +1145,9 @@ async function handleProductPage(request, env) {
       }
       socialImage = {url:imageUrl, width:dimensions ? dimensions.width : 0, height:dimensions ? dimensions.height : 0};
     }
-    const html = renderProductPage(await assetResponse.text(), product, socialImage);
+    const related = products.filter(item => item && String(item.id) !== String(product.id) && item.hiddenFromStore !== true &&
+      ((product.cat && item.cat === product.cat) || (product.brand && item.brand === product.brand))).slice(0, 8);
+    const html = renderProductPage(await assetResponse.text(), product, socialImage, related);
     const response = new Response(html, {status:200, headers:{
       "content-type":"text/html; charset=utf-8",
       "cache-control":"public, max-age=60, s-maxage=180, stale-while-revalidate=300",
@@ -1275,12 +1311,21 @@ function xmlEsc(input) {
 }
 function productImageUrls(product) {
   const images = [];
-  if (typeof product.image === "string" && /^https:\/\//i.test(product.image)) images.push(product.image);
+  const add = (value) => {
+    if (typeof value !== "string") return;
+    const url = value.trim();
+    if (/^https:\/\//i.test(url)) images.push(url);
+    else if (/^\//.test(url)) images.push(SITE + url);
+    else if (/^(assets|img)\//i.test(url)) images.push(SITE + "/" + url);
+  };
+  add(product.image);
   if (Array.isArray(product.images)) {
     for (const entry of product.images) {
-      const candidate = typeof entry === "string" ? entry : entry && (entry.url || entry.src || entry.image);
-      if (typeof candidate === "string" && /^https:\/\//i.test(candidate)) images.push(candidate);
+      add(typeof entry === "string" ? entry : entry && (entry.url || entry.src || entry.image));
     }
+  }
+  for (const imageId of productImageIds(product)) {
+    images.push(SITE + "/fb-product-image?id=" + encodeURIComponent(imageId));
   }
   return [...new Set(images)];
 }
@@ -1321,7 +1366,9 @@ function buildProductSitemap(products) {
     const images = productImageUrls(product).map(imageUrl =>
       "<image:image><image:loc>" + xmlEsc(imageUrl) + "</image:loc></image:image>"
     ).join("");
-    urls.push("<url><loc>" + xmlEsc(loc) + "</loc>" + images + "</url>");
+    const updated = product.updatedAt ? new Date(product.updatedAt) : null;
+    const lastmod = updated && !isNaN(updated.getTime()) ? "<lastmod>" + updated.toISOString().slice(0, 10) + "</lastmod>" : "";
+    urls.push("<url><loc>" + xmlEsc(loc) + "</loc>" + lastmod + images + "</url>");
   }
   return '<?xml version="1.0" encoding="UTF-8"?>' +
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">' +

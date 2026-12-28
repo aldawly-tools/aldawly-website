@@ -475,10 +475,10 @@ const isOffer=p=>{try{if(!offerIds)weeklyOffers(12);return !!offerIds&&offerIds.
 const WAICON='<svg viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.4A8.5 8.5 0 1 1 21 11.5z"/></svg>';
 function pcard(p,offer){const off=offer===true||isOffer(p);return `<article class="pcard">
  <button type="button" data-fav="${p.id}" class="fav ${favs.has(p.id)?'on':''}" onclick="toggleFav(event,${p.id})" aria-label="المفضلة" aria-pressed="${favs.has(p.id)}">${favs.has(p.id)?'♥':'♡'}</button>
- <div class="pimg"><a class="pimgLink" href="#/product/${p.id}" aria-label="${esc(cleanText(p.name))}">${imgTag(p)}</a>${p.brand?`<span class="brandTag">${esc(brandName(p.brand))}</span>`:''}${off?'<span class="offerBadge">OFFER</span>':''}
+ <div class="pimg"><a class="pimgLink" href="/product?id=${p.id}" onclick="event.preventDefault();location.hash='#/product/${p.id}'" aria-label="${esc(cleanText(p.name))}">${imgTag(p)}</a>${p.brand?`<span class="brandTag">${esc(brandName(p.brand))}</span>`:''}${off?'<span class="offerBadge">OFFER</span>':''}
  <button type="button" class="quickBtn" onclick="quickView(event,${p.id})">معاينة سريعة</button></div>
  <div class="pbody"><span class="pcat">${esc((CATS.find(c=>c.key===p.catGroup)||{}).name||p.catGroup||'')}</span>
- <a href="#/product/${p.id}"><h3 class="pname">${esc(cleanText(p.name))}</h3></a>
+ <a href="/product?id=${p.id}" onclick="event.preventDefault();location.hash='#/product/${p.id}'"><h3 class="pname">${esc(cleanText(p.name))}</h3></a>
  <div class="pprice">${priceHTML(p)}${off&&priceInfo(p).now===null?'<span class="offerNote">سعر العرض على واتساب</span>':''}</div>
  <div class="prow"><button type="button" class="add" onclick="addCart(event,${p.id})">ضيف للسلة</button>
  <a class="ask" target="_blank" rel="noopener" href="${waLink(waProductText(p,off))}" aria-label="اسأل واتساب">${WAICON}</a></div></div></article>`}
@@ -490,7 +490,7 @@ let lastFocus=null;window.quickView=(e,id)=>{e.preventDefault();e.stopPropagatio
  <span class="dprice">${priceHTML(p)}</span>${isOffer(p)?'<span class="offerTag">OFFER</span><span class="offerNote">سعر العرض بيتأكد على واتساب</span>':''}
  ${cleanDesc(p.desc)?`<p style="color:#43535f;line-height:1.9;font-weight:650;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden">${esc(cleanDesc(p.desc))}</p>`:''}
  <div class="dbtns"><button type="button" class="btn red" onclick="addCart(event,${p.id})">ضيف للسلة</button>
- <a class="btn dark" href="#/product/${p.id}" onclick="closeQuick()">شوف التفاصيل</a></div></div></div>`;
+ <a class="btn dark" href="/product?id=${p.id}" onclick="closeQuick();event.preventDefault();location.hash='#/product/${p.id}'">شوف التفاصيل</a></div></div></div>`;
  $('#modal').classList.add('open');document.body.style.overflow='hidden';const cb=$('#modalBox .modalClose');if(cb)cb.focus()};
 window.closeQuick=()=>{const m=$('#modal');if(!m.classList.contains('open'))return;m.classList.remove('open');document.body.style.overflow='';if(lastFocus&&lastFocus.focus)lastFocus.focus()};
 addEventListener('keydown',e=>{if(e.key==='Escape')closeQuick();if(e.key==='Tab'&&$('#modal').classList.contains('open')){const f=[...$('#modalBox').querySelectorAll('button,a[href]')].filter(x=>x.offsetParent!==null);if(f.length){const first=f[0],last=f[f.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}}});
@@ -547,7 +547,7 @@ async function heroShow(i,dir){if(!heroListG.length)return;clearTimeout(heroTime
    void nxt.offsetWidth;nxt.classList.add('on');if(cur)cur.classList.remove('on');
    heroIdx=idx;heroLastChange=Date.now();
    const n=$('#heroName'),l=$('#heroLink'),d=$('#heroDots'),bt=$('#heroBrand');
-   if(n)n.textContent=cleanText(p.name);if(l)l.href='#/product/'+p.id;
+   if(n)n.textContent=cleanText(p.name);if(l)l.href='/product?id='+p.id;
    if(bt)bt.textContent=brandName(p.brand||'ALDAWLY');
    const bgc=document.querySelector('.heroBg.on'),bgn=document.querySelector('.heroBg:not(.on)');
    if(bgn){bgn.src=src;void bgn.offsetWidth;bgn.classList.add('on');if(bgc)bgc.classList.remove('on')}
@@ -639,7 +639,7 @@ function home(){const feat=P.filter(p=>p.featured&&imgId(p));const allImg=P.filt
   <div class="heroVisual">
    ${hp?`<img class="heroBg on" decoding="async" alt="" aria-hidden="true" src="${thumb(hp)}" onerror="this.onerror=null;this.src='${full(hp)}'"><img class="heroBg" decoding="async" alt="" aria-hidden="true">`:''}
    <span class="heroTag" id="heroBrand">${hp?esc(brandName(hp.brand||'ALDAWLY')):'ALDAWLY'}</span>
-   <a class="heroMain" id="heroLink" href="#/product/${hp?hp.id:''}">${hp?`<img class="on" decoding="async" fetchpriority="high" src="${thumb(hp)}" srcset="${thumb(hp)} 420w, ${full(hp)} 900w" sizes="(max-width:1060px) 90vw, 560px" alt="${esc(cleanText(hp.name))}" onerror="imgFallback(this,'${thumb(hp)}','${full(hp)}')"><img decoding="async" alt="" aria-hidden="true">`:''}</a>
+   <a class="heroMain" id="heroLink" href="/product?id=${hp?hp.id:''}" onclick="event.preventDefault();location.hash='#/product/'+(heroListG[heroIdx]?heroListG[heroIdx].id:'')">${hp?`<img class="on" decoding="async" fetchpriority="high" src="${thumb(hp)}" srcset="${thumb(hp)} 420w, ${full(hp)} 900w" sizes="(max-width:1060px) 90vw, 560px" alt="${esc(cleanText(hp.name))}" onerror="imgFallback(this,'${thumb(hp)}','${full(hp)}')"><img decoding="async" alt="" aria-hidden="true">`:''}</a>
    <div class="heroShade" aria-hidden="true"></div>
    <div class="heroFoot"><div><span>منتج أصلي من الدولي</span><b id="heroName">${hp?esc(cleanText(hp.name)):''}</b></div>
    <div class="heroDots" id="heroDots" aria-label="رقم الصورة">1 / ${heroList.length}</div></div>
