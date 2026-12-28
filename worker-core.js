@@ -3350,7 +3350,7 @@ async function handleProductVideos(request, env, url) {
   const id = String(url.searchParams.get("id") || "").trim();
   if (!id || id.length > 120) return visitJson({ error: "المنتج مش محدد." }, 400, request);
   const cache = caches.default;
-  const cacheKey = new Request(url.origin + "/api/product-videos?id=" + encodeURIComponent(id) + "&v=1", { method: "GET" });
+  const cacheKey = new Request(url.origin + "/api/product-videos?id=" + encodeURIComponent(id) + "&v=2", { method: "GET" });
   const cached = await cache.match(cacheKey);
   if (cached) return cached;
   let product = null;
@@ -3373,9 +3373,16 @@ async function handleProductVideos(request, env, url) {
       let score = 0;
       if (built.codes.some(code => digits.indexOf(code) !== -1)) score += 5;
       if (brandKey && (title.replace(/[^a-z0-9]/g, "").indexOf(brandKey) !== -1 || channel.replace(/[^a-z0-9]/g, "").indexOf(brandKey) !== -1)) score += 3;
-      built.english.forEach(word => { if (title.indexOf(word.split(" ")[0]) !== -1) score += 1; });
-      /* من غير ماركة ولا كود موديل في العنوان، الفيديو ممكن يكون لمنتج تاني خالص: ما نعرضوش. */
-      if (score >= 3) scored.push(Object.assign({}, item, { score: score, saved: false }));
+      const SYNONYMS = { silicone: ["silicone", "silikon"], gun: ["gun", "pistole"], pliers: ["pliers", "zange"], wrench: ["wrench", "schluessel", "schlussel"], saw: ["saw", "saege", "sage"], drill: ["drill", "bohrer"], level: ["level", "wasserwaage"], measure: ["measure", "mess"], cutter: ["cutter", "schneider"], hose: ["hose", "schlauch"], lamp: ["lamp", "leuchte"], light: ["light", "leuchte"] };
+      built.english.forEach(word => {
+        word.split(" ").forEach(token => {
+          const forms = SYNONYMS[token] || [token];
+          if (forms.some(form => title.indexOf(form) !== -1)) score += 1;
+        });
+      });
+      /* ماركة لوحدها مش كفاية (ديلي موشن بيرجّع أي فيديو للماركة): لازم ماركة
+         ونوع أداة، أو كود موديل، عشان ما نعرضش فيديو منتج تاني. */
+      if (score >= 4) scored.push(Object.assign({}, item, { score: score, saved: false }));
     });
   });
   scored.sort((a, b) => b.score - a.score);
