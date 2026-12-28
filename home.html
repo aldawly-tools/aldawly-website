@@ -326,6 +326,12 @@ select.sel{padding:0 18px;min-height:52px;border-radius:999px;background:#fff;bo
 @media(max-width:900px){.acts a[href="#/cart"]{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
 .chips{flex-wrap:wrap!important;overflow:visible!important}.heroSearch input{font-size:15px}
+.heroSolo{grid-template-columns:1fr;gap:14px}
+.heroSolo .heroSearch{margin-top:0}
+.heroSolo .quick{margin-top:0}
+.heroSolo .heroVisual{min-height:440px}
+@media(max-width:1060px){.heroSolo .heroVisual{min-height:420px}}
+@media(max-width:640px){.heroSolo .heroVisual{min-height:400px}}
 </style>
 </head>
 <body oncopy="return false" oncut="return false" oncontextmenu="return false" onselectstart="return false" ondragstart="return false">
@@ -527,10 +533,7 @@ function home(){const feat=P.filter(p=>p.featured&&imgId(p));const allImg=P.filt
  const pricedFirst=P.filter(p=>priceInfo(p).now!==null&&imgId(p));const show=[...pricedFirst,...(feat.length?feat:P)].filter((p,i,a)=>a.findIndex(x=>x.id===p.id)===i).slice(0,10);const hp=heroList[0]||P[0];heroIdx=0;
  const rec=recent.map(byId).filter(Boolean).slice(0,4);
  app.innerHTML=`
- <section class="hero">
-  <div class="heroText"><span class="kicker"><i></i>الدولي للعدد الأصلية</span>
-   <h1>أهلاً بيك في <em>الدولي</em></h1>
-   <p class="sub">عدد أصلية ومستوردة من ماركات عالمية، كل أدواتك الأصلية في مكان واحد، وشحن لكل محافظات مصر.</p>
+ <section class="hero heroSolo">
    <form class="heroSearch" onsubmit="heroSearch(event)">
     <input id="heroQ" type="search" placeholder="دوّر على أداة" aria-label="ابحث عن أداة">
     <button type="button" class="micBtn" onclick="voiceSearch()" aria-label="بحث صوتي" title="بحث صوتي">🎤</button><button type="submit">ابحث</button></form>
@@ -539,10 +542,6 @@ function home(){const feat=P.filter(p=>p.featured&&imgId(p));const allImg=P.filt
    <button onclick="quickSearch('بنسة')">بنسة</button>
    <button onclick="quickSearch('مفك')">مفك</button>
    <a href="#/brands">كل الماركات</a></div>
-   <div class="heroBtns"><a class="btn red" href="#/products">شوف المنتجات ←</a><a class="btn teal" href="/login.html?mode=signup">إنشاء حساب</a></div>
-   <div class="stats"><div class="stat"><b>${P.length}</b><span>أداة أصلية</span></div>
-   <div class="stat"><b>${brands().length}</b><span>ماركة عالمية</span></div></div>
-  </div>
   <div class="heroVisual">
    <span class="heroTag"><b>منتجات أصلية</b>، من الدولي</span>
    <a class="heroMain" id="heroLink" href="#/product/${hp?hp.id:''}">${hp?`<img id="heroImg" decoding="async" fetchpriority="high" src="${thumb(hp)}" srcset="${thumb(hp)} 420w, ${full(hp)} 900w" sizes="(max-width:1060px) 90vw, 560px" alt="${esc(cleanText(hp.name))}" onerror="imgFallback(this,'${thumb(hp)}','${full(hp)}')">`:''}</a>
