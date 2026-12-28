@@ -97,9 +97,9 @@ h1 em,h2 em{font-style:normal;background:linear-gradient(90deg,var(--red),#ff7a4
 .card{position:relative;overflow:hidden;border-radius:30px;padding:22px;display:flex;flex-direction:column;isolation:isolate;border:1px solid #ffffffcc;background:var(--bg);box-shadow:0 18px 42px #10182012;transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
 .card:hover{transform:translateY(-7px);box-shadow:0 32px 60px #10182022}
 .catTop{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
-.catImg{flex:1;min-height:0;display:grid;place-items:center;margin-top:12px;padding:12px 10px;border-radius:22px;background:#ffffffb8;border:1px solid #ffffff;box-shadow:inset 0 1px 0 #fff,0 12px 26px #1018200d}
-.card .cimg{position:static;width:auto;height:auto;max-height:132px;max-width:86%;object-fit:contain;object-position:center;filter:drop-shadow(0 18px 22px #1018202b);transition:transform .45s}
-.card:hover .cimg{transform:scale(1.08) rotate(-2deg)}
+.catImg{flex:1;min-height:0;display:block;margin-top:12px;padding:0;border-radius:22px;overflow:hidden;background:#dfe8ee;border:1px solid #ffffff;box-shadow:0 12px 26px #1018201f}
+.card .cimg{position:static;display:block;width:100%;height:100%;max-height:none;max-width:none;object-fit:cover;object-position:center;transition:transform .45s}
+.card:hover .cimg{transform:scale(1.06)}
 .card:before{content:"";position:absolute;z-index:-2;width:320px;height:320px;border-radius:50%;background:var(--glow);filter:blur(80px);opacity:.32;inset-inline-end:-110px;top:-140px}
 .card .num{font-size:12.5px;font-weight:950;color:#10182059;letter-spacing:.14em;padding-top:8px}
 .card .go{flex:none;width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:#101820;color:#fff;font-size:18px;transition:.3s;z-index:2}
@@ -174,7 +174,7 @@ h1 em,h2 em{font-style:normal;background:linear-gradient(90deg,var(--red),#ff7a4
 .search input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--ink);font:inherit;font-size:15.5px;font-weight:700;padding:16px 0}
 .search input::placeholder{color:#93a5b1}
 select.sel{padding:0 18px;min-height:52px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--ink);font:inherit;font-weight:850;font-size:14px;outline:0;box-shadow:0 14px 34px #1018200d}
-.chips{display:flex;gap:9px;flex-wrap:nowrap;overflow-x:auto;margin-bottom:24px;padding-bottom:6px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chips{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:24px;padding-bottom:6px}.chips::-webkit-scrollbar{display:none}
 .chip{flex:none;white-space:nowrap;padding:10px 18px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:13.5px;font-weight:900;color:#43535f;transition:.25s}
 .chip:hover{border-color:#10182044;color:var(--ink)}.chip.on{background:linear-gradient(90deg,var(--red),var(--red2));border-color:transparent;color:#fff;box-shadow:0 12px 24px #e3061338}
 .chip small{opacity:.75;font-weight:800}
@@ -252,7 +252,7 @@ select.sel{padding:0 18px;min-height:52px;border-radius:999px;background:#fff;bo
  .pimg,.hscroll .pimg{aspect-ratio:1/1}.pimg img{padding:10px}.pname{font-size:14px;min-height:44px}.pbody{padding:13px 14px 15px}.quickBtn{display:none}
  .heroText{padding:28px 22px;border-radius:30px}.heroVisual{min-height:470px;border-radius:30px}
  .heroMain{inset:70px 20px 112px}.chipA{top:82px}.chipB{bottom:124px}
- .grid{gap:11px;grid-auto-rows:248px}.card{padding:15px;border-radius:25px}.card h3{font-size:17.5px;min-height:2.6em;display:flex;align-items:center;margin-top:11px}.card p{display:none}.card .cimg{max-height:96px;max-width:90%}.catImg{padding:8px 6px;margin-top:10px;border-radius:18px}.card .go{width:36px;height:36px;font-size:16px}.count{margin-top:9px}
+ .grid{gap:11px;grid-auto-rows:248px}.card{padding:15px;border-radius:25px}.card h3{font-size:17.5px;min-height:2.6em;display:flex;align-items:center;margin-top:11px}.card p{display:none}.card .cimg{max-height:none;max-width:none}.catImg{padding:0;margin-top:10px;border-radius:18px}.card .go{width:36px;height:36px;font-size:16px}.count{margin-top:9px}
  .card .icon{width:50px;height:50px;border-radius:16px}.card .icon svg{width:27px;height:27px}
  .gmain{aspect-ratio:1/1}.gmain img{padding:14px}.cartItem .thumb{width:78px;height:78px}.dinfo{padding:25px 20px}.stats{gap:8px}.stat b{font-size:21px}
  .qgrid{grid-template-columns:1fr}.qimg{aspect-ratio:1/1;max-height:340px;width:min(100%,340px)}
@@ -313,12 +313,12 @@ const $=s=>document.querySelector(s), app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s||'').toLowerCase().replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/ü/g,'u').replace(/ä/g,'a').replace(/ö/g,'o').replace(/ß/g,'ss').replace(/[\u064B-\u0652\u0640]/g,'').trim();
 const CATS=[
- {key:'العدد اليدوية',name:'العدد اليدوية',rep:16,desc:'مفاتيح وبنسات ومفكات وطقم لقم من أكبر الماركات العالمية الأصلية.',bg:'linear-gradient(155deg,#fff1f2,#ffe0e3 72%)',glow:'#e30613',icon:'<path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7z"/>'},
- {key:'مستلزمات العدد والورش',name:'مستلزمات العدد والورش',rep:232,desc:'شنط وعربات وتنظيم للورشة.',bg:'linear-gradient(155deg,#e6f7f9,#c9edf1 72%)',glow:'#1d93a5',icon:'<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V6a3 3 0 0 1 3-3h0a3 3 0 0 1 3 3v2M3 13h18"/>'},
- {key:'أدوات القياس',name:'أدوات القياس',rep:1,desc:'متر ليزر وبوكليز وقياس دقيق.',bg:'linear-gradient(155deg,#f0ebff,#ddd2ff 72%)',glow:'#7c5cff',icon:'<rect x="3" y="9" width="18" height="6" rx="1"/><path d="M7 9v3M11 9v3M15 9v3M19 9v3"/>'},
- {key:'العدد الهوائية',name:'العدد الهوائية',rep:46,desc:'دريلات ومفكات بالهواء.',bg:'linear-gradient(155deg,#fff4e0,#ffe3b3 72%)',glow:'#ff9f2e',icon:'<path d="M4 14c4-1 5-4 9-4h7M4 18c5-1 6-4 11-4h5M6 10c3 0 4-2 7-2"/>'},
- {key:'العدد الكهربائية',name:'العدد الكهربائية',rep:47,desc:'شواحن وبطاريات ومعدات كهرباء.',bg:'linear-gradient(155deg,#ffeaf4,#ffd0e6 72%)',glow:'#e83e8c',icon:'<path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/>'},
- {key:'السلامة المهنية',name:'السلامة المهنية',rep:5,desc:'خوذ ونظارات وحماية أصلية لشغل آمن.',bg:'linear-gradient(155deg,#e7f8ee,#c6f0d8 72%)',glow:'#2ecc71',icon:'<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/>'}
+ {key:'العدد اليدوية',name:'العدد اليدوية',img:'https://images.pexels.com/photos/162553/keys-workshop-mechanic-tools-162553.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',desc:'مفاتيح وبنسات ومفكات وطقم لقم من أكبر الماركات العالمية الأصلية.',bg:'linear-gradient(155deg,#fff1f2,#ffe0e3 72%)',glow:'#e30613',icon:'<path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7z"/>'},
+ {key:'مستلزمات العدد والورش',name:'مستلزمات العدد والورش',img:'https://images.pexels.com/photos/4480461/pexels-photo-4480461.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=627&w=1200',desc:'شنط وعربات وتنظيم للورشة.',bg:'linear-gradient(155deg,#e6f7f9,#c9edf1 72%)',glow:'#1d93a5',icon:'<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V6a3 3 0 0 1 3-3h0a3 3 0 0 1 3 3v2M3 13h18"/>'},
+ {key:'أدوات القياس',name:'أدوات القياس',img:'https://images.pexels.com/photos/7778196/pexels-photo-7778196.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940',desc:'متر ليزر وبوكليز وقياس دقيق.',bg:'linear-gradient(155deg,#f0ebff,#ddd2ff 72%)',glow:'#7c5cff',icon:'<rect x="3" y="9" width="18" height="6" rx="1"/><path d="M7 9v3M11 9v3M15 9v3M19 9v3"/>'},
+ {key:'العدد الهوائية',name:'العدد الهوائية',img:'https://images.pexels.com/photos/32391495/pexels-photo-32391495.jpeg?auto=compress&cs=tinysrgb&dpr=1&w=500',desc:'دريلات ومفكات بالهواء.',bg:'linear-gradient(155deg,#fff4e0,#ffe3b3 72%)',glow:'#ff9f2e',icon:'<path d="M4 14c4-1 5-4 9-4h7M4 18c5-1 6-4 11-4h5M6 10c3 0 4-2 7-2"/>'},
+ {key:'العدد الكهربائية',name:'العدد الكهربائية',img:'https://images.pexels.com/photos/3877525/pexels-photo-3877525.jpeg?auto=compress&cs=tinysrgb&h=627&fit=crop&w=1200',desc:'شواحن وبطاريات ومعدات كهرباء.',bg:'linear-gradient(155deg,#ffeaf4,#ffd0e6 72%)',glow:'#e83e8c',icon:'<path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/>'},
+ {key:'السلامة المهنية',name:'السلامة المهنية',img:'https://images.pexels.com/photos/8960987/pexels-photo-8960987.jpeg?auto=compress&cs=tinysrgb&h=627&fit=crop&w=1200',desc:'خوذ ونظارات وحماية أصلية لشغل آمن.',bg:'linear-gradient(155deg,#e7f8ee,#c6f0d8 72%)',glow:'#2ecc71',icon:'<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/>'}
 ];
 const GLOWS=['#e30613','#1d93a5','#7c5cff','#ff9f2e','#e83e8c','#2ecc71','#3d8bff','#ffb703'];
 const LOGOS={wurth:'brand_logo_wurth',knipex:'brand_logo_knipex',hazet:'brand_logo_hazet',bahco:'brand_logo_bahco',gesipa:'brand_logo_gesipa',bosch:'brand_logo_bosch',usag:'brand_logo_usag',riss:'brand_logo_riss',ozito:'brand_logo_ozito',elora:'brand_logo_elora',wera:'brand_logo_wera',beta:'brand_logo_beta',koken:'brand_logo_koken',luxtools:'brand_logo_luxtools',modeco:'brand_logo_modeco',nes:'brand_logo_nes',normex:'brand_logo_normex',swag:'brand_logo_swag',tetools:'brand_logo_te_tools'};
@@ -391,9 +391,9 @@ window.quickView=(e,id)=>{e.preventDefault();e.stopPropagation();const p=byId(id
  $('#modal').classList.add('open');document.body.style.overflow='hidden'};
 window.closeQuick=()=>{$('#modal').classList.remove('open');document.body.style.overflow=''};
 addEventListener('keydown',e=>{if(e.key==='Escape')closeQuick()});
-function catCards(){return CATS.map((c,i)=>{const rep=catRep(c.key);return `<a class="card rv" href="#/products?cat=${encodeURIComponent(c.key)}" style="--bg:${c.bg};--glow:${c.glow}">
+function catCards(){return CATS.map((c,i)=>{return `<a class="card rv" href="#/products?cat=${encodeURIComponent(c.key)}" style="--bg:${c.bg};--glow:${c.glow}">
  <span class="catTop"><span class="icon"><svg viewBox="0 0 24 24">${c.icon}</svg></span><span class="num">0${i+1}</span><span class="go">←</span></span>
- <span class="catImg">${rep?imgTag(rep,'cimg'):''}</span>
+ <span class="catImg"><img class="cimg" loading="lazy" decoding="async" src="${c.img}" alt="${esc(c.name)}"></span>
  <h3>${c.name}</h3><p>${c.desc}</p><span class="count"><i></i>${toolsAr(catCount(c.key))}</span></a>`}).join('')}
 function brandCards(limit){return brands().slice(0,limit||99).map(([b,n],i)=>{const logo=brandLogo(b);
  return `<a class="bcard rv" href="#/products?brand=${encodeURIComponent(b)}" style="--glow:${GLOWS[i%GLOWS.length]}">
