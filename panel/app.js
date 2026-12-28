@@ -2474,7 +2474,10 @@ function nextProductId(after) {
 function productQrUrl(product) {
   /* صفحة المنتج نفسها، مش رابط تحويل: المسح بيفتح المنتج على طول، ومفيش تحويل
      يقدر أي نسخة service worker قديمة توقفه. */
-  return location.origin + "/product?id=" + encodeURIComponent(String(idOf(product)));
+  /* الدومين الرسمي ثابت: لو اللوحة مفتوحة على الدومين القديم، الـQR المطبوع
+     لازم يودي للدومين الجديد برضه، مش لعنوان اللوحة الحالي. */
+  const numericId = String((product && product.id) || idOf(product)).replace(/^DL0*/i, "");
+  return "https://aldawly.dpdns.org/product?id=" + encodeURIComponent(numericId);
 }
 function productBarcode(product) {
   const own = String(product && product.barcode || "").trim();

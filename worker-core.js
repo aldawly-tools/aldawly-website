@@ -1085,9 +1085,20 @@ body{margin:0;font-family:Cairo,Tahoma,Arial,sans-serif;background:#f4f6f8;color
   }});
 }
 
+/* QR/باركود الملصق ممكن ييجي بكود DL (DL00000060) أو الرقم بس (60) أو أصفار زيادة:
+   كلهم نفس المنتج. من غير التطبيع ده مسح الـQR كان بيودي لصفحة «مش موجود». */
+function normalizeProductId(raw) {
+  let value = String(raw || "").trim().replace(/\/+$/, "");
+  const dl = value.match(/^DL0*(\d+)$/i);
+  if (dl) return dl[1];
+  if (/^0+\d+$/.test(value)) return value.replace(/^0+/, "");
+  return value;
+}
+
 async function handleProductPage(request, env) {
   const url = new URL(request.url);
-  const id = url.searchParams.get("id");
+  const rawId = url.searchParams.get("id");
+  const id = normalizeProductId(rawId);
   if (!id || id.length > 120) return productNotFoundResponse();
   /* وضع المعاينة من لوحة الإدارة: المنتج لسه ماحفظش، فالصفحة بترندر في المتصفح من
      مسودة محفوظة عند صاحب المتجر نفسه. مفيش كاش ولا فهرسة هنا. */
@@ -1123,7 +1134,8 @@ async function handleProductPage(request, env) {
       }
     } catch (_) { products = null; }
     if (!products) products = await loadProducts(env.FIRESTORE_API_KEY || FIREBASE_WEB_API_KEY, env);
-    const product = products.find(item => String(item.id) === String(id));
+    const product = products.find(item => String(item.id) === String(id))
+      || products.find(item => [item.barcode, item.partNumber, item.ean].some(code => code && String(code).trim() === String(rawId || "").trim()));
     /* A product taken off the store has no page: no title, no photo, no specs. The panel still
        opens it through ?preview=1, which returns above, before this check. */
     if (!product || product.hiddenFromStore === true) return productNotFoundResponse();
@@ -7502,7 +7514,7 @@ async function serveStore(request, env, ctx) {
       let id = "";
       try { id = decodeURIComponent(url.pathname.slice(4)); } catch (_) {}
       /* كاميرا الموبايل أو متصفح بيحط شرطة زيادة في الآخر أو باراميتر: نشيلهم بدل 404. */
-      id = String(id).replace(/\/+$/, "").trim();
+      id = normalizeProductId(id);
       if (!id || id.length > 120 || id.includes("/") || id === "." || id === "..") {
         return new Response("QR link not valid", {status:404, headers:{"content-type":"text/plain; charset=utf-8","cache-control":"no-store"}});
       }
