@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/panel/pos.css?v=5ff4d51c">
+<link rel="stylesheet" href="/panel/pos.css?v=posfix2">
 </head>
 <body>
 <header class="pos-top">
@@ -31,7 +31,8 @@
   <div class="scan-box">
     <div class="scan-head"><strong>مسح الباركود</strong><button type="button" id="scanClose">إغلاق</button></div>
     <video id="scanVideo" playsinline muted></video>
-    <p id="scanMsg">وجّه الكاميرا للباركود…</p>
+    <p id="scanMsg">وجّه الكاميرا للباركود أو الـQR…</p>
+    <button type="button" class="btn primary" id="scanPhotoBtn" hidden>امسح من صورة</button>
   </div>
 </div>
 
@@ -39,6 +40,6 @@
 <div id="posToast" class="pos-toast" role="status" aria-live="polite"></div>
 
 <script src="/firebase-config.js?v=1b44a628"></script>
-<script type="module" src="/panel/pos.js?v=3af71cde"></script>
+<script type="module" src="/panel/pos.js?v=posfix2"></script>
 <script src="/panel/admin-lang.js?v=adminlang1" defer></script></body>
 </html>

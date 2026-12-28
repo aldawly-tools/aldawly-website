@@ -97,4 +97,27 @@ button,input,select,textarea{font:inherit}
   html.print-58 .receipt th,html.print-58 .receipt td{font-size:11.5px}
   html.print-a4 .receipt{width:180mm;margin:0 auto}
 }
-</style>
+
+/* إصلاحات موبايل الكاشير */
+.pos-top-in{flex-wrap:wrap}
+.pos-nav{flex-wrap:wrap}
+.results-msg{color:var(--warn);font-weight:800}
+.results-msg:empty{display:none}
+.result .radd input.err{border:2px solid var(--warn);background:#fdecec}
+.sale-actions{display:flex;gap:6px}
+.sale-actions button{border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 10px;font-weight:900;cursor:pointer}
+.scan-box .btn{width:100%;margin-top:10px}
+.pos-toast{bottom:auto;top:74px;transform:translateX(50%) translateY(-90px)}
+.pos-toast.show{transform:translateX(50%) translateY(0)}
+@media(max-width:640px){
+  .pos-top-in{padding:8px 10px;gap:6px}
+  .pos-mark{font-size:20px}
+  .pos-nav{gap:5px}
+  .pos-nav a,.pos-nav button{padding:6px 8px;font-size:13px}
+  .result{grid-template-columns:48px 1fr}
+  .result img{width:48px;height:48px}
+  .result .radd{grid-column:1/-1;grid-template-columns:1fr auto}
+  .result .radd input{width:100%;font-size:16px;padding:10px}
+  .result .radd button{padding:10px 22px}
+  .search-row .finput{font-size:16px}
+}

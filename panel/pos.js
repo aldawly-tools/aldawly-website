@@ -69,7 +69,7 @@ const state = {
   customer: { name: "", phone: "", gov: "", address: "" },
   payMethod: "cash", discount: "", discountType: "amount",
   shipping: "", paid: "", sales: [], salesReady: false, busy: false,
-  lastInvoice: null
+  lastInvoice: null, productsState: "loading", productsError: ""
 };
 let auth, db, F = {}; // دوال Firebase
 
@@ -192,7 +192,7 @@ function renderApp() {
         '<button class="btn primary btn-scan" id="scanBtn" type="button">مسح باركود بالكاميرا</button>' +
       "</div>" +
       '<p class="hint">اكتب كود المنتج (زي DL00000167) واضغط «بالكود»، أو امسح الباركود بالموبايل. المنتج اللي سعره «عند الاستفسار» اكتب سعر بيعه قبل ما تضيفه.</p>' +
-      '<div class="results" id="results"></div>' +
+      '<p class="hint results-msg" id="resultsMsg" role="status"></p><div class="results" id="results"></div>' +
     "</section>" +
 
     '<section class="pos-card"><h2>الفاتورة</h2><div id="lines"></div>' +
@@ -244,11 +244,11 @@ function bindApp() {
   $("#discountType").addEventListener("change", ev => { state.discountType = ev.target.value; afterChange(); });
   $("#shippingInput").addEventListener("input", ev => { state.shipping = ev.target.value; afterChange(); });
   $("#paidInput").addEventListener("input", ev => { state.paid = ev.target.value; afterChange(); });
-  $("#custName").addEventListener("input", ev => { state.customer.name = ev.target.value; saveDraft(); });
-  $("#custPhone").addEventListener("input", ev => { state.customer.phone = ev.target.value; saveDraft(); });
-  $("#custGov").addEventListener("change", ev => { state.customer.gov = ev.target.value; saveDraft(); });
-  $("#custAddress").addEventListener("input", ev => { state.customer.address = ev.target.value; saveDraft(); });
-  $("#payRow").addEventListener("change", ev => { state.payMethod = ev.target.value; saveDraft(); });
+  $("#custName").addEventListener("input", ev => { state.customer.name = ev.target.value; invalidateSaved(); saveDraft(); });
+  $("#custPhone").addEventListener("input", ev => { state.customer.phone = ev.target.value; invalidateSaved(); saveDraft(); });
+  $("#custGov").addEventListener("change", ev => { state.customer.gov = ev.target.value; invalidateSaved(); saveDraft(); });
+  $("#custAddress").addEventListener("input", ev => { state.customer.address = ev.target.value; invalidateSaved(); saveDraft(); });
+  $("#payRow").addEventListener("change", ev => { state.payMethod = ev.target.value; invalidateSaved(); saveDraft(); });
   $("#saveBtn").addEventListener("click", saveInvoice);
   $("#print58Btn").addEventListener("click", () => printReceipt("58"));
   $("#printA4Btn").addEventListener("click", () => printReceipt("a4"));
@@ -258,24 +258,61 @@ function bindApp() {
     resetInvoice();
   });
 }
-function afterChange() { saveDraft(); renderTotals(); }
+function updateSaveBtn() {
+  const btn = $("#saveBtn");
+  if (!btn) return;
+  if (state.lastInvoice) { btn.disabled = true; btn.textContent = "اتحفظت الفاتورة ✓"; }
+  else if (!state.busy) { btn.disabled = false; btn.textContent = "حفظ الفاتورة"; }
+}
+function invalidateSaved() {
+  if (state.lastInvoice) {
+    state.lastInvoice = null;
+    const hint = $("#saveHint");
+    if (hint) hint.textContent = "عدّلت الفاتورة بعد الحفظ — احفظها من جديد قبل الطباعة أو الواتساب.";
+    updateSaveBtn();
+  }
+}
+function afterChange() { invalidateSaved(); saveDraft(); renderTotals(); }
 
 function searchProducts(query) {
   const tokens = norm(query).split(" ").filter(Boolean);
   if (!tokens.length) return [];
+  const wanted = extractCode(query).toUpperCase();
   const scored = [];
   for (const p of state.products) {
     const hay = norm([p.name, p.brand, p.cat, p.barcode, p.manufacturerBarcode, p.partNumber, p.id, p.specs].join(" "));
-    if (tokens.every(t => hay.includes(t))) scored.push(p);
-    if (scored.length >= 30) break;
+    if (!tokens.every(t => hay.includes(t))) continue;
+    let score = 0;
+    const codes = [p.barcode, p.manufacturerBarcode, p.partNumber, String(p.id || ""),
+      "DL" + String(p.id || "").replace(/[^0-9]/g, "").padStart(8, "0")];
+    if (codes.some(v => String(v || "").trim().toUpperCase() === wanted)) score += 100;
+    const name = norm(p.name);
+    if (tokens.every(t => name.includes(t))) score += 40;
+    if (name.startsWith(tokens[0])) score += 10;
+    if (tokens.some(t => norm(p.brand).includes(t))) score += 5;
+    scored.push({ p, score });
   }
-  return scored;
+  return scored.sort((a, b) => b.score - a.score).slice(0, 30).map(x => x.p);
 }
 function renderResults(query) {
   const box = $("#results");
   if (!box) return;
-  if (!norm(query)) { box.innerHTML = ""; return; }
-  const found = searchProducts(query);
+  if (!norm(query)) { box.innerHTML = ""; const m = $("#resultsMsg"); if (m) m.textContent = ""; return; }
+  if (state.productsState === "loading") {
+    box.innerHTML = '<div class="empty">جارٍ تحميل المنتجات… استنى ثانية وابحث تاني.</div>'; return;
+  }
+  if (state.productsState === "error") {
+    box.innerHTML = '<div class="empty">المنتجات ما اتحمّلتش (' + esc(state.productsError) + ').<br><br>' +
+      '<button class="btn primary" type="button" id="retryProductsBtn">حمّل المنتجات تاني</button></div>';
+    const b = $("#retryProductsBtn");
+    if (b) b.addEventListener("click", () => { loadProducts().then(() => renderResults($("#searchInput").value)); });
+    return;
+  }
+  renderProductResults(searchProducts(query));
+}
+function renderProductResults(found) {
+  const box = $("#results");
+  if (!box) return;
   if (!found.length) { box.innerHTML = '<div class="empty">مفيش منتج مطابق. جرّب كلمة تانية أو الكود.</div>'; return; }
   box.innerHTML = found.map(p => {
     const price = priceOf(p);
@@ -286,7 +323,7 @@ function renderResults(query) {
       '<div class="rmeta">' + esc([p.brand, p.barcode, stock].filter(Boolean).join(" · ")) + "</div>" +
       (price != null
         ? '<div class="rprice">' + money(price) + " ج.م</div>"
-        : '<div class="rprice inquiry">السعر عند الاستفسار — اكتب سعر البيع</div>') +
+        : '<div class="rprice inquiry">السعر عند الاستفسار — اكتب سعر البيع هنا واضغط إضافة</div>') +
       "</div>" +
       '<div class="radd"><input inputmode="decimal" placeholder="سعر البيع" data-price-for="' + esc(String(p.id)) + '" value="' + (price != null ? price : "") + '">' +
       '<button type="button" data-add="' + esc(String(p.id)) + '">إضافة</button></div></div>';
@@ -294,12 +331,28 @@ function renderResults(query) {
   box.querySelectorAll("[data-add]").forEach(btn => btn.addEventListener("click", () => {
     const product = state.products.find(p => String(p.id) === btn.dataset.add);
     const input = box.querySelector('[data-price-for="' + btn.dataset.add + '"]');
-    addLine(product, parsePrice(input && input.value));
+    addLine(product, parsePrice(input && input.value), input);
   }));
+  box.querySelectorAll("[data-price-for]").forEach(input => {
+    input.addEventListener("input", () => input.classList.remove("err"));
+    input.addEventListener("keydown", ev => {
+      if (ev.key === "Enter") {
+        ev.preventDefault();
+        const product = state.products.find(p => String(p.id) === input.dataset.priceFor);
+        addLine(product, parsePrice(input.value), input);
+      }
+    });
+  });
 }
-function addLine(product, price) {
+function addLine(product, price, input) {
   if (!product) return;
-  if (!(price > 0)) { toast("اكتب سعر بيع المنتج الأول — سعره عند الاستفسار ومش هنخترع سعر.", "err"); return; }
+  if (!(price > 0)) {
+    const msg = "اكتب سعر بيع المنتج في الخانة الحمرا الأول — سعره عند الاستفسار ومش هنخترع سعر.";
+    toast(msg, "err");
+    const note = $("#resultsMsg"); if (note) note.textContent = msg;
+    if (input) { input.classList.add("err"); input.focus(); input.scrollIntoView({ block: "center", behavior: "smooth" }); }
+    return;
+  }
   const existing = state.lines.find(l => l.id === String(product.id));
   if (existing) { existing.qty += 1; existing.price = price; }
   else {
@@ -309,20 +362,24 @@ function addLine(product, price) {
       stockKnown: product.stock == null ? null : Number(product.stock), stockEdit: ""
     });
   }
-  state.lastInvoice = null;
+  state.lastInvoice = null; updateSaveBtn();
   saveDraft(); renderLines();
-  toast("اتضاف: " + product.name, "ok");
+  const note = $("#resultsMsg"); if (note) note.textContent = "";
+  toast("اتضاف: " + product.name + " — شوفه تحت في الفاتورة.", "ok");
+  const linesBox = $("#lines"); if (linesBox) linesBox.scrollIntoView({ block: "start", behavior: "smooth" });
 }
 function addByCode(code) {
+  if (state.productsState !== "ready") { renderResults(code || " "); toast("المنتجات لسه بتتحمّل أو ما اتحمّلتش — جرّب تاني بعد ثانية.", "err"); return; }
   const product = matchByCode(state.products, code);
   if (product) {
     const price = priceOf(product);
     if (price != null) { addLine(product, price); $("#searchInput").value = ""; renderResults(""); return; }
-    $("#searchInput").value = product.barcode || String(product.id);
-    renderResults($("#searchInput").value);
-    toast("المنتج موجود بس سعره عند الاستفسار — اكتب سعر البيع واضغط إضافة.", "err");
+    renderProductResults([product]);
+    const msg = "المنتج موجود بس سعره عند الاستفسار — اكتب سعر البيع في الخانة الحمرا واضغط إضافة.";
+    toast(msg, "err");
+    const note = $("#resultsMsg"); if (note) note.textContent = msg;
     const input = document.querySelector('[data-price-for="' + String(product.id) + '"]');
-    if (input) input.focus();
+    if (input) { input.classList.add("err"); input.focus(); input.scrollIntoView({ block: "center", behavior: "smooth" }); }
     return;
   }
   renderResults(code);
@@ -349,24 +406,24 @@ function renderLines() {
       "</div></div>"
     ).join("");
     box.querySelectorAll("[data-remove]").forEach(b => b.addEventListener("click", () => {
-      state.lines.splice(Number(b.dataset.remove), 1); state.lastInvoice = null; saveDraft(); renderLines();
+      state.lines.splice(Number(b.dataset.remove), 1); invalidateSaved(); saveDraft(); renderLines();
     }));
     box.querySelectorAll("[data-inc]").forEach(b => b.addEventListener("click", () => {
-      state.lines[Number(b.dataset.inc)].qty += 1; saveDraft(); renderLines();
+      state.lines[Number(b.dataset.inc)].qty += 1; invalidateSaved(); saveDraft(); renderLines();
     }));
     box.querySelectorAll("[data-dec]").forEach(b => b.addEventListener("click", () => {
       const l = state.lines[Number(b.dataset.dec)];
-      l.qty = Math.max(1, l.qty - 1); saveDraft(); renderLines();
+      l.qty = Math.max(1, l.qty - 1); invalidateSaved(); saveDraft(); renderLines();
     }));
     box.querySelectorAll("[data-qty]").forEach(inp => inp.addEventListener("change", () => {
       const l = state.lines[Number(inp.dataset.qty)];
-      l.qty = Math.max(1, Math.floor(parsePrice(inp.value) || 1)); saveDraft(); renderLines();
+      l.qty = Math.max(1, Math.floor(parsePrice(inp.value) || 1)); invalidateSaved(); saveDraft(); renderLines();
     }));
     box.querySelectorAll("[data-line-price]").forEach(inp => inp.addEventListener("change", () => {
       const l = state.lines[Number(inp.dataset.linePrice)];
       const v = parsePrice(inp.value);
       if (!(v > 0)) { toast("سعر البيع لازم يكون رقم أكبر من صفر.", "err"); renderLines(); return; }
-      l.price = v; saveDraft(); renderLines();
+      l.price = v; invalidateSaved(); saveDraft(); renderLines();
     }));
     box.querySelectorAll("[data-stock]").forEach(inp => inp.addEventListener("input", () => {
       state.lines[Number(inp.dataset.stock)].stockEdit = inp.value.replace(/[^0-9]/g, "");
@@ -399,6 +456,7 @@ function invoiceNumber() {
 }
 async function saveInvoice() {
   if (state.busy) return;
+  if (state.lastInvoice) { toast("الفاتورة دي اتحفظت خلاص برقم " + state.lastInvoice.orderNumber + " — اضغط «فاتورة جديدة» لبيع جديد.", "err"); return; }
   if (!state.lines.length) { toast("الفاتورة فاضية. ضيف منتج الأول.", "err"); return; }
   if (state.lines.some(l => !(l.price > 0) || !(l.qty >= 1))) { toast("في بند من غير سعر أو كمية صحيحة.", "err"); return; }
   const t = totals();
@@ -463,14 +521,19 @@ async function saveInvoice() {
       if (p && p.stock != null) p.stock = Math.max(0, Number(p.stock) - l.qty);
     }
     $("#saveHint").textContent = "اتحفظت الفاتورة " + number + ". تقدر تطبعها أو تبعتها واتساب، أو تبدأ فاتورة جديدة.";
+    updateSaveBtn();
     toast("اتحفظت الفاتورة " + number, "ok");
     loadToday();
   } catch (error) {
-    toast("تعذر الحفظ: " + (error && error.message ? error.message : error), "err");
+    const raw = String(error && error.message ? error.message : error);
+    const friendly = /permission|insufficient/i.test(raw)
+      ? "الحساب اللي داخل بيه مش مسموح له يحفظ فواتير. اخرج وادخل بحساب الإدارة."
+      : /network|offline|unavailable/i.test(raw) ? "مشكلة في الاتصال — الفاتورة ما اتحفظتش، جرّب تاني." : raw;
+    toast("تعذر الحفظ: " + friendly, "err");
+    const hint = $("#saveHint"); if (hint) hint.textContent = "تعذر الحفظ: " + friendly;
   } finally {
     state.busy = false;
-    const btn = $("#saveBtn");
-    if (btn) { btn.disabled = false; btn.textContent = "حفظ الفاتورة"; }
+    updateSaveBtn();
   }
 }
 function resetInvoice() {
@@ -555,7 +618,8 @@ async function loadToday() {
     state.salesReady = true;
   } catch (error) {
     state.salesReady = false;
-    state.salesError = error && error.message ? error.message : String(error);
+    const raw = error && error.message ? error.message : String(error);
+    state.salesError = /permission|insufficient/i.test(raw) ? "الحساب ده مش مسموح له يشوف المبيعات" : raw;
   }
   renderToday();
 }
@@ -573,19 +637,20 @@ function renderToday() {
     '<div class="today-stats"><div><b>' + state.sales.length + "</b><span>فاتورة النهاردة</span></div>" +
     "<div><b>" + money(total) + "</b><span>إجمالي المبيعات (ج.م)</span></div>" +
     "<div><b>" + money(remaining) + "</b><span>متبقي على العملاء (ج.م)</span></div></div>" +
-    '<p class="hint">المدفوع فعليًا النهاردة: ' + money(paid) + " ج.م. اضغط أي فاتورة عشان تعيد طباعتها أو تبعتها.</p>" +
+    '<p class="hint">المدفوع فعليًا النهاردة: ' + money(paid) + " ج.م. كل فاتورة ليها زرار طباعة وزرار واتساب.</p>" +
     (state.sales.length ? state.sales.map((o, i) =>
-      '<button class="sale-row" type="button" data-sale="' + i + '"><span>' + esc(o.orderNumber) +
+      '<div class="sale-row"><span>' + esc(o.orderNumber) +
       "<small>" + esc(o.customerName || "عميل المحل") + " · " + esc(o.paymentLabel || "") + " · " +
       new Date(o.createdAtMs || Date.now()).toLocaleTimeString("ar-EG-u-nu-latn", { timeZone: "Africa/Cairo", hour: "2-digit", minute: "2-digit" }) +
-      "</small></span><b>" + money(o.total) + " ج.م</b></button>").join("")
+      '</small></span><b>' + money(o.total) + ' ج.م</b>' +
+      '<span class="sale-actions"><button type="button" data-sale-print="' + i + '">طباعة</button>' +
+      '<button type="button" data-sale-wa="' + i + '">واتساب</button></span></div>').join("")
       : '<div class="empty">لسه مفيش مبيعات محفوظة النهاردة.</div>');
-  box.querySelectorAll("[data-sale]").forEach(b => b.addEventListener("click", () => {
-    const inv = state.sales[Number(b.dataset.sale)];
-    state.lastInvoice = inv;
-    $("#receipt").innerHTML = receiptHtml(inv);
-    const choice = window.confirm("فاتورة " + inv.orderNumber + " — إجمالي " + money(inv.total) + " ج.م\n\nموافق = طباعة 58مم، إلغاء = إرسال واتساب للعميل");
-    if (choice) printReceipt("58"); else sendWhatsApp();
+  box.querySelectorAll("[data-sale-print]").forEach(b => b.addEventListener("click", () => {
+    state.lastInvoice = state.sales[Number(b.dataset.salePrint)]; updateSaveBtn(); printReceipt("58");
+  }));
+  box.querySelectorAll("[data-sale-wa]").forEach(b => b.addEventListener("click", () => {
+    state.lastInvoice = state.sales[Number(b.dataset.saleWa)]; updateSaveBtn(); sendWhatsApp();
   }));
 }
 
@@ -600,20 +665,75 @@ function onScanned(code) {
   stopScan();
   addByCode(code);
 }
+async function loadZXing() {
+  if (window.ZXing) return;
+  await new Promise((resolve, reject) => {
+    const el = document.createElement("script");
+    el.src = "https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js";
+    el.onload = resolve; el.onerror = reject;
+    document.head.appendChild(el);
+  });
+}
+async function decodePhoto(file) {
+  const msg = $("#scanMsg");
+  msg.textContent = "جارٍ قراءة الصورة…";
+  try {
+    if ("BarcodeDetector" in window && window.createImageBitmap) {
+      const bitmap = await createImageBitmap(file);
+      const detector = new window.BarcodeDetector();
+      let codes = await detector.detect(bitmap);
+      if (!codes.length) {
+        /* ملصق غامق (أبيض على أسود): جرّب الصورة معكوسة */
+        const canvas = document.createElement("canvas");
+        canvas.width = bitmap.width; canvas.height = bitmap.height;
+        const ctx = canvas.getContext("2d");
+        ctx.filter = "invert(1)"; ctx.drawImage(bitmap, 0, 0);
+        codes = await detector.detect(canvas);
+      }
+      if (codes.length && codes[0].rawValue) { onScanned(codes[0].rawValue); return; }
+    }
+    await loadZXing();
+    const reader = new window.ZXing.BrowserMultiFormatReader();
+    const url = URL.createObjectURL(file);
+    try {
+      const result = await reader.decodeFromImageUrl(url);
+      if (result) { onScanned(result.getText()); return; }
+    } finally { URL.revokeObjectURL(url); }
+    msg.textContent = "ما قدرتش أقرأ الكود من الصورة. قرّب الكاميرا وخلي الكود واضح، أو اكتب الكود يدويًا واضغط «بالكود».";
+  } catch (_) {
+    msg.textContent = "ما قدرتش أقرأ الكود من الصورة. قرّب الكاميرا وخلي الكود واضح، أو اكتب الكود يدويًا واضغط «بالكود».";
+  }
+}
+function scanFromPhoto() {
+  const input = document.createElement("input");
+  input.type = "file"; input.accept = "image/*"; input.setAttribute("capture", "environment");
+  input.addEventListener("change", () => { if (input.files && input.files[0]) decodePhoto(input.files[0]); });
+  input.click();
+}
 async function startScan() {
   const overlay = $("#scanOverlay"), video = $("#scanVideo"), msg = $("#scanMsg");
   overlay.hidden = false;
+  const photoBtn = $("#scanPhotoBtn");
+  if (photoBtn) photoBtn.hidden = false;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    msg.textContent = "الكاميرا المباشرة مش متاحة هنا — اضغط «امسح من صورة» وصوّر الباركود أو الـQR.";
+    return;
+  }
   msg.textContent = "جارٍ فتح الكاميرا…";
   try {
     if ("BarcodeDetector" in window) {
-      const formats = ["ean_13", "ean_8", "code_128", "code_39", "upc_a", "upc_e", "qr_code"];
+      let formats = ["ean_13", "ean_8", "code_128", "code_39", "upc_a", "upc_e", "qr_code"];
+      try {
+        const supported = await window.BarcodeDetector.getSupportedFormats();
+        formats = formats.filter(f => supported.includes(f));
+      } catch (_) {}
       let detector;
-      try { detector = new window.BarcodeDetector({ formats }); }
+      try { detector = new window.BarcodeDetector(formats.length ? { formats } : undefined); }
       catch (_) { detector = new window.BarcodeDetector(); }
       scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
       video.srcObject = scanStream;
       await video.play();
-      msg.textContent = "وجّه الكاميرا للباركود…";
+      msg.textContent = "وجّه الكاميرا للباركود أو الـQR…";
       let alive = true;
       scanStop = () => { alive = false; };
       const tick = async () => {
@@ -627,58 +747,65 @@ async function startScan() {
       tick();
       return;
     }
-    /* متصفح من غير BarcodeDetector (آيفون غالبًا): مكتبة ZXing بتتحمّل عند الطلب بس. */
     msg.textContent = "جارٍ تجهيز المسح…";
-    if (!window.ZXing) {
-      await new Promise((resolve, reject) => {
-        const s = document.createElement("script");
-        s.src = "https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js";
-        s.onload = resolve; s.onerror = reject;
-        document.head.appendChild(s);
-      });
-    }
+    await loadZXing();
     const reader = new window.ZXing.BrowserMultiFormatReader();
     scanStop = () => reader.reset();
-    msg.textContent = "وجّه الكاميرا للباركود…";
+    msg.textContent = "وجّه الكاميرا للباركود أو الـQR…";
     await reader.decodeFromVideoDevice(null, video, (result) => {
       if (result) onScanned(result.getText());
     });
   } catch (error) {
-    msg.textContent = "تعذر فتح الكاميرا. اتأكد من صلاحية الكاميرا، أو اكتب الكود يدويًا واضغط «بالكود».";
+    if (scanStream) { scanStream.getTracks().forEach(t => t.stop()); scanStream = null; }
+    msg.textContent = "تعذر فتح الكاميرا. اضغط «امسح من صورة» وصوّر الكود، أو اكتبه يدويًا واضغط «بالكود».";
   }
 }
 
 /* ---------- الإقلاع ---------- */
 async function loadProducts() {
+  state.productsState = "loading"; state.productsError = "";
   try {
     const [indexRes, productsRes] = await Promise.all([
       fetch("/assets/products/index.json", { cache: "force-cache" }).catch(() => null),
       fetch("/products.json", { cache: "no-store" })
     ]);
     if (indexRes && indexRes.ok) {
-      const payload = await indexRes.json();
+      const payload = await indexRes.json().catch(() => null);
       const list = Array.isArray(payload) ? payload : (payload && Array.isArray(payload.images) ? payload.images : []);
       state.staticIds = new Set(list.map(String));
     }
+    if (!productsRes.ok) throw new Error("الخادم رد " + productsRes.status);
     const list = await productsRes.json();
     state.products = (Array.isArray(list) ? list : []).filter(p => p && String(p.name || "").trim());
-    state.ready = true;
+    if (!state.products.length) throw new Error("قائمة المنتجات فاضية");
+    state.productsState = "ready"; state.ready = true;
   } catch (error) {
-    toast("تعذر تحميل المنتجات: " + (error.message || error), "err");
+    state.productsState = "error";
+    state.productsError = error && error.message ? error.message : String(error);
+    toast("تعذر تحميل المنتجات: " + state.productsError, "err");
   }
 }
 async function boot() {
   loadDraft();
   $("#scanClose").addEventListener("click", stopScan);
+  const photoBtn = $("#scanPhotoBtn");
+  if (photoBtn) photoBtn.addEventListener("click", scanFromPhoto);
   const config = window.DAWLY_FIREBASE_CONFIG;
   if (!config || !config.apiKey) {
     $("#posView").innerHTML = '<section class="pos-card"><div class="empty">إعدادات Firebase مش موجودة على الصفحة.</div></section>';
     return;
   }
   const base = "https://www.gstatic.com/firebasejs/13.2.0/";
-  const [appMod, authMod, fsMod] = await Promise.all([
-    import(base + "firebase-app.js"), import(base + "firebase-auth.js"), import(base + "firebase-firestore.js")
-  ]);
+  let appMod, authMod, fsMod;
+  try {
+    [appMod, authMod, fsMod] = await Promise.all([
+      import(base + "firebase-app.js"), import(base + "firebase-auth.js"), import(base + "firebase-firestore.js")
+    ]);
+  } catch (_) {
+    $("#posView").innerHTML = '<section class="pos-card"><div class="empty">خدمة الدخول ما اتحمّلتش. راجع النت واضغط إعادة التحميل.<br><br>' +
+      '<button class="btn primary" type="button" onclick="location.reload()">إعادة التحميل</button></div></section>';
+    return;
+  }
   F = Object.assign({}, authMod, fsMod);
   const app = appMod.getApps().find(e => e.name === PANEL_APP_NAME) || appMod.initializeApp(config, PANEL_APP_NAME);
   auth = authMod.getAuth(app);
