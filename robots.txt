@@ -8,4 +8,4 @@ Disallow: /ai-catalog.html
 Disallow: /login.html
 Disallow: /net.html
 
-Sitemap: https://aldawly-website.pages.dev/sitemap.xml
+Sitemap: https://aldawly.dpdns.org/sitemap.xml
