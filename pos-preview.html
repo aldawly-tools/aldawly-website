@@ -14,6 +14,7 @@
   .scan{width:100%;border:0;border-radius:18px;background:#00c853;color:#fff;font-size:28px;font-weight:900;padding:24px 10px;margin-top:14px;cursor:pointer;box-shadow:0 8px 26px rgba(0,200,83,.3)}
   .scan:active{transform:scale(.99)}
   .scan-sub{text-align:center;color:#cfd2d8;font-size:16px;font-weight:700;margin:12px 0 0}
+  .testbtn{width:100%;border:2px dashed #ffd76a;border-radius:16px;background:#2b2408;color:#ffd76a;font-size:17px;font-weight:900;padding:15px 10px;margin-top:12px;cursor:pointer;font-family:inherit;line-height:1.6}
   video#cam{width:100%;border-radius:16px;margin-top:12px;display:none;background:#000}
   .search{width:100%;border:2px solid #3a3d45;border-radius:16px;background:#1d1f24;color:#fff;padding:17px;font-size:19px;text-align:center;margin-top:14px}
   .search::placeholder{color:#9aa0ab}
@@ -83,10 +84,11 @@
 <body>
 <div class="phone">
   <div class="top">كاشير الدولي</div>
-  <p class="note">👀 معاينة شكل تاني بس — مش شغالة على الموقع الحقيقي، ومش بتحفظ فواتير ولا بتخصم مخزون.</p>
+  <p class="note">👀 معاينة بس — مش شغالة على الموقع الحقيقي، ومش بتحفظ فواتير ولا بتخصم مخزون.<br>🧪 حطينا سعر تجريبي 1,000 جنيه لأداة كبس مواسير WÜRTH للتجربة بس — ده مش سعرها الحقيقي ومش ظاهر للعملاء.</p>
 
   <button class="scan" id="scanBtn" type="button">📷 امسح بالكاميرا</button>
   <p class="scan-sub">وجّه الكاميرا على الكود والقطعة هتتضاف لوحدها</p>
+  <button class="testbtn" id="testBtn" type="button">🧪 جرّب مسح كود DL00000121<br>هيطلع أداة كبس مواسير بسعر تجريبي 1,000 جنيه</button>
   <video id="cam" playsinline muted></video>
 
   <input class="search" id="q" type="search" placeholder="ابحث بالاسم أو الكود" autocomplete="off">
@@ -130,7 +132,7 @@
 <div class="sheet" id="sheet" role="dialog" aria-label="سعر البيع">
   <div class="sn" id="sheetName"></div>
   <div class="sc" id="sheetCode"></div>
-  <div class="disp" id="sheetDisp"><small>سعر البيع — اكتبه إنت</small><b id="sheetPrice">0</b></div>
+  <div class="disp" id="sheetDisp"><small id="sheetPriceLabel">سعر البيع — اكتبه إنت</small><b id="sheetPrice">0</b></div>
   <div class="keys" id="keys"></div>
   <div class="row">
     <div class="qty2"><button type="button" id="qDec">−</button><b id="sheetQty">1</b><button type="button" id="qInc">+</button></div>
@@ -152,7 +154,11 @@ let products=[], lines=[], payMethod="كاش", saved=false;
 let toastT=null;
 function toast(t){const n=$("#toast");n.textContent=t;n.className="show";clearTimeout(toastT);toastT=setTimeout(()=>n.className="",3600)}
 
+/* سعر تجريبي للمعاينة بس — مش سعر حقيقي ومش بيتحفظ على المنتج */
+const TEST_PRICES={"121":1000};
+function isTestPrice(p){return Object.prototype.hasOwnProperty.call(TEST_PRICES,String(p.id))}
 function priceOf(p){
+  if(isTestPrice(p))return TEST_PRICES[String(p.id)];
   const base=parseFloat(String(p.price==null?"":p.price).replace(/[^0-9.]/g,""));
   if(!isFinite(base)||base<=0)return null;
   const pct=Math.max(0,Math.min(90,Number(p.discountPercent)||0));
@@ -209,7 +215,7 @@ function renderTiles(found){
       (img?'<img src="'+esc(img)+'" alt="" loading="lazy" onerror="this.outerHTML=\'<div class=noimg>🧰</div>\'">':'<div class="noimg">🧰</div>')+
       '<div class="n">'+esc(p.name)+'</div>'+
       '<div class="c">'+esc([p.brand,codeOf(p)].filter(Boolean).join(" · "))+'</div>'+
-      '<div class="p">'+(price!=null?money(price)+" ج":"السعر منك إنت")+'</div></button>';
+      '<div class="p">'+(price!=null?money(price)+" ج"+(isTestPrice(p)?" (سعر تجريبي)":""):"السعر منك إنت")+'</div></button>';
   }).join("");
   box.querySelectorAll("[data-id]").forEach(b=>b.addEventListener("click",()=>{
     const p=products.find(x=>String(x.id)===b.dataset.id);
@@ -237,6 +243,7 @@ function openSheet(p){
   sheetP=p;sheetQty=1;
   const price=priceOf(p);
   sheetVal=price!=null?String(price):"";
+  $("#sheetPriceLabel").textContent=isTestPrice(p)?"🧪 سعر تجريبي للتجربة بس — مش سعر حقيقي":(price!=null?"سعر البيع المسجل":"سعر البيع — اكتبه إنت");
   $("#sheetName").textContent=p.name;
   $("#sheetCode").textContent=[p.brand,codeOf(p)].filter(Boolean).join(" · ");
   drawSheet();
@@ -317,6 +324,10 @@ function byCode(raw){
   openSheet(p);
 }
 $("#q").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();byCode()}});
+$("#testBtn").addEventListener("click",()=>{
+  if(!products.length){toast("استنى ثانية، المنتجات لسه بتتحمّل.");return}
+  byCode("DL00000121");
+});
 
 let stream=null;
 $("#scanBtn").addEventListener("click",async()=>{
