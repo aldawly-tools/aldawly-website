@@ -175,6 +175,11 @@ h1 em,h2 em{font-style:normal;background:linear-gradient(90deg,var(--red),#ff7a4
 .offerMove{direction:ltr;overflow:hidden;padding:2px 0 4px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent);mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent)}
 .offerTrack{display:flex;gap:16px;width:max-content;padding:6px 2px 20px;animation:offerMove 52s linear infinite;will-change:transform}
 .offerMove:hover .offerTrack,.offerMove:focus-within .offerTrack,.offerMove:active .offerTrack{animation-play-state:paused}
+.moveCtl{display:flex;gap:8px;align-items:center}
+.moveCtl button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:18px;font-weight:900;cursor:pointer;box-shadow:0 8px 20px #10182014;color:var(--ink)}
+.moveCtl button:active{transform:scale(.94)}
+.offerTrack.ctlPaused{animation-play-state:paused!important}
+.offerMove{cursor:grab}.offerMove.dragging{cursor:grabbing}
 .offerTrack .pcard{flex:0 0 min(320px,78vw);direction:rtl}
 html[lang=en] .offerTrack .pcard{direction:ltr}
 .offerDup{display:contents}
@@ -567,9 +572,14 @@ function home(){const feat=P.filter(p=>p.featured&&imgId(p));const allImg=P.filt
  <section class="promise rv"><div><b>💬 السعر بيوصلك على واتساب في خلال ٥ دقايق</b><span>اسأل عن أي أداة، وهنرد عليك بالسعر على طول.</span></div><a class="btn green" target="_blank" rel="noopener" href="${waLink('أهلاً الدولي، عاوز أعرف سعر منتج')}">اسأل على واتساب</a></section>
 
  <div style="height:24px"></div>${offersHero()}
- <div class="secHead rv"><div><span class="kicker"><i></i>جاهزة للطلب</span><h2>اختيارات <em>الأسبوع</em></h2><p>بتتحرك لوحدها، وقّف عليها عشان تختار، واسأل على سعر العرض واتساب.</p></div>
+ <div class="secHead rv"><div><span class="kicker"><i></i>جاهزة للطلب</span><h2>اختيارات <em>الأسبوع</em></h2><p>بتتحرك لوحدها، وانت تقدر تتحكم فيها: وقّفها أو حرّكها بالأسهم أو اسحبها بإيدك.</p></div>
+ <div class="moveCtl" role="group" aria-label="التحكم في حركة المنتجات">
+ <button type="button" onclick="moveStep(1)" aria-label="المنتج اللي قبله" title="اللي قبله">›</button>
+ <button type="button" id="movePauseBtn" onclick="moveToggle(this)" aria-label="إيقاف الحركة" title="إيقاف / تشغيل">⏸</button>
+ <button type="button" onclick="moveStep(-1)" aria-label="المنتج اللي بعده" title="اللي بعده">‹</button>
+ </div>
  <a class="more" href="#/offers">كل عروض الأسبوع ←</a></div>
- <section class="offerMove" aria-label="اختيارات الأسبوع المتحركة"><div class="offerTrack">${weeklyOffers(8).map(p=>pcard(p,true)).join('')}<span class="offerDup" aria-hidden="true" inert>${weeklyOffers(8).map(p=>pcard(p,true)).join('')}</span></div></section>
+ <section class="offerMove" id="offerMove" aria-label="اختيارات الأسبوع المتحركة"><div class="offerTrack" id="offerTrack">${weeklyOffers(8).map(p=>pcard(p,true)).join('')}<span class="offerDup" aria-hidden="true" inert>${weeklyOffers(8).map(p=>pcard(p,true)).join('')}</span></div></section>
  <div class="secHead rv"><div><span class="kicker"><i></i>تصفح بسرعة</span><h2>الأقسام <em>بشكل عصري</em></h2><p>اختار القسم وادخل على منتجاته على طول.</p></div>
  <a class="more" href="#/products">كل المنتجات ←</a></div>
  <section class="grid">${catCards()}</section>
@@ -1016,7 +1026,7 @@ html,body{overflow-x:hidden!important;max-width:100%}
  .tcard{min-height:164px}
  .tcard.kitCard{min-height:204px}
  .pimg,.hscroll .pimg{aspect-ratio:1/.86}
- .hscroll{grid-auto-columns:minmax(0,62vw)}
+ .hscroll{grid-auto-columns:minmax(210px,62vw)}
  .offerTrack .pcard{flex-basis:min(220px,62vw)}
  .secHead{margin:32px 0 14px}
  .secHead h2{font-size:25px}
@@ -1038,5 +1048,31 @@ html,body{overflow-x:hidden!important;max-width:100%}
  .bottomNav a{font-size:10px}
 }
 </style>
+
+<script>
+(function(){
+ function anim(){var t=document.getElementById('offerTrack');return t&&t.getAnimations?t.getAnimations()[0]:null}
+ window.moveToggle=function(btn){var t=document.getElementById('offerTrack');if(!t)return;
+  var paused=t.classList.toggle('ctlPaused');btn.textContent=paused?'▶':'⏸';
+  btn.setAttribute('aria-label',paused?'تشغيل الحركة':'إيقاف الحركة')};
+ window.moveStep=function(dir){var a=anim();if(!a)return;var d=a.effect.getTiming().duration||52000;
+  a.currentTime=((a.currentTime||0)+dir*(d/8)+d)%d};
+ document.addEventListener('pointerdown',function(e){
+  var box=e.target.closest&&e.target.closest('#offerMove');if(!box)return;
+  var a=anim();if(!a)return;var t=document.getElementById('offerTrack');
+  var startX=e.clientX,startT=a.currentTime||0,moved=false;
+  var dur=a.effect.getTiming().duration||52000;
+  var half=t.scrollWidth/2||1;
+  function mv(ev){var dx=ev.clientX-startX;if(Math.abs(dx)>6)moved=true;
+   if(moved){box.classList.add('dragging');a.currentTime=((startT-dx/half*dur)%dur+dur)%dur}}
+  function up(ev){document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',up);
+   box.classList.remove('dragging');
+   if(moved){var kill=function(c){c.preventDefault();c.stopPropagation()};
+    box.addEventListener('click',kill,{capture:true,once:true});
+    setTimeout(function(){box.removeEventListener('click',kill,{capture:true})},50)}}
+  document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up);
+ });
+})();
+</script>
 </body>
 </html>
