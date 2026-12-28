@@ -1369,3 +1369,85 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
   // Keep a compact, fixed cart shortcut visible while the customer continues browsing.
   if (typeof window.renderMiniCart === "function") { window.renderMiniCart(); }
 })();
+
+/* فيديوهات المنتج تلقائيًا من كل المنصات (صفحة المنتج المباشرة):
+   الفيديو المحفوظ بيبان فوق تحت الصورة زي ما هو، والقسم ده بيضيف تحته
+   نتائج بحث تلقائي من يوتيوب وديلي موشن جوه الصفحة، وأزرار بحث فيسبوك
+   وإنستجرام وتيك توك. البيانات من /api/product-videos ومتخزنة كاش أسبوع. */
+(function () {
+  var HOSTS = /(^|\.)(youtube-nocookie\.com|youtube\.com|tiktok\.com|instagram\.com|player\.vimeo\.com|dailymotion\.com|facebook\.com)$/;
+  function esc(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function ensureStyle() {
+    if (document.getElementById("dy-auto-videos-css")) return;
+    var st = document.createElement("style"); st.id = "dy-auto-videos-css";
+    st.textContent = ".dy-vid-sec{max-width:1060px;margin:34px auto 0;padding:0 2px}"
+      + ".dy-vid-sec h2{font-size:22px;font-weight:900;margin:0 0 14px;color:#0f1113}"
+      + ".dy-vid-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}"
+      + ".dy-vid-card{border:1px solid #e8eaed;border-radius:18px;overflow:hidden;background:#fff}"
+      + ".dy-vid-facade{position:relative;display:block;width:100%;aspect-ratio:16/9;border:0;padding:0;cursor:pointer;background:#101820;color:#fff;text-decoration:none}"
+      + ".dy-vid-facade img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.82}"
+      + ".dy-vid-facade iframe{position:absolute;inset:0;width:100%;height:100%;border:0}"
+      + ".dy-vid-play{position:absolute;inset:0;display:grid;place-items:center}"
+      + ".dy-vid-play i{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:#e30613;color:#fff;font-size:22px;font-style:normal}"
+      + ".dy-vid-badge{position:absolute;top:10px;inset-inline-start:10px;z-index:2;padding:5px 11px;border-radius:999px;background:rgba(16,24,32,.85);color:#fff;font-size:11px;font-weight:900}"
+      + ".dy-vid-meta{padding:12px 14px;display:grid;gap:3px}.dy-vid-meta b{font-size:14px;line-height:1.6}"
+      + ".dy-vid-meta span{color:#68717b;font-size:12px;font-weight:700}"
+      + ".dy-vid-links{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}"
+      + ".dy-vid-links a{padding:9px 15px;border-radius:999px;border:1px solid #e2e5e9;background:#fff;color:#0f1113;font-size:13px;font-weight:900;text-decoration:none}"
+      + ".dy-vid-note{color:#68717b;font-weight:700}"
+      + "@media(max-width:900px){.dy-vid-grid{grid-template-columns:repeat(2,1fr)}}"
+      + "@media(max-width:600px){.dy-vid-grid{grid-template-columns:1fr}}";
+    (document.head || document.documentElement).appendChild(st);
+  }
+  function card(v) {
+    var title = String(v.title || "فيديو المنتج"), channel = String(v.channel || "");
+    var badge = '<span class="dy-vid-badge">' + esc(v.platformLabel || "فيديو") + "</span>";
+    var thumb = /^https?:\/\//i.test(String(v.thumbnail || "")) ? '<img loading="lazy" src="' + esc(v.thumbnail) + '" alt="">' : "";
+    var embed = String(v.embedUrl || "").trim(), ok = false;
+    try { ok = HOSTS.test(new URL(embed).hostname.toLowerCase()); } catch (e) { ok = false; }
+    var head = ok
+      ? '<button type="button" class="dy-vid-facade" data-embed="' + esc(embed) + '" data-title="' + esc(title) + '" aria-label="شغّل الفيديو">' + thumb + badge + '<span class="dy-vid-play"><i>▶</i></span></button>'
+      : '<a class="dy-vid-facade" href="' + esc(v.url) + '" target="_blank" rel="noopener noreferrer">' + thumb + badge + '<span class="dy-vid-play"><i>▶</i></span></a>';
+    return '<article class="dy-vid-card">' + head + '<div class="dy-vid-meta"><b>' + esc(title) + "</b>"
+      + (channel ? "<span>" + esc(channel) + "</span>" : "") + "</div></article>";
+  }
+  function mount() {
+    var id = new URLSearchParams(location.search).get("id");
+    if (!id) return;
+    var root = document.getElementById("productDetail");
+    if (!root || !root.querySelector("article")) return;
+    if (document.getElementById("dyAutoVideos")) return;
+    ensureStyle();
+    var sec = document.createElement("section");
+    sec.className = "dy-vid-sec"; sec.id = "dyAutoVideos";
+    sec.innerHTML = "<h2>فيديوهات المنتج من كل المنصات</h2><p class=\"dy-vid-note\">بنجيب فيديوهات المنتج…</p>";
+    root.appendChild(sec);
+    fetch("/api/product-videos?id=" + encodeURIComponent(id), { headers: { accept: "application/json" } })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (d) {
+        var auto = (Array.isArray(d.videos) ? d.videos : []).filter(function (v) { return !v.saved; });
+        var links = (Array.isArray(d.searchLinks) ? d.searchLinks : []).map(function (l) {
+          return '<a href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer">شوف على ' + esc(l.label) + " ▶</a>";
+        }).join("");
+        sec.innerHTML = "<h2>فيديوهات المنتج من كل المنصات</h2>"
+          + (auto.length ? '<div class="dy-vid-grid">' + auto.map(card).join("") + "</div>"
+                         : '<p class="dy-vid-note">لسه مفيش فيديو جاهز للمنتج ده، شوفه على المنصات:</p>')
+          + '<div class="dy-vid-links">' + links + "</div>";
+        sec.querySelectorAll("[data-embed]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var embed = btn.getAttribute("data-embed") || "", title = btn.getAttribute("data-title") || "";
+            try { if (!HOSTS.test(new URL(embed).hostname.toLowerCase())) return; } catch (e) { return; }
+            var sep = embed.indexOf("?") === -1 ? "?" : "&";
+            btn.outerHTML = '<div class="dy-vid-facade"><iframe src="' + esc(embed + sep + "autoplay=1") + '" title="' + esc(title)
+              + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>';
+          });
+        });
+      })
+      .catch(function () {
+        sec.innerHTML = "<h2>فيديوهات المنتج من كل المنصات</h2><p class=\"dy-vid-note\">معرفناش نجيب الفيديوهات دلوقتي، حدّث الصفحة.</p>";
+      });
+  }
+  var tries = 0;
+  var timer = setInterval(function () { mount(); if (document.getElementById("dyAutoVideos") || ++tries > 40) clearInterval(timer); }, 500);
+  if (document.readyState !== "loading") mount(); else document.addEventListener("DOMContentLoaded", mount);
+})();

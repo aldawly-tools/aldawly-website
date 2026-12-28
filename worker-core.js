@@ -3263,6 +3263,151 @@ async function handleAdminVideoSearch(request, env) {
   return visitJson({ query: query, items: ordered.slice(0, 8), blockedSources: blockedSources, blocked: ordered.length === 0 && blockedSources.length > 0 }, 200, request);
 }
 
+
+/* ---------------- فيديوهات المنتج تلقائيًا من كل المنصات ----------------
+   تحت كل منتج: الفيديو المحفوظ له الأول (لو موجود)، وبعده بحث تلقائي باسم
+   المنتج والماركة وكود الموديل على يوتيوب وديلي موشن (المنصتين اللي بحثهم
+   العام مفتوح وبيتضمّن جوه الصفحة)، وأزرار بحث جاهزة لفيسبوك وإنستجرام
+   وتيك توك لأن بحثهم مقفول من غير حسابات وصلاحيات — الزرار بيفتح بحث
+   المنصة نفسها باسم المنتج. النتيجة بتتخزن في كاش الحافة أسبوع، فالبحث
+   بيحصل مرة واحدة لكل منتج مش مع كل زائر. */
+const VIDEO_TOOL_WORDS = [
+  ["مسدس سيليكون","silicone gun"],["سيليكون","silicone"],["بنسة برشام","rivet pliers"],
+  ["برشام","rivet"],["بنسة","pliers"],["قصافة","cutting pliers"],["مقص","cutter"],
+  ["متر ليزر","laser measure"],["ليزر","laser"],["ميزان","level"],["بوكليز","caliper"],
+  ["صدمات","impact wrench"],["مفتاح عزم","torque wrench"],["راتشيت","ratchet"],["طقم لقم","socket set"],["لقم","socket"],
+  ["مفك","screwdriver"],["مفتاح","wrench"],["إمباكت","impact wrench"],["امباكت","impact wrench"],
+  ["دباسة","stapler"],["دباسه","stapler"],["صنفرة","sander"],["منشار","saw"],["مثقاب","drill"],
+  ["شنيور","drill"],["هيلتي","rotary hammer"],["صاروخ","angle grinder"],["اسطوانة","diamond disc"],
+  ["قاطع مواسير","pipe cutter"],["مواسير","pipe"],["بكرة خرطوم","hose reel"],["خرطوم","hose"],
+  ["مسدس هواء","air blow gun"],["هواء","air"],["سحب الزيوت","oil extractor"],["زيوت","oil"],
+  ["كبس","crimping"],["مكبس","press"],["رافعة","lifter"],["رفع وتثبيت","lifting tool"],
+  ["كاشف","detector"],["نظارة","safety glasses"],["سماعة","ear protection"],["قفاز","gloves"],
+  ["شنطة","tool bag"],["عربة","tool trolley"],["ترولي","trolley"],["مقص كابلات","cable cutter"],
+  ["كابلات","cable"],["عازل","insulated"],["كهرباء","electric"],["بطارية","battery"],
+  ["شاحن","charger"],["لمبة","lamp"],["كشاف","work light"],["مغناطيس","magnetic"],
+  ["ملزمة","vise"],["منجلة","vise"],["زرادية","pliers"],["كماشة","pliers"],["مطرقة","hammer"],
+  ["شاكوش","hammer"],["إزميل","chisel"],["مبرد","file"],["قلاووظ","tap and die"],["بنط","drill bits"],
+  ["ريشة","drill bit"],["حفر","drilling"],["تخريم","hole saw"],["ثقب","hole saw"]
+];
+function videoNormText(value) {
+  return String(value || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/ü/g, "u").replace(/ä/g, "a").replace(/ö/g, "o").replace(/ß/g, "ss");
+}
+function productVideoQuery(product) {
+  const name = String(product.name || "").replace(/\s+/g, " ").trim();
+  const brandRaw = brandLabel(product.brand || "");
+  const brand = brandRaw === "غير محددة" ? "" : brandRaw;
+  const hay = name + " " + String(product.specs || "") + " " + String(product.desc || "").slice(0, 400);
+  const latin = [];
+  (hay.match(/[A-Za-z][A-Za-z0-9-]{2,}/g) || []).forEach(word => {
+    const w = word.replace(/-+$/, "");
+    if (!/^(wurth|würth)$/i.test(w) && latin.indexOf(w) === -1 && latin.length < 4) latin.push(w);
+  });
+  const codes = [];
+  (hay.match(/\d[\d\s./-]{2,}\d/g) || []).forEach(part => {
+    const digits = part.replace(/[^\d]/g, "");
+    if (digits.length >= 4 && digits.length <= 12 && codes.indexOf(digits) === -1 && codes.length < 3) codes.push(digits);
+  });
+  const english = [];
+  VIDEO_TOOL_WORDS.forEach(pair => {
+    if (name.indexOf(pair[0]) !== -1 && english.join(" ").indexOf(pair[1]) === -1 && english.length < 2) english.push(pair[1]);
+  });
+  const parts = [];
+  if (brand) parts.push(brand);
+  latin.forEach(w => { if (parts.join(" ").toLowerCase().indexOf(w.toLowerCase()) === -1) parts.push(w); });
+  english.forEach(w => parts.push(w));
+  codes.forEach(c => parts.push(c));
+  let query = parts.join(" ").trim();
+  if (!english.length && !latin.length) query = (brand + " " + name.replace(brand, "")).replace(/\s+/g, " ").trim();
+  return { query: query.slice(0, 120), brand: brand, codes: codes, english: english,
+           socialQuery: ((brand ? brand + " " : "") + name).replace(/\s+/g, " ").trim().slice(0, 120) };
+}
+function savedProductVideo(product) {
+  const video = product && product.video && String(product.video.url || "").trim() ? product.video : null;
+  if (!video) return null;
+  const url = String(video.url).trim();
+  let platform = null, videoId = String(video.videoId || "");
+  try {
+    const target = new URL(url);
+    platform = VIDEO_PLATFORMS.find(entry => { try { return !!entry.match(target); } catch (_) { return false; } }) || null;
+    if (platform && !videoId) videoId = String(platform.match(target) || "");
+  } catch (_) { return null; }
+  const embedUrl = String(video.embedUrl || "").trim() || (platform && videoId ? platform.embed(videoId) : "");
+  return {
+    platform: platform ? platform.id : String(video.platform || ""),
+    platformLabel: platform ? platform.label : String(video.platformLabel || "فيديو"),
+    id: videoId, title: String(video.title || "فيديو المنتج").slice(0, 140),
+    channel: String(video.channel || "").slice(0, 80), url: url, embedUrl: embedUrl,
+    thumbnail: String(video.thumbnail || (platform && platform.id === "youtube" && videoId ? "https://i.ytimg.com/vi/" + videoId + "/hqdefault.jpg" : "")),
+    saved: true
+  };
+}
+/* GET /api/product-videos?id=... — public. Saved video first, then automatic
+   search results that actually match the brand, model code or tool type. */
+async function handleProductVideos(request, env, url) {
+  if (request.method !== "GET") return visitJson({ error: "Method not allowed" }, 405, request);
+  const id = String(url.searchParams.get("id") || "").trim();
+  if (!id || id.length > 120) return visitJson({ error: "المنتج مش محدد." }, 400, request);
+  const cache = caches.default;
+  const cacheKey = new Request(url.origin + "/api/product-videos?id=" + encodeURIComponent(id) + "&v=1", { method: "GET" });
+  const cached = await cache.match(cacheKey);
+  if (cached) return cached;
+  let product = null;
+  try {
+    const products = await loadProducts(env.FIRESTORE_API_KEY || FIREBASE_WEB_API_KEY, env);
+    product = products.find(item => String(item.id) === id) || null;
+  } catch (error) { console.warn("Product videos catalog read failed", safeErrorMessage(error)); }
+  if (!product || product.hiddenFromStore === true) return visitJson({ error: "المنتج مش موجود." }, 404, request);
+  const built = productVideoQuery(product);
+  const saved = savedProductVideo(product);
+  const timeout = promise => Promise.race([promise, new Promise(resolve => setTimeout(() => resolve({ blocked: true, items: [] }), 9000))]);
+  const settled = await Promise.allSettled([timeout(readYouTubeSearch(built.query)), timeout(readDailymotionSearch(built.query))]);
+  const brandKey = videoNormText(built.brand).replace(/[^a-z0-9]/g, "");
+  const scored = [];
+  settled.forEach(result => {
+    if (result.status !== "fulfilled") return;
+    (result.value.items || []).forEach(item => {
+      const title = videoNormText(item.title), channel = videoNormText(item.channel);
+      const digits = String(item.title || "").replace(/[^\d]/g, "");
+      let score = 0;
+      if (built.codes.some(code => digits.indexOf(code) !== -1)) score += 5;
+      if (brandKey && (title.replace(/[^a-z0-9]/g, "").indexOf(brandKey) !== -1 || channel.replace(/[^a-z0-9]/g, "").indexOf(brandKey) !== -1)) score += 3;
+      built.english.forEach(word => { if (title.indexOf(word.split(" ")[0]) !== -1) score += 1; });
+      /* من غير ماركة ولا كود موديل في العنوان، الفيديو ممكن يكون لمنتج تاني خالص: ما نعرضوش. */
+      if (score >= 3) scored.push(Object.assign({}, item, { score: score, saved: false }));
+    });
+  });
+  scored.sort((a, b) => b.score - a.score);
+  const seen = new Set();
+  const videos = [];
+  [saved].concat(scored).forEach(item => {
+    if (!item) return;
+    const key = item.platform + ":" + (item.id || item.url);
+    if (seen.has(key) || videos.length >= 6) return;
+    seen.add(key);
+    const copy = Object.assign({}, item); delete copy.score;
+    videos.push(copy);
+  });
+  const q = encodeURIComponent(built.socialQuery);
+  const payload = {
+    id: product.id, query: built.query, videos: videos,
+    searchLinks: [
+      { platform: "youtube", label: "يوتيوب", url: "https://www.youtube.com/results?search_query=" + q },
+      { platform: "tiktok", label: "تيك توك", url: "https://www.tiktok.com/search?q=" + q },
+      { platform: "facebook", label: "فيسبوك", url: "https://www.facebook.com/search/videos?q=" + q },
+      { platform: "instagram", label: "إنستجرام", url: "https://www.instagram.com/explore/search/keyword/?q=" + q },
+      { platform: "dailymotion", label: "ديلي موشن", url: "https://www.dailymotion.com/search/" + q + "/videos" }
+    ]
+  };
+  const response = new Response(JSON.stringify(payload), { status: 200, headers: {
+    "content-type": "application/json; charset=utf-8",
+    "cache-control": "public, max-age=86400, s-maxage=604800"
+  }});
+  try { await cache.put(cacheKey, response.clone()); } catch (_) {}
+  return response;
+}
+
 async function handleAdminMarket(request, env) {
   const auth = await adminEmailFromRequest(request);
   if (auth.error) return visitJson({ error: auth.error }, auth.status || 401, request);
@@ -7421,6 +7566,7 @@ async function serveStore(request, env, ctx) {
     if (url.pathname === "/api/admin/order-status") return handleAdminOrderStatus(request, env);
     if (url.pathname === "/api/admin/order") return handleAdminOrderDelete(request, env);
     if (url.pathname === "/api/admin/onesignal-key") return handleOneSignalKey(request, env);
+    if (url.pathname === "/api/product-videos") return handleProductVideos(request, env, url);
     if (url.pathname === "/api/product-view-count") return handleProductViewCount(request, env);
     if (url.pathname === "/api/bundle-signals") return handleBundleSignals(request, env);
     if (url.pathname === "/api/admin/discount-codes") return handleAdminDiscountCodes(request, env);
