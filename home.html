@@ -16,8 +16,8 @@
   if(entered||fromSite){try{sessionStorage.setItem("aldawly-entered","1");}catch(_){}return;}
   if(bare)location.replace("/?v=first1");
 }catch(_){}})();</script>
-<style id="aldawly-nocopy-style">html,body,body *:not(input):not(textarea):not(select):not([contenteditable="true"]){-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default!important}img,a{-webkit-user-drag:none!important;user-drag:none!important}</style>
-<script id="aldawly-nocopy">(function(){var allow=function(t){return !!(t&&t.closest&&t.closest('input,textarea,select,[contenteditable="true"]'))};var note=function(){try{toast('النسخ مش متاح من الموقع 🔒')}catch(_){}};var block=function(e){if(allow(e.target))return;e.preventDefault();e.stopPropagation();if(e.clipboardData){try{e.clipboardData.setData('text/plain','')}catch(_){}}if(e.type==='copy'||e.type==='cut'||e.type==='contextmenu')note();return false};['copy','cut','contextmenu','selectstart','dragstart'].forEach(function(ev){document.addEventListener(ev,block,true);window.addEventListener(ev,block,true)});document.oncopy=block;document.oncut=block;document.oncontextmenu=block;document.onselectstart=block;document.ondragstart=block;document.addEventListener('keydown',function(e){if(allow(e.target))return;var k=(e.key||'').toLowerCase();if((e.ctrlKey||e.metaKey)&&['c','x','a'].indexOf(k)>-1){e.preventDefault();e.stopPropagation();note()}},true);document.addEventListener('selectionchange',function(){var s=window.getSelection&&window.getSelection();if(s&&s.rangeCount&&!s.isCollapsed&&!allow(s.anchorNode&&s.anchorNode.parentElement)){try{s.removeAllRanges()}catch(_){}}});var lockImgs=function(){document.querySelectorAll('img:not([draggable="false"])').forEach(function(i){i.draggable=false;i.setAttribute('draggable','false')})};document.addEventListener('DOMContentLoaded',lockImgs);new MutationObserver(lockImgs).observe(document.documentElement,{childList:true,subtree:true})})();</script>
+<style id="aldawly-nocopy-style">html,body,body *:not(input):not(textarea):not(select):not([contenteditable="true"]):not(.numInline):not(.num){-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}input,textarea,select,[contenteditable="true"],.numInline,.payCard .num,.spec span{-webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default!important}img,a{-webkit-user-drag:none!important;user-drag:none!important}</style>
+<script id="aldawly-nocopy">(function(){var allow=function(t){return !!(t&&t.closest&&t.closest('input,textarea,select,[contenteditable="true"],.numInline,.payCard .num,.spec span'))};var note=function(){try{toast('النسخ مش متاح من الموقع 🔒')}catch(_){}};var block=function(e){if(allow(e.target))return;e.preventDefault();e.stopPropagation();if(e.clipboardData){try{e.clipboardData.setData('text/plain','')}catch(_){}}if(e.type==='copy'||e.type==='cut'||e.type==='contextmenu')note();return false};['copy','cut','contextmenu','selectstart','dragstart'].forEach(function(ev){document.addEventListener(ev,block,true);window.addEventListener(ev,block,true)});document.oncopy=block;document.oncut=block;document.oncontextmenu=block;document.onselectstart=block;document.ondragstart=block;document.addEventListener('keydown',function(e){if(allow(e.target))return;var k=(e.key||'').toLowerCase();if((e.ctrlKey||e.metaKey)&&['c','x','a'].indexOf(k)>-1){e.preventDefault();e.stopPropagation();note()}},true);document.addEventListener('selectionchange',function(){var s=window.getSelection&&window.getSelection();if(s&&s.rangeCount&&!s.isCollapsed&&!allow(s.anchorNode&&s.anchorNode.parentElement)){try{s.removeAllRanges()}catch(_){}}});var lockImgs=function(){document.querySelectorAll('img:not([draggable="false"])').forEach(function(i){i.draggable=false;i.setAttribute('draggable','false')})};document.addEventListener('DOMContentLoaded',lockImgs);new MutationObserver(lockImgs).observe(document.documentElement,{childList:true,subtree:true})})();</script>
 <meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="https://aldawly.dpdns.org/home.html">
 <meta property="og:type" content="website">
@@ -200,7 +200,7 @@ html[lang=en] .autoTrack .pcard{direction:ltr}
 @media(max-width:640px){.autoTrack{gap:10px;padding-bottom:12px}.autoTrack .pcard{flex-basis:min(210px,58vw)}}
 @media(prefers-reduced-motion:reduce){.autoMove{overflow-x:auto}.autoTrack{animation:none}}
 @keyframes offerMove{to{transform:translateX(calc(-50% - 8px))}}
-@media(prefers-reduced-motion:reduce){.offerMove{overflow-x:auto}.offerTrack{animation:none}.offerDup{display:none}}
+@media(prefers-reduced-motion:reduce){.offerMove,.marquee{overflow-x:auto}.offerTrack,.mtrack{animation:none}.offerDup{display:none}}
 .pcard{position:relative;overflow:hidden;border-radius:30px;border:1px solid #ffffffcc;background:#fff;box-shadow:0 16px 40px #10182010;transition:.35s;display:flex;flex-direction:column}
 .pcard:hover{transform:translateY(-7px);box-shadow:0 32px 60px #1018201f}
 .pimg{position:relative;width:100%;aspect-ratio:1/1;flex:none;background:radial-gradient(420px 240px at 50% 0%,#ffffff,transparent),linear-gradient(160deg,#f2f5f7,#dde7ed);display:grid;place-items:center;overflow:hidden}
@@ -293,7 +293,7 @@ select.sel{padding:0 18px;min-height:52px;border-radius:999px;background:#fff;bo
 .footLinks{display:flex;gap:9px;flex-wrap:wrap;justify-content:center;margin:20px 0 4px}.footLinks a{padding:9px 17px;border-radius:999px;border:1px solid #ffffff33;background:#ffffff14;font-size:13.5px;font-weight:900;color:#fff}.footLinks a:hover{background:var(--red);border-color:transparent}
 .offerTag{display:inline-flex;padding:7px 15px;border-radius:999px;background:linear-gradient(90deg,var(--red),#ff7a45);color:#fff;font-size:12.5px;font-weight:950;letter-spacing:.08em;margin-inline-start:8px;vertical-align:middle}
 .toast{position:fixed;z-index:120;bottom:98px;inset-inline-start:50%;transform:translate(50%,20px);max-width:calc(100vw - 32px);padding:14px 24px;border-radius:24px;background:#0f2c1e;border:1px solid #2ecc7166;color:#c9f2dd;font-weight:900;font-size:14.5px;line-height:1.7;text-align:center;opacity:0;pointer-events:none;transition:.35s;box-shadow:0 22px 44px #00000055}
-.toast.show{opacity:1;transform:translate(50%,0)}.toast[hidden]{display:none}
+.toast.show{opacity:1;transform:translate(50%,0)}html[lang=en] .toast{transform:translate(-50%,20px)}html[lang=en] .toast.show{transform:translate(-50%,0)}.srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.toast[hidden]{display:none}
 .modal{position:fixed;z-index:110;inset:0;display:none;place-items:center;padding:18px;background:#10182088;backdrop-filter:blur(8px)}
 .modal.open{display:grid}
 .modalBox{width:min(820px,100%);max-height:92vh;overflow:auto;border-radius:34px;background:#fff;box-shadow:0 40px 90px #00000066;padding:26px;position:relative;animation:pop .35s cubic-bezier(.2,.9,.3,1.2)}
@@ -384,7 +384,7 @@ select.sel{padding:0 18px;min-height:52px;border-radius:999px;background:#fff;bo
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <script>
 const WA='201024787222';
-let P=[],curCat='',curBrand='',query='',sortBy='featured',showN=24,heroIdx=0,heroTimer=null,lastHash=null,searchT=null;
+let P=[],curCat='',curBrand='',query='',sortBy='featured',showN=24,heroIdx=0,heroTimer=null,lastHash=null,searchT=null,heroListG=[],heroPaused=false;
 let checkoutStep=1,payMethod='instapay',proofFile=null,proofUrl='',pendingOrder=null;
 let customer=(()=>{try{return JSON.parse(localStorage.getItem('dawly-modern-customer')||'{}')}catch(e){return{}}})();
 if(!customer||typeof customer!=='object'||Array.isArray(customer))customer={};
@@ -393,7 +393,7 @@ const safeParse=(k,f)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');
 let favs=new Set((Array.isArray(safeParse('dawly-modern-favs',safeParse('modern-preview-favs',[])))?safeParse('dawly-modern-favs',safeParse('modern-preview-favs',[])):[]).map(Number).filter(Boolean));
 let cart=(()=>{const out={};const add=(id,q)=>{q=Math.floor(+q);if(id!=null&&q>0)out[id]=Math.min(99,(out[id]||0)+q)};
  try{const dev=localStorage.getItem('dawly_cart_device_v1');const raw=localStorage.getItem(dev?'dawly_cart_v3_'+dev:'dawly_cart_v3_default');const arr=raw?JSON.parse(raw):null;
-  if(Array.isArray(arr)&&arr.length){arr.forEach(l=>{if(l)add(l.id,l.qty)});return out}}catch(e){}
+  if(Array.isArray(arr)){arr.forEach(l=>{if(l)add(l.id,l.qty)});return out}}catch(e){}
  const c=safeParse('dawly-modern-cart',safeParse('modern-preview-cart',{}));
  if(c&&typeof c==='object'&&!Array.isArray(c))Object.entries(c).forEach(([id,q])=>add(id,q));return out})();
 let recent=(Array.isArray(safeParse('dawly-modern-recent',safeParse('modern-preview-recent',[])))?safeParse('dawly-modern-recent',safeParse('modern-preview-recent',[])):[]).map(Number).filter(Boolean);
@@ -422,7 +422,7 @@ window.imgFallback=(img,t,f)=>{const cur=img.currentSrc||img.src||'';
  else img.outerHTML='<span class="noimg"><b>🔧</b>الصورة قريبًا</span>'};
 function imgTag(p,cls){const t=thumb(p);if(!t)return '<span class="noimg"><b>🔧</b>الصورة قريبًا</span>';
  return `<img ${cls?'class="'+cls+'"':''} loading="lazy" decoding="async" src="${t}" srcset="${t} 320w, ${full(p)} 700w" sizes="(max-width:640px) 46vw, (max-width:1060px) 31vw, 300px" alt="${esc(cleanText(p.name))}" onerror="imgFallback(this,'${t}','${full(p)}')">`;}
-const catCount=k=>P.filter(p=>p.catGroup===k).length;
+const catCount=k=>P.filter(p=>p.catGroup===k||p.cat===k).length;
 const catRep=k=>{const c=CATS.find(x=>x.key===k);const r=c&&byId(c.rep);return (r&&r.catGroup===k&&imgId(r))?r:(P.find(p=>p.catGroup===k&&p.featured&&imgId(p))||P.find(p=>p.catGroup===k&&imgId(p)))};
 const brands=()=>{const m=new Map();P.forEach(p=>{const b=(p.brand||'').trim();if(b)m.set(b,(m.get(b)||0)+1)});return[...m.entries()].sort((a,b)=>b[1]-a[1])};
 const byId=id=>P.find(p=>String(p.id)===String(id));
@@ -440,9 +440,10 @@ window.toggleFav=(e,id)=>{if(e){e.preventDefault();e.stopPropagation()}favs.has(
  document.querySelectorAll('[data-fav-label="'+id+'"]').forEach(b=>{b.textContent=favs.has(id)?'♥ في المفضلة':'♡ المفضلة'});
  if(route()==='favorites')render(false);
  toast(favs.has(id)?'اتضافت للمفضلة ❤️':'اتشالت من المفضلة')};
-window.addCart=(e,id,q)=>{if(e){e.preventDefault();e.stopPropagation()}cart[id]=Math.min(99,(cart[id]||0)+Math.max(1,Math.min(99,q||1)));save();toast('اتضافت للسلة 🛒');
+const cartChanged=()=>{if(checkoutStep>1)checkoutStep=1;pendingOrder=null};
+window.addCart=(e,id,q)=>{if(e){e.preventDefault();e.stopPropagation()}cartChanged();cart[id]=Math.min(99,(cart[id]||0)+Math.max(1,Math.min(99,q||1)));save();toast('اتضافت للسلة 🛒');
  const b=e&&e.currentTarget;if(b&&b.classList.contains('add')){const old=b.textContent;b.textContent='اتضافت ✓';b.classList.add('done');setTimeout(()=>{b.textContent=old;b.classList.remove('done')},1300)}};
-window.setQty=(id,q)=>{if(q<1)delete cart[id];else cart[id]=Math.min(99,q);save();render(false)};
+window.setQty=(id,q)=>{cartChanged();if(q<1)delete cart[id];else cart[id]=Math.min(99,q);save();render(false)};
 window.qtyBtn=(id,q)=>{setQty(id,q);if(q<1)toast('اتشال المنتج من السلة')};
 function waLink(text){return 'https://wa.me/'+WA+'?text='+encodeURIComponent(text)}
 const countAr=(n,one,two,few,many)=>n===1?one:n===2?two:(n>=3&&n<=10?few:many);
@@ -450,12 +451,12 @@ const toolsAr=n=>n===1?'أداة واحدة':n===2?'أداتين':n+' '+countAr(
 const prodsAr=n=>n===1?'منتج واحد':n===2?'منتجان':n+' '+countAr(n,'منتج','منتجان','منتجات','منتجًا');
 const toolsOriginalAr=n=>n===1?'أداة واحدة أصلية':n===2?'أداتان أصليتان':toolsAr(n)+' أصلية';
 const piecesAr=n=>n===1?'قطعة واحدة':n===2?'قطعتان':n+' '+countAr(n,'قطعة','قطعتان','قطع','قطعة');
-const priceNum=v=>{const m=String(v??'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[^0-9.]/g,'');if(!m)return null;const n=parseFloat(m);return isFinite(n)&&n>0?n:null};
+const priceNum=v=>{const t=String(v??'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).trim();if(/\d\s*[-–—]\s*\d/.test(t))return null;const m=t.match(/\d[\d,]*(?:\.\d+)?/);if(!m)return null;const n=parseFloat(m[0].replace(/,/g,''));return isFinite(n)&&n>0?n:null};
 const fmtEGP=n=>'EGP '+Math.round(n).toLocaleString('en-US');
 function priceInfo(p){let b=priceNum(p&&p.price);if(b===null&&String(p&&p.id)==='167')b=1800;if(b===null)return{base:null,now:null,pct:0};
  let pct=Math.max(0,Math.min(90,Number(p.discountPercent)||0));
  if(pct){const now=Date.now();let ok=true;
-  if(p.bulkDiscountStartsAt&&p.bulkDiscountEndsAt){const st=Date.parse(p.bulkDiscountStartsAt),en=Date.parse(p.bulkDiscountEndsAt);if(!isFinite(st)||!isFinite(en)||now<st||now>=en)ok=false}
+  if(p.bulkDiscountStartsAt){const st=Date.parse(p.bulkDiscountStartsAt);if(!isFinite(st)||now<st)ok=false}if(p.bulkDiscountEndsAt){const en=Date.parse(p.bulkDiscountEndsAt);if(!isFinite(en)||now>=en)ok=false}
   if(p.offerTimerEnabled===true){const oe=Date.parse(p.offerEndsAt||'');if(!isFinite(oe)||oe<=now)ok=false}
   if(!ok)pct=0}
  return{base:b,now:pct?Math.round(b*(1-pct/100)):b,pct}}
@@ -480,7 +481,7 @@ function pcard(p,offer){const off=offer===true||isOffer(p);return `<article clas
  <div class="pprice">${priceHTML(p)}${off&&priceInfo(p).now===null?'<span class="offerNote">سعر العرض على واتساب</span>':''}</div>
  <div class="prow"><button type="button" class="add" onclick="addCart(event,${p.id})">ضيف للسلة</button>
  <a class="ask" target="_blank" rel="noopener" href="${waLink(waProductText(p,off))}" aria-label="اسأل واتساب">${WAICON}</a></div></div></article>`}
-window.quickView=(e,id)=>{e.preventDefault();e.stopPropagation();const p=byId(id);if(!p)return;
+let lastFocus=null;window.quickView=(e,id)=>{e.preventDefault();e.stopPropagation();const p=byId(id);if(!p)return;lastFocus=document.activeElement;
  $('#modalBox').innerHTML=`<button class="modalClose" onclick="closeQuick()" aria-label="اقفل">✕</button>
  <div class="qgrid"><div class="qimg">${imgTag(p)}</div>
  <div><span class="kicker"><i></i>${esc(brandName(p.brand)||'الدولي')}، ${esc((CATS.find(c=>c.key===p.catGroup)||{}).name||p.catGroup||'')}</span>
@@ -489,9 +490,9 @@ window.quickView=(e,id)=>{e.preventDefault();e.stopPropagation();const p=byId(id
  ${cleanDesc(p.desc)?`<p style="color:#43535f;line-height:1.9;font-weight:650;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden">${esc(cleanDesc(p.desc))}</p>`:''}
  <div class="dbtns"><button type="button" class="btn red" onclick="addCart(event,${p.id})">ضيف للسلة</button>
  <a class="btn dark" href="#/product/${p.id}" onclick="closeQuick()">شوف التفاصيل</a></div></div></div>`;
- $('#modal').classList.add('open');document.body.style.overflow='hidden'};
-window.closeQuick=()=>{$('#modal').classList.remove('open');document.body.style.overflow=''};
-addEventListener('keydown',e=>{if(e.key==='Escape')closeQuick()});
+ $('#modal').classList.add('open');document.body.style.overflow='hidden';const cb=$('#modalBox .modalClose');if(cb)cb.focus()};
+window.closeQuick=()=>{const m=$('#modal');if(!m.classList.contains('open'))return;m.classList.remove('open');document.body.style.overflow='';if(lastFocus&&lastFocus.focus)lastFocus.focus()};
+addEventListener('keydown',e=>{if(e.key==='Escape')closeQuick();if(e.key==='Tab'&&$('#modal').classList.contains('open')){const f=[...$('#modalBox').querySelectorAll('button,a[href]')].filter(x=>x.offsetParent!==null);if(f.length){const first=f[0],last=f[f.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}}});
 function catCards(){return CATS.map((c,i)=>{return `<a class="card catCard rv" href="#/products?cat=${encodeURIComponent(c.key)}" style="--bg:${c.bg};--glow:${c.glow}">
  <span class="catBg"><img loading="lazy" decoding="async" src="${c.img}" alt="${esc(c.name)}"></span><span class="catShade"></span>
  <span class="catTop"><span class="icon"><svg viewBox="0 0 24 24">${c.icon}</svg></span><span class="num">0${i+1}</span><span class="go">←</span></span>
@@ -515,13 +516,16 @@ window.heroSearch=e=>{e.preventDefault();query=$('#heroQ').value.trim();curCat='
 window.quickSearch=q=>{query=q;curCat='';curBrand='';showN=24;syncProductsHash();products();window.scrollTo({top:0})};
 window.quickCat=k=>{curCat=k;curBrand='';query='';showN=24;syncProductsHash();products();window.scrollTo({top:0})};
 window.clearFilters=()=>{curCat='';curBrand='';query='';sortBy='featured';showN=24;syncProductsHash();products();window.scrollTo({top:0})};
-function startHero(list){clearInterval(heroTimer);if(list.length<2)return;
+function heroShow(i){if(!heroListG.length)return;heroIdx=((i%heroListG.length)+heroListG.length)%heroListG.length;const p=heroListG[heroIdx],img=$('#heroImg');if(!img)return;img.onerror=()=>imgFallback(img,thumb(p),full(p));img.removeAttribute('srcset');img.src=full(p);img.alt=cleanText(p.name);const n=$('#heroName'),l=$('#heroLink'),d=$('#heroDots');if(n)n.textContent=cleanText(p.name);if(l)l.href='#/product/'+p.id;if(d)d.textContent=(heroIdx+1)+' / '+heroListG.length}
+window.heroCtl=a=>{if(a==='toggle'){heroPaused=!heroPaused;const b=document.querySelector('[data-hero-ctl="toggle"]');if(b)b.textContent=heroPaused?'▶':'⏸'}else heroShow(heroIdx+(a==='next'?1:-1))};
+function startHero(list){clearInterval(heroTimer);heroListG=list;if(list.length<2)return;
+ if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  let paused=false;const vis=$('.heroVisual');
  if(vis){vis.addEventListener('mouseenter',()=>paused=true);vis.addEventListener('mouseleave',()=>paused=false);
   vis.addEventListener('focusin',()=>paused=true);vis.addEventListener('focusout',()=>paused=false)}
  const preload=i=>{const q=list[(i+1)%list.length];if(q){const im=new Image();im.src=full(q)}};
  preload(heroIdx);
- heroTimer=setInterval(()=>{if(document.hidden||paused)return;const img=$('#heroImg');if(!img){clearInterval(heroTimer);return}
+ heroTimer=setInterval(()=>{if(document.hidden||paused||heroPaused)return;const img=$('#heroImg');if(!img){clearInterval(heroTimer);return}
   heroIdx=(heroIdx+1)%list.length;const p=list[heroIdx];img.classList.add('fade');
   setTimeout(()=>{img.onerror=()=>imgFallback(img,thumb(p),full(p));img.removeAttribute('srcset');img.src=full(p);img.alt=cleanText(p.name);
    const n=$('#heroName'),l=$('#heroLink'),d=$('#heroDots');
@@ -532,8 +536,8 @@ function startHero(list){clearInterval(heroTimer);if(list.length<2)return;
 <script>
 function offerEnd(){const d=new Date();const end=new Date(d.getFullYear(),d.getMonth(),d.getDate(),23,59,59);
  let add=(6-end.getDay()+7)%7;if(add===0&&d>end)add=7;end.setDate(end.getDate()+add);return end}
-let offerCache=null,offerIds=null;
-function weeklyOffers(n){if(offerCache)return offerCache.slice(0,n||8);
+let offerCache=null,offerIds=null,offerKey='';
+function weeklyOffers(n){if(!P.length)return[];const key=offerEnd().toDateString();if(offerCache&&offerKey===key)return offerCache.slice(0,n||8);offerKey=key;
  const pool=P.filter(p=>imgId(p)&&(p.brand||'').trim()&&(p.desc||'').length>20);const src=(pool.length>=12?pool:P.filter(p=>imgId(p))).slice();
  const end=offerEnd();let seed=end.getFullYear()*10000+(end.getMonth()+1)*100+end.getDate();
  const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648};
@@ -566,7 +570,7 @@ function offersPage(){const list=weeklyOffers(12);
 function home(){const feat=P.filter(p=>p.featured&&imgId(p));const allImg=P.filter(p=>imgId(p));const heroFirst=feat[0]||allImg[0];const heroRest=allImg.filter(p=>!heroFirst||p.id!==heroFirst.id);for(let i=heroRest.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[heroRest[i],heroRest[j]]=[heroRest[j],heroRest[i]]}const heroList=heroFirst?[heroFirst,...heroRest]:heroRest;
  const pricedFirst=P.filter(p=>priceInfo(p).now!==null&&imgId(p));const show=[...pricedFirst,...(feat.length?feat:P)].filter((p,i,a)=>a.findIndex(x=>x.id===p.id)===i).slice(0,10);const hp=heroList[0]||P[0];heroIdx=0;
  const rec=recent.map(byId).filter(Boolean).slice(0,4);
- app.innerHTML=`
+ app.innerHTML=`<h1 class="srOnly">الدولي — عدد أصلية ومستوردة</h1>
  <section class="hero heroSolo">
    <form class="heroSearch" onsubmit="heroSearch(event)">
     <input id="heroQ" type="search" placeholder="دوّر على أداة" aria-label="ابحث عن أداة">
@@ -584,6 +588,7 @@ function home(){const feat=P.filter(p=>p.featured&&imgId(p));const allImg=P.filt
    <div class="heroDots" id="heroDots" aria-label="رقم الصورة">1 / ${heroList.length}</div></div>
   </div>
  </section>
+ <div class="ctlBar" role="group" aria-label="التحكم في صورة المنتجات"><button type="button" onclick="heroCtl('prev')" aria-label="الصورة اللي قبلها">›</button><button type="button" class="play" data-hero-ctl="toggle" onclick="heroCtl('toggle')" aria-label="إيقاف أو تشغيل تقليب الصور">⏸</button><button type="button" onclick="heroCtl('next')" aria-label="الصورة اللي بعدها">‹</button></div>
  ${marquee()}
  <section class="promise rv"><div><b>💬 السعر بيوصلك على واتساب في خلال ٥ دقايق</b><span>اسأل عن أي أداة، وهنرد عليك بالسعر على طول.</span></div><a class="btn green" target="_blank" rel="noopener" href="${waLink('أهلاً الدولي، عاوز أعرف سعر منتج')}">اسأل على واتساب</a></section>
 
@@ -649,9 +654,9 @@ const resolveBrand=v=>{const raw=String(v||'').trim();if(!raw)return'';if(raw===
 window.quickElectric=()=>{curCat='__electric';curBrand='';query='';showN=24;syncProductsHash();products();window.scrollTo({top:0})};
 function filtered(){let list=P.filter(p=>(!curCat||(curCat==='__electric'?(p.catGroup==='العدد الكهربائية'||p.cat==='أجهزة القياس الكهربائية'):(p.catGroup===curCat||p.cat===curCat)))&&(!curBrand||(curBrand==='__none'?!(p.brand||'').trim():(p.brand||'')===curBrand)));
  if(query){const toks=norm(query).split(/\s+/).filter(Boolean);
-  const SYN={'متر':['متر','ميزان'],'ليزر':['ليزر','الليزر','laser'],'الليزر':['ليزر','الليزر','laser'],'بوكليز':['بوكليز','كاليبر','caliper'],'لقم':['لقم','لقمه','سوكت','socket'],'بنسة':['بنسه','بنسة'],'بنسه':['بنسه','بنسة']};
+  const SYN={'متر':['متر'],'ليزر':['ليزر','الليزر','laser'],'الليزر':['ليزر','الليزر','laser'],'بوكليز':['بوكليز','كاليبر','caliper'],'لقم':['لقم','لقمه','سوكت','socket'],'بنسة':['بنسه','بنسة'],'بنسه':['بنسه','بنسة']};
   list=list.filter(p=>{const primary=norm(p.name+' '+(p.brand||'')+' '+(p.cat||'')+' '+(p.catGroup||'')+' '+(p.barcode||''));
-   const hay=toks.length===1?primary+' '+norm(p.desc||''):primary;
+   const hay=primary+' '+norm(p.desc||'');
    return toks.every(t=>{const alts=SYN[t]||[t,t.replace(/^ال/,'')];return alts.some(a=>a&&hay.includes(norm(a)))})})}
  if(query&&sortBy==='featured'){const phrase=norm(query),toks=phrase.split(/\s+/).filter(Boolean);
   const score=p=>{const nm=norm(p.name);return (nm.includes(phrase)?100:0)+toks.filter(t=>nm.includes(t)||nm.includes(t.replace(/^ال/,''))).length*10+(p.featured?1:0)};
@@ -673,7 +678,7 @@ function products(){const list=filtered();const shown=list.slice(0,showN);
  <option value="name" ${sortBy==='name'?'selected':''}>بالاسم</option><option value="new" ${sortBy==='new'?'selected':''}>الأحدث</option></select></div>
  <div class="chips"><button class="chip ${!curCat&&!curBrand?'on':''}" onclick="goCat('')">كل المنتجات <small>${P.length}</small></button>
  ${CATS.map(c=>`<button class="chip ${curCat===c.key?'on':''}" onclick="goCat('${c.key}')">${c.name} <small>${catCount(c.key)}</small></button>`).join('')}
- ${curBrand?`<button class="chip on" onclick="goCat('')">${esc(curBrand==='__none'?'منتجات تانية':brandName(curBrand))} ✕</button>`:''}
+ ${curBrand?`<button class="chip on" onclick="clearBrand()">${esc(curBrand==='__none'?'منتجات تانية':brandName(curBrand))} ✕</button>`:''}
  ${query?`<button class="chip on" onclick="clearQuery()">بحث: ${esc(query)} ✕</button>`:''}</div>
  <section class="pgrid">${shown.length?shown.map(pcard).join(''):'<div class="empty"><b>مفيش منتجات مطابقة</b>جرّب كلمة تانية أو اسألنا على واتساب <span class="numInline">01024787222</span><br><button type="button" class="btn red" style="margin-top:16px" onclick="clearFilters()">امسح البحث والفلاتر</button></div>'}</section>
  ${list.length>showN?`<div style="text-align:center;margin-top:30px"><button class="btn red" onclick="showMore()">شوف منتجات أكتر (${list.length-showN} باقي)</button></div>`:''}
@@ -685,6 +690,7 @@ function products(){const list=filtered();const shown=list.slice(0,showN);
  renderNav('products');reveal()}
 window.goCat=k=>{curCat=k;curBrand='';if(!k)query='';showN=24;syncProductsHash();products();window.scrollTo({top:0})};
 window.clearQuery=()=>{query='';showN=24;syncProductsHash();products()};
+window.clearBrand=()=>{curBrand='';showN=24;syncProductsHash();products()};
 window.showMore=()=>{const y=window.scrollY;showN+=24;products();window.scrollTo(0,y)};
 function product(id){const p=byId(id);if(!p){app.innerHTML='<div class="empty"><b>المنتج مش موجود</b><a href="#/products">ارجع للمنتجات</a></div>'+footer();return}
  recent=[p.id,...recent.filter(x=>x!==p.id)].slice(0,8);localStorage.setItem('dawly-modern-recent',JSON.stringify(recent));
@@ -755,7 +761,7 @@ window.proofChosen=input=>{const f=input.files&&input.files[0];if(!f)return;
 function orderText(items,number){const priced=items.map(x=>({q:x.q,c:priceInfo(x.p)})).filter(x=>x.c.now!==null);
  const known=priced.reduce((a,x)=>a+x.c.now*x.q,0);const allPriced=priced.length===items.length;
  const totalLine=allPriced?'الإجمالي: '+fmtEGP(known):(priced.length?'الإجمالي (المسعّرة): '+fmtEGP(known):'الإجمالي: عند الاستفسار');
- return '🧾 صورة تحويل المقدم\n🛒 طلب '+number+'\n'+items.map((x,i)=>(i+1)+') '+cleanText(x.p.name)+' ×'+x.q).join('\n')+
+ return '🧾 صورة تحويل المقدم\n🛒 طلب '+number+'\n'+items.map((x,i)=>(i+1)+') '+cleanText(x.p.name)+(x.p.barcode?' ('+x.p.barcode+')':'')+' ×'+x.q).join('\n')+'\nالدفع: '+PAY[payMethod].name+
  '\n'+totalLine+'\nالمقدم: 300 جنيه\nالاسم: '+customer.name+'\nالهاتف: '+cleanPhone(customer.phone)+'\nالعنوان: '+customer.address}
 function recordOrder(items,number){const priced=items.map(x=>({q:x.q,c:priceInfo(x.p)})).filter(x=>x.c.now!==null);
  const known=priced.reduce((a,x)=>a+x.c.now*x.q,0);const allPriced=priced.length===items.length;
@@ -764,21 +770,28 @@ function recordOrder(items,number){const priced=items.map(x=>({q:x.q,c:priceInfo
   items:items.map(x=>{const c=priceInfo(x.p);return{name:cleanText(x.p.name),qty:x.q,unitPrice:c.now===null?'عند الاستفسار':fmtEGP(c.now),unitPriceAmount:c.now,
    unitBasePrice:c.base,discountPercent:c.pct,image:imgId(x.p)?location.origin+full(x.p):'',imageId:String(imgId(x.p)||''),code:x.p.barcode||'',brand:x.p.brand||''}}),
   totalText:allPriced?'الإجمالي: '+fmtEGP(known):(priced.length?'الإجمالي (المسعّرة): '+fmtEGP(known):'الإجمالي: عند الاستفسار'),
-  productSubtotal:known,totalIsComplete:allPriced,discountAmount:0,discountSource:'',autoDiscount:0};
+  productSubtotal:known,totalIsComplete:allPriced,discountAmount:Math.round(items.reduce((a,x)=>{const c=priceInfo(x.p);return a+(c.base&&c.now?Math.max(0,c.base-c.now)*x.q:0)},0)),discountSource:'',autoDiscount:0};
  return fetch('/api/order',{method:'POST',keepalive:true,headers:{'content-type':'application/json','accept':'application/json'},body:JSON.stringify(body)})
   .then(r=>r.ok?r.json():null).then(res=>!!(res&&res.ok)).catch(()=>false)}
 function loadImg(src){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=src})}
 async function combinedOrderImage(items){const proof=await loadImg(proofUrl);
- let prod=null;try{prod=await loadImg(full(items[0].p))}catch(e){try{prod=await loadImg(thumb(items[0].p))}catch(_){}}
- const c=document.createElement('canvas');c.width=1080;c.height=prod?1500:1120;const x=c.getContext('2d');
+ const prods=[];for(const x of items){let im=null;try{im=await loadImg(full(x.p))}catch(e){try{im=await loadImg(thumb(x.p))}catch(_){}}prods.push({x,im})}
+ const cols=prods.length>1?2:1,rows=Math.ceil(prods.length/cols),cellH=prods.length>1?430:700;
+ const c=document.createElement('canvas');c.width=1080;c.height=760+rows*cellH+40;const x=c.getContext('2d');
  x.fillStyle='#ffffff';x.fillRect(0,0,c.width,c.height);x.fillStyle='#101820';x.textAlign='center';x.direction='rtl';
- const draw=(im,y,h,label)=>{x.font='900 44px system-ui, Tahoma, Arial';x.fillText(label,540,y+52);
-  const sc=Math.min(960/im.width,(h-90)/im.height),w=im.width*sc,hh=im.height*sc;
-  x.drawImage(im,(1080-w)/2,y+78,w,hh)};
- draw(proof,24,prod?720:1040,'صورة تحويل المقدم');
- if(prod)draw(prod,764,700,'صورة المنتج');
+ x.font='900 44px system-ui, Tahoma, Arial';x.fillText('صورة تحويل المقدم',540,76);
+ const sc=Math.min(960/proof.width,620/proof.height),w=proof.width*sc,hh=proof.height*sc;
+ x.drawImage(proof,(1080-w)/2,96,w,hh);
+ x.fillText(prods.length>1?'صور المنتجات ('+prods.length+')':'صورة المنتج',540,756);
+ prods.forEach((pr,i)=>{const col=i%cols,row=Math.floor(i/cols),cx=cols===1?540:(col===0?810:270),top=776+row*cellH;
+  if(pr.im){const s2=Math.min((cols===1?960:470)/pr.im.width,(cellH-96)/pr.im.height),w2=pr.im.width*s2,h2=pr.im.height*s2;
+   x.drawImage(pr.im,cx-w2/2,top,w2,h2)}
+  x.font='800 30px system-ui, Tahoma, Arial';
+  const label=cleanText(pr.x.p.name)+' ×'+pr.x.q;
+  x.fillText(label.length>34?label.slice(0,34)+'…':label,cx,top+cellH-28)});
  return new Promise(res=>c.toBlob(res,'image/jpeg',.92))}
-window.confirmOrder=async()=>{const items=cartItems();if(!items.length)return;
+let sending=false;window.confirmOrder=async()=>{if(sending)return;const items=cartItems();if(!items.length)return;sending=true;const cbtn=document.querySelector('[data-confirm-order]');if(cbtn){cbtn.disabled=true;cbtn.textContent='بيتبعت…'}try{await confirmOrderInner(items)}finally{sending=false;const b=document.querySelector('[data-confirm-order]');if(b){b.disabled=!proofFile;b.textContent='تأكيد الطلب وإرساله واتساب'}}};
+async function confirmOrderInner(items){
  if(!customerValid(true)){checkoutStep=2;cartPage();reveal();toast('كمّل بياناتك الأول');return}
  if(!proofFile){toast('ضيف صورة تحويل المقدم الأول');return}
  if(!pendingOrder)pendingOrder={number:'DW-'+String(Date.now()).slice(-6)+String(Math.floor(Math.random()*100)).padStart(2,'0'),recorded:null};
@@ -789,12 +802,13 @@ window.confirmOrder=async()=>{const items=cartItems();if(!items.length)return;
  try{const blob=await combinedOrderImage(items);
   if(blob&&navigator.share&&navigator.canShare){const file=new File([blob],'aldawly-order.jpg',{type:'image/jpeg'});
    if(navigator.canShare({files:[file]})){await navigator.share({title:'طلب الدولي رقم '+number,text,files:[file]});
-    if(await recorded){cart={};pendingOrder=null;checkoutStep=1;proofFile=null;if(proofUrl)URL.revokeObjectURL(proofUrl);proofUrl='';save();cartPage();reveal()}
+    await recorded;cart={};pendingOrder=null;checkoutStep=1;proofFile=null;if(proofUrl)URL.revokeObjectURL(proofUrl);proofUrl='';save();cartPage();reveal();
     toast('اتبعت الطلب '+number+' بصورة التحويل والمنتج ✓');return}}
  }catch(e){if(e&&e.name==='AbortError'){toast('لسه ما بعتّش، دوس تأكيد الطلب واختار واتساب');return}}
- window.open(waLink(text),'_blank','noopener');
+ const win=window.open(waLink(text),'_blank','noopener');
+ if(!win){toast('المتصفح منع فتح واتساب، اسمح بالنوافذ المنبثقة ودوس تأكيد تاني');return}
  if(await recorded){cart={};pendingOrder=null;checkoutStep=1;proofFile=null;if(proofUrl)URL.revokeObjectURL(proofUrl);proofUrl='';save();cartPage();reveal()}
- toast('افتح واتساب وابعت الطلب '+number+'، وارفق صورة التحويل اللي اخترتها')};
+ toast('افتح واتساب وابعت الطلب '+number+'، وارفق صورة التحويل اللي اخترتها')}
 window.clearCartAfterOrder=()=>{cart={};pendingOrder=null;checkoutStep=1;proofFile=null;if(proofUrl)URL.revokeObjectURL(proofUrl);proofUrl='';save();cartPage();reveal();toast('اتمسحت السلة')};
 function cartPage(){const items=cartItems();
  if(!items.length)checkoutStep=1;
@@ -829,7 +843,7 @@ function cartPage(){const items=cartItems();
      <a class="mini" target="_blank" rel="noopener" href="${v.link}">رابط الدفع</a></div>`).join('')}
    <label class="proofBox">${proofUrl?`<img src="${proofUrl}" alt="صورة تحويل المقدم">صورة التحويل جاهزة ✓<br><small>اضغط لو عاوز تغيّرها</small>`:'اضغط وضيف صورة تحويل المقدم<br><small>ضيف الصورة قبل تأكيد الطلب</small>'}
     <input type="file" accept="image/*" onchange="proofChosen(this)" aria-label="صورة تحويل المقدم"></label>
-   <button type="button" class="btn green" style="width:100%;margin-top:16px" ${proofFile?'':'disabled'} onclick="confirmOrder()">تأكيد الطلب وإرساله واتساب</button>
+   <button type="button" data-confirm-order class="btn green" style="width:100%;margin-top:16px" ${proofFile?'':'disabled'} onclick="confirmOrder()">تأكيد الطلب وإرساله واتساب</button>
    <button type="button" class="btn" style="width:100%;margin-top:11px" onclick="checkoutGo(2)">رجوع لبياناتك</button>
    <button type="button" class="btn" style="width:100%;margin-top:11px" onclick="clearCartAfterOrder()">مسح السلة بعد الإرسال</button></div>
   <div>${items.map(({p,q})=>`<div class="cartItem"><a class="thumb" href="#/product/${p.id}">${imgTag(p)}</a><div><h3>${esc(cleanText(p.name))}</h3><p>الكمية: ${q} · ${priceHTML(p)}</p></div></div>`).join('')}
@@ -872,13 +886,13 @@ function kitCards(){return KITS.map((kit,i)=>{const items=kitItems(kit);
  <span class="catBg"><img loading="lazy" decoding="async" src="${kit.img}" alt="طقم ${esc(kit.name)}"></span><span class="catShade"></span>
  <span class="kitTop"><span class="icon">${kit.icon}</span><span class="num">0${i+1}</span><span class="go">←</span></span>
  <span class="kitBody"><h3>طقم ${kit.name}</h3><p>${kit.desc}</p><span class="count"><i></i>${piecesAr(items.length)} في الطقم</span></span></a>`}).join('')}
-window.addKit=k=>{const kit=KITS.find(x=>x.k===k);if(!kit)return;kitItems(kit).forEach(p=>{cart[p.id]=Math.min(99,(cart[p.id]||0)+1)});save();toast('اتضاف طقم '+kit.name+' كامل للسلة 🛒')};
+window.addKit=k=>{const kit=KITS.find(x=>x.k===k);if(!kit)return;cartChanged();const items=kitItems(kit);items.forEach(p=>{cart[p.id]=Math.min(99,(cart[p.id]||0)+1)});save();toast(items.length<kit.ids.length?'اتضافت منتجات طقم '+kit.name+' المتاحة للسلة 🛒':'اتضاف طقم '+kit.name+' كامل للسلة 🛒')};
 function kitPage(k){const kit=KITS.find(x=>x.k===k);if(!kit){app.innerHTML='<div class="empty"><b>الطقم مش موجود</b><a href="#/">ارجع للرئيسية</a></div>'+footer();return}
  const items=kitItems(kit);const priced=items.map(priceInfo).filter(c=>c.now!==null);
  const total=priced.length?priced.reduce((a,c)=>a+c.now,0):null;
  const waText='أهلاً الدولي، عاوز أطلب طقم '+kit.name+' كامل:\n'+items.map(p=>'- '+cleanText(p.name)+(priceInfo(p).now!==null?' ('+fmtEGP(priceInfo(p).now)+')':'')).join('\n');
  app.innerHTML=`<div class="secHead rv"><div><span class="kicker"><i></i>أطقم الحرف</span><h2>طقم <em>${kit.name}</em></h2><p>${kit.desc}، ${piecesAr(items.length)} في الطقم.</p>
- ${total!==null?`<p>المعروف سعره من الطقم: <b dir="ltr">${fmtEGP(total)}</b>${priced.length<items.length?'، وباقي الأسعار بتتأكد على واتساب':''}</p>`:'<p>سعر الطقم بيتأكد على واتساب قبل تأكيد الطلب.</p>'}</div></div>
+ ${items.length<kit.ids.length?'<p>بعض منتجات الطقم غير متاحة حاليًا، والمتاح ظاهر تحت.</p>':''}${total!==null?`<p>المعروف سعره من الطقم: <b dir="ltr">${fmtEGP(total)}</b>${priced.length<items.length?'، وباقي الأسعار بتتأكد على واتساب':''}</p>`:'<p>سعر الطقم بيتأكد على واتساب قبل تأكيد الطلب.</p>'}</div></div>
  <div class="heroBtns" style="margin-bottom:22px"><button type="button" class="btn red" onclick="addKit('${kit.k}')">ضيف الطقم كامل للسلة</button>
  <a class="btn green" target="_blank" rel="noopener" href="${waLink(waText)}">اطلب الطقم كامل على واتساب</a></div>
  <section class="pgrid">${items.map(pcard).join('')}</section>${footer()}`}
@@ -920,20 +934,20 @@ function render(scroll=true){closeQuick();const rawHash=location.hash||'#/';
  else if(page==='about')aboutPage();
  else if(!page||page==='home')home();
  else app.innerHTML=`<div class="empty"><b>الصفحة دي مش موجودة</b><a href="#/">ارجع للرئيسية</a> · <a href="#/products">شوف المنتجات</a></div>${footer()}`;
- lastHash=rawHash;
+ lastHash=rawHash;document.title=(page==='product'&&byId(arg)?cleanText(byId(arg).name)+' — الدولي':page==='cart'?'سلة المشتريات — الدولي':page==='offers'?'عروض الأسبوع — الدولي':page==='products'?'المنتجات — الدولي':'الدولي — عدد أصلية ومستوردة');
  const cur=page==='product'?'products':(page||'home');
  renderNav(cur);reveal();if(scroll)window.scrollTo({top:0})}
 addEventListener('hashchange',()=>{if(productsLoaded)render(true)});
-fetch('/products.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})
+renderNav(route()==='product'?'products':route());fetch('/products.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})
  .then(d=>{const raw=Array.isArray(d)?d:(d&&d.products)||[];const seen=new Set();
   P=raw.filter(p=>{if(!p||p.id==null||!p.name||p.hiddenFromStore||p.availability==='unavailable'||seen.has(String(p.id)))return false;
    seen.add(String(p.id));return true});
   Object.keys(cart).forEach(id=>{if(!byId(id))delete cart[id]});favs=new Set([...favs].filter(id=>byId(id)));recent=recent.filter(id=>byId(id));try{localStorage.setItem('dawly-modern-recent',JSON.stringify(recent))}catch(e){}save();productsLoaded=true;render(false)})
- .catch(()=>{app.innerHTML='<div class="empty"><b>معرفناش نحمّل المنتجات</b>حدّث الصفحة أو كلمنا واتساب <span class="numInline">01024787222</span><br><button type="button" class="btn red" style="margin-top:16px" onclick="location.reload()">حدّث الصفحة</button></div>'});
+ .catch(()=>{renderNav(route()==='product'?'products':route());app.innerHTML='<div class="empty"><b>معرفناش نحمّل المنتجات</b>حدّث الصفحة أو كلمنا واتساب <span class="numInline">01024787222</span><br><button type="button" class="btn red" style="margin-top:16px" onclick="location.reload()">حدّث الصفحة</button></div>'});
 fetch('/api/customer-auth/me',{credentials:'same-origin',headers:{'Accept':'application/json'}})
  .then(r=>r.ok?r.json():null)
  .then(data=>{if(data&&data.customer){profile=data.customer;try{localStorage.setItem('dawly-customer-profile',JSON.stringify(profile))}catch(e){}}
-  else if(data){profile=null;try{localStorage.removeItem('dawly-customer-profile')}catch(e){}}
+  else{profile=null;try{localStorage.removeItem('dawly-customer-profile')}catch(e){}}
   if(productsLoaded){renderNav(route()==='product'?'products':route());if(route()==='account')render(false)}})
  .catch(()=>{});
 </script>
@@ -944,16 +958,16 @@ window.voiceSearch=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRe
  const r=new SR();r.lang='ar-EG';r.interimResults=false;
  r.onresult=e=>{const q=e.results[0][0].transcript.trim();const i=document.getElementById('heroQ');if(i)i.value=q;quickSearch(q)};
  r.onerror=()=>toast('معرفناش نسمعك، جرّب تاني');r.start();toast('اتكلم دلوقتي…')};
-const I18N={'خدمات سريعة توصّلك للي محتاجه على طول.':'Quick services that get you what you need.','مختارات تانية':'More Picks','منتجات تعجبك':'You May Like','تعجبك':'You May Like','قيّم تجربتك':'Rate Your Experience','رأيك بيهمنا وبيساعدنا نطوّر الخدمة.':'Your feedback helps us improve.','مش عارف تختار؟ اسأله ويرشح لك الأداة المناسبة.':'Not sure what to choose? Ask and get a recommendation.','فعّل الإشعارات ويوصلك جديد العروض أول بأول.':'Turn on notifications for new offers.','ثبّت الدولي على موبايلك مجانًا من الموقع.':'Install Aldawly on your phone for free.','امسح باركود المنتج واعرف تفاصيله على طول.':'Scan a product barcode for details.','عدد يدوية وكهرباء وهواء من ماركات عالمية أصلية.':'Hand, electric and air tools from original global brands.','طلبك أسهل':'Easy Ordering','كل اللي كان في الموقع القديم، هنا كمان.':'Everything from the old site is here too.','المساعد الذكي':'Smart Assistant','إشعارات العروض':'Offer Notifications','تثبيت التطبيق':'Install App','مسح باركود':'Barcode Scan','قيّم تجربتك':'Rate Your Experience','يوتيوب الدولي':'Aldawly on YouTube','جاهزة للطلب':'Ready to Order','تصفح بسرعة':'Browse Quickly','حسب شغلك':'By Your Job','شغل كهرباء':'Electrical Work','ورشة وميكانيكا':'Workshop and Mechanics','قياس وتشطيب':'Measuring and Finishing','مختارات الدولي':'Aldawly Picks','جاهزة على طول':'Ready Kits','الناس بتدور عليها':'Most Searched','ماركات عالمية':'Global Brands','ليه الدولي؟':'Why Aldawly?','أصلي مضمون':'Guaranteed Original','دفع سهل':'Easy Payment','رد سريع':'Fast Reply','للطلب والاستفسار واتساب':'For orders and questions, WhatsApp','كل أدواتك الأصلية في مكان واحد، وشحن لكل محافظات مصر.':'All your original tools in one place, with shipping across Egypt.','عدد أصلية ومستوردة من ماركات عالمية':'Original imported tools from global brands','شوف شغلنا على يوتيوب، فيديوهات قصيرة للمنتجات.':'Watch our work on YouTube, short product videos.','مرّر يمين وشمال':'Scroll sideways','بتتحرك لوحدها، واسأل على سعر العرض واتساب.':'Moving on its own. Ask for the offer price on WhatsApp.','بتتحرك لوحدها، والتحكم فيها من الشريط الصغير تحتها.':'Moving on its own — control it from the small bar below.','اختار القسم وادخل على منتجاته على طول.':'Pick a category to see its products.','أدوات جاهزة لكل شغلانة.':'Tools ready for every job.','من أكتر الأدوات المطلوبة عندنا.':'Some of our most requested tools.','أطقم كاملة لشغل كل حرفة.':'Complete kits for every trade.','من أكتر الأدوات اللي العملاء بيشوفوها عندنا.':'Tools our customers view most.','ماركات عالمية أصلية عند الدولي.':'Original global brands at Aldawly.','عدد أصلية ومستوردة من ماركات عالمية.':'Original imported tools from global brands.','مقدم تأكيد الطلب 300 جنيه، والباقي عند الاستلام.':'300 EGP order deposit, remainder on delivery.','السعر بيوصلك على واتساب في خلال ٥ دقايق':'Get the price on WhatsApp within 5 minutes','اسأل عن أي أداة، وهنرد عليك بالسعر على طول.':'Ask about any tool and we will reply with the price right away.','خدمات الدولي السريعة':'Aldawly Quick Services','شوف شغلنا على يوتيوب':'Watch our work on YouTube','كل عروض الأسبوع':'All Weekly Offers','كل الماركات':'All Brands','كل المنتجات':'All Products','شوف المنتجات':'Shop Products','شوف الكل':'See All','الأقسام بشكل عصري':'Modern Categories','اختيارات الأسبوع':'Weekly Picks','منتجات مميزة':'Featured Products','الماركات الأصلية':'Original Brands','خدمات الدولي':'Aldawly Services','أطقم الحرف':'Trade Kits','الأكثر مشاهدة':'Most Viewed','اختار حسب حرفتك':'Shop by Trade','شفتها قريب':'Recently Viewed','خدمة تطمنك':'Why Aldawly','عروض الأسبوع':'Weekly Offers','السعر عند الاستفسار':'Price on request','سعر العرض على واتساب':'Offer price on WhatsApp','سعر العرض بيتأكد على واتساب':'Offer price confirmed on WhatsApp','مقدم تأكيد الطلب':'Order confirmation deposit','والباقي عند الاستلام':'remainder on delivery','الباقي عند الاستلام':'remainder on delivery','شحن لكل محافظات مصر':'Shipping to all Egyptian governorates','اسأل على واتساب':'Ask on WhatsApp','ضيف للسلة':'Add to Cart','إنشاء حساب':'Create Account','تسجيل الدخول':'Login','الدعم الفني':'Technical Support','تواصل معنا':'Contact Us','عن الدولي':'About Aldawly','الرئيسية':'Home','المنتجات':'Products','الماركات':'Brands','الأقسام':'Categories','حسابي':'My Account','المفضلة':'Favorites','السلة':'Cart','العروض':'Offers','ابحث':'Search','أهلاً بيك في':'Welcome to','الدولي للعدد الأصلية':'Aldawly Original Tools','منتجات أصلية':'Original products','من الدولي':'from Aldawly','ماركات عالمية مضمونة':'Trusted global brands','أداة أصلية':'original tools','ماركة عالمية':'global brands','300 ج':'300 EGP','خدمات':'Services','اختيارات':'Weekly','الأسبوع':'Picks','بشكل عصري':'Modern','اختار':'Shop by','حسب حرفتك':'Trade','منتجات':'Products','مميزة':'Featured','أطقم':'Trade','الحرف':'Kits','الأكثر':'Most','مشاهدة':'Viewed','الأصلية':'Original','خدمة':'Why','تطمنك':'Aldawly','شفتها':'Recently','قريب':'Viewed','الدولي':'Aldawly'};
+const I18N={'سلة المشتريات':'Shopping Cart','بياناتك':'Your Details','الدفع وصورة التحويل':'Payment and Transfer Proof','تأكيد الطلب وإرساله واتساب':'Confirm and Send on WhatsApp','كمّل للدفع':'Continue to Payment','رجوع للسلة':'Back to Cart','رجوع لبياناتك':'Back to Your Details','انسخ الرقم':'Copy Number','رابط الدفع':'Payment Link','إنستا باي':'InstaPay','فودافون كاش':'Vodafone Cash','الاسم':'Name','رقم الموبايل':'Mobile Number','العنوان':'Address','الكمية':'Quantity','بيانات الطلب':'Order Details','الدفع':'Payment','السلة فاضية':'Your cart is empty','كمّل تسوق':'Continue Shopping','معاينة سريعة':'Quick View','شوف التفاصيل':'View Details','مشاركة':'Share','اسأل على واتساب':'Ask on WhatsApp','خدمات سريعة توصّلك للي محتاجه على طول.':'Quick services that get you what you need.','مختارات تانية':'More Picks','منتجات تعجبك':'You May Like','تعجبك':'You May Like','قيّم تجربتك':'Rate Your Experience','رأيك بيهمنا وبيساعدنا نطوّر الخدمة.':'Your feedback helps us improve.','مش عارف تختار؟ اسأله ويرشح لك الأداة المناسبة.':'Not sure what to choose? Ask and get a recommendation.','فعّل الإشعارات ويوصلك جديد العروض أول بأول.':'Turn on notifications for new offers.','ثبّت الدولي على موبايلك مجانًا من الموقع.':'Install Aldawly on your phone for free.','امسح باركود المنتج واعرف تفاصيله على طول.':'Scan a product barcode for details.','عدد يدوية وكهرباء وهواء من ماركات عالمية أصلية.':'Hand, electric and air tools from original global brands.','طلبك أسهل':'Easy Ordering','كل اللي كان في الموقع القديم، هنا كمان.':'Everything from the old site is here too.','المساعد الذكي':'Smart Assistant','إشعارات العروض':'Offer Notifications','تثبيت التطبيق':'Install App','مسح باركود':'Barcode Scan','قيّم تجربتك':'Rate Your Experience','يوتيوب الدولي':'Aldawly on YouTube','جاهزة للطلب':'Ready to Order','تصفح بسرعة':'Browse Quickly','حسب شغلك':'By Your Job','شغل كهرباء':'Electrical Work','ورشة وميكانيكا':'Workshop and Mechanics','قياس وتشطيب':'Measuring and Finishing','مختارات الدولي':'Aldawly Picks','جاهزة على طول':'Ready Kits','الناس بتدور عليها':'Most Searched','ماركات عالمية':'Global Brands','ليه الدولي؟':'Why Aldawly?','أصلي مضمون':'Guaranteed Original','دفع سهل':'Easy Payment','رد سريع':'Fast Reply','للطلب والاستفسار واتساب':'For orders and questions, WhatsApp','كل أدواتك الأصلية في مكان واحد، وشحن لكل محافظات مصر.':'All your original tools in one place, with shipping across Egypt.','عدد أصلية ومستوردة من ماركات عالمية':'Original imported tools from global brands','شوف شغلنا على يوتيوب، فيديوهات قصيرة للمنتجات.':'Watch our work on YouTube, short product videos.','مرّر يمين وشمال':'Scroll sideways','بتتحرك لوحدها، واسأل على سعر العرض واتساب.':'Moving on its own. Ask for the offer price on WhatsApp.','بتتحرك لوحدها، والتحكم فيها من الشريط الصغير تحتها.':'Moving on its own — control it from the small bar below.','اختار القسم وادخل على منتجاته على طول.':'Pick a category to see its products.','أدوات جاهزة لكل شغلانة.':'Tools ready for every job.','من أكتر الأدوات المطلوبة عندنا.':'Some of our most requested tools.','أطقم كاملة لشغل كل حرفة.':'Complete kits for every trade.','من أكتر الأدوات اللي العملاء بيشوفوها عندنا.':'Tools our customers view most.','ماركات عالمية أصلية عند الدولي.':'Original global brands at Aldawly.','عدد أصلية ومستوردة من ماركات عالمية.':'Original imported tools from global brands.','مقدم تأكيد الطلب 300 جنيه، والباقي عند الاستلام.':'300 EGP order deposit, remainder on delivery.','السعر بيوصلك على واتساب في خلال ٥ دقايق':'Get the price on WhatsApp within 5 minutes','اسأل عن أي أداة، وهنرد عليك بالسعر على طول.':'Ask about any tool and we will reply with the price right away.','خدمات الدولي السريعة':'Aldawly Quick Services','شوف شغلنا على يوتيوب':'Watch our work on YouTube','كل عروض الأسبوع':'All Weekly Offers','كل الماركات':'All Brands','كل المنتجات':'All Products','شوف المنتجات':'Shop Products','شوف الكل':'See All','الأقسام بشكل عصري':'Modern Categories','اختيارات الأسبوع':'Weekly Picks','منتجات مميزة':'Featured Products','الماركات الأصلية':'Original Brands','خدمات الدولي':'Aldawly Services','أطقم الحرف':'Trade Kits','الأكثر مشاهدة':'Most Viewed','اختار حسب حرفتك':'Shop by Trade','شفتها قريب':'Recently Viewed','خدمة تطمنك':'Why Aldawly','عروض الأسبوع':'Weekly Offers','السعر عند الاستفسار':'Price on request','سعر العرض على واتساب':'Offer price on WhatsApp','سعر العرض بيتأكد على واتساب':'Offer price confirmed on WhatsApp','مقدم تأكيد الطلب':'Order confirmation deposit','والباقي عند الاستلام':'remainder on delivery','الباقي عند الاستلام':'remainder on delivery','شحن لكل محافظات مصر':'Shipping to all Egyptian governorates','اسأل على واتساب':'Ask on WhatsApp','ضيف للسلة':'Add to Cart','إنشاء حساب':'Create Account','تسجيل الدخول':'Login','الدعم الفني':'Technical Support','تواصل معنا':'Contact Us','عن الدولي':'About Aldawly','الرئيسية':'Home','المنتجات':'Products','الماركات':'Brands','الأقسام':'Categories','حسابي':'My Account','المفضلة':'Favorites','السلة':'Cart','العروض':'Offers','ابحث':'Search','أهلاً بيك في':'Welcome to','الدولي للعدد الأصلية':'Aldawly Original Tools','منتجات أصلية':'Original products','من الدولي':'from Aldawly','ماركات عالمية مضمونة':'Trusted global brands','أداة أصلية':'original tools','ماركة عالمية':'global brands','300 ج':'300 EGP','خدمات':'Services','اختيارات':'Weekly','الأسبوع':'Picks','بشكل عصري':'Modern','اختار':'Shop by','حسب حرفتك':'Trade','منتجات':'Products','مميزة':'Featured','أطقم':'Trade','الحرف':'Kits','الأكثر':'Most','مشاهدة':'Viewed','الأصلية':'Original','خدمة':'Why','تطمنك':'Aldawly','شفتها':'Recently','قريب':'Viewed','الدولي':'Aldawly'};
 let LANG=localStorage.getItem('aldawly-lang')||'ar';
 function applyLang(){document.documentElement.lang=LANG;document.documentElement.dir=LANG==='en'?'ltr':'rtl';
  const b=document.getElementById('langBtn');if(b)b.textContent=LANG==='en'?'عربي':'EN';
  if(LANG!=='en')return;
  const HEAD_EN={'الماركات الأصلية':'Original <em>Brands</em>','خدمات الدولي':'Aldawly <em>Services</em>','الأقسام بشكل عصري':'Modern <em>Categories</em>','كل المنتجات':'All <em>Products</em>','سلة المشتريات':'Shopping <em>Cart</em>','اتصل بينا':'Contact <em>Us</em>','الدولي، عدد أصلية ومستوردة':'Aldawly, <em>Original Imported Tools</em>','منتجات مشابهة':'Similar <em>Products</em>','أهلاً بيك في الدولي':'Welcome to <em>Aldawly</em>'};
  document.querySelectorAll('h1,h2').forEach(h=>{const t=h.textContent.trim().replace(/\s+/g,' ');if(HEAD_EN[t])h.innerHTML=HEAD_EN[t]});
- const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>['SCRIPT','STYLE'].includes(n.parentNode&&n.parentNode.nodeName)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});let n;
+ const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const pe=n.parentNode;if(!pe||['SCRIPT','STYLE'].includes(pe.nodeName))return NodeFilter.FILTER_REJECT;if(pe.closest&&pe.closest('.pname,.ddesc,.spec,.cartItem,.heroFoot,.dinfo h1,.modalBox h2'))return NodeFilter.FILTER_REJECT;return NodeFilter.FILTER_ACCEPT}});let n;
  const keys=Object.keys(I18N).sort((a,b)=>b.length-a.length);while(n=w.nextNode()){let s=n.nodeValue;for(const k of keys){if(s.includes(k))s=s.split(k).join(I18N[k])}if(s!==n.nodeValue)n.nodeValue=s}document.querySelectorAll('input[placeholder]').forEach(i=>{if(i.placeholder.includes('دوّر'))i.placeholder='Search for a tool…'})}
-window.toggleLang=()=>{LANG=LANG==='en'?'ar':'en';localStorage.setItem('aldawly-lang',LANG);render(false);applyLang()};
+window.toggleLang=()=>{LANG=LANG==='en'?'ar':'en';localStorage.setItem('aldawly-lang',LANG);if(productsLoaded)render(false);applyLang()};
 document.addEventListener('DOMContentLoaded',()=>{const nav=document.getElementById('nav');
  if(nav&&!document.getElementById('langBtn')){const b=document.createElement('button');b.id='langBtn';b.className='langBtn';b.onclick=toggleLang;nav.parentNode.insertBefore(b,nav.nextSibling)}
  applyLang()});
@@ -1076,13 +1090,13 @@ html,body{overflow-x:hidden!important;max-width:100%}
   var half=t.scrollWidth/2||1;
   function mv(ev){var dx=ev.clientX-startX,dy=ev.clientY-startY;if(Math.abs(dx)>6||Math.abs(dy)>6)moved=true;
    if(moved&&Math.abs(dx)>=Math.abs(dy)){box.classList.add('dragging');a.currentTime=((startT-dx/half*dur)%dur+dur)%dur}}
-  function up(ev){document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',up);
+  function up(ev){document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',up);
    box.classList.remove('dragging');
    if(moved){
     var kill=function(c){c.preventDefault();c.stopPropagation()};
     box.addEventListener('click',kill,{capture:true,once:true});
     setTimeout(function(){box.removeEventListener('click',kill,{capture:true})},50)}}
-  document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up);
+  document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up);
  });
  function barOf(box){var sib=box.nextElementSibling;return sib&&sib.classList&&sib.classList.contains('ctlBar')?sib:null}
  document.addEventListener('click',function(e){
