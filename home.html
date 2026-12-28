@@ -970,5 +970,60 @@ const _renderNav=renderNav;renderNav=function(c){_renderNav(c);applyLang()};
  .bottomNav{bottom:8px;inset-inline:8px;gap:4px;padding:6px;border-radius:22px}.bottomNav a{gap:2px;padding:6px 1px;border-radius:16px;font-size:10.5px}.bottomNav svg{width:18px;height:18px}
  .empty{padding:42px 16px;border-radius:22px}.empty b{font-size:19px}.loading{padding:56px 16px}
 }</style>
+<style id="aldawly-mobile-fix">
+/* Mobile fix: no sideways shift, balanced phone sizes. Desktop untouched. */
+html,body{overflow-x:hidden!important;max-width:100%}
+@supports(overflow:clip){html,body{overflow-x:clip!important}}
+@media(max-width:900px){
+ .wrap,.topin,section,.hero,.marquee,.offerMove,.hscroll{max-width:100%}
+ .hero,.grid,.pgrid,.brands,.trade,.serv,.detail,.accountGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .hero,.trade,.detail,.accountGrid{grid-template-columns:minmax(0,1fr)}
+ .serv.servCompact{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .topin{width:100%}
+ .acts{margin-inline-start:auto}
+ .bottomNav{left:8px;right:8px;width:auto;padding-bottom:calc(6px + env(safe-area-inset-bottom))}
+ .bottomNav a{min-width:0}
+ .bottomNav a span,.bottomNav a{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .pname,.card h3,.tcard h3,.secHead h2,.heroFoot b{overflow-wrap:break-word}
+ .prow .add{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .cdBox{min-width:0}
+ .search{min-width:0;flex:1 1 100%}
+ .heroSearch{width:100%}
+ .quick{width:100%}
+}
+@media(max-width:640px){
+ .wrap{padding:14px 12px 104px}
+ .heroSolo .heroVisual,.heroVisual{min-height:338px}
+ .heroMain{inset:52px 14px 80px}
+ .chipA{top:56px}
+ .chipB{bottom:86px}
+ .grid{grid-auto-rows:212px;gap:10px}
+ .card h3{font-size:16.5px;min-height:0}
+ .catBody{padding:14px}
+ .tcard{min-height:164px}
+ .tcard.kitCard{min-height:204px}
+ .pimg,.hscroll .pimg{aspect-ratio:1/.86}
+ .hscroll{grid-auto-columns:minmax(0,62vw)}
+ .offerTrack .pcard{flex-basis:min(220px,62vw)}
+ .secHead{margin:32px 0 14px}
+ .secHead h2{font-size:25px}
+ .offersHero{padding:22px 18px}
+ .offersHero h2{font-size:29px}
+ .marquee{margin-top:16px}
+ .promise{padding:16px}
+ .foot{padding:30px 18px}
+}
+@media(max-width:380px){
+ .logo{font-size:18px}
+ .logo small{letter-spacing:.12em}
+ .act{width:34px;height:34px}
+ .langBtn{padding:6px 8px;font-size:11.5px}
+ .heroSearch button{padding:10px 13px}
+ .grid{grid-auto-rows:198px}
+ .card h3{font-size:15.5px}
+ .pname{font-size:12.5px}
+ .bottomNav a{font-size:10px}
+}
+</style>
 </body>
 </html>
