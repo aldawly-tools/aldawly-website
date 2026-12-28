@@ -4,50 +4,62 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>كاشير الدولي</title>
 <script>if(new URLSearchParams(location.search).get("app")==="cashier"||/DawlyCashierApp/.test(navigator.userAgent))document.documentElement.classList.add("cashier-app");</script>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:#101114;color:#fff}
-  .phone{max-width:560px;margin:auto;padding:14px 14px 170px}
-  .top{background:#e8112d;border-radius:18px;padding:18px;text-align:center;font-size:30px;font-weight:900;box-shadow:0 8px 26px rgba(232,17,45,.35)}
-  .nav{display:flex;gap:8px;margin-top:10px}
+  .phone{max-width:560px;margin:auto;padding:12px 12px 124px}
+  .top{background:#e8112d;border-radius:16px;padding:13px;text-align:center;font-size:26px;font-weight:900;box-shadow:0 8px 26px rgba(232,17,45,.35)}
+  .nav{display:flex;gap:8px;margin-top:8px;justify-content:flex-end}
   html.cashier-app .nav a{display:none}
-  .nav a,.nav button{flex:1;text-align:center;text-decoration:none;border:2px solid #3a3d45;background:#1d1f24;color:#cfd2d8;border-radius:12px;padding:10px 4px;font-size:14.5px;font-weight:800;font-family:inherit;cursor:pointer}
-  .scan{width:100%;border:0;border-radius:18px;background:#00c853;color:#fff;font-size:28px;font-weight:900;padding:24px 10px;margin-top:14px;cursor:pointer;box-shadow:0 8px 26px rgba(0,200,83,.3);font-family:inherit}
+  .nav a,.nav button{text-align:center;text-decoration:none;border:2px solid #3a3d45;background:#1d1f24;color:#cfd2d8;border-radius:11px;padding:8px 14px;font-size:14px;font-weight:800;font-family:inherit;cursor:pointer}
+  .scan{width:100%;border:0;border-radius:16px;background:#00c853;color:#fff;font-size:24px;font-weight:900;padding:18px 10px;margin-top:12px;cursor:pointer;box-shadow:0 8px 26px rgba(0,200,83,.3);font-family:inherit}
   .scan:active{transform:scale(.99)}
-  .scan-sub{text-align:center;color:#cfd2d8;font-size:16px;font-weight:700;margin:12px 0 0}
-  .search{width:100%;border:2px solid #3a3d45;border-radius:16px;background:#1d1f24;color:#fff;padding:17px;font-size:19px;text-align:center;margin-top:14px;font-family:inherit}
+  .scan-sub{text-align:center;color:#cfd2d8;font-size:15px;font-weight:700;margin:9px 0 0;line-height:1.6}
+  .search{width:100%;border:2px solid #3a3d45;border-radius:16px;background:#1d1f24;color:#fff;padding:15px 12px;font-size:18px;text-align:center;margin-top:12px;font-family:inherit}
   .search::placeholder{color:#9aa0ab}
   .search:focus{outline:2px solid #00c853;border-color:transparent}
+  .search-row{display:flex;gap:8px;margin-top:12px}
+  .search-row .search{flex:1;min-width:0;margin-top:0}
+  .code-btn{flex:none;border:0;border-radius:16px;background:#e8112d;color:#fff;padding:0 16px;font-size:16px;font-weight:900;font-family:inherit;cursor:pointer}
   #status{color:#9aa0ab;text-align:center;font-size:14px;margin:10px 0 0;line-height:1.7}
   #status button{border:0;border-radius:10px;background:#26282f;color:#ffd76a;font-weight:900;padding:9px 14px;font-family:inherit;cursor:pointer}
-  .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .tiles{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
   .tile{border:2px solid #2c2f36;border-radius:16px;background:#1d1f24;color:#fff;padding:12px;text-align:right;cursor:pointer;font-family:inherit}
   .tile:active{border-color:#00c853}
-  .tile img{width:100%;height:86px;object-fit:contain;background:#fff;border-radius:10px;margin-bottom:8px}
-  .tile .noimg{height:86px;border-radius:10px;background:#2c2f36;display:flex;align-items:center;justify-content:center;font-size:34px;margin-bottom:8px}
-  .tile .n{font-weight:800;font-size:15px;line-height:1.45;min-height:44px}
+  .tile img{width:100%;height:64px;object-fit:contain;background:#fff;border-radius:10px;margin-bottom:7px}
+  .tile .noimg{height:64px;border-radius:10px;background:#2c2f36;display:flex;align-items:center;justify-content:center;font-size:30px;margin-bottom:7px}
+  .tile .n{font-weight:800;font-size:14.5px;line-height:1.4}
   .tile .c{color:#9aa0ab;font-size:12.5px;margin-top:3px}
   .tile .p{color:#00e676;font-weight:900;font-size:15px;margin-top:5px}
   .inv{background:#1d1f24;border:2px solid #2c2f36;border-radius:18px;padding:6px 16px;margin-top:16px}
   .inv h2{margin:14px 0 4px;font-size:21px}
   .empty{color:#9aa0ab;text-align:center;padding:20px 8px;font-size:16.5px;line-height:1.7}
-  .line{display:flex;align-items:center;gap:10px;padding:14px 0;border-bottom:1.5px solid #2c2f36}
+  .line{padding:14px 0;border-bottom:1.5px solid #2c2f36}
   .line:last-of-type{border-bottom:0}
+  .line-head{display:flex;align-items:flex-start;gap:8px}
   .line .n{flex:1;font-weight:800;font-size:16.5px;line-height:1.45}
-  .line .meta{color:#9aa0ab;font-size:13.5px;font-weight:700;margin-top:3px}
-  .line .meta input{width:64px;border:1.5px solid #3a3d45;border-radius:8px;background:#26282f;color:#fff;padding:4px 6px;font-size:13.5px;text-align:center;font-family:inherit}
+  .line .meta{color:#9aa0ab;font-size:13px;font-weight:700;margin-top:3px}
+  .line-controls{display:grid;grid-template-columns:minmax(118px,1fr) auto auto;align-items:end;gap:10px;margin-top:11px}
+  .line-controls label{color:#9aa0ab;font-size:12.5px;font-weight:800;display:block;margin-bottom:5px}
+  .price-input{width:100%;min-width:0;border:2px solid #00c853;border-radius:12px;background:#101114;color:#ffd600;padding:11px 8px;font-size:20px;font-weight:900;text-align:center;font-family:inherit}
+  .price-input.need{border-color:#e8112d;background:#2b0d12}
   .line .q{display:flex;align-items:center;gap:5px}
-  .line .q button{width:36px;height:36px;border-radius:10px;border:2px solid #3a3d45;background:#26282f;color:#fff;font-size:19px;font-weight:900;cursor:pointer}
-  .line .q b{min-width:22px;text-align:center}
-  .line .t{color:#00e676;font-weight:900;font-size:17px;white-space:nowrap}
+  .line .q button{width:38px;height:44px;border-radius:10px;border:2px solid #3a3d45;background:#26282f;color:#fff;font-size:20px;font-weight:900;cursor:pointer}
+  .line .q b{min-width:24px;text-align:center;font-size:17px}
+  .line .t{color:#00e676;font-weight:900;font-size:17px;white-space:nowrap;padding-bottom:11px}
   .line .x{border:0;background:none;color:#ff5252;font-size:20px;cursor:pointer;padding:2px}
-  .extra{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:14px 0 4px}
+  .stock-row{display:flex;align-items:center;gap:8px;color:#9aa0ab;font-size:13px;font-weight:700;margin-top:9px}
+  .stock-row input{width:72px;border:1.5px solid #3a3d45;border-radius:9px;background:#26282f;color:#fff;padding:7px 6px;font-size:14px;text-align:center;font-family:inherit}
+  .extra{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:8px;margin:14px 0 4px}
   .extra label{color:#9aa0ab;font-size:13px;font-weight:700;display:block;margin-bottom:5px;text-align:center}
-  .extra input,.extra select{width:100%;border:2px solid #3a3d45;border-radius:12px;background:#26282f;color:#fff;padding:11px 6px;font-size:16px;text-align:center;font-family:inherit}
+  .extra input,.extra select{width:100%;min-width:0;border:2px solid #3a3d45;border-radius:12px;background:#26282f;color:#fff;padding:11px 5px;font-size:16px;text-align:center;font-family:inherit}
   .extra .disc{display:flex;gap:5px}
-  .extra .disc select{width:62px;flex:none}
+  .extra .disc select{width:54px;flex:none}
   .grand{display:flex;justify-content:space-between;align-items:center;border-top:2px solid #3a3d45;margin-top:12px;padding:16px 0;font-size:22px;font-weight:900}
   .grand b{color:#ffd600;font-size:27px}
   .rest{color:#cfd2d8;font-size:15px;text-align:center;padding-bottom:14px;line-height:1.8}
@@ -68,12 +80,13 @@
   .sale-row>b{color:#00e676;white-space:nowrap}
   .sale-actions{display:flex;gap:6px}
   .sale-actions button{border:2px solid #3a3d45;background:#26282f;color:#fff;border-radius:10px;padding:8px 10px;font-weight:800;font-family:inherit;cursor:pointer}
-  .bar{position:fixed;inset-inline:0;bottom:0;background:rgba(16,17,20,.96);border-top:2px solid #2c2f36;padding:12px 14px calc(12px + env(safe-area-inset-bottom));z-index:30}
+  .bar{position:fixed;inset-inline:0;bottom:0;background:rgba(16,17,20,.97);border-top:2px solid #2c2f36;padding:9px 12px calc(9px + env(safe-area-inset-bottom));z-index:30}
   .bar-in{max-width:560px;margin:auto}
-  .save{width:100%;border:0;border-radius:18px;background:#e8112d;color:#fff;font-size:25px;font-weight:900;padding:20px;cursor:pointer;font-family:inherit}
+  .save{width:100%;border:0;border-radius:15px;background:#e8112d;color:#fff;font-size:21px;font-weight:900;padding:15px 10px;cursor:pointer;font-family:inherit}
   .save:disabled{background:#3a3d45;color:#9aa0ab}
-  .after{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:10px}
-  .after button{border:0;border-radius:14px;background:#26282f;color:#fff;font-size:16.5px;font-weight:800;padding:15px 4px;cursor:pointer;font-family:inherit}
+  .after{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}
+  .after[hidden]{display:none}
+  .after button{border:0;border-radius:12px;background:#26282f;color:#fff;font-size:14.5px;font-weight:800;padding:11px 3px;cursor:pointer;font-family:inherit;white-space:nowrap}
   .sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:40;display:none}
   .sheet{position:fixed;inset-inline:0;bottom:0;z-index:41;background:#1d1f24;border-top:3px solid #00c853;border-radius:24px 24px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));display:none;max-width:560px;margin:auto}
   .sheet.open,.sheet-bg.open{display:block}
@@ -92,7 +105,7 @@
   .sheet .qty2 b{min-width:26px;text-align:center;font-size:19px}
   .sheet .ok{flex:1;border:0;border-radius:14px;background:#00c853;color:#fff;font-size:21px;font-weight:900;padding:17px;cursor:pointer;font-family:inherit}
   .sheet .cancel{width:100%;border:0;background:none;color:#9aa0ab;font-weight:800;font-size:15.5px;padding:13px;cursor:pointer;font-family:inherit}
-  #toast{position:fixed;inset-inline:14px;top:16px;z-index:60;background:#fff;color:#101114;border-radius:14px;padding:15px 16px;font-size:16.5px;font-weight:800;text-align:center;opacity:0;pointer-events:none;transition:.25s;max-width:540px;margin:auto;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+  #toast{position:fixed;inset-inline:14px;bottom:calc(122px + env(safe-area-inset-bottom));z-index:60;background:#fff;color:#101114;border-radius:13px;padding:12px 14px;font-size:15.5px;font-weight:800;text-align:center;opacity:0;pointer-events:none;transition:.25s;max-width:540px;margin:auto;box-shadow:0 10px 30px rgba(0,0,0,.5)}
   #toast.show{opacity:1}
   #toast.err{background:#e8112d;color:#fff}
   .login-card{background:#1d1f24;border:2px solid #2c2f36;border-radius:18px;padding:22px 18px;margin-top:16px}
@@ -140,10 +153,10 @@
 
 <div class="bar" id="bottomBar" hidden><div class="bar-in">
   <button class="save" id="saveBtn" type="button" disabled>حفظ الفاتورة</button>
-  <div class="after">
-    <button type="button" id="print58Btn">🖨️ طباعة 58مم</button>
-    <button type="button" id="printA4Btn">🖨️ طباعة A4</button>
-    <button type="button" id="waBtn">💬 واتساب العميل</button>
+  <div class="after" id="afterRow" hidden>
+    <button type="button" id="print58Btn">🖨️ 58مم</button>
+    <button type="button" id="printA4Btn">🖨️ A4</button>
+    <button type="button" id="waBtn">💬 واتساب</button>
   </div>
 </div></div>
 
@@ -291,7 +304,7 @@ function loadDraft() {
   try {
     const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null");
     if (!d) return;
-    if (Array.isArray(d.lines)) state.lines = d.lines.filter(l => l && l.id && Number(l.price) > 0);
+    if (Array.isArray(d.lines)) state.lines = d.lines.filter(l => l && l.id && Number(l.price) >= 0 && Number(l.qty) >= 1);
     if (d.customer) state.customer = Object.assign(state.customer, d.customer);
     state.payMethod = d.payMethod || "cash";
     state.discount = d.discount || ""; state.discountType = d.discountType || "amount";
@@ -356,8 +369,9 @@ function renderApp() {
   $("#bottomBar").hidden = false;
   $("#posView").innerHTML =
     '<button class="scan" id="scanBtn" type="button">📷 امسح بالكاميرا</button>' +
-    '<p class="scan-sub">وجّه الكاميرا على الكود والقطعة هتطلع بسعرها لو متسجل</p>' +
-    '<input class="search" id="q" type="search" placeholder="ابحث بالاسم أو الكود" autocomplete="off">' +
+    '<p class="scan-sub">امسح الكود والقطعة هتنزل في الفاتورة على طول</p>' +
+    '<div class="search-row"><input class="search" id="q" type="search" placeholder="ابحث بالاسم أو الكود" autocomplete="off">' +
+    '<button class="code-btn" id="codeBtn" type="button">افتح الكود</button></div>' +
     '<p id="status">جارٍ تحميل منتجات الدولي…</p>' +
     '<div class="tiles" id="tiles"></div>' +
     '<section class="inv"><h2>الفاتورة</h2><div id="lines"></div>' +
@@ -391,6 +405,7 @@ function bindApp() {
   $("#scanBtn").addEventListener("click", startScan);
   $("#q").addEventListener("input", e => renderTiles(searchProducts(e.target.value)));
   $("#q").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); addByCode(e.target.value); } });
+  $("#codeBtn").addEventListener("click", () => addByCode($("#q").value));
   ["discount", "shipping", "paid"].forEach(id =>
     $("#" + id).addEventListener("input", e => { state[id] = e.target.value; afterChange(); }));
   $("#discountType").addEventListener("change", e => { state.discountType = e.target.value; afterChange(); });
@@ -407,7 +422,7 @@ function bindApp() {
 }
 function searchProducts(query) {
   const toks = norm(query).split(" ").filter(Boolean);
-  if (!toks.length) return state.products.slice(0, 10);
+  if (!toks.length) return [];
   const byCode = matchByCode(state.products, query);
   if (byCode) return [byCode];
   const wanted = extractCode(query).toUpperCase();
@@ -419,7 +434,7 @@ function searchProducts(query) {
       .some(v => String(v || "").trim().toUpperCase() === wanted)) s += 100;
     if (toks.every(t => norm(p.name).includes(t))) s += 40;
     return { p, s };
-  }).filter(Boolean).sort((a, b) => b.s - a.s).slice(0, 24).map(x => x.p);
+  }).filter(Boolean).sort((a, b) => b.s - a.s).slice(0, 12).map(x => x.p);
 }
 function renderTiles(found) {
   const box = $("#tiles");
@@ -431,8 +446,11 @@ function renderTiles(found) {
     return;
   }
   if (!found.length) {
+    const q = $("#q") ? $("#q").value.trim() : "";
     box.innerHTML = '<div class="empty" style="grid-column:1/-1">' +
-      (state.productsState === "loading" ? "جارٍ تحميل المنتجات…" : "مفيش منتج مطابق.<br>جرّب كلمة تانية أو الكود.") + "</div>";
+      (state.productsState === "loading" ? "جارٍ تحميل المنتجات…" :
+       !q ? "الفاتورة تحت جاهزة.<br>امسح الكود أو اكتب اسم القطعة هنا." :
+       "مفيش منتج مطابق.<br>جرّب كلمة تانية أو الكود.") + "</div>";
     return;
   }
   box.innerHTML = found.map(p => {
@@ -441,17 +459,46 @@ function renderTiles(found) {
       (img ? '<img src="' + esc(img) + '" alt="" loading="lazy" onerror="this.outerHTML=\'<div class=noimg>🧰</div>\'">' : '<div class="noimg">🧰</div>') +
       '<div class="n">' + esc(p.name) + "</div>" +
       '<div class="c">' + esc([p.brand, codeOf(p)].filter(Boolean).join(" · ")) + "</div>" +
-      '<div class="p">' + (price != null ? money(price) + " ج" : "السعر منك إنت") + "</div></button>";
+      '<div class="p">' + (price != null ? money(price) + " ج" : "دوس وضيفها للفاتورة") + "</div></button>";
   }).join("");
   box.querySelectorAll("[data-id]").forEach(b => b.addEventListener("click", () => {
     const p = state.products.find(x => String(x.id) === b.dataset.id);
-    if (p) openSheet(p);
+    if (p) addProduct(p);
   }));
 }
+function addProduct(p) {
+  const registered = priceOf(p);
+  let line = state.lines.find(l => l.id === String(p.id));
+  if (line) {
+    line.qty++;
+    if (!(line.price > 0) && registered != null) line.price = registered;
+  } else {
+    line = {
+      id: String(p.id), name: p.name, brand: p.brand || "",
+      barcode: p.barcode || codeOf(p), qty: 1, price: registered != null ? registered : 0,
+      stockKnown: p.stock == null ? null : Number(p.stock), stockEdit: ""
+    };
+    state.lines.push(line);
+  }
+  afterChange();
+  const inv = document.querySelector(".inv");
+  if (inv) inv.scrollIntoView({ block: "start", behavior: "smooth" });
+  const idx = state.lines.indexOf(line);
+  const priceInput = document.querySelector('[data-price="' + idx + '"]');
+  if (!(line.price > 0)) {
+    toast("القطعة نزلت في الفاتورة ✅ اكتب سعر بيعها في الخانة الحمرا.");
+    if (priceInput) setTimeout(() => { priceInput.focus(); priceInput.select(); }, 350);
+  } else {
+    toast("القطعة نزلت في الفاتورة ✅");
+  }
+}
 function addByCode(code) {
-  const product = matchByCode(state.products, code) || searchProducts(code)[0];
-  if (!product) { toast("مفيش منتج بالكود ده.", "err"); return; }
-  openSheet(product);
+  const text = String(code || "").trim();
+  if (!text) { toast("اكتب الكود أو امسحه بالكاميرا.", "err"); return; }
+  if (state.productsState !== "ready") { toast("استنى ثانية، المنتجات لسه بتتحمّل.", "err"); return; }
+  const product = matchByCode(state.products, text);
+  if (!product) { toast("مفيش منتج بالكود ده. راجع الكود أو ابحث بالاسم.", "err"); return; }
+  addProduct(product);
 }
 
 /* ---------- لوحة السعر ---------- */
@@ -510,13 +557,17 @@ function renderLines() {
     box.innerHTML = '<div class="empty">الفاتورة فاضية.<br>امسح كود أو دوس على قطعة فوق.</div>';
   } else {
     box.innerHTML = state.lines.map((l, i) =>
-      '<div class="line"><div class="n">' + esc(l.name) +
-        '<div class="meta">' + money(l.price) + ' ج للقطعة · المخزون قبل البيع ' +
+      '<div class="line"><div class="line-head"><div class="n">' + esc(l.name) +
+        '<div class="meta">' + esc([l.brand, l.barcode].filter(Boolean).join(" · ")) + '</div></div>' +
+        '<button class="x" type="button" data-del="' + i + '" title="شيلها">✕</button></div>' +
+      '<div class="line-controls"><div><label>سعر بيع القطعة</label>' +
+        '<input class="price-input' + (l.price > 0 ? "" : " need") + '" inputmode="decimal" data-price="' + i + '" placeholder="اكتب السعر" value="' + (l.price > 0 ? esc(l.price) : "") + '"></div>' +
+        '<span class="q"><button type="button" data-dec="' + i + '">−</button><b>' + l.qty + '</b><button type="button" data-inc="' + i + '">+</button></span>' +
+        '<span class="t" data-line-total="' + i + '">' + money(round2(l.qty * l.price)) + ' ج</span></div>' +
+      '<div class="stock-row"><span>المخزون قبل البيع</span>' +
         '<input inputmode="numeric" data-stock="' + i + '" placeholder="' + (l.stockKnown == null ? "غير محدد" : "") +
-        '" value="' + esc(l.stockEdit !== "" ? l.stockEdit : (l.stockKnown == null ? "" : l.stockKnown)) + '"></div></div>' +
-      '<span class="q"><button type="button" data-dec="' + i + '">−</button><b>' + l.qty + '</b><button type="button" data-inc="' + i + '">+</button></span>' +
-      '<span class="t">' + money(round2(l.qty * l.price)) + ' ج</span>' +
-      '<button class="x" type="button" data-del="' + i + '" title="شيلها">✕</button></div>'
+        '" value="' + esc(l.stockEdit !== "" ? l.stockEdit : (l.stockKnown == null ? "" : l.stockKnown)) + '">' +
+        '<span>صححه لو الرقم مش حقيقي</span></div></div>'
     ).join("");
     box.querySelectorAll("[data-inc]").forEach(b => b.onclick = () => { state.lines[+b.dataset.inc].qty++; afterChange(); });
     box.querySelectorAll("[data-dec]").forEach(b => b.onclick = () => {
@@ -525,6 +576,14 @@ function renderLines() {
       afterChange();
     });
     box.querySelectorAll("[data-del]").forEach(b => b.onclick = () => { state.lines.splice(+b.dataset.del, 1); afterChange(); });
+    box.querySelectorAll("[data-price]").forEach(inp => inp.addEventListener("input", () => {
+      const i = Number(inp.dataset.price);
+      state.lines[i].price = num(inp.value);
+      inp.classList.toggle("need", !(state.lines[i].price > 0));
+      const totalNode = box.querySelector('[data-line-total="' + i + '"]');
+      if (totalNode) totalNode.textContent = money(round2(state.lines[i].qty * state.lines[i].price)) + " ج";
+      invalidateSaved(); saveDraft(); renderTotals();
+    }));
     box.querySelectorAll("[data-stock]").forEach(inp => inp.addEventListener("input", () => {
       state.lines[Number(inp.dataset.stock)].stockEdit = inp.value.replace(/[^0-9]/g, "");
       saveDraft();
@@ -540,10 +599,14 @@ function renderTotals() {
     (t.discount > 0 ? "المجموع " + money(t.subtotal) + " · خصم " + money(t.discount) + " · " : "") +
     (t.paid ? "المدفوع " + money(t.paid) + " · " +
       (t.remaining > 0 ? "المتبقي على العميل " + money(t.remaining) : "الباقي للعميل " + money(t.change)) + " جنيه" : "");
+  const after = $("#afterRow");
+  if (after) after.hidden = !(state.lines.length || state.lastInvoice);
   if (btn) {
+    const needPrice = state.lines.some(l => !(l.price > 0));
     btn.disabled = !state.lines.length || state.busy;
     btn.textContent = state.busy ? "جارٍ الحفظ…" :
-      state.lastInvoice ? "اتحفظت الفاتورة ✓ " + state.lastInvoice.orderNumber : "حفظ الفاتورة";
+      state.lastInvoice ? "اتحفظت الفاتورة ✓ " + state.lastInvoice.orderNumber :
+      needPrice ? "اكتب سعر البيع الأول" : "حفظ الفاتورة";
   }
 }
 function resetInvoice() {
@@ -564,7 +627,13 @@ async function saveInvoice() {
   if (state.busy) return;
   if (state.lastInvoice) { toast("الفاتورة دي اتحفظت خلاص برقم " + state.lastInvoice.orderNumber + " — دوس «فاتورة جديدة» لبيع جديد.", "err"); return; }
   if (!state.lines.length) { toast("الفاتورة فاضية. ضيف قطعة الأول.", "err"); return; }
-  if (state.lines.some(l => !(l.price > 0) || !(l.qty >= 1))) { toast("في قطعة من غير سعر بيع.", "err"); return; }
+  const needIdx = state.lines.findIndex(l => !(l.price > 0) || !(l.qty >= 1));
+  if (needIdx >= 0) {
+    toast("اكتب سعر بيع القطعة في الخانة الحمرا الأول.", "err");
+    const inp = document.querySelector('[data-price="' + needIdx + '"]');
+    if (inp) { inp.scrollIntoView({ block: "center", behavior: "smooth" }); setTimeout(() => { inp.focus(); inp.select(); }, 300); }
+    return;
+  }
   const t = totals();
   if (state.payMethod === "cod" && t.paid <= 0 && !window.confirm("الدفع عند الاستلام من غير عربون. متأكد؟")) return;
   const short = state.lines.filter(l => {
@@ -674,7 +743,16 @@ function receiptHtml(inv) {
     '<div class="r-tot"><span>المتبقي</span><b>' + money(inv.remaining) + " ج.م</b></div>" +
     '<div class="r-foot">شكرًا لتعاملكم مع الدولي<br>للاستفسار واتساب: ' + SHOP_WHATSAPP + "</div>";
 }
+function blockUnpriced() {
+  const idx = state.lines.findIndex(l => !(l.price > 0));
+  if (idx < 0 || state.lastInvoice) return false;
+  toast("اكتب سعر بيع القطعة الأول.", "err");
+  const inp = document.querySelector('[data-price="' + idx + '"]');
+  if (inp) { inp.scrollIntoView({ block: "center", behavior: "smooth" }); setTimeout(() => inp.focus(), 300); }
+  return true;
+}
 function printReceipt(kind) {
+  if (blockUnpriced()) return;
   const inv = currentInvoiceForPrint();
   if (!inv) { toast("مفيش فاتورة للطباعة. ضيف قطعة الأول.", "err"); return; }
   if (!state.lastInvoice && !window.confirm("الفاتورة لسه ما اتحفظتش. تطبعها كده؟")) return;
@@ -699,6 +777,7 @@ function invoiceText(inv) {
     "الدولي للعدد الأصلية والمستوردة — واتساب " + SHOP_WHATSAPP].filter(Boolean).join("\n");
 }
 function sendWhatsApp() {
+  if (blockUnpriced()) return;
   const inv = currentInvoiceForPrint();
   if (!inv) { toast("مفيش فاتورة. ضيف قطعة الأول.", "err"); return; }
   const phone = whatsappIntl(inv.customerPhone || state.customer.phone);
@@ -883,7 +962,7 @@ async function loadProducts() {
     if (!state.products.length) throw new Error("قائمة المنتجات فاضية");
     state.productsState = "ready";
     const st = $("#status");
-    if (st) st.textContent = "منتجات الدولي جاهزة (" + state.products.length + ") — امسح الكود أو دوس على القطعة.";
+    if (st) st.textContent = "منتجات الدولي جاهزة (" + state.products.length + ") — امسح الكود وهتنزل في الفاتورة.";
   } catch (error) {
     state.productsState = "error";
     state.productsError = error && error.message ? error.message : String(error);
@@ -940,6 +1019,5 @@ async function boot() {
 }
 boot();
 </script>
-<script src="/panel/admin-lang.js?v=adminlang1" defer></script>
 </body>
 </html>
