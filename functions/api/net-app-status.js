@@ -78,7 +78,9 @@ export async function onRequest(context) {
      (5 min) adds only the last 2 hours of history bucketed per minute, which
      is all the chart draws. Today's peaks/average are maintained on the
      status row by the router POST, so they cost no scan at all. */
-  const mode = new URL(request.url).searchParams.get("mode") || "full";
+  /* No mode = an old cached app polling every second: give it the 1-row lite
+     answer so a stale tab cannot burn the quota before it is refreshed. */
+  const mode = new URL(request.url).searchParams.get("mode") || "lite";
   try {
     const row = await env.DB.prepare("SELECT * FROM net_status WHERE id = 1").first();
     if (!row) return json({ waiting: true });
