@@ -23,7 +23,7 @@ img{display:block;max-width:100%}
 .logo{flex:none;font-size:28px;font-weight:950;white-space:nowrap;line-height:1}.logo i{color:var(--red);font-style:normal}
 .logo small{display:block;font-size:10px;font-weight:850;color:var(--mut);letter-spacing:.24em;margin-top:3px}
 .nav{display:flex;gap:3px;margin-inline-start:auto;min-width:0}
-.nav a{max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:9px 10px;border-radius:999px;font-size:14px;font-weight:850;color:#43535f;transition:.25s}
+.nav a{white-space:nowrap;padding:9px 9px;border-radius:999px;font-size:14px;font-weight:850;color:#43535f;transition:.25s}
 .nav a:hover{color:var(--ink);background:#1018200d}.nav a.on{color:#fff;background:linear-gradient(90deg,var(--red),var(--red2));box-shadow:0 10px 24px #e3061340}
 .acts{display:flex;gap:8px;flex:none}
 .act{position:relative;width:44px;height:44px;display:grid;place-items:center;border-radius:15px;background:#fff;border:1px solid var(--line);box-shadow:0 8px 20px #1018200d;transition:.25s}
@@ -437,9 +437,9 @@ function cdParts(){let ms=Math.max(0,offerEnd()-new Date());const d=Math.floor(m
  const h=Math.floor(ms/36e5);ms%=36e5;const m=Math.floor(ms/6e4);ms%=6e4;const sec=Math.floor(ms/1e3);return[d,h,m,sec]}
 const offerEndText=()=>{try{return offerEnd().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})}catch(e){return ''}};
 function offersHero(){const[d,h,m,sec]=cdParts();return `<section class="offersHero rv">
- <span class="kicker"><i></i>عروض أسبوعية من الدولي</span>
+ <span class="kicker"><i></i>لفترة محدودة كل أسبوع</span>
  <h2>عروض الأسبوع</h2>
- <p>مختارات الأسبوع من الأدوات الأصلية — اسأل على سعر العرض على واتساب، ومقدم تأكيد الطلب 300 جنيه والباقي عند الاستلام.</p>
+ <p>أدوات أصلية مختارة للأسبوع ده. سعر العرض بيتأكد على واتساب، ومقدم تأكيد الطلب 300 جنيه والباقي عند الاستلام.</p>
  <div class="countdown"><span class="cdLabel">باقي على نهاية العرض:</span>
  <span class="cdBox"><b id="cdD">${d}</b><span>يوم</span></span>
  <span class="cdBox"><b id="cdH">${h}</b><span>ساعة</span></span>
@@ -451,7 +451,7 @@ let cdTimer=null;function startCountdown(){clearInterval(cdTimer);
   const[d,h,m,sec]=cdParts();a.textContent=d;$('#cdH').textContent=h;$('#cdM').textContent=m;const cs=$('#cdS');if(cs)cs.textContent=sec},1000)}
 function offersPage(){const list=weeklyOffers(12);
  app.innerHTML=`${offersHero()}
- <div class="secHead rv"><div><span class="kicker"><i></i>مختارات الأسبوع</span><h2>أدوات <em>العرض</em></h2><p>ضيف للسلة زي ما هي، أو اسأل على سعر العرض واتساب.</p></div>
+ <div class="secHead rv"><div><span class="kicker"><i></i>جاهزة للطلب</span><h2>اختيارات <em>الأسبوع</em></h2><p>ضيف للسلة زي ما هي، أو اسأل على سعر العرض واتساب.</p></div>
  <a class="more" href="#/products">كل المنتجات ←</a></div>
  <section class="pgrid">${list.map(p=>pcard(p,true)).join('')}</section>
  ${footer()}`;startCountdown()}
@@ -487,7 +487,7 @@ function home(){const feat=P.filter(p=>p.featured&&imgId(p));const heroList=(fea
  </section>
  ${marquee()}
  <div style="height:24px"></div>${offersHero()}
- <div class="secHead rv"><div><span class="kicker"><i></i>مختارات الأسبوع</span><h2>أدوات <em>العرض</em></h2><p>مرّر يمين وشمال — واسأل على سعر العرض واتساب.</p></div>
+ <div class="secHead rv"><div><span class="kicker"><i></i>جاهزة للطلب</span><h2>اختيارات <em>الأسبوع</em></h2><p>مرّر يمين وشمال — واسأل على سعر العرض واتساب.</p></div>
  <a class="more" href="#/offers">كل عروض الأسبوع ←</a></div>
  <section class="hscroll">${weeklyOffers(8).map(p=>pcard(p,true)).join('')}</section>
  <div class="secHead rv"><div><span class="kicker"><i></i>تصفح بسرعة</span><h2>الأقسام <em>بشكل عصري</em></h2><p>اختار القسم وادخل على منتجاته على طول.</p></div>
@@ -596,7 +596,7 @@ window.galImg=(btn,im)=>{document.querySelectorAll('.gthumbs button').forEach(b=
 window.qtyCh=d=>{const n=$('#qtyN');n.textContent=Math.min(99,Math.max(1,+n.textContent+d))};
 function brandsPage(){const noBrand=P.filter(p=>!(p.brand||'').trim()).length;
  app.innerHTML=`<span class="kicker"><i></i>ماركات عالمية</span>
- <h1>الماركات <em>الأصلية</em></h1><p class="sub">${brands().length} ماركة عالمية أصلية عند الدولي — ${toolsAr(P.length)} في الكتالوج كله.</p><div style="height:26px"></div>
+ <h1>الماركات <em>الأصلية</em></h1><p class="sub">${brands().length} ${countAr(brands().length,'ماركة','ماركتان','ماركات','ماركة')} عالمية أصلية عند الدولي — ${toolsAr(P.length)} في الكتالوج كله.</p><div style="height:26px"></div>
  <section class="brands">${brandCards()}${noBrand?`<a class="bcard rv" href="#/products?brand=__none"><div class="blogo"><b>الدولي</b></div><h3>منتجات تانية</h3><p>${prodsAr(noBrand)} من غير ماركة مكتوبة</p><span class="count"><i></i>شوف المنتجات</span></a>`:''}</section>${footer()}`}
 function favorites(){const list=P.filter(p=>favs.has(p.id));
  app.innerHTML=`<span class="kicker"><i></i>اختياراتك</span><h1>المفضلة <em>♥</em></h1>
@@ -667,7 +667,7 @@ function cartPage(){const items=cartItems();
    <div><a href="#/product/${p.id}"><h3>${esc(cleanText(p.name))}</h3></a><p>${esc(p.price||'السعر عند الاستفسار')}</p>
    <span class="qty" style="margin-top:10px"><button type="button" onclick="qtyBtn(${p.id},${q-1})" aria-label="قلل">−</button><b>${q}</b><button type="button" onclick="setQty(${p.id},${q+1})" aria-label="زوّد">+</button></span></div>
    <button type="button" class="del" onclick="qtyBtn(${p.id},0)" aria-label="شيل">✕</button></div>`).join('')}</div>
-  <div class="sum">${stepsHtml()}<h3>سلة المشتريات</h3>
+  <div class="sum">${stepsHtml()}<h3>سلة المشتريات</h3><p style="margin:0 0 16px;color:#43535f;font-weight:800;line-height:1.9">${piecesAr(count)} في السلة. السعر النهائي بيتأكد على واتساب قبل تأكيد الطلب.</p>
    <div class="deposit" style="margin:0 0 18px"><small>مقدم تأكيد الطلب</small><b>300 جنيه</b><span>مقدم ثابت مهما كان عدد المنتجات، والباقي عند الاستلام بعد تأكيد السعر النهائي على واتساب.</span></div>
    <button type="button" class="btn red" style="width:100%" onclick="checkoutGo(2)">إتمام الطلب - مقدم 300 جنيه</button>
    <a class="btn" style="width:100%;margin-top:11px" href="#/products">كمّل تسوق</a></div></div>`}
