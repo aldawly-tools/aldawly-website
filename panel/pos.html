@@ -3,43 +3,925 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#ffffff">
 <meta name="robots" content="noindex,nofollow">
-<title>الكاشير · الدولي</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/panel/pos.css?v=posfix3">
+<title>كاشير الدولي</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:#101114;color:#fff}
+  .phone{max-width:560px;margin:auto;padding:14px 14px 170px}
+  .top{background:#e8112d;border-radius:18px;padding:18px;text-align:center;font-size:30px;font-weight:900;box-shadow:0 8px 26px rgba(232,17,45,.35)}
+  .nav{display:flex;gap:8px;margin-top:10px}
+  .nav a,.nav button{flex:1;text-align:center;text-decoration:none;border:2px solid #3a3d45;background:#1d1f24;color:#cfd2d8;border-radius:12px;padding:10px 4px;font-size:14.5px;font-weight:800;font-family:inherit;cursor:pointer}
+  .scan{width:100%;border:0;border-radius:18px;background:#00c853;color:#fff;font-size:28px;font-weight:900;padding:24px 10px;margin-top:14px;cursor:pointer;box-shadow:0 8px 26px rgba(0,200,83,.3);font-family:inherit}
+  .scan:active{transform:scale(.99)}
+  .scan-sub{text-align:center;color:#cfd2d8;font-size:16px;font-weight:700;margin:12px 0 0}
+  .search{width:100%;border:2px solid #3a3d45;border-radius:16px;background:#1d1f24;color:#fff;padding:17px;font-size:19px;text-align:center;margin-top:14px;font-family:inherit}
+  .search::placeholder{color:#9aa0ab}
+  .search:focus{outline:2px solid #00c853;border-color:transparent}
+  #status{color:#9aa0ab;text-align:center;font-size:14px;margin:10px 0 0;line-height:1.7}
+  #status button{border:0;border-radius:10px;background:#26282f;color:#ffd76a;font-weight:900;padding:9px 14px;font-family:inherit;cursor:pointer}
+  .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .tile{border:2px solid #2c2f36;border-radius:16px;background:#1d1f24;color:#fff;padding:12px;text-align:right;cursor:pointer;font-family:inherit}
+  .tile:active{border-color:#00c853}
+  .tile img{width:100%;height:86px;object-fit:contain;background:#fff;border-radius:10px;margin-bottom:8px}
+  .tile .noimg{height:86px;border-radius:10px;background:#2c2f36;display:flex;align-items:center;justify-content:center;font-size:34px;margin-bottom:8px}
+  .tile .n{font-weight:800;font-size:15px;line-height:1.45;min-height:44px}
+  .tile .c{color:#9aa0ab;font-size:12.5px;margin-top:3px}
+  .tile .p{color:#00e676;font-weight:900;font-size:15px;margin-top:5px}
+  .inv{background:#1d1f24;border:2px solid #2c2f36;border-radius:18px;padding:6px 16px;margin-top:16px}
+  .inv h2{margin:14px 0 4px;font-size:21px}
+  .empty{color:#9aa0ab;text-align:center;padding:20px 8px;font-size:16.5px;line-height:1.7}
+  .line{display:flex;align-items:center;gap:10px;padding:14px 0;border-bottom:1.5px solid #2c2f36}
+  .line:last-of-type{border-bottom:0}
+  .line .n{flex:1;font-weight:800;font-size:16.5px;line-height:1.45}
+  .line .meta{color:#9aa0ab;font-size:13.5px;font-weight:700;margin-top:3px}
+  .line .meta input{width:64px;border:1.5px solid #3a3d45;border-radius:8px;background:#26282f;color:#fff;padding:4px 6px;font-size:13.5px;text-align:center;font-family:inherit}
+  .line .q{display:flex;align-items:center;gap:5px}
+  .line .q button{width:36px;height:36px;border-radius:10px;border:2px solid #3a3d45;background:#26282f;color:#fff;font-size:19px;font-weight:900;cursor:pointer}
+  .line .q b{min-width:22px;text-align:center}
+  .line .t{color:#00e676;font-weight:900;font-size:17px;white-space:nowrap}
+  .line .x{border:0;background:none;color:#ff5252;font-size:20px;cursor:pointer;padding:2px}
+  .extra{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:14px 0 4px}
+  .extra label{color:#9aa0ab;font-size:13px;font-weight:700;display:block;margin-bottom:5px;text-align:center}
+  .extra input,.extra select{width:100%;border:2px solid #3a3d45;border-radius:12px;background:#26282f;color:#fff;padding:11px 6px;font-size:16px;text-align:center;font-family:inherit}
+  .extra .disc{display:flex;gap:5px}
+  .extra .disc select{width:62px;flex:none}
+  .grand{display:flex;justify-content:space-between;align-items:center;border-top:2px solid #3a3d45;margin-top:12px;padding:16px 0;font-size:22px;font-weight:900}
+  .grand b{color:#ffd600;font-size:27px}
+  .rest{color:#cfd2d8;font-size:15px;text-align:center;padding-bottom:14px;line-height:1.8}
+  .pay{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+  .pay button{flex:1;min-width:110px;border:2px solid #3a3d45;background:#1d1f24;color:#fff;border-radius:14px;padding:14px 4px;font-size:16px;font-weight:800;cursor:pointer;font-family:inherit}
+  .pay button.on{border-color:#00c853;background:#0d2b18;color:#00e676}
+  .cust{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+  .cust input,.cust select{border:2px solid #3a3d45;border-radius:12px;background:#1d1f24;color:#fff;padding:13px;font-size:15.5px;width:100%;font-family:inherit}
+  .cust input::placeholder{color:#9aa0ab}
+  .new{width:100%;border:0;background:none;color:#9aa0ab;font-weight:800;font-size:15px;padding:12px;cursor:pointer;font-family:inherit}
+  .today-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+  .today-stats div{background:#26282f;border-radius:12px;padding:12px 6px;text-align:center}
+  .today-stats b{display:block;font-size:19px;color:#ffd600}
+  .today-stats span{color:#9aa0ab;font-size:12.5px;font-weight:700}
+  .sale-row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1.5px solid #2c2f36}
+  .sale-row>span:first-child{flex:1;font-weight:800}
+  .sale-row small{display:block;color:#9aa0ab;font-weight:700;margin-top:2px}
+  .sale-row>b{color:#00e676;white-space:nowrap}
+  .sale-actions{display:flex;gap:6px}
+  .sale-actions button{border:2px solid #3a3d45;background:#26282f;color:#fff;border-radius:10px;padding:8px 10px;font-weight:800;font-family:inherit;cursor:pointer}
+  .bar{position:fixed;inset-inline:0;bottom:0;background:rgba(16,17,20,.96);border-top:2px solid #2c2f36;padding:12px 14px calc(12px + env(safe-area-inset-bottom));z-index:30}
+  .bar-in{max-width:560px;margin:auto}
+  .save{width:100%;border:0;border-radius:18px;background:#e8112d;color:#fff;font-size:25px;font-weight:900;padding:20px;cursor:pointer;font-family:inherit}
+  .save:disabled{background:#3a3d45;color:#9aa0ab}
+  .after{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:10px}
+  .after button{border:0;border-radius:14px;background:#26282f;color:#fff;font-size:16.5px;font-weight:800;padding:15px 4px;cursor:pointer;font-family:inherit}
+  .sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:40;display:none}
+  .sheet{position:fixed;inset-inline:0;bottom:0;z-index:41;background:#1d1f24;border-top:3px solid #00c853;border-radius:24px 24px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));display:none;max-width:560px;margin:auto}
+  .sheet.open,.sheet-bg.open{display:block}
+  .sheet .sn{font-size:19px;font-weight:900;line-height:1.5;text-align:center}
+  .sheet .sc{color:#9aa0ab;text-align:center;font-size:13.5px;margin-top:3px}
+  .sheet .disp{background:#101114;border:2px solid #3a3d45;border-radius:16px;text-align:center;padding:14px;margin-top:14px}
+  .sheet .disp small{color:#9aa0ab;font-weight:700}
+  .sheet .disp b{display:block;font-size:42px;color:#ffd600;line-height:1.2}
+  .sheet .disp.err{border-color:#e8112d}
+  .keys{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}
+  .keys button{border:0;border-radius:14px;background:#26282f;color:#fff;font-size:27px;font-weight:900;padding:17px;cursor:pointer;font-family:inherit}
+  .keys button:active{background:#3a3d45}
+  .sheet .row{display:flex;gap:9px;margin-top:12px}
+  .sheet .qty2{display:flex;align-items:center;gap:7px;border:2px solid #3a3d45;border-radius:14px;padding:0 10px}
+  .sheet .qty2 button{border:0;background:none;color:#fff;font-size:24px;font-weight:900;cursor:pointer;padding:10px 6px}
+  .sheet .qty2 b{min-width:26px;text-align:center;font-size:19px}
+  .sheet .ok{flex:1;border:0;border-radius:14px;background:#00c853;color:#fff;font-size:21px;font-weight:900;padding:17px;cursor:pointer;font-family:inherit}
+  .sheet .cancel{width:100%;border:0;background:none;color:#9aa0ab;font-weight:800;font-size:15.5px;padding:13px;cursor:pointer;font-family:inherit}
+  #toast{position:fixed;inset-inline:14px;top:16px;z-index:60;background:#fff;color:#101114;border-radius:14px;padding:15px 16px;font-size:16.5px;font-weight:800;text-align:center;opacity:0;pointer-events:none;transition:.25s;max-width:540px;margin:auto;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+  #toast.show{opacity:1}
+  #toast.err{background:#e8112d;color:#fff}
+  .login-card{background:#1d1f24;border:2px solid #2c2f36;border-radius:18px;padding:22px 18px;margin-top:16px}
+  .login-card h2{margin:0 0 8px;text-align:center}
+  .login-card p{color:#9aa0ab;text-align:center;line-height:1.8}
+  .login-card label{color:#9aa0ab;font-size:13.5px;font-weight:800;display:block;margin:14px 0 6px}
+  .login-card input{width:100%;border:2px solid #3a3d45;border-radius:12px;background:#26282f;color:#fff;padding:14px;font-size:17px;font-family:inherit}
+  .login-card button{width:100%;border:0;border-radius:14px;background:#e8112d;color:#fff;font-size:20px;font-weight:900;padding:16px;margin-top:18px;cursor:pointer;font-family:inherit}
+  .login-card button:disabled{background:#3a3d45}
+  .scan-overlay{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
+  .scan-overlay[hidden]{display:none}
+  .scan-box{width:100%;max-width:520px;background:#1d1f24;border-radius:18px;padding:16px}
+  .scan-head{display:flex;justify-content:space-between;align-items:center;font-size:19px;font-weight:900;margin-bottom:12px}
+  .scan-head button{border:0;border-radius:10px;background:#26282f;color:#fff;font-weight:800;padding:9px 14px;font-family:inherit;cursor:pointer}
+  .scan-box video{width:100%;border-radius:14px;background:#000}
+  .scan-box p{color:#cfd2d8;text-align:center;font-weight:700;line-height:1.7}
+  .scan-box .photo{width:100%;border:0;border-radius:14px;background:#00c853;color:#fff;font-size:18px;font-weight:900;padding:15px;font-family:inherit;cursor:pointer}
+  #receipt{display:none}
+  @media print{
+    body{background:#fff;color:#000}
+    .phone,.bar,.sheet,.sheet-bg,#toast,.scan-overlay{display:none!important}
+    #receipt{display:block;font-family:Tahoma,Arial,sans-serif;color:#000}
+    #receipt .r-shop{text-align:center;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:8px}
+    #receipt .r-shop b{font-size:24px}
+    #receipt table{width:100%;border-collapse:collapse;margin:8px 0}
+    #receipt th,#receipt td{border-bottom:1px solid #999;padding:6px 4px;text-align:right;font-size:13px}
+    #receipt .r-tot{display:flex;justify-content:space-between;padding:4px 0;font-size:14px}
+    #receipt .r-grand{font-size:19px;font-weight:900;border-top:2px solid #000;margin-top:6px;padding-top:8px}
+    #receipt .r-foot{text-align:center;margin-top:12px;font-size:13px;line-height:1.8}
+    html.print-58 #receipt{width:54mm}
+    html.print-a4 #receipt{width:100%}
+  }
+</style>
 </head>
 <body>
-<header class="pos-top">
-  <div class="pos-top-in">
-    <div class="pos-brand"><span class="pos-mark">الدولي</span><span class="pos-sub">الكاشير</span></div>
-    <nav class="pos-nav">
-      <a href="/admin.html">اللوحة</a>
-      <a href="/panel/prices.html">التكاليف</a>
-      <button type="button" id="signOutBtn" hidden>خروج</button>
-    </nav>
-  </div>
-</header>
+<div class="phone">
+  <div class="top">كاشير الدولي</div>
+  <nav class="nav">
+    <a href="/admin.html">اللوحة</a>
+    <a href="/panel/prices.html">التكاليف</a>
+    <button type="button" id="signOutBtn" hidden>خروج</button>
+  </nav>
+  <div id="posView"><section class="login-card"><p>جارٍ التحميل…</p></section></div>
+</div>
 
-<main id="posView" class="pos-wrap">
-  <section class="pos-card pos-loading">جارٍ التحميل…</section>
-</main>
+<div class="bar" id="bottomBar" hidden><div class="bar-in">
+  <button class="save" id="saveBtn" type="button" disabled>حفظ الفاتورة</button>
+  <div class="after">
+    <button type="button" id="print58Btn">🖨️ طباعة 58مم</button>
+    <button type="button" id="printA4Btn">🖨️ طباعة A4</button>
+    <button type="button" id="waBtn">💬 واتساب العميل</button>
+  </div>
+</div></div>
+
+<div class="sheet-bg" id="sheetBg"></div>
+<div class="sheet" id="sheet" role="dialog" aria-label="سعر البيع">
+  <div class="sn" id="sheetName"></div>
+  <div class="sc" id="sheetCode"></div>
+  <div class="disp" id="sheetDisp"><small id="sheetPriceLabel">سعر البيع — اكتبه إنت</small><b id="sheetPrice">0</b></div>
+  <div class="keys" id="keys"></div>
+  <div class="row">
+    <div class="qty2"><button type="button" id="qDec">−</button><b id="sheetQty">1</b><button type="button" id="qInc">+</button></div>
+    <button class="ok" id="sheetOk" type="button">✅ ضيفها للفاتورة</button>
+  </div>
+  <button class="cancel" id="sheetCancel" type="button">إلغاء</button>
+</div>
 
 <div id="scanOverlay" class="scan-overlay" hidden>
   <div class="scan-box">
     <div class="scan-head"><strong>مسح الباركود</strong><button type="button" id="scanClose">إغلاق</button></div>
     <video id="scanVideo" playsinline muted></video>
     <p id="scanMsg">وجّه الكاميرا للباركود أو الـQR…</p>
-    <button type="button" class="btn primary" id="scanPhotoBtn" hidden>امسح من صورة</button>
+    <button type="button" class="photo" id="scanPhotoBtn">📷 امسح من صورة</button>
   </div>
 </div>
 
-<div id="receipt" class="receipt" aria-hidden="true"></div>
-<div id="posToast" class="pos-toast" role="status" aria-live="polite"></div>
+<div id="receipt" aria-hidden="true"></div>
+<div id="toast" role="status"></div>
 
 <script src="/firebase-config.js?v=1b44a628"></script>
-<script type="module" src="/panel/pos.js?v=posfix3"></script>
-<script src="/panel/admin-lang.js?v=adminlang1" defer></script></body>
+<script type="module">
+/* كاشير الدولي — الشكل الجديد المعتمد، بحفظ حقيقي: الفواتير في orders
+   (source:"pos") والمخزون ينقص في نفس المعاملة لو له قيمة. */
+const ADMIN_EMAILS = new Set(["elgoharemahmoud@gmail.com", "ahmedelgohare90@gmail.com"]);
+const ADMIN_LOGIN_EMAIL = "elgoharemahmoud@gmail.com";
+const PANEL_APP_NAME = "aldawly-panel";
+const SHOP_WHATSAPP = "01024787222";
+const PAY_METHODS = [["cash","كاش"],["vodafone","فودافون كاش"],["instapay","إنستا باي"],["cod","عند الاستلام"]];
+const GOVERNORATES = ["القاهرة","الجيزة","الإسكندرية","الغربية","الدقهلية","الشرقية","المنوفية","القليوبية","البحيرة","كفر الشيخ","دمياط","بورسعيد","الإسماعيلية","السويس","الفيوم","بني سويف","المنيا","أسيوط","سوهاج","قنا","الأقصر","أسوان","البحر الأحمر","الوادي الجديد","مطروح","شمال سيناء","جنوب سيناء"];
+
+const $ = s => document.querySelector(s);
+const esc = v => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money = n => (Number(n) || 0).toLocaleString("en-US", { maximumFractionDigits: 2 });
+const round2 = n => Math.round((Number(n) || 0) * 100) / 100;
+const AR_MAP = {"أ":"ا","إ":"ا","آ":"ا","ٱ":"ا","ة":"ه","ى":"ي","ئ":"ي","ؤ":"و"};
+const norm = v => String(v == null ? "" : v)
+  .replace(/[٠-٩]/g, d => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
+  .replace(/[ً-ٰٟـ]/g, "")
+  .replace(/[أإآٱةىئؤ]/g, ch => AR_MAP[ch] || ch)
+  .toLowerCase().replace(/\s+/g, " ").trim();
+function parsePrice(value) {
+  const raw = String(value == null ? "" : value)
+    .replace(/[٠-٩]/g, d => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
+    .replace(/[^0-9.]/g, "");
+  if (!raw) return null;
+  const num = Number(raw);
+  return Number.isFinite(num) && num > 0 ? num : null;
+}
+const num = v => parsePrice(v) || 0;
+function normalizePhone(value) {
+  let digits = String(value || "").replace(/[^0-9]/g, "");
+  if (digits.startsWith("0020")) digits = "0" + digits.slice(4);
+  else if (digits.startsWith("20") && digits.length === 12) digits = "0" + digits.slice(2);
+  return digits;
+}
+const whatsappIntl = v => { const l = normalizePhone(v); return /^01[0-9]{9}$/.test(l) ? "2" + l : ""; };
+function extractCode(scanned) {
+  const text = String(scanned || "").trim();
+  const byId = text.match(/[?&]id=([0-9]+)/);
+  if (byId) return byId[1];
+  const dl = text.match(/DL[0-9]{4,}/i);
+  if (dl) return dl[0].toUpperCase();
+  return text;
+}
+const codeOf = p => "DL" + String(p.id || "").replace(/[^0-9]/g, "").padStart(8, "0");
+function matchByCode(products, code) {
+  const wanted = extractCode(code).toUpperCase();
+  if (!wanted) return null;
+  return (products || []).find(p =>
+    [p.barcode, p.manufacturerBarcode, p.partNumber, String(p.id || ""), codeOf(p)]
+      .some(v => String(v || "").trim().toUpperCase() === wanted)) || null;
+}
+const cairoDayKey = date => new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo", year: "numeric", month: "2-digit", day: "2-digit" }).format(date || new Date());
+
+const state = {
+  user: null, products: [], staticIds: new Set(), productsState: "loading", productsError: "",
+  lines: [], customer: { name: "", phone: "", gov: "", address: "" },
+  payMethod: "cash", discount: "", discountType: "amount", shipping: "", paid: "",
+  sales: [], salesReady: false, salesError: "", busy: false, lastInvoice: null
+};
+let auth, db, F = {};
+let toastTimer = null;
+function toast(text, kind) {
+  const node = $("#toast");
+  node.textContent = text;
+  node.className = "show" + (kind === "err" ? " err" : "");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { node.className = ""; }, 3800);
+}
+function priceOf(p) {
+  const base = parsePrice(p.price);
+  if (base == null) return null;
+  const pct = Math.max(0, Math.min(90, Number(p.discountPercent) || 0));
+  return pct > 0 ? round2(base * (1 - pct / 100)) : base;
+}
+function imageFor(p) {
+  const direct = String(p.image || "").trim();
+  if (/^(https?:)?\/\//.test(direct) || direct.startsWith("/")) return direct;
+  const ids = [];
+  if (Array.isArray(p.imageIds)) ids.push(...p.imageIds);
+  if (p.imageId) ids.push(p.imageId);
+  for (const id of ids) {
+    const key = String(id || "").trim();
+    if (!key) continue;
+    if (state.staticIds.has(key)) return "/assets/products/thumbs/" + encodeURIComponent(key) + ".webp";
+    return "/fb-product-image?id=" + encodeURIComponent(key);
+  }
+  return "";
+}
+
+/* مسودة محلية عشان الفاتورة ما تضيعش لو الصفحة اتقفلت */
+const DRAFT_KEY = "aldawly_pos_draft_v1";
+function saveDraft() {
+  try {
+    localStorage.setItem(DRAFT_KEY, JSON.stringify({
+      lines: state.lines, customer: state.customer, payMethod: state.payMethod,
+      discount: state.discount, discountType: state.discountType,
+      shipping: state.shipping, paid: state.paid
+    }));
+  } catch (_) {}
+}
+function loadDraft() {
+  try {
+    const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null");
+    if (!d) return;
+    if (Array.isArray(d.lines)) state.lines = d.lines.filter(l => l && l.id && Number(l.price) > 0);
+    if (d.customer) state.customer = Object.assign(state.customer, d.customer);
+    state.payMethod = d.payMethod || "cash";
+    state.discount = d.discount || ""; state.discountType = d.discountType || "amount";
+    state.shipping = d.shipping || ""; state.paid = d.paid || "";
+  } catch (_) {}
+}
+function clearDraft() { try { localStorage.removeItem(DRAFT_KEY); } catch (_) {} }
+
+function discountAmount() {
+  const v = num(state.discount);
+  if (state.discountType === "percent") {
+    const subtotal = state.lines.reduce((s, l) => s + l.qty * l.price, 0);
+    return round2(subtotal * Math.min(100, v) / 100);
+  }
+  return v;
+}
+function totals() {
+  const subtotal = round2(state.lines.reduce((s, l) => s + l.qty * l.price, 0));
+  const disc = Math.min(subtotal, Math.max(0, round2(discountAmount())));
+  const ship = Math.max(0, round2(num(state.shipping)));
+  const total = round2(subtotal - disc + ship);
+  const paid = Math.max(0, round2(num(state.paid)));
+  return { subtotal, discount: disc, shipping: ship, total, paid,
+    remaining: round2(Math.max(0, total - paid)), change: round2(Math.max(0, paid - total)) };
+}
+function invalidateSaved() { state.lastInvoice = null; }
+function afterChange() { invalidateSaved(); saveDraft(); renderLines(); }
+
+/* ---------- الدخول ---------- */
+function renderLogin(message) {
+  $("#bottomBar").hidden = true;
+  $("#signOutBtn").hidden = true;
+  $("#posView").innerHTML =
+    '<section class="login-card"><h2>دخول الإدارة</h2>' +
+    '<p>سجّل الدخول بنفس حساب إدارة اللوحة. الكاشير للإدارة بس.</p>' +
+    '<form id="loginForm"><label for="adminUsername">اسم المستخدم</label>' +
+    '<input id="adminUsername" value="admin" autocomplete="username" autocapitalize="none">' +
+    '<label for="adminPassword">كلمة المرور</label>' +
+    '<input id="adminPassword" type="password" autocomplete="current-password" placeholder="••••••••">' +
+    '<button id="loginBtn" type="submit">دخول</button></form>' +
+    '<p id="loginStatus">' + esc(message || "") + "</p></section>";
+  $("#loginForm").addEventListener("submit", async ev => {
+    ev.preventDefault();
+    if (String($("#adminUsername").value || "").trim().toLowerCase() !== "admin") {
+      $("#loginStatus").textContent = "اسم المستخدم غير صحيح."; return;
+    }
+    const password = $("#adminPassword").value;
+    if (!password) { $("#loginStatus").textContent = "اكتب كلمة المرور أولًا."; return; }
+    $("#loginBtn").disabled = true;
+    try { await F.signInWithEmailAndPassword(auth, ADMIN_LOGIN_EMAIL, password); }
+    catch (error) {
+      const map = { "auth/invalid-credential": "كلمة المرور غير صحيحة.", "auth/wrong-password": "كلمة المرور غير صحيحة.", "auth/too-many-requests": "محاولات كثيرة. استنى شوية وحاول تاني.", "auth/network-request-failed": "مشكلة في الاتصال بالإنترنت." };
+      $("#loginStatus").textContent = map[error.code] || ("تعذر الدخول: " + (error.code || error.message));
+      $("#loginBtn").disabled = false;
+    }
+  });
+}
+
+/* ---------- شاشة الكاشير ---------- */
+function renderApp() {
+  $("#signOutBtn").hidden = false;
+  $("#bottomBar").hidden = false;
+  $("#posView").innerHTML =
+    '<button class="scan" id="scanBtn" type="button">📷 امسح بالكاميرا</button>' +
+    '<p class="scan-sub">وجّه الكاميرا على الكود والقطعة هتطلع بسعرها لو متسجل</p>' +
+    '<input class="search" id="q" type="search" placeholder="ابحث بالاسم أو الكود" autocomplete="off">' +
+    '<p id="status">جارٍ تحميل منتجات الدولي…</p>' +
+    '<div class="tiles" id="tiles"></div>' +
+    '<section class="inv"><h2>الفاتورة</h2><div id="lines"></div>' +
+      '<div class="extra">' +
+        '<div><label>خصم</label><div class="disc"><input id="discount" inputmode="decimal" placeholder="0" value="' + esc(state.discount) + '">' +
+        '<select id="discountType"><option value="amount"' + (state.discountType === "amount" ? " selected" : "") + '>جنيه</option><option value="percent"' + (state.discountType === "percent" ? " selected" : "") + '>%</option></select></div></div>' +
+        '<div><label>شحن</label><input id="shipping" inputmode="decimal" placeholder="0" value="' + esc(state.shipping) + '"></div>' +
+        '<div><label>المدفوع</label><input id="paid" inputmode="decimal" placeholder="0" value="' + esc(state.paid) + '"></div>' +
+      "</div>" +
+      '<div class="grand"><span>الإجمالي</span><b id="grand">0 جنيه</b></div>' +
+      '<div class="rest" id="rest"></div>' +
+    "</section>" +
+    '<div class="pay" id="pay">' +
+      PAY_METHODS.map(([v, label]) => '<button type="button" data-pay="' + v + '"' + (state.payMethod === v ? ' class="on"' : "") + ">" + label + "</button>").join("") +
+    "</div>" +
+    '<div class="cust">' +
+      '<input id="custName" placeholder="اسم العميل (اختياري)" value="' + esc(state.customer.name) + '">' +
+      '<input id="custPhone" inputmode="tel" placeholder="موبايل العميل (اختياري)" value="' + esc(state.customer.phone) + '">' +
+      '<select id="custGov"><option value="">المحافظة (اختياري)</option>' +
+        GOVERNORATES.map(g => '<option value="' + esc(g) + '"' + (state.customer.gov === g ? " selected" : "") + ">" + esc(g) + "</option>").join("") + "</select>" +
+      '<input id="custAddress" placeholder="العنوان (اختياري)" value="' + esc(state.customer.address) + '">' +
+    "</div>" +
+    '<button class="new" id="newBtn" type="button">+ فاتورة جديدة</button>' +
+    '<section class="inv"><h2>مبيعات اليوم</h2><div id="todayBox"><div class="empty">جارٍ التحميل…</div></div></section>';
+  bindApp();
+  renderLines();
+  renderToday();
+  renderTiles(searchProducts(""));
+}
+function bindApp() {
+  $("#scanBtn").addEventListener("click", startScan);
+  $("#q").addEventListener("input", e => renderTiles(searchProducts(e.target.value)));
+  $("#q").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); addByCode(e.target.value); } });
+  ["discount", "shipping", "paid"].forEach(id =>
+    $("#" + id).addEventListener("input", e => { state[id] = e.target.value; afterChange(); }));
+  $("#discountType").addEventListener("change", e => { state.discountType = e.target.value; afterChange(); });
+  $("#pay").addEventListener("click", e => {
+    const b = e.target.closest("[data-pay]"); if (!b) return;
+    state.payMethod = b.dataset.pay;
+    document.querySelectorAll("#pay button").forEach(x => x.classList.toggle("on", x === b));
+    afterChange();
+  });
+  [["custName", "name"], ["custPhone", "phone"], ["custAddress", "address"]].forEach(([id, key]) =>
+    $("#" + id).addEventListener("input", e => { state.customer[key] = e.target.value; saveDraft(); }));
+  $("#custGov").addEventListener("change", e => { state.customer.gov = e.target.value; saveDraft(); });
+  $("#newBtn").addEventListener("click", resetInvoice);
+}
+function searchProducts(query) {
+  const toks = norm(query).split(" ").filter(Boolean);
+  if (!toks.length) return state.products.slice(0, 10);
+  const wanted = extractCode(query).toUpperCase();
+  return state.products.map(p => {
+    const hay = norm([p.name, p.brand, p.cat, p.barcode, p.manufacturerBarcode, p.partNumber, p.id, codeOf(p), p.specs].join(" "));
+    if (!toks.every(t => hay.includes(t))) return null;
+    let s = 0;
+    if ([p.barcode, p.manufacturerBarcode, p.partNumber, String(p.id || ""), codeOf(p)]
+      .some(v => String(v || "").trim().toUpperCase() === wanted)) s += 100;
+    if (toks.every(t => norm(p.name).includes(t))) s += 40;
+    return { p, s };
+  }).filter(Boolean).sort((a, b) => b.s - a.s).slice(0, 24).map(x => x.p);
+}
+function renderTiles(found) {
+  const box = $("#tiles");
+  if (!box) return;
+  if (state.productsState === "error") {
+    box.innerHTML = '<div class="empty" style="grid-column:1/-1">المنتجات ما اتحمّلتش.<br><button type="button" id="retryProducts" style="border:0;border-radius:10px;background:#26282f;color:#ffd76a;font-weight:900;padding:10px 16px;font-family:inherit;cursor:pointer">حمّل المنتجات تاني</button></div>';
+    const b = $("#retryProducts");
+    if (b) b.addEventListener("click", () => loadProducts().then(() => renderTiles(searchProducts($("#q") ? $("#q").value : ""))));
+    return;
+  }
+  if (!found.length) {
+    box.innerHTML = '<div class="empty" style="grid-column:1/-1">' +
+      (state.productsState === "loading" ? "جارٍ تحميل المنتجات…" : "مفيش منتج مطابق.<br>جرّب كلمة تانية أو الكود.") + "</div>";
+    return;
+  }
+  box.innerHTML = found.map(p => {
+    const price = priceOf(p), img = imageFor(p);
+    return '<button class="tile" type="button" data-id="' + esc(String(p.id)) + '">' +
+      (img ? '<img src="' + esc(img) + '" alt="" loading="lazy" onerror="this.outerHTML=\'<div class=noimg>🧰</div>\'">' : '<div class="noimg">🧰</div>') +
+      '<div class="n">' + esc(p.name) + "</div>" +
+      '<div class="c">' + esc([p.brand, codeOf(p)].filter(Boolean).join(" · ")) + "</div>" +
+      '<div class="p">' + (price != null ? money(price) + " ج" : "السعر منك إنت") + "</div></button>";
+  }).join("");
+  box.querySelectorAll("[data-id]").forEach(b => b.addEventListener("click", () => {
+    const p = state.products.find(x => String(x.id) === b.dataset.id);
+    if (p) openSheet(p);
+  }));
+}
+function addByCode(code) {
+  const product = matchByCode(state.products, code) || searchProducts(code)[0];
+  if (!product) { toast("مفيش منتج بالكود ده.", "err"); return; }
+  openSheet(product);
+}
+
+/* ---------- لوحة السعر ---------- */
+let sheetP = null, sheetVal = "", sheetQty = 1;
+$("#keys").innerHTML = ["1","2","3","4","5","6","7","8","9",".","0","⌫"]
+  .map(k => '<button type="button" data-k="' + k + '">' + k + "</button>").join("");
+$("#keys").addEventListener("click", e => {
+  const b = e.target.closest("[data-k]"); if (!b) return;
+  const k = b.dataset.k;
+  if (k === "⌫") sheetVal = sheetVal.slice(0, -1);
+  else if (k === ".") { if (sheetVal && !sheetVal.includes(".")) sheetVal += "."; }
+  else if (sheetVal.replace(".", "").length < 9) sheetVal = (sheetVal === "0" ? "" : sheetVal) + k;
+  drawSheet();
+});
+function drawSheet() {
+  $("#sheetPrice").textContent = sheetVal ? money(num(sheetVal)) + (sheetVal.endsWith(".") ? "." : "") : "0";
+  $("#sheetQty").textContent = sheetQty;
+  $("#sheetDisp").classList.remove("err");
+}
+function openSheet(p) {
+  sheetP = p; sheetQty = 1;
+  const price = priceOf(p);
+  sheetVal = price != null ? String(price) : "";
+  $("#sheetPriceLabel").textContent = price != null ? "سعر البيع المسجل — عدّله لو عاوز" : "سعر البيع — اكتبه إنت";
+  $("#sheetName").textContent = p.name;
+  $("#sheetCode").textContent = [p.brand, codeOf(p)].filter(Boolean).join(" · ");
+  drawSheet();
+  $("#sheet").classList.add("open"); $("#sheetBg").classList.add("open");
+}
+function closeSheet() { $("#sheet").classList.remove("open"); $("#sheetBg").classList.remove("open"); sheetP = null; }
+$("#sheetBg").addEventListener("click", closeSheet);
+$("#sheetCancel").addEventListener("click", closeSheet);
+$("#qInc").addEventListener("click", () => { sheetQty++; drawSheet(); });
+$("#qDec").addEventListener("click", () => { if (sheetQty > 1) sheetQty--; drawSheet(); });
+$("#sheetOk").addEventListener("click", () => {
+  const price = num(sheetVal);
+  if (!(price > 0)) { $("#sheetDisp").classList.add("err"); toast("اكتب سعر البيع الأول — السعر منك إنت.", "err"); return; }
+  const ex = state.lines.find(l => l.id === String(sheetP.id));
+  if (ex) { ex.qty += sheetQty; ex.price = price; }
+  else state.lines.push({
+    id: String(sheetP.id), name: sheetP.name, brand: sheetP.brand || "",
+    barcode: sheetP.barcode || codeOf(sheetP), qty: sheetQty, price,
+    stockKnown: sheetP.stock == null ? null : Number(sheetP.stock), stockEdit: ""
+  });
+  closeSheet();
+  afterChange();
+  toast("اتضافت للفاتورة ✅");
+  document.querySelector(".inv").scrollIntoView({ block: "start", behavior: "smooth" });
+});
+
+/* ---------- الفاتورة ---------- */
+function renderLines() {
+  const box = $("#lines");
+  if (!box) return;
+  if (!state.lines.length) {
+    box.innerHTML = '<div class="empty">الفاتورة فاضية.<br>امسح كود أو دوس على قطعة فوق.</div>';
+  } else {
+    box.innerHTML = state.lines.map((l, i) =>
+      '<div class="line"><div class="n">' + esc(l.name) +
+        '<div class="meta">' + money(l.price) + ' ج للقطعة · المخزون قبل البيع ' +
+        '<input inputmode="numeric" data-stock="' + i + '" placeholder="' + (l.stockKnown == null ? "غير محدد" : "") +
+        '" value="' + esc(l.stockEdit !== "" ? l.stockEdit : (l.stockKnown == null ? "" : l.stockKnown)) + '"></div></div>' +
+      '<span class="q"><button type="button" data-dec="' + i + '">−</button><b>' + l.qty + '</b><button type="button" data-inc="' + i + '">+</button></span>' +
+      '<span class="t">' + money(round2(l.qty * l.price)) + ' ج</span>' +
+      '<button class="x" type="button" data-del="' + i + '" title="شيلها">✕</button></div>'
+    ).join("");
+    box.querySelectorAll("[data-inc]").forEach(b => b.onclick = () => { state.lines[+b.dataset.inc].qty++; afterChange(); });
+    box.querySelectorAll("[data-dec]").forEach(b => b.onclick = () => {
+      const l = state.lines[+b.dataset.dec]; l.qty--;
+      if (l.qty < 1) state.lines.splice(+b.dataset.dec, 1);
+      afterChange();
+    });
+    box.querySelectorAll("[data-del]").forEach(b => b.onclick = () => { state.lines.splice(+b.dataset.del, 1); afterChange(); });
+    box.querySelectorAll("[data-stock]").forEach(inp => inp.addEventListener("input", () => {
+      state.lines[Number(inp.dataset.stock)].stockEdit = inp.value.replace(/[^0-9]/g, "");
+      saveDraft();
+    }));
+  }
+  renderTotals();
+}
+function renderTotals() {
+  const t = totals();
+  const grand = $("#grand"), rest = $("#rest"), btn = $("#saveBtn");
+  if (grand) grand.textContent = money(t.total) + " جنيه";
+  if (rest) rest.textContent =
+    (t.discount > 0 ? "المجموع " + money(t.subtotal) + " · خصم " + money(t.discount) + " · " : "") +
+    (t.paid ? "المدفوع " + money(t.paid) + " · " +
+      (t.remaining > 0 ? "المتبقي على العميل " + money(t.remaining) : "الباقي للعميل " + money(t.change)) + " جنيه" : "");
+  if (btn) {
+    btn.disabled = !state.lines.length || state.busy;
+    btn.textContent = state.busy ? "جارٍ الحفظ…" :
+      state.lastInvoice ? "اتحفظت الفاتورة ✓ " + state.lastInvoice.orderNumber : "حفظ الفاتورة";
+  }
+}
+function resetInvoice() {
+  state.lines = []; state.customer = { name: "", phone: "", gov: "", address: "" };
+  state.discount = ""; state.shipping = ""; state.paid = ""; state.lastInvoice = null;
+  clearDraft(); renderApp();
+  renderTiles(searchProducts(""));
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+/* ---------- الحفظ الحقيقي ---------- */
+function invoiceNumber() {
+  const now = new Date();
+  return "POS-" + cairoDayKey(now).replace(/-/g, "") + "-" +
+    String(now.getHours()).padStart(2, "0") + String(now.getMinutes()).padStart(2, "0") + String(now.getSeconds()).padStart(2, "0");
+}
+async function saveInvoice() {
+  if (state.busy) return;
+  if (state.lastInvoice) { toast("الفاتورة دي اتحفظت خلاص برقم " + state.lastInvoice.orderNumber + " — دوس «فاتورة جديدة» لبيع جديد.", "err"); return; }
+  if (!state.lines.length) { toast("الفاتورة فاضية. ضيف قطعة الأول.", "err"); return; }
+  if (state.lines.some(l => !(l.price > 0) || !(l.qty >= 1))) { toast("في قطعة من غير سعر بيع.", "err"); return; }
+  const t = totals();
+  if (state.payMethod === "cod" && t.paid <= 0 && !window.confirm("الدفع عند الاستلام من غير عربون. متأكد؟")) return;
+  const short = state.lines.filter(l => {
+    const known = l.stockEdit !== "" ? Number(l.stockEdit) : l.stockKnown;
+    return known != null && known < l.qty;
+  });
+  let override = false;
+  if (short.length) {
+    override = window.confirm("المخزون المسجل أقل من الكمية المباعة في: " +
+      short.map(l => l.name).join("، ") + "\n\nنكمل البيع ونصفّر مخزونهم؟");
+    if (!override) return;
+  }
+  const number = invoiceNumber();
+  const payLabel = (PAY_METHODS.find(([v]) => v === state.payMethod) || [])[1] || state.payMethod;
+  const invoice = {
+    orderNumber: number, source: "pos", status: "confirmed",
+    inventoryDeducted: true, inventoryRestored: false,
+    customerName: state.customer.name.trim(), customerPhone: normalizePhone(state.customer.phone),
+    governorate: state.customer.gov, address: state.customer.address.trim(),
+    items: state.lines.map(l => ({
+      id: l.id, name: l.name, brand: l.brand, barcode: l.barcode, qty: l.qty,
+      unitPriceAmount: l.price, price: money(l.price) + " ج.م"
+    })),
+    subtotal: t.subtotal, discount: t.discount, shipping: t.shipping,
+    total: t.total, totalText: money(t.total) + " ج.م",
+    paid: t.paid, remaining: t.remaining,
+    paymentMethod: state.payMethod, paymentLabel: payLabel,
+    dayKey: cairoDayKey(), createdAtMs: Date.now(), createdBy: state.user.email
+  };
+  state.busy = true; renderTotals();
+  try {
+    await F.runTransaction(db, async tx => {
+      const reads = [];
+      for (const l of state.lines) {
+        const ref = F.doc(db, "products", l.id);
+        const snap = await tx.get(ref);
+        reads.push({ l, ref, data: snap.exists() ? snap.data() : null });
+      }
+      for (const { l, ref, data } of reads) {
+        if (!data) continue;
+        const edited = l.stockEdit !== "" ? Number(l.stockEdit) : null;
+        const current = edited != null ? edited
+          : (Number.isInteger(data.stock) && data.stock >= 0 ? data.stock : null);
+        if (current == null) continue;
+        if (current < l.qty && !override) {
+          throw new Error("المخزون اتغير: " + l.name + " المتاح " + current + " والمطلوب " + l.qty + ".");
+        }
+        tx.update(ref, { stock: Math.max(0, current - l.qty), updatedAt: F.serverTimestamp() });
+      }
+      const orderRef = F.doc(F.collection(db, "orders"));
+      tx.set(orderRef, Object.assign({}, invoice, { createdAt: F.serverTimestamp(), updatedAt: F.serverTimestamp() }));
+      invoice.id = orderRef.id;
+    });
+    state.lastInvoice = invoice;
+    for (const l of state.lines) {
+      const p = state.products.find(x => String(x.id) === l.id);
+      if (p && p.stock != null) p.stock = Math.max(0, Number(p.stock) - l.qty);
+    }
+    clearDraft();
+    toast("اتحفظت الفاتورة " + number + " ✅");
+    loadToday();
+  } catch (error) {
+    const raw = String(error && error.message ? error.message : error);
+    const friendly = /permission|insufficient/i.test(raw)
+      ? "الحساب اللي داخل بيه مش مسموح له يحفظ فواتير. اخرج وادخل بحساب الإدارة."
+      : /network|offline|unavailable/i.test(raw) ? "مشكلة في الاتصال — الفاتورة ما اتحفظتش، جرّب تاني." : raw;
+    toast("تعذر الحفظ: " + friendly, "err");
+  } finally {
+    state.busy = false;
+    renderTotals();
+  }
+}
+$("#saveBtn").addEventListener("click", saveInvoice);
+
+/* ---------- إيصال وواتساب ---------- */
+function currentInvoiceForPrint() {
+  if (state.lastInvoice) return state.lastInvoice;
+  if (!state.lines.length) return null;
+  const t = totals();
+  return {
+    orderNumber: "(غير محفوظة)", customerName: state.customer.name, customerPhone: state.customer.phone,
+    governorate: state.customer.gov, address: state.customer.address,
+    items: state.lines.map(l => ({ name: l.name, qty: l.qty, unitPriceAmount: l.price })),
+    subtotal: t.subtotal, discount: t.discount, shipping: t.shipping, total: t.total,
+    paid: t.paid, remaining: t.remaining,
+    paymentLabel: (PAY_METHODS.find(([v]) => v === state.payMethod) || [])[1] || "",
+    createdAtMs: Date.now()
+  };
+}
+function receiptHtml(inv) {
+  const date = new Date(inv.createdAtMs || Date.now())
+    .toLocaleString("ar-EG-u-nu-latn", { timeZone: "Africa/Cairo", dateStyle: "medium", timeStyle: "short" });
+  const rows = inv.items.map(it =>
+    "<tr><td>" + esc(it.name) + "</td><td>" + it.qty + "</td><td>" + money(it.unitPriceAmount) +
+    "</td><td>" + money(round2(it.qty * it.unitPriceAmount)) + "</td></tr>").join("");
+  return '<div class="r-shop"><b>الدولي</b><div>للعدد الأصلية والمستوردة</div>' +
+    "<div>واتساب: " + SHOP_WHATSAPP + "</div></div>" +
+    '<div class="r-tot"><span>فاتورة: ' + esc(inv.orderNumber) + "</span><span>" + esc(date) + "</span></div>" +
+    (inv.customerName ? '<div class="r-tot"><span>العميل: ' + esc(inv.customerName) + "</span><span>" + esc(inv.customerPhone || "") + "</span></div>" : "") +
+    (inv.governorate || inv.address ? '<div class="r-tot"><span>' + esc([inv.governorate, inv.address].filter(Boolean).join(" — ")) + "</span></div>" : "") +
+    "<table><thead><tr><th>المنتج</th><th>كمية</th><th>سعر</th><th>إجمالي</th></tr></thead><tbody>" + rows + "</tbody></table>" +
+    '<div class="r-tot"><span>المجموع</span><b>' + money(inv.subtotal) + " ج.م</b></div>" +
+    (inv.discount > 0 ? '<div class="r-tot"><span>خصم</span><b>− ' + money(inv.discount) + " ج.م</b></div>" : "") +
+    '<div class="r-tot"><span>الشحن</span><b>' + money(inv.shipping) + " ج.م</b></div>" +
+    '<div class="r-tot r-grand"><span>الإجمالي</span><span>' + money(inv.total) + " ج.م</span></div>" +
+    '<div class="r-tot"><span>الدفع: ' + esc(inv.paymentLabel || "") + '</span><b>المدفوع ' + money(inv.paid) + " ج.م</b></div>" +
+    '<div class="r-tot"><span>المتبقي</span><b>' + money(inv.remaining) + " ج.م</b></div>" +
+    '<div class="r-foot">شكرًا لتعاملكم مع الدولي<br>للاستفسار واتساب: ' + SHOP_WHATSAPP + "</div>";
+}
+function printReceipt(kind) {
+  const inv = currentInvoiceForPrint();
+  if (!inv) { toast("مفيش فاتورة للطباعة. ضيف قطعة الأول.", "err"); return; }
+  if (!state.lastInvoice && !window.confirm("الفاتورة لسه ما اتحفظتش. تطبعها كده؟")) return;
+  $("#receipt").innerHTML = receiptHtml(inv);
+  document.documentElement.className = kind === "58" ? "print-58" : "print-a4";
+  let style = $("#pageStyle");
+  if (!style) { style = document.createElement("style"); style.id = "pageStyle"; document.head.appendChild(style); }
+  style.textContent = kind === "58" ? "@page{size:58mm auto;margin:2mm}" : "@page{size:A4;margin:12mm}";
+  window.print();
+}
+$("#print58Btn").addEventListener("click", () => printReceipt("58"));
+$("#printA4Btn").addEventListener("click", () => printReceipt("a4"));
+function invoiceText(inv) {
+  const lines = inv.items.map(it => "• " + it.name + " × " + it.qty + " = " + money(round2(it.qty * it.unitPriceAmount)) + " ج.م");
+  return ["فاتورة الدولي " + inv.orderNumber, ...lines,
+    inv.discount > 0 ? "خصم: " + money(inv.discount) + " ج.م" : "",
+    inv.shipping > 0 ? "الشحن: " + money(inv.shipping) + " ج.م" : "",
+    "الإجمالي: " + money(inv.total) + " ج.م",
+    "الدفع: " + (inv.paymentLabel || "") + " · المدفوع: " + money(inv.paid) + " ج.م",
+    "المتبقي: " + money(inv.remaining) + " ج.م",
+    "الدولي للعدد الأصلية والمستوردة — واتساب " + SHOP_WHATSAPP].filter(Boolean).join("\n");
+}
+function sendWhatsApp() {
+  const inv = currentInvoiceForPrint();
+  if (!inv) { toast("مفيش فاتورة. ضيف قطعة الأول.", "err"); return; }
+  const phone = whatsappIntl(inv.customerPhone || state.customer.phone);
+  if (!phone) { toast("اكتب رقم موبايل العميل صح الأول (01xxxxxxxxx).", "err"); return; }
+  if (!state.lastInvoice && !window.confirm("الفاتورة لسه ما اتحفظتش. تبعتها كده؟")) return;
+  window.open("https://wa.me/" + phone + "?text=" + encodeURIComponent(invoiceText(inv)), "_blank");
+}
+$("#waBtn").addEventListener("click", sendWhatsApp);
+
+/* ---------- مبيعات اليوم ---------- */
+async function loadToday() {
+  try {
+    const snap = await F.getDocs(F.query(F.collection(db, "orders"), F.orderBy("createdAt", "desc"), F.limit(200)));
+    const today = cairoDayKey();
+    state.sales = snap.docs.map(d => Object.assign({ id: d.id }, d.data()))
+      .filter(o => o.source === "pos" && (o.dayKey === today ||
+        (o.createdAtMs && cairoDayKey(new Date(o.createdAtMs)) === today)));
+    state.salesReady = true; state.salesError = "";
+  } catch (error) {
+    state.salesReady = false;
+    const raw = error && error.message ? error.message : String(error);
+    state.salesError = /permission|insufficient/i.test(raw) ? "الحساب ده مش مسموح له يشوف المبيعات" : raw;
+  }
+  renderToday();
+}
+function renderToday() {
+  const box = $("#todayBox");
+  if (!box) return;
+  if (!state.salesReady) {
+    box.innerHTML = '<div class="empty">' + (state.salesError ? "تعذر تحميل مبيعات اليوم: " + esc(state.salesError) : "جارٍ التحميل…") + "</div>";
+    return;
+  }
+  const total = round2(state.sales.reduce((s, o) => s + (Number(o.total) || 0), 0));
+  const paid = round2(state.sales.reduce((s, o) => s + (Number(o.paid) || 0), 0));
+  const remaining = round2(state.sales.reduce((s, o) => s + (Number(o.remaining) || 0), 0));
+  box.innerHTML =
+    '<div class="today-stats"><div><b>' + state.sales.length + "</b><span>فاتورة النهاردة</span></div>" +
+    "<div><b>" + money(total) + "</b><span>إجمالي المبيعات (ج)</span></div>" +
+    "<div><b>" + money(remaining) + "</b><span>متبقي على العملاء (ج)</span></div></div>" +
+    '<p class="rest">المدفوع فعليًا النهاردة: ' + money(paid) + " ج.</p>" +
+    (state.sales.length ? state.sales.map((o, i) =>
+      '<div class="sale-row"><span>' + esc(o.orderNumber) +
+      "<small>" + esc(o.customerName || "عميل المحل") + " · " + esc(o.paymentLabel || "") + " · " +
+      new Date(o.createdAtMs || Date.now()).toLocaleTimeString("ar-EG-u-nu-latn", { timeZone: "Africa/Cairo", hour: "2-digit", minute: "2-digit" }) +
+      "</small></span><b>" + money(o.total) + " ج</b>" +
+      '<span class="sale-actions"><button type="button" data-sale-print="' + i + '">طباعة</button>' +
+      '<button type="button" data-sale-wa="' + i + '">واتساب</button></span></div>').join("")
+      : '<div class="empty">لسه مفيش مبيعات محفوظة النهاردة.</div>');
+  box.querySelectorAll("[data-sale-print]").forEach(b => b.addEventListener("click", () => {
+    state.lastInvoice = state.sales[Number(b.dataset.salePrint)]; renderTotals(); printReceipt("58");
+  }));
+  box.querySelectorAll("[data-sale-wa]").forEach(b => b.addEventListener("click", () => {
+    state.lastInvoice = state.sales[Number(b.dataset.saleWa)]; renderTotals(); sendWhatsApp();
+  }));
+}
+
+/* ---------- مسح الباركود ---------- */
+let scanStream = null, scanStop = null;
+function stopScan() {
+  if (scanStop) { try { scanStop(); } catch (_) {} scanStop = null; }
+  if (scanStream) { scanStream.getTracks().forEach(t => t.stop()); scanStream = null; }
+  $("#scanOverlay").hidden = true;
+}
+function onScanned(code) { stopScan(); addByCode(code); }
+async function loadZXing() {
+  if (window.ZXing) return;
+  await new Promise((resolve, reject) => {
+    const el = document.createElement("script");
+    el.src = "https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js";
+    el.onload = resolve; el.onerror = reject;
+    document.head.appendChild(el);
+  });
+}
+async function decodePhoto(file) {
+  const msg = $("#scanMsg");
+  msg.textContent = "جارٍ قراءة الصورة…";
+  try {
+    if ("BarcodeDetector" in window && window.createImageBitmap) {
+      const bitmap = await createImageBitmap(file);
+      const detector = new window.BarcodeDetector();
+      let codes = await detector.detect(bitmap);
+      if (!codes.length) {
+        const canvas = document.createElement("canvas");
+        canvas.width = bitmap.width; canvas.height = bitmap.height;
+        const ctx = canvas.getContext("2d");
+        ctx.filter = "invert(1)"; ctx.drawImage(bitmap, 0, 0);
+        codes = await detector.detect(canvas);
+      }
+      if (codes.length && codes[0].rawValue) { onScanned(codes[0].rawValue); return; }
+    }
+    await loadZXing();
+    const reader = new window.ZXing.BrowserMultiFormatReader();
+    const url = URL.createObjectURL(file);
+    try {
+      const result = await reader.decodeFromImageUrl(url);
+      if (result) { onScanned(result.getText()); return; }
+    } finally { URL.revokeObjectURL(url); }
+    msg.textContent = "ما قدرتش أقرأ الكود من الصورة. قرّب الكاميرا وخلي الكود واضح، أو اكتب الكود في البحث.";
+  } catch (_) {
+    msg.textContent = "ما قدرتش أقرأ الكود من الصورة. قرّب الكاميرا وخلي الكود واضح، أو اكتب الكود في البحث.";
+  }
+}
+function scanFromPhoto() {
+  const input = document.createElement("input");
+  input.type = "file"; input.accept = "image/*"; input.setAttribute("capture", "environment");
+  input.addEventListener("change", () => { if (input.files && input.files[0]) decodePhoto(input.files[0]); });
+  input.click();
+}
+async function startScan() {
+  const overlay = $("#scanOverlay"), video = $("#scanVideo"), msg = $("#scanMsg");
+  overlay.hidden = false;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    msg.textContent = "الكاميرا المباشرة مش متاحة هنا — اضغط «امسح من صورة» وصوّر الباركود أو الـQR.";
+    return;
+  }
+  msg.textContent = "جارٍ فتح الكاميرا…";
+  try {
+    if ("BarcodeDetector" in window) {
+      let formats = ["ean_13", "ean_8", "code_128", "code_39", "upc_a", "upc_e", "qr_code"];
+      try {
+        const supported = await window.BarcodeDetector.getSupportedFormats();
+        formats = formats.filter(f => supported.includes(f));
+      } catch (_) {}
+      let detector;
+      try { detector = new window.BarcodeDetector(formats.length ? { formats } : undefined); }
+      catch (_) { detector = new window.BarcodeDetector(); }
+      scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+      video.srcObject = scanStream;
+      await video.play();
+      msg.textContent = "وجّه الكاميرا للباركود أو الـQR…";
+      let alive = true;
+      scanStop = () => { alive = false; };
+      const tick = async () => {
+        if (!alive) return;
+        try {
+          const codes = await detector.detect(video);
+          if (codes && codes.length && codes[0].rawValue) { onScanned(codes[0].rawValue); return; }
+        } catch (_) {}
+        setTimeout(tick, 250);
+      };
+      tick();
+      return;
+    }
+    msg.textContent = "جارٍ تجهيز المسح…";
+    await loadZXing();
+    const reader = new window.ZXing.BrowserMultiFormatReader();
+    scanStop = () => reader.reset();
+    msg.textContent = "وجّه الكاميرا للباركود أو الـQR…";
+    await reader.decodeFromVideoDevice(null, video, result => { if (result) onScanned(result.getText()); });
+  } catch (_) {
+    if (scanStream) { scanStream.getTracks().forEach(t => t.stop()); scanStream = null; }
+    msg.textContent = "تعذر فتح الكاميرا. اضغط «امسح من صورة» وصوّر الكود، أو اكتبه في البحث.";
+  }
+}
+$("#scanClose").addEventListener("click", stopScan);
+$("#scanPhotoBtn").addEventListener("click", scanFromPhoto);
+
+/* ---------- تحميل المنتجات والإقلاع ---------- */
+async function loadProducts() {
+  state.productsState = "loading"; state.productsError = "";
+  try {
+    const fetchProducts = async () => {
+      const urls = ["/products.json", "https://aldawly-website.pages.dev/products.json", "https://aldawly.dpdns.org/products.json"];
+      let lastErr = null;
+      for (const url of urls) {
+        try { const r = await fetch(url, { cache: "no-store" }); if (r.ok) return r; lastErr = new Error("الخادم رد " + r.status); }
+        catch (e) { lastErr = e; }
+      }
+      throw lastErr || new Error("تعذر تحميل المنتجات");
+    };
+    const [indexRes, productsRes] = await Promise.all([
+      fetch("/assets/products/index.json", { cache: "force-cache" }).catch(() => null),
+      fetchProducts()
+    ]);
+    if (indexRes && indexRes.ok) {
+      const payload = await indexRes.json().catch(() => null);
+      const list = Array.isArray(payload) ? payload : (payload && Array.isArray(payload.images) ? payload.images : []);
+      state.staticIds = new Set(list.map(String));
+    }
+    const list = await productsRes.json();
+    state.products = (Array.isArray(list) ? list : []).filter(p => p && String(p.name || "").trim());
+    if (!state.products.length) throw new Error("قائمة المنتجات فاضية");
+    state.productsState = "ready";
+    const st = $("#status");
+    if (st) st.textContent = "منتجات الدولي جاهزة (" + state.products.length + ") — امسح الكود أو دوس على القطعة.";
+  } catch (error) {
+    state.productsState = "error";
+    state.productsError = error && error.message ? error.message : String(error);
+    const st = $("#status");
+    if (st) st.textContent = "المنتجات ما اتحمّلتش: " + state.productsError;
+    toast("تعذر تحميل المنتجات: " + state.productsError, "err");
+  }
+}
+async function boot() {
+  loadDraft();
+  const config = window.DAWLY_FIREBASE_CONFIG;
+  if (!config || !config.apiKey) {
+    $("#posView").innerHTML = '<section class="login-card"><p>إعدادات الدخول مش موجودة على الصفحة.</p></section>';
+    return;
+  }
+  const base = "https://www.gstatic.com/firebasejs/13.2.0/";
+  let appMod, authMod, fsMod;
+  try {
+    [appMod, authMod, fsMod] = await Promise.all([
+      import(base + "firebase-app.js"), import(base + "firebase-auth.js"), import(base + "firebase-firestore.js")
+    ]);
+  } catch (_) {
+    $("#posView").innerHTML = '<section class="login-card"><p>خدمة الدخول ما اتحمّلتش. راجع النت واضغط إعادة التحميل.</p>' +
+      '<button type="button" onclick="location.reload()">إعادة التحميل</button></section>';
+    return;
+  }
+  F = Object.assign({}, authMod, fsMod);
+  const app = appMod.getApps().find(e => e.name === PANEL_APP_NAME) || appMod.initializeApp(config, PANEL_APP_NAME);
+  auth = authMod.getAuth(app);
+  try { db = fsMod.initializeFirestore(app, { experimentalForceLongPolling: true }); }
+  catch (_) { db = fsMod.getFirestore(app); }
+  try { await authMod.setPersistence(auth, authMod.browserLocalPersistence); } catch (_) {}
+  try { await auth.authStateReady(); } catch (_) {}
+  $("#signOutBtn").addEventListener("click", async () => { await authMod.signOut(auth); location.href = "/admin.html"; });
+  let loginTimer = null;
+  authMod.onAuthStateChanged(auth, user => {
+    clearTimeout(loginTimer);
+    if (!user) {
+      state.user = null;
+      loginTimer = setTimeout(() => { if (!state.user) renderLogin(""); }, 2500);
+      return;
+    }
+    const email = String(user.email || "").toLowerCase();
+    if (email && !ADMIN_EMAILS.has(email)) {
+      authMod.signOut(auth);
+      renderLogin("الحساب ده مش من حسابات الإدارة.");
+      return;
+    }
+    state.user = user;
+    renderApp();
+    loadProducts().then(() => renderTiles(searchProducts($("#q") ? $("#q").value : "")));
+    loadToday();
+  });
+}
+boot();
+</script>
+<script src="/panel/admin-lang.js?v=adminlang1" defer></script>
+</body>
 </html>

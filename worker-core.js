@@ -4276,6 +4276,13 @@ async function handleAdminCustomers(request, env) {
       }
       return visitJson({ ok: true, id, status }, 200, request);
     }
+    if (action === "delete") {
+      /* مسح العضو نهائيًا: الحساب وجلساته. طلباته القديمة بتفضل في سجل
+         الطلبات زي ما هي (تاريخ بيع)، بس الحساب نفسه ما يقدرش يدخل تاني. */
+      await db.prepare("DELETE FROM customer_sessions WHERE customer_id = ?").bind(id).run().catch(() => {});
+      await db.prepare("DELETE FROM customer_accounts WHERE id = ?").bind(id).run();
+      return visitJson({ ok: true, id, deleted: true }, 200, request);
+    }
     if (action === "reset-password") {
       const password = String(body && body.password || "");
       if (password.length < 8 || password.length > 128) {

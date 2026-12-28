@@ -5565,7 +5565,7 @@ function homeScreen() {
     tool("home", "⌂", "الرئيسية") + tool("products", "☰", "المنتجات") +
     tool("orders", "✓", "الطلبات", "is-red") +
     tool("customers", "👥", "العملاء") +
-    '<a class="tool-tile" href="/panel/pos.html"><i>▤</i><b>الكاشير</b></a>' +
+    '<a class="tool-tile" href="/panel/pos.html?v=posnew1"><i>▤</i><b>الكاشير</b></a>' +
     tool("discounts", "%", "الخصومات") + tool("offers", "🏷", "عروض الأسبوع") + tool("cart", "◎", "السلة") +
     tool("reviews", "★", "التقييمات") + tool("numbers", "↗", "الأرقام") + '</div>';
 
@@ -6348,6 +6348,7 @@ function customersScreen() {
         '<a class="btn ghost small" style="text-decoration:none" href="tel:' + esc(customer.phone || "") + '">اتصال</a>' +
         '<button class="btn ghost small" type="button" data-customer-action="reset-password" data-customer-id="' + esc(customer.id) + '">كلمة سر مؤقتة</button>' +
         '<button class="btn ' + (disabled ? '' : 'danger ') + 'small" type="button" data-customer-action="' + (disabled ? 'enable' : 'disable') + '" data-customer-id="' + esc(customer.id) + '">' + (disabled ? 'تفعيل الحساب' : 'إيقاف الحساب') + '</button>' +
+        '<button class="btn danger small" type="button" data-customer-action="delete" data-customer-id="' + esc(customer.id) + '">مسح العضو</button>' +
       '</div></article>';
   }).join("");
   return '<section class="wrap">' +
@@ -6362,6 +6363,7 @@ async function customerAdminAction(action, id) {
   if (!customer) return;
   let password = "";
   if (action === "disable" && !confirm("إيقاف حساب " + (customer.name || customer.phone) + "؟")) return;
+  if (action === "delete" && !confirm("مسح العضو " + (customer.name || customer.phone) + " نهائيًا؟\n\nحسابه هيتمسح ومش هيقدر يدخل تاني، وطلباته القديمة هتفضل في سجل الطلبات. المسح ده ما بيترجعش.")) return;
   if (action === "reset-password") {
     password = prompt("اكتب كلمة سر مؤقتة للعميل (8 على الأقل)، وابعتها له بنفسك:", "");
     if (password == null) return;
@@ -6375,7 +6377,7 @@ async function customerAdminAction(action, id) {
     }, 9000);
     const payload = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(payload.error || ("HTTP " + response.status));
-    toast(action === "reset-password" ? "اتعملت كلمة السر المؤقتة" : action === "disable" ? "تم إيقاف الحساب" : "تم تفعيل الحساب", "ok");
+    toast(action === "reset-password" ? "اتعملت كلمة السر المؤقتة" : action === "disable" ? "تم إيقاف الحساب" : action === "delete" ? "اتمسح العضو نهائيًا" : "تم تفعيل الحساب", "ok");
     state.customersReady = false;
     await loadCustomers();
   } catch (error) {
