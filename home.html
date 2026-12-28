@@ -265,6 +265,15 @@ select.sel{padding:0 18px;min-height:52px;border-radius:999px;background:#fff;bo
 .gthumbs button{width:78px;height:78px;border-radius:18px;border:2px solid var(--line);background:#f2f5f7;padding:6px;overflow:hidden}
 .gthumbs button.on{border-color:var(--red)}
 .gthumbs img{width:100%;height:100%;object-fit:contain;object-position:center}
+.pvideo{margin:18px 0 0;border-radius:24px;overflow:hidden;background:#101820;color:#fff;box-shadow:0 16px 36px #10182024}
+.pvideo iframe{display:block;width:100%;aspect-ratio:16/9;border:0;background:#000}
+.pvideo figcaption{padding:12px 14px;display:grid;gap:2px}
+.pvideo figcaption small{color:#fca5a5;font-size:11px;font-weight:950}
+.pvideo figcaption b{font-size:14px;line-height:1.6}
+.pvideo figcaption span{color:#cbd5e1;font-size:12px;font-weight:750}
+.pvideoLink{position:relative;display:grid;place-items:center;min-height:180px;color:#fff;text-decoration:none;background:linear-gradient(145deg,#1f2937,#111827)}
+.pvideoLink img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.72}
+.pvideoPlay{position:relative;z-index:1;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:#e62117;color:#fff;font-size:25px;box-shadow:0 14px 34px #0008}
 .dinfo{border-radius:36px;border:1px solid #ffffffcc;background:#ffffffd9;backdrop-filter:blur(14px);box-shadow:var(--sh);padding:34px}
 .dinfo h1{font-size:clamp(27px,3.4vw,42px);margin:12px 0 12px}
 .dprice{display:inline-flex;padding:10px 19px;border-radius:999px;background:#fff3d6;border:1px solid #ffb70366;color:#8a5d00;font-weight:950;font-size:16px}
@@ -749,6 +758,18 @@ window.goCat=k=>{curCat=k;curBrand='';if(!k)query='';showN=24;syncProductsHash()
 window.clearQuery=()=>{query='';showN=24;syncProductsHash();products()};
 window.clearBrand=()=>{curBrand='';showN=24;syncProductsHash();products()};
 window.showMore=()=>{const y=window.scrollY;showN+=24;products();window.scrollTo(0,y)};
+function productVideoHTML(p){
+ const raw=p&&p.video&&typeof p.video==='object'?p.video:{url:(p&&(p.video||p.videoUrl||p.youtubeUrl||p.youtube||p.videoLink))||''};
+ const url=String(raw.url||'').trim();if(!/^https?:\/\//i.test(url))return '';
+ let embed=String(raw.embedUrl||'').trim();
+ const yt=url.match(/(?:youtube\.com\/(?:watch\?[^#]*v=|shorts\/|embed\/|live\/|v\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/i);
+ if(!embed&&yt)embed='https://www.youtube-nocookie.com/embed/'+yt[1]+'?rel=0';
+ try{const host=new URL(embed).hostname.toLowerCase();if(!/(^|\.)(youtube-nocookie\.com|youtube\.com|tiktok\.com|instagram\.com|player\.vimeo\.com|dailymotion\.com|facebook\.com)$/.test(host))embed=''}catch(e){embed=''}
+ const title=cleanText(raw.title||'فيديو المنتج'),channel=cleanText(raw.channel||raw.platformLabel||'');
+ const caption='<figcaption><small>فيديو المنتج</small><b>'+esc(title)+'</b>'+(channel?'<span>'+esc(channel)+'</span>':'')+'</figcaption>';
+ if(embed)return '<figure class="pvideo"><iframe src="'+esc(embed)+'" title="'+esc(title)+'" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>'+caption+'</figure>';
+ const thumb=/^https?:\/\//i.test(String(raw.thumbnail||''))?String(raw.thumbnail):'';
+ return '<figure class="pvideo"><a class="pvideoLink" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer" aria-label="شوف فيديو المنتج">'+(thumb?'<img loading="lazy" src="'+esc(thumb)+'" alt="">':'')+'<span class="pvideoPlay" aria-hidden="true">▶</span></a>'+caption+'</figure>'}
 function product(id){const p=byId(id);if(!p){app.innerHTML='<div class="empty"><b>المنتج مش موجود</b><a href="#/products">ارجع للمنتجات</a></div>'+footer();return}
  recent=[p.id,...recent.filter(x=>x!==p.id)].slice(0,8);localStorage.setItem('dawly-modern-recent',JSON.stringify(recent));
  const ids=(p.imageIds&&p.imageIds.length?p.imageIds:[imgId(p)]).filter(Boolean);
@@ -757,7 +778,7 @@ function product(id){const p=byId(id);if(!p){app.innerHTML='<div class="empty"><
  app.innerHTML=`<a class="more" href="#/products">→ كل المنتجات</a><div style="height:18px"></div>
  <section class="detail">
   <div class="gal"><div class="gmain" id="gmain">${ids.length?`<img decoding="async" src="${full(p,ids[0])}" alt="${esc(cleanText(p.name))}" onerror="this.onerror=null;this.src='/assets/products/thumbs/${encodeURIComponent(ids[0])}.webp'">`:'<span class="noimg"><b>🔧</b>الصورة قريبًا</span>'}</div>
-  ${ids.length>1?`<div class="gthumbs">${ids.map((im,i)=>`<button class="${i===0?'on':''}" onclick="galImg(this,'${esc(im)}')"><img loading="lazy" src="/assets/products/thumbs/${encodeURIComponent(im)}.webp" onerror="this.src='/assets/products/${encodeURIComponent(im)}.webp'" alt=""></button>`).join('')}</div>`:''}</div>
+  ${ids.length>1?`<div class="gthumbs">${ids.map((im,i)=>`<button class="${i===0?'on':''}" onclick="galImg(this,'${esc(im)}')"><img loading="lazy" src="/assets/products/thumbs/${encodeURIComponent(im)}.webp" onerror="this.src='/assets/products/${encodeURIComponent(im)}.webp'" alt=""></button>`).join('')}</div>`:''}${productVideoHTML(p)}</div>
   <div class="dinfo"><span class="kicker"><i></i>${esc(brandName(p.brand)||'الدولي')}، ${esc((CATS.find(c=>c.key===p.catGroup)||{}).name||p.catGroup||'')}</span>
    <h1>${esc(cleanText(p.name))}</h1><span class="dprice">${priceHTML(p)}</span>${isOffer(p)?'<span class="offerTag">OFFER</span><span class="offerNote">سعر العرض بيتأكد على واتساب</span>':''}
    ${cleanDesc(p.desc)?`<p class="ddesc">${esc(specs.length?descIntro(p.desc):cleanDesc(p.desc))}</p>`:''}
