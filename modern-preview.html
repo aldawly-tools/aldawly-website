@@ -132,14 +132,14 @@ h1 em,h2 em{font-style:normal;background:linear-gradient(90deg,var(--red),#ff7a4
 .pimg{position:relative;width:100%;aspect-ratio:1/1;flex:none;background:radial-gradient(420px 240px at 50% 0%,#ffffff,transparent),linear-gradient(160deg,#f2f5f7,#dde7ed);display:grid;place-items:center;overflow:hidden}
 .pimgLink{position:absolute;inset:0;display:block}.pimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;padding:8px;transition:transform .45s}
 .pcard:hover .pimg img{transform:scale(1.045)}
-.noimg{display:grid;place-items:center;gap:6px;padding:18px;text-align:center;color:#7b8b97;font-size:15px;font-weight:900;line-height:1.6}.noimg b{font-size:42px;line-height:1}.numInline{direction:ltr;unicode-bidi:embed;white-space:nowrap}.secHead>div{min-width:0}.offersHero p,.secHead p{overflow-wrap:break-word}.blogo b{text-transform:uppercase;letter-spacing:.08em;text-align:center;line-height:1.35;overflow-wrap:anywhere}
+.noimg{display:grid;place-items:center;gap:6px;padding:18px;text-align:center;color:#7b8b97;font-size:15px;font-weight:900;line-height:1.6}.noimg b{font-size:42px;line-height:1}.numInline{direction:ltr;unicode-bidi:embed;white-space:nowrap;margin-inline-start:3px}.secHead>div{min-width:0}.offersHero p,.secHead p{overflow-wrap:break-word}.blogo b{text-transform:uppercase;letter-spacing:.08em;text-align:center;line-height:1.35;overflow-wrap:anywhere}
 .offerBadge{position:absolute;bottom:13px;inset-inline-start:13px;z-index:2;padding:6px 13px;border-radius:999px;background:linear-gradient(90deg,var(--red),#ff7a45);color:#fff;font-size:12px;font-weight:950;box-shadow:0 12px 26px #e3061345}
 .offersHero{position:relative;overflow:hidden;border-radius:36px;padding:38px;color:#fff;background:radial-gradient(640px 340px at 92% 0%,#ffb70366,transparent 60%),radial-gradient(560px 320px at 0% 110%,#0a9aa866,transparent 60%),linear-gradient(150deg,#8f0410,#e30613 55%,#b00510);box-shadow:0 28px 58px #e3061340;isolation:isolate}
 .offersHero:before{content:"OFFER";position:absolute;z-index:0;inset-inline-end:14px;top:14px;font-size:clamp(52px,8vw,96px);font-weight:950;letter-spacing:.04em;color:#ffffff2e;line-height:1;pointer-events:none}
 .offersHero>*{position:relative;z-index:1}
 .offerWord{display:inline-block;margin-inline-start:8px;padding:5px 14px;border-radius:999px;background:#ffd166;color:#7a1c00;font-size:13px;font-weight:950;letter-spacing:.14em;vertical-align:middle;box-shadow:0 10px 22px #00000033}
 .offersHero h2{margin:12px 0 8px;font-size:clamp(32px,4.6vw,54px);font-weight:950;line-height:1.15}
-.offersHero p{margin:0;color:#ffe3e5;font-size:15.5px;line-height:1.9;font-weight:700;max-width:640px}
+.offersHero p{margin:0;color:#ffe3e5;font-size:15.5px;line-height:1.9;font-weight:700;max-width:min(640px,100%);overflow-wrap:break-word}
 .offersHero .kicker{background:#ffffff22;border-color:#ffffff44;color:#fff}.offersHero .kicker i{background:#ffd166;box-shadow:0 0 0 5px #ffd16633}
 .countdown{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px;align-items:center}
 .cdBox{min-width:82px;padding:13px 10px;border-radius:20px;background:#ffffff1f;border:1px solid #ffffff40;backdrop-filter:blur(10px);text-align:center}
@@ -287,7 +287,7 @@ select.sel{padding:0 18px;min-height:52px;border-radius:999px;background:#fff;bo
 </style>
 </head>
 <body>
-<div class="preview"><div>معاينة افتراضية — <span>نسخة مصلّحة + عروض أسبوعية</span></div><a href="/home.html">الموقع الحالي</a></div>
+<div class="preview"><div>معاينة افتراضية&nbsp;—&nbsp;<span>نسخة مصلّحة + عروض أسبوعية</span></div><a href="/home.html">الموقع الحالي</a></div>
 <header class="top"><div class="topin">
 <a class="logo" href="#/">الدولي<i>.</i><small>ORIGINAL TOOL</small></a>
 <nav class="nav" id="nav"></nav>
@@ -406,7 +406,7 @@ function brandCards(limit){return brands().slice(0,limit||99).map(([b,n],i)=>{co
 function marquee(){const make=hide=>brands().map(([b])=>{const logo=brandLogo(b);
  return `<a class="mitem" ${hide?'aria-hidden="true" tabindex="-1"':''} aria-label="${esc(brandName(b))}" href="#/products?brand=${encodeURIComponent(b)}">${logo?`<img loading="lazy" decoding="async" src="/assets/products/${logo}.webp" alt="" onerror="this.outerHTML='${esc(brandName(b))}'">`:esc(brandName(b))}<i></i></a>`}).join('');
  return `<div class="marquee" aria-label="الماركات"><div class="mtrack">${make(false)}${make(true)}</div></div>`}
-function footer(){return `<footer class="foot"><div class="bigName">ALDAWLY.</div>
+function footer(){return `<footer class="foot"><div class="bigName" dir="ltr">ALDAWLY.</div>
  <p>الدولي للعدد الأصلية — عدد أصلية ومستوردة من ماركات عالمية.<br>شحن لكل محافظات مصر، والدفع متاح بطرق سهلة ومريحة.<br>واتساب للطلب والاستفسار، والرقم التاني للاتصال.</p>
  <nav class="footLinks"><a href="#/">الرئيسية</a><a href="#/products">المنتجات</a><a href="#/offers">عروض الأسبوع</a><a href="#/brands">الماركات</a><a href="#/account">حسابي</a></nav>
  <div class="heroBtns" style="justify-content:center"><a class="btn green" target="_blank" rel="noopener" href="${waLink('أهلاً الدولي، عاوز أستفسر عن منتج')}">واتساب للطلب والاستفسار <span class="numInline">01024787222</span></a>
@@ -444,7 +444,7 @@ const offerEndText=()=>{try{return offerEnd().toLocaleDateString('ar-EG',{weekda
 function offersHero(){const[d,h,m,sec]=cdParts();return `<section class="offersHero rv">
  <span class="kicker"><i></i>لفترة محدودة كل أسبوع</span>
  <h2>عروض الأسبوع</h2>
- <p>أدوات أصلية مختارة للأسبوع ده. سعر العرض بيتأكد على واتساب، ومقدم تأكيد الطلب 300 جنيه والباقي عند الاستلام.</p>
+ <p>أدوات أصلية مختارة للأسبوع ده.<br>سعر العرض على واتساب، والمقدم 300 جنيه والباقي عند الاستلام.</p>
  <div class="countdown"><span class="cdLabel">باقي على نهاية العرض:</span>
  <span class="cdBox"><b id="cdD">${d}</b><span>يوم</span></span>
  <span class="cdBox"><b id="cdH">${h}</b><span>ساعة</span></span>
@@ -482,7 +482,7 @@ function home(){const feat=P.filter(p=>p.featured&&imgId(p));const heroList=(fea
    <div class="stat"><b>300 ج</b><span>مقدم تأكيد الطلب</span></div></div>
   </div>
   <div class="heroVisual">
-   <span class="heroTag"><b>منتجات أصلية</b> — من الدولي</span>
+   <span class="heroTag"><b>منتجات أصلية</b>&nbsp;—&nbsp;من الدولي</span>
    <a class="heroMain" id="heroLink" href="#/product/${hp?hp.id:''}">${hp?`<img id="heroImg" decoding="async" fetchpriority="high" src="${thumb(hp)}" srcset="${thumb(hp)} 420w, ${full(hp)} 900w" sizes="(max-width:1060px) 90vw, 560px" alt="${esc(cleanText(hp.name))}" onerror="imgFallback(this,'${thumb(hp)}','${full(hp)}')">`:''}</a>
    <div class="floatChip chipA"><span class="dot">✓</span><div>منتجات أصلية<small>ماركات عالمية مضمونة</small></div></div>
    <div class="floatChip chipB"><span class="dot">300</span><div>مقدم تأكيد الطلب<small>والباقي عند الاستلام</small></div></div>
