@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style id="aldawly-nocopy-style">html,body,body *:not(input):not(textarea):not(select):not([contenteditable="true"]){-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}input,textarea,select,[contenteditable="true"]{-webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default!important}img,a{-webkit-user-drag:none!important;user-drag:none!important}</style>
+<script id="aldawly-nocopy">(function(){var allow=function(t){return !!(t&&t.closest&&t.closest('input,textarea,select,[contenteditable="true"]'))};var note=function(){try{toast('النسخ مش متاح من الموقع 🔒')}catch(_){}};var block=function(e){if(allow(e.target))return;e.preventDefault();e.stopPropagation();if(e.clipboardData){try{e.clipboardData.setData('text/plain','')}catch(_){}}if(e.type==='copy'||e.type==='cut'||e.type==='contextmenu')note();return false};['copy','cut','contextmenu','selectstart','dragstart'].forEach(function(ev){document.addEventListener(ev,block,true);window.addEventListener(ev,block,true)});document.oncopy=block;document.oncut=block;document.oncontextmenu=block;document.onselectstart=block;document.ondragstart=block;document.addEventListener('keydown',function(e){if(allow(e.target))return;var k=(e.key||'').toLowerCase();if((e.ctrlKey||e.metaKey)&&['c','x','a'].indexOf(k)>-1){e.preventDefault();e.stopPropagation();note()}},true);document.addEventListener('selectionchange',function(){var s=window.getSelection&&window.getSelection();if(s&&s.rangeCount&&!s.isCollapsed&&!allow(s.anchorNode&&s.anchorNode.parentElement)){try{s.removeAllRanges()}catch(_){}}});var lockImgs=function(){document.querySelectorAll('img:not([draggable="false"])').forEach(function(i){i.draggable=false;i.setAttribute('draggable','false')})};document.addEventListener('DOMContentLoaded',lockImgs);new MutationObserver(lockImgs).observe(document.documentElement,{childList:true,subtree:true})})();</script>
 <meta name="robots" content="noindex,nofollow">
 <title>معاينة الموقع العصري | الدولي</title>
 <meta name="description" content="معاينة افتراضية كاملة لموقع الدولي للعدد الأصلية بشكل عصري">
@@ -319,7 +321,7 @@ select.sel{padding:0 18px;min-height:52px;border-radius:999px;background:#fff;bo
 .chips{flex-wrap:wrap!important;overflow:visible!important}.heroSearch input{font-size:15px}
 </style>
 </head>
-<body>
+<body oncopy="return false" oncut="return false" oncontextmenu="return false" onselectstart="return false" ondragstart="return false">
 <div class="preview"><div>معاينة افتراضية، <span>نسخة مصلّحة + عروض أسبوعية</span></div><a href="/home.html">الموقع الحالي</a></div>
 <header class="top"><div class="topin">
 <a class="logo" href="#/">الدولي<i>.</i><small>ORIGINAL TOOL</small></a>
@@ -891,7 +893,5 @@ const _renderNav=renderNav;renderNav=function(c){_renderNav(c);applyLang()};
 @media(max-width:1060px){.serv.servCompact{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:640px){.secHead.compact{margin:34px 0 12px}.serv.servCompact{grid-template-columns:repeat(3,1fr);gap:8px}.servCompact .scard{padding:12px 6px;border-radius:18px}.servCompact .icon{width:38px;height:38px;border-radius:12px;font-size:18px}.servCompact h3{margin:8px 0 0;font-size:13px}.servCompact p{display:none}}
 @media(min-width:901px) and (max-width:1240px){.topin{flex-wrap:wrap}.langBtn{order:2}.acts{order:2;margin-inline-start:auto}.nav{order:3;flex:1 1 100%;margin-inline-start:0;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}.nav::-webkit-scrollbar{display:none}.nav a{flex:none;max-width:none;overflow:visible;text-overflow:clip}}</style>
-<style id="aldawly-nocopy-style">body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,select,[contenteditable="true"]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}img{-webkit-user-drag:none;user-drag:none}</style>
-<script id="aldawly-nocopy">(function(){var allow=function(t){return t&&t.closest&&t.closest('input,textarea,select,[contenteditable="true"]')};var block=function(e){if(allow(e.target))return;e.preventDefault();if(e.type==='copy'||e.type==='contextmenu'){try{toast('النسخ مش متاح من الموقع 🔒')}catch(_){}}};['copy','cut','contextmenu','selectstart','dragstart'].forEach(function(ev){document.addEventListener(ev,block,true)});document.addEventListener('keydown',function(e){if(allow(e.target))return;var k=(e.key||'').toLowerCase();if((e.ctrlKey||e.metaKey)&&['c','x','a'].indexOf(k)>-1){e.preventDefault();try{toast('النسخ مش متاح من الموقع 🔒')}catch(_){}}},true);document.addEventListener('DOMContentLoaded',function(){document.querySelectorAll('img').forEach(function(i){i.draggable=false})});new MutationObserver(function(){document.querySelectorAll('img:not([draggable="false"])').forEach(function(i){i.draggable=false})}).observe(document.documentElement,{childList:true,subtree:true})})();</script>
 </body>
 </html>
