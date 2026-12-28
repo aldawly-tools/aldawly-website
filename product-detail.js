@@ -1422,7 +1422,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     sec.className = "dy-vid-sec"; sec.id = "dyAutoVideos";
     sec.innerHTML = "<h2>فيديوهات المنتج من كل المنصات</h2><p class=\"dy-vid-note\">بنجيب فيديوهات المنتج…</p>";
     root.appendChild(sec);
-    fetch("/api/product-videos?id=" + encodeURIComponent(id), { headers: { accept: "application/json" } })
+    fetch("/api/product-videos?v=3&id=" + encodeURIComponent(id), { headers: { accept: "application/json" } })
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function (d) {
         var auto = (Array.isArray(d.videos) ? d.videos : []).filter(function (v) { return !v.saved; });

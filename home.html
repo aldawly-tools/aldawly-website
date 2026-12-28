@@ -814,7 +814,7 @@ async function loadProductVideos(p){
   ['ديلي موشن','https://www.dailymotion.com/search/'+q+'/videos']];
  const linksHTML='<div class="vidLinks">'+links.map(l=>'<a href="'+l[1]+'" target="_blank" rel="noopener noreferrer">شوف على '+l[0]+' ▶</a>').join('')+'</div>';
  try{
-  const r=await fetch('/api/product-videos?id='+encodeURIComponent(p.id),{headers:{accept:'application/json'}});
+  const r=await fetch('/api/product-videos?v=3&id='+encodeURIComponent(p.id),{headers:{accept:'application/json'}});
   if(!r.ok)throw new Error(r.status);
   const d=await r.json();
   if(!document.getElementById('prodVideos')||route()!=='product')return;
