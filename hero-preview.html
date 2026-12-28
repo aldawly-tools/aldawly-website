@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>معاينة أشكال صورة البداية — الدولي</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:linear-gradient(180deg,#f7fafc,#eef4f8);color:#101820;-webkit-user-select:none;user-select:none}
+.wrap{max-width:1120px;margin:auto;padding:22px 16px 60px}
+h1{font-size:clamp(24px,5vw,38px);margin:8px 0 6px}.sub{color:#52636f;font-weight:700;line-height:1.8;margin:0 0 8px}
+.note{background:#fff;border:1px solid #dfe8ee;border-radius:18px;padding:14px 18px;font-weight:800;line-height:1.8;box-shadow:0 12px 30px #10182010}
+section{margin-top:34px}.head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.num{width:42px;height:42px;border-radius:50%;background:#e30613;color:#fff;display:grid;place-items:center;font-size:20px;font-weight:950;flex:none}
+.head h2{margin:0;font-size:clamp(20px,4vw,28px)}.head p{width:100%;margin:0;color:#52636f;font-weight:700;line-height:1.8}
+.star{background:#fff3cd;border:1px solid #ffe08a;color:#7a5200;border-radius:999px;padding:5px 12px;font-weight:950;font-size:13px}
+.stage{position:relative;overflow:hidden;border-radius:34px;touch-action:pan-y;cursor:pointer}
+.stage img.main{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .55s ease;pointer-events:none}
+.stage img.main.on{opacity:1}
+.brandTag{position:absolute;top:18px;inset-inline-start:18px;z-index:5;background:#101820;color:#fff;border-radius:999px;padding:7px 14px;font-weight:950;font-size:13px;letter-spacing:.04em}
+.count{position:absolute;top:18px;inset-inline-end:18px;z-index:5;background:#ffffffd9;border:1px solid #dfe8ee;border-radius:999px;padding:7px 12px;font-weight:950;font-size:12.5px;direction:ltr}
+.ctl{display:flex;align-items:center;justify-content:center;gap:10px;margin:14px auto 0;width:max-content;max-width:100%;background:#fff;border:1px solid #dfe8ee;border-radius:999px;padding:7px 12px;box-shadow:0 14px 34px #10182014}
+.ctl button{width:40px;height:40px;border-radius:50%;border:0;background:#eef4f8;color:#101820;font-size:20px;font-weight:950;cursor:pointer}
+.ctl button.play{background:#e30613;color:#fff;font-size:15px}
+.dots{display:flex;gap:5px}.dots i{width:7px;height:7px;border-radius:50%;background:#cfdbe3}.dots i.on{background:#e30613;width:20px;border-radius:99px}
+/* 1 clean light */
+.s1{background:linear-gradient(160deg,#ffffff,#f2f7fa);border:1px solid #e2ebf1;box-shadow:0 24px 60px #10182014;height:430px}
+.s1 .imgBox{position:absolute;inset:18px 18px 104px}
+.s1 img.main{padding:6px}
+.s1 .foot{position:absolute;inset-inline:22px;bottom:20px;text-align:center;z-index:4}
+.s1 .foot b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:19px;line-height:1.5}
+.s1 .foot span{color:#e30613;font-weight:950;font-size:13.5px}
+/* 2 full frame */
+.s2{height:460px;background:#dfe9ef;box-shadow:0 24px 60px #10182022}
+.s2 img.bg{position:absolute;inset:-30px;width:calc(100% + 60px);height:calc(100% + 60px);object-fit:cover;filter:blur(26px) saturate(1.15);opacity:.55;pointer-events:none}
+.s2 .imgBox{position:absolute;inset:26px 26px 118px}
+.s2 img.main{padding:4px;filter:drop-shadow(0 22px 28px #10182033)}
+.s2 .shade{position:absolute;inset-inline:0;bottom:0;height:46%;background:linear-gradient(180deg,transparent,#0b141bcc);z-index:3;pointer-events:none}
+.s2 .foot{position:absolute;inset-inline:24px;bottom:22px;color:#fff;z-index:4}
+.s2 .foot b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:21px;line-height:1.5;text-shadow:0 2px 14px #0008}
+.s2 .foot span{color:#ffd166;font-weight:950;font-size:13.5px}
+.s2 .brandTag{background:#ffffff26;border:1px solid #ffffff55;backdrop-filter:blur(10px)}
+/* 3 split */
+.s3{background:linear-gradient(135deg,#fff8e6,#ffffff 55%,#ffecec);border:1px solid #f0e2c8;box-shadow:0 24px 60px #10182014;min-height:430px;display:grid;grid-template-columns:1fr 1fr;align-items:center}
+.s3 .txt{padding:36px 34px;position:relative;z-index:4}
+.s3 .txt small{color:#e30613;font-weight:950;letter-spacing:.06em}
+.s3 .txt h3{font-size:clamp(26px,4.5vw,40px);line-height:1.35;margin:10px 0}
+.s3 .txt p{color:#52636f;font-weight:750;line-height:1.9;margin:0 0 16px}
+.s3 .txt b.name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:17px;line-height:1.6}
+.s3 .circleWrap{position:relative;height:430px}
+.s3 .circle{position:absolute;inset:34px 34px 74px;border-radius:50%;background:#fff;border:10px solid #fff;box-shadow:0 26px 55px #10182026,0 0 0 1px #e6eef3;overflow:hidden}
+.s3 .circle img.main{padding:22px}
+.s3 .thumbs{position:absolute;bottom:16px;inset-inline:0;display:flex;justify-content:center;gap:10px;z-index:5}
+.s3 .thumbs button{width:52px;height:52px;border-radius:16px;border:2px solid #fff;background:#fff;box-shadow:0 10px 24px #10182022;overflow:hidden;padding:3px;cursor:pointer}
+.s3 .thumbs button.on{border-color:#e30613}
+.s3 .thumbs img{width:100%;height:100%;object-fit:contain;pointer-events:none}
+@media(max-width:640px){
+ .wrap{padding:16px 12px 48px}.s1{height:380px}.s2{height:410px}
+ .s3{grid-template-columns:1fr}.s3 .txt{padding:24px 22px 4px;text-align:center}.s3 .circleWrap{height:360px}.s3 .circle{inset:20px 46px 70px}
+}
+</style>
+</head>
+<body oncopy="return false" oncut="return false" oncontextmenu="return false" onselectstart="return false" ondragstart="return false">
+<main class="wrap">
+<h1>أشكال تانية لصورة البداية</h1>
+<p class="sub">معاينة بس — الموقع الحالي ما اتغيّرش. التلاتة شغالين بمنتجات حقيقية وبيقلّبوا في صور الموقع كلها، والسحب بالإيد شغال، والدوسة على الصورة بتفتح المنتج.</p>
+<p class="note">جرّب التلاتة على موبايلك والكمبيوتر، وقولّي رقم اللي عجبك: «اقتراح ١» أو «٢» أو «٣» — وأركّبه مكان صورة البداية الحالية.</p>
+<div id="app"><p class="sub">بنحمّل المنتجات…</p></div>
+</main>
+<script>
+var esc=function(s){return String(s||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var imgId=function(p){return p.imageId||(Array.isArray(p.imageIds)&&p.imageIds[0])||''};
+var full=function(p){return '/assets/products/'+encodeURIComponent(imgId(p))+'.webp'};
+var thumb=function(p){return '/assets/products/thumbs/'+encodeURIComponent(imgId(p))+'.webp'};
+
+function sectionHTML(n,title,desc,star,inner){
+ return '<section><div class="head"><span class="num">'+n+'</span><h2>'+title+'</h2>'+(star?'<span class="star">⭐ ترشيحي</span>':'')+'<p>'+desc+'</p></div>'+inner+
+ '<div class="ctl" data-ctlbar><button type="button" data-a="prev" aria-label="اللي قبله">›</button><button type="button" class="play" data-a="toggle" aria-label="إيقاف أو تشغيل">⏸</button><span class="dots"></span><button type="button" data-a="next" aria-label="اللي بعده">‹</button></div></section>';
+}
+function stageHTML(cls,extra){
+ return '<div class="stage '+cls+'" data-stage>'+(extra||'')+
+ '<span class="brandTag" data-brand></span><span class="count" data-count></span></div>';
+}
+
+function makeDemo(section,pool,startIdx,opts){
+ var stage=section.querySelector('[data-stage]');
+ var bar=section.querySelector('[data-ctlbar]');
+ var dots=bar.querySelector('.dots');
+ for(var d=0;d<5;d++){var di=document.createElement('i');if(d===0)di.className='on';dots.appendChild(di)}
+ var idx=((startIdx%pool.length)+pool.length)%pool.length,paused=false,timer=null,seq=0,swipeAt=0,cache={};
+ var imgs=stage.querySelectorAll('img.main');
+ function load(p){return new Promise(function(res){var im=new Image(),tried=false,done=false;
+   var fin=function(v){if(!done){done=true;clearTimeout(to);res(v)}};
+   var to=setTimeout(function(){if(!tried){tried=true;im.src=thumb(p);setTimeout(function(){fin('')},4000)}else fin('')},5000);
+   im.onload=function(){fin(im.src)};im.onerror=function(){if(!tried){tried=true;im.src=thumb(p)}else fin('')};
+   im.src=full(p)})}
+ function preload(i){i=((i%pool.length)+pool.length)%pool.length;if(!cache[i])cache[i]=load(pool[i]);return cache[i]}
+ function schedule(){clearTimeout(timer);if(paused)return;timer=setTimeout(function(){if(document.hidden){schedule();return}show(idx+1,1)},4200)}
+ function show(i,dir){clearTimeout(timer);var my=++seq;var target=((i%pool.length)+pool.length)%pool.length;
+   (function attempt(tries){var p=pool[target];
+     preload(target).then(function(src){if(my!==seq)return;
+       if(!src){if(tries<8){target=((target+(dir<0?-1:1))%pool.length+pool.length)%pool.length;attempt(tries+1)}else schedule();return}
+       var cur=stage.querySelector('img.main.on'),nxt=stage.querySelector('img.main:not(.on)');
+       nxt.src=src;nxt.alt=p.name||'';
+       requestAnimationFrame(function(){nxt.classList.add('on');if(cur)cur.classList.remove('on')});
+       idx=target;
+       stage.querySelector('[data-brand]').textContent=String(p.brand||'').toUpperCase();
+       stage.querySelector('[data-count]').textContent=(idx+1)+' / '+pool.length;
+       var nameEl=stage.querySelector('[data-name]');if(nameEl)nameEl.textContent=p.name||'';
+       var bg=stage.querySelector('img.bg');if(bg)bg.src=thumb(p);
+       stage.dataset.pid=p.id;
+       var ds=dots.children;for(var k=0;k<ds.length;k++)ds[k].className=(k===idx%5?'on':'');
+       if(opts.thumbs)renderThumbs();
+       preload(idx+1);schedule()})})(0)}
+ function renderThumbs(){var box=stage.querySelector('.thumbs');if(!box)return;box.innerHTML='';
+   for(var k=0;k<3;k++){(function(off){var p=pool[(idx+off)%pool.length];var b=document.createElement('button');
+     b.type='button';if(off===0)b.className='on';b.setAttribute('aria-label',p.name||'');
+     b.innerHTML='<img src="'+thumb(p)+'" alt="" onerror="this.onerror=null;this.src=\''+full(p)+'\'">';
+     b.addEventListener('click',function(e){e.stopPropagation();show(idx+off,1)});
+     box.appendChild(b)})(k)}}
+ bar.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var a=b.dataset.a;
+   if(a==='toggle'){paused=!paused;b.textContent=paused?'▶':'⏸';schedule()}
+   else show(idx+(a==='next'?1:-1),a==='next'?1:-1)});
+ var down=false,sx=0,sy=0;
+ stage.addEventListener('pointerdown',function(e){down=true;sx=e.clientX;sy=e.clientY;clearTimeout(timer)});
+ stage.addEventListener('pointerup',function(e){if(!down)return;down=false;
+   var dx=e.clientX-sx,dy=e.clientY-sy;
+   if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.4){swipeAt=Date.now();show(idx+(dx<0?1:-1),dx<0?1:-1)}else schedule()});
+ stage.addEventListener('pointercancel',function(){down=false;schedule()});
+ stage.addEventListener('mouseenter',function(){clearTimeout(timer)});
+ stage.addEventListener('mouseleave',function(){schedule()});
+ stage.addEventListener('click',function(e){if(Date.now()-swipeAt<400)return;
+   if(e.target.closest('.thumbs'))return;
+   if(stage.dataset.pid)location.href='/home.html#/product/'+stage.dataset.pid});
+ show(idx,1);
+}
+
+fetch('/products.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+.then(function(data){
+ var P=Array.isArray(data)?data:(data.products||[]);
+ var pool=P.filter(function(p){return imgId(p)&&(p.brand||'').trim()});
+ for(var i=pool.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=pool[i];pool[i]=pool[j];pool[j]=t}
+ var app=document.getElementById('app');
+ app.innerHTML=
+  sectionHTML('١','فاتح ونضيف','كارت أبيض فاتح، الصورة كبيرة في النص كاملة من غير قص، واسم المنتج تحتها على طول. أقصر من الحالي وأهدى، وشكله قريب من كروت المنتجات.',true,
+   stageHTML('s1','<div class="imgBox"><img class="main" alt=""><img class="main" alt=""></div><div class="foot"><span>منتج أصلي من الدولي</span><b data-name></b></div>'))+
+  sectionHTML('٢','بكامل الفريم','الصورة واخدة الكارت كله: خلفية مموّهة من نفس صورة المنتج، والمنتج نفسه واضح وكامل في النص، واسمه بالأبيض تحت على تدرّج غامق — نفس فكرة الأقسام وأطقم الحرف اللي عجبتك.',false,
+   stageHTML('s2','<img class="bg" alt=""><div class="imgBox"><img class="main" alt=""><img class="main" alt=""></div><div class="shade"></div><div class="foot"><span>منتج أصلي من الدولي</span><b data-name></b></div>'))+
+  sectionHTML('٣','تقسيمة مع صور صغيرة','كلام على جنب وصورة المنتج في دايرة على الجنب التاني، وتحت الدايرة ٣ صور صغيرة للمنتجات اللي جاية تدوس عليها تنقّلك على طول. على الموبايل الكلام فوق والدايرة تحت.',false,
+   stageHTML('s3','<div class="txt"><small>الدولي — عدد أصلية ومستوردة</small><h3>عدد أصلية<br>من ماركات عالمية</h3><p>شوف المنتجات وهي بتقلّب، ودوس على أي صورة تفتح منتجها.</p><b class="name" data-name></b></div><div class="circleWrap"><div class="circle"><img class="main" alt=""><img class="main" alt=""></div><div class="thumbs"></div></div>'));
+ var sections=app.querySelectorAll('section');
+ makeDemo(sections[0],pool,0,{});
+ makeDemo(sections[1],pool,Math.floor(pool.length/3),{});
+ makeDemo(sections[2],pool,Math.floor(pool.length*2/3),{thumbs:true});
+})
+.catch(function(){document.getElementById('app').innerHTML='<p class="note">المنتجات ما حمّلتش، حدّث الصفحة وجرب تاني.</p>'});
+</script>
+</body>
+</html>
