@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>معاينة هيرو ثلاثي الأبعاد — الدولي</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:#0b0b0d;color:#fff;overflow-x:hidden}
+.stage{position:relative;min-height:100svh;overflow:hidden;background:radial-gradient(ellipse 90% 55% at 50% 30%,#3a0d10 0%,#1a0a0c 45%,#0b0b0d 78%)}
+.layer{position:absolute;inset:0;will-change:transform;pointer-events:none}
+.grain{background:repeating-linear-gradient(115deg,rgba(255,255,255,.025) 0 2px,transparent 2px 7px);mix-blend-mode:overlay}
+.beam{position:absolute;top:-12%;left:50%;width:130vmin;height:85vmin;transform:translateX(-50%);background:radial-gradient(ellipse 42% 60% at 50% 42%,rgba(255,45,55,.5),rgba(200,16,46,.18) 55%,transparent 72%);filter:blur(6px)}
+.bigword{position:absolute;top:13%;left:50%;transform:translateX(-50%);font-size:clamp(90px,26vw,300px);font-weight:900;letter-spacing:.02em;color:transparent;-webkit-text-stroke:2px rgba(255,255,255,.34);white-space:nowrap;line-height:1}
+.silhouette{position:absolute;left:-5%;right:-5%;bottom:24%;height:26%;background:linear-gradient(180deg,transparent,#0b0b0d 62%);clip-path:polygon(0 62%,14% 44%,30% 58%,46% 34%,62% 54%,78% 40%,100% 58%,100% 100%,0 100%)}
+.productWrap{position:absolute;top:24%;left:50%;width:min(72vw,430px);aspect-ratio:1;transform:translateX(-50%)}
+.productWrap img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 34px 44px rgba(0,0,0,.75)) drop-shadow(0 0 34px rgba(255,45,55,.28))}
+.pin{position:absolute;display:flex;align-items:center;gap:7px;pointer-events:none}
+.pin i{width:11px;height:11px;border-radius:50%;background:#ff2d37;box-shadow:0 0 0 5px rgba(255,45,55,.22),0 0 16px rgba(255,45,55,.9);flex:none}
+.pin span{background:rgba(12,12,14,.78);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(8px);padding:6px 11px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap}
+.pin1{top:16%;inset-inline-start:2%}.pin2{top:44%;inset-inline-end:0}.pin3{bottom:14%;inset-inline-start:4%}
+.copy{position:absolute;inset-inline:0;bottom:0;padding:26px 22px calc(30px + env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,rgba(5,5,7,.88) 42%);text-align:center}
+.eyebrow{color:#ff5961;font-weight:800;font-size:13px;letter-spacing:.14em;margin-bottom:8px}
+h1{font-size:clamp(27px,7vw,46px);line-height:1.25;font-weight:900}
+.sub{color:rgba(255,255,255,.78);margin:10px auto 18px;max-width:520px;line-height:1.8;font-size:15px}
+.cta{display:inline-block;background:#c8102e;color:#fff;text-decoration:none;font-weight:800;padding:14px 34px;border-radius:999px;box-shadow:0 12px 30px rgba(200,16,46,.45)}
+.hint{margin-top:14px;color:rgba(255,255,255,.55);font-size:13px}
+.tag{position:absolute;top:16px;inset-inline-start:16px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(8px);padding:6px 14px;border-radius:999px;font-size:13px;font-weight:700;z-index:5}
+@media(prefers-reduced-motion:reduce){.layer{transform:none!important}}
+</style>
+</head>
+<body>
+<main class="stage" id="stage">
+  <div class="tag">معاينة هيرو ثلاثي الأبعاد</div>
+  <div class="layer" data-depth="6"><div class="beam"></div></div>
+  <div class="layer" data-depth="14"><div class="bigword">WÜRTH</div></div>
+  <div class="layer" data-depth="22"><div class="silhouette"></div></div>
+  <div class="layer" data-depth="34">
+    <div class="productWrap">
+      <img src="/fb-product-image?id=1" alt="متر الليزر WÜRTH WDM 8-14" onerror="this.onerror=null;this.src='/assets/products/1.jpg'">
+      <div class="pin pin1"><i></i><span>مدى حتى 200 متر</span></div>
+      <div class="pin pin2"><i></i><span>دقة ±1 مم</span></div>
+      <div class="pin pin3"><i></i><span>IP54 · بلوتوث</span></div>
+    </div>
+  </div>
+  <div class="layer grain" data-depth="3"></div>
+  <section class="copy">
+    <div class="eyebrow">الدولي للعدد الأصلية والمستوردة</div>
+    <h1>متر الليزر WÜRTH WDM 8-14</h1>
+    <p class="sub">قياس سريع ودقيق لحد 200 متر، في جسم يتحمل شغل الموقع.</p>
+    <a class="cta" href="/product?id=1">شوف المنتج</a>
+    <div class="hint">حرّك صباعك أو ميّل الموبايل وشوف الطبقات بتتحرك</div>
+  </section>
+</main>
+<script>
+(function(){
+  var layers=[].slice.call(document.querySelectorAll('.layer'));
+  var tx=0,ty=0,cx=0,cy=0,raf=null;
+  var reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function loop(){
+    cx+=(tx-cx)*.07; cy+=(ty-cy)*.07;
+    layers.forEach(function(l){
+      var d=+l.dataset.depth||10;
+      l.style.transform='translate3d('+(-cx*d)+'px,'+(-cy*d*.6)+'px,0)';
+    });
+    if(Math.abs(tx-cx)>.001||Math.abs(ty-cy)>.001){raf=requestAnimationFrame(loop)}
+    else raf=null;
+  }
+  function kick(){if(!raf&&!reduced)raf=requestAnimationFrame(loop)}
+  addEventListener('pointermove',function(e){
+    tx=(e.clientX/innerWidth-.5)*2; ty=(e.clientY/innerHeight-.5)*2; kick();
+  },{passive:true});
+  addEventListener('deviceorientation',function(e){
+    if(e.gamma==null)return;
+    tx=Math.max(-1,Math.min(1,e.gamma/28));
+    ty=Math.max(-1,Math.min(1,(e.beta-45)/28));
+    kick();
+  },{passive:true});
+  // gentle idle drift so the depth shows even without input
+  var t0=performance.now();
+  (function idle(now){
+    if(!reduced && Math.abs(tx)<.02 && Math.abs(ty)<.02){
+      tx=Math.sin((now-t0)/2600)*.45; ty=Math.cos((now-t0)/3400)*.3; kick();
+    }
+    requestAnimationFrame(idle);
+  })(t0);
+})();
+</script>
+</body>
+</html>
