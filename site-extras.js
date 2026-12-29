@@ -119,7 +119,9 @@
         (p.brand ? '<span class="doPrice">' + esc(String(p.brand).toUpperCase()) + '</span>' : '') +
         '<span class="doPrice">' + esc(priceText(p)) + (priceNum(p.price) ? '' : ' — سعر العرض على واتساب') + '</span>' +
         '<div class="doBtns"><a class="doView" href="/product?id=' + p.id + '" onclick="event.preventDefault();location.hash=\'#/product/' + p.id + '\'">شوف المنتج</a></div></div>';
-      app.insertBefore(sec, app.firstChild);
+      var anchor = app.querySelector('.marquee') || app.querySelector('.promise');
+      if (anchor) app.insertBefore(sec, anchor);
+      else app.appendChild(sec);
     });
   }
 

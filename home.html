@@ -562,7 +562,7 @@ let heroRaf=null,heroElapsed=0,heroStartAt=0;
 function heroProgress(){cancelAnimationFrame(heroRaf);heroElapsed=0;heroStartAt=performance.now();
  const tick=now=>{const f=document.getElementById('heroRailFill');if(!f)return;
   if(!heroPaused&&!heroHover&&!heroDown&&!document.hidden)heroElapsed=now-heroStartAt;else heroStartAt=now-heroElapsed;
-  f.style.height=Math.min(100,heroElapsed/6200*100)+'%';heroRaf=requestAnimationFrame(tick)};
+  f.style.height=Math.min(100,heroElapsed/7000*100)+'%';heroRaf=requestAnimationFrame(tick)};
  heroRaf=requestAnimationFrame(tick)}
 function heroSetName(el,text){el.classList.remove('go');el.innerHTML='';
  String(text).split(/\s+/).forEach((w,i)=>{const sp=document.createElement('span');sp.className='w';sp.textContent=w;
@@ -588,7 +588,7 @@ function heroParticles(){const box=document.getElementById('heroParticles');
 function scheduleHero(){clearTimeout(heroTimer);
  if(heroListG.length<2||heroPaused||heroHover)return;
  heroTimer=setTimeout(()=>{if(document.hidden){scheduleHero();return}
-  if(!document.querySelector('.heroMain'))return;heroShow(heroIdx+1,1)},6200)}
+  if(!document.querySelector('.heroMain'))return;heroShow(heroIdx+1,1)},7000)}
 async function heroShow(i,dir){if(!heroListG.length)return;clearTimeout(heroTimer);
  const seq=++heroSeq;let idx=heroNorm(i);
  for(let tries=0;tries<Math.min(8,heroListG.length);tries++){
@@ -702,14 +702,6 @@ function home(){const feat=P.filter(p=>p.featured&&imgId(p));const allImg=P.filt
  const rec=recent.map(byId).filter(Boolean).slice(0,4);
  app.innerHTML=`<h1 class="srOnly">الدولي — عدد أصلية ومستوردة</h1>
  <section class="hero heroSolo">
-   <form class="heroSearch" onsubmit="heroSearch(event)">
-    <input id="heroQ" type="search" placeholder="دوّر على أداة" aria-label="ابحث عن أداة">
-    <button type="button" class="micBtn" onclick="voiceSearch()" aria-label="بحث صوتي" title="بحث صوتي">🎤</button><button type="submit">ابحث</button></form>
-   <div class="quick"><button onclick="quickSearch('متر ليزر')">متر ليزر</button>
-   <button onclick="quickSearch('طقم لقم')">طقم لقم</button>
-   <button onclick="quickSearch('بنسة')">بنسة</button>
-   <button onclick="quickSearch('مفك')">مفك</button>
-   <a href="#/brands">كل الماركات</a></div>
   <div class="heroVisual" id="heroVisual">
    <div class="heroGlow" aria-hidden="true"></div>
    <div class="heroPedestal" aria-hidden="true"></div>
@@ -722,6 +714,14 @@ function home(){const feat=P.filter(p=>p.featured&&imgId(p));const allImg=P.filt
   </div>
  </section>
  <div class="ctlBar" role="group" aria-label="التحكم في صورة المنتجات"><button type="button" onclick="heroCtl('prev')" aria-label="الصورة اللي قبلها">›</button><button type="button" class="play" data-hero-ctl="toggle" onclick="heroCtl('toggle')" aria-label="إيقاف أو تشغيل تقليب الصور">⏸</button><button type="button" onclick="heroCtl('next')" aria-label="الصورة اللي بعدها">‹</button></div>
+ <form class="heroSearch heroSearchBelow" onsubmit="heroSearch(event)">
+    <input id="heroQ" type="search" placeholder="دوّر على أداة" aria-label="ابحث عن أداة">
+    <button type="button" class="micBtn" onclick="voiceSearch()" aria-label="بحث صوتي" title="بحث صوتي">🎤</button><button type="submit">ابحث</button></form>
+   <div class="quick quickBelow"><button onclick="quickSearch('متر ليزر')">متر ليزر</button>
+   <button onclick="quickSearch('طقم لقم')">طقم لقم</button>
+   <button onclick="quickSearch('بنسة')">بنسة</button>
+   <button onclick="quickSearch('مفك')">مفك</button>
+   <a href="#/brands">كل الماركات</a></div>
  ${marquee()}
  <section class="promise rv"><div><b>💬 السعر بيوصلك على واتساب في خلال ٥ دقايق</b><span>اسأل عن أي أداة، وهنرد عليك بالسعر على طول.</span></div><a class="btn green" target="_blank" rel="noopener" href="${waLink('أهلاً الدولي، عاوز أعرف سعر منتج')}">اسأل على واتساب</a></section>
 
@@ -1355,34 +1355,40 @@ html,body{overflow-x:hidden!important;max-width:100%}
 .heroSolo .heroParticles{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}
 .heroSolo .heroParticles i{position:absolute;border-radius:50%;background:radial-gradient(circle,#ffe9c9,rgba(255,210,160,0) 70%);opacity:0;animation:heroRise linear infinite}
 @keyframes heroRise{0%{transform:translate3d(0,24px,0) rotate(0deg);opacity:0}12%{opacity:.75}55%{opacity:.45}100%{transform:translate3d(var(--drift,30px),-300px,0) rotate(160deg);opacity:0}}
-.heroSolo .heroVisual .heroMain{z-index:2}
-.heroSolo .heroVisual .heroMain img{padding:56px max(30px,calc((100% - 620px)/2)) 196px;
- -webkit-mask-image:radial-gradient(ellipse 72% 72% at 50% 50%,#000 58%,transparent 98%);
- mask-image:radial-gradient(ellipse 72% 72% at 50% 50%,#000 58%,transparent 98%);
- filter:drop-shadow(0 34px 44px rgba(0,0,0,.55))}
+.heroSolo .heroVisual{height:min(88dvh,720px);min-height:560px}
+.heroSolo .heroVisual .heroMain{z-index:2;inset:0;display:flex;align-items:center;justify-content:center;
+ padding:72px 58px 228px;background:radial-gradient(ellipse 72% 40% at 50% 33%,rgba(255,241,222,.94),rgba(255,241,222,.5) 58%,transparent 78%)}
+.heroSolo .heroVisual .heroMain img{position:absolute;inset:auto;width:auto;height:auto;
+ max-width:min(84%,540px);max-height:47%;padding:0;object-fit:contain;
+ -webkit-mask-image:radial-gradient(ellipse 78% 78% at 50% 50%,#000 74%,transparent 100%);
+ mask-image:radial-gradient(ellipse 78% 78% at 50% 50%,#000 74%,transparent 100%);
+ filter:drop-shadow(0 30px 40px rgba(0,0,0,.45))}
+.heroSearchBelow{margin-top:18px}
+.quickBelow{margin-top:12px}
 .heroSolo .heroVisual .heroMain img.float{animation:heroFloat 7s ease-in-out infinite}
 @keyframes heroFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-12px) scale(1.012)}}
 .heroSolo .heroVisual .heroShade{display:none}
 .heroSolo .heroVisual .heroTag{top:22px;inset-inline-start:22px;z-index:5;border:1px solid rgba(245,234,217,.4);color:#f5ead9;background:rgba(255,255,255,.06);letter-spacing:2px;font-size:12px}
-.heroSolo .heroCopy{position:absolute;inset-inline-start:26px;inset-inline-end:70px;bottom:26px;z-index:5;pointer-events:none}
+.heroSolo .heroCopy{position:absolute;inset-inline-start:26px;inset-inline-end:66px;bottom:26px;z-index:5;pointer-events:none}
 .heroSolo .heroKicker{color:#e8b98a;font-size:12.5px;font-weight:800;letter-spacing:2px;margin-bottom:8px}
-.heroSolo .heroCopy b{display:block;font-family:Georgia,"Times New Roman",serif;font-size:clamp(26px,4.6vw,44px);line-height:1.25;font-weight:700;color:#f5ead9;text-shadow:0 4px 30px rgba(0,0,0,.5);max-width:13em}
+.heroSolo .heroCopy b{display:block;font-family:Georgia,"Times New Roman",serif;font-size:clamp(26px,4.6vw,44px);line-height:1.25;font-weight:700;color:#f5ead9;text-shadow:0 4px 30px rgba(0,0,0,.5);max-width:11.5em}
 .heroSolo .heroCopy b .w{display:inline-block;opacity:0;transform:translateY(16px)}
 .heroSolo .heroCopy b.go .w{animation:heroWord .9s cubic-bezier(.2,.8,.25,1) forwards}
 @keyframes heroWord{to{opacity:1;transform:none}}
 .heroSolo .heroSee{pointer-events:auto;display:inline-block;margin-top:16px;background:#f3e6cf;color:#33101a;text-decoration:none;font-weight:800;font-size:15.5px;padding:13px 30px;border-radius:2px;box-shadow:0 14px 34px rgba(0,0,0,.4);transition:transform .25s ease}
 .heroSolo .heroSee:active{transform:scale(.97)}
-.heroSolo .heroRail{position:absolute;inset-inline-end:20px;top:50%;transform:translateY(-50%);z-index:5;display:flex;flex-direction:column;align-items:center;gap:10px;color:#e8c9a8;font-size:12px;letter-spacing:2px;direction:ltr;pointer-events:none}
-.heroSolo .heroRail .track{width:2px;height:190px;background:rgba(245,234,217,.22);position:relative;overflow:hidden;border-radius:2px}
+.heroSolo .heroRail{position:absolute;inset-inline-end:18px;top:84px;transform:none;z-index:5;display:flex;flex-direction:column;align-items:center;gap:10px;color:#e8c9a8;font-size:12px;letter-spacing:2px;direction:ltr;pointer-events:none}
+.heroSolo .heroRail .track{width:2px;height:150px;background:rgba(245,234,217,.22);position:relative;overflow:hidden;border-radius:2px}
 .heroSolo .heroRail .fill{position:absolute;top:0;left:0;width:100%;height:0;background:#e8b98a}
 @media(max-width:640px){
- .heroSolo .heroVisual{border-radius:30px}
- .heroSolo .heroVisual .heroMain img{padding:52px 22px 208px}
- .heroSolo .heroCopy{inset-inline-start:20px;inset-inline-end:56px;bottom:20px}
- .heroSolo .heroCopy b{font-size:clamp(24px,7.4vw,34px)}
- .heroSolo .heroRail{inset-inline-end:14px}
- .heroSolo .heroRail .track{height:130px}
- .heroSolo .heroPedestal{bottom:42%}
+ .heroSolo .heroVisual{border-radius:30px;height:calc(100dvh - 128px);min-height:540px}
+ .heroSolo .heroVisual .heroMain{padding:66px 46px 222px}
+ .heroSolo .heroVisual .heroMain img{max-width:86%;max-height:46%}
+ .heroSolo .heroCopy{inset-inline-start:20px;inset-inline-end:52px;bottom:20px}
+ .heroSolo .heroCopy b{font-size:clamp(23px,6.8vw,32px)}
+ .heroSolo .heroRail{inset-inline-end:13px;top:76px}
+ .heroSolo .heroRail .track{height:118px}
+ .heroSolo .heroPedestal{bottom:40%}
 }
 @media(prefers-reduced-motion:reduce){
  .heroSolo .heroVisual .heroMain img.float,.heroSolo .heroParticles i,.heroSolo .heroCopy b .w{animation:none!important}
@@ -1447,5 +1453,5 @@ html,body{overflow-x:hidden!important;max-width:100%}
  },450);
 })();
 </script>
-<script src="/session-analytics.js?v=smart2" defer></script><script src="/customer-assistant.js?v=assistant3" defer></script><script src="/scroll-bars.js?v=scrollbars4" defer></script><script src="/site-extras.js?v=six3" defer></script></body>
+<script src="/session-analytics.js?v=smart2" defer></script><script src="/customer-assistant.js?v=assistant3" defer></script><script src="/scroll-bars.js?v=scrollbars4" defer></script><script src="/site-extras.js?v=six4" defer></script></body>
 </html>
