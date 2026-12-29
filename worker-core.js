@@ -4484,6 +4484,71 @@ async function handleAdminOrderStatus(request, env) {
   }
 }
 
+/* POST /api/order-status — customer order tracking from the site assistant.
+   Accepts an order number or the mobile the order was placed with, and returns
+   only that order's number, status and item names: never name, address or phone. */
+const ORDER_STATUS_TEXT = {
+  new: "وصلنا طلبك ولسه بنأكده معاك",
+  confirmed: "طلبك اتأكد وبيتجهز للشحن",
+  shipped: "طلبك اتشحن وفي الطريق ليك",
+  delivered: "طلبك اتسلم، بالهنا والشفا",
+  cancelled: "الطلب ده ملغي، كلمنا واتساب لو ده مش صح"
+};
+async function handlePublicOrderStatus(request, env) {
+  if (request.method !== "POST") return visitJson({ error: "Method not allowed" }, 405, request);
+  const origin = request.headers.get("Origin") || "";
+  if (origin && origin !== new URL(request.url).origin) return visitJson({ error: "Forbidden" }, 403, request);
+  let body;
+  try { body = await request.json(); } catch { return visitJson({ error: "Invalid JSON" }, 400, request); }
+  const orderNumber = String(body && body.orderNumber || "").trim().toUpperCase();
+  const phone = normaliseEgyptMobile(body && body.phone);
+  if (!/^DW-[0-9]{8}$/.test(orderNumber) && !phone) {
+    return visitJson({ found: false }, 200, request);
+  }
+  const db = await ensureOrderTable(env).catch(() => null);
+  if (!db) return visitJson({ error: "Storage unavailable." }, 503, request);
+  try {
+    let row = null;
+    if (/^DW-[0-9]{8}$/.test(orderNumber)) {
+      row = await db.prepare("SELECT order_number, created_at, payload FROM web_orders WHERE order_number = ?")
+        .bind(orderNumber).first();
+      /* When both are sent they must belong to the same order. */
+      if (row && phone) {
+        let stored = {};
+        try { stored = JSON.parse(String(row.payload || "{}")); } catch (_) {}
+        if (normaliseEgyptMobile(stored.customerPhone) !== phone) row = null;
+      }
+    } else {
+      row = await db.prepare(
+        "SELECT order_number, created_at, payload FROM web_orders " +
+        "WHERE json_extract(payload, '$.customerPhone') = ? ORDER BY created_at DESC LIMIT 1")
+        .bind(phone).first();
+    }
+    if (!row) return visitJson({ found: false }, 200, request);
+    let stored = {};
+    try { stored = JSON.parse(String(row.payload || "{}")); } catch (_) {}
+    let status = String(stored.status || "new");
+    try {
+      const table = await ensureOrderStatusTable(env);
+      const s = table && await table.prepare("SELECT status FROM order_status WHERE order_number = ?")
+        .bind(String(row.order_number)).first();
+      if (s && s.status) status = String(s.status);
+    } catch (_) {}
+    const items = (Array.isArray(stored.items) ? stored.items : [])
+      .slice(0, 10).map(item => String(item && item.name || "").slice(0, 120)).filter(Boolean);
+    return visitJson({
+      found: true,
+      orderNumber: String(row.order_number),
+      status,
+      statusText: ORDER_STATUS_TEXT[status] || ORDER_STATUS_TEXT.new,
+      items
+    }, 200, request);
+  } catch (error) {
+    console.error("Public order status failed:", safeErrorMessage(error));
+    return visitJson({ error: "تعذر مراجعة الطلب الآن." }, 503, request);
+  }
+}
+
 /* DELETE /api/admin/order?number=DW-12345678 — owner only. */
 async function handleAdminOrderDelete(request, env) {
   if (request.method !== "DELETE") return visitJson({ error: "Method not allowed" }, 405, request);
@@ -8148,6 +8213,7 @@ async function serveStore(request, env, ctx) {
     if (url.pathname === "/api/store-status") return handleStoreStatus(request, env);
     if (url.pathname === "/api/admin/store-status") return handleAdminStoreStatus(request, env);
     if (url.pathname === "/api/order") return handleOrderSave(request, env);
+    if (url.pathname === "/api/order-status") return handlePublicOrderStatus(request, env);
     if (url.pathname === "/api/customer-auth/signup") return handleCustomerAuth(request, env, "signup");
     if (url.pathname === "/api/customer-auth/login") return handleCustomerAuth(request, env, "login");
     if (url.pathname === "/api/customer-auth/me") return handleCustomerAuth(request, env, "me");
