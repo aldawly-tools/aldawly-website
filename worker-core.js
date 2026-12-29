@@ -1176,6 +1176,62 @@ function normalizeProductId(raw) {
   return value;
 }
 
+
+/* لينك المنتج القديم (/product?id=37) كان بيفتح صفحة المنتج القديمة، وده اللي محمود شافه
+   من بوست البنط. الزائر البشري يروح لعرض المنتج في النسخة الجديدة جوه الرئيسية،
+   ومحركات البحث ومعاينة فيسبوك وواتساب تفضل على صفحة SEO زي ما هي عشان الفهرسة والصورة. */
+const CRAWLER_UA = /googlebot|bingbot|duckduckbot|applebot|yandex|baiduspider|facebookexternalhit|facebot|twitterbot|whatsapp\/|telegrambot|linkedinbot|slackbot|discordbot|pinterest|redditbot|embedly|quora|semrush|ahrefs|mj12bot|dotbot|petalbot/i;
+function productLinkRedirect(request, url) {
+  if (request.method !== "GET") return null;
+  if (url.pathname !== "/product" && url.pathname !== "/product.html") return null;
+  if (url.searchParams.get("preview") === "1") return null;
+  const ua = String(request.headers.get("user-agent") || "");
+  if (CRAWLER_UA.test(ua)) return null;
+  const id = normalizeProductId(url.searchParams.get("id"));
+  /* أرقام المنتجات بس: الباركود الطويل يفضل على صفحة المنتج اللي بتعرف تحلّه. */
+  if (!/^\d{1,6}$/.test(id)) return null;
+  const target = url.origin + "/home.html?v=fresh2#/product/" + id;
+  const html = '<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8">'
+    + '<meta name="viewport" content="width=device-width,initial-scale=1">'
+    + '<meta name="robots" content="noindex">'
+    + '<title>الدولي — جارٍ فتح المنتج</title>'
+    + '<script>try{sessionStorage.setItem("aldawly-entered","1")}catch(_){}location.replace(' + JSON.stringify(target) + ');</script>'
+    + '<body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#f5f6f8;color:#20252b;font-family:Tahoma,Arial,sans-serif;text-align:center;padding:24px">'
+    + '<div><p style="font-size:15px;font-weight:800;margin:0 0 14px">جارٍ فتح صفحة المنتج…</p>'
+    + '<p style="margin:0"><a href="' + target + '" style="color:#b30d1b;font-weight:800;font-size:14px">اضغط هنا لو الصفحة ما فتحتش</a></p></div></body></html>';
+  return new Response(html, {status:200, headers:{"content-type":"text/html; charset=utf-8","cache-control":"no-store"}});
+}
+
+/* الرئيسية ما كانتش بتسجّل الـservice worker أصلًا، فنسخة قديمة على موبايل الزائر
+   ممكن تفضل مسيطرة وتقدّم كود قديم. بنحقن سكربت صغير يجبر فحص تحديث من غير كاش،
+   ولو كان في متحكم قديم بنعيد التحميل مرة واحدة بس بعد ما الجديد يمسك. */
+const SW_UPDATE_SNIPPET = '<script>(function(){try{if(!("serviceWorker" in navigator))return;'
+  + 'var hadController=!!navigator.serviceWorker.controller;'
+  + 'navigator.serviceWorker.register("/service-worker.js",{updateViaCache:"none"}).then(function(reg){return reg.update();}).catch(function(){});'
+  + 'if(hadController){navigator.serviceWorker.addEventListener("controllerchange",function(){try{if(sessionStorage.getItem("aldawly-sw-reloaded")==="1")return;sessionStorage.setItem("aldawly-sw-reloaded","1");}catch(_){}location.reload();});}'
+  + '}catch(_){}})();</script>';
+async function withSwUpdateSnippet(response, url) {
+  try {
+    if (!response || response.status !== 200) return response;
+    const path = String((url && url.pathname) || "").toLowerCase();
+    if (path !== "/" && path !== "/index.html" && path !== "/home.html" && path !== "/home") return response;
+    const type = String(response.headers.get("content-type") || "").toLowerCase();
+    if (!type.includes("text/html")) return response;
+    const html = await response.text();
+    if (html.includes("aldawly-sw-reloaded")) {
+      return new Response(html, {status: response.status, statusText: response.statusText, headers: response.headers});
+    }
+    const fixed = html.includes("</body>") ? html.replace("</body>", SW_UPDATE_SNIPPET + "</body>") : html + SW_UPDATE_SNIPPET;
+    const headers = new Headers(response.headers);
+    headers.delete("content-length");
+    headers.delete("content-encoding");
+    headers.delete("etag");
+    return new Response(fixed, {status: response.status, statusText: response.statusText, headers});
+  } catch (_) {
+    return response;
+  }
+}
+
 async function handleProductPage(request, env) {
   const url = new URL(request.url);
   const rawId = url.searchParams.get("id");
@@ -8117,6 +8173,8 @@ function json(body, status) {
 
 async function serveStore(request, env, ctx) {
     const url = new URL(request.url);
+    const productRedirect = productLinkRedirect(request, url);
+    if (productRedirect) return productRedirect;
     /* The cashier was deleted on the owner's order. Some edge nodes kept answering
        its old page from cache, so refuse these paths here before any asset lookup. */
     if (/^\/panel\/pos(\.html|\.js|\.css)?$/i.test(url.pathname) || /^\/cashier-gumroad-preview(\.html)?$/i.test(url.pathname)) {
@@ -8184,8 +8242,9 @@ async function serveStore(request, env, ctx) {
       if (!id || id.length > 120 || id.includes("/") || id === "." || id === "..") {
         return new Response("QR link not valid", {status:404, headers:{"content-type":"text/plain; charset=utf-8","cache-control":"no-store"}});
       }
-      const target = new URL("/product", url.origin);
-      target.searchParams.set("id", id);
+      const target = /^\d{1,6}$/.test(id)
+        ? new URL("/home.html?v=fresh2#/product/" + id, url.origin)
+        : new URL("/product?id=" + encodeURIComponent(id), url.origin);
       /* 302 مش كفاية: الـservice worker على الموبايل بيمسك تنقّل الصفحة وبيرجّع رد
          التحويل فاضي، فالمتصفح بيقفل الصفحة بـERR_FAILED (ده اللي كان بيخلي مسح
          الـQR مايشتغلش). صفحة صغيرة بتعمل التحويل بنفسها بتوصل لنفس المكان وبتشتغل
@@ -8427,7 +8486,7 @@ export default {
       const closed = closedStoreResponse(request, url);
       if (closed) return closed;
     }
-    const response = withFreshDocumentCache(await withNewDomainHtml(await serveStore(request, env, ctx), request), url);
+    const response = withFreshDocumentCache(await withSwUpdateSnippet(await withNewDomainHtml(await serveStore(request, env, ctx), request), url), url);
     // Counting never delays the page: the write runs after the response is on its way.
     recordPageview(request, env, ctx, url, response);
     return response;
