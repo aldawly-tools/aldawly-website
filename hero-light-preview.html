@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>معاينة هيرو الدولي — فاتح نضيف</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;color:#1c1c1e;
+ background:linear-gradient(180deg,#ffffff 0%,#f4f4f2 55%,#ececea 100%)}
+.hero{position:relative;min-height:100dvh;overflow:hidden;padding:0 18px calc(104px + env(safe-area-inset-bottom))}
+.hero:before{content:"";position:absolute;top:-180px;left:-140px;width:420px;height:420px;border-radius:50%;
+ background:radial-gradient(circle,rgba(192,26,40,.10),transparent 68%);pointer-events:none}
+.hero:after{content:"";position:absolute;bottom:-220px;right:-160px;width:460px;height:460px;border-radius:50%;
+ background:radial-gradient(circle,rgba(192,26,40,.07),transparent 68%);pointer-events:none}
+.topbar{position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;
+ padding:calc(16px + env(safe-area-inset-top)) 2px 8px;max-width:1100px;margin:0 auto}
+.logo{font-size:22px;font-weight:800;color:#161618}
+.logo b{color:#c01a28}
+.logo small{display:block;font-size:10px;font-weight:600;color:#8a8a8e;letter-spacing:3px;margin-top:1px}
+.previewchip{background:#fff;border:1px solid #e6e6e3;color:#6d6d72;border-radius:999px;
+ padding:6px 14px;font-size:12px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.05)}
+.wrap{position:relative;z-index:2;max-width:1100px;margin:0 auto}
+.card{position:relative;background:#fff;border:1px solid #eeecea;border-radius:30px;
+ box-shadow:0 24px 60px rgba(20,20,25,.10),0 4px 16px rgba(20,20,25,.05);
+ padding:22px 20px 24px;margin-top:10px;touch-action:pan-y;cursor:grab;overflow:hidden}
+.card:active{cursor:grabbing}
+.progress{position:absolute;top:0;right:0;left:0;height:4px;background:#f0efec}
+.progress i{display:block;height:100%;width:0;background:#c01a28;border-radius:0 4px 4px 0}
+.brandrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brandchip{background:#c01a28;color:#fff;border-radius:999px;padding:6px 16px;
+ font-size:12px;font-weight:800;letter-spacing:1.5px}
+.cat{color:#8a8a8e;font-size:13px;font-weight:600}
+.stage{position:relative;height:38dvh;min-height:250px;display:flex;align-items:center;justify-content:center;margin:8px 0 4px}
+.pimg{position:absolute;max-width:92%;max-height:100%;object-fit:contain;opacity:0;pointer-events:none;
+ filter:drop-shadow(0 18px 26px rgba(20,20,25,.14))}
+.pimg.on{opacity:1}
+h1{font-size:clamp(24px,6.4vw,40px);line-height:1.35;font-weight:800;color:#161618;min-height:2.7em}
+h1 .w{display:inline-block;opacity:0;transform:translateY(10px)}
+h1.go .w{animation:wordin .55s cubic-bezier(.2,.8,.25,1) forwards}
+@keyframes wordin{to{opacity:1;transform:none}}
+.sub{color:#6d6d72;font-size:15px;margin-top:6px}
+.sub b{color:#c01a28}
+.actions{display:flex;align-items:center;gap:12px;margin-top:18px}
+.seebtn{flex:1;text-align:center;background:#c01a28;color:#fff;text-decoration:none;font-weight:800;
+ font-size:17px;padding:16px 20px;border-radius:16px;box-shadow:0 12px 26px rgba(192,26,40,.28);
+ transition:transform .2s ease,background .2s ease}
+.seebtn:active{transform:scale(.98);background:#a31621}
+.wabtn{display:flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:16px;
+ background:#e9f9ee;border:1px solid #c9ecd3;text-decoration:none;font-size:24px;flex:none}
+.wabtn:active{transform:scale(.96)}
+.thumbs{display:flex;gap:10px;margin-top:16px;justify-content:center}
+.thumb{width:62px;height:62px;border-radius:16px;background:#fff;border:2px solid #eeecea;padding:5px;
+ cursor:pointer;box-shadow:0 6px 16px rgba(20,20,25,.06);transition:border-color .25s ease,transform .25s ease}
+.thumb img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
+.thumb.on{border-color:#c01a28;transform:translateY(-3px)}
+.thumb:active{transform:scale(.95)}
+.capsule{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:6;
+ display:flex;align-items:center;gap:6px;background:#fff;border:1px solid #e8e8e5;
+ border-radius:999px;padding:6px;box-shadow:0 14px 34px rgba(20,20,25,.14)}
+.capsule button{width:44px;height:44px;border-radius:50%;border:0;background:transparent;color:#3a3a3e;
+ font-size:19px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.capsule button.pause{background:#c01a28;color:#fff;width:50px;height:50px;font-size:16px}
+.capsule button:active{background:#f2f2f0}
+.capsule button.pause:active{background:#a31621}
+@media (min-width:900px){
+ .card{display:grid;grid-template-columns:1.05fr 1fr;column-gap:44px;align-items:center;
+  padding:38px 44px;margin-top:26px}
+ .stage{height:52dvh;min-height:360px;grid-row:1/6;grid-column:2}
+ .brandrow,.copy,.actions{grid-column:1}
+ h1{min-height:0}
+ .thumbs{grid-column:1/3;margin-top:26px}
+ .thumb{width:76px;height:76px}
+}
+@media (prefers-reduced-motion:reduce){
+ h1 .w{animation:none!important;opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<section class="hero" id="hero">
+ <div class="topbar">
+  <div class="logo">الدولي<b>.</b><small>ALDAWLY</small></div>
+  <div class="previewchip">معاينة هيرو فاتح</div>
+ </div>
+ <div class="wrap">
+  <div class="card" id="card">
+   <div class="progress"><i id="progFill"></i></div>
+   <div class="brandrow">
+    <span class="brandchip" id="brandChip">WÜRTH</span>
+    <span class="cat" id="catLabel">عدد أصلية ومستوردة</span>
+   </div>
+   <div class="stage" id="stage">
+    <img class="pimg" id="imgA" alt="">
+    <img class="pimg" id="imgB" alt="">
+   </div>
+   <div class="copy">
+    <h1 id="pname">جارٍ تحميل المنتجات…</h1>
+    <p class="sub">منتج أصلي من <b>الدولي</b> · السعر عند الاستفسار على واتساب</p>
+   </div>
+   <div class="actions">
+    <a class="seebtn" id="seeBtn" href="#">شوف المنتج</a>
+    <a class="wabtn" id="waBtn" href="#" target="_blank" rel="noopener" aria-label="اسأل على واتساب">💬</a>
+   </div>
+   <div class="thumbs" id="thumbs"></div>
+  </div>
+ </div>
+ <div class="capsule">
+  <button id="btnPrev" aria-label="اللي قبله">›</button>
+  <button class="pause" id="btnToggle" aria-label="إيقاف أو تشغيل">⏸</button>
+  <button id="btnNext" aria-label="اللي بعده">‹</button>
+ </div>
+</section>
+<script>
+(function(){
+var card=document.getElementById('card'),stage=document.getElementById('stage');
+var imgs=[document.getElementById('imgA'),document.getElementById('imgB')];
+var pname=document.getElementById('pname'),brandChip=document.getElementById('brandChip');
+var catLabel=document.getElementById('catLabel'),seeBtn=document.getElementById('seeBtn');
+var waBtn=document.getElementById('waBtn'),thumbsBox=document.getElementById('thumbs');
+var progFill=document.getElementById('progFill');
+var reduced=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+var DUR=5500,list=[],idx=0,cur=0,seq=0,paused=false,hover=false,dragging=false;
+var elapsed=0,startAt=0,raf=null;
+
+function imgId(p){return p.imageId||(Array.isArray(p.imageIds)&&p.imageIds[0])||''}
+function thumb(p){return '/assets/products/thumbs/'+encodeURIComponent(imgId(p))+'.webp'}
+function full(p){return '/assets/products/'+encodeURIComponent(imgId(p))+'.webp'}
+function clean(t){return String(t||'').replace(/ماركه/g,'ماركة').replace(/الاصليه/g,'الأصلية').replace(/اصليه/g,'أصلية')}
+function brandName(b){var v=String(b||'').trim();return /^[A-Za-z0-9&+\- ]+$/.test(v)?v.toUpperCase():v}
+function norm(i){return ((i%list.length)+list.length)%list.length}
+
+var cache={};
+function load(p){
+ var id=imgId(p);if(cache[id])return cache[id];
+ cache[id]=new Promise(function(res){
+  var im=new Image(),tried=false,done=false;
+  var finish=function(v){if(!done){done=true;clearTimeout(to);res(v)}};
+  var to=setTimeout(function(){if(!tried){tried=true;im.src=thumb(p);setTimeout(function(){finish('')},4000)}else finish('')},5000);
+  im.onload=function(){finish(im.src)};
+  im.onerror=function(){if(!tried){tried=true;im.src=thumb(p)}else finish('')};
+  im.src=full(p);
+ });
+ return cache[id];
+}
+
+function setName(text){
+ pname.classList.remove('go');pname.innerHTML='';
+ String(text).split(/\s+/).forEach(function(w,i){
+  var s=document.createElement('span');s.className='w';s.textContent=w;
+  s.style.animationDelay=(i*70)+'ms';
+  pname.appendChild(s);pname.appendChild(document.createTextNode(' '));
+ });
+ void pname.offsetWidth;pname.classList.add('go');
+}
+
+function buildThumbs(){
+ thumbsBox.innerHTML='';
+ for(var k=0;k<Math.min(5,list.length);k++){
+  (function(off){
+   var p=list[norm(idx+off)];
+   var b=document.createElement('button');
+   b.className='thumb'+(off===0?' on':'');
+   b.setAttribute('aria-label',clean(p.name));
+   var im=document.createElement('img');
+   im.alt='';im.loading='lazy';
+   im.onerror=function(){if(im.src.indexOf('/thumbs/')>-1)im.src=full(p);else b.style.display='none'};
+   im.src=thumb(p);
+   b.appendChild(im);
+   b.addEventListener('click',function(){if(off!==0)show(idx+off,1)});
+   thumbsBox.appendChild(b);
+  })(k);
+ }
+}
+
+function restartProgress(){
+ elapsed=0;startAt=performance.now();
+ if(raf)cancelAnimationFrame(raf);
+ var tick=function(now){
+  if(!paused&&!hover&&!dragging&&!document.hidden){
+   elapsed=now-startAt;
+   if(elapsed>=DUR){show(idx+1,1);return}
+  }else startAt=now-elapsed;
+  progFill.style.width=Math.min(100,elapsed/DUR*100)+'%';
+  raf=requestAnimationFrame(tick);
+ };
+ raf=requestAnimationFrame(tick);
+}
+
+function show(i,dir,first){
+ if(!list.length)return;
+ var mySeq=++seq,target=norm(i),tries=0;
+ (function attempt(){
+  var p=list[target];
+  load(p).then(function(src){
+   if(mySeq!==seq)return;
+   if(!src){if(++tries<8){target=norm(target+(dir<0?-1:1));attempt()}return}
+   idx=target;
+   var nxt=1-cur,inImg=imgs[nxt],outImg=imgs[cur];
+   inImg.src=src;inImg.alt=clean(p.name);
+   inImg.classList.add('on');
+   if(!first&&!reduced&&inImg.animate){
+    inImg.animate([
+     {transform:'translateX('+(dir<0?-34:34)+'px) scale(.97)',opacity:0},
+     {transform:'translateX(0) scale(1)',opacity:1}
+    ],{duration:650,easing:'cubic-bezier(.22,.8,.28,1)',fill:'backwards'});
+   }
+   if(outImg!==inImg&&outImg.classList.contains('on')){
+    if(!reduced&&outImg.animate){
+     outImg.animate([
+      {transform:'translateX(0) scale(1)',opacity:1},
+      {transform:'translateX('+(dir<0?26:-26)+'px) scale(.98)',opacity:0}
+     ],{duration:450,easing:'ease-out',fill:'forwards'});
+     setTimeout(function(){outImg.classList.remove('on')},460);
+    }else outImg.classList.remove('on');
+   }
+   cur=nxt;
+   brandChip.textContent=brandName(p.brand||'ALDAWLY');
+   catLabel.textContent=clean(p.category||'عدد أصلية ومستوردة');
+   setName(clean(p.name));
+   seeBtn.href='/product?id='+encodeURIComponent(p.id);
+   waBtn.href='https://wa.me/201024787222?text='+encodeURIComponent('أهلاً، عاوز أعرف سعر: '+clean(p.name));
+   buildThumbs();
+   restartProgress();
+  });
+ })();
+}
+
+/* سحب بالإصبع على الكارت */
+var startX=null,dx=0;
+card.addEventListener('pointerdown',function(e){
+ if(e.target.closest('a,button'))return;
+ startX=e.clientX;dx=0;dragging=true;
+});
+card.addEventListener('pointermove',function(e){
+ if(startX==null)return;
+ dx=e.clientX-startX;
+ var img=imgs[cur];
+ if(img.classList.contains('on'))img.style.translate=dx*.4+'px 0';
+});
+function endDrag(){
+ if(startX==null)return;
+ imgs[cur].style.translate='';
+ dragging=false;
+ if(Math.abs(dx)>52)show(idx+(dx<0?1:-1),dx<0?1:-1);
+ startX=null;dx=0;
+}
+card.addEventListener('pointerup',endDrag);
+card.addEventListener('pointercancel',endDrag);
+
+if(window.matchMedia&&matchMedia('(hover:hover) and (pointer:fine)').matches){
+ card.addEventListener('mouseenter',function(){hover=true});
+ card.addEventListener('mouseleave',function(){hover=false});
+}
+document.getElementById('btnPrev').addEventListener('click',function(){show(idx-1,-1)});
+document.getElementById('btnNext').addEventListener('click',function(){show(idx+1,1)});
+var toggle=document.getElementById('btnToggle');
+toggle.addEventListener('click',function(){
+ paused=!paused;toggle.textContent=paused?'▶':'⏸';
+});
+
+fetch('/products.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+.then(function(d){
+ var raw=Array.isArray(d)?d:(d&&d.products)||[],seen=new Set();
+ var P=raw.filter(function(p){
+  if(!p||p.id==null||!p.name||p.hiddenFromStore||p.availability==='unavailable'||seen.has(String(p.id)))return false;
+  seen.add(String(p.id));return true;
+ });
+ var feat=P.filter(function(p){return p.featured&&imgId(p)});
+ var all=P.filter(function(p){return imgId(p)});
+ var first=feat[0]||all[0];
+ var rest=all.filter(function(p){return !first||p.id!==first.id});
+ for(var i=rest.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=rest[i];rest[i]=rest[j];rest[j]=t}
+ list=(first?[first].concat(rest):rest).slice(0,24);
+ if(list.length)show(0,1,true);
+ else pname.textContent='مفيش منتجات بصور دلوقتي';
+})
+.catch(function(){pname.textContent='معرفناش نحمّل المنتجات، حدّث الصفحة'});
+})();
+</script>
+</body>
+</html>
