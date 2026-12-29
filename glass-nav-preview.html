@@ -65,7 +65,7 @@ var shapes=[
  {n:'2',t:'كشاف النور',cls:'',extra:'<div class="spot"></div><div class="spot-dot"><i></i></div>'},
  {n:'3',t:'الكبسولة العايمة',cls:'pillnav',extra:'<div class="pill"><i></i></div>'}
 ];
-var imgs=[37,110,91,21];
+var imgs=['37_1794851812409_0','110_1795389403135_0','91_1795149974713_0','21_1794700176020_0'];
 function bg(){return '<div class="bg">'+imgs.map(function(id){return '<img src="/fb-product-image?id='+id+'" alt="">'}).join('')+'</div>'}
 document.getElementById('stages').innerHTML=shapes.map(function(s,si){
  return '<section class="stage">'+bg()+'<div class="stage-in"><div class="tag">شكل <b>'+s.n+'</b> · '+s.t+'</div><div><div class="hint">دوس على الأيقونات وجرب</div><nav class="glass '+s.cls+'" data-shape="'+si+'">'+s.extra+items.map(function(it,i){
