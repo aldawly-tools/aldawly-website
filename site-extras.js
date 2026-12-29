@@ -47,10 +47,8 @@
     '.dailyOffer .doPrice{font-weight:900;color:#43535f}',
     '.dailyOffer .doBtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}',
     '.dailyOffer .doBtns a{padding:12px 20px;border-radius:999px;font-weight:950;text-decoration:none}',
-    '.dailyOffer .doOrder{background:#1faa55;color:#fff}.dailyOffer .doView{background:#101820;color:#fff}',
+    '.dailyOffer .doView{background:#101820;color:#fff}',
     '@media(max-width:700px){.dailyOffer{grid-template-columns:1fr}.dailyOffer .doImg{min-height:200px}}',
-    '.quickOrderBtn{display:block;width:100%;margin-top:9px;padding:10px;border:0;border-radius:999px;background:#1faa55;color:#fff;font:inherit;font-weight:950;cursor:pointer}',
-    '.quickOrderBtn:active{transform:scale(.98)}',
     '.pimg img{transition:transform .45s ease}',
     '@media(hover:hover){.pcard:hover .pimg img{transform:scale(1.15) rotate(-2deg)}}',
     '.pcard:active .pimg img{transform:scale(1.11) rotate(-1deg)}',
@@ -120,50 +118,11 @@
         '<h2>' + esc(p.name) + '</h2>' +
         (p.brand ? '<span class="doPrice">' + esc(String(p.brand).toUpperCase()) + '</span>' : '') +
         '<span class="doPrice">' + esc(priceText(p)) + (priceNum(p.price) ? '' : ' — سعر العرض على واتساب') + '</span>' +
-        '<div class="doBtns"><a class="doOrder" target="_blank" rel="noopener" href="' + waLink(orderText(p)) + '">اطلب دلوقتي</a>' +
-        '<a class="doView" href="/product?id=' + p.id + '" onclick="event.preventDefault();location.hash=\'#/product/' + p.id + '\'">شوف المنتج</a></div></div>';
+        '<div class="doBtns"><a class="doView" href="/product?id=' + p.id + '" onclick="event.preventDefault();location.hash=\'#/product/' + p.id + '\'">شوف المنتج</a></div></div>';
       app.insertBefore(sec, app.firstChild);
     });
   }
 
-  /* ---------- 3) طلب سريع بدوسة ---------- */
-  function quickOrder() {
-    catalog().then(function (list) {
-      var byId = {};
-      list.forEach(function (p) { byId[p.id] = p; });
-      $$('.pcard').forEach(function (card) {
-        if (card.querySelector('.quickOrderBtn')) return;
-        var fav = card.querySelector('[data-fav]');
-        var body = card.querySelector('.pbody');
-        if (!fav || !body) return;
-        var p = byId[fav.getAttribute('data-fav')];
-        if (!p) return;
-        var a = document.createElement('a');
-        a.className = 'quickOrderBtn';
-        a.target = '_blank'; a.rel = 'noopener';
-        a.href = waLink(orderText(p));
-        a.textContent = 'اطلب دلوقتي على واتساب';
-        a.style.textDecoration = 'none'; a.style.textAlign = 'center';
-        body.appendChild(a);
-      });
-      /* صفحة المنتج والمعاينة السريعة */
-      $$('.dbtns').forEach(function (row) {
-        if (row.querySelector('.quickOrderBtn')) return;
-        var add = row.querySelector('[onclick*="addCart"]');
-        var m = add && String(add.getAttribute('onclick')).match(/addCart\(event,(\d+)/);
-        if (!m) return;
-        var p = byId[m[1]];
-        if (!p) return;
-        var a = document.createElement('a');
-        a.className = 'btn green quickOrderBtn';
-        a.style.width = 'auto'; a.style.marginTop = '0';
-        a.target = '_blank'; a.rel = 'noopener';
-        a.href = waLink(orderText(p));
-        a.textContent = 'اطلب دلوقتي';
-        row.appendChild(a);
-      });
-    });
-  }
 
   /* ---------- 4) صورة المنتج بتتحرك / تكبر ---------- */
   document.addEventListener('click', function (e) {
@@ -342,7 +301,6 @@
   function enhance() {
     trustBar();
     dailyOffer();
-    quickOrder();
     imageSearchChip();
   }
   function queue() {
