@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>معاينة الهيرو السينمائي · الدولي</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--red:#d81f26;--cyan:#19c8e8}
+html,body{height:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:#0a0d10;color:#fff;overflow:hidden}
+.hero{position:relative;height:100dvh;min-height:560px;isolation:isolate}
+.slide{position:absolute;inset:0;opacity:0;transition:opacity 1.2s ease;z-index:0}
+.slide.on{opacity:1;z-index:1}
+.slide .bg{position:absolute;inset:-4%;background-size:cover;background-position:center;filter:brightness(.42) saturate(.85);transform:scale(1.06)}
+.slide.on .bg{animation:slow 7s ease forwards}
+@keyframes slow{from{transform:scale(1.12)}to{transform:scale(1.04)}}
+.slide .prod{position:absolute;inset-inline-end:6%;bottom:19%;width:min(38vw,430px);max-height:52%;object-fit:contain;filter:drop-shadow(0 34px 44px rgba(0,0,0,.65));border-radius:18px}
+.shade{position:absolute;inset:0;z-index:2;background:linear-gradient(90deg,rgba(5,8,11,.82),rgba(5,8,11,.25) 55%,rgba(5,8,11,.45)),linear-gradient(0deg,rgba(5,8,11,.88),transparent 42%),linear-gradient(180deg,rgba(5,8,11,.55),transparent 24%)}
+nav{position:absolute;z-index:5;top:0;inset-inline:0;display:flex;align-items:center;justify-content:space-between;padding:22px clamp(18px,4vw,54px)}
+.logo{font-weight:900;font-size:22px;letter-spacing:.5px}.logo i{color:var(--red);font-style:normal}
+.logo small{display:block;font-size:10px;letter-spacing:3px;color:#cfd8df;font-weight:700}
+.menu{display:flex;gap:26px;font-size:13px;font-weight:700;color:#e7edf1}
+.menu a{color:inherit;text-decoration:none;opacity:.88}
+.copy{position:absolute;z-index:5;inset-inline-start:clamp(20px,5vw,72px);top:25%;max-width:min(620px,86vw)}
+.kicker{color:#ffd7d9;font-weight:800;font-size:14px;letter-spacing:.4px;margin-bottom:12px}
+h1{font-size:clamp(42px,7.2vw,88px);line-height:1.08;font-weight:900;text-shadow:0 6px 30px rgba(0,0,0,.55)}
+h1 span{color:var(--red)}
+.sub{margin-top:16px;color:#e3eaef;font-size:clamp(15px,2vw,19px);line-height:1.8;max-width:520px}
+.actions{display:flex;align-items:center;gap:16px;margin-top:28px;flex-wrap:wrap}
+.play{display:flex;align-items:center;gap:11px;color:#fff;text-decoration:none;font-weight:800;font-size:14px}
+.play b{width:52px;height:52px;border:1.5px solid rgba(255,255,255,.75);border-radius:50%;display:grid;place-items:center;font-size:17px;background:rgba(0,0,0,.25);backdrop-filter:blur(6px)}
+.cta{background:var(--red);color:#fff;text-decoration:none;font-weight:900;padding:15px 28px;border-radius:4px;box-shadow:0 16px 34px -12px rgba(216,31,38,.8)}
+.info{position:absolute;z-index:5;inset-inline-end:clamp(54px,6vw,88px);bottom:19%;width:250px;background:rgba(13,19,25,.58);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(12px);padding:17px 18px;border-radius:6px}
+.info h2{font-size:14px;letter-spacing:1.5px;margin-bottom:8px}
+.info p{color:#d6dfe6;font-size:13px;line-height:1.75}
+.info a{color:#fff;font-weight:800;font-size:13px}
+.stats{position:absolute;z-index:5;bottom:34px;inset-inline-start:clamp(20px,5vw,72px);display:flex;gap:clamp(24px,5vw,64px)}
+.stat b{display:block;font-size:clamp(24px,3.4vw,38px);font-weight:900}
+.stat span{color:#cbd6de;font-size:12.5px;font-weight:700}
+.social{position:absolute;z-index:5;bottom:38px;inset-inline-end:clamp(54px,6vw,88px);display:flex;gap:20px;color:#dbe4ea;font-size:11px;font-weight:800;letter-spacing:1.6px}
+.rail{position:absolute;z-index:6;inset-inline-end:24px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:12px;font-size:12px;font-weight:800}
+.rail .line{width:1.5px;height:150px;background:rgba(255,255,255,.28);position:relative;overflow:hidden}
+.rail .fill{position:absolute;top:0;left:0;width:100%;background:#fff;transition:height .8s ease}
+.dots{display:flex;flex-direction:column;gap:8px}
+.dots button{width:8px;height:8px;border-radius:50%;border:0;background:rgba(255,255,255,.4);cursor:pointer;padding:0}
+.dots button.on{background:var(--red);transform:scale(1.35)}
+.tag{position:absolute;z-index:6;top:76px;inset-inline-start:clamp(20px,5vw,72px);background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.22);padding:6px 13px;border-radius:999px;font-size:12px;color:#e8eef2}
+@media(max-width:760px){
+ .menu{display:none}
+ .copy{top:19%}
+ .slide .prod{width:62vw;max-height:34%;bottom:27%;inset-inline-end:19%}
+ .info{display:none}
+ .stats{bottom:26px;gap:22px}
+ .social{display:none}
+ .rail{inset-inline-end:14px}
+ .rail .line{height:96px}
+ .sub{max-width:82vw}
+}
+@media(prefers-reduced-motion:reduce){.slide.on .bg{animation:none}.slide{transition:none}}
+</style>
+</head>
+<body>
+<main class="hero" aria-label="معاينة الهيرو السينمائي">
+  <div id="slides"></div>
+  <div class="shade"></div>
+  <nav>
+    <div class="logo">الدولي<i>.</i><small>ORIGINAL TOOLS</small></div>
+    <div class="menu"><a href="/home.html">الرئيسية</a><a href="/home.html#/products">المنتجات</a><a href="/home.html#/offers">العروض</a><a href="https://wa.me/201024787222">واتساب</a></div>
+  </nav>
+  <span class="tag">معاينة بس — الموقع الحقيقي زي ما هو</span>
+  <section class="copy">
+    <p class="kicker">الدولي للعدد الأصلية والمستوردة</p>
+    <h1>عدد أصلية<br><span>ما بتخذلكش</span></h1>
+    <p class="sub" id="slideName">عدد ألمانية ومستوردة أصلية، تختارها وانت مطمن وتوصلك لحد عندك.</p>
+    <div class="actions">
+      <a class="play" id="videoBtn" href="https://youtube.com/@mahmoudwurthgerman" target="_blank" rel="noopener"><b>▶</b> شوف الفيديو</a>
+      <a class="cta" href="/home.html#/products">تصفح المنتجات</a>
+    </div>
+  </section>
+  <aside class="info">
+    <h2>الدولي</h2>
+    <p>متجر عدد أصلية ومستوردة، أغلبها ألماني. السعر والتفاصيل على واتساب.</p>
+    <a href="https://wa.me/201024787222">01024787222</a>
+  </aside>
+  <div class="stats">
+    <div class="stat"><b id="statProducts">246</b><span>منتج أصلي</span></div>
+    <div class="stat"><b id="statBrands">—</b><span>ماركة عالمية</span></div>
+    <div class="stat"><b>كل مصر</b><span>شحن للمحافظات</span></div>
+  </div>
+  <div class="social"><span>FACEBOOK</span><span>INSTAGRAM</span><span>YOUTUBE</span></div>
+  <div class="rail" aria-label="مؤشر الشرائح">
+    <span id="cur">01</span><div class="line"><div class="fill" id="fill"></div></div><span id="tot">04</span>
+    <div class="dots" id="dots"></div>
+  </div>
+</main>
+<script>
+(function(){
+  var slidesEl=document.getElementById('slides'),dotsEl=document.getElementById('dots');
+  var curEl=document.getElementById('cur'),totEl=document.getElementById('tot'),fill=document.getElementById('fill');
+  var nameEl=document.getElementById('slideName'),videoBtn=document.getElementById('videoBtn');
+  var slides=[],idx=0,timer=null;
+  var imgId=function(p){return p.imageId||(Array.isArray(p.imageIds)&&p.imageIds[0])||''};
+  var full=function(p){return '/assets/products/'+encodeURIComponent(imgId(p))+'.webp'};
+  function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function show(i){
+    if(!slides.length)return;
+    idx=(i+slides.length)%slides.length;
+    Array.prototype.forEach.call(slidesEl.children,function(el,j){el.classList.toggle('on',j===idx)});
+    Array.prototype.forEach.call(dotsEl.children,function(el,j){el.classList.toggle('on',j===idx)});
+    curEl.textContent=('0'+(idx+1)).slice(-2);
+    fill.style.height=((idx+1)/slides.length*100)+'%';
+    var p=slides[idx];
+    nameEl.textContent=p.name+' — '+(p.brand||'عدد أصلية ومستوردة');
+    videoBtn.href=(p.video&&p.video.url)||'https://youtube.com/@mahmoudwurthgerman';
+  }
+  function play(){clearInterval(timer);timer=setInterval(function(){show(idx+1)},5200)}
+  fetch('/products.json',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(list){
+    var visible=list.filter(function(p){return !p.hiddenFromStore&&imgId(p)});
+    document.getElementById('statProducts').textContent=visible.length;
+    var brands={};visible.forEach(function(p){if(p.brand)brands[p.brand.trim()]=1});
+    document.getElementById('statBrands').textContent=Object.keys(brands).length;
+    var featured=visible.filter(function(p){return p.featured});
+    var pool=(featured.length>=4?featured:visible).slice(0,40);
+    // spread picks across the pool for variety
+    var picks=[],step=Math.max(1,Math.floor(pool.length/4));
+    for(var i=0;i<pool.length&&picks.length<4;i+=step)picks.push(pool[i]);
+    slides=picks;
+    totEl.textContent=('0'+slides.length).slice(-2);
+    slidesEl.innerHTML=slides.map(function(p){
+      return '<div class="slide"><div class="bg" style="background-image:url('+full(p)+')"></div>'+
+        '<img class="prod" src="'+full(p)+'" alt="'+esc(p.name)+'"></div>';
+    }).join('');
+    dotsEl.innerHTML=slides.map(function(p,i){return '<button type="button" aria-label="شريحة '+(i+1)+'"></button>'}).join('');
+    Array.prototype.forEach.call(dotsEl.children,function(b,i){b.addEventListener('click',function(){show(i);play()})});
+    show(0);play();
+  }).catch(function(){
+    nameEl.textContent='عدد ألمانية ومستوردة أصلية، تختارها وانت مطمن وتوصلك لحد عندك.';
+  });
+  var startX=null;
+  document.addEventListener('touchstart',function(e){startX=e.touches[0].clientX},{passive:true});
+  document.addEventListener('touchend',function(e){
+    if(startX===null)return;
+    var dx=e.changedTouches[0].clientX-startX;startX=null;
+    if(Math.abs(dx)>45){show(idx+(dx<0?1:-1));play()}
+  },{passive:true});
+})();
+</script>
+</body>
+</html>
