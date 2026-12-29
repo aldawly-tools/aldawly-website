@@ -409,6 +409,7 @@ select.sel{padding:0 18px;min-height:52px;border-radius:999px;background:#fff;bo
 <nav class="bottomNav" id="bottomNav"></nav>
 <div class="modal" id="modal" onclick="if(event.target===this)closeQuick()"><div class="modalBox" id="modalBox" role="dialog" aria-modal="true" aria-label="معاينة سريعة"></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<script src="/tool-families.js?v=bought1"></script>
 <script>
 const WA='201024787222';
 let P=[],curCat='',curBrand='',query='',sortBy='featured',showN=24,heroIdx=0,heroTimer=null,lastHash=null,searchT=null,heroListG=[],heroPaused=false;
@@ -828,7 +829,8 @@ async function loadProductVideos(p){
 function product(id){const p=byId(id);if(!p){app.innerHTML='<div class="empty"><b>المنتج مش موجود</b><a href="#/products">ارجع للمنتجات</a></div>'+footer();return}
  recent=[p.id,...recent.filter(x=>x!==p.id)].slice(0,8);localStorage.setItem('dawly-modern-recent',JSON.stringify(recent));
  const ids=(p.imageIds&&p.imageIds.length?p.imageIds:[imgId(p)]).filter(Boolean);
- const rel=P.filter(x=>x.id!==p.id&&x.catGroup===p.catGroup).slice(0,4);
+ const manualRel=(Array.isArray(p.boughtWith)?p.boughtWith:[]).map(id=>byId(id)).filter(x=>x&&String(x.id)!==String(p.id)).slice(0,2);
+ const rel=manualRel.length?manualRel:((window.DAWLY_TOOL_FAMILIES&&window.DAWLY_TOOL_FAMILIES.chooseSimilar)?window.DAWLY_TOOL_FAMILIES.chooseSimilar(P,p,null,4):[]);
  const specs=(p.descRows||[]).filter(r=>r.label&&r.value&&!/^(الماركة|ماركة)$/.test(String(r.label).trim()));
  app.innerHTML=`<a class="more" href="#/products">→ كل المنتجات</a><div style="height:18px"></div>
  <section class="detail">
@@ -848,7 +850,7 @@ function product(id){const p=byId(id);if(!p){app.innerHTML='<div class="empty"><
  </section>
  <section class="vidSec"><div class="secHead"><div><span class="kicker"><i></i>شوفه وهو شغال</span><h2>فيديوهات <em>المنتج</em></h2></div></div>
  <div id="prodVideos"><p class="vidLoading">بنجيب فيديوهات المنتج من كل المنصات…</p></div></section>
- ${rel.length?`<div class="secHead"><div><span class="kicker"><i></i>من نفس القسم</span><h2>منتجات <em>مشابهة</em></h2></div></div>
+ ${rel.length?`<div class="secHead"><div><span class="kicker"><i></i>من نفس الفكرة</span><h2>عادة ما يتم <em>شراؤه معًا</em></h2></div></div>
  <section class="pgrid">${rel.map(pcard).join('')}</section>`:''}${footer()}`;loadProductVideos(p)}
 window.shareProduct=async id=>{const p=byId(id);if(!p)return;const url=location.origin+'/product?id='+id;
  try{if(navigator.share){await navigator.share({title:cleanText(p.name),text:cleanText(p.name)+'، الدولي للعدد الأصلية',url});toast('اتشارك المنتج ✓');return}}catch(e){}
@@ -1098,7 +1100,7 @@ let LANG=localStorage.getItem('aldawly-lang')||'ar';
 function applyLang(){document.documentElement.lang=LANG;document.documentElement.dir=LANG==='en'?'ltr':'rtl';
  const b=document.getElementById('langBtn');if(b)b.textContent=LANG==='en'?'عربي':'EN';
  if(LANG!=='en')return;
- const HEAD_EN={'الماركات الأصلية':'Original <em>Brands</em>','خدمات الدولي':'Aldawly <em>Services</em>','الأقسام بشكل عصري':'Modern <em>Categories</em>','كل المنتجات':'All <em>Products</em>','سلة المشتريات':'Shopping <em>Cart</em>','اتصل بينا':'Contact <em>Us</em>','الدولي، عدد أصلية ومستوردة':'Aldawly, <em>Original Imported Tools</em>','منتجات مشابهة':'Similar <em>Products</em>','أهلاً بيك في الدولي':'Welcome to <em>Aldawly</em>'};
+ const HEAD_EN={'الماركات الأصلية':'Original <em>Brands</em>','خدمات الدولي':'Aldawly <em>Services</em>','الأقسام بشكل عصري':'Modern <em>Categories</em>','كل المنتجات':'All <em>Products</em>','سلة المشتريات':'Shopping <em>Cart</em>','اتصل بينا':'Contact <em>Us</em>','الدولي، عدد أصلية ومستوردة':'Aldawly, <em>Original Imported Tools</em>','منتجات مشابهة':'Similar <em>Products</em>','عادة ما يتم شراؤه معًا':'Frequently <em>Bought Together</em>','أهلاً بيك في الدولي':'Welcome to <em>Aldawly</em>'};
  document.querySelectorAll('h1,h2').forEach(h=>{const t=h.textContent.trim().replace(/\s+/g,' ');if(HEAD_EN[t])h.innerHTML=HEAD_EN[t]});
  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const pe=n.parentNode;if(!pe||['SCRIPT','STYLE'].includes(pe.nodeName))return NodeFilter.FILTER_REJECT;if(pe.closest&&pe.closest('.pname,.ddesc,.spec,.cartItem,.heroFoot,.dinfo h1,.modalBox h2'))return NodeFilter.FILTER_REJECT;return NodeFilter.FILTER_ACCEPT}});let n;
  const keys=Object.keys(I18N).sort((a,b)=>b.length-a.length);while(n=w.nextNode()){let s=n.nodeValue;for(const k of keys){if(s.includes(k))s=s.split(k).join(I18N[k])}if(s!==n.nodeValue)n.nodeValue=s}document.querySelectorAll('input[placeholder]').forEach(i=>{if(i.placeholder.includes('دوّر'))i.placeholder='Search for a tool…'})}

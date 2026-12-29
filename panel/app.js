@@ -1461,8 +1461,8 @@ function editorScreen() {
       '<label class="switch"><input type="checkbox" id="eFeatured"' + (product.featured ? " checked" : "") + '><span></span><b>منتج مميز</b></label>' +
     "</div>" +
 
-    '<div class="card-block" data-block="bw"><h2>عادة ما يتم شراؤها معًا</h2>' +
-      '<p class="hint">اختار لحد منتجين يظهروا جنب المنتج ده في صفحته، بعلامة اختيار وإجمالي وزر واحد يضيفهم للسلة. من غير اختيار، البلوك مش بيظهر خالص.</p>' +
+    '<div class="card-block" data-block="bw"><h2>عادة ما يتم شراؤه معًا</h2>' +
+      '<p class="hint">اختار لحد منتجين يظهروا جنب المنتج ده في صفحته، بعلامة اختيار وإجمالي وزر واحد يضيفهم للسلة. من غير اختيار، الموقع بيجيب منتجات نفس الفكرة تلقائيًا.</p>' +
       '<div class="bw-head"><span>المختار</span><b id="bwCount">0 من 2</b></div>' +
       '<div class="bw-picked" id="bwPicked"></div>' +
       '<input class="finput" id="bwSearch" type="search" autocomplete="off" placeholder="ابحث باسم المنتج أو الماركة">' +
@@ -2352,8 +2352,8 @@ function wireEditor() {
     }
   });
 
-  /* «عادة ما يتم شراؤها معًا»: the pair is his to pick, never derived from category or
-     brand, so nothing appears beside a product until he chooses it here. */
+  /* «عادة ما يتم شراؤه معًا»: his manual picks here always win. With none set, the
+     storefront falls back to the same kind of tool only, never a broad category/brand. */
   const bundleStatus = $("#bwStatus");
   const setBundleStatus = (text, kind) => {
     if (!bundleStatus) return;
@@ -2384,7 +2384,7 @@ function wireEditor() {
               '<b>' + esc(product ? String(product.name || "").slice(0, 34) : "منتج " + id) + "</b>" +
               '<button type="button" class="bw-x" data-bw-drop="' + esc(id) + '" aria-label="شيل المنتج">✕</button></span>';
           }).join("")
-        : '<p class="bw-empty">مفيش اختيار لسه — البلوك مش هيظهر في المتجر.</p>';
+        : '<p class="bw-empty">مفيش اختيار يدوي — الموقع هيجيب منتجات نفس الفكرة تلقائيًا.</p>';
     }
     const list = $("#bwList");
     if (list) {

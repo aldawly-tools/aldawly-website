@@ -691,22 +691,6 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     })();
 
     const allProducts = cloudProducts || fallbackProducts;
-    const relatedProducts = allProducts.filter(function (product) {
-      if (String(product.id) === String(item.id)) return false;
-      return (item.cat && product.cat === item.cat) ||
-        (item.brand && product.brand && displayBrand(item.brand) === displayBrand(product.brand));
-    }).sort(function (a,b) {
-      const score = function (product) {
-        return (item.brand && product.brand && displayBrand(item.brand) === displayBrand(product.brand) ? 2 : 0) +
-          (item.cat && product.cat === item.cat ? 1 : 0);
-      };
-      return score(b)-score(a);
-    }).slice(0,4);
-    /* «عادة ما يتم شراؤها معًا»: a pair he set himself always wins. With none set, the shop
-       picks the pair: products that really shared an order with this one first, then the
-       complements read from this product's own name, brand and category against his
-       catalogue. Never the product itself, an unavailable one, or one priced on request,
-       and never an empty block: no sensible complement means no block at all. */
     const bundleOwnPick = Array.isArray(item.boughtWith) ? item.boughtWith
       : ((fallbackProducts.find(function (product) { return String(product.id) === String(item.id); }) || {}).boughtWith || []);
     const bundleIds = bundleOwnPick.map(String).filter(function (id, index, all) {
@@ -720,11 +704,11 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
        the moment it is saved and needs nothing typed for it. A tool the rules cannot place gets
        no block at all. */
     function bundleDerivedPicks() {
-      if (!window.DAWLY_TOOL_FAMILIES || typeof window.DAWLY_TOOL_FAMILIES.choosePair !== "function") return [];
-      return window.DAWLY_TOOL_FAMILIES.choosePair(allProducts, item, bundleSignals) || [];
+      if (!window.DAWLY_TOOL_FAMILIES || typeof window.DAWLY_TOOL_FAMILIES.chooseSimilar !== "function") return [];
+      return window.DAWLY_TOOL_FAMILIES.chooseSimilar(allProducts, item, bundleSignals, 4) || [];
     }
     /* How many real orders this product shared with each other product: that, and only that,
-       is what allows the block to say «عادة ما يتم شراؤها معًا». */
+       is what allows the block to say «عادة ما يتم شراؤه معًا». */
     function bundlePairCounts() {
       const pairsRow = (bundleSignals && bundleSignals.pairs && bundleSignals.pairs[String(item.id)]) || [];
       return new Map(pairsRow.map(function (entry) { return [String(entry[0]), Number(entry[1]) || 0]; }));
@@ -751,20 +735,10 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
         '<span class="bundle-txt"><strong>' + escapeHtml(name) + '</strong>' + bundlePriceHtml(product) + '</span>' +
         '</label>';
     }
-    /* «عادة ما يتم شراؤها معًا» is a claim about what customers bought, so it is used only
-       when the pair really came out of his orders. A pair the shop matched from the tool kinds
-       says so instead: «منتجات تكمّل بعضها». His own picks keep the first title. */
     function bundleHeading(picks) {
-      if (bundleManualPicks.length) {
-        return { title: "عادة ما يتم شراؤها معًا", note: "اختار اللي تحبه، والإجمالي بيتحسب على طول" };
-      }
-      const pairCount = bundlePairCounts();
-      const fromOrders = picks.length > 0 && picks.every(function (product) {
-        return (pairCount.get(String(product.id)) || 0) > 0;
-      });
-      return fromOrders
-        ? { title: "عادة ما يتم شراؤها معًا", note: "اختار اللي تحبه، والإجمالي بيتحسب على طول" }
-        : { title: "منتجات تكمّل بعضها", note: "منتجات بتتستخدم مع بعض — اختار اللي تحبه والإجمالي بيتحسب على طول" };
+      return bundleManualPicks.length
+        ? { title: "عادة ما يتم شراؤه معًا", note: "اختيارات من الدولي — اختار اللي تحبه، والإجمالي بيتحسب على طول" }
+        : { title: "عادة ما يتم شراؤه معًا", note: "منتجات نفس الفكرة — اختار اللي تحبه، والإجمالي بيتحسب على طول" };
     }
     function bundleBlockHtml(picks) {
       if (!picks.length) return "";
@@ -901,27 +875,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       refreshBundle();
     }
 
-    const relatedHtml = relatedProducts.length
-      ? '<section class="related-products"><div class="related-heading"><div><h2>منتجات شبهها</h2><p>منتجات أخرى من نفس الماركة أو القسم</p></div><a href="/products">عرض كل المنتجات ←</a></div><div class="related-grid">' +
-        relatedProducts.map(function (product) {
-          const relatedName = cleanProductName(product.name || "منتج من الدولي");
-          const relatedImage = product.image
-            ? '<img src="' + escapeHtml(product.image) + '" alt="' + escapeHtml(relatedName) + '" loading="lazy">'
-            : product.imageId
-              ? '<img data-related-image="' + escapeHtml(product.imageId) + '" alt="' + escapeHtml(relatedName) + '" loading="lazy">'
-              : '<span>' + escapeHtml(product.icon || "🔧") + '</span>';
-          const relatedPricing = productPricing(product);
-          const relatedBadge = relatedPricing.percent
-            ? '<span class="related-discount" style="position:absolute !important;top:8px !important;inset-inline-start:8px !important;z-index:3 !important;background:#d71920 !important;color:#fff !important;-webkit-text-fill-color:#fff !important;border-radius:999px !important;padding:3px 9px !important;font-size:11px !important;font-weight:800 !important;line-height:1.7 !important;letter-spacing:0 !important;white-space:nowrap !important;box-shadow:0 3px 8px rgba(0,0,0,.16) !important">خصم ' + arabicDigits(relatedPricing.percent) + '٪</span>'
-            : '';
-          const relatedPrice = relatedPricing.current === null
-            ? escapeHtml(formatPrice(product.price))
-            : (relatedPricing.percent
-              ? '<strong style="font-size:13px !important;font-weight:900 !important;color:#b70e1b !important">' + escapeHtml(money(relatedPricing.current)) + '</strong><del style="color:#a3a39d !important;-webkit-text-fill-color:#a3a39d !important;font-size:11px !important;font-weight:700 !important;text-decoration:line-through !important">' + escapeHtml(money(relatedPricing.base)) + '</del>'
-              : escapeHtml(money(relatedPricing.current)));
-          return '<a class="related-card" href="product?id=' + encodeURIComponent(product.id) + '"><div class="related-visual" style="position:relative">' + relatedImage + relatedBadge + '</div><div class="related-info"><strong>' + escapeHtml(relatedName) + '</strong><span class="related-price">' + relatedPrice + '</span></div></a>';
-        }).join("") + '</div></section>'
-      : "";
+    const relatedHtml = "";
     root.insertAdjacentHTML("beforeend", bundleHtml + relatedHtml);
     wireBundleBlock();
     /* The co-purchase numbers arrive after the first paint. When they do, only the block is
@@ -963,8 +917,8 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
         .catch(function () {});
     }
     if (typeof window.DAWLY_LOAD_PRODUCT_IMAGE === "function") {
-      root.querySelectorAll("[data-bundle-image],[data-related-image]").forEach(function (image) {
-        const imageId = image.dataset.bundleImage || image.dataset.relatedImage;
+      root.querySelectorAll("[data-bundle-image]").forEach(function (image) {
+        const imageId = image.dataset.bundleImage;
         window.DAWLY_LOAD_PRODUCT_IMAGE(imageId).then(function (url) {
           if (url && image.isConnected) image.src = url;
         }).catch(function () {});
