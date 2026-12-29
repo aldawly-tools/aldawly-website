@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>معاينة أفكار الهيرو — الدولي</title>
+<meta name="theme-color" content="#0d141b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23e30613'/%3E%3Ctext x='32' y='44' font-size='34' font-family='Arial' font-weight='900' fill='white' text-anchor='middle'%3ED%3C/text%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%}
+:root{--ink:#101820;--mut:#5c6d7a;--red:#e30613;--red2:#a80410;--gold:#d9a441;--glow:127,179,200}
+body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;color:var(--ink);overflow-x:hidden;background:
+ radial-gradient(900px 520px at 92% -6%,#e3061314,transparent 60%),
+ radial-gradient(850px 500px at -6% 14%,#0a9aa81c,transparent 55%),
+ linear-gradient(180deg,#fbf7ef,#f4f1ea 46%,#eef4f4)}
+a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer;color:inherit;background:none;border:0}
+img{display:block;max-width:100%}
+.previewBar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 16px;background:#0d141b;color:#fff;font-size:12.5px;font-weight:850}
+.previewBar span{color:#ffb3b8}.previewBar a{border:1px solid #ffffff55;border-radius:999px;padding:5px 12px;white-space:nowrap}
+.wrap{max-width:880px;margin:0 auto;padding:20px 14px 56px}
+h1{margin:4px 0 4px;font-size:clamp(25px,5vw,37px);font-weight:950;line-height:1.25}
+.sub{margin:0 0 16px;color:var(--mut);font-size:15px;line-height:1.8;font-weight:650}
+/* أزرار تبديل الأفكار */
+.ideaTabs{display:flex;gap:8px;margin:0 0 14px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.ideaTabs::-webkit-scrollbar{display:none}
+.ideaTabs button{flex:1 0 auto;padding:11px 14px;border-radius:999px;background:#fff;border:1.5px solid #1018201a;font-weight:900;font-size:14px;color:var(--mut);transition:.25s;white-space:nowrap}
+.ideaTabs button.on{background:#0d141b;color:#fff;border-color:#0d141b;box-shadow:0 10px 24px #0d141b33}
+.ideaTabs button.on i{color:var(--gold);font-style:normal}
+.ideaTabs button i{color:var(--red);font-style:normal;margin-inline-end:5px}
+
+/* ===== الهيرو العام ===== */
+.hero{position:relative;overflow:hidden;border-radius:40px;min-height:580px;background:#16222c;box-shadow:0 30px 70px #0d141b38,inset 0 0 0 1px #ffffff22;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.heroBg{position:absolute;inset:-40px;width:calc(100% + 80px);height:calc(100% + 80px);max-width:none;object-fit:cover;filter:blur(34px) saturate(1.35) brightness(.72);opacity:0;transition:opacity .9s ease;pointer-events:none}
+.heroBg.on{opacity:.8;animation:kenburns 7s ease-out forwards}
+@keyframes kenburns{from{transform:scale(1.12)}to{transform:scale(1.02)}}
+.glowOrb{position:absolute;width:520px;height:520px;border-radius:50%;left:50%;top:34%;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(var(--glow),.55),rgba(var(--glow),.16) 45%,transparent 68%);filter:blur(10px);transition:background .9s ease;pointer-events:none}
+.vignette{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 30%,transparent 40%,#060b1088 100%),linear-gradient(180deg,#060b1033,transparent 30%,transparent 52%,#060b10d9 88%);pointer-events:none}
+.sweep{position:absolute;inset:-20% -60%;background:linear-gradient(105deg,transparent 42%,#ffffff14 50%,transparent 58%);transform:translateX(60%);pointer-events:none;animation:sweep 6.5s ease-in-out infinite}
+@keyframes sweep{0%,55%{transform:translateX(65%)}85%,100%{transform:translateX(-65%)}}
+.brandChip{position:absolute;top:20px;inset-inline-start:20px;z-index:6;padding:8px 16px;border-radius:999px;background:#ffffff1f;border:1px solid #ffffff40;color:#fff;font-weight:950;letter-spacing:.14em;font-size:13px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.catChip{position:absolute;top:20px;inset-inline-end:20px;z-index:6;padding:8px 14px;border-radius:999px;background:#060b1066;border:1px solid #ffffff2e;color:#ffe1a8;font-weight:850;font-size:12.5px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.progress{position:absolute;inset-inline:0;bottom:0;height:3px;background:#ffffff22;z-index:7}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--red));border-radius:0 3px 3px 0}
+.stage{position:absolute;inset:0;z-index:3;cursor:grab}
+.stage:active{cursor:grabbing}
+.foot{position:absolute;inset-inline:24px;bottom:30px;z-index:6;display:flex;align-items:flex-end;justify-content:space-between;gap:14px}
+.kicker{color:#ffcf7d;font-weight:900;font-size:13px;letter-spacing:.02em;margin:0 0 5px;text-shadow:0 2px 10px #0009}
+.pname{margin:0;color:#fff;font-size:clamp(24px,5.6vw,40px);font-weight:950;line-height:1.35;text-shadow:0 4px 24px #000c;max-width:560px}
+.pname .w{display:inline-block;opacity:0;filter:blur(8px);transform:translateY(16px)}
+.pname.go .w{animation:wordIn .65s cubic-bezier(.22,.9,.3,1) forwards}
+@keyframes wordIn{to{opacity:1;filter:blur(0);transform:none}}
+.actions{display:flex;gap:9px;flex:none;padding-bottom:4px}
+.seeBtn{display:inline-flex;align-items:center;gap:7px;background:linear-gradient(180deg,#f01622,var(--red2));color:#fff;font-weight:950;font-size:15px;padding:13px 22px;border-radius:999px;box-shadow:0 14px 30px #e3061355,inset 0 1px 0 #ffffff55;white-space:nowrap}
+.waBtn{display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;background:#ffffff1f;border:1px solid #ffffff45;color:#7ee2a0;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.waBtn svg{width:23px;height:23px;fill:currentColor}
+
+/* ===== 1) سينمائي فخم ===== */
+.mode-cinema .pimg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center 38%;padding:66px 30px 178px;opacity:0;pointer-events:none;filter:drop-shadow(0 34px 34px #000a);will-change:transform,opacity}
+.mode-cinema .pimg.on{opacity:1}
+.mode-cinema .pimg.float{animation:floaty 4.6s ease-in-out infinite}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-11px)}}
+.floorShadow{position:absolute;left:50%;bottom:172px;width:46%;height:30px;transform:translateX(-50%);background:radial-gradient(50% 50% at 50% 50%,#000c,transparent 70%);filter:blur(7px);z-index:2;pointer-events:none;animation:shadowPulse 4.6s ease-in-out infinite}
+@keyframes shadowPulse{0%,100%{transform:translateX(-50%) scaleX(1);opacity:.85}50%{transform:translateX(-50%) scaleX(.86);opacity:.6}}
+.reflect{position:absolute;left:0;right:0;bottom:118px;height:64px;overflow:hidden;z-index:2;pointer-events:none;opacity:.16;mask-image:linear-gradient(180deg,#000,transparent 82%);-webkit-mask-image:linear-gradient(180deg,#000,transparent 82%)}
+.reflect img{width:100%;height:300px;object-fit:contain;object-position:center top;transform:scaleY(-1);filter:blur(2px) saturate(1.1)}
+
+/* ===== 2) دائري دوّار ===== */
+.mode-circle{background:radial-gradient(900px 600px at 50% -10%,#22364a,#101a24 62%)}
+.mode-circle .heroBg{filter:blur(40px) saturate(1.2) brightness(.55)}
+.circleWrap{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);width:min(74vw,380px);aspect-ratio:1;z-index:3;pointer-events:none}
+.ring{position:absolute;inset:-16px;border-radius:50%;border:2px dashed #ffffff38;animation:spin 26s linear infinite}
+.ring::before{content:"";position:absolute;top:-7px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--gold);box-shadow:0 0 16px var(--gold)}
+.ring2{position:absolute;inset:-34px;border-radius:50%;border:1px solid #ffffff1c;border-top-color:rgba(var(--glow),.85);animation:spinRev 17s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes spinRev{to{transform:rotate(-360deg)}}
+.disc{position:absolute;inset:0;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 38% 30%,#ffffff,#e8eef2 58%,#c9d6df);box-shadow:0 36px 70px #000b,inset 0 0 0 6px #ffffff,inset 0 -26px 44px #7d97a855,0 0 90px rgba(var(--glow),.45)}
+.disc .pimg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:13%;opacity:0;pointer-events:none;will-change:transform,opacity}
+.disc .pimg.on{opacity:1}
+.disc .pimg.float{animation:floaty 4.6s ease-in-out infinite}
+.mode-circle .foot{flex-direction:column;align-items:center;text-align:center;bottom:34px}
+.mode-circle .pname{text-align:center}
+.mode-circle .actions{justify-content:center;padding-bottom:0;margin-top:4px}
+
+/* ===== 3) مقسوم نصين ===== */
+.mode-split{background:#f7f3ec}
+.mode-split .heroBg{display:none}
+.mode-split .vignette{background:none}
+.mode-split .glowOrb{left:74%;top:36%;width:420px;height:420px;opacity:.75}
+.splitGrid{position:absolute;inset:0;z-index:3;display:grid;grid-template-columns:1.05fr .95fr}
+.splitTxt{padding:86px 30px 44px;display:flex;flex-direction:column;justify-content:center;gap:12px;min-width:0}
+.splitTxt .kicker{color:var(--red);text-shadow:none}
+.splitTxt .pname{color:var(--ink);text-shadow:none;font-size:clamp(24px,4.6vw,38px)}
+.splitTxt .desc{margin:0;color:var(--mut);font-size:14.5px;line-height:1.9;font-weight:650;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.splitTxt .actions{padding:0;margin-top:6px}
+.splitTxt .waBtn{background:#0d141b0d;border-color:#0d141b22;color:#128c4a}
+.splitImg{position:relative;overflow:hidden;background:linear-gradient(160deg,#ffffff,#dfe9ef)}
+.splitImg .pimg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:52px 22px 40px;opacity:0;pointer-events:none;filter:drop-shadow(0 26px 26px #10182033);will-change:transform,opacity}
+.splitImg .pimg.on{opacity:1}
+.splitImg .pimg.float{animation:floaty 4.6s ease-in-out infinite}
+.mode-split .brandChip{background:#0d141b;color:#fff;border-color:#0d141b}
+.mode-split .catChip{background:#ffffffcc;color:#8a5a12;border-color:#0d141b14}
+.mode-split .progress{background:#0d141b14}
+.swap .splitTxt{order:2}.swap .splitImg{order:1}
+
+/* التحكم الكبسولة */
+.ctlBar{display:flex;justify-content:center;margin:16px auto 0;width:max-content;max-width:100%;background:#0d141b;border-radius:999px;padding:6px;gap:6px;box-shadow:0 16px 34px #0d141b33}
+.ctlBar button{width:52px;height:44px;border-radius:999px;color:#fff;font-size:21px;font-weight:950;display:flex;align-items:center;justify-content:center}
+.ctlBar button.play{background:linear-gradient(180deg,#f01622,var(--red2));font-size:17px;box-shadow:0 8px 20px #e3061355}
+.ctlBar button:active{transform:scale(.94)}
+.ideas{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:20px}
+.idea{background:#ffffffb8;border:1px solid #10182012;border-radius:20px;padding:15px 16px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.idea b{display:block;font-size:15px;margin-bottom:5px}.idea b i{color:var(--red);font-style:normal}
+.idea span{color:var(--mut);font-size:13.5px;line-height:1.75;font-weight:650}
+.hint{text-align:center;color:var(--mut);font-weight:800;margin:20px 0 0;font-size:14.5px}
+@media(max-width:640px){
+ .wrap{padding:16px 10px 48px}
+ .hero{min-height:560px;border-radius:32px}
+ .foot{inset-inline:18px;bottom:26px;flex-direction:column;align-items:stretch;gap:12px}
+ .pname{font-size:25px}
+ .actions{padding-bottom:0}
+ .seeBtn{flex:1;justify-content:center;padding:13px 16px}
+ .mode-cinema .pimg{padding:58px 16px 196px}
+ .floorShadow{bottom:190px}
+ .reflect{bottom:132px}
+ .circleWrap{top:38%;width:min(76vw,330px)}
+ .mode-circle .foot{align-items:center}
+ .mode-circle .actions{width:100%}
+ .splitGrid{grid-template-columns:1fr;grid-template-rows:1.12fr .88fr}
+ .splitImg{order:1!important}.splitTxt{order:2!important;padding:14px 22px 34px;justify-content:flex-start;gap:8px}
+ .splitTxt .desc{-webkit-line-clamp:2}
+ .splitImg .pimg{padding:64px 20px 12px}
+ .ideas{grid-template-columns:1fr}
+ .brandChip{top:16px;inset-inline-start:16px}.catChip{top:16px;inset-inline-end:16px}
+}
+@media(prefers-reduced-motion:reduce){
+ .sweep,.ring,.ring2,.floorShadow,.pimg.float{animation:none!important}
+ .pname .w{opacity:1;filter:none;transform:none;animation:none}
+}
+</style>
+</head>
+<body>
+<div class="previewBar"><div>دي <span>معاينة بس</span> لأفكار الهيرو — الموقع الحقيقي زي ما هو</div><a href="/home.html">الموقع الحقيقي</a></div>
+<main class="wrap">
+ <h1>كذا فكرة للهيرو</h1>
+ <p class="sub">بدّل بين التلات أفكار من الأزرار، وسيبها تقلّب لوحدها أو اسحب بإصبعك يمين وشمال. منتجات حقيقية من الكتالوج.</p>
+
+ <div class="ideaTabs" role="tablist" aria-label="أفكار الهيرو">
+  <button type="button" data-mode="cinema" class="on"><i>1</i>سينمائي فخم</button>
+  <button type="button" data-mode="circle"><i>2</i>دائري دوّار</button>
+  <button type="button" data-mode="split"><i>3</i>مقسوم نصين</button>
+ </div>
+
+ <div class="hero mode-cinema" id="hero">
+  <img class="heroBg" id="bgA" alt="" aria-hidden="true">
+  <img class="heroBg" id="bgB" alt="" aria-hidden="true">
+  <div class="glowOrb" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+  <div class="sweep" aria-hidden="true"></div>
+
+  <!-- 1 سينمائي -->
+  <div class="stage" id="stageCinema" aria-label="اسحب لتقليب المنتجات">
+   <div class="floorShadow" aria-hidden="true"></div>
+   <img class="pimg" id="cinA" alt="">
+   <img class="pimg" id="cinB" alt="">
+   <div class="reflect" aria-hidden="true"><img id="reflectImg" alt=""></div>
+  </div>
+
+  <!-- 2 دائري -->
+  <div class="stage" id="stageCircle" aria-label="اسحب لتقليب المنتجات" hidden>
+   <div class="circleWrap">
+    <div class="ring2" aria-hidden="true"></div>
+    <div class="ring" aria-hidden="true"></div>
+    <div class="disc">
+     <img class="pimg" id="cirA" alt="">
+     <img class="pimg" id="cirB" alt="">
+    </div>
+   </div>
+  </div>
+
+  <!-- 3 مقسوم -->
+  <div class="stage" id="stageSplit" aria-label="اسحب لتقليب المنتجات" hidden>
+   <div class="splitGrid" id="splitGrid">
+    <div class="splitTxt">
+     <p class="kicker">منتج أصلي من الدولي</p>
+     <h2 class="pname" id="splitName"></h2>
+     <p class="desc" id="splitDesc"></p>
+     <div class="actions">
+      <a class="seeBtn" id="splitSee" href="/home.html">شوف المنتج ←</a>
+      <a class="waBtn" id="splitWa" href="#" target="_blank" rel="noopener" aria-label="اسأل على واتساب"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1.1 2.2 1.4 2.5 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.3Z"/></svg></a>
+     </div>
+    </div>
+    <div class="splitImg">
+     <img class="pimg" id="splA" alt="">
+     <img class="pimg" id="splB" alt="">
+    </div>
+   </div>
+  </div>
+
+  <span class="brandChip" id="brandChip">ALDAWLY</span>
+  <span class="catChip" id="catChip">عدد أصلية</span>
+
+  <div class="foot" id="foot">
+   <div class="txt">
+    <p class="kicker">منتج أصلي من الدولي</p>
+    <h2 class="pname" id="pname"></h2>
+   </div>
+   <div class="actions">
+    <a class="seeBtn" id="seeBtn" href="/home.html">شوف المنتج ←</a>
+    <a class="waBtn" id="waBtn" href="#" target="_blank" rel="noopener" aria-label="اسأل على واتساب"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1.1 2.2 1.4 2.5 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.3Z"/></svg></a>
+   </div>
+  </div>
+  <div class="progress" aria-hidden="true"><i id="progressFill"></i></div>
+ </div>
+
+ <div class="ctlBar" role="group" aria-label="التحكم في صورة المنتجات">
+  <button type="button" id="btnPrev" aria-label="الصورة اللي قبلها">›</button>
+  <button type="button" class="play" id="btnToggle" aria-label="إيقاف أو تشغيل تقليب الصور">⏸</button>
+  <button type="button" id="btnNext" aria-label="الصورة اللي بعدها">‹</button>
+ </div>
+
+ <div class="ideas">
+  <div class="idea"><b><i>1.</i> سينمائي فخم</b><span>منتج كبير طافي على خلفية مموّهة بتوهج من ألوانه، ظل وانعكاس تحته واسم كبير.</span></div>
+  <div class="idea"><b><i>2.</i> دائري دوّار</b><span>المنتج في دايرة كبيرة حواليها حلقة بتلف بهدوء ونقطة دهبية، والاسم تحتها في النص.</span></div>
+  <div class="idea"><b><i>3.</i> مقسوم نصين</b><span>نص صورة المنتج ونص الاسم والوصف وزر شوف المنتج، وبيتبدلوا مع كل منتج.</span></div>
+ </div>
+ <p class="hint">عجبتك فكرة؟ قولّي رقمها وأنفذها على الموقع الحقيقي.</p>
+</main>
+
+<script>
+(function(){
+"use strict";
+var DUR=4600, list=[], idx=0, paused=false, hover=false, dragging=false, mode='cinema';
+var startAt=0, elapsed=0, raf=null, seq=0, cur=0;
+var hero=document.getElementById('hero');
+var stages={cinema:document.getElementById('stageCinema'),circle:document.getElementById('stageCircle'),split:document.getElementById('stageSplit')};
+var pairs={
+ cinema:[document.getElementById('cinA'),document.getElementById('cinB')],
+ circle:[document.getElementById('cirA'),document.getElementById('cirB')],
+ split:[document.getElementById('splA'),document.getElementById('splB')]
+};
+var bgs=[document.getElementById('bgA'),document.getElementById('bgB')];
+var pname=document.getElementById('pname'), splitName=document.getElementById('splitName'), splitDesc=document.getElementById('splitDesc');
+var brandChip=document.getElementById('brandChip'), catChip=document.getElementById('catChip');
+var seeBtn=document.getElementById('seeBtn'), waBtn=document.getElementById('waBtn');
+var splitSee=document.getElementById('splitSee'), splitWa=document.getElementById('splitWa');
+var foot=document.getElementById('foot'), fill=document.getElementById('progressFill');
+var reflectImg=document.getElementById('reflectImg'), splitGrid=document.getElementById('splitGrid');
+var reduced=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+var WA='01024787222';
+
+function imgId(p){return p.imageId||(Array.isArray(p.imageIds)&&p.imageIds[0])||''}
+function thumb(p){return imgId(p)?'/assets/products/thumbs/'+encodeURIComponent(imgId(p))+'.webp':''}
+function full(p){return '/assets/products/'+encodeURIComponent(imgId(p))+'.webp'}
+function clean(t){return String(t||'').replace(/ماركه/g,'ماركة').replace(/الاصليه/g,'الأصلية').replace(/اصليه/g,'أصلية')}
+function brandName(b){var v=String(b||'').trim();return /^[A-Za-z0-9&+\- ]+$/.test(v)?v.toUpperCase():v}
+function norm(i){return ((i%list.length)+list.length)%list.length}
+
+var cache={};
+function load(p){
+ var id=imgId(p); if(cache[id])return cache[id];
+ cache[id]=new Promise(function(res){
+  var im=new Image(), tried=false, done=false;
+  var finish=function(v){if(!done){done=true;clearTimeout(to);res(v)}};
+  var to=setTimeout(function(){if(!tried){tried=true;im.src=thumb(p);setTimeout(function(){finish('')},4000)}else finish('')},5000);
+  im.onload=function(){finish(im.src)};
+  im.onerror=function(){if(!tried){tried=true;im.src=thumb(p)}else finish('')};
+  im.src=full(p);
+ });
+ return cache[id];
+}
+
+/* التوهج من ألوان صورة المنتج */
+function glowFrom(src){
+ try{
+  var im=new Image();
+  im.onload=function(){
+   try{
+    var c=document.createElement('canvas');c.width=24;c.height=24;
+    var x=c.getContext('2d');x.drawImage(im,0,0,24,24);
+    var d=x.getImageData(0,0,24,24).data,r=0,g=0,b=0,n=0;
+    for(var i=0;i<d.length;i+=4){
+     var R=d[i],G=d[i+1],B=d[i+2];
+     if(R>242&&G>242&&B>242)continue;
+     if(R<18&&G<18&&B<18)continue;
+     /* ترجيح الألوان المشبعة عشان التوهج يبقى حي */
+     var mx=Math.max(R,G,B),mn=Math.min(R,G,B),w=1+(mx-mn)/90;
+     r+=R*w;g+=G*w;b+=B*w;n+=w;
+    }
+    if(!n)return;
+    r=Math.round(r/n);g=Math.round(g/n);b=Math.round(b/n);
+    hero.style.setProperty('--glow',r+','+g+','+b);
+   }catch(e){}
+  };
+  im.src=src;
+ }catch(e){}
+}
+
+/* الاسم يظهر كلمة كلمة بحركة ناعمة */
+function setName(el,text){
+ el.classList.remove('go');
+ el.innerHTML='';
+ String(text).split(/\s+/).forEach(function(w,i){
+  var s=document.createElement('span');s.className='w';s.textContent=w;
+  s.style.animationDelay=(i*70)+'ms';
+  el.appendChild(s);el.appendChild(document.createTextNode(' '));
+ });
+ void el.offsetWidth;
+ el.classList.add('go');
+}
+
+function restartProgress(){
+ elapsed=0; startAt=performance.now();
+ if(raf)cancelAnimationFrame(raf);
+ var tick=function(now){
+  if(!paused&&!hover&&!dragging&&!document.hidden){
+   elapsed=now-startAt;
+   if(elapsed>=DUR){show(idx+1,1);return}
+  }else{
+   startAt=now-elapsed;
+  }
+  fill.style.width=Math.min(100,elapsed/DUR*100)+'%';
+  raf=requestAnimationFrame(tick);
+ };
+ raf=requestAnimationFrame(tick);
+}
+
+function animateIn(img,dir,first){
+ img.classList.add('on');
+ if(first||reduced||!img.animate){img.classList.add('float');return}
+ img.classList.remove('float');
+ var from=mode==='circle'
+  ?[{transform:'rotate('+(dir<0?-14:14)+'deg) scale(.8)',opacity:0},{transform:'rotate(0) scale(1)',opacity:1}]
+  :[{transform:'translateX('+(dir<0?-64:64)+'px) translateY(14px) scale(.9)',opacity:0},
+    {transform:'translateX(0) translateY(0) scale(1.015)',opacity:1,offset:.72},
+    {transform:'translateX(0) translateY(0) scale(1)',opacity:1}];
+ var a=img.animate(from,{duration:780,easing:'cubic-bezier(.22,.9,.3,1)',fill:'backwards'});
+ a.onfinish=function(){img.classList.add('float')};
+}
+function animateOut(img,dir){
+ if(!img.classList.contains('on'))return;
+ img.classList.remove('float');
+ if(reduced||!img.animate){img.classList.remove('on');return}
+ img.animate([
+  {transform:'translateX(0) scale(1)',opacity:1},
+  {transform:'translateX('+(dir<0?46:-46)+'px) scale(.95)',opacity:0}
+ ],{duration:520,easing:'ease-out',fill:'forwards'});
+ setTimeout(function(){img.classList.remove('on');img.style.transform=''},540);
+}
+
+function show(i,dir,first){
+ if(!list.length)return;
+ var mySeq=++seq, target=norm(i), tries=0;
+ (function attempt(){
+  var p=list[target];
+  load(p).then(function(src){
+   if(mySeq!==seq)return;
+   if(!src){if(++tries<8){target=norm(target+(dir<0?-1:1));attempt()}return}
+   var nxt=1-cur;
+   ['cinema','circle','split'].forEach(function(m){
+    var inImg=pairs[m][nxt], outImg=pairs[m][cur];
+    inImg.src=src; inImg.alt=clean(p.name);
+    if(m===mode){animateIn(inImg,dir,first);animateOut(outImg,dir)}
+    else{inImg.classList.add('on','float');outImg.classList.remove('on','float')}
+   });
+   var inBg=bgs[nxt], outBg=bgs[cur];
+   inBg.src=src; inBg.classList.remove('on'); void inBg.offsetWidth; inBg.classList.add('on');
+   outBg.classList.remove('on');
+   reflectImg.src=src;
+   cur=nxt; idx=target;
+   brandChip.textContent=brandName(p.brand||'ALDAWLY');
+   catChip.textContent=clean(p.category||'عدد أصلية');
+   var link='/product?id='+encodeURIComponent(p.id);
+   var wa='https://wa.me/2'+WA+'?text='+encodeURIComponent('أهلًا، عاوز أستفسر عن: '+clean(p.name)+' ('+(p.code||('DL'+String(p.id).padStart(8,'0')))+')');
+   seeBtn.href=link; splitSee.href=link; waBtn.href=wa; splitWa.href=wa;
+   setName(pname,clean(p.name));
+   setName(splitName,clean(p.name));
+   splitDesc.textContent=clean(p.description||p.shortDescription||'عدد أصلية ومستوردة من الدولي، والتفاصيل والسعر على واتساب.');
+   splitGrid.classList.toggle('swap',idx%2===1);
+   glowFrom(thumb(p)||src);
+   load(list[norm(idx+1)]);
+   restartProgress();
+  });
+ })();
+}
+
+/* تبديل الأفكار */
+var tabs=document.querySelectorAll('.ideaTabs button');
+tabs.forEach(function(btn){
+ btn.addEventListener('click',function(){
+  mode=btn.getAttribute('data-mode');
+  tabs.forEach(function(b){b.classList.toggle('on',b===btn)});
+  hero.className='hero mode-'+mode;
+  Object.keys(stages).forEach(function(m){stages[m].hidden=(m!==mode)});
+  foot.style.display=(mode==='split')?'none':'flex';
+  if(list.length)show(idx,1);
+ });
+});
+
+/* السحب بالإصبع */
+Object.keys(stages).forEach(function(m){
+ var stage=stages[m],sx=0,sy=0,down=false,moved=false;
+ stage.addEventListener('pointerdown',function(e){
+  if(e.target.closest('a,button'))return;
+  down=true;moved=false;sx=e.clientX;sy=e.clientY;dragging=true;
+  try{stage.setPointerCapture(e.pointerId)}catch(err){}
+ });
+ stage.addEventListener('pointermove',function(e){
+  if(!down)return;
+  var dx=e.clientX-sx,dy=e.clientY-sy;
+  if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy))moved=true;
+  if(moved){
+   var img=pairs[mode][cur];
+   img.classList.remove('float');
+   img.style.transform='translateX('+(dx*.5)+'px) scale(.985)';
+  }
+ });
+ function end(e){
+  if(!down)return;
+  down=false;dragging=false;
+  var dx=e.clientX-sx,dy=e.clientY-sy;
+  var img=pairs[mode][cur];
+  img.style.transform='';img.classList.add('float');
+  if(moved&&Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.2)show(idx+(dx<0?1:-1),dx<0?1:-1);
+  else restartProgress();
+ }
+ stage.addEventListener('pointerup',end);
+ stage.addEventListener('pointercancel',function(){down=false;dragging=false;var img=pairs[mode][cur];img.style.transform='';img.classList.add('float');restartProgress()});
+});
+
+if(window.matchMedia&&matchMedia('(hover:hover) and (pointer:fine)').matches){
+ hero.addEventListener('mouseenter',function(){hover=true});
+ hero.addEventListener('mouseleave',function(){hover=false});
+ /* ميل خفيف مع حركة الماوس في السينمائي */
+ hero.addEventListener('pointermove',function(e){
+  if(mode!=='cinema'||dragging||reduced)return;
+  var r=hero.getBoundingClientRect();
+  var x=(e.clientX-r.left)/r.width-.5, y=(e.clientY-r.top)/r.height-.5;
+  var img=pairs.cinema[cur];
+  if(img.classList.contains('on'))img.style.translate=(x*-14)+'px '+(y*-10)+'px';
+ });
+ hero.addEventListener('pointerleave',function(){pairs.cinema[cur].style.translate=''});
+}
+document.getElementById('btnPrev').addEventListener('click',function(){show(idx-1,-1)});
+document.getElementById('btnNext').addEventListener('click',function(){show(idx+1,1)});
+var toggle=document.getElementById('btnToggle');
+toggle.addEventListener('click',function(){
+ paused=!paused;
+ toggle.textContent=paused?'▶':'⏸';
+ if(!paused)restartProgress();
+});
+
+fetch('/products.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+.then(function(d){
+ var raw=Array.isArray(d)?d:(d&&d.products)||[];
+ var seen=new Set();
+ var P=raw.filter(function(p){
+  if(!p||p.id==null||!p.name||p.hiddenFromStore||p.availability==='unavailable'||seen.has(String(p.id)))return false;
+  seen.add(String(p.id));return true;
+ });
+ var feat=P.filter(function(p){return p.featured&&imgId(p)});
+ var all=P.filter(function(p){return imgId(p)});
+ var first=feat[0]||all[0];
+ var rest=all.filter(function(p){return !first||p.id!==first.id});
+ for(var i=rest.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=rest[i];rest[i]=rest[j];rest[j]=t}
+ list=first?[first].concat(rest):rest;
+ if(list.length)show(0,1,true);
+ else pname.textContent='مفيش منتجات بصور دلوقتي';
+})
+.catch(function(){pname.textContent='معرفناش نحمّل المنتجات، حدّث الصفحة'});
+})();
+</script>
+</body>
+</html>
