@@ -4748,7 +4748,7 @@ function visitDayList(from, to) {
   return days;
 }
 
-const STORE_EVENT_TYPES = new Set(["add_to_cart", "whatsapp_order"]);
+const STORE_EVENT_TYPES = new Set(["add_to_cart", "whatsapp_order", "whatsapp_ask"]);
 
 let analyticsTablesReady = false;
 async function ensureAnalyticsTables(env) {
@@ -5637,6 +5637,57 @@ async function handleProductViewCount(request, env) {
 }
 
 
+
+
+/* GET /api/product-interest — «اتشاف كام مرة وسألوا عليه كام» على الكارت وصفحة
+   المنتج. أرقام حقيقية بس: المشاهدات من product_views آخر 30 يوم (زائر واحد
+   في اليوم لكل منتج) و«سألوا عليه» من ضغطات واتساب whatsapp_ask (زائر واحد
+   في اليوم). الرقم الصغير ما بيطلعش من السيرفر أصلًا: مشاهدات أقل من 15
+   وسؤال أقل من 3 بيتحجبوا، فالكارت ما يبانش ضعيف. النتيجة كلها بتتخزن
+   في panel_cache نص ساعة، فالحمل استعلامين محدودين بـ30 يوم كل نص ساعة
+   مهما كان عدد الزوار. */
+async function handleProductInterest(request, env) {
+  const json = (data, status) => new Response(JSON.stringify(data), {
+    status: status || 200,
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=300, s-maxage=900" }
+  });
+  const db = env && env.VISITS_DB;
+  if (!db) return json({ items: [] });
+  try {
+    await ensureNumberTables(db);
+    const today = cairoDayKey(new Date());
+    const cacheKey = "interest:30d:" + today;
+    const cached = await panelCacheRead(db, cacheKey);
+    if (cached) return json(cached);
+    await ensureAnalyticsTables(env);
+    try {
+      await db.prepare("CREATE TABLE IF NOT EXISTS product_views (visitor_id TEXT NOT NULL, product_id TEXT NOT NULL, visit_day TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY (visitor_id, product_id, visit_day))").run();
+      await db.prepare("CREATE INDEX IF NOT EXISTS idx_product_views_product_day ON product_views(product_id, visit_day)").run();
+      await db.prepare("CREATE INDEX IF NOT EXISTS idx_store_events_product_type_day ON store_events(product_id, event_type, visit_day)").run();
+    } catch (_) {}
+    const from30 = shiftDayKey(today, -29);
+    const [viewsResult, askedResult] = await Promise.all([
+      db.prepare("SELECT product_id AS productId, COUNT(*) AS views FROM product_views WHERE visit_day >= ? GROUP BY product_id HAVING views >= 15 ORDER BY views DESC LIMIT 300").bind(from30).all(),
+      db.prepare("SELECT product_id AS productId, COUNT(DISTINCT visitor_id || '|' || visit_day) AS asked FROM store_events WHERE event_type = 'whatsapp_ask' AND product_id <> '' AND visit_day >= ? GROUP BY product_id HAVING asked >= 3 ORDER BY asked DESC LIMIT 300").bind(from30).all()
+    ]);
+    const byId = new Map();
+    for (const row of viewsResult.results || []) {
+      byId.set(String(row.productId), { productId: String(row.productId), views: Number(row.views) || 0, asked: 0 });
+    }
+    for (const row of askedResult.results || []) {
+      const id = String(row.productId);
+      const entry = byId.get(id) || { productId: id, views: 0, asked: 0 };
+      entry.asked = Number(row.asked) || 0;
+      byId.set(id, entry);
+    }
+    const payload = { items: [...byId.values()] };
+    await panelCacheWrite(db, cacheKey, payload, 30 * 60 * 1000);
+    return json(payload);
+  } catch (error) {
+    console.error("Product interest failed:", safeErrorMessage(error));
+    return json({ items: [] });
+  }
+}
 
 /* Clears the edge copy of the catalogue and rebuilds it from products.json.
    Shared by the product-save endpoint and by the purge endpoint the admin panel calls
@@ -8227,6 +8278,7 @@ async function serveStore(request, env, ctx) {
     if (url.pathname === "/api/admin/onesignal-key") return handleOneSignalKey(request, env);
     if (url.pathname === "/api/product-videos") return handleProductVideos(request, env, url);
     if (url.pathname === "/api/product-view-count") return handleProductViewCount(request, env);
+    if (url.pathname === "/api/product-interest") return handleProductInterest(request, env);
     if (url.pathname === "/api/bundle-signals") return handleBundleSignals(request, env);
     if (url.pathname === "/api/admin/discount-codes") return handleAdminDiscountCodes(request, env);
     if (url.pathname === "/api/discount-code") return handleDiscountCode(request, env, url);
