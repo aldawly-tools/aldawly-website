@@ -28,6 +28,13 @@ const OWNER_SET_PRICES_EGP = {
   91: 30000
 };
 
+/* Manufacturer part numbers known for real but not yet saved in the catalogue.
+ * - 91: WÜRTH Art. 0965 14 15, from the WÜRTH catalogue specification for the
+ *   3/4" 15-piece hexagon socket set. */
+const KNOWN_MPN = {
+  91: "0965 14 15"
+};
+
 const SITE = "https://aldawly.dpdns.org";
 
 const EMOJI = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{2190}-\u{21FF}\u{2B00}-\u{2BFF}]/gu;
@@ -116,7 +123,7 @@ function gtinOf(item) {
 }
 
 function mpnOf(item) {
-  return clean(item && item.partNumber, 70);
+  return clean((item && item.partNumber) || KNOWN_MPN[item && item.id], 70);
 }
 
 async function loadCatalogue(context) {
