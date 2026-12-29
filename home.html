@@ -749,7 +749,7 @@ function filtered(){let list=P.filter(p=>(!curCat||(curCat==='__electric'?(p.cat
  else if(sortBy==='new')list=[...list].sort((a,b)=>b.id-a.id);
  else list=[...list].sort((a,b)=>((b.featured?1:0)-(a.featured?1:0))||((a.featuredOrder||999)-(b.featuredOrder||999))||(b.id-a.id));
  return list}
-function products(){const list=filtered();const shown=list.slice(0,showN);
+function products(){const list=filtered();const shown=list.slice(0,showN);if(query&&!list.length&&!curCat&&!curBrand&&window.__aldawlySearchMiss)window.__aldawlySearchMiss(query);
  app.innerHTML=`<span class="kicker"><i></i>الدولي للعدد الأصلية</span>
  <h1>${curBrand?esc(curBrand==='__none'?'منتجات تانية':brandName(curBrand)):curCat?esc(curCat==='__electric'?'شغل كهرباء':(CATS.find(c=>c.key===curCat)||{}).name||curCat):'كل <em>المنتجات</em>'}</h1>
  <p class="sub">${toolsOriginalAr(list.length)}${curCat&&CATS.find(c=>c.key===curCat)?'، '+esc(CATS.find(c=>c.key===curCat).desc):'، دوّر على أداتك بسهولة.'}</p>
@@ -1349,5 +1349,5 @@ html,body{overflow-x:hidden!important;max-width:100%}
  },450);
 })();
 </script>
-<script src="/session-analytics.js?v=smart1" defer></script></body>
+<script src="/session-analytics.js?v=smart2" defer></script></body>
 </html>

@@ -82,6 +82,29 @@
     try { sessionStorage.setItem("aldawly_session_source", source); } catch (e) {}
   }
 
+  function currentProductId() {
+    var hash = (location.hash || "").match(/^#\/product\/([A-Za-z0-9_-]+)/);
+    if (hash) return hash[1];
+    try { return new URLSearchParams(location.search).get("id") || ""; } catch (e) { return ""; }
+  }
+  function currentPage() {
+    if (onProduct()) return "product";
+    if (/products/.test(location.pathname)) return "products";
+    if (/home/.test(location.pathname) || location.hash) return "home";
+    return "welcome";
+  }
+  /* كلمة بحث من غير نتيجة: مرة واحدة لكل كلمة في الجلسة، والخادم بيمنع التكرار باليوم. */
+  var sentMisses = {};
+  window.__aldawlySearchMiss = function (term) {
+    term = String(term || "").trim().slice(0, 60);
+    if (term.length < 2 || sentMisses[term.toLowerCase()]) return;
+    sentMisses[term.toLowerCase()] = 1;
+    var body = JSON.stringify({ term: term, visitorId: visitorId, day: cairoDay() });
+    try {
+      if (navigator.sendBeacon && navigator.sendBeacon("/api/search-miss", new Blob([body], { type: "application/json" }))) return;
+    } catch (e) {}
+    fetch("/api/search-miss", { method: "POST", headers: { "content-type": "application/json" }, body: body, keepalive: true, cache: "no-store" }).catch(function () {});
+  };
   function onProduct() {
     return /(?:^|\/)product(?:\.html)?\/?$/i.test(location.pathname) || /^#\/product\//.test(location.hash || "");
   }
@@ -100,7 +123,7 @@
     if (document.hidden) { foldSegment(); ping(); }
     else if (onProduct() && !segmentStart) segmentStart = Date.now();
   });
-  window.addEventListener("hashchange", function () {
+  window.addEventListener("hashchange", function () { lastPingAt = 0; setTimeout(ping, 500);
     if (onProduct() && !document.hidden && !segmentStart) segmentStart = Date.now();
     else if (!onProduct()) foldSegment();
   });
@@ -114,14 +137,15 @@
       sessionId: sessionId, visitorId: visitorId, day: cairoDay(), source: source,
       elapsedSec: Math.min(14400, Math.round((now - startedAt) / 1000)),
       productSec: Math.min(14400, productSeconds()),
-      pages: Math.min(500, pages)
+      pages: Math.min(500, pages),
+      currentProduct: currentProductId(), currentPage: currentPage()
     });
     try {
       if (navigator.sendBeacon && navigator.sendBeacon("/api/session-ping", new Blob([body], { type: "application/json" }))) return;
     } catch (e) {}
     fetch("/api/session-ping", { method: "POST", headers: { "content-type": "application/json" }, body: body, keepalive: true, cache: "no-store" }).catch(function () {});
   }
-  setTimeout(ping, 10000);
+  setTimeout(ping, 3000);
   setInterval(function () { if (!document.hidden) ping(); }, 60000);
   window.addEventListener("pagehide", function () { foldSegment(); lastPingAt = 0; ping(); });
 })();

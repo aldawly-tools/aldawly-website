@@ -5026,6 +5026,13 @@ async function ensureSmartTables(env) {
   const db = env.VISITS_DB;
   await db.prepare("CREATE TABLE IF NOT EXISTS visitor_sessions (session_id TEXT PRIMARY KEY, visitor_id TEXT NOT NULL, day TEXT NOT NULL, first_at INTEGER NOT NULL, last_at INTEGER NOT NULL, elapsed_sec INTEGER NOT NULL DEFAULT 0, product_sec INTEGER NOT NULL DEFAULT 0, pages INTEGER NOT NULL DEFAULT 1)").run();
   await db.prepare("CREATE INDEX IF NOT EXISTS idx_visitor_sessions_day ON visitor_sessions(day)").run();
+  for (const sql of [
+    "ALTER TABLE visitor_sessions ADD COLUMN current_product TEXT NOT NULL DEFAULT ''",
+    "ALTER TABLE visitor_sessions ADD COLUMN current_page TEXT NOT NULL DEFAULT ''",
+    "CREATE INDEX IF NOT EXISTS idx_visitor_sessions_last ON visitor_sessions(last_at)",
+    "CREATE TABLE IF NOT EXISTS search_misses (term_norm TEXT NOT NULL, term TEXT NOT NULL, visitor_id TEXT NOT NULL, visit_day TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY (term_norm, visitor_id, visit_day))",
+    "CREATE INDEX IF NOT EXISTS idx_search_misses_day ON search_misses(visit_day)"
+  ]) { try { await db.prepare(sql).run(); } catch (_) {} }
   await db.prepare("CREATE TABLE IF NOT EXISTS site_visits (visitor_id TEXT NOT NULL, visit_day TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY (visitor_id, visit_day))").run();
   await db.prepare("CREATE TABLE IF NOT EXISTS product_views (visitor_id TEXT NOT NULL, product_id TEXT NOT NULL, visit_day TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY (visitor_id, product_id, visit_day))").run();
   await db.prepare("CREATE INDEX IF NOT EXISTS idx_product_views_day ON product_views(visit_day)").run();
@@ -5057,13 +5064,15 @@ async function handleSessionPing(request, env) {
   const elapsed = Math.max(0, Math.min(14400, Math.round(Number(body.elapsedSec) || 0)));
   const productSec = Math.max(0, Math.min(elapsed + 60, Math.round(Number(body.productSec) || 0)));
   const pages = Math.max(1, Math.min(500, Math.round(Number(body.pages) || 1)));
+  const currentProduct = String(body.currentProduct || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 80);
+  const currentPage = ["home","products","product","welcome","other"].includes(String(body.currentPage || "")) ? String(body.currentPage) : "other";
   try {
     const db = await ensureSmartTables(env);
     const now = Date.now();
     await db.prepare(
-      "INSERT INTO visitor_sessions (session_id, visitor_id, day, first_at, last_at, elapsed_sec, product_sec, pages) VALUES (?, ?, ?, ?, ?, ?, ?, ?) " +
-      "ON CONFLICT(session_id) DO UPDATE SET last_at = excluded.last_at, elapsed_sec = MAX(elapsed_sec, excluded.elapsed_sec), product_sec = MAX(product_sec, excluded.product_sec), pages = MAX(pages, excluded.pages)"
-    ).bind(sessionId, visitorId, day, now - elapsed * 1000, now, elapsed, productSec, pages).run();
+      "INSERT INTO visitor_sessions (session_id, visitor_id, day, first_at, last_at, elapsed_sec, product_sec, pages, current_product, current_page) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) " +
+      "ON CONFLICT(session_id) DO UPDATE SET last_at = excluded.last_at, elapsed_sec = MAX(elapsed_sec, excluded.elapsed_sec), product_sec = MAX(product_sec, excluded.product_sec), pages = MAX(pages, excluded.pages), current_product = excluded.current_product, current_page = excluded.current_page"
+    ).bind(sessionId, visitorId, day, now - elapsed * 1000, now, elapsed, productSec, pages, currentProduct, currentPage).run();
     /* مصدر الدخول بيتسجل مرة واحدة في اليوم، وده بيغطي زوار الرئيسية اللي
        سكربت المصدر القديم ما كانش بيوصلهاش. */
     const source = cleanTrafficSource(body.source);
@@ -5080,6 +5089,58 @@ async function handleSessionPing(request, env) {
   }
 }
 
+/* POST /api/search-miss — كلمة بحث من غير نتيجة. صف واحد لكل زائر وكلمة ويوم. */
+async function handleSearchMiss(request, env) {
+  if (request.method !== "POST") return visitJson({ error: "Method not allowed" }, 405, request);
+  if (!env.VISITS_DB) return visitJson({ error: "Storage unavailable." }, 503, request);
+  const origin = request.headers.get("Origin") || "";
+  if (origin && origin !== new URL(request.url).origin) return visitJson({ error: "Forbidden" }, 403, request);
+  const ua = String(request.headers.get("user-agent") || "");
+  if (!ua.trim() || PAGEVIEW_BOT_RE.test(ua) || deviceAsksNotToCount(request)) return visitJson({ ok: true, skipped: true }, 200, request);
+  let body;
+  try { body = await request.json(); } catch { return visitJson({ error: "Invalid JSON." }, 400, request); }
+  const visitorId = String(body.visitorId || "");
+  const day = String(body.day || "");
+  const term = String(body.term || "").replace(/[\u0000-\u001f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, 60);
+  if (!/^[A-Za-z0-9-]{16,80}$/.test(visitorId) || !validVisitDay(day) || term.length < 2) {
+    return visitJson({ error: "Invalid search data." }, 400, request);
+  }
+  if (await ownerDeviceRequest(request, env)) return visitJson({ ok: true, skipped: true }, 200, request);
+  try {
+    const db = await ensureSmartTables(env);
+    const norm = term.toLowerCase().replace(/[إأآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي");
+    await db.prepare("INSERT OR IGNORE INTO search_misses (term_norm, term, visitor_id, visit_day, created_at) VALUES (?, ?, ?, ?, ?)")
+      .bind(norm, term, visitorId, day, new Date().toISOString()).run();
+    return visitJson({ ok: true }, 201, request);
+  } catch (error) {
+    console.error("Search miss failed:", safeErrorMessage(error));
+    return visitJson({ error: "تعذر تسجيل البحث." }, 503, request);
+  }
+}
+
+/* GET /api/admin/live-visitors — owner only, no cache: sessions active in last 5 minutes. */
+async function handleAdminLiveVisitors(request, env) {
+  const json = (data, status) => new Response(JSON.stringify(data), { status: status || 200, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
+  const auth = await adminEmailFromRequest(request);
+  if (auth.error) return json({ error: auth.error }, auth.status || 401);
+  const db = env && env.VISITS_DB;
+  if (!db) return json({ error: "Storage unavailable." }, 503);
+  try {
+    await ensureSmartTables(env);
+    const since = Date.now() - 5 * 60 * 1000;
+    const total = await db.prepare("SELECT COUNT(*) AS sessions, COUNT(DISTINCT visitor_id) AS visitors FROM visitor_sessions WHERE last_at >= ?").bind(since).first();
+    const rows = await db.prepare("SELECT current_product AS productId, current_page AS page, COUNT(*) AS sessions FROM visitor_sessions WHERE last_at >= ? GROUP BY current_product, current_page ORDER BY sessions DESC LIMIT 12").bind(since).all();
+    return json({
+      visitors: Number(total && total.visitors) || 0,
+      sessions: Number(total && total.sessions) || 0,
+      watching: (rows.results || []).map(row => ({ productId: String(row.productId || ""), page: String(row.page || "other"), sessions: Number(row.sessions) || 0 }))
+    });
+  } catch (error) {
+    console.error("Live visitors failed:", safeErrorMessage(error));
+    return json({ error: "تعذر تحميل الزوار دلوقتي." }, 503);
+  }
+}
+
 /* GET /api/admin/smart-numbers — owner only. */
 async function handleAdminSmartNumbers(request, env) {
   const json = (data, status) => new Response(JSON.stringify(data), { status: status || 200, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
@@ -5093,7 +5154,7 @@ async function handleAdminSmartNumbers(request, env) {
     await ensureAnalyticsTables(env);
     await ensureSmartTables(env);
     const today = cairoDayKey(new Date());
-    const cacheKey = "numbers:smart:" + today;
+    const cacheKey = "numbers:smart2:" + today;
     const cached = await panelCacheRead(db, cacheKey);
     if (cached) return json(cached);
     const yesterday = shiftDayKey(today, -1);
@@ -5117,7 +5178,8 @@ async function handleAdminSmartNumbers(request, env) {
 
     const [duration30, productDuration30, durationToday, sessionSince,
       newReturning, viewedNotOrdered, hourRows, sourceVisitors, sourceOrders,
-      funnelViewers, funnelCart, funnelOrders, dailyRows, orderCounts, cartCounts, spikes] = await Promise.all([
+      funnelViewers, funnelCart, funnelOrders, dailyRows, orderCounts, cartCounts, spikes,
+      searchMissRows, searchMissSince, productViewRows, productEventRows, abandonedRows, daily14] = await Promise.all([
       first("SELECT COUNT(*) AS sessions, AVG(elapsed_sec) AS avgSec FROM visitor_sessions WHERE day >= ? AND elapsed_sec >= 10", from30),
       first("SELECT COUNT(*) AS sessions, AVG(product_sec) AS avgSec FROM visitor_sessions WHERE day >= ? AND product_sec >= 5", from30),
       first("SELECT COUNT(*) AS sessions, AVG(elapsed_sec) AS avgSec FROM visitor_sessions WHERE day = ? AND elapsed_sec >= 10", today),
@@ -5145,7 +5207,15 @@ async function handleAdminSmartNumbers(request, env) {
         "FROM store_events WHERE event_type = 'add_to_cart' AND visit_day >= ?", today, yesterday, from7, prev7From, prev7To, prev7From),
       all("SELECT product_id AS productId, SUM(CASE WHEN visit_day = ? THEN 1 ELSE 0 END) AS todayViews, " +
         "SUM(CASE WHEN visit_day < ? THEN 1 ELSE 0 END) / 7.0 AS avgPrev FROM product_views WHERE visit_day >= ? " +
-        "GROUP BY product_id HAVING todayViews >= 5 AND todayViews >= 3 * MAX(avgPrev, 1) ORDER BY todayViews DESC LIMIT 3", today, today, prev7From)
+        "GROUP BY product_id HAVING todayViews >= 5 AND todayViews >= 3 * MAX(avgPrev, 1) ORDER BY todayViews DESC LIMIT 3", today, today, prev7From),
+      all("SELECT term, COUNT(*) AS searches, COUNT(DISTINCT visitor_id) AS visitors FROM search_misses WHERE visit_day >= ? GROUP BY term_norm ORDER BY searches DESC LIMIT 12", from30),
+      first("SELECT MIN(visit_day) AS since, COUNT(*) AS total FROM search_misses"),
+      all("SELECT product_id AS productId, COUNT(*) AS views, COUNT(DISTINCT visitor_id) AS viewers FROM product_views WHERE visit_day >= ? GROUP BY product_id ORDER BY views DESC LIMIT 80", from30),
+      all("SELECT product_id AS productId, event_type AS eventType, COUNT(*) AS events, COUNT(DISTINCT visitor_id) AS visitors FROM store_events WHERE visit_day >= ? AND product_id <> '' GROUP BY product_id, event_type", from30),
+      first("SELECT COUNT(DISTINCT visitor_id) AS cartVisitors, " +
+        "SUM(CASE WHEN visitor_id IN (SELECT json_extract(payload, '$.visitorId') FROM web_orders WHERE visit_day >= ?) THEN 1 ELSE 0 END) AS orderedVisitors " +
+        "FROM (SELECT DISTINCT visitor_id FROM store_events WHERE event_type = 'add_to_cart' AND visit_day >= ?)", from30, from30),
+      all("SELECT day, pageviews, visitors FROM site_daily WHERE day >= ? AND day <= ? ORDER BY day", shiftDayKey(today, -14), yesterday)
     ]);
 
     const byDay = new Map((dailyRows || []).map(row => [String(row.day), { pageviews: num(row, "pageviews"), visitors: num(row, "visitors") }]));
@@ -5195,6 +5265,65 @@ async function handleAdminSmartNumbers(request, env) {
       alerts.push({ kind: "visits_drop", now: comparisons.visitsWeek.now, before: comparisons.visitsWeek.before });
     }
 
+    /* درجة المنتج: مشاهدات وواتساب وسلة مرجحة، منسوبة لأعلى منتج = 100. */
+    const eventByProduct = new Map();
+    for (const row of productEventRows || []) {
+      const id = String(row.productId);
+      if (!eventByProduct.has(id)) eventByProduct.set(id, { cart: 0, whatsapp: 0 });
+      const entry = eventByProduct.get(id);
+      if (row.eventType === "add_to_cart") entry.cart = num(row, "events");
+      if (row.eventType === "whatsapp_order") entry.whatsapp = num(row, "events");
+    }
+    const scored = (productViewRows || []).map(row => {
+      const id = String(row.productId);
+      const ev = eventByProduct.get(id) || { cart: 0, whatsapp: 0 };
+      const views = num(row, "views");
+      return { productId: id, views, viewers: num(row, "viewers"), cart: ev.cart, whatsapp: ev.whatsapp,
+        raw: views + ev.cart * 6 + ev.whatsapp * 10 };
+    });
+    for (const [id, ev] of eventByProduct) {
+      if (!scored.some(row => row.productId === id)) {
+        scored.push({ productId: id, views: 0, viewers: 0, cart: ev.cart, whatsapp: ev.whatsapp, raw: ev.cart * 6 + ev.whatsapp * 10 });
+      }
+    }
+    const maxRaw = Math.max(1, ...scored.map(row => row.raw));
+    for (const row of scored) row.score = Math.round(row.raw / maxRaw * 100);
+    scored.sort((a, b) => b.score - a.score || b.views - a.views);
+    const whatsappTop = scored.filter(row => row.whatsapp > 0).sort((a, b) => b.whatsapp - a.whatsapp).slice(0, 8)
+      .map(row => ({ productId: row.productId, whatsapp: row.whatsapp, views: row.views }));
+
+    const cartVisitors30 = num(abandonedRows, "cartVisitors");
+    const orderedVisitors30 = num(abandonedRows, "orderedVisitors");
+    const abandoned = {
+      cartVisitors: cartVisitors30,
+      orderedVisitors: orderedVisitors30,
+      abandonedVisitors: Math.max(0, cartVisitors30 - orderedVisitors30),
+      whatsappVisitors: num(funnelCart, "visitors") ? undefined : undefined
+    };
+    delete abandoned.whatsappVisitors;
+
+    /* توقع بكرة تقريبي: متوسط آخر 7 أيام كاملة مرجحًا بنفس يوم الأسبوع اللي فات. */
+    const fullDays = (daily14 || []).filter(row => String(row.day) < today);
+    const last7Full = fullDays.slice(-7);
+    const avgOf = (rows, key) => rows.length ? rows.reduce((sum, row) => sum + num(row, key), 0) / rows.length : 0;
+    const sameWeekday = fullDays.length >= 7 ? fullDays[fullDays.length - 7] : null;
+    const forecastVisits = last7Full.length
+      ? Math.round(avgOf(last7Full, "pageviews") * 0.7 + (sameWeekday ? num(sameWeekday, "pageviews") * 0.3 : avgOf(last7Full, "pageviews") * 0.3))
+      : null;
+    const ordersLast7 = comparisons.ordersWeek.now;
+    const forecastOrders = last7Full.length ? Math.round(ordersLast7 / 7 * 10) / 10 : null;
+    const bestToPost = scored.length && scored[0].views > 0 ? scored[0].productId : "";
+
+    /* تقرير إمبارح للمساعد. */
+    const yesterdayRow = byDay.get(yesterday) || { pageviews: 0, visitors: 0 };
+    const dailyReport = {
+      yesterdayVisits: yesterdayRow.pageviews,
+      yesterdayVisitors: yesterdayRow.visitors,
+      yesterdayOrders: comparisons.ordersToday.before,
+      topProductId: scored.length ? scored[0].productId : "",
+      bestHour: bestHour.views > 0 ? bestHour.hour : null
+    };
+
     const fresh = num(newReturning, "fresh");
     const totalVisitors = num(newReturning, "total");
     const payload = {
@@ -5221,7 +5350,18 @@ async function handleAdminSmartNumbers(request, env) {
         orderVisitors: num(funnelOrders, "visitors"), orders: num(funnelOrders, "orders")
       },
       comparisons,
-      alerts
+      alerts,
+      searchMisses: {
+        collecting: num(searchMissSince, "total") === 0,
+        since: String((searchMissSince && searchMissSince.since) || ""),
+        rows: (searchMissRows || []).map(row => ({ term: String(row.term), searches: num(row, "searches"), visitors: num(row, "visitors") }))
+      },
+      productScores: scored.slice(0, 10),
+      weakestScores: scored.filter(row => row.views >= 3).slice(-5).reverse(),
+      whatsappTop,
+      abandoned,
+      forecast: { visits: forecastVisits, orders: forecastOrders, bestToPost, basedOnDays: last7Full.length },
+      dailyReport
     };
     await panelCacheWrite(db, cacheKey, payload, 120 * 1000);
     return json(payload);
@@ -7895,6 +8035,8 @@ async function serveStore(request, env, ctx) {
     if (url.pathname === "/api/admin/visits") return handleAdminVisits(request, env);
     if (url.pathname === "/api/admin/smart-numbers") return handleAdminSmartNumbers(request, env);
     if (url.pathname === "/api/session-ping") return handleSessionPing(request, env);
+    if (url.pathname === "/api/search-miss") return handleSearchMiss(request, env);
+    if (url.pathname === "/api/admin/live-visitors") return handleAdminLiveVisitors(request, env);
     if (url.pathname === "/api/admin/visit-geo") return handleAdminVisitGeo(request, env, url);
     if (url.pathname === "/api/admin/owner-device") return handleAdminOwnerDevice(request, env);
     if (url.pathname === "/api/visit-counts") return handleVisitCounts(request, env, ctx);

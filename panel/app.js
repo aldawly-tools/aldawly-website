@@ -178,6 +178,7 @@ const state = {
   numbersError: null,
   smart: null,
   smartError: null,
+  live: null,
   storeState: null,
   storeStateReady: false,
   storeStateError: null,
@@ -4605,11 +4606,12 @@ async function loadNumbers() {
     saveHomeSnapshot();
     const today = visits.today || new Date().toISOString().slice(0, 10);
     const from = shiftDay(today, -29);
-    const [sourcesResponse, viewsResponse, eventsResponse, smartResponse] = await Promise.all([
+    const [sourcesResponse, viewsResponse, eventsResponse, smartResponse, liveResponse] = await Promise.all([
       fetchWithTimeout("/api/traffic-source?from=" + from + "&to=" + today, { cache: "no-store", headers }, 8000),
       fetchWithTimeout("/api/product-view-count?from=" + from + "&to=" + today, { cache: "no-store", headers: { accept: "application/json" } }, 8000),
       fetchWithTimeout("/api/store-events?from=" + from + "&to=" + today, { cache: "no-store", headers }, 8000),
-      fetchWithTimeout("/api/admin/smart-numbers", { cache: "no-store", headers }, 9000).catch(() => null)
+      fetchWithTimeout("/api/admin/smart-numbers", { cache: "no-store", headers }, 9000).catch(() => null),
+      fetchWithTimeout("/api/admin/live-visitors", { cache: "no-store", headers }, 8000).catch(() => null)
     ]);
     if (smartResponse && smartResponse.ok) {
       state.smart = await smartResponse.json().catch(() => null);
@@ -4617,6 +4619,7 @@ async function loadNumbers() {
     } else {
       state.smartError = "تعذر تحميل الأرقام الذكية";
     }
+    if (liveResponse && liveResponse.ok) state.live = await liveResponse.json().catch(() => state.live);
     const sources = sourcesResponse.ok ? await sourcesResponse.json() : { items: [] };
     const views = viewsResponse.ok ? await viewsResponse.json() : { items: [] };
     const events = eventsResponse.ok ? await eventsResponse.json() : { items: [] };
@@ -5064,7 +5067,21 @@ function smartHourLabel(hour) {
   const shown = h % 12 === 0 ? 12 : h % 12;
   return shown + " " + suffix;
 }
+let liveTimerStarted = false;
+function startLiveTimer() {
+  if (liveTimerStarted) return;
+  liveTimerStarted = true;
+  setInterval(async () => {
+    if (!location.hash.includes("numbers") || document.hidden) return;
+    try {
+      const headers = { accept: "application/json", authorization: "Bearer " + await token() };
+      const response = await fetchWithTimeout("/api/admin/live-visitors", { cache: "no-store", headers }, 8000);
+      if (response.ok) { state.live = await response.json(); render(); }
+    } catch (_) {}
+  }, 60000);
+}
 function smartBlocks() {
+  startLiveTimer();
   const smart = state.smart;
   if (!smart) {
     return '<div class="card-block" id="stat-smart"><h2>أرقام ذكية</h2>' +
@@ -5141,7 +5158,75 @@ function smartBlocks() {
     smartDelta(c.cartWeek, "إضافات السلة آخر 7 أيام قدام اللي قبلهم") +
     "</div>";
 
-  return durationBlock + newReturningBlock + funnelBlock + hoursBlock + viewedBlock + compareBlock;
+  const productName = id => {
+    const product = (state.products || []).find(item => idOf(item) === String(id));
+    return product ? String(product.name).slice(0, 42) : "منتج " + id;
+  };
+  const live = state.live || {};
+  const watchingRows = (Array.isArray(live.watching) ? live.watching : []).filter(row => row.productId).slice(0, 6).map(row =>
+    '<div class="lrow"><span>' + esc(productName(row.productId)) + '</span><b>' + money(row.sessions) + '</b><small>بيشوفه دلوقتي</small></div>').join("");
+  const liveBlock = '<div class="card-block" id="stat-live"><h2><i class="live-dot"></i>الزوار دلوقتي</h2>' +
+    '<div class="metrics smart-metrics"><div class="metric"><span>في الموقع الآن</span><strong>' + money(live.visitors || 0) + '</strong><small>آخر 5 دقايق · ' + money(live.sessions || 0) + ' جلسة</small></div></div>' +
+    (watchingRows || '<p class="hint">مفيش حد بيتصفح منتج بعينه اللحظة دي. الرقم بيتحدث كل دقيقة وانت فاتح الأرقام.</p>') + "</div>";
+
+  const misses = smart.searchMisses || {};
+  const missRows = (Array.isArray(misses.rows) ? misses.rows : []).map(row =>
+    '<div class="lrow"><span>«' + esc(row.term) + '»</span><b>' + money(row.searches) + '</b><small>بحث من غير نتيجة</small></div>').join("");
+  const missBlock = '<div class="card-block" id="stat-search-miss"><h2>بحثوا وملقوش</h2>' +
+    (missRows ? missRows + '<p class="hint">دي كلمات الناس دورت بيها في الموقع وملقتش منتج. ممكن تكون منتجات ناقصاك أو أسماء محتاجة تتظبط.</p>'
+      : '<p class="hint">' + (misses.collecting ? "قياس البحث اللي من غير نتيجة بدأ من دلوقتي، وأول كلمات هتظهر هنا." : "مفيش بحث من غير نتيجة آخر 30 يوم.") + "</p>") + "</div>";
+
+  const scoreRow = row => '<div class="smart-funnel-row"><div class="smart-funnel-head"><span>' + esc(productName(row.productId)) +
+    '</span><b>' + money(row.score) + '</b><small>من 100</small></div><div class="smart-funnel-bar"><i style="width:' + Math.max(3, row.score) + '%"></i></div>' +
+    '<p class="hint">' + money(row.views) + " مشاهدة · " + money(row.whatsapp) + " واتساب · " + money(row.cart) + " سلة</p></div>";
+  const scores = Array.isArray(smart.productScores) ? smart.productScores : [];
+  const weakest = Array.isArray(smart.weakestScores) ? smart.weakestScores : [];
+  const scoreBlock = '<div class="card-block" id="stat-scores"><h2>درجة المنتج من 100</h2>' +
+    (scores.length ? scores.slice(0, 6).map(scoreRow).join("") +
+      (weakest.length ? '<p class="smart-best">أضعف اللي اتشافوا: ' + weakest.map(row => esc(productName(row.productId)) + " (" + money(row.score) + ")").join("، ") + "</p>" : "") +
+      '<p class="hint">الدرجة من مشاهدات واتساب وسلة آخر 30 يوم، وأقوى منتج واخد 100 والباقي منسوب ليه.</p>'
+      : '<p class="hint">لسه مفيش نشاط كفاية لحساب الدرجات.</p>') + "</div>";
+
+  const waRows = (Array.isArray(smart.whatsappTop) ? smart.whatsappTop : []).map(row =>
+    '<div class="lrow"><span>' + esc(productName(row.productId)) + '</span><b>' + money(row.whatsapp) + '</b><small>ضغطة واتساب · ' + money(row.views) + " مشاهدة</small></div>").join("");
+  const waBlock = '<div class="card-block" id="stat-whatsapp-top"><h2>بيخلي الناس تكلمك واتساب</h2>' +
+    (waRows || '<p class="hint">لسه مفيش ضغطات واتساب على منتجات آخر 30 يوم.</p>') + "</div>";
+
+  const ab = smart.abandoned || {};
+  const abandonedBlock = '<div class="card-block" id="stat-abandoned"><h2>سلة اتسابت — آخر 30 يوم</h2>' +
+    '<div class="lrow"><span>حطوا في السلة</span><b>' + money(ab.cartVisitors || 0) + '</b><small>زائر</small></div>' +
+    '<div class="lrow"><span>كملوا وطلبوا</span><b>' + money(ab.orderedVisitors || 0) + '</b><small>زائر</small></div>' +
+    '<div class="lrow"><span>سابوا السلة ومشيوا</span><b>' + money(ab.abandonedVisitors || 0) + '</b><small>' +
+    (ab.cartVisitors ? Math.round((ab.abandonedVisitors || 0) / ab.cartVisitors * 100) + "%" : "—") + "</small></div>" +
+    '<p class="hint">اللي ساب السلة غالبًا وقف عند السعر أو الشحن. سعر مكتوب ومقدم واضح بيقللوا الرقم ده.</p></div>';
+
+  const fc = smart.forecast || {};
+  const forecastBlock = '<div class="card-block" id="stat-forecast"><h2>توقع بكرة تقريبي</h2>' +
+    (fc.visits == null ? '<p class="hint">لسه بنجمع أيام كفاية عشان التوقع يبقى صادق.</p>'
+      : '<div class="metrics smart-metrics">' +
+        '<div class="metric"><span>زيارات متوقعة</span><strong>' + money(fc.visits) + '</strong><small>توقع تقريبي</small></div>' +
+        '<div class="metric"><span>طلبات متوقعة</span><strong>' + esc(String(fc.orders == null ? "—" : fc.orders)) + '</strong><small>توقع تقريبي</small></div></div>' +
+        (fc.bestToPost ? '<p class="smart-best">أحسن منتج تنشره النهاردة: <b>' + esc(productName(fc.bestToPost)) + "</b> — هو الأقوى في الدرجة دلوقتي.</p>" : "") +
+        '<p class="hint">التوقع من آخر ' + money(fc.basedOnDays || 0) + ' أيام ونفس يوم الأسبوع اللي فات، فهو تقريبي مش وعد.</p>') + "</div>";
+
+  const catViews = new Map();
+  for (const row of ((state.numbers || {}).views || [])) {
+    const product = (state.products || []).find(item => idOf(item) === String(row.productId));
+    const cat = product ? (String(product.catGroup || product.cat || "").trim() || "بدون قسم") : "بدون قسم";
+    catViews.set(cat, (catViews.get(cat) || 0) + (Number(row.total) || 0));
+  }
+  const catRows = Array.from(catViews.entries()).sort((a, b) => b[1] - a[1]);
+  const maxCat = Math.max(1, ...catRows.map(row => row[1]));
+  const heatBlock = '<div class="card-block" id="stat-heat"><h2>خريطة اهتمام الأقسام</h2>' +
+    (catRows.length && catRows[0][1] > 0
+      ? '<div class="heat-grid">' + catRows.map(([cat, views]) => {
+          const heat = Math.round(views / maxCat * 100);
+          return '<div class="heat-cell" style="--heat:' + heat + '"><span>' + esc(cat) + "</span><b>" + money(views) + "</b><small>مشاهدة</small></div>";
+        }).join("") + '</div><p class="hint">الأحمر الأقوى اهتمامًا آخر 30 يوم، والباهت هو القسم النايم اللي محتاج بوستات.</p>'
+      : '<p class="hint">لسه مفيش مشاهدات كفاية لرسم الخريطة.</p>') + "</div>";
+
+  return liveBlock + durationBlock + scoreBlock + waBlock + missBlock + abandonedBlock + forecastBlock + heatBlock +
+    newReturningBlock + funnelBlock + hoursBlock + viewedBlock + compareBlock;
 }
 
 function numbersScreen() {
@@ -5740,6 +5825,16 @@ function homeScreen() {
   if (numbersKnown && stats.today) suggestions.push({
     tag: "زيارات اليوم", title: money(stats.today.pageviews) + " زيارة لصفحات المنتجات النهاردة",
     text: (stats.today.visits ? money(stats.today.visits) + " زائر. " : "") + "افتح الأرقام وشوف الناس بتتفرج على إيه.", action: "numbers", btn: "افتح الأرقام" });
+  const daily = (state.smart && state.smart.dailyReport) || null;
+  if (daily && (daily.yesterdayVisits || daily.yesterdayOrders)) {
+    const topProduct = daily.topProductId ? (state.products || []).find(item => idOf(item) === String(daily.topProductId)) : null;
+    suggestions.unshift({
+      tag: "تقرير اليوم",
+      title: "إمبارح: " + money(daily.yesterdayVisits) + " زيارة و" + money(daily.yesterdayOrders) + " طلب",
+      text: (topProduct ? "أقوى منتج دلوقتي «" + String(topProduct.name).slice(0, 40) + "». " : "") +
+        (daily.bestHour != null ? "أحسن وقت تنشر فيه حوالين الساعة " + smartHourLabel(daily.bestHour) + "." : "افتح الأرقام وشوف التفاصيل."),
+      action: "numbers", btn: "افتح الأرقام" });
+  }
   const topSuggestions = suggestions.slice(0, 3);
   const assistantReady = state.ordersReady && state.reviewsReady && state.ready;
   const speech = !assistantReady
