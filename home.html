@@ -560,35 +560,27 @@ function heroPreload(i){if(!heroListG.length)return Promise.resolve('');i=heroNo
 const heroReduced=()=>window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 let heroRaf=null,heroElapsed=0,heroStartAt=0;
 function heroProgress(){cancelAnimationFrame(heroRaf);heroElapsed=0;heroStartAt=performance.now();
- const tick=now=>{const f=document.getElementById('heroRailFill');if(!f)return;
+ const tick=now=>{const f=document.getElementById('heroProgFill');if(!f)return;
   if(!heroPaused&&!heroHover&&!heroDown&&!document.hidden)heroElapsed=now-heroStartAt;else heroStartAt=now-heroElapsed;
-  f.style.height=Math.min(100,heroElapsed/7000*100)+'%';heroRaf=requestAnimationFrame(tick)};
+  f.style.width=Math.min(100,heroElapsed/5500*100)+'%';heroRaf=requestAnimationFrame(tick)};
  heroRaf=requestAnimationFrame(tick)}
 function heroSetName(el,text){el.classList.remove('go');el.innerHTML='';
  String(text).split(/\s+/).forEach((w,i)=>{const sp=document.createElement('span');sp.className='w';sp.textContent=w;
-  sp.style.animationDelay=(i*110)+'ms';el.appendChild(sp);el.appendChild(document.createTextNode(' '))});
+  sp.style.animationDelay=(i*70)+'ms';el.appendChild(sp);el.appendChild(document.createTextNode(' '))});
  void el.offsetWidth;el.classList.add('go')}
-function heroGlowFrom(src){try{const im=new Image();im.onload=()=>{try{
- const c=document.createElement('canvas');c.width=24;c.height=24;const x=c.getContext('2d');
- x.drawImage(im,0,0,24,24);const d=x.getImageData(0,0,24,24).data;let r=0,g=0,b=0,n=0;
- for(let i=0;i<d.length;i+=4){const R=d[i],G=d[i+1],B=d[i+2];
-  if(R>242&&G>242&&B>242)continue;if(R<18&&G<18&&B<18)continue;
-  const w=1+(Math.max(R,G,B)-Math.min(R,G,B))/80;r+=R*w;g+=G*w;b+=B*w;n+=w}
- if(!n)return;const vis=document.getElementById('heroVisual');
- if(vis)vis.style.setProperty('--hglow',Math.round(r/n)+','+Math.round(g/n)+','+Math.round(b/n))}catch(e){}};
- im.src=src}catch(e){}}
-function heroParticles(){const box=document.getElementById('heroParticles');
- if(!box||box.children.length||heroReduced())return;
- for(let i=0;i<26;i++){const sp=document.createElement('i'),size=3+Math.random()*7;
-  sp.style.width=size+'px';sp.style.height=size+'px';
-  sp.style.left=(4+Math.random()*92)+'%';sp.style.top=(38+Math.random()*58)+'%';
-  sp.style.setProperty('--drift',((Math.random()*90)-45)+'px');
-  sp.style.animationDuration=(9+Math.random()*11)+'s';
-  sp.style.animationDelay=(-Math.random()*14)+'s';box.appendChild(sp)}}
+function heroBuildThumbs(){const box=document.getElementById('heroThumbs');if(!box||!heroListG.length)return;box.innerHTML='';
+ for(let k=0;k<Math.min(5,heroListG.length);k++){const off=k,p=heroListG[heroNorm(heroIdx+off)];if(!p)continue;
+  const b=document.createElement('button');b.type='button';b.className='heroThumb'+(off===0?' on':'');
+  b.setAttribute('aria-label',cleanText(p.name));
+  const im=document.createElement('img');im.alt='';im.loading='lazy';im.decoding='async';
+  im.onerror=()=>{if(im.src.includes('/thumbs/'))im.src=full(p);else b.style.display='none'};
+  im.src=thumb(p);b.appendChild(im);
+  b.addEventListener('click',()=>{if(off!==0)heroShow(heroIdx+off,1)});
+  box.appendChild(b)}}
 function scheduleHero(){clearTimeout(heroTimer);
  if(heroListG.length<2||heroPaused||heroHover)return;
  heroTimer=setTimeout(()=>{if(document.hidden){scheduleHero();return}
-  if(!document.querySelector('.heroMain'))return;heroShow(heroIdx+1,1)},7000)}
+  if(!document.querySelector('.heroMain'))return;heroShow(heroIdx+1,1)},5500)}
 async function heroShow(i,dir){if(!heroListG.length)return;clearTimeout(heroTimer);
  const seq=++heroSeq;let idx=heroNorm(i);
  for(let tries=0;tries<Math.min(8,heroListG.length);tries++){
@@ -601,26 +593,19 @@ async function heroShow(i,dir){if(!heroListG.length)return;clearTimeout(heroTime
    nxt.removeAttribute('srcset');nxt.src=src;nxt.alt=cleanText(p.name);
    nxt.removeAttribute('aria-hidden');if(cur)cur.setAttribute('aria-hidden','true');
    void nxt.offsetWidth;nxt.classList.add('on');
-   if(!heroReduced()&&nxt.animate){nxt.classList.remove('float');
-    const a=nxt.animate([{transform:'translateX('+(dir<0?-46:46)+'px) scale(.94)',opacity:0},
-     {transform:'translateX(0) scale(1)',opacity:1}],{duration:1300,easing:'cubic-bezier(.22,.8,.28,1)',fill:'backwards'});
-    a.onfinish=()=>nxt.classList.add('float')}else nxt.classList.add('float');
-   if(cur&&cur!==nxt){cur.classList.remove('float');
-    if(!heroReduced()&&cur.animate){cur.animate([{transform:'translateX(0) scale(1)',opacity:1},
-      {transform:'translateX('+(dir<0?36:-36)+'px) scale(.96)',opacity:0}],{duration:900,easing:'ease-out',fill:'forwards'});
-     setTimeout(()=>cur.classList.remove('on'),920)}else cur.classList.remove('on')}
+   if(!heroReduced()&&nxt.animate){nxt.animate([{transform:'translateX('+(dir<0?-34:34)+'px) scale(.97)',opacity:0},
+     {transform:'translateX(0) scale(1)',opacity:1}],{duration:650,easing:'cubic-bezier(.22,.8,.28,1)',fill:'backwards'})}
+   if(cur&&cur!==nxt){if(!heroReduced()&&cur.animate){cur.animate([{transform:'translateX(0) scale(1)',opacity:1},
+      {transform:'translateX('+(dir<0?26:-26)+'px) scale(.98)',opacity:0}],{duration:450,easing:'ease-out',fill:'forwards'});
+     setTimeout(()=>cur.classList.remove('on'),460)}else cur.classList.remove('on')}
    heroIdx=idx;heroLastChange=Date.now();
-   const n=$('#heroName'),l=$('#heroLink'),bt=$('#heroBrand'),see=$('#heroSee'),kick=$('#heroKicker');
+   const n=$('#heroName'),l=$('#heroLink'),bt=$('#heroBrand'),see=$('#heroSee'),cat=$('#heroCat'),wa=$('#heroWa');
    if(n)heroSetName(n,cleanText(p.name));if(l)l.href='/product?id='+p.id;
    if(see)see.href='/product?id='+p.id;
-   if(kick)kick.textContent='منتج أصلي من الدولي · '+cleanText(p.category||'عدد أصلية');
+   if(cat)cat.textContent=cleanText(p.category||'عدد أصلية ومستوردة');
+   if(wa)wa.href=waLink('أهلاً، عاوز أعرف سعر: '+cleanText(p.name));
+   heroBuildThumbs();
    if(bt)bt.textContent=brandName(p.brand||'ALDAWLY');
-   const vis=document.getElementById('heroVisual');
-   if(vis)vis.classList.toggle('velvetLight',heroIdx%5===4);
-   heroGlowFrom(src);
-   const num=$('#heroNum'),tot=$('#heroTotal');
-   if(num)num.textContent=String(heroIdx+1).padStart(2,'0');
-   if(tot)tot.textContent=String(heroListG.length).padStart(2,'0');
    heroProgress();
    heroPreload(idx+1);scheduleHero();return}
   idx=heroNorm(idx+(dir<0?-1:1))}
@@ -633,13 +618,13 @@ function startHero(list){clearTimeout(heroTimer);heroSeq++;heroListG=list;
  heroPaused=false;heroHover=false;heroDown=false;heroCache={};heroLastChange=Date.now();
  const b=document.querySelector('[data-hero-ctl="toggle"]');if(b)b.textContent='\u23F8';
  if(list.length<2)return;
- const vis=$('.heroVisual');
+ const vis=document.getElementById('heroVisual');
  if(vis){let sx=0,sy=0,down=false;
   const hold=()=>{heroHover=true;heroHoldAt=Date.now();clearTimeout(heroTimer)};
   const release=()=>{heroHover=false;heroLastChange=Date.now();scheduleHero()};
   if(window.matchMedia&&window.matchMedia('(hover:hover) and (pointer:fine)').matches){
    vis.addEventListener('mouseenter',hold);vis.addEventListener('mouseleave',release)}
-  vis.addEventListener('pointerdown',e=>{down=true;heroDown=true;sx=e.clientX;sy=e.clientY;hold()});
+  vis.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('button,.heroSeeBtn,.heroWaBtn'))return;down=true;heroDown=true;sx=e.clientX;sy=e.clientY;hold()});
   const up=e=>{if(!down)return;down=false;heroDown=false;heroHover=false;
    const dx=e.clientX-sx,dy=e.clientY-sy;
    if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.4){heroSwipeAt=Date.now();
@@ -656,10 +641,10 @@ function startHero(list){clearTimeout(heroTimer);heroSeq++;heroListG=list;
  heroWatch=setInterval(()=>{if(heroListG.length<2||heroPaused||document.hidden)return;
   if(!document.querySelector('.heroMain'))return;
   if(heroHover&&!heroDown&&Date.now()-heroHoldAt>12000)heroHover=false;
-  if(!heroHover&&!heroDown&&Date.now()-heroLastChange>12000)heroShow(heroIdx+1,1)},3000);
- heroParticles();
+  if(!heroHover&&!heroDown&&Date.now()-heroLastChange>9000)heroShow(heroIdx+1,1)},3000);
+ heroBuildThumbs();
  const hn=$('#heroName');if(hn&&heroListG[heroIdx])heroSetName(hn,cleanText(heroListG[heroIdx].name));
- const hk=$('#heroKicker');if(hk&&heroListG[heroIdx])hk.textContent='منتج أصلي من الدولي · '+cleanText(heroListG[heroIdx].category||'عدد أصلية');
+ const hc=$('#heroCat');if(hc&&heroListG[heroIdx])hc.textContent=cleanText(heroListG[heroIdx].category||'عدد أصلية ومستوردة');
  heroProgress();
  heroPreload(heroIdx+1);scheduleHero()}
 </script>
@@ -701,16 +686,15 @@ function home(){const feat=P.filter(p=>p.featured&&imgId(p));const allImg=P.filt
  const pricedFirst=P.filter(p=>priceInfo(p).now!==null&&imgId(p));const show=[...pricedFirst,...(feat.length?feat:P)].filter((p,i,a)=>a.findIndex(x=>x.id===p.id)===i).slice(0,10);const hp=heroList[0]||P[0];heroIdx=0;
  const rec=recent.map(byId).filter(Boolean).slice(0,4);
  app.innerHTML=`<h1 class="srOnly">الدولي — عدد أصلية ومستوردة</h1>
- <section class="hero heroSolo">
-  <div class="heroVisual" id="heroVisual">
-   <div class="heroGlow" aria-hidden="true"></div>
-   <div class="heroPedestal" aria-hidden="true"></div>
-   <div class="heroParticles" id="heroParticles" aria-hidden="true"></div>
-   <span class="heroTag" id="heroBrand">${hp?esc(brandName(hp.brand||'ALDAWLY')):'ALDAWLY'}</span>
-   <a class="heroMain" id="heroLink" href="/product?id=${hp?hp.id:''}" onclick="event.preventDefault();location.hash='#/product/'+(heroListG[heroIdx]?heroListG[heroIdx].id:'')">${hp?`<img class="on float" decoding="async" fetchpriority="high" src="${thumb(hp)}" srcset="${thumb(hp)} 420w, ${full(hp)} 900w" sizes="(max-width:1060px) 90vw, 560px" alt="${esc(cleanText(hp.name))}" onerror="imgFallback(this,'${thumb(hp)}','${full(hp)}')"><img decoding="async" alt="" aria-hidden="true">`:''}</a>
-   <div class="heroCopy"><div class="heroKicker" id="heroKicker">منتج أصلي من الدولي</div><b id="heroName">${hp?esc(cleanText(hp.name)):''}</b>
-   <a class="heroSee" id="heroSee" href="/product?id=${hp?hp.id:''}" onclick="event.preventDefault();location.hash='#/product/'+(heroListG[heroIdx]?heroListG[heroIdx].id:'')">شوف المنتج</a></div>
-   <div class="heroRail" aria-hidden="true"><span id="heroNum">01</span><div class="track"><div class="fill" id="heroRailFill"></div></div><span id="heroTotal">${heroList.length}</span></div>
+ <section class="heroLightWrap" aria-label="منتجات الدولي">
+  <div class="heroLightCard" id="heroVisual">
+   <div class="heroProgress" aria-hidden="true"><i id="heroProgFill"></i></div>
+   <div class="heroBrandRow"><span class="heroBrandChip" id="heroBrand">${hp?esc(brandName(hp.brand||'ALDAWLY')):'ALDAWLY'}</span><span class="heroCat" id="heroCat">${hp?esc(cleanText(hp.category||'عدد أصلية ومستوردة')):'عدد أصلية ومستوردة'}</span></div>
+   <a class="heroMain" id="heroLink" href="/product?id=${hp?hp.id:''}" onclick="event.preventDefault();location.hash='#/product/'+(heroListG[heroIdx]?heroListG[heroIdx].id:'')" aria-label="شوف المنتج">${hp?`<img class="on" decoding="async" fetchpriority="high" src="${thumb(hp)}" srcset="${thumb(hp)} 420w, ${full(hp)} 900w" sizes="(max-width:1060px) 90vw, 560px" alt="${esc(cleanText(hp.name))}" onerror="imgFallback(this,'${thumb(hp)}','${full(hp)}')"><img decoding="async" alt="" aria-hidden="true">`:''}</a>
+   <div class="heroLightCopy"><h2 class="heroLightName" id="heroName">${hp?esc(cleanText(hp.name)):''}</h2>
+   <p class="heroLightSub">منتج أصلي من <b>الدولي</b> · السعر عند الاستفسار على واتساب</p></div>
+   <div class="heroLightActions"><a class="heroSeeBtn" id="heroSee" href="/product?id=${hp?hp.id:''}" onclick="event.preventDefault();location.hash='#/product/'+(heroListG[heroIdx]?heroListG[heroIdx].id:'')">شوف المنتج</a><a class="heroWaBtn" id="heroWa" target="_blank" rel="noopener" href="${hp?waLink('أهلاً، عاوز أعرف سعر: '+cleanText(hp.name)):'https://wa.me/201024787222'}" aria-label="اسأل على واتساب">${WAICON}</a></div>
+   <div class="heroThumbs" id="heroThumbs"></div>
   </div>
  </section>
  <div class="ctlBar" role="group" aria-label="التحكم في صورة المنتجات"><button type="button" onclick="heroCtl('prev')" aria-label="الصورة اللي قبلها">›</button><button type="button" class="play" data-hero-ctl="toggle" onclick="heroCtl('toggle')" aria-label="إيقاف أو تشغيل تقليب الصور">⏸</button><button type="button" onclick="heroCtl('next')" aria-label="الصورة اللي بعدها">‹</button></div>
@@ -1341,59 +1325,47 @@ html,body{overflow-x:hidden!important;max-width:100%}
 }
 @media(prefers-reduced-motion:reduce){.heroSolo .heroVisual .heroBg{transition:none}}
 </style>
-<style id="aldawly-hero-velvet">
-/* Mahmoud approved the burgundy luxury hero preview (Pinterest reference):
-   dark burgundy gradient, one big floating product, particles, big title
-   word by word, cream see-product button, thin progress rail. */
-.heroSolo .heroVisual{border-radius:38px;border:1px solid #ffffff22;color:#f5ead9;
- background:radial-gradient(ellipse 90% 55% at 50% 38%,rgba(190,60,70,.34),transparent 62%),radial-gradient(ellipse 120% 80% at 50% 115%,rgba(90,10,22,.85),transparent 60%),linear-gradient(168deg,#3d0a14 0%,#2a060e 42%,#170409 100%);
- transition:background 1.6s ease}
-.heroSolo .heroVisual.velvetLight{background:radial-gradient(ellipse 90% 55% at 50% 38%,rgba(255,214,190,.5),transparent 62%),radial-gradient(ellipse 120% 80% at 50% 115%,rgba(150,60,60,.55),transparent 60%),linear-gradient(168deg,#6e1b28 0%,#4a101c 45%,#2a0810 100%)}
-.heroSolo .heroVisual .heroBg{display:none}
-.heroSolo .heroGlow{position:absolute;left:50%;top:36%;width:min(88%,560px);aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(var(--hglow,214,120,110),.5),rgba(var(--hglow,214,120,110),.14) 46%,transparent 68%);filter:blur(6px);transition:background 1.4s ease;pointer-events:none;z-index:0}
-.heroSolo .heroPedestal{position:absolute;left:50%;bottom:34%;width:min(62%,380px);height:26px;transform:translateX(-50%);background:radial-gradient(ellipse at center,rgba(0,0,0,.55),transparent 68%);filter:blur(4px);pointer-events:none;z-index:0}
-.heroSolo .heroParticles{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}
-.heroSolo .heroParticles i{position:absolute;border-radius:50%;background:radial-gradient(circle,#ffe9c9,rgba(255,210,160,0) 70%);opacity:0;animation:heroRise linear infinite}
-@keyframes heroRise{0%{transform:translate3d(0,24px,0) rotate(0deg);opacity:0}12%{opacity:.75}55%{opacity:.45}100%{transform:translate3d(var(--drift,30px),-300px,0) rotate(160deg);opacity:0}}
-.heroSolo .heroVisual{height:min(88dvh,720px);min-height:560px}
-.heroSolo .heroVisual .heroMain{z-index:2;inset:0;display:flex;align-items:center;justify-content:center;
- padding:72px 58px 228px;background:radial-gradient(ellipse 72% 40% at 50% 33%,rgba(255,241,222,.94),rgba(255,241,222,.5) 58%,transparent 78%)}
-.heroSolo .heroVisual .heroMain img{position:absolute;inset:auto;width:auto;height:auto;
- max-width:min(84%,540px);max-height:47%;padding:0;object-fit:contain;
- -webkit-mask-image:radial-gradient(ellipse 78% 78% at 50% 50%,#000 74%,transparent 100%);
- mask-image:radial-gradient(ellipse 78% 78% at 50% 50%,#000 74%,transparent 100%);
- filter:drop-shadow(0 30px 40px rgba(0,0,0,.45))}
-.heroSearchBelow{margin-top:18px}
-.quickBelow{margin-top:12px}
-.heroSolo .heroVisual .heroMain img.float{animation:heroFloat 7s ease-in-out infinite}
-@keyframes heroFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-12px) scale(1.012)}}
-.heroSolo .heroVisual .heroShade{display:none}
-.heroSolo .heroVisual .heroTag{top:22px;inset-inline-start:22px;z-index:5;border:1px solid rgba(245,234,217,.4);color:#f5ead9;background:rgba(255,255,255,.06);letter-spacing:2px;font-size:12px}
-.heroSolo .heroCopy{position:absolute;inset-inline-start:26px;inset-inline-end:66px;bottom:26px;z-index:5;pointer-events:none}
-.heroSolo .heroKicker{color:#e8b98a;font-size:12.5px;font-weight:800;letter-spacing:2px;margin-bottom:8px}
-.heroSolo .heroCopy b{display:block;font-family:Georgia,"Times New Roman",serif;font-size:clamp(26px,4.6vw,44px);line-height:1.25;font-weight:700;color:#f5ead9;text-shadow:0 4px 30px rgba(0,0,0,.5);max-width:11.5em}
-.heroSolo .heroCopy b .w{display:inline-block;opacity:0;transform:translateY(16px)}
-.heroSolo .heroCopy b.go .w{animation:heroWord .9s cubic-bezier(.2,.8,.25,1) forwards}
-@keyframes heroWord{to{opacity:1;transform:none}}
-.heroSolo .heroSee{pointer-events:auto;display:inline-block;margin-top:16px;background:#f3e6cf;color:#33101a;text-decoration:none;font-weight:800;font-size:15.5px;padding:13px 30px;border-radius:2px;box-shadow:0 14px 34px rgba(0,0,0,.4);transition:transform .25s ease}
-.heroSolo .heroSee:active{transform:scale(.97)}
-.heroSolo .heroRail{position:absolute;inset-inline-end:18px;top:84px;transform:none;z-index:5;display:flex;flex-direction:column;align-items:center;gap:10px;color:#e8c9a8;font-size:12px;letter-spacing:2px;direction:ltr;pointer-events:none}
-.heroSolo .heroRail .track{width:2px;height:150px;background:rgba(245,234,217,.22);position:relative;overflow:hidden;border-radius:2px}
-.heroSolo .heroRail .fill{position:absolute;top:0;left:0;width:100%;height:0;background:#e8b98a}
-@media(max-width:640px){
- .heroSolo .heroVisual{border-radius:30px;height:calc(100dvh - 128px);min-height:540px}
- .heroSolo .heroVisual .heroMain{padding:66px 46px 222px}
- .heroSolo .heroVisual .heroMain img{max-width:86%;max-height:46%}
- .heroSolo .heroCopy{inset-inline-start:20px;inset-inline-end:52px;bottom:20px}
- .heroSolo .heroCopy b{font-size:clamp(23px,6.8vw,32px)}
- .heroSolo .heroRail{inset-inline-end:13px;top:76px}
- .heroSolo .heroRail .track{height:118px}
- .heroSolo .heroPedestal{bottom:40%}
+<style id="aldawly-hero-light">
+/* Mahmoud approved the light clean hero preview: white card, big product,
+   red brand chip, word-by-word name, red see button, WhatsApp, 5 thumbs. */
+.heroLightWrap{position:relative;padding:6px 0 2px}
+.heroLightWrap:before{content:"";position:absolute;top:-120px;inset-inline-start:-100px;width:380px;height:380px;border-radius:50%;background:radial-gradient(circle,rgba(192,26,40,.09),transparent 68%);pointer-events:none}
+.heroLightCard{position:relative;background:#fff;border:1px solid #eeecea;border-radius:30px;box-shadow:0 24px 60px rgba(20,20,25,.10),0 4px 16px rgba(20,20,25,.05);padding:22px 20px 24px;touch-action:pan-y;overflow:hidden;color:#1c1c1e}
+.heroLightCard .heroProgress{position:absolute;top:0;right:0;left:0;height:4px;background:#f0efec;z-index:3}
+.heroLightCard .heroProgress i{display:block;height:100%;width:0;background:#c01a28;border-radius:0 4px 4px 0}
+.heroBrandRow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.heroBrandChip{background:#c01a28;color:#fff;border-radius:999px;padding:6px 16px;font-size:12px;font-weight:800;letter-spacing:1.5px}
+.heroCat{color:#8a8a8e;font-size:13px;font-weight:600}
+.heroLightCard .heroMain{position:relative;inset:auto;display:flex;align-items:center;justify-content:center;height:38dvh;min-height:250px;margin:8px 0 4px;background:transparent;border-radius:0;box-shadow:none;overflow:visible;cursor:pointer}
+.heroLightCard .heroMain img{position:absolute;inset:auto;width:auto;height:auto;max-width:92%;max-height:100%;padding:0;object-fit:contain;opacity:0;pointer-events:none;filter:drop-shadow(0 18px 26px rgba(20,20,25,.14));transition:opacity .45s ease}
+.heroLightCard .heroMain img.on{opacity:1}
+.heroLightName{font-size:clamp(24px,6.4vw,40px);line-height:1.35;font-weight:800;color:#161618;min-height:2.7em}
+.heroLightName .w{display:inline-block;opacity:0;transform:translateY(10px)}
+.heroLightName.go .w{animation:heroWordIn .55s cubic-bezier(.2,.8,.25,1) forwards}
+@keyframes heroWordIn{to{opacity:1;transform:none}}
+.heroLightSub{color:#6d6d72;font-size:15px;margin-top:6px;font-weight:650}
+.heroLightSub b{color:#c01a28}
+.heroLightActions{display:flex;align-items:center;gap:12px;margin-top:18px}
+.heroSeeBtn{flex:1;text-align:center;background:#c01a28;color:#fff;text-decoration:none;font-weight:800;font-size:17px;padding:16px 20px;border-radius:16px;box-shadow:0 12px 26px rgba(192,26,40,.28);transition:transform .2s ease,background .2s ease}
+.heroSeeBtn:active{transform:scale(.98);background:#a31621}
+.heroWaBtn{display:flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:16px;background:#e9f9ee;border:1px solid #c9ecd3;text-decoration:none;font-size:24px;flex:none;color:#128c4a}
+.heroWaBtn svg{width:27px;height:27px;fill:#128c4a}
+.heroWaBtn:active{transform:scale(.96)}
+.heroThumbs{display:flex;gap:10px;margin-top:16px;justify-content:center}
+.heroThumb{width:62px;height:62px;border-radius:16px;background:#fff;border:2px solid #eeecea;padding:5px;cursor:pointer;box-shadow:0 6px 16px rgba(20,20,25,.06);transition:border-color .25s ease,transform .25s ease}
+.heroThumb img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
+.heroThumb.on{border-color:#c01a28;transform:translateY(-3px)}
+.heroThumb:active{transform:scale(.95)}
+@media(min-width:900px){
+ .heroLightCard{display:grid;grid-template-columns:1.05fr 1fr;column-gap:44px;align-items:center;padding:38px 44px}
+ .heroLightCard .heroMain{height:52dvh;min-height:360px;grid-row:1/6;grid-column:2}
+ .heroBrandRow,.heroLightCopy,.heroLightActions{grid-column:1}
+ .heroLightName{min-height:0}
+ .heroThumbs{grid-column:1/3;margin-top:26px}
+ .heroThumb{width:76px;height:76px}
 }
-@media(prefers-reduced-motion:reduce){
- .heroSolo .heroVisual .heroMain img.float,.heroSolo .heroParticles i,.heroSolo .heroCopy b .w{animation:none!important}
- .heroSolo .heroCopy b .w{opacity:1;transform:none}
-}
+@media(max-width:640px){.heroLightCard{border-radius:26px;padding:20px 16px 20px}.heroThumb{width:56px;height:56px}}
+@media(prefers-reduced-motion:reduce){.heroLightName .w{animation:none!important;opacity:1;transform:none}.heroLightCard .heroMain img{transition:none}}
 </style>
 
 
@@ -1453,5 +1425,5 @@ html,body{overflow-x:hidden!important;max-width:100%}
  },450);
 })();
 </script>
-<script src="/session-analytics.js?v=smart2" defer></script><script src="/customer-assistant.js?v=assistant3" defer></script><script src="/scroll-bars.js?v=scrollbars4" defer></script><script src="/site-extras.js?v=six4" defer></script></body>
+<script src="/session-analytics.js?v=smart2" defer></script><script src="/customer-assistant.js?v=assistant3" defer></script><script src="/scroll-bars.js?v=scrollbars4" defer></script><script src="/site-extras.js?v=six5" defer></script></body>
 </html>
