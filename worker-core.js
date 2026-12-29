@@ -5013,6 +5013,224 @@ async function handleAdminCartEventDelete(request, env, url) {
   }
 }
 
+
+/* ---- الأرقام الذكية -------------------------------------------------------
+   مدة الزائر، جديد/راجع، منتجات بتتشاف ومش بتتطلب، أحسن وقت، مصدر الطلبات،
+   قمع الطلب، مقارنات، وتنبيهات المساعد. كلها من جداول موجودة أصلًا
+   (site_visits, product_views, store_events, traffic_sources, web_orders)
+   ما عدا مدة الجلسة، ودي جدول واحد بيتحدّث في مكانه بنبضة كل دقيقة.
+   القراءة محصورة في آخر 30 يوم ومتكاشة، فمفيش مسح جداول على كل فتح للوحة. */
+let smartTablesReady = false;
+async function ensureSmartTables(env) {
+  if (smartTablesReady) return env.VISITS_DB;
+  const db = env.VISITS_DB;
+  await db.prepare("CREATE TABLE IF NOT EXISTS visitor_sessions (session_id TEXT PRIMARY KEY, visitor_id TEXT NOT NULL, day TEXT NOT NULL, first_at INTEGER NOT NULL, last_at INTEGER NOT NULL, elapsed_sec INTEGER NOT NULL DEFAULT 0, product_sec INTEGER NOT NULL DEFAULT 0, pages INTEGER NOT NULL DEFAULT 1)").run();
+  await db.prepare("CREATE INDEX IF NOT EXISTS idx_visitor_sessions_day ON visitor_sessions(day)").run();
+  await db.prepare("CREATE TABLE IF NOT EXISTS site_visits (visitor_id TEXT NOT NULL, visit_day TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY (visitor_id, visit_day))").run();
+  await db.prepare("CREATE TABLE IF NOT EXISTS product_views (visitor_id TEXT NOT NULL, product_id TEXT NOT NULL, visit_day TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY (visitor_id, product_id, visit_day))").run();
+  await db.prepare("CREATE INDEX IF NOT EXISTS idx_product_views_day ON product_views(visit_day)").run();
+  await db.prepare("CREATE TABLE IF NOT EXISTS web_orders (order_number TEXT PRIMARY KEY, created_at INTEGER NOT NULL, visit_day TEXT NOT NULL, payload TEXT NOT NULL)").run();
+  await db.prepare("CREATE INDEX IF NOT EXISTS idx_web_orders_day ON web_orders(visit_day)").run();
+  smartTablesReady = true;
+  return db;
+}
+
+/* POST /api/session-ping — نبضة مدة الجلسة. صف واحد لكل جلسة بيتحدّث في مكانه،
+   فالكتابة محدودة مهما الزائر قعد. جهاز المالك والروبوتات ما بيتحسبوش. */
+async function handleSessionPing(request, env) {
+  if (request.method !== "POST") return visitJson({ error: "Method not allowed" }, 405, request);
+  if (!env.VISITS_DB) return visitJson({ error: "Storage unavailable." }, 503, request);
+  const origin = request.headers.get("Origin") || "";
+  if (origin && origin !== new URL(request.url).origin) return visitJson({ error: "Forbidden" }, 403, request);
+  const ua = String(request.headers.get("user-agent") || "");
+  if (!ua.trim() || PAGEVIEW_BOT_RE.test(ua)) return visitJson({ ok: true, skipped: true }, 200, request);
+  if (deviceAsksNotToCount(request)) return visitJson({ ok: true, skipped: true }, 200, request);
+  let body;
+  try { body = await request.json(); } catch { return visitJson({ error: "Invalid JSON." }, 400, request); }
+  const sessionId = String(body.sessionId || "");
+  const visitorId = String(body.visitorId || "");
+  const day = String(body.day || "");
+  if (!/^[A-Za-z0-9-]{16,80}$/.test(sessionId) || !/^[A-Za-z0-9-]{16,80}$/.test(visitorId) || !validVisitDay(day)) {
+    return visitJson({ error: "Invalid session data." }, 400, request);
+  }
+  if (await ownerDeviceRequest(request, env)) return visitJson({ ok: true, skipped: true }, 200, request);
+  const elapsed = Math.max(0, Math.min(14400, Math.round(Number(body.elapsedSec) || 0)));
+  const productSec = Math.max(0, Math.min(elapsed + 60, Math.round(Number(body.productSec) || 0)));
+  const pages = Math.max(1, Math.min(500, Math.round(Number(body.pages) || 1)));
+  try {
+    const db = await ensureSmartTables(env);
+    const now = Date.now();
+    await db.prepare(
+      "INSERT INTO visitor_sessions (session_id, visitor_id, day, first_at, last_at, elapsed_sec, product_sec, pages) VALUES (?, ?, ?, ?, ?, ?, ?, ?) " +
+      "ON CONFLICT(session_id) DO UPDATE SET last_at = excluded.last_at, elapsed_sec = MAX(elapsed_sec, excluded.elapsed_sec), product_sec = MAX(product_sec, excluded.product_sec), pages = MAX(pages, excluded.pages)"
+    ).bind(sessionId, visitorId, day, now - elapsed * 1000, now, elapsed, productSec, pages).run();
+    /* مصدر الدخول بيتسجل مرة واحدة في اليوم، وده بيغطي زوار الرئيسية اللي
+       سكربت المصدر القديم ما كانش بيوصلهاش. */
+    const source = cleanTrafficSource(body.source);
+    if (source) {
+      await ensureAnalyticsTables(env);
+      await db.prepare(
+        "INSERT OR IGNORE INTO traffic_sources (visitor_id, source, visit_day, created_at) VALUES (?, ?, ?, ?)"
+      ).bind(visitorId, source, day, new Date().toISOString()).run();
+    }
+    return visitJson({ ok: true }, 201, request);
+  } catch (error) {
+    console.error("Session ping failed:", safeErrorMessage(error));
+    return visitJson({ error: "تعذر تسجيل الجلسة." }, 503, request);
+  }
+}
+
+/* GET /api/admin/smart-numbers — owner only. */
+async function handleAdminSmartNumbers(request, env) {
+  const json = (data, status) => new Response(JSON.stringify(data), { status: status || 200, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
+  const auth = await adminEmailFromRequest(request);
+  if (auth.error) return json({ error: auth.error }, auth.status || 401);
+  const db = env && env.VISITS_DB;
+  if (!db) return json({ error: "Storage unavailable." }, 503);
+  try {
+    await ensurePageviewTable(env);
+    await ensureNumberTables(db);
+    await ensureAnalyticsTables(env);
+    await ensureSmartTables(env);
+    const today = cairoDayKey(new Date());
+    const cacheKey = "numbers:smart:" + today;
+    const cached = await panelCacheRead(db, cacheKey);
+    if (cached) return json(cached);
+    const yesterday = shiftDayKey(today, -1);
+    const from7 = shiftDayKey(today, -6);
+    const prev7From = shiftDayKey(today, -13);
+    const prev7To = shiftDayKey(today, -7);
+    const from30 = shiftDayKey(today, -29);
+    await refreshSiteDaily(db, today);
+    /* تنضيف الجلسات الأقدم من 90 يوم مرة مع كل حساب جديد، مش مع كل نبضة. */
+    try { await db.prepare("DELETE FROM visitor_sessions WHERE day < ?").bind(shiftDayKey(today, -90)).run(); } catch (_) {}
+
+    const first = async (sql, ...binds) => {
+      try { return await db.prepare(sql).bind(...binds).first(); }
+      catch (error) { console.error("Smart numbers query failed:", safeErrorMessage(error)); return null; }
+    };
+    const all = async (sql, ...binds) => {
+      try { const r = await db.prepare(sql).bind(...binds).all(); return r.results || []; }
+      catch (error) { console.error("Smart numbers query failed:", safeErrorMessage(error)); return []; }
+    };
+    const num = (row, key) => Number(row && row[key]) || 0;
+
+    const [duration30, productDuration30, durationToday, sessionSince,
+      newReturning, viewedNotOrdered, hourRows, sourceVisitors, sourceOrders,
+      funnelViewers, funnelCart, funnelOrders, dailyRows, orderCounts, cartCounts, spikes] = await Promise.all([
+      first("SELECT COUNT(*) AS sessions, AVG(elapsed_sec) AS avgSec FROM visitor_sessions WHERE day >= ? AND elapsed_sec >= 10", from30),
+      first("SELECT COUNT(*) AS sessions, AVG(product_sec) AS avgSec FROM visitor_sessions WHERE day >= ? AND product_sec >= 5", from30),
+      first("SELECT COUNT(*) AS sessions, AVG(elapsed_sec) AS avgSec FROM visitor_sessions WHERE day = ? AND elapsed_sec >= 10", today),
+      first("SELECT MIN(day) AS since FROM visitor_sessions"),
+      first("SELECT COUNT(*) AS total, SUM(CASE WHEN first_day >= ? THEN 1 ELSE 0 END) AS fresh FROM (SELECT visitor_id, MIN(visit_day) AS first_day, MAX(visit_day) AS last_day FROM site_visits GROUP BY visitor_id HAVING last_day >= ?)", from30, from30),
+      all("SELECT pv.product_id AS productId, COUNT(*) AS views, COUNT(DISTINCT pv.visitor_id) AS viewers FROM product_views pv " +
+        "WHERE pv.visit_day >= ? AND NOT EXISTS (SELECT 1 FROM store_events e WHERE e.product_id = pv.product_id AND e.visit_day >= ? AND e.event_type IN ('add_to_cart','whatsapp_order')) " +
+        "GROUP BY pv.product_id HAVING views >= 3 ORDER BY views DESC LIMIT 8", from30, from30),
+      /* ساعة النشاط بتوقيت القاهرة تقريبًا: مصر +2 في الشتا و+3 في الصيف. */
+      all("SELECT CAST(strftime('%H', created_at, CASE WHEN CAST(strftime('%m', created_at) AS INTEGER) BETWEEN 4 AND 10 THEN '+3 hours' ELSE '+2 hours' END) AS INTEGER) AS hour, COUNT(*) AS views " +
+        "FROM product_views WHERE visit_day >= ? GROUP BY hour ORDER BY hour", from30),
+      all("SELECT source, COUNT(DISTINCT visitor_id) AS visitors FROM traffic_sources WHERE visit_day >= ? GROUP BY source ORDER BY visitors DESC LIMIT 12", from30),
+      all("SELECT COALESCE(fs.source, 'unknown') AS source, COUNT(*) AS orders FROM web_orders wo " +
+        "LEFT JOIN (SELECT visitor_id, source FROM traffic_sources WHERE (visitor_id, visit_day) IN (SELECT visitor_id, MIN(visit_day) FROM traffic_sources GROUP BY visitor_id)) fs " +
+        "ON fs.visitor_id = json_extract(wo.payload, '$.visitorId') WHERE wo.visit_day >= ? GROUP BY source ORDER BY orders DESC", from30),
+      first("SELECT COUNT(DISTINCT visitor_id) AS visitors, COUNT(*) AS views FROM product_views WHERE visit_day >= ?", from30),
+      first("SELECT COUNT(DISTINCT visitor_id) AS visitors, COUNT(*) AS adds FROM store_events WHERE event_type = 'add_to_cart' AND visit_day >= ?", from30),
+      first("SELECT COUNT(*) AS orders, COUNT(DISTINCT CASE WHEN json_extract(payload, '$.visitorId') <> '' THEN json_extract(payload, '$.visitorId') END) AS visitors FROM web_orders WHERE visit_day >= ?", from30),
+      all("SELECT day, pageviews, visitors FROM site_daily WHERE day >= ? AND day <= ? ORDER BY day", prev7From, today),
+      first("SELECT SUM(CASE WHEN visit_day = ? THEN 1 ELSE 0 END) AS today, SUM(CASE WHEN visit_day = ? THEN 1 ELSE 0 END) AS yesterday, " +
+        "SUM(CASE WHEN visit_day >= ? THEN 1 ELSE 0 END) AS last7, SUM(CASE WHEN visit_day >= ? AND visit_day <= ? THEN 1 ELSE 0 END) AS prev7 " +
+        "FROM web_orders WHERE visit_day >= ?", today, yesterday, from7, prev7From, prev7To, prev7From),
+      first("SELECT SUM(CASE WHEN visit_day = ? THEN 1 ELSE 0 END) AS today, SUM(CASE WHEN visit_day = ? THEN 1 ELSE 0 END) AS yesterday, " +
+        "SUM(CASE WHEN visit_day >= ? THEN 1 ELSE 0 END) AS last7, SUM(CASE WHEN visit_day >= ? AND visit_day <= ? THEN 1 ELSE 0 END) AS prev7 " +
+        "FROM store_events WHERE event_type = 'add_to_cart' AND visit_day >= ?", today, yesterday, from7, prev7From, prev7To, prev7From),
+      all("SELECT product_id AS productId, SUM(CASE WHEN visit_day = ? THEN 1 ELSE 0 END) AS todayViews, " +
+        "SUM(CASE WHEN visit_day < ? THEN 1 ELSE 0 END) / 7.0 AS avgPrev FROM product_views WHERE visit_day >= ? " +
+        "GROUP BY product_id HAVING todayViews >= 5 AND todayViews >= 3 * MAX(avgPrev, 1) ORDER BY todayViews DESC LIMIT 3", today, today, prev7From)
+    ]);
+
+    const byDay = new Map((dailyRows || []).map(row => [String(row.day), { pageviews: num(row, "pageviews"), visitors: num(row, "visitors") }]));
+    const sumDays = (fromDay, toDay, key) => {
+      let total = 0;
+      for (const [day, row] of byDay) if (day >= fromDay && day <= toDay) total += row[key];
+      return total;
+    };
+    const compare = (nowValue, beforeValue) => ({
+      now: nowValue, before: beforeValue,
+      pct: beforeValue > 0 ? Math.round((nowValue - beforeValue) / beforeValue * 100) : null
+    });
+    const comparisons = {
+      visitsToday: compare(sumDays(today, today, "pageviews"), sumDays(yesterday, yesterday, "pageviews")),
+      visitsWeek: compare(sumDays(from7, today, "pageviews"), sumDays(prev7From, prev7To, "pageviews")),
+      ordersToday: compare(num(orderCounts, "today"), num(orderCounts, "yesterday")),
+      ordersWeek: compare(num(orderCounts, "last7"), num(orderCounts, "prev7")),
+      cartToday: compare(num(cartCounts, "today"), num(cartCounts, "yesterday")),
+      cartWeek: compare(num(cartCounts, "last7"), num(cartCounts, "prev7"))
+    };
+
+    const hours = Array.from({ length: 24 }, (_, hour) => ({ hour, views: 0 }));
+    for (const row of hourRows || []) {
+      const hour = Number(row.hour);
+      if (hour >= 0 && hour < 24) hours[hour].views = num(row, "views");
+    }
+    const bestHour = hours.reduce((best, row) => row.views > best.views ? row : best, hours[0]);
+
+    const ordersBySource = new Map((sourceOrders || []).map(row => [String(row.source || "unknown"), num(row, "orders")]));
+    const sources = (sourceVisitors || []).map(row => ({
+      source: String(row.source || "other"),
+      visitors: num(row, "visitors"),
+      orders: ordersBySource.get(String(row.source || "other")) || 0
+    }));
+    for (const [source, orders] of ordersBySource) {
+      if (orders > 0 && !sources.some(row => row.source === source)) sources.push({ source, visitors: 0, orders });
+    }
+
+    const alerts = [];
+    for (const spike of spikes || []) {
+      alerts.push({ kind: "product_spike", productId: String(spike.productId), todayViews: num(spike, "todayViews"), avgPrev: Math.round((Number(spike.avgPrev) || 0) * 10) / 10 });
+    }
+    if (comparisons.ordersWeek.before >= 5 && comparisons.ordersWeek.now <= comparisons.ordersWeek.before * 0.6) {
+      alerts.push({ kind: "orders_drop", now: comparisons.ordersWeek.now, before: comparisons.ordersWeek.before });
+    }
+    if (comparisons.visitsWeek.before >= 50 && comparisons.visitsWeek.now <= comparisons.visitsWeek.before * 0.6) {
+      alerts.push({ kind: "visits_drop", now: comparisons.visitsWeek.now, before: comparisons.visitsWeek.before });
+    }
+
+    const fresh = num(newReturning, "fresh");
+    const totalVisitors = num(newReturning, "total");
+    const payload = {
+      today, from30,
+      duration: {
+        collecting: num(duration30, "sessions") === 0,
+        since: String((sessionSince && sessionSince.since) || ""),
+        sessions: num(duration30, "sessions"),
+        avgSec: Math.round(Number(duration30 && duration30.avgSec) || 0),
+        todaySessions: num(durationToday, "sessions"),
+        todayAvgSec: Math.round(Number(durationToday && durationToday.avgSec) || 0),
+        productSessions: num(productDuration30, "sessions"),
+        productAvgSec: Math.round(Number(productDuration30 && productDuration30.avgSec) || 0)
+      },
+      newReturning: { total: totalVisitors, fresh, returning: Math.max(0, totalVisitors - fresh) },
+      viewedNotOrdered: (viewedNotOrdered || []).map(row => ({
+        productId: String(row.productId), views: num(row, "views"), viewers: num(row, "viewers")
+      })),
+      hours, bestHour: bestHour.views > 0 ? bestHour : null,
+      sources,
+      funnel: {
+        viewers: num(funnelViewers, "visitors"), views: num(funnelViewers, "views"),
+        cartVisitors: num(funnelCart, "visitors"), cartAdds: num(funnelCart, "adds"),
+        orderVisitors: num(funnelOrders, "visitors"), orders: num(funnelOrders, "orders")
+      },
+      comparisons,
+      alerts
+    };
+    await panelCacheWrite(db, cacheKey, payload, 120 * 1000);
+    return json(payload);
+  } catch (error) {
+    console.error("Admin smart numbers failed:", safeErrorMessage(error));
+    return json({ error: "تعذر تحميل الأرقام الذكية حاليًا." }, 503);
+  }
+}
+
 let productViewsReady = false;
 async function handleProductViewCount(request, env) {
   if (request.method === "OPTIONS") {
@@ -7675,6 +7893,8 @@ async function serveStore(request, env, ctx) {
       }
     }
     if (url.pathname === "/api/admin/visits") return handleAdminVisits(request, env);
+    if (url.pathname === "/api/admin/smart-numbers") return handleAdminSmartNumbers(request, env);
+    if (url.pathname === "/api/session-ping") return handleSessionPing(request, env);
     if (url.pathname === "/api/admin/visit-geo") return handleAdminVisitGeo(request, env, url);
     if (url.pathname === "/api/admin/owner-device") return handleAdminOwnerDevice(request, env);
     if (url.pathname === "/api/visit-counts") return handleVisitCounts(request, env, ctx);

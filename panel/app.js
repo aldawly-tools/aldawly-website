@@ -176,6 +176,8 @@ const state = {
   numbers: null,
   numbersReady: false,
   numbersError: null,
+  smart: null,
+  smartError: null,
   storeState: null,
   storeStateReady: false,
   storeStateError: null,
@@ -4603,11 +4605,18 @@ async function loadNumbers() {
     saveHomeSnapshot();
     const today = visits.today || new Date().toISOString().slice(0, 10);
     const from = shiftDay(today, -29);
-    const [sourcesResponse, viewsResponse, eventsResponse] = await Promise.all([
+    const [sourcesResponse, viewsResponse, eventsResponse, smartResponse] = await Promise.all([
       fetchWithTimeout("/api/traffic-source?from=" + from + "&to=" + today, { cache: "no-store", headers }, 8000),
       fetchWithTimeout("/api/product-view-count?from=" + from + "&to=" + today, { cache: "no-store", headers: { accept: "application/json" } }, 8000),
-      fetchWithTimeout("/api/store-events?from=" + from + "&to=" + today, { cache: "no-store", headers }, 8000)
+      fetchWithTimeout("/api/store-events?from=" + from + "&to=" + today, { cache: "no-store", headers }, 8000),
+      fetchWithTimeout("/api/admin/smart-numbers", { cache: "no-store", headers }, 9000).catch(() => null)
     ]);
+    if (smartResponse && smartResponse.ok) {
+      state.smart = await smartResponse.json().catch(() => null);
+      state.smartError = state.smart ? null : "تعذر تحميل الأرقام الذكية";
+    } else {
+      state.smartError = "تعذر تحميل الأرقام الذكية";
+    }
     const sources = sourcesResponse.ok ? await sourcesResponse.json() : { items: [] };
     const views = viewsResponse.ok ? await viewsResponse.json() : { items: [] };
     const events = eventsResponse.ok ? await eventsResponse.json() : { items: [] };
@@ -5031,6 +5040,110 @@ function toggleMyVisits() {
   toast(hidden ? "الجهاز ده هيرجع يتحدد في الزيارات." : "الجهاز ده مش هيتحسب في الزيارات من دلوقتي.", "ok");
 }
 
+/* ---------------- الأرقام الذكية ----------------
+   مدة الزائر، جديد/راجع، قمع الطلب، أحسن وقت، منتجات بتتشاف ومش بتتطلب،
+   والمقارنات. البيانات من /api/admin/smart-numbers، واللي لسه بيتجمع بيقول
+   كده بصراحة بدل رقم مخترع. */
+function smartDurationText(sec) {
+  const value = Math.max(0, Math.round(Number(sec) || 0));
+  if (value < 60) return value + " ثانية";
+  const minutes = Math.floor(value / 60);
+  const rest = value % 60;
+  return minutes + (minutes === 1 ? " دقيقة" : minutes === 2 ? " دقيقتين" : " دقايق") + (rest ? " و" + rest + " ثانية" : "");
+}
+function smartDelta(item, label) {
+  if (!item) return "";
+  const arrow = item.pct == null ? "" : item.pct > 0 ? "▲ " + item.pct + "%" : item.pct < 0 ? "▼ " + Math.abs(item.pct) + "%" : "زي ما هو";
+  const cls = item.pct == null ? "" : item.pct > 0 ? " is-up" : item.pct < 0 ? " is-down" : "";
+  return '<div class="lrow"><span>' + esc(label) + '</span><b>' + money(item.now) + '</b><small class="smart-delta' + cls + '">' +
+    esc(arrow || ("قبلها " + money(item.before))) + "</small></div>";
+}
+function smartHourLabel(hour) {
+  const h = Number(hour) || 0;
+  const suffix = h < 12 ? "صباحًا" : "مساءً";
+  const shown = h % 12 === 0 ? 12 : h % 12;
+  return shown + " " + suffix;
+}
+function smartBlocks() {
+  const smart = state.smart;
+  if (!smart) {
+    return '<div class="card-block" id="stat-smart"><h2>أرقام ذكية</h2>' +
+      (state.smartError
+        ? '<p class="hint">الأرقام الذكية مش راجعة دلوقتي، وباقي الأرقام شغالة عادي تحت.</p>'
+        : '<p class="hint">بنجمع الأرقام الذكية دلوقتي…</p>') + "</div>";
+  }
+  const d = smart.duration || {};
+  const durationBlock = '<div class="card-block" id="stat-duration"><h2>مدة الزائر تقريبًا</h2>' +
+    (d.collecting
+      ? '<p class="hint">قياس المدة بدأ من دلوقتي، فلسه مفيش رقم صادق أعرضه. أول ما زوار يقعدوا في الموقع هيظهر هنا متوسط قعدتهم.</p>'
+      : '<div class="metrics smart-metrics">' +
+        '<div class="metric"><span>متوسط قعدة الزائر</span><strong>' + esc(smartDurationText(d.avgSec)) + '</strong><small>آخر 30 يوم · ' + money(d.sessions) + ' جلسة</small></div>' +
+        '<div class="metric"><span>متوسط مشاهدة المنتج</span><strong>' + (d.productSessions ? esc(smartDurationText(d.productAvgSec)) : "—") + '</strong><small>' + (d.productSessions ? money(d.productSessions) + " جلسة شافت منتج" : "بيتجمع من دلوقتي") + "</small></div>" +
+        "</div>") +
+    '<p class="hint">المدة تقريبية: من أول ما الزائر يفتح لآخر حركة منه، واللي فتح صفحة واحدة وخرج على طول ما بيتحسبش.' +
+    (d.since ? " القياس شغال من يوم " + esc(arabicDay(d.since)) + "." : "") + "</p></div>";
+
+  const nr = smart.newReturning || {};
+  const freshPct = nr.total ? Math.round(nr.fresh / nr.total * 100) : 0;
+  const newReturningBlock = '<div class="card-block" id="stat-new-returning"><h2>زائر جديد ولا راجع</h2>' +
+    (nr.total
+      ? '<div class="smart-split"><i style="width:' + Math.max(3, freshPct) + '%"></i></div>' +
+        '<div class="lrow"><span>أول مرة</span><b>' + money(nr.fresh) + '</b><small>' + freshPct + "%</small></div>" +
+        '<div class="lrow"><span>راجع تاني</span><b>' + money(nr.returning) + '</b><small>' + (100 - freshPct) + "%</small></div>" +
+        '<p class="hint">من ' + money(nr.total) + ' زائر دخلوا آخر 30 يوم. الراجع معناه نفس المتصفح دخل قبل كده.</p>'
+      : '<p class="hint">لسه مفيش زيارات متسجلة كفاية للفصل ده.</p>') + "</div>";
+
+  const f = smart.funnel || {};
+  const funnelRow = (label, value, base, note) => {
+    const pct = base ? Math.round(value / base * 100) : 0;
+    return '<div class="smart-funnel-row"><div class="smart-funnel-head"><span>' + esc(label) + '</span><b>' + money(value) + "</b>" +
+      (base ? '<small>' + pct + "%</small>" : "") + '</div><div class="smart-funnel-bar"><i style="width:' + Math.max(3, base ? pct : 100) + '%"></i></div>' +
+      (note ? '<p class="hint">' + esc(note) + "</p>" : "") + "</div>";
+  };
+  const funnelBlock = '<div class="card-block" id="stat-funnel"><h2>قمع الطلب — آخر 30 يوم</h2>' +
+    funnelRow("شاف منتج", f.viewers || 0, 0, money(f.views || 0) + " مشاهدة منتج") +
+    funnelRow("حط في السلة", f.cartVisitors || 0, f.viewers || 0, money(f.cartAdds || 0) + " إضافة للسلة") +
+    funnelRow("طلب فعلًا", f.orderVisitors || 0, f.viewers || 0, money(f.orders || 0) + " طلب مسجل من الموقع") +
+    '<p class="hint">النسبة من اللي شافوا منتج. الطلب هنا اللي اتسجل من الموقع واتحول لواتساب.</p></div>';
+
+  const hours = Array.isArray(smart.hours) ? smart.hours : [];
+  const maxHour = Math.max(1, ...hours.map(row => Number(row.views) || 0));
+  const hourBars = hours.map(row =>
+    '<div class="bar" title="' + esc(smartHourLabel(row.hour)) + ': ' + money(row.views) + '"><i style="height:' +
+    Math.max(2, Math.round((Number(row.views) || 0) / maxHour * 100)) + '%"></i><span>' + (Number(row.hour) % 3 === 0 ? Number(row.hour) : "") + "</span></div>"
+  ).join("");
+  const hoursBlock = '<div class="card-block" id="stat-hours"><h2>أحسن وقت للزيارات</h2>' +
+    (smart.bestHour
+      ? '<p class="smart-best">أكتر نشاط حوالين الساعة <b>' + esc(smartHourLabel(smart.bestHour.hour)) + "</b> — ده أحسن وقت تنشر فيه بوستاتك.</p>" +
+        '<div class="chart smart-hours">' + hourBars + "</div>" +
+        '<p class="hint">نشاط مشاهدة المنتجات آخر 30 يوم، بتوقيت القاهرة. الرقم تحت كل عمود هو الساعة.</p>'
+      : '<p class="hint">لسه مفيش نشاط كفاية عشان نحدد أحسن ساعة.</p>') + "</div>";
+
+  const viewed = Array.isArray(smart.viewedNotOrdered) ? smart.viewedNotOrdered : [];
+  const viewedRows = viewed.map(row => {
+    const product = (state.products || []).find(item => idOf(item) === String(row.productId));
+    const name = product ? String(product.name).slice(0, 42) : "منتج " + row.productId;
+    const noPrice = product && priceOf(product).kind === "inquiry";
+    return '<div class="lrow"><span>' + esc(name) + (noPrice ? ' <small class="smart-tag">من غير سعر</small>' : "") +
+      '</span><b>' + money(row.views) + '</b><small>مشاهدة</small></div>';
+  }).join("");
+  const viewedBlock = '<div class="card-block" id="stat-viewed-not-ordered"><h2>بتتشاف ومش بتتطلب</h2>' +
+    (viewedRows
+      ? viewedRows + '<p class="hint">دي أكتر منتجات الناس اتفرجت عليها آخر 30 يوم من غير ما حد يحطها في السلة أو يطلبها. غالبًا محتاجة سعر مكتوب أو بوست يشرحها.</p>'
+      : '<p class="hint">مفيش منتج اتشاف كتير من غير طلب آخر 30 يوم.</p>') + "</div>";
+
+  const c = smart.comparisons || {};
+  const compareBlock = '<div class="card-block" id="stat-compare"><h2>مقارنة سريعة</h2>' +
+    smartDelta(c.visitsToday, "زيارات النهاردة قدام إمبارح") +
+    smartDelta(c.visitsWeek, "زيارات آخر 7 أيام قدام اللي قبلهم") +
+    smartDelta(c.ordersToday, "طلبات النهاردة قدام إمبارح") +
+    smartDelta(c.ordersWeek, "طلبات آخر 7 أيام قدام اللي قبلهم") +
+    smartDelta(c.cartWeek, "إضافات السلة آخر 7 أيام قدام اللي قبلهم") +
+    "</div>";
+
+  return durationBlock + newReturningBlock + funnelBlock + hoursBlock + viewedBlock + compareBlock;
+}
+
 function numbersScreen() {
   if (!state.numbersReady) return '<section class="wrap"><div class="screen-head"><h1>الأرقام</h1></div>' + skeleton(4) + "</section>";
   if (state.numbersError) return '<section class="wrap"><div class="screen-head"><h1>الأرقام</h1></div><div class="err"><b>الأرقام مش راجعة دلوقتي.</b><br>خدمة العدّ مش بترد حاليًا، فمفيش أرقام أعرضها. البيانات نفسها مش ضايعة، وهترجع تظهر لوحدها أول ما الخدمة ترجع.<br><button type="button" id="retryNumbers">حاول تاني</button></div></section>';
@@ -5052,10 +5165,15 @@ function numbersScreen() {
     const key = sourceIsOther(row.source) ? "other" : String(row.source || "other");
     sourceTotals.set(key, (sourceTotals.get(key) || 0) + (Number(row.count) || 0));
   });
+  const sourceOrders = new Map(((state.smart || {}).sources || []).map(row => [String(row.source), Number(row.orders) || 0]));
   const sourceRows = Array.from(sourceTotals.entries())
     .sort((a, b) => b[1] - a[1])
     .slice(0, 10)
-    .map(entry => '<div class="lrow"><span>' + esc(sourceLabelOf(entry[0])) + "</span><b>" + entry[1] + "</b><small>" + (sourceTotal ? Math.round(entry[1] / sourceTotal * 100) : 0) + "%</small></div>").join("");
+    .map(entry => {
+      const orders = sourceOrders.get(entry[0]) || 0;
+      return '<div class="lrow"><span>' + esc(sourceLabelOf(entry[0])) + (orders ? ' <small class="smart-tag">' + money(orders) + " طلب</small>" : "") +
+        "</span><b>" + entry[1] + "</b><small>" + (sourceTotal ? Math.round(entry[1] / sourceTotal * 100) : 0) + "%</small></div>";
+    }).join("");
   const viewRows = data.views.slice().sort((a, b) => (Number(b.total) || 0) - (Number(a.total) || 0)).slice(0, 6).map(row => {
     const product = state.products.find(item => idOf(item) === String(row.productId));
     return '<div class="lrow"><span>' + esc(product ? String(product.name).slice(0, 42) : "منتج " + row.productId) + "</span><b>" + (Number(row.total) || 0) + "</b></div>";
@@ -5122,9 +5240,11 @@ function numbersScreen() {
       metric("إضافة للسلة", money(cartAdds), "آخر 30 يوم") +
       metric("ضغطات واتساب", money(whatsappOrders), "آخر 30 يوم") +
     "</div>" +
+    smartBlocks() +
     '<div class="card-block" id="stat-visits"><h2>الزيارات — آخر 14 يوم</h2><div class="chart">' + (bars || '<p class="hint">مفيش بيانات بعد.</p>') + "</div></div>" +
     '<div class="card-block" id="stat-geo">' + visitGeoBlock() + "</div>" +
-    '<div class="card-block"><h2>مصادر الزيارات</h2>' + (sourceRows || '<p class="hint">مفيش بيانات.</p>') + "</div>" +
+    '<div class="card-block"><h2>مصادر الزيارات</h2>' + (sourceRows || '<p class="hint">مفيش بيانات.</p>') +
+      '<p class="hint">الرقم هو الزوار آخر 30 يوم، و«طلب» جنب المصدر معناها طلبات جت من زوار دخلوا منه.</p></div>' +
     '<div class="card-block"><h2>أكتر منتجات اتشافت</h2>' + (viewRows || '<p class="hint">مفيش بيانات.</p>') + "</div>" +
     '<div class="card-block"><h2>أكتر صفحات</h2>' +
       '<p class="hint">الرقم جنب كل صفحة هو عدد مرات فتحها.</p>' +
@@ -5589,6 +5709,28 @@ function homeScreen() {
   if (state.reviewsReady && !state.reviewsError && pendingReviews.length) suggestions.push({
     tag: "تقييمات", title: pendingReviews.length + (pendingReviews.length === 1 ? " تقييم مستني" : " تقييمات مستنية") + " موافقتك",
     text: "راجع التقييمات ووافق على اللي ينفع يظهر للعملاء.", action: "reviews", btn: "افتح التقييمات" });
+  /* تنبيهات الأرقام الذكية: منتج زياراته عليت فجأة، أو طلبات/زيارات قلت عن المعتاد. */
+  const smartAlerts = (state.smart && Array.isArray(state.smart.alerts)) ? state.smart.alerts : [];
+  smartAlerts.forEach(alert => {
+    if (alert.kind === "product_spike") {
+      const product = (state.products || []).find(item => idOf(item) === String(alert.productId));
+      const name = product ? String(product.name).slice(0, 40) : "منتج " + alert.productId;
+      suggestions.push({
+        tag: "تنبيه ذكي", title: "«" + name + "» اتشاف " + money(alert.todayViews) + " مرة النهاردة",
+        text: "ده أعلى بكتير من معدله اليومي (" + money(Math.round(alert.avgPrev)) + "). استغل الزخم وانشره أو سجّل سعره.",
+        action: "numbers", btn: "افتح الأرقام" });
+    } else if (alert.kind === "orders_drop") {
+      suggestions.push({
+        tag: "تنبيه ذكي", title: "طلبات آخر 7 أيام " + money(alert.now) + " قدام " + money(alert.before) + " قبلهم",
+        text: "الطلبات قلت عن المعتاد. راجع الأسعار الناقصة وانشر منتجات الأسبوع.",
+        action: "numbers", btn: "افتح الأرقام" });
+    } else if (alert.kind === "visits_drop") {
+      suggestions.push({
+        tag: "تنبيه ذكي", title: "زيارات آخر 7 أيام قلت عن اللي قبلهم",
+        text: "الزيارات نزلت من " + money(alert.before) + " لـ" + money(alert.now) + ". بوستات جديدة في وقت الذروة هترجعها.",
+        action: "numbers", btn: "افتح الأرقام" });
+    }
+  });
   if (state.ready && noPriceCount) suggestions.push({
     tag: "أسعار ناقصة", title: money(noPriceCount) + " منتج من غير سعر بيع",
     text: "المنتج اللي له سعر بيظهر في جوجل والعميل يطلب على طول. سجّل أسعار اللي تقدر عليه.", action: "noprice", btn: "شوف المنتجات دي" });
