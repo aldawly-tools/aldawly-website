@@ -8117,6 +8117,11 @@ function json(body, status) {
 
 async function serveStore(request, env, ctx) {
     const url = new URL(request.url);
+    /* The cashier was deleted on the owner's order. Some edge nodes kept answering
+       its old page from cache, so refuse these paths here before any asset lookup. */
+    if (/^\/panel\/pos(\.html|\.js|\.css)?$/i.test(url.pathname) || /^\/cashier-gumroad-preview(\.html)?$/i.test(url.pathname)) {
+      return new Response("Not found", {status:404, headers:{"content-type":"text/plain; charset=utf-8","cache-control":"no-store","x-robots-tag":"noindex"}});
+    }
     /* لينك قديم بصيغة .html (بوكمارك، QR مطبوع، لينك على فيسبوك): سيرفر Pages بيرد 308،
        والمتصفح اللي لسه عليه نسخة قديمة من الـ service worker بيفشل معاها (ERR_FAILED).
        فبنجيب الصفحة النضيفة هنا وبنرجّعها 200 على نفس اللينك. */

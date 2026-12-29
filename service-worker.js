@@ -1,4 +1,4 @@
-const CACHE_NAME = "aldawly-tools-v55-dep300";
+const CACHE_NAME = "aldawly-tools-v56-fresh";
 /* A cached page may stand in for a failed load for five minutes only. A stale page next to a new
    stylesheet is what turns a bad connection into a broken shop, so an old copy is never served. */
 const PAGE_FRESH_MS = 5 * 60 * 1000;
@@ -157,7 +157,11 @@ self.addEventListener("fetch", event => {
     })());
     return;
   }
-  event.respondWith(fetch(networkRequest).then(response => {
+  /* JS/CSS were once served immutable for a year, so phones kept running old code
+     next to new pages. Revalidate them on every load; an unchanged file answers 304. */
+  const subRequest = /\.(js|css)$/i.test(requestUrl.pathname)
+    ? new Request(request, { cache: "no-cache" }) : networkRequest;
+  event.respondWith(fetch(subRequest).then(response => {
     if (response && response.ok) {
       const copy = response.clone();
       caches.open(CACHE_NAME).then(cache => cache.put(request, copy)).catch(() => {});
