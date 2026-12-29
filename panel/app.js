@@ -5603,9 +5603,9 @@ function homeScreen() {
   const speech = !assistantReady
     ? "لحظة واحدة يا محمود، بجمع أرقام المحل دلوقتي…"
     : topSuggestions.length
-      ? "أهم حاجة تعملها دلوقتي: <b>" + esc(topSuggestions[0].title) + "</b>" +
-        (topSuggestions[1] ? "، وبعدها <b>" + esc(topSuggestions[1].title) + "</b>" : "") +
-        (topSuggestions[2] ? "، وكمان <b>" + esc(topSuggestions[2].title) + "</b>" : "") + "."
+      ? "أهم حاجة تعملها دلوقتي: <b><bdi>" + esc(topSuggestions[0].title) + "</bdi></b>" +
+        (topSuggestions[1] ? "، وبعدها <b><bdi>" + esc(topSuggestions[1].title) + "</bdi></b>" : "") +
+        (topSuggestions[2] ? "، وكمان <b><bdi>" + esc(topSuggestions[2].title) + "</bdi></b>" : "") + "."
       : "كله تمام يا محمود، مفيش حاجة مستنية ردك دلوقتي. المحل شغال وانت مرتاح.";
   const suggestionCards = topSuggestions.map(item =>
     '<article class="asst-card"><span class="asst-tag">' + esc(item.tag) + '</span>' +

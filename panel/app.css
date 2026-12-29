@@ -1481,9 +1481,15 @@ button.metric.metric-btn:hover{border-color:rgba(229,9,20,.7)}
 .card-block.is-focus{border-color:rgba(229,9,20,.7);box-shadow:0 0 24px rgba(229,9,20,.35)}
 /* أسعار المراجعة: ستايلها بيتحقن من ملفها، فبنغطيه هنا */
 .review-price-line,.review-price-summary,.review-price-box{
-  background:rgba(255,170,0,.12)!important;border-color:rgba(255,170,0,.45)!important;color:#ffe1b0!important;
+  background:rgba(60,38,0,.55)!important;border-color:rgba(255,190,60,.55)!important;color:#fff3d6!important;
 }
-.review-price-line .review-source{background:rgba(0,0,0,.35)!important;border-color:rgba(255,170,0,.45)!important;color:#ffcf87!important}
+.review-price-line b,.review-price-summary b,.review-price-box b{
+  color:#ffffff!important;margin-inline:3px;unicode-bidi:isolate;
+}
+.review-price-summary a,.review-price-box a{color:#ffd166!important}
+.review-price-box small{color:#ffe9bd!important}
+.review-price-box .btn{background:rgba(255,255,255,.1)!important;color:#ffffff!important;border-color:rgba(255,190,60,.55)!important}
+.review-price-line .review-source{background:rgba(0,0,0,.45)!important;border-color:rgba(255,190,60,.55)!important;color:#ffe9bd!important}
 @media(max-width:380px){.mstat strong{font-size:26px}}
 
 /* ---------- إصلاح الشريط اللي فوق على الموبايل (2026-12-29) ----------
