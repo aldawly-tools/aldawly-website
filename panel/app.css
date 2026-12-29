@@ -1525,3 +1525,64 @@ button.metric.metric-btn:hover{border-color:rgba(229,9,20,.7)}
   .mark::before{width:34px;height:34px}
   .mark::after{width:34px}
 }
+
+/* ---------- مساعد المحل (2026-12-29) ----------
+   فكرة 2 من معاينة المستقبل 4، متظبطة على الشكل الزجاجي الغامق الحالي:
+   كورة مضيئة، كلام المساعد، كروت اقتراحات من بيانات حقيقية، وشريط سؤال. */
+.assistant{
+  position:relative;overflow:hidden;border-radius:28px;
+  padding:24px 20px 20px;margin-bottom:16px;
+  background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.04));
+  border:1px solid rgba(255,255,255,.14);
+  box-shadow:0 24px 60px rgba(0,0,0,.45),0 0 40px rgba(229,9,20,.12);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+}
+.assistant:before{content:"";position:absolute;inset:0 0 auto;height:5px;
+  background:linear-gradient(90deg,#e50914,#ff7a45,#ffd166,#3b2bd6)}
+.asst-head{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.asst-head h1{margin:0;font-size:clamp(23px,5vw,32px);font-weight:800;line-height:1.25;
+  text-shadow:0 0 26px rgba(229,9,20,.45)}
+.asst-who{margin:4px 0 0;color:var(--muted);font-weight:700;font-size:13.5px}
+.asst-orb{position:relative;width:76px;height:76px;flex:0 0 auto}
+.asst-core{position:absolute;inset:13px;border-radius:50%;
+  background:conic-gradient(from 0deg,#e50914,#ff7a45,#ffd166,#3b2bd6,#e50914);
+  animation:asstSpin 7s linear infinite;box-shadow:0 14px 36px rgba(229,9,20,.45)}
+.asst-core:after{content:"";position:absolute;inset:8px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#fff,#ffe3e6 55%,#ffb3ba)}
+.asst-ring{position:absolute;inset:0;border-radius:50%;
+  border:2px dashed rgba(255,107,107,.5);animation:asstSpin 18s linear infinite reverse}
+@keyframes asstSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.asst-core,.asst-ring{animation:none}}
+.asst-speech{margin-top:18px;background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.12);border-radius:22px;border-start-start-radius:6px;
+  padding:16px 18px;font-size:clamp(15.5px,2.6vw,18px);font-weight:700;line-height:1.9;color:#fff}
+.asst-speech b{color:#ff8f8f}
+.asst-suggest{display:grid;gap:12px;margin-top:14px}
+@media(min-width:820px){.asst-suggest{grid-template-columns:repeat(3,1fr)}}
+.asst-card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.13);
+  border-radius:22px;padding:18px;box-shadow:0 14px 36px rgba(0,0,0,.35);
+  display:flex;flex-direction:column;transition:.25s}
+.asst-card:hover{transform:translateY(-4px);border-color:rgba(229,9,20,.55);
+  box-shadow:0 20px 44px rgba(0,0,0,.45),0 0 24px rgba(229,9,20,.25)}
+.asst-tag{align-self:flex-start;font-size:12px;font-weight:800;color:#ffb3b3;
+  background:rgba(229,9,20,.2);padding:4px 12px;border-radius:999px;margin-bottom:10px}
+.asst-card h3{margin:0;font-size:17.5px;font-weight:800;line-height:1.5;color:#fff}
+.asst-card p{color:var(--muted);font-weight:600;line-height:1.8;margin:8px 0 14px;font-size:14px;flex:1}
+.asst-card button{width:100%;border:0;border-radius:14px;padding:13px;cursor:pointer;
+  background:rgba(255,255,255,.1);color:#fff;font-family:inherit;font-weight:800;font-size:15px;transition:.25s}
+.asst-card button:hover,.asst-card button:active{background:#e50914;box-shadow:0 10px 26px rgba(229,9,20,.45)}
+.asst-ask{margin-top:14px;display:flex;gap:8px;background:rgba(255,255,255,.06);
+  border:1.5px solid rgba(255,255,255,.16);border-radius:999px;padding:7px;
+  box-shadow:0 14px 36px rgba(0,0,0,.35)}
+.asst-ask input{flex:1;min-width:0;border:0;outline:0;background:transparent;
+  font-family:inherit;font-size:15px;font-weight:700;padding:0 14px;color:#fff}
+.asst-ask input::placeholder{color:var(--muted)}
+.asst-ask button{flex:0 0 auto;border:0;border-radius:999px;padding:12px 24px;cursor:pointer;
+  background:#e50914;color:#fff;font-family:inherit;font-weight:800;font-size:15px;
+  box-shadow:0 10px 26px rgba(229,9,20,.45)}
+@media(max-width:480px){
+  .assistant{padding:20px 16px 16px;border-radius:24px}
+  .asst-orb{width:62px;height:62px}
+  .asst-core{inset:11px}
+  .asst-ask button{padding:12px 18px}
+}

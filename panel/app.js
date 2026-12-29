@@ -5568,8 +5568,62 @@ function homeScreen() {
     tool("discounts", "%", "الخصومات") + tool("offers", "🏷", "عروض الأسبوع") + tool("cart", "◎", "السلة") +
     tool("reviews", "★", "التقييمات") + tool("numbers", "↗", "الأرقام") + '</div>';
 
+
+  /* ---------------- مساعد المحل ----------------
+     أول حاجة محمود يشوفها: المساعد بيقوله أهم حاجات يعملها دلوقتي من بيانات
+     اللوحة الحقيقية (طلبات مستنية، تقييمات، منتجات من غير سعر بيع، عملاء
+     جداد، زيارات اليوم)، وكل كارت بيفتح القسم بتاعه. مفيش أرقام توضيحية. */
+  const noPriceCount = (state.products || []).filter(item => !item.hiddenFromStore && priceOf(item).kind === "inquiry").length;
+  const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+  const newCustomers = state.customersReady && !state.customersError
+    ? (state.customers || []).filter(customer => {
+        const raw = customer.createdAt;
+        const when = raw && typeof raw === "object" && raw.seconds ? raw.seconds * 1000 : new Date(raw).getTime();
+        return Number.isFinite(when) && when >= weekAgo;
+      }).length
+    : null;
+  const suggestions = [];
+  if (state.ordersReady && newOrders.length) suggestions.push({
+    tag: "طلبات مستنية", title: newOrders.length + (newOrders.length === 1 ? " طلب جديد" : " طلبات جديدة") + " محتاجة تأكيدك",
+    text: "افتح الطلبات وراجعها وأكّد اللي جاهز منها.", action: "orders", btn: "افتح الطلبات" });
+  if (state.reviewsReady && !state.reviewsError && pendingReviews.length) suggestions.push({
+    tag: "تقييمات", title: pendingReviews.length + (pendingReviews.length === 1 ? " تقييم مستني" : " تقييمات مستنية") + " موافقتك",
+    text: "راجع التقييمات ووافق على اللي ينفع يظهر للعملاء.", action: "reviews", btn: "افتح التقييمات" });
+  if (state.ready && noPriceCount) suggestions.push({
+    tag: "أسعار ناقصة", title: money(noPriceCount) + " منتج من غير سعر بيع",
+    text: "المنتج اللي له سعر بيظهر في جوجل والعميل يطلب على طول. سجّل أسعار اللي تقدر عليه.", action: "noprice", btn: "شوف المنتجات دي" });
+  if (newCustomers) suggestions.push({
+    tag: "عملاء جداد", title: newCustomers + (newCustomers === 1 ? " عميل جديد" : " عملاء جداد") + " عملوا حساب آخر 7 أيام",
+    text: "افتح العملاء وشوف مين دخل جديد وطلباته.", action: "customers", btn: "افتح العملاء" });
+  if (numbersKnown && stats.today) suggestions.push({
+    tag: "زيارات اليوم", title: money(stats.today.pageviews) + " زيارة لصفحات المنتجات النهاردة",
+    text: (stats.today.visits ? money(stats.today.visits) + " زائر. " : "") + "افتح الأرقام وشوف الناس بتتفرج على إيه.", action: "numbers", btn: "افتح الأرقام" });
+  const topSuggestions = suggestions.slice(0, 3);
+  const assistantReady = state.ordersReady && state.reviewsReady && state.ready;
+  const speech = !assistantReady
+    ? "لحظة واحدة يا محمود، بجمع أرقام المحل دلوقتي…"
+    : topSuggestions.length
+      ? "أهم حاجة تعملها دلوقتي: <b>" + esc(topSuggestions[0].title) + "</b>" +
+        (topSuggestions[1] ? "، وبعدها <b>" + esc(topSuggestions[1].title) + "</b>" : "") +
+        (topSuggestions[2] ? "، وكمان <b>" + esc(topSuggestions[2].title) + "</b>" : "") + "."
+      : "كله تمام يا محمود، مفيش حاجة مستنية ردك دلوقتي. المحل شغال وانت مرتاح.";
+  const suggestionCards = topSuggestions.map(item =>
+    '<article class="asst-card"><span class="asst-tag">' + esc(item.tag) + '</span>' +
+    '<h3>' + esc(item.title) + '</h3><p>' + esc(item.text) + '</p>' +
+    '<button type="button" data-assistant-action="' + esc(item.action) + '">' + esc(item.btn) + '</button></article>'
+  ).join("");
+  const assistantHtml =
+    '<div class="assistant">' +
+      '<div class="asst-head"><div class="asst-orb" aria-hidden="true"><i class="asst-ring"></i><i class="asst-core"></i></div>' +
+      '<div><h1>' + greeting + '</h1><p class="asst-who">أنا مساعد المحل، هرتب لك أهم حاجات تعملها دلوقتي</p></div></div>' +
+      '<div class="asst-speech">' + speech + '</div>' +
+      (suggestionCards ? '<div class="asst-suggest">' + suggestionCards + '</div>' : "") +
+      '<div class="asst-ask"><input id="assistantQ" type="search" placeholder="اسأل المساعد: طلبات، منتجات، اسم منتج…" aria-label="اسأل المساعد">' +
+      '<button type="button" id="assistantGo">اسأل</button></div>' +
+    '</div>';
+
   return '<section class="wrap home modern-home">' +
-    '<div class="greet"><h1>' + greeting + '</h1><p>كل أدوات المحل في مكان واحد</p></div>' +
+    assistantHtml +
     '<div class="mstats">' + statCards + "</div>" +
     '<h2 class="sec-title">الأدوات</h2>' + toolsGrid +
     (state.numbersFromCache && !state.numbersFreshAt ? '<p class="hint" id="homeNumbersStamp">أرقام آخر قراءة ' + esc(new Date(state.numbersFromCache).toLocaleString("ar-EG-u-ca-gregory", { hour: "2-digit", minute: "2-digit", day: "numeric", month: "short", timeZone: "Africa/Cairo" })) + " — بنحدّث دلوقتي.</p>" : "") +
@@ -5659,6 +5713,38 @@ function offersScreen() {
     '<p class="hint"><a class="linklike" href="/modern-preview.html#/offers" target="_blank" rel="noopener">شوف عروض الأسبوع زي العميل</a></p></div>' +
     '<div class="plist offer-admin-list">' + rows + "</div></section>";
 }
+
+
+/* شريط «اسأل المساعد»: بحث وتنقل حقيقي جوه اللوحة. كلمة قسم تفتح القسم،
+   واسم منتج أو ماركة يفتح المنتجات مفلترة بيه، واسم عميل يفتح العملاء. */
+function assistantAsk() {
+  const box = document.getElementById("assistantQ");
+  const raw = String(box && box.value || "").trim();
+  if (!raw) { if (box) box.focus(); return; }
+  const q = norm(raw);
+  const go = tab => switchTab(tab);
+  if (/طلب/.test(q)) return go("orders");
+  if (/تقييم/.test(q)) return go("reviews");
+  if (/عروض|عرض/.test(q)) return go("offers");
+  if (/خصم/.test(q)) return go("discounts");
+  if (/سله|سلال/.test(q)) return go("cart");
+  if (/ارقام|زيارات|احصائ/.test(q)) return go("numbers");
+  if (/تكاليف|تكلفه/.test(q)) { window.location.href = "/panel/prices.html"; return; }
+  if (/سعر|اسعار/.test(q)) { state.gap = "noprice"; state.q = ""; state.listLimit = LIST_PAGE; return go("products"); }
+  if (/عميل|عملاء/.test(q)) { state.customerQ = ""; return go("customers"); }
+  if (/منتج|منتجات/.test(q)) { state.gap = "all"; state.q = ""; state.listLimit = LIST_PAGE; return go("products"); }
+  const productHit = (state.products || []).some(item => norm([item.name, item.brand, item.barcode].join(" ")).includes(q));
+  if (productHit) { state.gap = "all"; state.q = raw; state.listLimit = LIST_PAGE; return go("products"); }
+  const customerHit = (state.customers || []).some(item => norm([item.name, item.phone, item.email].join(" ")).includes(q));
+  if (customerHit) { state.customerQ = raw; return go("customers"); }
+  toast("مش لاقي «" + raw + "» في اللوحة. جرّب: طلبات، منتجات، عملاء، أو اسم منتج.", "err");
+}
+document.addEventListener("keydown", event => {
+  if (event.key === "Enter" && event.target && event.target.id === "assistantQ") {
+    event.preventDefault();
+    assistantAsk();
+  }
+});
 
 /* ---------------- render + wiring ---------------- */
 
@@ -5896,6 +5982,15 @@ document.addEventListener("click", event => {
 
 $("#view").addEventListener("click", event => {
   const target = event.target;
+  const asstAction = target.closest("[data-assistant-action]");
+  if (asstAction) {
+    const act = asstAction.dataset.assistantAction;
+    if (act === "noprice") { state.gap = "noprice"; state.q = ""; state.listLimit = LIST_PAGE; switchTab("products"); }
+    else switchTab(act);
+    return;
+  }
+  if (target.closest("#assistantGo")) { assistantAsk(); return; }
+
   if (target.closest("[data-fx-open]")) { openFxSheet(); return; }
   const marketOpen = target.closest("[data-market]");
   if (marketOpen) { openMarketSheet(marketOpen.dataset.market); return; }
