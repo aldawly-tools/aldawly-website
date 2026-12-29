@@ -5565,7 +5565,6 @@ function homeScreen() {
     tool("home", "⌂", "الرئيسية") + tool("products", "☰", "المنتجات") +
     tool("orders", "✓", "الطلبات", "is-red") +
     tool("customers", "👥", "العملاء") +
-    '<a class="tool-tile" href="/panel/pos.html?v=posnew1"><i>▤</i><b>الكاشير</b></a>' +
     tool("discounts", "%", "الخصومات") + tool("offers", "🏷", "عروض الأسبوع") + tool("cart", "◎", "السلة") +
     tool("reviews", "★", "التقييمات") + tool("numbers", "↗", "الأرقام") + '</div>';
 
