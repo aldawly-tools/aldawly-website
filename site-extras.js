@@ -31,10 +31,10 @@
   /* ---------- الشكل ---------- */
   var css = document.createElement('style');
   css.textContent = [
-    '.trustBar{overflow:hidden;background:linear-gradient(90deg,#101820,#1d2a36);color:#fff;font-weight:800;font-size:13.5px}',
+    '.trustBar{overflow:hidden;background:linear-gradient(90deg,#101820,#1d2a36);color:#fff;font-weight:800;font-size:13px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}',
     '.trustTrack{display:flex;gap:0;width:max-content;animation:trustMove 36s linear infinite;padding:9px 0}',
     '.trustBar:hover .trustTrack{animation-play-state:paused}',
-    '.trustTrack span{padding:0 26px;white-space:nowrap}.trustTrack i{color:#ffd166;font-style:normal}',
+    '.trustTrack span{padding:0 18px;white-space:nowrap}.trustTrack i{color:#ffd166;font-style:normal}',
     '@keyframes trustMove{to{transform:translateX(50%)}}',
     '@media(prefers-reduced-motion:reduce){.trustTrack{animation:none}}',
     '.dailyOffer{margin:18px 0 6px;border-radius:30px;overflow:hidden;background:linear-gradient(135deg,#fff,#fff4f2);border:1px solid #f3d9d4;box-shadow:0 18px 44px #10182014;display:grid;grid-template-columns:1fr 1fr;align-items:stretch}',

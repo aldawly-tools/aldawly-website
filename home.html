@@ -394,6 +394,59 @@ select.sel{padding:0 18px;min-height:52px;border-radius:999px;background:#fff;bo
 @media(max-width:1060px){.heroSolo .heroVisual{min-height:420px}}
 @media(max-width:640px){.heroSolo .heroVisual{min-height:400px}}
 </style>
+
+<style id="aldawly-home-fix1">
+/* Mobile home fixes: hero fits screen, bidi titles, cards, footer */
+.secHead h2 em{letter-spacing:0;padding-inline-end:.09em}
+.pname,.heroLightName,.dailyOffer h2{unicode-bidi:plaintext;text-align:start}
+.pprice{margin-top:2px}
+.pbody{gap:5px}
+.catCard .num,.kitCard .num{background:#fff;color:#101820;position:relative;z-index:3;box-shadow:0 8px 20px #00000040}
+.catCard .catTop,.kitTop{align-items:center}
+.recGrid{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.recGrid .pcard{max-width:340px;width:100%}
+.foot .btn{white-space:nowrap}
+.footLinks a{background:#ffffff14;color:#fff}
+.top{background:#ffffff;box-shadow:0 6px 24px #10182014}
+body{background:linear-gradient(180deg,#fbf7ef,#f4f1ea 46%,#eef4f4)}
+.wrap{padding-bottom:96px}
+@media(max-width:640px){
+ .wrap{padding:10px 12px 96px}
+ .heroLightWrap{padding:0}
+ .heroLightCard{padding:14px 14px 12px;border-radius:24px}
+ .heroLightCard .heroProgress{top:10px;right:14px;left:14px;height:6px;border-radius:99px;background:#f0e6e4;overflow:hidden}
+ .heroLightCard .heroProgress i{border-radius:99px;background:linear-gradient(90deg,#e30613,#ff7a45)}
+ .heroBrandRow{margin-top:14px}
+ .heroBrandChip{padding:4px 12px;font-size:11px}
+ .heroCat{font-size:12px}
+ .heroLightCard .heroMain{height:23dvh;min-height:158px;max-height:230px;margin:4px 0 2px;width:100%;background:radial-gradient(70% 90% at 50% 45%,#fff8f2,#fff 75%);border-radius:18px}
+ .heroLightCard .heroMain img{max-width:100%;max-height:100%;width:auto;height:auto}
+ .heroLightName{font-size:21px;line-height:1.4;min-height:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ .heroLightSub{font-size:13px;margin-top:3px}
+ .heroLightActions{margin-top:10px;gap:9px}
+ .heroSeeBtn{padding:12px 16px;font-size:15.5px;border-radius:14px}
+ .heroWaBtn{width:48px;height:48px;border-radius:14px}
+ .heroThumbs{margin-top:10px;gap:8px}
+ .heroThumb{width:46px;height:46px;border-radius:13px;padding:4px;background:#f7f5f2}
+ .heroThumb img{object-fit:contain}
+ .ctlBar{margin:8px auto 4px;padding:5px}
+ .ctlBar button{width:34px;height:34px}
+ .heroSearchBelow{margin-top:10px}
+ .secHead{margin:36px 0 16px}
+ .secHead h2{font-size:27px}
+ .autoMove,.offerMove{-webkit-mask-image:none;mask-image:none}
+ .autoTrack,.offerTrack{padding-inline:2px}
+ .autoTrack .pcard,.offerTrack .pcard{flex-basis:min(228px,70vw)}
+ .pimg{aspect-ratio:4/3}
+ .pname{font-size:14px;min-height:0}
+ .grid{grid-auto-rows:228px}
+ .catCard .icon,.kitCard .icon{width:44px;height:44px;border-radius:14px}
+ .foot{padding:30px 16px;border-radius:28px}
+ .foot .heroBtns{gap:8px}
+ .foot .btn{padding:12px 14px;font-size:13.5px;flex:1 1 auto}
+ .footLinks a{padding:8px 13px;font-size:12.5px}
+}
+</style>
 </head>
 <body oncopy="return false" oncut="return false" oncontextmenu="return false" onselectstart="return false" ondragstart="return false">
 <header class="top"><div class="topin">
@@ -564,9 +617,7 @@ function heroProgress(){cancelAnimationFrame(heroRaf);heroElapsed=0;heroStartAt=
   if(!heroPaused&&!heroHover&&!heroDown&&!document.hidden)heroElapsed=now-heroStartAt;else heroStartAt=now-heroElapsed;
   f.style.width=Math.min(100,heroElapsed/5500*100)+'%';heroRaf=requestAnimationFrame(tick)};
  heroRaf=requestAnimationFrame(tick)}
-function heroSetName(el,text){el.classList.remove('go');el.innerHTML='';
- String(text).split(/\s+/).forEach((w,i)=>{const sp=document.createElement('span');sp.className='w';sp.textContent=w;
-  sp.style.animationDelay=(i*70)+'ms';el.appendChild(sp);el.appendChild(document.createTextNode(' '))});
+function heroSetName(el,text){el.classList.remove('go');el.textContent=String(text||'');
  void el.offsetWidth;el.classList.add('go')}
 function heroBuildThumbs(){const box=document.getElementById('heroThumbs');if(!box||!heroListG.length)return;box.innerHTML='';
  for(let k=0;k<Math.min(5,heroListG.length);k++){const off=k,p=heroListG[heroNorm(heroIdx+off)];if(!p)continue;
@@ -699,7 +750,7 @@ function home(){const feat=P.filter(p=>p.featured&&imgId(p));const allImg=P.filt
    <div class="heroBrandRow"><span class="heroBrandChip" id="heroBrand">${hp?esc(brandName(hp.brand||'ALDAWLY')):'ALDAWLY'}</span><span class="heroCat" id="heroCat">${hp?esc(cleanText(hp.category||'عدد أصلية ومستوردة')):'عدد أصلية ومستوردة'}</span></div>
    <a class="heroMain" id="heroLink" href="/product?id=${hp?hp.id:''}" onclick="event.preventDefault();location.hash='#/product/'+(heroListG[heroIdx]?heroListG[heroIdx].id:'')" aria-label="شوف المنتج">${hp?`<img class="on" decoding="async" fetchpriority="high" src="${thumb(hp)}" srcset="${thumb(hp)} 420w, ${full(hp)} 900w" sizes="(max-width:1060px) 90vw, 560px" alt="${esc(cleanText(hp.name))}" onerror="imgFallback(this,'${thumb(hp)}','${full(hp)}')"><img decoding="async" alt="" aria-hidden="true">`:''}</a>
    <div class="heroLightCopy"><h2 class="heroLightName" id="heroName">${hp?esc(cleanText(hp.name)):''}</h2>
-   <p class="heroLightSub">منتج أصلي من <b>الدولي</b> · السعر عند الاستفسار على واتساب</p></div>
+   <p class="heroLightSub">منتج أصلي من <b>الدولي</b> · <span style="white-space:nowrap">السعر على واتساب</span></p></div>
    <div class="heroLightActions"><a class="heroSeeBtn" id="heroSee" href="/product?id=${hp?hp.id:''}" onclick="event.preventDefault();location.hash='#/product/'+(heroListG[heroIdx]?heroListG[heroIdx].id:'')">شوف المنتج</a><a class="heroWaBtn" id="heroWa" target="_blank" rel="noopener" href="${hp?waLink('أهلاً، عاوز أعرف سعر: '+cleanText(hp.name)):'https://wa.me/201024787222'}" aria-label="اسأل على واتساب">${WAICON}</a></div>
    <div class="heroThumbs" id="heroThumbs"></div>
   </div>
@@ -745,7 +796,7 @@ function home(){const feat=P.filter(p=>p.featured&&imgId(p));const allImg=P.filt
  <section class="autoMove" data-auto aria-label="منتجات مميزة متحركة"><div class="autoTrack" style="--dur:64s">${show.map(p=>pcard(p)).join('')}<span class="offerDup" aria-hidden="true" inert>${show.map(p=>pcard(p)).join('')}</span></div></section>
  ${ctlBar('المنتجات')}
  ${rec.length?`<div class="secHead rv"><div><span class="kicker"><i></i>رجعنا لك</span><h2>شفتها <em>قريب</em></h2></div></div>
- <section class="pgrid">${rec.map(pcard).join('')}</section>`:''}
+ <section class="pgrid recGrid">${rec.map(pcard).join('')}</section>`:''}
 
  <div class="secHead rv"><div><span class="kicker"><i></i>جاهزة على طول</span><h2>أطقم <em>الحرف</em></h2><p>أطقم كاملة لشغل كل حرفة.</p></div></div>
  <section class="trade kitsGrid">${kitCards()}</section>
@@ -1432,5 +1483,5 @@ html,body{overflow-x:hidden!important;max-width:100%}
  },450);
 })();
 </script>
-<script src="/session-analytics.js?v=smart2" defer></script><script src="/customer-assistant.js?v=assistant3" defer></script><script src="/scroll-bars.js?v=scrollbars4" defer></script><script src="/site-extras.js?v=six5" defer></script></body>
+<script src="/session-analytics.js?v=smart2" defer></script><script src="/customer-assistant.js?v=assistant4" defer></script><script src="/scroll-bars.js?v=scrollbars5" defer></script><script src="/site-extras.js?v=six6" defer></script></body>
 </html>
