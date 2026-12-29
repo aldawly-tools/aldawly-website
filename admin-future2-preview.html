@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>معاينة أفكار جديدة للوحة إدارة الدولي</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Tahoma,Arial,sans-serif;min-height:100vh;transition:background .4s,color .4s}
+.wrap{max-width:1100px;margin:0 auto;padding:16px 14px 44px}
+.preview-tag{display:inline-block;padding:6px 16px;border-radius:99px;font-size:13px;font-weight:bold;margin-bottom:12px;background:#e50914;color:#fff}
+.switcher{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:18px}
+.switcher button{padding:12px 6px;border-radius:14px;font-size:15px;font-weight:bold;cursor:pointer;font-family:inherit;border:2px solid transparent;transition:.25s;background:rgba(128,128,128,.18);color:inherit}
+.switcher button small{display:block;font-weight:normal;font-size:12px;margin-top:3px;opacity:.85}
+.switcher button.on{border-color:#e50914}
+header.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.logo{font-size:27px;font-weight:bold}.logo span{color:#e50914}
+.greet{font-size:15px;opacity:.9}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.card{border-radius:18px;padding:18px 14px;transition:.3s}
+.stat .num{font-size:34px;font-weight:bold;line-height:1.1}
+.stat .lbl{font-size:14px;opacity:.85;margin-top:4px}
+h2.sec{font-size:18px;margin:20px 0 12px}
+.tools{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.tool{text-align:center;padding:20px 8px;cursor:pointer}
+.tool .ic{font-size:30px;display:block;margin-bottom:8px}
+.tool .nm{font-size:15px;font-weight:bold}
+.note{font-size:12px;opacity:.75;margin-top:18px;text-align:center}
+.extra{display:none;margin-bottom:16px}
+.cmdbar{width:100%;padding:15px 18px;border-radius:16px;font-size:16px;font-family:inherit;border:2px solid #7c5cff;background:rgba(124,92,255,.10);color:inherit;margin-bottom:12px}
+.sugg{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.sugg .card{border:1px solid rgba(124,92,255,.45)}
+.sugg .t{font-weight:bold;margin-bottom:5px}
+.sugg .d{font-size:13px;opacity:.85;line-height:1.6}
+.live-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#2ecc71;margin-left:6px;animation:pulse 1.2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(46,204,113,.6)}100%{box-shadow:0 0 0 10px rgba(46,204,113,0)}}
+.timeline{list-style:none}
+.timeline li{padding:9px 12px;border-right:3px solid #00c2a8;margin-bottom:8px;font-size:14px;background:rgba(0,194,168,.08);border-radius:8px}
+.bars{display:flex;align-items:flex-end;gap:8px;height:110px;padding:10px 4px 0}
+.bars i{flex:1;background:linear-gradient(180deg,#00e0c0,#00796b);border-radius:6px 6px 0 0;display:block}
+/* 1 مساعد ذكي */
+body.idea1{background:linear-gradient(160deg,#14102b,#1d1440 55%,#0d0a1f);color:#f2efff}
+body.idea1 .card{background:rgba(124,92,255,.13);border:1px solid rgba(160,130,255,.35);box-shadow:0 0 22px rgba(124,92,255,.25)}
+body.idea1 .stat .num{color:#b79cff;text-shadow:0 0 16px rgba(150,110,255,.8)}
+body.idea1 .extra-ai{display:block}
+body.idea1 .switcher button.on{background:#7c5cff;color:#fff}
+/* 2 ثلاثي الأبعاد */
+body.idea2{background:linear-gradient(160deg,#0b1e3a,#123a6e 60%,#0a2a52);color:#eaf4ff}
+body.idea2 .card{background:linear-gradient(145deg,#1c4e8f,#123a6e);border:1px solid rgba(120,190,255,.4);box-shadow:0 14px 0 rgba(4,20,45,.85),0 22px 30px rgba(0,0,0,.5);transform:perspective(700px) rotateX(4deg)}
+body.idea2 .tool{transform:perspective(700px) rotateX(6deg) rotateY(-3deg)}
+body.idea2 .tool .ic{font-size:40px}
+body.idea2 .stat .num{color:#ffd23f;text-shadow:0 3px 0 rgba(0,0,0,.4)}
+body.idea2 .switcher button.on{background:#ffd23f;color:#123}
+/* 3 شاشة حية */
+body.idea3{background:#04140f;color:#e6fff6}
+body.idea3 .card{background:rgba(0,194,168,.08);border:1px solid rgba(0,224,192,.4);box-shadow:0 0 18px rgba(0,224,192,.18)}
+body.idea3 .stat .num{color:#00e0c0;text-shadow:0 0 14px rgba(0,224,192,.7)}
+body.idea3 .extra-live{display:block}
+body.idea3 .switcher button.on{background:#00c2a8;color:#03251e}
+/* 4 أسود ودهبي */
+body.idea4{background:#0a0a0a;color:#f5ecd7}
+body.idea4 .logo span{color:#c9a227}
+body.idea4 .card{background:#111;border:1px solid rgba(201,162,39,.45);border-radius:6px;box-shadow:none}
+body.idea4 .stat .num{color:#c9a227;font-weight:normal;letter-spacing:1px}
+body.idea4 h2.sec{color:#c9a227;font-weight:normal;letter-spacing:2px}
+body.idea4 .tool .ic{color:#c9a227}
+body.idea4 .switcher button.on{background:#c9a227;color:#111;border-color:#c9a227}
+@media(max-width:700px){
+.stats{grid-template-columns:repeat(2,1fr)}
+.tools{grid-template-columns:repeat(3,1fr)}
+.sugg{grid-template-columns:1fr}
+.switcher{grid-template-columns:repeat(2,1fr)}
+.stat .num{font-size:28px}
+}
+</style>
+</head>
+<body class="idea1">
+<div class="wrap">
+<span class="preview-tag">معاينة أفكار جديدة بس — لوحة الإدارة الحقيقية زي ما هي</span>
+<div class="switcher">
+<button data-idea="idea1" class="on">1<small>مساعد ذكي</small></button>
+<button data-idea="idea2">2<small>ثلاثي الأبعاد</small></button>
+<button data-idea="idea3">3<small>شاشة حية</small></button>
+<button data-idea="idea4">4<small>أسود ودهبي فخم</small></button>
+</div>
+<header class="top">
+<div class="logo">الدولي <span>ALDAWLY</span></div>
+<div class="greet">صباح الخير يا محمود — كل أدوات المحل في مكان واحد</div>
+</header>
+
+<div class="extra extra-ai">
+<input class="cmdbar" placeholder="اكتب اللي عاوزه… مثال: وريني الطلبات الجديدة">
+<div class="sugg">
+<div class="card"><div class="t">طلبات مستنية</div><div class="d">في طلبات جديدة محتاجة تأكيد، افتحها دلوقتي.</div></div>
+<div class="card"><div class="t">منتجات ناقصها سعر</div><div class="d">منتجات لسه «عند الاستفسار»، سجّل سعرها عشان تظهر في جوجل.</div></div>
+<div class="card"><div class="t">عملاء جداد</div><div class="d">عملاء سجلوا حسابات جديدة على الموقع.</div></div>
+</div>
+</div>
+
+<div class="extra extra-live">
+<h2 class="sec"><span class="live-dot"></span>نشاط المحل دلوقتي</h2>
+<div class="card">
+<ul class="timeline">
+<li>زيارة جديدة لصفحة منتج</li>
+<li>عميل فتح السلة</li>
+<li>طلب جديد وصل</li>
+<li>عميل جديد سجّل حساب</li>
+</ul>
+<div class="bars"><i style="height:35%"></i><i style="height:55%"></i><i style="height:45%"></i><i style="height:70%"></i><i style="height:60%"></i><i style="height:90%"></i><i style="height:100%"></i></div>
+</div>
+</div>
+
+<div class="stats">
+<div class="card stat"><div class="num">0</div><div class="lbl">طلبات جديدة</div></div>
+<div class="card stat"><div class="num">248</div><div class="lbl">منتجات</div></div>
+<div class="card stat"><div class="num">36</div><div class="lbl">زيارات اليوم</div></div>
+<div class="card stat"><div class="num">12</div><div class="lbl">عملاء</div></div>
+</div>
+
+<h2 class="sec">الأدوات</h2>
+<div class="tools">
+<div class="card tool"><span class="ic">⌂</span><div class="nm">الرئيسية</div></div>
+<div class="card tool"><span class="ic">☰</span><div class="nm">المنتجات</div></div>
+<div class="card tool"><span class="ic">✓</span><div class="nm">الطلبات</div></div>
+<div class="card tool"><span class="ic">👥</span><div class="nm">العملاء</div></div>
+<div class="card tool"><span class="ic">🏷</span><div class="nm">العروض</div></div>
+<div class="card tool"><span class="ic">%</span><div class="nm">الخصومات</div></div>
+<div class="card tool"><span class="ic">🛒</span><div class="nm">السلة</div></div>
+<div class="card tool"><span class="ic">★</span><div class="nm">التقييمات</div></div>
+<div class="card tool"><span class="ic">📊</span><div class="nm">الأرقام</div></div>
+<div class="card tool"><span class="ic">🧮</span><div class="nm">التكاليف</div></div>
+</div>
+
+<p class="note">الأرقام اللي في المعاينة توضيحية بس، ومفيش كاشير في أي فكرة.</p>
+</div>
+<script>
+var btns=document.querySelectorAll('.switcher button');
+function show(id){
+ document.body.className=id;
+ btns.forEach(function(b){b.classList.toggle('on',b.dataset.idea===id)});
+ if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);
+}
+btns.forEach(function(b){b.addEventListener('click',function(){show(b.dataset.idea)})});
+var start=(location.hash||'').replace('#','');
+if(['idea1','idea2','idea3','idea4'].indexOf(start)>-1)show(start);
+</script>
+</body>
+</html>
