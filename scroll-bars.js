@@ -1,4 +1,4 @@
-/* Aldawly: hide top/bottom bars while scrolling down, show on scroll up or pause */
+/* Aldawly: hide top/bottom bars while scrolling down; stay hidden until scroll up or top, no automatic return */
 (function () {
   if (typeof document === 'undefined') return;
   if (/admin|panel|login/.test(location.pathname)) return;
@@ -12,15 +12,18 @@
     'body.dawly-bars-hidden .bottomNav,body.dawly-bars-hidden .dawly-app-dock{transform:translateY(160%);opacity:0;pointer-events:none}',
     '.top,.masthead{background:#ffffff!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}',
     '.bottomNav,.dawly-app-dock{background:#101820!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}',
-    '#dawlyAsstBtn{transition:transform .35s ease,bottom .35s ease}',
-    'body.dawly-bars-hidden #dawlyAsstBtn{transform:translateY(62px)}',
+    '#dawlyAsstBtn{transition:transform .35s ease,bottom .35s ease,opacity .35s ease;transform-origin:bottom right}',
+    '@media(max-width:900px){#dawlyAsstBtn{width:40px!important;height:40px!important;inset-inline-start:6px!important;bottom:88px!important}#dawlyAsstBtn svg{width:20px!important;height:20px!important}}',
+    'body.dawly-bars-hidden #dawlyAsstBtn{transform:translateY(70px)}',
+    'body.dawly-scrolling #dawlyAsstBtn{opacity:.5;transform:scale(.8)}',
+    'body.dawly-scrolling.dawly-bars-hidden #dawlyAsstBtn{opacity:.5;transform:translateY(70px) scale(.8)}',
     '@media (prefers-reduced-motion: reduce){.top,.masthead,.bottomNav,.dawly-app-dock,#dawlyAsstBtn{transition:none}}'
   ].join('');
   document.head.appendChild(css);
 
   var lastY = window.scrollY || 0;
   var acc = 0;
-  var idleTimer = null;
+  var scrollEndTimer = null;
   var ticking = false;
 
   function show() { document.body.classList.remove('dawly-bars-hidden'); }
@@ -33,6 +36,9 @@
   }
 
   function onScroll() {
+    document.body.classList.add('dawly-scrolling');
+    clearTimeout(scrollEndTimer);
+    scrollEndTimer = setTimeout(function () { document.body.classList.remove('dawly-scrolling'); }, 350);
     if (ticking) return;
     ticking = true;
     requestAnimationFrame(function () {
@@ -45,11 +51,9 @@
       acc += dy;
       if (acc > 70) { hide(); acc = 0; }
       else if (acc < -45) { show(); acc = 0; }
-      clearTimeout(idleTimer);
-      idleTimer = setTimeout(show, 4000);
+      /* No idle return: bars stay hidden while paused. */
     });
   }
 
   window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('touchstart', function () { clearTimeout(idleTimer); }, { passive: true });
 })();
