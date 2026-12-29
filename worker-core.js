@@ -5154,7 +5154,7 @@ async function handleAdminSmartNumbers(request, env) {
     await ensureAnalyticsTables(env);
     await ensureSmartTables(env);
     const today = cairoDayKey(new Date());
-    const cacheKey = "numbers:smart2:" + today;
+    const cacheKey = "numbers:smart3:" + today;
     const cached = await panelCacheRead(db, cacheKey);
     if (cached) return json(cached);
     const yesterday = shiftDayKey(today, -1);
@@ -5162,6 +5162,7 @@ async function handleAdminSmartNumbers(request, env) {
     const prev7From = shiftDayKey(today, -13);
     const prev7To = shiftDayKey(today, -7);
     const from30 = shiftDayKey(today, -29);
+    const from90 = shiftDayKey(today, -89);
     await refreshSiteDaily(db, today);
     /* تنضيف الجلسات الأقدم من 90 يوم مرة مع كل حساب جديد، مش مع كل نبضة. */
     try { await db.prepare("DELETE FROM visitor_sessions WHERE day < ?").bind(shiftDayKey(today, -90)).run(); } catch (_) {}
@@ -5179,7 +5180,8 @@ async function handleAdminSmartNumbers(request, env) {
     const [duration30, productDuration30, durationToday, sessionSince,
       newReturning, viewedNotOrdered, hourRows, sourceVisitors, sourceOrders,
       funnelViewers, funnelCart, funnelOrders, dailyRows, orderCounts, cartCounts, spikes,
-      searchMissRows, searchMissSince, productViewRows, productEventRows, abandonedRows, daily14] = await Promise.all([
+      searchMissRows, searchMissSince, productViewRows, productEventRows, abandonedRows, daily14,
+      lastViewRows, viewsSince, weekViewRows, weekEventRows, weekOrderDays] = await Promise.all([
       first("SELECT COUNT(*) AS sessions, AVG(elapsed_sec) AS avgSec FROM visitor_sessions WHERE day >= ? AND elapsed_sec >= 10", from30),
       first("SELECT COUNT(*) AS sessions, AVG(product_sec) AS avgSec FROM visitor_sessions WHERE day >= ? AND product_sec >= 5", from30),
       first("SELECT COUNT(*) AS sessions, AVG(elapsed_sec) AS avgSec FROM visitor_sessions WHERE day = ? AND elapsed_sec >= 10", today),
@@ -5215,7 +5217,13 @@ async function handleAdminSmartNumbers(request, env) {
       first("SELECT COUNT(DISTINCT visitor_id) AS cartVisitors, " +
         "SUM(CASE WHEN visitor_id IN (SELECT json_extract(payload, '$.visitorId') FROM web_orders WHERE visit_day >= ?) THEN 1 ELSE 0 END) AS orderedVisitors " +
         "FROM (SELECT DISTINCT visitor_id FROM store_events WHERE event_type = 'add_to_cart' AND visit_day >= ?)", from30, from30),
-      all("SELECT day, pageviews, visitors FROM site_daily WHERE day >= ? AND day <= ? ORDER BY day", shiftDayKey(today, -14), yesterday)
+      all("SELECT day, pageviews, visitors FROM site_daily WHERE day >= ? AND day <= ? ORDER BY day", shiftDayKey(today, -14), yesterday),
+      /* آخر مشاهدة لكل منتج آخر 90 يوم: منها المنتجات النايمة في اللوحة. */
+      all("SELECT product_id AS productId, MAX(visit_day) AS lastDay, COUNT(*) AS views90 FROM product_views WHERE visit_day >= ? GROUP BY product_id", from90),
+      first("SELECT MIN(visit_day) AS since FROM product_views"),
+      all("SELECT product_id AS productId, COUNT(*) AS views FROM product_views WHERE visit_day >= ? GROUP BY product_id ORDER BY views DESC LIMIT 80", from7),
+      all("SELECT product_id AS productId, event_type AS eventType, COUNT(*) AS events FROM store_events WHERE visit_day >= ? AND product_id <> '' GROUP BY product_id, event_type", from7),
+      all("SELECT visit_day AS day, COUNT(*) AS orders FROM web_orders WHERE visit_day >= ? AND visit_day <= ? GROUP BY visit_day", from7, today)
     ]);
 
     const byDay = new Map((dailyRows || []).map(row => [String(row.day), { pageviews: num(row, "pageviews"), visitors: num(row, "visitors") }]));
@@ -5324,6 +5332,59 @@ async function handleAdminSmartNumbers(request, env) {
       bestHour: bestHour.views > 0 ? bestHour.hour : null
     };
 
+    /* أحسن منتج لبوست النهاردة وملخص الأسبوع: درجة آخر 7 أيام بنفس ترجيح
+       درجة المنتج، والمنتج اللي زياراته عليت فجأة بيكسب على طول. */
+    const weekEvents = new Map();
+    for (const row of weekEventRows || []) {
+      const id = String(row.productId);
+      if (!weekEvents.has(id)) weekEvents.set(id, { cart: 0, whatsapp: 0 });
+      const entry = weekEvents.get(id);
+      if (row.eventType === "add_to_cart") entry.cart = num(row, "events");
+      if (row.eventType === "whatsapp_order") entry.whatsapp = num(row, "events");
+    }
+    const scored7 = (weekViewRows || []).map(row => {
+      const id = String(row.productId);
+      const ev = weekEvents.get(id) || { cart: 0, whatsapp: 0 };
+      const views = num(row, "views");
+      return { productId: id, views, cart: ev.cart, whatsapp: ev.whatsapp, raw: views + ev.cart * 6 + ev.whatsapp * 10 };
+    });
+    for (const [id, ev] of weekEvents) {
+      if (!scored7.some(row => row.productId === id)) {
+        scored7.push({ productId: id, views: 0, cart: ev.cart, whatsapp: ev.whatsapp, raw: ev.cart * 6 + ev.whatsapp * 10 });
+      }
+    }
+    const maxRaw7 = Math.max(1, ...scored7.map(row => row.raw));
+    for (const row of scored7) row.score = Math.round(row.raw / maxRaw7 * 100);
+    scored7.sort((a, b) => b.score - a.score || b.views - a.views);
+    const spikeAlert = alerts.find(alert => alert.kind === "product_spike");
+    let bestPost = null;
+    if (spikeAlert) {
+      const row = scored7.find(item => item.productId === spikeAlert.productId) || scored.find(item => item.productId === spikeAlert.productId);
+      bestPost = { productId: spikeAlert.productId, reason: "spike", todayViews: spikeAlert.todayViews,
+        views7: row ? row.views : spikeAlert.todayViews, whatsapp7: row ? row.whatsapp : 0, cart7: row ? row.cart : 0,
+        score: row ? row.score : 100 };
+    } else if (scored7.length && scored7[0].raw > 0) {
+      const top = scored7[0];
+      bestPost = { productId: top.productId, reason: top.whatsapp > 0 ? "whatsapp" : "score",
+        todayViews: 0, views7: top.views, whatsapp7: top.whatsapp, cart7: top.cart, score: top.score };
+    }
+    const ordersByDay = new Map((weekOrderDays || []).map(row => [String(row.day), num(row, "orders")]));
+    let bestDay = null;
+    for (const [day, row] of byDay) {
+      if (day < from7 || day > today) continue;
+      const candidate = { day, pageviews: row.pageviews, visitors: row.visitors, orders: ordersByDay.get(day) || 0 };
+      if (!bestDay || candidate.pageviews > bestDay.pageviews) bestDay = candidate;
+    }
+    const weeklySummary = {
+      visits7: sumDays(from7, today, "pageviews"),
+      visitors7: sumDays(from7, today, "visitors"),
+      orders7: comparisons.ordersWeek.now,
+      bestDay,
+      bestProduct: scored7.length && scored7[0].raw > 0
+        ? { productId: scored7[0].productId, score: scored7[0].score, views7: scored7[0].views, whatsapp7: scored7[0].whatsapp, cart7: scored7[0].cart }
+        : null
+    };
+
     const fresh = num(newReturning, "fresh");
     const totalVisitors = num(newReturning, "total");
     const payload = {
@@ -5361,7 +5422,13 @@ async function handleAdminSmartNumbers(request, env) {
       whatsappTop,
       abandoned,
       forecast: { visits: forecastVisits, orders: forecastOrders, bestToPost, basedOnDays: last7Full.length },
-      dailyReport
+      dailyReport,
+      bestPost,
+      weeklySummary,
+      lastViews: (lastViewRows || []).map(row => ({
+        productId: String(row.productId), lastDay: String(row.lastDay || ""), views90: num(row, "views90")
+      })),
+      viewsSince: String((viewsSince && viewsSince.since) || "")
     };
     await panelCacheWrite(db, cacheKey, payload, 120 * 1000);
     return json(payload);
@@ -5369,6 +5436,34 @@ async function handleAdminSmartNumbers(request, env) {
     console.error("Admin smart numbers failed:", safeErrorMessage(error));
     return json({ error: "تعذر تحميل الأرقام الذكية حاليًا." }, 503);
   }
+}
+
+/* منتج زياراته عليت فجأة النهاردة (5+ و3 أضعاف معدله) يبعت تنبيه مرة واحدة
+   في اليوم على تليفون محمود بنفس OneSignal. لو مفيش مفتاح أو جهاز مفعّل،
+   sendAdminPush بترجع من غير إرسال وبيتسجل السبب في push_logs. */
+async function maybeSpikePush(env, productId, day) {
+  const db = env && env.VISITS_DB;
+  if (!db) return;
+  const row = await db.prepare(
+    "SELECT SUM(CASE WHEN visit_day = ? THEN 1 ELSE 0 END) AS todayViews, " +
+    "SUM(CASE WHEN visit_day < ? THEN 1 ELSE 0 END) / 7.0 AS avgPrev " +
+    "FROM product_views WHERE product_id = ? AND visit_day >= ?"
+  ).bind(day, day, productId, shiftDayKey(day, -7)).first();
+  const todayViews = Number(row && row.todayViews) || 0;
+  const avgPrev = Number(row && row.avgPrev) || 0;
+  if (todayViews < 5 || todayViews < 3 * Math.max(avgPrev, 1)) return;
+  await ensurePushState(env);
+  const marker = await db.prepare(
+    "INSERT OR IGNORE INTO push_state(key, last_sent_at, pending) VALUES(?, 0, 0)"
+  ).bind("spike:" + productId + ":" + day).run();
+  if (marker.meta && marker.meta.changes === 0) return;
+  const code = /^\d+$/.test(productId) ? "DL" + productId.padStart(8, "0") : productId;
+  await sendAdminPush(env, {
+    title: "\u{1F525} منتج زياراته عليت فجأة",
+    body: "المنتج " + code + " اتشاف " + todayViews + " مرة النهاردة، أعلى بكتير من معدله. افتح الأرقام وشوفه.",
+    url: SITE + "/admin#numbers",
+    data: { kind: "product_spike", productId }
+  });
 }
 
 let productViewsReady = false;
@@ -5413,9 +5508,14 @@ async function handleProductViewCount(request, env) {
       }).formatToParts(new Date());
       const part = type => parts.find(item => item.type === type).value;
       const day = part("year") + "-" + part("month") + "-" + part("day");
-      await env.VISITS_DB.prepare(
+      const inserted = await env.VISITS_DB.prepare(
         "INSERT OR IGNORE INTO product_views (visitor_id, product_id, visit_day, created_at) VALUES (?, ?, ?, ?)"
       ).bind(visitorId, productId, day, new Date().toISOString()).run();
+      /* تنبيه التليفون لو زيارات منتج عليت فجأة: مرة واحدة في اليوم لكل منتج،
+         بنفس بنية OneSignal بتاعة تنبيه الطلب الجديد. الفشل هنا ما يوقعش المشاهدة. */
+      if (inserted.meta && inserted.meta.changes > 0) {
+        try { await maybeSpikePush(env, productId, day); } catch (_) {}
+      }
       const row = await env.VISITS_DB.prepare(
         "SELECT COUNT(*) AS count FROM product_views WHERE product_id = ?"
       ).bind(productId).first();

@@ -80,12 +80,14 @@
       ".review-price-box{margin:10px 0;padding:12px;border-radius:14px;background:#fff7e8;border:1px solid #f0dfbd;color:#5f4700;font-size:12.5px;font-weight:700;line-height:1.65}",
       ".review-price-box b{color:#141414}",
       ".review-price-box .btn{margin-top:9px;background:#fff;color:#a10c17;border:1px solid #e7b8bb}",
-      ".review-price-box small{display:block;margin-top:7px;color:#7a6428;font-weight:600}"
+      ".review-price-box small{display:block;margin-top:7px;color:#7a6428;font-weight:600}",
+      ".suggested-apply{display:inline-flex;align-items:center;gap:4px;margin-inline-start:auto;padding:5px 10px;border-radius:999px;background:#a10c17;color:#fff;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap}",
+      ".suggested-apply:active{transform:scale(.97)}"
     ].join("\n");
     document.head.appendChild(style);
   }
 
-  function lineHtml(review) {
+  function lineHtml(review, id, inquiry) {
     if (!state.ready) {
       return '<span>' + t("سعر المراجعة بيتحمّل…", "Loading review price…") + "</span>";
     }
@@ -99,7 +101,12 @@
       '<b>' + money(review.cost) + ' ' + t("ج.م", "EGP") + '</b>' +
       '<span>' + t("المقترح", "Suggested") + '</span>' +
       '<b>' + money(review.suggested) + ' ' + t("ج.م", "EGP") + '</b>' +
-      '<span class="review-source">' + review.source + "</span>";
+      '<span class="review-source">' + review.source + "</span>" +
+      (inquiry
+        ? '<span class="suggested-apply" role="button" tabindex="0" data-apply-suggested="' + id +
+          '" data-value="' + review.suggested + '">' +
+          t("سجّل المقترح ", "Save suggested ") + money(review.suggested) + " " + t("ج.م", "EGP") + "</span>"
+        : "");
   }
 
   function decorateCards() {
@@ -117,11 +124,12 @@
         else body.appendChild(line);
       }
       var review = reviewFor(id);
-      var signature = [lang(), state.ready, state.error, review ? review.cost + ":" + review.suggested + ":" + review.source : "none"].join("|");
+      var inquiry = !!card.querySelector(".pprice.inq");
+      var signature = [lang(), state.ready, state.error, inquiry ? "inq" : "priced", review ? review.cost + ":" + review.suggested + ":" + review.source : "none"].join("|");
       if (line.dataset.signature !== signature) {
         line.dataset.signature = signature;
         line.classList.toggle("missing", state.ready && !state.error && !review);
-        line.innerHTML = lineHtml(review);
+        line.innerHTML = lineHtml(review, id, inquiry);
       }
     });
   }
@@ -252,6 +260,19 @@
       });
     }
   }
+
+  /* دوسة «سجّل المقترح» على كارت من غير سعر: بنبعت للوحة تفتح شيت السعر
+     مليان بالمقترح، والتأكيد الواضح بالاسم والسعر بيظهر قبل الحفظ هناك.
+     مفيش أي تسجيل تلقائي. الكارت نفسه زرار، فبنوقف الدوسة عن فتح المنتج. */
+  document.addEventListener("click", function (event) {
+    var btn = event.target && event.target.closest ? event.target.closest("[data-apply-suggested]") : null;
+    if (!btn) return;
+    event.preventDefault();
+    event.stopPropagation();
+    window.dispatchEvent(new CustomEvent("dawly-apply-suggested-price", {
+      detail: { id: btn.getAttribute("data-apply-suggested"), value: Number(btn.getAttribute("data-value")) || 0 }
+    }));
+  }, true);
 
   function render() {
     addStyles();

@@ -716,6 +716,34 @@ function brandsWithCounts() {
   return Array.from(counts.values()).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "ar"));
 }
 function hasProductImage(product) { return imageFor(product) !== PLACEHOLDER; }
+
+/* منتجات نايمة: ظاهرة للعميل ومحدش شافها من 14 يوم على الأقل، أو عمرها ما
+   اتشافت من ساعة ما قياس المشاهدات بدأ من 30 يوم على الأقل. اللي قياسه لسه
+   جديد ما بيتحكمش عليه إنه نايم. */
+function sleepingProducts() {
+  const smart = state.smart;
+  if (!smart || !Array.isArray(smart.lastViews)) return null;
+  const lastById = new Map(smart.lastViews.map(row => [String(row.productId), row]));
+  const todayMs = Date.now();
+  const dayMs = 24 * 60 * 60 * 1000;
+  const sinceMs = smart.viewsSince ? new Date(smart.viewsSince + "T00:00:00").getTime() : NaN;
+  const measuringLongEnough = Number.isFinite(sinceMs) && todayMs - sinceMs >= 30 * dayMs;
+  const rows = [];
+  for (const product of state.products || []) {
+    if (!product || product.hiddenFromStore || !String(product.name || "").trim()) continue;
+    const seen = lastById.get(String(idOf(product)));
+    if (!seen) {
+      if (measuringLongEnough) rows.push({ product, lastDay: "", days: null, views90: 0 });
+      continue;
+    }
+    const lastMs = new Date(seen.lastDay + "T00:00:00").getTime();
+    if (!Number.isFinite(lastMs)) continue;
+    const days = Math.floor((todayMs - lastMs) / dayMs);
+    if (days >= 14) rows.push({ product, lastDay: seen.lastDay, days, views90: Number(seen.views90) || 0 });
+  }
+  rows.sort((a, b) => (b.days == null ? 9999 : b.days) - (a.days == null ? 9999 : a.days));
+  return rows;
+}
 function filtered() {
   const q = norm(state.q);
   const rows = state.products.filter(product => {
@@ -726,6 +754,10 @@ function filtered() {
     if (state.brand !== "all" && brandKey(product.brand) !== brandKey(state.brand)) return false;
     if (state.gap === "noprice" && priceOf(product).kind !== "inquiry") return false;
     if (state.gap === "noimage" && hasProductImage(product)) return false;
+    if (state.gap === "sleeping") {
+      const sleeping = sleepingProducts();
+      if (!sleeping || !sleeping.some(row => idOf(row.product) === idOf(product))) return false;
+    }
     if (!q) return true;
     const hay = norm([product.name, product.brand, product.cat, product.catGroup, product.barcode, product.id]
       .filter(Boolean).join(" "));
@@ -837,6 +869,25 @@ function openPriceSheet(id) {
     input.addEventListener("keydown", event => { if (event.key === "Enter") { event.preventDefault(); savePrice(id, save); } });
   }
 }
+
+/* زرار «سجّل المقترح» على كارت المنتج من غير سعر (review-prices.js): بيفتح
+   شيت السعر مليان بالمقترح ويمشي على نفس حفظ السعر، فالتأكيد الواضح بالاسم
+   والسعر بيظهر قبل أي حفظ، ومفيش تسجيل تلقائي. */
+window.addEventListener("dawly-apply-suggested-price", event => {
+  const detail = (event && event.detail) || {};
+  const id = String(detail.id || "");
+  const value = Math.round(Number(detail.value) || 0);
+  const product = state.products.find(item => idOf(item) === id);
+  if (!product || !(value > 0)) return;
+  openPriceSheet(id);
+  const input = document.getElementById("psheetPrice");
+  const save = document.querySelector("[data-price-save]");
+  if (!input || !save) return;
+  delete input.dataset.inquiry;
+  input.value = String(value);
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+  savePrice(id, save);
+});
 
 function closePriceSheet() {
   const sheet = document.getElementById("priceSheet");
@@ -1066,6 +1117,7 @@ function productsScreen() {
       '<button class="chip' + (state.gap === "all" ? " is-on" : "") + '" type="button" data-gap="all">كل المنتجات</button>' +
       '<button class="chip' + (state.gap === "noprice" ? " is-on" : "") + '" type="button" data-gap="noprice">من غير سعر <b>' + state.products.filter(item => priceOf(item).kind === "inquiry").length + "</b></button>" +
       '<button class="chip' + (state.gap === "noimage" ? " is-on" : "") + '" type="button" data-gap="noimage">من غير صورة <b>' + state.products.filter(item => !hasProductImage(item)).length + "</b></button>" +
+      (sleepingProducts() ? '<button class="chip' + (state.gap === "sleeping" ? " is-on" : "") + '" type="button" data-gap="sleeping">نايمة <b>' + sleepingProducts().length + "</b></button>" : "") +
     "</div>" +
     '<div class="listmeta"><span>' + meta + '</span><label class="sortline">ترتيب <select id="productSort">' +
       '<option value="name"' + (state.sort === "name" ? " selected" : "") + '>الاسم</option>' +
@@ -5080,6 +5132,19 @@ function startLiveTimer() {
     } catch (_) {}
   }, 60000);
 }
+/* أهم خطوة الأسبوع الجاي من بيانات حقيقية: أسعار ناقصة الأول، بعدها نايمة،
+   بعدها نشر الأقوى. */
+function weeklyNextStep(sleeping) {
+  const noPrice = (state.products || []).filter(item => !item.hiddenFromStore && priceOf(item).kind === "inquiry").length;
+  if (noPrice) return "سجّل أسعار المنتجات اللي من غير سعر، أولهم اللي الناس بتشوفه كتير.";
+  if (sleeping && sleeping.length) return "انشر المنتجات النايمة واحد واحد أو غيّر صورهم.";
+  const bp = (state.smart || {}).bestPost;
+  if (bp) {
+    const product = (state.products || []).find(item => idOf(item) === String(bp.productId));
+    if (product) return "كمل نشر على «" + String(product.name).slice(0, 40) + "» وهو الأقوى دلوقتي.";
+  }
+  return "كمل نشر منتجات الأسبوع في وقت الذروة.";
+}
 function smartBlocks() {
   startLiveTimer();
   const smart = state.smart;
@@ -5225,8 +5290,40 @@ function smartBlocks() {
         }).join("") + '</div><p class="hint">الأحمر الأقوى اهتمامًا آخر 30 يوم، والباهت هو القسم النايم اللي محتاج بوستات.</p>'
       : '<p class="hint">لسه مفيش مشاهدات كفاية لرسم الخريطة.</p>') + "</div>";
 
-  return liveBlock + durationBlock + scoreBlock + waBlock + missBlock + abandonedBlock + forecastBlock + heatBlock +
-    newReturningBlock + funnelBlock + hoursBlock + viewedBlock + compareBlock;
+  const bp = smart.bestPost || null;
+  const bestPostBlock = '<div class="card-block" id="stat-best-post"><h2>أحسن منتج لبوست النهاردة</h2>' +
+    (bp ? '<p class="smart-best"><b>' + esc(productName(bp.productId)) + "</b></p>" +
+      '<p class="hint">' + (bp.reason === "spike"
+        ? "زياراته عليت فجأة النهاردة (" + money(bp.todayViews) + " مشاهدة)، فانشره وهو سخن."
+        : bp.reason === "whatsapp"
+          ? "أقوى منتج آخر 7 أيام وبيخلي الناس تكلمك واتساب (" + money(bp.whatsapp7) + " ضغطة و" + money(bp.views7) + " مشاهدة)."
+          : "أقوى منتج آخر 7 أيام بدرجة " + money(bp.score) + " من 100 (" + money(bp.views7) + " مشاهدة).") + "</p>"
+      : '<p class="hint">لسه مفيش نشاط كفاية عشان نرشح منتج لبوست النهاردة.</p>') + "</div>";
+
+  const sleeping = sleepingProducts();
+  const sleepingRows = (sleeping || []).slice(0, 8).map(row =>
+    '<div class="lrow"><span>' + esc(String(row.product.name).slice(0, 42)) + '</span><b>' +
+    (row.days == null ? "ما اتشافش" : money(row.days) + " يوم") + '</b><small>' +
+    (row.lastDay ? "آخر مشاهدة " + esc(arabicDay(row.lastDay)) : "من ساعة ما القياس بدأ") + "</small></div>").join("");
+  const sleepingBlock = '<div class="card-block" id="stat-sleeping"><h2>منتجات نايمة</h2>' +
+    (sleeping == null
+      ? '<p class="hint">بنجمع آخر مشاهدة لكل منتج دلوقتي…</p>'
+      : sleepingRows
+        ? sleepingRows + '<p class="hint">' + money(sleeping.length) + ' منتج محدش شافه من 14 يوم على الأقل. انشرهم واحد واحد أو غيّر صورهم، وفلتر «نايمة» في المنتجات بيجمعهم لك.</p>'
+        : '<p class="hint">مفيش منتجات نايمة: كل الظاهر اتشاف قريب.</p>') + "</div>";
+
+  const wk = smart.weeklySummary || null;
+  const weeklyBlock = '<div class="card-block" id="stat-weekly"><h2>ملخص الأسبوع — آخر 7 أيام</h2>' +
+    (wk ? '<div class="metrics smart-metrics">' +
+        '<div class="metric"><span>زيارات الأسبوع</span><strong>' + money(wk.visits7) + '</strong><small>' + money(wk.visitors7) + ' زائر</small></div>' +
+        '<div class="metric"><span>طلبات الأسبوع</span><strong>' + money(wk.orders7) + '</strong><small>من الموقع</small></div></div>' +
+      (wk.bestProduct ? '<p class="smart-best">أحسن منتج: <b>' + esc(productName(wk.bestProduct.productId)) + "</b> بدرجة " + money(wk.bestProduct.score) + " (" + money(wk.bestProduct.views7) + " مشاهدة و" + money(wk.bestProduct.whatsapp7) + " واتساب).</p>" : "") +
+      (wk.bestDay ? '<p class="hint">أحسن يوم كان ' + esc(arabicDay(wk.bestDay.day)) + " بـ" + money(wk.bestDay.pageviews) + " زيارة و" + money(wk.bestDay.orders) + " طلب.</p>" : "") +
+      '<p class="hint">أهم حاجة الأسبوع الجاي: ' + esc(weeklyNextStep(sleeping)) + "</p>"
+      : '<p class="hint">لسه بنجمع بيانات الأسبوع…</p>') + "</div>";
+
+  return liveBlock + weeklyBlock + bestPostBlock + durationBlock + scoreBlock + waBlock + missBlock + abandonedBlock + forecastBlock + heatBlock +
+    sleepingBlock + newReturningBlock + funnelBlock + hoursBlock + viewedBlock + compareBlock;
 }
 
 function numbersScreen() {
@@ -5522,6 +5619,7 @@ function pushCard() {
     '<div class="codegen-row"><input class="finput" id="pushKey" type="password" placeholder="os_v2_app_…" autocomplete="off" spellcheck="false">' +
       '<button class="btn ghost" id="savePushKey" type="button">حفظ المفتاح</button></div>' +
     '<p class="hint">المفتاح ده هو اللي بيخلي الموقع يبعت الإشعار على تليفونك. مفيش حد يقدر يقراه بعد الحفظ، لا أنا ولا إنت.</p>' +
+    '<p class="hint">التنبيهات اللي بتتبعت لوحدها: طلب جديد، ومنتج زياراته عليت فجأة (مرة واحدة في اليوم لكل منتج). دي بتوصل بس لو المفتاح محفوظ وجهازك مفعّل من الزرار اللي تحت.</p>' +
     '<div class="editor-actions"><button class="btn ghost" id="testPush" type="button">إرسال إشعار تجريبي</button>' +
       '<a class="btn ghost" href="/push-optin.html" target="_blank" rel="noopener">فعّل الإشعارات على الجهاز ده</a></div>' +
     '<p class="status" id="pushResult"></p></div>';
@@ -5825,6 +5923,55 @@ function homeScreen() {
   if (numbersKnown && stats.today) suggestions.push({
     tag: "زيارات اليوم", title: money(stats.today.pageviews) + " زيارة لصفحات المنتجات النهاردة",
     text: (stats.today.visits ? money(stats.today.visits) + " زائر. " : "") + "افتح الأرقام وشوف الناس بتتفرج على إيه.", action: "numbers", btn: "افتح الأرقام" });
+  /* عميل رجع: حساب قديم (أكتر من أسبوع) ودخل تاني آخر 48 ساعة. */
+  const returning = state.customersReady && !state.customersError
+    ? (state.customers || []).filter(customer => {
+        const created = customer.createdAt && typeof customer.createdAt === "object" && customer.createdAt.seconds
+          ? customer.createdAt.seconds * 1000 : new Date(customer.createdAt).getTime();
+        const login = Number(customer.lastLoginAt) || new Date(customer.lastLoginAt).getTime();
+        return Number.isFinite(created) && Number.isFinite(login) &&
+          created < Date.now() - 7 * 24 * 60 * 60 * 1000 && login >= Date.now() - 48 * 60 * 60 * 1000;
+      }).sort((a, b) => (Number(b.lastLoginAt) || 0) - (Number(a.lastLoginAt) || 0))
+    : [];
+  if (returning.length) {
+    const customer = returning[0];
+    suggestions.push({
+      tag: "عميل رجع", title: "«" + String(customer.name || "عميل").slice(0, 30) + "» دخل الموقع تاني",
+      text: (customer.lastOrderNumber
+        ? "آخر طلب ليه " + customer.lastOrderNumber + (customer.lastOrderAt ? " يوم " + arabicDay(new Date(customer.lastOrderAt).toISOString().slice(0, 10)) : "") + ". "
+        : "لسه ما طلبش من الموقع. ") +
+        (returning.length > 1 ? "وفيه " + (returning.length - 1) + " عملاء قدام رجعوا كمان. " : "") +
+        "افتح العملاء وشوف حسابه.",
+      action: "customers", btn: "افتح العملاء" });
+  }
+  const bestPost = (state.smart || {}).bestPost;
+  if (bestPost) {
+    const product = (state.products || []).find(item => idOf(item) === String(bestPost.productId));
+    if (product) suggestions.push({
+      tag: "بوست النهاردة", title: "انشر «" + String(product.name).slice(0, 40) + "» النهاردة",
+      text: bestPost.reason === "spike"
+        ? "زياراته عليت فجأة النهاردة (" + money(bestPost.todayViews) + " مشاهدة)، فانشره وهو سخن."
+        : bestPost.reason === "whatsapp"
+          ? "أقوى منتج آخر 7 أيام وبيخلي الناس تكلمك واتساب (" + money(bestPost.whatsapp7) + " ضغطة)."
+          : "أقوى منتج آخر 7 أيام بدرجة " + money(bestPost.score) + " من 100.",
+      action: "numbers", btn: "افتح الأرقام" });
+  }
+  const sleepingNow = sleepingProducts();
+  if (sleepingNow && sleepingNow.length) suggestions.push({
+    tag: "منتجات نايمة", title: money(sleepingNow.length) + " منتج محدش شافه من زمان",
+    text: "أقدمهم «" + String(sleepingNow[0].product.name).slice(0, 40) + "». انشرهم واحد واحد أو غيّر صورهم.",
+    action: "sleeping", btn: "شوف النايمة" });
+  const weekly = (state.smart || {}).weeklySummary;
+  if (weekly && (weekly.visits7 || weekly.orders7)) {
+    const bestProduct = weekly.bestProduct
+      ? (state.products || []).find(item => idOf(item) === String(weekly.bestProduct.productId)) : null;
+    suggestions.push({
+      tag: "ملخص الأسبوع", title: "الأسبوع: " + money(weekly.visits7) + " زيارة و" + money(weekly.orders7) + " طلب",
+      text: (bestProduct ? "أحسن منتج «" + String(bestProduct.name).slice(0, 40) + "». " : "") +
+        (weekly.bestDay ? "أحسن يوم " + arabicDay(weekly.bestDay.day) + ". " : "") +
+        "أهم حاجة الأسبوع الجاي: " + weeklyNextStep(sleepingNow),
+      action: "numbers", btn: "افتح الأرقام" });
+  }
   const daily = (state.smart && state.smart.dailyReport) || null;
   if (daily && (daily.yesterdayVisits || daily.yesterdayOrders)) {
     const topProduct = daily.topProductId ? (state.products || []).find(item => idOf(item) === String(daily.topProductId)) : null;
@@ -5835,7 +5982,7 @@ function homeScreen() {
         (daily.bestHour != null ? "أحسن وقت تنشر فيه حوالين الساعة " + smartHourLabel(daily.bestHour) + "." : "افتح الأرقام وشوف التفاصيل."),
       action: "numbers", btn: "افتح الأرقام" });
   }
-  const topSuggestions = suggestions.slice(0, 3);
+  const topSuggestions = suggestions.slice(0, 4);
   const assistantReady = state.ordersReady && state.reviewsReady && state.ready;
   const speech = !assistantReady
     ? "لحظة واحدة يا محمود، بجمع أرقام المحل دلوقتي…"
@@ -6224,6 +6371,7 @@ $("#view").addEventListener("click", event => {
   if (asstAction) {
     const act = asstAction.dataset.assistantAction;
     if (act === "noprice") { state.gap = "noprice"; state.q = ""; state.listLimit = LIST_PAGE; switchTab("products"); }
+    else if (act === "sleeping") { state.gap = "sleeping"; state.q = ""; state.listLimit = LIST_PAGE; switchTab("products"); }
     else switchTab(act);
     return;
   }
