@@ -1485,3 +1485,43 @@ button.metric.metric-btn:hover{border-color:rgba(229,9,20,.7)}
 }
 .review-price-line .review-source{background:rgba(0,0,0,.35)!important;border-color:rgba(255,170,0,.45)!important;color:#ffcf87!important}
 @media(max-width:380px){.mstat strong{font-size:26px}}
+
+/* ---------- إصلاح الشريط اللي فوق على الموبايل (2026-12-29) ----------
+   زر EN بيتحقن في الشريط، فالعرض الكلي كان أكبر من شاشة الموبايل
+   وكلمة «الدولي» وزر EN وزر الموقع ركبوا على بعض. على الموبايل:
+   الاسم لوحده واضح، وزر الموقع أيقونة بس، والأزرار أصغر شوية،
+   والتبويبات بتتسحب يمين وشمال بدل ما تتزحم وتتقص. */
+#dwAdminLangBtn{
+  background:rgba(229,9,20,.18)!important;border:1px solid rgba(229,9,20,.5)!important;
+  color:#ff8f8f!important;box-shadow:0 0 14px rgba(229,9,20,.35);
+}
+@media (max-width:640px){
+  .topbar-in{gap:8px;padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top))}
+  .brandmark{flex:none;gap:6px}
+  .mark{font-size:18px;padding-inline-start:44px;white-space:nowrap}
+  .mark::before{width:36px;height:36px}
+  .mark::after{width:36px;font-size:18px}
+  .mark-sub{display:none}
+  .topbar-actions{gap:6px;flex:none;margin-inline-start:auto}
+  .storelink{width:36px;height:36px;padding:0;justify-content:center;border-radius:12px}
+  .storelink span{display:none}
+  .iconbtn{width:36px;height:36px;border-radius:12px}
+  .avatar{width:32px;height:32px;font-size:13px}
+  #dwAdminLangBtn{height:36px!important;min-width:42px!important;padding:0 9px!important}
+  .tabbar{
+    display:flex!important;overflow-x:auto;overflow-y:hidden;
+    gap:6px;padding:8px 10px;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch;
+    scroll-snap-type:x proximity;
+  }
+  .tabbar::-webkit-scrollbar{display:none}
+  .tab{flex:0 0 auto;min-width:66px;height:54px;font-size:10.5px;padding:0 8px;scroll-snap-align:start}
+  .tab span{white-space:nowrap}
+  .tab svg{width:19px;height:19px}
+}
+@media (max-width:374px){
+  .avatar,.syncedot{display:none}
+  .mark{font-size:17px;padding-inline-start:42px}
+  .mark::before{width:34px;height:34px}
+  .mark::after{width:34px}
+}
