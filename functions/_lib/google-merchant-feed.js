@@ -219,17 +219,36 @@ export function buildMerchantFeedXml(list) {
   return { xml, count: items.length };
 }
 
-export const onRequestGet = async (context) => {
+/* Answer HEAD as well as GET. Merchant Center's scheduled fetch was refused
+ * again on 2026-12-30 as an unsupported format while GET already returned
+ * valid RSS XML: a HEAD request fell through to the static 404 page
+ * (text/html), so any fetcher probing the file first saw HTML, not a feed.
+ * The content-disposition names the download google-products.xml so format
+ * detection sees an .xml file whatever URL the data source points at. */
+export const onRequest = async (context) => {
+  const method = context.request.method;
+  if (method !== "GET" && method !== "HEAD") {
+    return new Response("Method not allowed", {
+      status: 405,
+      headers: { allow: "GET, HEAD", "cache-control": "no-store" }
+    });
+  }
   const list = await loadCatalogue(context);
   const { xml, count } = buildMerchantFeedXml(list);
+  const bytes = new TextEncoder().encode(xml);
 
-  return new Response(xml, {
+  return new Response(method === "HEAD" ? null : bytes, {
     status: 200,
     headers: {
       "content-type": "application/xml; charset=utf-8",
+      "content-disposition": 'attachment; filename="google-products.xml"',
+      "content-length": String(bytes.length),
       "cache-control": "public, max-age=1800, s-maxage=3600",
       "x-robots-tag": "noindex",
       "x-aldawly-feed-products": String(count)
     }
   });
 };
+
+export const onRequestGet = onRequest;
+export const onRequestHead = onRequest;
