@@ -952,6 +952,87 @@ function replaceMeta(html, selector, attribute, content) {
   const tag = '<meta ' + selector + '="' + attribute + '" content="' + safe + '">';
   return re.test(html) ? html.replace(re, tag) : html.replace("</head>", tag + "</head>");
 }
+
+/* Server-rendered «عادة ما يتم شراؤه معًا» links follow the same rule as the
+   page itself: manual admin picks first, otherwise the same kind of tool from
+   its name — a vise links to vises and screwdrivers to screwdrivers. A broad
+   category or brand never fills the list with a distant product. */
+const SEO_SIMILAR_GROUPS = [
+  ["vise", ["منجلة", "منجله", "ملزمة ترابيزة", "ملزمه ترابيزه", "ملزمة زهر", "ملزمه زهر", "ملزمة مثقاب", "ملزمه مثقاب"]],
+  ["screwdriver_bit", ["لقم مفكات", "لقم مفك", "لقمة مفك", "لقمه مفك", "بتات مفكات"]],
+  ["screwdriver", ["مفكات", "مفك"]],
+  ["temperature", ["قياس الحرارة", "قياس الحراره", "حرارة عن بعد", "حراره عن بعد"]],
+  ["socket", ["سوكيت إمباكت", "سوكيت امباكت", "مفاتيح إمباكت", "مفاتيح امباكت", "سوكيت", "طقم لقم", "لقم صواميل"]],
+  ["impact", ["مفتاح صدمات", "إمباكت", "امباكت"]],
+  ["dispensing_gun", ["مسدس سيليكون", "مسدس مواد لاصقة", "مسدس هواء احترافي للمواد اللاصقة"]],
+  ["rivet_pliers", ["بنسة برشام", "بنسه برشام", "كماشة برشام", "كماشه برشام"]],
+  ["crimp_pliers", ["بنسة كبس", "بنسه كبس", "كماشة كبس", "كماشه كبس"]],
+  ["pipe_crimp", ["أداة كبس مواسير", "اداة كبس مواسير", "مكبس مواسير"]],
+  ["hex_key", ["مفاتيح ألن", "مفاتيح الن", "مفتاح ألن", "مفتاح الن"]],
+  ["combination_wrench", ["مفاتيح بلدي", "مفاتيح مشرشر", "مفتاح بلدي", "مفتاح مشرشر"]],
+  ["torque", ["مفتاح عزم", "يد سيستم عزم", "عزم"]],
+  ["ratchet", ["راشيت", "راتشيت", "يد سيستم", "يد سستيم"]],
+  ["pipe_cutter", ["قاطع مواسير", "قاطعة مواسير", "مقص مواسير", "قاطع انابيب", "قاطعة الأنابيب"]],
+  ["hole_saw", ["hole saw", "قاطع فتحات"]],
+  ["drill_bit", ["بنط", "ريش تخريم"]],
+  ["disc", ["قرص قطع", "اسطوانة قطع", "اسطوانه قطع"]],
+  ["laser", ["متر الليزر", "متر ليزر", "ليزر"]],
+  ["level", ["ميزان مياه", "ميزان ديجيتال", "ميزان"]],
+  ["tape_measure", ["شريط قياس", "متر قياس"]],
+  ["caliper", ["بوكليز", "قدمة", "قدمه"]],
+  ["pliers", ["بنسة", "بنسه", "كماشة", "كماشه"]],
+  ["hammer", ["شاكوش", "مطرقة", "مطرقه"]],
+  ["bag", ["شنطة", "شنطه"]],
+  ["trolley", ["ترولي عدة", "ترولي عده"]]
+];
+function seoNormalizeName(value) {
+  return String(value == null ? "" : value)
+    .replace(/[ً-ٰٟـ]/g, "")
+    .replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه")
+    .replace(/(^|\s)ال(?=[^\s]{3,})/g, "$1")
+    .replace(/\s+/g, " ").toLowerCase();
+}
+function seoSimilarFamily(product) {
+  const name = seoNormalizeName(product && product.name);
+  for (const [family, words] of SEO_SIMILAR_GROUPS) {
+    if (words.some(word => name.indexOf(seoNormalizeName(word)) !== -1)) return family;
+  }
+  return "";
+}
+function seoBoughtTogether(products, product) {
+  const visible = (Array.isArray(products) ? products : []).filter(item =>
+    item && String(item.id) !== String(product.id) && item.hiddenFromStore !== true &&
+    String(item.availability || "available") !== "unavailable");
+  const manualIds = Array.isArray(product.boughtWith) ? product.boughtWith.map(String) : [];
+  const manual = manualIds.map(id => visible.find(item => String(item.id) === id)).filter(Boolean).slice(0, 2);
+  if (manual.length) return manual;
+  const family = seoSimilarFamily(product);
+  if (!family) return [];
+  const families = family === "screwdriver" ? ["screwdriver", "screwdriver_bit"]
+    : family === "screwdriver_bit" ? ["screwdriver_bit", "screwdriver"] : [family];
+  const seenNames = new Set([seoNormalizeName(product.name)]);
+  return visible
+    .map(item => {
+      let rank = families.indexOf(seoSimilarFamily(item));
+      if (family === "screwdriver" && rank === 0) {
+        const name = seoNormalizeName(item.name);
+        if (name.indexOf("مفكات") === -1) rank += 0.4;
+        if (/دريل|عزم|كلبسات/.test(name)) rank += 0.5;
+      }
+      return {item, rank};
+    })
+    .filter(entry => entry.rank !== -1)
+    .sort((a, b) => a.rank - b.rank)
+    .map(entry => entry.item)
+    .filter(item => {
+      const key = seoNormalizeName(item.name);
+      if (seenNames.has(key)) return false;
+      seenNames.add(key);
+      return true;
+    })
+    .slice(0, 4);
+}
+
 function renderProductPage(template, product, socialImage, related) {
   const name = String(product.name || "منتج من الدولي").trim();
   const description = String(product.desc || product.specs || "تفاصيل المنتج ومواصفاته من متجر الدولي — عدد أصلية ومستوردة.").trim().slice(0, 300);
@@ -1027,7 +1108,7 @@ function renderProductPage(template, product, socialImage, related) {
     "<p><strong>" + esc(priceText) + "</strong></p>" +
     '<p><a href="https://wa.me/201024787222?text=' + waText + '">اطلب أو استفسر على واتساب 01024787222</a></p>' +
     '<p><a href="' + SITE + '/products">كل منتجات الدولي</a> · <a href="' + SITE + '/brands">الماركات الأصلية</a> · <a href="' + SITE + '/home.html">الرئيسية</a></p>' +
-    (relatedLinks ? "<h2>منتجات قريبة من الدولي</h2><ul>" + relatedLinks + "</ul>" : "") +
+    (relatedLinks ? "<h2>عادة ما يتم شراؤه معًا</h2><ul>" + relatedLinks + "</ul>" : "") +
     "</article>";
   if (/<section id="productDetail"[^>]*>[\s\S]*?<\/section>/.test(html)) {
     html = html.replace(/(<section id="productDetail"[^>]*>)[\s\S]*?(<\/section>)/, "$1" + ssr + "$2");
@@ -1157,8 +1238,7 @@ async function handleProductPage(request, env) {
       }
       socialImage = {url:imageUrl, width:dimensions ? dimensions.width : 0, height:dimensions ? dimensions.height : 0};
     }
-    const related = products.filter(item => item && String(item.id) !== String(product.id) && item.hiddenFromStore !== true &&
-      ((product.cat && item.cat === product.cat) || (product.brand && item.brand === product.brand))).slice(0, 8);
+    const related = seoBoughtTogether(products, product);
     const html = renderProductPage(await assetResponse.text(), product, socialImage, related);
     const response = new Response(html, {status:200, headers:{
       "content-type":"text/html; charset=utf-8",
