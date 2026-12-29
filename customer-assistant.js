@@ -282,11 +282,11 @@
     '.daFoot{padding:10px 12px 12px;background:#101820;border-top:1px solid rgba(255,255,255,.1)}',
     '.daWa{display:block;text-align:center;margin-bottom:9px;padding:11px;border-radius:13px;background:#1f9d55;color:#fff;font-size:14px;font-weight:950;text-decoration:none}',
     '.daRow{display:flex;gap:8px}',
-    '.daRow input{flex:1;min-width:0;border:1px solid rgba(255,255,255,.18);background:#0c1219;color:#fff;border-radius:13px;padding:12px 13px;font:700 14px Tahoma,Arial,sans-serif;outline:none}',
+    '.daRow input{flex:1;min-width:0;width:100%;box-sizing:border-box;border:1px solid rgba(255,255,255,.18);background:#0c1219;color:#fff;border-radius:13px;padding:12px 13px;font:700 14px Tahoma,Arial,sans-serif;outline:none}',
     '.daRow input:focus{border-color:#c20e1c}',
     '.daRow button{flex:0 0 auto;border:0;border-radius:13px;padding:0 18px;background:linear-gradient(135deg,#c20e1c,#8f0a15);color:#fff;font:950 14px Tahoma,Arial,sans-serif;cursor:pointer}',
     '.daTyping{align-self:flex-start;color:#a9bcc9;font-size:13px;font-weight:800;padding:4px 8px}',
-    '@media(max-width:900px){#dawlyAsstBtn{bottom:96px;inset-inline-start:14px;width:54px;height:54px}',
+    '@media(max-width:900px){#dawlyAsstBtn{bottom:94px;inset-inline-start:10px;width:46px;height:46px}',
     '#dawlyAsst{bottom:160px;inset-inline-start:12px;height:min(520px,calc(100dvh - 182px))}}'
   ].join('');
   document.head.appendChild(css);
@@ -316,7 +316,7 @@
         encodeURIComponent('أهلاً الدولي، عاوز أستفسر عن منتج') + '">كلمنا واتساب ' + WA_DISPLAY + '</a>' +
       '<div class="daRow"><button type="button" id="daVoice" aria-label="اتكلم صوت" title="اتكلم صوت">🎙️</button>' +
       '<button type="button" id="daPhoto" aria-label="ابعت صورة العدة واتساب" title="مش عارف اسمها؟ ابعت صورتها">📷</button>' +
-      '<input id="daInput" type="text" placeholder="اكتب أو اتكلم… اسم عدة، مقارنة، متابعة طلب" aria-label="اكتب سؤالك">' +
+      '<input id="daInput" type="text" placeholder="اكتب اسم عدة أو سؤالك…" aria-label="اكتب سؤالك">' +
       '<button type="button" id="daSend">ابعت</button></div>' +
       '<input id="daFile" type="file" accept="image/*" hidden>' +
     '</div>';
