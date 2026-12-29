@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>معاينة أفكار لوحة إدارة الدولي</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Tahoma,Arial,sans-serif;min-height:100vh;transition:background .4s,color .4s}
+.wrap{max-width:1100px;margin:0 auto;padding:16px 14px 40px}
+.preview-tag{display:inline-block;padding:5px 14px;border-radius:99px;font-size:13px;font-weight:bold;margin-bottom:12px}
+.switcher{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:18px}
+.switcher button{padding:12px 6px;border-radius:14px;font-size:15px;font-weight:bold;cursor:pointer;font-family:inherit;border:2px solid transparent;transition:.25s}
+.switcher button small{display:block;font-weight:normal;font-size:12px;margin-top:3px;opacity:.85}
+header.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.logo{font-size:26px;font-weight:bold}.logo span{color:#e50914}
+.greet{font-size:15px;opacity:.9}
+.cmdbar{display:none;width:100%;padding:13px 16px;border-radius:14px;font-size:15px;font-family:inherit;margin-bottom:16px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.card{border-radius:18px;padding:18px 14px;transition:.3s}
+.stat .num{font-size:34px;font-weight:bold;line-height:1.1}
+.stat .lbl{font-size:14px;opacity:.85;margin-top:4px}
+.stat .delta{font-size:12px;margin-top:6px;color:#2ecc71}
+h2.sec{font-size:18px;margin:20px 0 12px}
+.tools{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.tool{text-align:center;padding:20px 8px;cursor:pointer}
+.tool .ic{font-size:30px;display:block;margin-bottom:8px}
+.tool .nm{font-size:15px;font-weight:bold}
+.tool .sub{font-size:12px;opacity:.75;margin-top:3px}
+.grid2{display:grid;grid-template-columns:1.4fr 1fr;gap:12px}
+.row{display:flex;justify-content:space-between;align-items:center;padding:11px 4px;border-bottom:1px solid rgba(128,128,128,.25);font-size:14px}
+.row:last-child{border-bottom:0}
+.badge{padding:3px 10px;border-radius:99px;font-size:12px;font-weight:bold;background:#e50914;color:#fff}
+.badge.ok{background:#1e9e57}.badge.wait{background:#e08a00}
+.alerts{display:none}
+.alert{padding:11px 12px;border-radius:12px;margin-bottom:8px;font-size:14px;background:rgba(229,9,20,.14);border:1px solid rgba(229,9,20,.45)}
+.chart{display:none;align-items:flex-end;gap:6px;height:110px;padding-top:10px}
+.chart i{flex:1;border-radius:6px 6px 0 0;background:linear-gradient(180deg,#ff4d4d,#e50914);min-height:8px}
+.note{font-size:12px;opacity:.7;margin-top:14px;text-align:center}
+/* 1 زجاجي مضيء */
+body[data-theme="1"]{background:radial-gradient(900px 500px at 85% -10%,rgba(229,9,20,.45),transparent 60%),radial-gradient(700px 500px at 0% 110%,rgba(120,0,40,.5),transparent 60%),#0b0b12;color:#fff}
+body[data-theme="1"] .card{background:rgba(255,255,255,.07);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.16);box-shadow:0 8px 32px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.2)}
+body[data-theme="1"] .stat .num{text-shadow:0 0 22px rgba(229,9,20,.8)}
+body[data-theme="1"] .preview-tag{background:rgba(229,9,20,.25);border:1px solid #e50914;color:#ffb3b3}
+body[data-theme="1"] .switcher button{background:rgba(255,255,255,.07);color:#fff;border-color:rgba(255,255,255,.15)}
+body[data-theme="1"] .switcher button.on{background:#e50914;box-shadow:0 0 24px rgba(229,9,20,.75)}
+body[data-theme="1"] .tool:hover{transform:translateY(-4px);border-color:#e50914}
+/* 2 مركز قيادة ذكي */
+body[data-theme="2"]{background:linear-gradient(160deg,#06121f,#0a1e33 55%,#06121f);color:#dff2ff}
+body[data-theme="2"] .card{background:rgba(10,40,70,.55);border:1px solid rgba(64,196,255,.35);box-shadow:0 0 18px rgba(64,196,255,.15)}
+body[data-theme="2"] .stat .num{color:#40c4ff;text-shadow:0 0 16px rgba(64,196,255,.7)}
+body[data-theme="2"] .preview-tag{background:rgba(64,196,255,.15);border:1px solid #40c4ff;color:#aee6ff}
+body[data-theme="2"] .switcher button{background:rgba(10,40,70,.6);color:#dff2ff;border-color:rgba(64,196,255,.3)}
+body[data-theme="2"] .switcher button.on{background:#0b6fa4;box-shadow:0 0 22px rgba(64,196,255,.6)}
+body[data-theme="2"] .cmdbar{display:block;background:rgba(4,20,38,.85);border:1px solid #40c4ff;color:#dff2ff}
+body[data-theme="2"] .alerts{display:block}
+body[data-theme="2"] .chart{display:flex}
+body[data-theme="2"] .tool:hover{border-color:#40c4ff;transform:translateY(-3px)}
+/* 3 فاتح مستقبلي */
+body[data-theme="3"]{background:linear-gradient(180deg,#f4f6fa,#e8ecf3);color:#17202b}
+body[data-theme="3"] .card{background:#fff;border:1px solid #e3e8f0;box-shadow:0 14px 34px rgba(23,32,43,.10);border-radius:22px}
+body[data-theme="3"] .stat .num{color:#e50914}
+body[data-theme="3"] .preview-tag{background:#ffe3e3;border:1px solid #e50914;color:#b00510}
+body[data-theme="3"] .switcher button{background:#fff;color:#17202b;border-color:#dde3ec;box-shadow:0 6px 18px rgba(23,32,43,.08)}
+body[data-theme="3"] .switcher button.on{background:#e50914;color:#fff;box-shadow:0 10px 24px rgba(229,9,20,.35)}
+body[data-theme="3"] .tool:hover{transform:translateY(-5px);box-shadow:0 20px 40px rgba(23,32,43,.14)}
+/* 4 هولوجرام */
+body[data-theme="4"]{background:#02060d;color:#bffcff;background-image:linear-gradient(rgba(0,229,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(0,229,255,.07) 1px,transparent 1px);background-size:34px 34px}
+body[data-theme="4"] .card{background:rgba(0,229,255,.05);border:1px solid rgba(0,229,255,.65);border-radius:6px;box-shadow:0 0 16px rgba(0,229,255,.35),inset 0 0 18px rgba(0,229,255,.08)}
+body[data-theme="4"] .stat .num{color:#00e5ff;text-shadow:0 0 18px #00e5ff}
+body[data-theme="4"] .logo span{color:#00e5ff;text-shadow:0 0 14px #00e5ff}
+body[data-theme="4"] .preview-tag{background:transparent;border:1px solid #00e5ff;color:#00e5ff;border-radius:6px}
+body[data-theme="4"] .switcher button{background:rgba(0,229,255,.06);color:#bffcff;border-color:rgba(0,229,255,.5);border-radius:6px}
+body[data-theme="4"] .switcher button.on{background:rgba(0,229,255,.25);box-shadow:0 0 24px rgba(0,229,255,.7)}
+body[data-theme="4"] .badge{background:transparent;border:1px solid #00e5ff;color:#00e5ff}
+body[data-theme="4"] .tool:hover{box-shadow:0 0 28px rgba(0,229,255,.65)}
+@media(max-width:760px){
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .tools{grid-template-columns:repeat(3,1fr)}
+ .grid2{grid-template-columns:1fr}
+ .switcher{grid-template-columns:repeat(2,1fr)}
+ .stat .num{font-size:28px}
+ .logo{font-size:22px}
+}
+</style>
+</head>
+<body data-theme="1">
+<div class="wrap">
+  <span class="preview-tag">👁 معاينة أفكار بس — لوحة الإدارة الحقيقية زي ما هي</span>
+  <div class="switcher" id="switcher">
+    <button data-t="1" class="on">1️⃣ زجاجي مضيء<small>غامق وتوهج أحمر</small></button>
+    <button data-t="2">2️⃣ مركز قيادة ذكي<small>رسوم وتنبيهات وبحث</small></button>
+    <button data-t="3">3️⃣ فاتح مستقبلي<small>أبيض نضيف وسهل</small></button>
+    <button data-t="4">4️⃣ هولوجرام<small>نيون وشبكة مستقبلية</small></button>
+  </div>
+
+  <header class="top">
+    <div>
+      <div class="logo">الدولي <span>ALDAWLY</span></div>
+      <div class="greet">مساء الخير يا محمود 👋 دي لوحة إدارة الدولي</div>
+    </div>
+    <div class="greet">📅 الثلاثاء 29 ديسمبر 2026</div>
+  </header>
+
+  <input class="cmdbar" placeholder="⌘ اكتب أمر أو ابحث: طلب، منتج، عميل...">
+
+  <section class="stats">
+    <div class="card stat"><div class="num">7</div><div class="lbl">طلبات جديدة</div><div class="delta">▲ 3 عن امبارح</div></div>
+    <div class="card stat"><div class="num">248</div><div class="lbl">منتج على الموقع</div><div class="delta">▲ منتج جديد الأسبوع ده</div></div>
+    <div class="card stat"><div class="num">412</div><div class="lbl">زيارة النهاردة</div><div class="delta">▲ 18٪ عن امبارح</div></div>
+    <div class="card stat"><div class="num">96</div><div class="lbl">عميل مسجل</div><div class="delta">▲ 4 عملاء جداد</div></div>
+  </section>
+
+  <div class="alerts">
+    <div class="alert">🔔 7 طلبات جديدة مستنية تأكيدك</div>
+    <div class="alert">⚠️ منتجات من غير سعر بيع متسجل — سجّل أسعارها عشان تظهر في جوجل</div>
+  </div>
+
+  <h2 class="sec">أدوات الإدارة</h2>
+  <section class="tools" id="tools"></section>
+
+  <div class="grid2">
+    <div>
+      <h2 class="sec">أحدث الطلبات</h2>
+      <div class="card">
+        <div class="row"><span>طلب #DW-1042 — عميل من القاهرة</span><span class="badge">جديد</span></div>
+        <div class="row"><span>طلب #DW-1041 — عميل من طنطا</span><span class="badge wait">مستني مقدم</span></div>
+        <div class="row"><span>طلب #DW-1040 — عميل من المنصورة</span><span class="badge ok">اتأكد</span></div>
+        <div class="row"><span>طلب #DW-1039 — عميل من إسكندرية</span><span class="badge ok">اتشحن</span></div>
+      </div>
+    </div>
+    <div>
+      <h2 class="sec">زيارات الأسبوع</h2>
+      <div class="card">
+        <div class="chart"><i style="height:35%"></i><i style="height:50%"></i><i style="height:42%"></i><i style="height:65%"></i><i style="height:58%"></i><i style="height:82%"></i><i style="height:100%"></i></div>
+        <div class="row"><span>أكتر منتج اتشاف النهاردة</span><b>طقم لقم WÜRTH</b></div>
+        <div class="row"><span>طلبات الأسبوع</span><b>31 طلب</b></div>
+        <div class="row"><span>عملاء جداد الأسبوع</span><b>14 عميل</b></div>
+      </div>
+    </div>
+  </div>
+
+  <p class="note">الأرقام اللي في الصفحة دي توضيحية للمعاينة بس، مش أرقام حقيقية. اختار الفكرة اللي تعجبك برقمها.</p>
+</div>
+<script>
+var TOOLS=[
+ ['🏠','الرئيسية','نظرة عامة'],['🧰','المنتجات','248 منتج'],['📦','الطلبات','7 جداد'],
+ ['👥','العملاء','96 عميل'],['🏷️','العروض','عروض الأسبوع'],['％','الخصومات','كوبونات'],
+ ['🛒','السلة','طلبات السلة'],['⭐','التقييمات','آراء العملاء'],['📊','الأرقام','زيارات ومبيعات'],
+ ['💰','التكاليف','أسعار المراجعة']
+];
+document.getElementById('tools').innerHTML=TOOLS.map(function(t){
+ return '<div class="card tool"><span class="ic">'+t[0]+'</span><div class="nm">'+t[1]+'</div><div class="sub">'+t[2]+'</div></div>';
+}).join('');
+var btns=document.querySelectorAll('#switcher button');
+function setTheme(n){
+ document.body.dataset.theme=n;
+ btns.forEach(function(b){b.classList.toggle('on',b.dataset.t===String(n));});
+ location.hash='idea'+n;
+}
+btns.forEach(function(b){b.onclick=function(){setTheme(b.dataset.t);};});
+var m=location.hash.match(/idea([1-4])/);
+if(m)setTheme(m[1]);
+</script>
+</body>
+</html>
