@@ -1586,3 +1586,93 @@ button.metric.metric-btn:hover{border-color:rgba(229,9,20,.7)}
   .asst-core{inset:11px}
   .asst-ask button{padding:12px 18px}
 }
+
+/* ---------- تظبيط شكل اللوحة كلها (2026-12-29) ----------
+   محمود طلب شكل اللوحة يتظبط وخصوصًا تبويب عروض الأسبوع، على نفس
+   مستوى الزجاجي المضيء ومساعد المحل. شكل بس، الوظائف زي ما هي. */
+/* عنوان كل تبويب: بانر زجاجي بخط ملون فوق زي المساعد */
+.screen-head{
+  position:relative;overflow:hidden;border-radius:24px;
+  padding:20px 18px 16px;margin-bottom:14px;
+  background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.04));
+  border:1px solid rgba(255,255,255,.14);
+  box-shadow:0 18px 44px rgba(0,0,0,.4),0 0 32px rgba(229,9,20,.1);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+}
+.screen-head:before{content:"";position:absolute;inset:0 0 auto;height:5px;
+  background:linear-gradient(90deg,#e50914,#ff7a45,#ffd166,#3b2bd6)}
+.screen-head h1{font-size:clamp(21px,4.6vw,27px);text-shadow:0 0 24px rgba(229,9,20,.45)}
+.screen-head p{color:#c4c4d4;font-size:13px;line-height:1.8}
+/* كروت عامة في كل التبويبات */
+.card-block{border-radius:22px;padding:16px}
+.card-block h2{font-size:15.5px}
+.pcard,.ocard,.rcard{border-radius:20px}
+.pthumb{background:#fff;border-radius:14px;object-fit:contain;padding:4px}
+.pname{color:#fff}
+.pprice{color:#fff}
+.tag{border-radius:999px;padding:3px 9px}
+.empty{border-radius:22px;background:rgba(255,255,255,.05);border:1px dashed rgba(255,255,255,.22)}
+.metric{border-radius:20px;padding:16px}
+.drow img{background:#fff;border-radius:11px;padding:3px}
+.drow,.lrow{padding:10px 6px;border-radius:12px}
+.chip{border-radius:999px}
+.search{border-radius:999px}
+.btn{border-radius:14px}
+.finput{border-radius:14px}
+/* تبويب عروض الأسبوع: كروت منتجات حديثة بالختم الدائري الدوّار */
+.offer-admin-note{
+  border-color:rgba(229,9,20,.45);
+  background:linear-gradient(180deg,rgba(229,9,20,.14),rgba(255,255,255,.05));
+}
+.offer-admin-note h2{color:#ffb3b3}
+.offer-admin-note .linklike{font-weight:800}
+.offer-admin-list{gap:14px}
+.offer-admin-wrap .pcard{
+  grid-template-columns:1fr;align-items:stretch;gap:0;padding:0;overflow:hidden;
+  border-radius:24px;text-align:start;
+}
+.offer-admin-wrap .pthumb{
+  width:100%;height:190px;border:0;border-radius:0;padding:14px;background:#fff;
+}
+.offer-admin-wrap .pbody{padding:14px 16px 16px}
+.offer-admin-wrap .pname{font-size:15.5px;min-height:calc(15.5px*1.4*2)}
+.offer-admin-wrap .pchev{display:none}
+.offer-admin-wrap .pprice.inq{
+  color:#ffb3b3;background:rgba(229,9,20,.2);border:1px solid rgba(229,9,20,.5);
+  padding:4px 12px;border-radius:999px;font-size:12.5px;
+}
+.offer-admin-stamp{
+  position:absolute;top:12px;inset-inline-start:12px;z-index:2;
+  width:66px;height:66px;border-radius:50%;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+  background:radial-gradient(circle at 35% 30%,#ff4d4d,#e50914 55%,#b00510);
+  color:#fff;box-shadow:0 10px 26px rgba(229,9,20,.55);
+  transform:rotate(-8deg);pointer-events:none;
+}
+.offer-admin-stamp:before{
+  content:"";position:absolute;inset:4px;border-radius:50%;
+  border:2px dashed rgba(255,255,255,.85);
+  animation:offerStampSpin 14s linear infinite;
+}
+.offer-admin-stamp b{font-size:13px;font-weight:900;letter-spacing:.06em;line-height:1}
+.offer-admin-stamp small{font-size:11px;font-weight:800;opacity:.9;line-height:1.2}
+@keyframes offerStampSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.offer-admin-stamp:before{animation:none}}
+@media(min-width:760px){
+  .offer-admin-list{grid-template-columns:1fr 1fr 1fr}
+  .offer-admin-wrap .pthumb{height:200px}
+}
+@media(max-width:480px){
+  .screen-head{padding:18px 16px 14px;border-radius:20px}
+  .offer-admin-wrap .pthumb{height:170px}
+  .offer-admin-stamp{width:58px;height:58px}
+  .offer-admin-stamp b{font-size:11.5px}
+}
+@media(max-width:759px){
+  .offer-admin-list{grid-template-columns:1fr 1fr;gap:10px}
+  .offer-admin-wrap .pthumb{height:128px;padding:10px}
+  .offer-admin-wrap .pbody{padding:10px 12px 12px}
+  .offer-admin-wrap .pname{font-size:13px;min-height:calc(13px*1.4*2)}
+  .offer-admin-wrap .ptags{max-height:none}
+  .offer-admin-wrap .tag{max-width:100%}
+}

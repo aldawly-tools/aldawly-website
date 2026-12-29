@@ -5699,7 +5699,8 @@ function offersScreen() {
     if (String(product.brand || "").trim()) tags.push('<span class="tag brand">' + esc(String(product.brand).trim()) + "</span>");
     if (String(product.catGroup || "").trim()) tags.push('<span class="tag">' + esc(String(product.catGroup).trim()) + "</span>");
     if (String(product.barcode || "").trim()) tags.push('<span class="tag" dir="ltr">' + esc(String(product.barcode).trim()) + "</span>");
-    return '<div class="pcard-wrap offer-admin-wrap"><span class="offer-admin-badge">OFFER ' + (i + 1) + "</span>" +
+    else if (/^\d+$/.test(String(product.id))) tags.push('<span class="tag" dir="ltr">DL' + String(product.id).padStart(8, "0") + "</span>");
+    return '<div class="pcard-wrap offer-admin-wrap"><span class="offer-admin-stamp"><b>OFFER</b><small>' + (i + 1) + "</small></span>" +
       '<button class="pcard" type="button" data-edit="' + esc(idOf(product)) + '">' +
       '<img class="pthumb" src="' + esc(thumbFor(product) || imageFor(product)) + '" data-full="' + esc(imageFor(product)) + '" alt="" loading="lazy" decoding="async" onerror="if(this.dataset.full&&this.src.indexOf(this.dataset.full)<0){this.src=this.dataset.full}else{this.onerror=null;this.src=\'' + PLACEHOLDER + '\'}">' +
       '<div class="pbody"><div class="pname">' + esc(panelProductName(product.name)) + "</div>" +
@@ -5708,9 +5709,9 @@ function offersScreen() {
       '</div><span class="pchev" aria-hidden="true">›</span></button></div>';
   }).join("");
   return '<section class="wrap">' + head +
-    '<div class="card-block offer-admin-note"><h2>دي نفس عروض المعاينة</h2>' +
+    '<div class="card-block offer-admin-note"><h2>عروض الأسبوع ده</h2>' +
     '<p class="hint">اضغط على أي منتج عشان تعدّله. سعر العرض بيتأكد على واتساب، ومقدم تأكيد الطلب 300 جنيه والباقي عند الاستلام.</p>' +
-    '<p class="hint"><a class="linklike" href="/modern-preview.html#/offers" target="_blank" rel="noopener">شوف عروض الأسبوع زي العميل</a></p></div>' +
+    '<p class="hint"><a class="linklike" href="/home.html#/offers" target="_blank" rel="noopener">شوف عروض الأسبوع زي العميل</a></p></div>' +
     '<div class="plist offer-admin-list">' + rows + "</div></section>";
 }
 
