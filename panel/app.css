@@ -1855,3 +1855,28 @@ button.metric.metric-btn:hover{border-color:rgba(178,58,58,.6)}
 .offer-left{color:#7fc9a3;font-weight:800;margin:4px 0}
 .offer-rowbtns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .offer-edit[hidden]{display:none}
+
+/* شاشات التعديل المنبثقة (العرض/السعر/التحويل/السوق): خلفية معتمة تمامًا (2026-12-30)
+   الثيم الزجاجي خلّى --card شفافة، فشاشة تعديل العرض بقت شفافة والكلام اللي
+   وراها راكب فوق الخانات على الكمبيوتر. الشاشة المنبثقة لازم تبقى صلبة. */
+.psheet-backdrop{background:rgba(5,5,9,.82);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);padding:18px 14px}
+.psheet{background:#1c1c24;border:1px solid rgba(255,255,255,.22);color:#fff;box-shadow:0 24px 70px rgba(0,0,0,.75);width:min(520px,100%);max-height:calc(100vh - 36px);max-height:calc(100dvh - 36px);padding:20px 20px calc(20px + env(safe-area-inset-bottom,0px))}
+.psheet-head b{font-size:17px;color:#fff}
+.psheet-x{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.20);border-radius:10px;color:#fff;width:36px;height:36px;font-size:15px}
+.psheet-name{font-size:15px;line-height:1.6;color:#fff;margin-bottom:10px}
+.psheet .flabel{display:block;font-size:13.5px;font-weight:800;color:#e8e8f0;margin:14px 0 7px}
+.psheet .finput{display:block;width:100%;margin:7px 0 0;background:#101016;border:1.5px solid rgba(255,255,255,.28);color:#fff;font-size:16px;padding:13px 14px;border-radius:13px}
+.psheet .finput:focus{border-color:#c05a5a;box-shadow:0 0 0 4px rgba(178,58,58,.25);outline:none}
+.psheet .finput[readonly]{background:#26262f;color:#ffd9d9;font-weight:900}
+.psheet select.finput option{color:#141414;background:#fff}
+.psheet .offer-chips{gap:9px;margin:4px 0 6px}
+.psheet .offer-chips button{flex:1 1 auto;background:#101016;border:1.5px solid rgba(255,255,255,.30);color:#fff;padding:13px 10px;font-size:15.5px}
+.psheet .offer-chips button.on{background:#fff;color:#141414;border-color:#fff}
+.psheet .hint{color:#c9c9d6;line-height:1.7;margin:10px 0 0}
+.psheet-actions{margin-top:16px}
+.psheet-actions .btn.primary{width:100%;padding:15px;font-size:16px}
+@media(max-width:700px){
+  .psheet-backdrop{padding:0;align-items:flex-end}
+  .psheet{width:100%;max-height:94dvh;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px))}
+  .psheet .offer-chips button{flex:1 1 40%}
+}
