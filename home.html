@@ -1483,5 +1483,35 @@ html,body{overflow-x:hidden!important;max-width:100%}
  },450);
 })();
 </script>
-<script src="/session-analytics.js?v=smart2" defer></script><script src="/customer-assistant.js?v=assistant4" defer></script><script src="/scroll-bars.js?v=glasspill1" defer></script><script src="/site-extras.js?v=six6" defer></script><script src="/product-interest.js?v=interest1" defer></script></body>
+<script src="/session-analytics.js?v=smart2" defer></script><script src="/customer-assistant.js?v=assistant4" defer></script><script src="/scroll-bars.js?v=glasspill1" defer></script><script src="/site-extras.js?v=six6" defer></script><script src="/product-interest.js?v=interest1" defer></script><script>(function(){try{if(!("serviceWorker" in navigator))return;var hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.register("/service-worker.js",{updateViaCache:"none"}).then(function(reg){return reg.update();}).catch(function(){});if(hadController){navigator.serviceWorker.addEventListener("controllerchange",function(){try{if(sessionStorage.getItem("aldawly-sw-reloaded")==="1")return;sessionStorage.setItem("aldawly-sw-reloaded","1");}catch(_){}location.reload();});}}catch(_){}})();</script><style id="aldawly-clean-shape">
+/* Clean shape only: bigger product images, lighter colours, wider spacing,
+   clearer section titles, uniform cart/WhatsApp buttons. No new elements. */
+body{background:linear-gradient(180deg,#fdfcfa,#f7f5f1 46%,#f2f6f6)}
+.top{background:#ffffff;box-shadow:0 4px 18px #1018200d}
+.secHead{margin:64px 0 18px}
+.secHead h2{font-size:clamp(32px,4vw,48px);letter-spacing:0}
+.pgrid{gap:22px}
+.hscroll{gap:20px}
+.pcard{border-radius:24px;border:1px solid #1018200f;box-shadow:0 10px 28px #1018200a}
+.pcard:hover{transform:translateY(-4px);box-shadow:0 20px 42px #10182014}
+.pimg{background:#ffffff}
+.pimg img{padding:2px}
+.pbody{padding:16px 18px 18px;gap:6px}
+.pname{font-size:17px;min-height:53px}
+.add{min-height:48px;border-radius:14px;display:grid;place-items:center}
+.ask{width:48px;min-height:48px;border-radius:14px}
+.more:hover{background:#101820;color:#fff}
+.card:hover .go{background:#101820}
+@media(max-width:640px){
+ .pgrid{gap:14px}
+ .hscroll{gap:14px}
+ .secHead{margin:44px 0 14px}
+ .pimg img{padding:2px}
+ .pbody{padding:13px 14px 15px}
+ .pname{font-size:14.5px;min-height:45px}
+ .add{min-height:46px;font-size:13.5px}
+ .ask{width:46px;min-height:46px}
+}
+</style>
+</body>
 </html>
