@@ -1,5 +1,24 @@
 /* prices: one shared rule, see price-format.js - whole pounds, no fractions */
 var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberFormat(l || "en-US", { maximumFractionDigits: 0 }).format(Math.round(Number(n) || 0)); }, after: function (b, p) { var q = Math.max(0, Math.min(90, Number(p) || 0)); return q ? Math.round(Number(b) * (1 - q / 100)) : Number(b); } };
+
+/* فيديو المنتج وهو شغال (زي المعاينة المعتمدة): صورة مصغرة وزرار تشغيل كبير
+   ووسم «شوفه وهو شغال»، ومفيش iframe بيتحمّل غير بدوسة العميل. */
+(function () {
+  if (document.getElementById("dawly-product-video-facade")) return;
+  var st = document.createElement("style"); st.id = "dawly-product-video-facade";
+  st.textContent = "#productDetail .detail-video{margin:18px auto 0;max-width:900px}"
+    + "#productDetail .detail-video-facade{position:relative;display:block;width:100%;aspect-ratio:16/9;border:0;padding:0;border-radius:18px;overflow:hidden;background:#101820;cursor:pointer;font:inherit;text-decoration:none}"
+    + "#productDetail .detail-video-facade img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.88}"
+    + "#productDetail .detail-video-frame{position:relative;display:block;width:100%;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#101820}"
+    + "#productDetail .detail-video-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}"
+    + "#productDetail .detail-video-play{position:absolute;inset:0;display:grid;place-items:center}"
+    + "#productDetail .detail-video-play i{width:72px;height:72px;border-radius:50%;background:#e30613;color:#fff;display:grid;place-items:center;font-size:30px;font-style:normal;padding-inline-start:5px;box-shadow:0 8px 26px rgba(0,0,0,.4)}"
+    + "#productDetail .detail-video-label{position:absolute;bottom:12px;inset-inline-start:12px;background:rgba(16,24,32,.88);color:#fff;border-radius:999px;padding:5px 14px;font-size:13.5px;font-weight:900}"
+    + "#productDetail .detail-video-title{font-size:13.5px;color:#68717b;font-weight:700;margin:10px 2px 0;line-height:1.7}"
+    + "#productDetail .detail-video-wa{display:block;width:100%;text-align:center;background:#1faa55;color:#fff;border:0;cursor:pointer;font:inherit;font-weight:900;font-size:17px;border-radius:14px;padding:13px 16px;margin-top:12px}"
+    + "@media(max-width:520px){#productDetail .detail-video-play i{width:64px;height:64px}}";
+  (document.head || document.documentElement).appendChild(st);
+})();
 /* ===== deep-dive product presentation (added by the restyle, self-contained) =====
    Injected style + a layout pass over the markup this file already renders.
    Nothing here creates, renames or removes a hook: every element, class and data
@@ -531,44 +550,46 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       : '<span class="product-detail-placeholder" aria-hidden="true">' + escapeHtml(item.icon || "🔧") + '</span>';
     /* فيديو المنتج: بيتحط تحت الصور زي ما العميل بيلاقيه، وبيبان بس لو المنتج له فيديو متأكد منه.
        مش بنجيب فيديو من عندنا: الرابط والقناة والعنوان بييجوا من بيانات المنتج نفسها. */
-    const video = (item.video && String(item.video.url || "").trim()) ? item.video : null;
+    const VIDEO_OK = new Set([1,9,13,16,27,31,32,33,34,36,38,41,46,51,57,65,69,77,79,80,82,83,84,85,104,107,111,114,121,126,145,148,157,160,161,232]); /* مراجعة 2026-12-30: فيديو نفس الماركة والموديل بس */
+    const video = (VIDEO_OK.has(Number(item.id)) && item.video && String(item.video.url || "").trim()) ? item.video : null;
     /* صورة المنتج نفسها كخلفية للفيديو اللي مش بيشتغل: لينك جاهز، أو معرّف صورة سحابية
        بيتحمّل بنفس طريقة صور المعرض. */
     const posterFallback = firstGallery ? String(firstGallery.url || "") : "";
     const posterCloud = firstGallery && !firstGallery.url ? String(firstGallery.id || "") : "";
     const videoBlock = video ? (function () {
       const url = String(video.url);
-      /* اللينك اللي اعتمده بنفسه بياخد الامبد بتاعه زي ما هو؛ ولو المنصة مش بتسمح بالعرض
-         جوه الصفحة، بنعرض صورتها ولينك يفتحها — مش صندوق فاضي. */
-      const embed = String(video.embedUrl || "").trim() ||
-        (function () { const id = (url.match(/(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{6,})/) || [])[1] || ""; return id ? "https://www.youtube-nocookie.com/embed/" + id + "?rel=0" : ""; })();
-      const caption = '<figcaption><b>' + escapeHtml(String(video.title || "فيديو المنتج")) + '</b>' +
-          (video.channel ? '<span>' + escapeHtml(String(video.channel)) + '</span>' : "") +
+      if (!/^https?:\/\//i.test(url)) return "";
+      const yt = url.match(/(?:youtube\.com\/(?:watch\?[^#]*v=|shorts\/|embed\/|live\/|v\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/i);
+      let embed = String(video.embedUrl || "").trim() ||
+        (yt ? "https://www.youtube-nocookie.com/embed/" + yt[1] + "?rel=0" : "");
+      try {
+        const host = new URL(embed).hostname.toLowerCase();
+        if (!/(^|\.)(youtube-nocookie\.com|youtube\.com|tiktok\.com|instagram\.com|player\.vimeo\.com|dailymotion\.com|facebook\.com)$/.test(host)) embed = "";
+      } catch (_) { embed = ""; }
+      const title = String(video.title || "فيديو المنتج");
+      const caption = '<figcaption class="detail-video-title">' + escapeHtml(title) +
+          (video.channel ? " — قناة " + escapeHtml(String(video.channel)) : "") +
         '</figcaption>';
+      /* منتج غير متاح أو متشال من المتجر: الفيديو يبان، بس من غير دعوة طلب. */
+      const wa = (item.availability === "unavailable" || item.hiddenFromStore === true) ? "" :
+        '<button type="button" class="detail-video-wa" data-whatsapp-share="' + escapeHtml(item.id) + '">واتساب للطلب والاستفسار</button>';
+      /* الصورة المصغرة: صورة الفيديو نفسه، ولو مش محفوظة بتتبني من معرّف
+         يوتيوب، ولو المنصة مش يوتيوب بنستخدم صورة المنتج كخلفية. */
+      let poster = String(video.thumbnail || "").trim();
+      if (!/^https?:\/\//i.test(poster)) poster = yt ? "https://i.ytimg.com/vi/" + yt[1] + "/hqdefault.jpg" : String(posterFallback || "").trim();
+      const posterSrc = poster || (posterCloud ? "/assets/products/" + encodeURIComponent(posterCloud) + ".webp" : "");
+      const inner = (posterSrc
+          ? '<img src="' + escapeHtml(posterSrc) + '" alt="" loading="lazy"' +
+            (!poster && posterCloud ? ' data-cloud-image="' + escapeHtml(posterCloud) + '"' : "") + '>'
+          : "") +
+        '<span class="detail-video-play" aria-hidden="true"><i>▶</i></span>' +
+        '<span class="detail-video-label">شوفه وهو شغال</span>';
       if (embed) return '<figure class="detail-video">' +
-        '<iframe src="' + escapeHtml(embed) + '" title="' + escapeHtml(String(video.title || name)) + '" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>' +
-        caption + '</figure>';
-      const thumb = String(video.thumbnail || "").trim();
-      /* مفيش امبد ومفيش صورة للفيديو: بنستخدم صورة المنتج نفسها كخلفية وزرار يفتح اللينك.
-         صندوق أسود فاضي مش خيار. */
-      const poster = thumb || String(posterFallback || "").trim();
-      if (!poster && !posterCloud) {
-        return '<figure class="detail-video is-link">' +
-          '<a class="detail-video-out is-bare" href="' + escapeHtml(url) + '" target="_blank" rel="noopener">' +
-            '<span class="detail-video-play" aria-hidden="true">▶</span>' +
-            '<b>شوف الفيديو على ' + escapeHtml(String(video.channel || "الموقع")) + '</b>' +
-          '</a>' + caption + '</figure>';
-      }
-      /* صور المنتجات بتتحفظ كملفات ثابتة بنفس الاسم، فاللينك بيتبني هنا على طول ومش
-         مستني محمّل الصور. لو الملف مش موجود، نفس الهوك بيرجّعها من البروكسي. */
-      const posterSrc = poster || ("/assets/products/" + encodeURIComponent(posterCloud) + ".webp");
-      const posterImg = '<img src="' + escapeHtml(posterSrc) + '" alt="' + escapeHtml(String(video.title || name)) + '" loading="lazy"' +
-        (posterCloud ? ' data-cloud-image="' + escapeHtml(posterCloud) + '"' : "") + '>';
-      return '<figure class="detail-video is-link">' +
-        '<a class="detail-video-out" href="' + escapeHtml(url) + '" target="_blank" rel="noopener">' +
-          posterImg +
-          '<span class="detail-video-play" aria-hidden="true">▶</span>' +
-        '</a>' + caption + '</figure>';
+        '<button type="button" class="detail-video-facade" data-embed="' + escapeHtml(embed) + '" data-title="' + escapeHtml(title) + '" aria-label="شغّل فيديو ' + escapeHtml(name) + ' وهو شغال">' + inner + '</button>' +
+        caption + wa + '</figure>';
+      return '<figure class="detail-video">' +
+        '<a class="detail-video-facade" href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer" aria-label="شوف فيديو ' + escapeHtml(name) + ' وهو شغال">' + inner + '</a>' +
+        caption + wa + '</figure>';
     })() : "";
 
     const galleryHtml = uniqueGallery.length > 1 ? '<div class="detail-image-thumbs" id="detailImageThumbs" aria-label="صور المنتج"></div><div class="detail-gallery-dots" id="detailGalleryDots" aria-label="التنقل بين صور المنتج">' + uniqueGallery.map(function(_,index){return '<button type="button" data-gallery-dot="' + index + '" class="' + (index===0?'active':'') + '" aria-label="الصورة ' + (index+1) + '" aria-current="' + (index===0?'true':'false') + '"></button>';}).join("") + '</div>' : '';
@@ -1324,84 +1345,19 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
   if (typeof window.renderMiniCart === "function") { window.renderMiniCart(); }
 })();
 
-/* فيديوهات المنتج تلقائيًا من كل المنصات (صفحة المنتج المباشرة):
-   الفيديو المحفوظ بيبان فوق تحت الصورة زي ما هو، والقسم ده بيضيف تحته
-   نتائج بحث تلقائي من يوتيوب وديلي موشن جوه الصفحة، وأزرار بحث فيسبوك
-   وإنستجرام وتيك توك. البيانات من /api/product-videos ومتخزنة كاش أسبوع. */
+/* تشغيل فيديو المنتج المحفوظ بدوسة العميل بس (صفحة المنتج المباشرة):
+   مفيش iframe ولا صوت قبل الدوسة، ومفيش بحث تلقائي ولا أزرار منصات —
+   اللي مالوش فيديو مطابق في بياناته بيبان من غير أي صندوق فيديو. */
 (function () {
   var HOSTS = /(^|\.)(youtube-nocookie\.com|youtube\.com|tiktok\.com|instagram\.com|player\.vimeo\.com|dailymotion\.com|facebook\.com)$/;
   function esc(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
-  function ensureStyle() {
-    if (document.getElementById("dy-auto-videos-css")) return;
-    var st = document.createElement("style"); st.id = "dy-auto-videos-css";
-    st.textContent = ".dy-vid-sec{max-width:1060px;margin:34px auto 0;padding:0 2px}"
-      + ".dy-vid-sec h2{font-size:22px;font-weight:900;margin:0 0 14px;color:#0f1113}"
-      + ".dy-vid-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}"
-      + ".dy-vid-card{border:1px solid #e8eaed;border-radius:18px;overflow:hidden;background:#fff}"
-      + ".dy-vid-facade{position:relative;display:block;width:100%;aspect-ratio:16/9;border:0;padding:0;cursor:pointer;background:#101820;color:#fff;text-decoration:none}"
-      + ".dy-vid-facade img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.82}"
-      + ".dy-vid-facade iframe{position:absolute;inset:0;width:100%;height:100%;border:0}"
-      + ".dy-vid-play{position:absolute;inset:0;display:grid;place-items:center}"
-      + ".dy-vid-play i{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:#e30613;color:#fff;font-size:22px;font-style:normal}"
-      + ".dy-vid-badge{position:absolute;top:10px;inset-inline-start:10px;z-index:2;padding:5px 11px;border-radius:999px;background:rgba(16,24,32,.85);color:#fff;font-size:11px;font-weight:900}"
-      + ".dy-vid-meta{padding:12px 14px;display:grid;gap:3px}.dy-vid-meta b{font-size:14px;line-height:1.6}"
-      + ".dy-vid-meta span{color:#68717b;font-size:12px;font-weight:700}"
-      + ".dy-vid-links{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}"
-      + ".dy-vid-links a{padding:9px 15px;border-radius:999px;border:1px solid #e2e5e9;background:#fff;color:#0f1113;font-size:13px;font-weight:900;text-decoration:none}"
-      + ".dy-vid-note{color:#68717b;font-weight:700}"
-      + "@media(max-width:900px){.dy-vid-grid{grid-template-columns:repeat(2,1fr)}}"
-      + "@media(max-width:600px){.dy-vid-grid{grid-template-columns:1fr}}";
-    (document.head || document.documentElement).appendChild(st);
-  }
-  function card(v) {
-    var title = String(v.title || "فيديو المنتج"), channel = String(v.channel || "");
-    var badge = '<span class="dy-vid-badge">' + esc(v.platformLabel || "فيديو") + "</span>";
-    var thumb = /^https?:\/\//i.test(String(v.thumbnail || "")) ? '<img loading="lazy" src="' + esc(v.thumbnail) + '" alt="">' : "";
-    var embed = String(v.embedUrl || "").trim(), ok = false;
-    try { ok = HOSTS.test(new URL(embed).hostname.toLowerCase()); } catch (e) { ok = false; }
-    var head = ok
-      ? '<button type="button" class="dy-vid-facade" data-embed="' + esc(embed) + '" data-title="' + esc(title) + '" aria-label="شغّل الفيديو">' + thumb + badge + '<span class="dy-vid-play"><i>▶</i></span></button>'
-      : '<a class="dy-vid-facade" href="' + esc(v.url) + '" target="_blank" rel="noopener noreferrer">' + thumb + badge + '<span class="dy-vid-play"><i>▶</i></span></a>';
-    return '<article class="dy-vid-card">' + head + '<div class="dy-vid-meta"><b>' + esc(title) + "</b>"
-      + (channel ? "<span>" + esc(channel) + "</span>" : "") + "</div></article>";
-  }
-  function mount() {
-    var id = new URLSearchParams(location.search).get("id");
-    if (!id) return;
-    var root = document.getElementById("productDetail");
-    if (!root || !root.querySelector("article")) return;
-    if (document.getElementById("dyAutoVideos")) return;
-    ensureStyle();
-    var sec = document.createElement("section");
-    sec.className = "dy-vid-sec"; sec.id = "dyAutoVideos";
-    sec.innerHTML = "<h2>فيديوهات المنتج من كل المنصات</h2><p class=\"dy-vid-note\">بنجيب فيديوهات المنتج…</p>";
-    root.appendChild(sec);
-    fetch("/api/product-videos?v=3&id=" + encodeURIComponent(id), { headers: { accept: "application/json" } })
-      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-      .then(function (d) {
-        var auto = (Array.isArray(d.videos) ? d.videos : []).filter(function (v) { return !v.saved; });
-        var links = (Array.isArray(d.searchLinks) ? d.searchLinks : []).map(function (l) {
-          return '<a href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer">شوف على ' + esc(l.label) + " ▶</a>";
-        }).join("");
-        sec.innerHTML = "<h2>فيديوهات المنتج من كل المنصات</h2>"
-          + (auto.length ? '<div class="dy-vid-grid">' + auto.map(card).join("") + "</div>"
-                         : '<p class="dy-vid-note">لسه مفيش فيديو جاهز للمنتج ده، شوفه على المنصات:</p>')
-          + '<div class="dy-vid-links">' + links + "</div>";
-        sec.querySelectorAll("[data-embed]").forEach(function (btn) {
-          btn.addEventListener("click", function () {
-            var embed = btn.getAttribute("data-embed") || "", title = btn.getAttribute("data-title") || "";
-            try { if (!HOSTS.test(new URL(embed).hostname.toLowerCase())) return; } catch (e) { return; }
-            var sep = embed.indexOf("?") === -1 ? "?" : "&";
-            btn.outerHTML = '<div class="dy-vid-facade"><iframe src="' + esc(embed + sep + "autoplay=1") + '" title="' + esc(title)
-              + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>';
-          });
-        });
-      })
-      .catch(function () {
-        sec.innerHTML = "<h2>فيديوهات المنتج من كل المنصات</h2><p class=\"dy-vid-note\">معرفناش نجيب الفيديوهات دلوقتي، حدّث الصفحة.</p>";
-      });
-  }
-  var tries = 0;
-  var timer = setInterval(function () { mount(); if (document.getElementById("dyAutoVideos") || ++tries > 40) clearInterval(timer); }, 500);
-  if (document.readyState !== "loading") mount(); else document.addEventListener("DOMContentLoaded", mount);
+  document.addEventListener("click", function (event) {
+    var btn = event.target && event.target.closest ? event.target.closest(".detail-video-facade[data-embed]") : null;
+    if (!btn) return;
+    var embed = btn.getAttribute("data-embed") || "", title = btn.getAttribute("data-title") || "";
+    try { if (!HOSTS.test(new URL(embed).hostname.toLowerCase())) return; } catch (e) { return; }
+    var sep = embed.indexOf("?") === -1 ? "?" : "&";
+    btn.outerHTML = '<div class="detail-video-frame"><iframe src="' + esc(embed + sep + "autoplay=1") + '" title="' + esc(title)
+      + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>';
+  });
 })();
