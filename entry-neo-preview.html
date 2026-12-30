@@ -73,6 +73,28 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;back
 .v2 .bar{background:rgba(35,19,10,.72);border:1px solid rgba(255,205,160,.25);backdrop-filter:blur(16px)}
 .v2 .bar div{color:#ffe0c4}
 .v2 .bar .on{color:#fb923c;text-shadow:0 0 14px rgba(249,115,22,.95)}
+
+.owner{margin-top:16px;display:flex;align-items:center;gap:10px;padding:14px 18px;border-radius:999px;font-weight:800;font-size:16px;direction:ltr;text-align:left}
+.owner .ava{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:17px;flex:none}
+.v1 .owner{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22)}
+.v1 .owner .ava{background:linear-gradient(180deg,#4f8cff,#2563eb)}
+.v2 .owner{background:rgba(255,255,255,.1);border:1px solid rgba(255,205,160,.32)}
+.v2 .owner .ava{background:linear-gradient(180deg,#ffb25e,#ea580c)}
+.feat{margin-top:14px;padding:20px 22px}
+.feat h3{font-size:21px;margin-bottom:7px}
+.feat p{font-size:15px;line-height:1.8}
+.v1 .feat p{color:#d7e6f2}.v2 .feat p{color:#ffe7d2}
+.chip{display:inline-block;margin-top:12px;padding:9px 18px;border-radius:999px;font-weight:800;font-size:14px}
+.v1 .chip{background:rgba(34,211,238,.16);border:1px solid rgba(34,211,238,.45);color:#a5e8ff}
+.v2 .chip{background:rgba(249,115,22,.18);border:1px solid rgba(249,115,22,.5);color:#ffd9b0}
+.foot{text-align:center;margin-top:20px;font-weight:800;font-size:15px;opacity:.92}
+.contact{display:flex;align-items:center;gap:12px;margin-top:14px;padding:16px 20px;text-decoration:none;color:#fff}
+.contact .ico{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:21px;flex:none;color:#fff}
+.v1 .contact .ico{background:linear-gradient(180deg,#ff5a5a,#e11d2e);box-shadow:0 10px 24px rgba(225,29,46,.5)}
+.v2 .contact .ico{background:linear-gradient(180deg,#ff7a59,#ea580c);box-shadow:0 10px 24px rgba(234,88,12,.55)}
+.contact small{display:block;font-size:13px;opacity:.85;font-weight:700}
+.contact b{font-size:18px}
+.contact b i{font-style:normal;direction:ltr;display:inline-block;color:#7ef0c1}
 </style>
 </head>
 <body>
@@ -91,18 +113,17 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;back
       <p class="sub">عدد أصلية ومستوردة، ألماني أصلي — كل أدواتك الأصلية في مكان واحد.</p>
       <div class="caps"><div class="cap">منتجات أصلية</div><div class="cap blue">طلبك أسهل</div></div>
     </div>
-    <div class="glass panel">
-      <div class="row"><span>مقدم تأكيد الطلب</span><b>300 جنيه</b></div>
-      <div class="row"><span>الشحن</span><b>لكل محافظات مصر</b></div>
-      <div class="slider"><i></i><u></u></div>
-    </div>
+    <div class="owner"><span class="ava">👤</span> Mahmoud Wurth German tool</div>
+    <a class="glass contact" href="https://wa.me/201024787222"><span class="ico">☎</span><span><small>للطلب والاستفسار</small><b>واتساب <i>01024787222</i></b></span></a>
+    <div class="glass feat"><h3>منتجات أصلية</h3><p>عدد يدوية وكهربائية وهوائية من ماركات عالمية أصلية.</p></div>
+    <div class="glass feat"><h3>طلبك أسهل</h3><p>مقدم تأكيد الطلب 300 جنيه، والباقي عند الاستلام.</p><span class="chip">شحن لكل محافظات مصر</span></div>
     <a class="enter" href="https://aldawly.dpdns.org/home.html">ادخل الموقع</a>
-    <a class="wa" href="https://wa.me/201024787222">واتساب للطلب والاستفسار <b>01024787222</b></a>
+    <div class="foot">الدولي للعدد الأصلية</div>
     <nav class="bar">
       <div class="on"><span>⌂</span>الرئيسية</div>
       <div><span>▦</span>المنتجات</div>
       <div><span>🛒</span>السلة</div>
-      <div><span>👤</span>حسابي</div>
+      <div><span>☎</span>واتساب</div>
     </nav>
   </section>
 
@@ -114,17 +135,17 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;back
       <p class="sub">عدد أصلية ومستوردة، ألماني أصلي — كل أدواتك الأصلية في مكان واحد.</p>
       <div class="caps"><div class="cap">منتجات أصلية</div><div class="cap hot">طلبك أسهل</div></div>
     </div>
-    <div class="cards">
-      <div class="glass card"><h3>مقدم تأكيد الطلب</h3><div class="big">300 جنيه</div><p>والباقي عند الاستلام.</p></div>
-      <div class="glass card"><h3>الشحن</h3><div class="big">لكل مصر</div><p>شحن لكل محافظات مصر.</p></div>
-    </div>
+    <div class="owner"><span class="ava">👤</span> Mahmoud Wurth German tool</div>
+    <a class="glass contact" href="https://wa.me/201024787222"><span class="ico">☎</span><span><small>للطلب والاستفسار</small><b>واتساب <i>01024787222</i></b></span></a>
+    <div class="glass feat"><h3>منتجات أصلية</h3><p>عدد يدوية وكهربائية وهوائية من ماركات عالمية أصلية.</p></div>
+    <div class="glass feat"><h3>طلبك أسهل</h3><p>مقدم تأكيد الطلب 300 جنيه، والباقي عند الاستلام.</p><span class="chip">شحن لكل محافظات مصر</span></div>
     <a class="enter" href="https://aldawly.dpdns.org/home.html">ادخل الموقع</a>
-    <a class="wa" href="https://wa.me/201024787222">واتساب للطلب والاستفسار <b>01024787222</b></a>
+    <div class="foot">الدولي للعدد الأصلية</div>
     <nav class="bar">
       <div class="on"><span>⌂</span>الرئيسية</div>
       <div><span>▦</span>المنتجات</div>
       <div><span>🛒</span>السلة</div>
-      <div><span>👤</span>حسابي</div>
+      <div><span>☎</span>واتساب</div>
     </nav>
   </section>
 </div>
