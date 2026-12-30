@@ -1831,3 +1831,9 @@ button.metric.metric-btn:hover{border-color:rgba(178,58,58,.6)}
 .heat-cell span{display:block;font-size:12.5px;font-weight:700;line-height:1.6}
 .heat-cell b{display:block;font-size:19px;font-weight:800;margin-top:3px}
 .heat-cell small{color:var(--muted);font-weight:700}
+.offer-edit{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;padding-top:12px;border-top:1px dashed rgba(255,255,255,.18)}
+.offer-edit label{font-size:12px;font-weight:800;display:grid;gap:5px}
+.offer-edit .finput{width:100%}
+.offer-edit .btn{grid-column:span 1}
+.offer-edit [data-offer-status]{grid-column:1/-1;margin:0}
+@media (max-width:520px){.offer-edit{grid-template-columns:1fr}}

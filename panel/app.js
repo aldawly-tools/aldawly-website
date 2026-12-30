@@ -6068,7 +6068,8 @@ function offersScreen() {
   let endText = "";
   try { endText = end.toLocaleDateString("ar-EG", { weekday: "long", day: "numeric", month: "long" }); } catch (_) {}
   const head = '<div class="screen-head"><h1>عروض الأسبوع</h1>' +
-    '<p>الـ12 منتج اللي ظاهرين للعميل في عروض الأسبوع، وبيتغيروا لوحدهم كل أسبوع. العرض شغال لحد ' + esc(endText) + ' بالليل.</p></div>';
+    '<p>الـ12 منتج دول بيتختاروا لوحدهم كل أسبوع من الأقسام بالتناوب، وبيتغيروا كل سبت بالليل. العرض الحالي شغال لحد ' + esc(endText) + ' بالليل.</p>' +
+    '<p>نسبة الخصم والسعر مش بيتحطوا لوحدهم: انت اللي تدخل سعر المنتج ونسبة الخصم تحت كل عرض، والسعر بعد الخصم بيتحسب ويظهر للعميل على الموقع بنفس الرقم. لو سبت السعر فاضي هيظهر للعميل «اسأل عن سعر العرض على واتساب».</p></div>';
   if (!state.ready) return '<section class="wrap">' + head + skeleton(3) + "</section>";
   const list = weeklyOffers();
   if (!list.length) return '<section class="wrap">' + head + '<p class="hint">مفيش منتجات جاهزة للعروض دلوقتي.</p></section>';
@@ -6084,21 +6085,78 @@ function offersScreen() {
     if (String(product.catGroup || "").trim()) tags.push('<span class="tag">' + esc(String(product.catGroup).trim()) + "</span>");
     if (String(product.barcode || "").trim()) tags.push('<span class="tag" dir="ltr">' + esc(String(product.barcode).trim()) + "</span>");
     else if (/^\d+$/.test(String(product.id))) tags.push('<span class="tag" dir="ltr">DL' + String(product.id).padStart(8, "0") + "</span>");
+    const baseVal = price.kind === "inquiry" ? "" : price.base;
+    const pctVal = price.kind === "sale" ? price.percent : (Number(product.discountPercent) || 0);
+    const afterVal = price.kind === "sale" ? money(price.after) + " ج.م" : (price.kind === "fixed" ? money(price.base) + " ج.م" : "اسأل عن سعر العرض على واتساب");
+    const endVal = product.bulkDiscountEndsAt ? String(product.bulkDiscountEndsAt).slice(0, 10) : end.toISOString().slice(0, 10);
     return '<div class="pcard-wrap offer-admin-wrap"><span class="offer-admin-stamp"><b>OFFER</b><small>' + (i + 1) + "</small></span>" +
-      '<button class="pcard" type="button" data-edit="' + esc(idOf(product)) + '">' +
+      '<div class="pcard offer-admin-card">' +
       '<img class="pthumb" src="' + esc(thumbFor(product) || imageFor(product)) + '" data-full="' + esc(imageFor(product)) + '" alt="" loading="lazy" decoding="async" onerror="if(this.dataset.full&&this.src.indexOf(this.dataset.full)<0){this.src=this.dataset.full}else{this.onerror=null;this.src=\'' + PLACEHOLDER + '\'}">' +
       '<div class="pbody"><div class="pname">' + esc(panelProductName(product.name)) + "</div>" +
       '<div class="prow">' + priceHtml + "</div>" +
       (tags.length ? '<div class="ptags">' + tags.join("") + "</div>" : "") +
-      '</div><span class="pchev" aria-hidden="true">›</span></button></div>';
+      '<div class="offer-edit" data-offer-edit="' + esc(idOf(product)) + '">' +
+      '<label>السعر قبل الخصم (ج.م)<input class="finput" type="number" min="0" inputmode="decimal" data-offer-price value="' + esc(baseVal) + '" placeholder="فاضي = على واتساب"></label>' +
+      '<label>نسبة الخصم %<input class="finput" type="number" min="0" max="90" inputmode="numeric" data-offer-pct value="' + esc(pctVal) + '"></label>' +
+      '<label>السعر بعد الخصم<input class="finput" type="text" readonly data-offer-after value="' + esc(afterVal) + '"></label>' +
+      '<label>العرض شغال لحد<input class="finput" type="date" data-offer-end value="' + esc(endVal) + '"></label>' +
+      '<button class="btn primary small" type="button" data-offer-save="' + esc(idOf(product)) + '">احفظ العرض</button>' +
+      '<button class="btn ghost small" type="button" data-edit="' + esc(idOf(product)) + '">عدّل المنتج كله</button>' +
+      '<p class="hint" data-offer-status></p></div>' +
+      "</div></div></div>";
   }).join("");
   return '<section class="wrap">' + head +
     '<div class="card-block offer-admin-note"><h2>عروض الأسبوع ده</h2>' +
-    '<p class="hint">اضغط على أي منتج عشان تعدّله. سعر العرض بيتأكد على واتساب، ومقدم تأكيد الطلب 300 جنيه والباقي عند الاستلام.</p>' +
+    '<p class="hint">حط السعر قبل الخصم ونسبة الخصم ومدة العرض تحت أي منتج ودوس «احفظ العرض»، وهيظهر للعميل على الموقع بنفس النسبة والسعر. مقدم تأكيد الطلب 300 جنيه والباقي عند الاستلام.</p>' +
     '<p class="hint"><a class="linklike" href="/home.html#/offers" target="_blank" rel="noopener">شوف عروض الأسبوع زي العميل</a></p></div>' +
     '<div class="plist offer-admin-list">' + rows + "</div></section>";
 }
 
+
+
+function wireOffers() {
+  $$("[data-offer-edit]").forEach(box => {
+    const priceIn = box.querySelector("[data-offer-price]");
+    const pctIn = box.querySelector("[data-offer-pct]");
+    const afterIn = box.querySelector("[data-offer-after]");
+    const sync = () => {
+      const base = Number(priceIn.value) || 0;
+      const pct = Math.max(0, Math.min(90, Number(pctIn.value) || 0));
+      afterIn.value = base > 0 ? money(Math.round(base * (100 - pct) / 100)) + " ج.م" : "اسأل عن سعر العرض على واتساب";
+    };
+    priceIn?.addEventListener("input", sync);
+    pctIn?.addEventListener("input", sync);
+  });
+  $$("[data-offer-save]").forEach(btn => btn.addEventListener("click", async () => {
+    if (state.busy) return;
+    const id = btn.dataset.offerSave;
+    const box = btn.closest("[data-offer-edit]");
+    const status = box.querySelector("[data-offer-status]");
+    const priceRaw = String(box.querySelector("[data-offer-price]").value || "").trim();
+    const pct = Math.max(0, Math.min(90, Math.round(Number(box.querySelector("[data-offer-pct]").value) || 0)));
+    const endRaw = String(box.querySelector("[data-offer-end]").value || "").trim();
+    const fields = {
+      price: priceRaw === "" ? "" : String(Number(priceRaw) || ""),
+      discountPercent: pct,
+      bulkDiscountStartsAt: null,
+      bulkDiscountEndsAt: endRaw ? new Date(endRaw + "T23:59:59").toISOString() : null,
+      offerTimerEnabled: !!endRaw,
+      offerEndsAt: endRaw ? new Date(endRaw + "T23:59:59").toISOString() : null
+    };
+    state.busy = true; btn.disabled = true; status.textContent = "جارٍ حفظ العرض…";
+    try {
+      await commitCatalogueUpdate({ patches: [{ id: id, fields: fields }], message: "Weekly offer price/discount on product " + id });
+      try {
+        await updateDoc(doc(db, "products", id), Object.assign({}, fields, { updatedAt: serverTimestamp() }));
+      } catch (e) { console.warn("Firestore mirror skipped for offer", e); }
+      try { await markCatalogChanged(true); } catch (_) {}
+      state.products = state.products.map(pr => idOf(pr) === id ? Object.assign({}, pr, fields) : pr);
+      toast("اتحفظ العرض وهيظهر على الموقع بنفس السعر والنسبة", "ok");
+    } catch (e) {
+      status.textContent = "تعذر حفظ العرض: " + errorText(e);
+    } finally { state.busy = false; render(); }
+  }));
+}
 
 /* شريط «اسأل المساعد»: بحث وتنقل حقيقي جوه اللوحة. كلمة قسم تفتح القسم،
    واسم منتج أو ماركة يفتح المنتجات مفلترة بيه، واسم عميل يفتح العملاء. */
@@ -6192,7 +6250,7 @@ function render() {
     if (!state.backupsView) syncEditorSticky();
   }
   else if (state.tab === "discounts") { view.innerHTML = discountsScreen(); wireDiscounts(); }
-  else if (state.tab === "offers") { view.innerHTML = offersScreen(); }
+  else if (state.tab === "offers") { view.innerHTML = offersScreen(); wireOffers(); }
   else if (state.tab === "orders") view.innerHTML = ordersScreen();
   else if (state.tab === "customers") view.innerHTML = customersScreen();
   else if (state.tab === "cart") view.innerHTML = cartScreen();
