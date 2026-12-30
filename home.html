@@ -715,12 +715,16 @@ function weeklyOffers(n){if(!P.length)return[];const key=offerEnd().toDateString
  const end=offerEnd();let seed=end.getFullYear()*10000+(end.getMonth()+1)*100+end.getDate();
  const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648};
  for(let i=src.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[src[i],src[j]]=[src[j],src[i]]}
- const groups=CATS.map(c=>src.filter(p=>p.catGroup===c.key)).filter(g=>g.length);const out=[];
- for(let round=0;out.length<12;round++){let added=false;for(const g of groups){if(g[round]&&out.length<12){out.push(g[round]);added=true}}if(!added)break}
+ const groups=CATS.map(c=>src.filter(p=>p.catGroup===c.key)).filter(g=>g.length);
+ const pinned=P.filter(p=>p.offerSlot==='week'&&(!p.offerEndsAt||Date.parse(p.offerEndsAt)>Date.now()));
+ const out=pinned.slice(0,12);
+ for(let round=0;out.length<12;round++){let added=false;for(const g of groups){if(g[round]&&out.length<12&&!out.some(x=>x.id===g[round].id)){out.push(g[round]);added=true}}if(!added)break}
  offerCache=out;offerIds=new Set(out.map(p=>p.id));return out.slice(0,n||8)}
 function cdParts(){let ms=Math.max(0,offerEnd()-new Date());const d=Math.floor(ms/864e5);ms%=864e5;
  const h=Math.floor(ms/36e5);ms%=36e5;const m=Math.floor(ms/6e4);ms%=6e4;const sec=Math.floor(ms/1e3);return[d,h,m,sec]}
 const offerEndText=()=>{try{return offerEnd().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})}catch(e){return ''}};
+function dayOffer(){const list=P.filter(p=>p.offerSlot==='day'&&(!p.offerEndsAt||Date.parse(p.offerEndsAt)>Date.now()));if(!list.length)return'';
+ return `<div class="secHead rv"><div><span class="kicker"><i></i>النهاردة بس</span><h2>عرض <em>اليوم</em></h2></div><a class="more" href="#/offers">كل العروض ←</a></div><section class="pgrid">${list.map(p=>pcard(p,true)).join('')}</section>`}
 function offersHero(){const[d,h,m,sec]=cdParts();return `<section class="offersHero rv">
  <span class="kicker"><i></i>لفترة محدودة كل أسبوع</span>
  <h2>عروض الأسبوع</h2>
@@ -735,7 +739,7 @@ let cdTimer=null;function startCountdown(){clearInterval(cdTimer);
  cdTimer=setInterval(()=>{const a=$('#cdD');if(!a){clearInterval(cdTimer);return}
   const[d,h,m,sec]=cdParts();a.textContent=d;$('#cdH').textContent=h;$('#cdM').textContent=m;const cs=$('#cdS');if(cs)cs.textContent=sec},1000)}
 function offersPage(){const list=weeklyOffers(12);
- app.innerHTML=`${offersHero()}
+ app.innerHTML=`${dayOffer()}${offersHero()}
  <div class="secHead rv"><div><span class="kicker"><i></i>جاهزة للطلب</span><h2>اختيارات <em>الأسبوع</em></h2><p>ضيف للسلة زي ما هي، أو اسأل على سعر العرض واتساب.</p></div>
  <a class="more" href="#/products">كل المنتجات ←</a></div>
  <section class="pgrid">${list.map(p=>pcard(p,true)).join('')}</section>
@@ -767,7 +771,7 @@ function home(){const feat=P.filter(p=>p.featured&&imgId(p));const allImg=P.filt
  ${marquee()}
  <section class="promise rv"><div><b>💬 السعر بيوصلك على واتساب في خلال ٥ دقايق</b><span>اسأل عن أي أداة، وهنرد عليك بالسعر على طول.</span></div><a class="btn green" target="_blank" rel="noopener" href="${waLink('أهلاً الدولي، عاوز أعرف سعر منتج')}">اسأل على واتساب</a></section>
 
- <div style="height:24px"></div>${offersHero()}
+ <div style="height:24px"></div>${dayOffer()}${offersHero()}
  <div class="secHead rv"><div><span class="kicker"><i></i>جاهزة للطلب</span><h2>اختيارات <em>الأسبوع</em></h2><p>بتتحرك لوحدها، واسأل على سعر العرض واتساب.</p></div>
  <a class="more" href="#/offers">كل عروض الأسبوع ←</a></div>
  <section class="offerMove autoMove" data-auto id="offerMove" aria-label="اختيارات الأسبوع المتحركة"><div class="offerTrack" id="offerTrack">${weeklyOffers(8).map(p=>pcard(p,true)).join('')}<span class="offerDup" aria-hidden="true" inert>${weeklyOffers(8).map(p=>pcard(p,true)).join('')}</span></div></section>
