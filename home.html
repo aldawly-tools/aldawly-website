@@ -447,6 +447,28 @@ body{background:linear-gradient(180deg,#fbf7ef,#f4f1ea 46%,#eef4f4)}
  .footLinks a{padding:8px 13px;font-size:12.5px}
 }
 </style>
+<style id="aldawly-day-offer-top">
+.dayTop{margin:0 0 18px;border-radius:28px;padding:20px;background:linear-gradient(150deg,#8f0410,#e30613 55%,#b00510);color:#fff;box-shadow:0 24px 50px #e3061340;overflow:hidden}
+.dayTopHead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.dayTopHead h2{margin:0;font-size:30px;font-weight:950}
+.dayTopBadge{background:#fff;color:#c40010;border-radius:99px;padding:6px 14px;font-weight:950}
+.dayCd{display:flex;gap:8px;align-items:center;font-weight:900}
+.dayCd b{background:#ffffff26;border:1px solid #ffffff55;border-radius:12px;padding:6px 10px;min-width:52px;text-align:center;font-size:19px}
+.dayCd small{display:block;font-size:11px;font-weight:800;opacity:.9}
+.dayTopCard{margin-top:16px;background:#fff;color:#101820;border-radius:22px;padding:16px;display:grid;grid-template-columns:180px 1fr;gap:18px;align-items:center}
+.dayTopCard+.dayTopCard{margin-top:12px}
+.dayTopImg{background:#f7f5f2;border-radius:16px;padding:10px;display:flex;align-items:center;justify-content:center;min-height:170px}
+.dayTopImg img{max-width:100%;max-height:210px;width:auto;height:auto;object-fit:contain}
+.dayTopName{font-size:24px;font-weight:950;line-height:1.45;margin:4px 0 8px;unicode-bidi:plaintext;text-align:start}
+.dayTopPrice{font-size:22px;font-weight:950;color:#c40010}
+.dayTopPrice s{color:#8a94a0;font-size:17px;margin-inline-start:8px}
+.dayTopPct{background:#c40010;color:#fff;border-radius:99px;padding:3px 12px;font-size:15px;margin-inline-start:8px}
+.dayTopBtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.dayTopBtns a{border-radius:14px;padding:13px 20px;font-weight:950;text-decoration:none}
+.dayTopSee{background:#101820;color:#fff}
+.dayTopWa{background:#1faa55;color:#fff}
+@media(max-width:640px){.dayTop{padding:16px 14px;border-radius:24px}.dayTopHead h2{font-size:25px}.dayTopCard{grid-template-columns:1fr;padding:14px}.dayTopImg{min-height:190px}.dayTopName{font-size:21px}.dayCd b{min-width:46px;font-size:17px}}
+</style>
 </head>
 <body oncopy="return false" oncut="return false" oncontextmenu="return false" onselectstart="return false" ondragstart="return false">
 <header class="top"><div class="topin">
@@ -725,6 +747,21 @@ function cdParts(){let ms=Math.max(0,offerEnd()-new Date());const d=Math.floor(m
 const offerEndText=()=>{try{return offerEnd().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})}catch(e){return ''}};
 function dayOffer(){const list=P.filter(p=>p.offerSlot==='day'&&(!p.offerEndsAt||Date.parse(p.offerEndsAt)>Date.now()));if(!list.length)return'';
  return `<div class="secHead rv"><div><span class="kicker"><i></i>النهاردة بس</span><h2>عرض <em>اليوم</em></h2></div><a class="more" href="#/offers">كل العروض ←</a></div><section class="pgrid">${list.map(p=>pcard(p,true)).join('')}</section>`}
+function dayOfferList(){return P.filter(p=>p.offerSlot==='day'&&(!p.offerEndsAt||Date.parse(p.offerEndsAt)>Date.now()))}
+function dayEnd(){const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate(),23,59,59)}
+function dayOfferTop(){const list=dayOfferList();if(!list.length)return'';
+ return `<section class="dayTop" aria-label="عرض اليوم"><div class="dayTopHead"><h2>🔥 عرض اليوم</h2><span class="dayTopBadge">النهاردة بس</span>
+ <div class="dayCd" aria-label="باقي على نهاية عرض اليوم"><span>باقي</span><b><span id="dayCdH">--</span><small>ساعة</small></b><b><span id="dayCdM">--</span><small>دقيقة</small></b><b><span id="dayCdS">--</span><small>ثانية</small></b></div></div>
+ ${list.map(p=>{const c=priceInfo(p);return `<article class="dayTopCard"><a class="dayTopImg" href="/product?id=${p.id}" onclick="event.preventDefault();location.hash='#/product/${p.id}'" aria-label="${esc(cleanText(p.name))}">${imgTag(p)}</a>
+ <div><span class="kicker"><i></i>${esc(brandName(p.brand||'الدولي'))}</span><h3 class="dayTopName">${esc(cleanText(p.name))}</h3>
+ <div class="dayTopPrice">${c.now===null?'اسأل عن سعر العرض على واتساب':'<b dir="ltr">'+fmtEGP(c.now)+'</b>'+(c.pct?' <s dir="ltr">'+fmtEGP(c.base)+'</s><span class="dayTopPct">خصم '+c.pct+'٪</span>':'')}</div>
+ <div class="dayTopBtns"><a class="dayTopSee" href="/product?id=${p.id}" onclick="event.preventDefault();location.hash='#/product/${p.id}'">شوف المنتج</a>
+ <a class="dayTopWa" target="_blank" rel="noopener" href="${waLink('أهلاً الدولي، عاوز عرض اليوم على: '+cleanText(p.name)+(c.now!==null?'\nالسعر: '+fmtEGP(c.now):'')+'\n'+location.origin+'/product?id='+p.id)}">اطلب على واتساب</a></div></div></article>`}).join('')}
+ </section>`}
+let dayCdTimer=null;function startDayCountdown(){clearInterval(dayCdTimer);const tick=()=>{const h=$('#dayCdH');if(!h){clearInterval(dayCdTimer);return}
+ let ms=Math.max(0,dayEnd()-new Date());const hh=Math.floor(ms/36e5);ms%=36e5;const mm=Math.floor(ms/6e4);const ss=Math.floor(ms%6e4/1e3);
+ h.textContent=String(hh).padStart(2,'0');$('#dayCdM').textContent=String(mm).padStart(2,'0');$('#dayCdS').textContent=String(ss).padStart(2,'0')};
+ tick();dayCdTimer=setInterval(tick,1000)}
 function offersHero(){const[d,h,m,sec]=cdParts();return `<section class="offersHero rv">
  <span class="kicker"><i></i>لفترة محدودة كل أسبوع</span>
  <h2>عروض الأسبوع</h2>
@@ -748,6 +785,7 @@ function home(){const feat=P.filter(p=>p.featured&&imgId(p));const allImg=P.filt
  const pricedFirst=P.filter(p=>priceInfo(p).now!==null&&imgId(p));const show=[...pricedFirst,...(feat.length?feat:P)].filter((p,i,a)=>a.findIndex(x=>x.id===p.id)===i).slice(0,10);const hp=heroList[0]||P[0];heroIdx=0;
  const rec=recent.map(byId).filter(Boolean).slice(0,4);
  app.innerHTML=`<h1 class="srOnly">الدولي — عدد أصلية ومستوردة</h1>
+ ${dayOfferTop()}
  <section class="heroLightWrap" aria-label="منتجات الدولي">
   <div class="heroLightCard" id="heroVisual">
    <div class="heroProgress" aria-hidden="true"><i id="heroProgFill"></i></div>
@@ -771,7 +809,7 @@ function home(){const feat=P.filter(p=>p.featured&&imgId(p));const allImg=P.filt
  ${marquee()}
  <section class="promise rv"><div><b>💬 السعر بيوصلك على واتساب في خلال ٥ دقايق</b><span>اسأل عن أي أداة، وهنرد عليك بالسعر على طول.</span></div><a class="btn green" target="_blank" rel="noopener" href="${waLink('أهلاً الدولي، عاوز أعرف سعر منتج')}">اسأل على واتساب</a></section>
 
- <div style="height:24px"></div>${dayOffer()}${offersHero()}
+ <div style="height:24px"></div>${offersHero()}
  <div class="secHead rv"><div><span class="kicker"><i></i>جاهزة للطلب</span><h2>اختيارات <em>الأسبوع</em></h2><p>بتتحرك لوحدها، واسأل على سعر العرض واتساب.</p></div>
  <a class="more" href="#/offers">كل عروض الأسبوع ←</a></div>
  <section class="offerMove autoMove" data-auto id="offerMove" aria-label="اختيارات الأسبوع المتحركة"><div class="offerTrack" id="offerTrack">${weeklyOffers(8).map(p=>pcard(p,true)).join('')}<span class="offerDup" aria-hidden="true" inert>${weeklyOffers(8).map(p=>pcard(p,true)).join('')}</span></div></section>
@@ -826,7 +864,7 @@ function home(){const feat=P.filter(p=>p.featured&&imgId(p));const allImg=P.filt
   <a class="scard rv" href="https://youtube.com/@mahmoudwurthgerman" target="_blank" rel="noopener"><span class="icon">▶️</span><h3>يوتيوب الدولي</h3><p>شوف شغلنا على يوتيوب، فيديوهات قصيرة للمنتجات.</p></a>
  </section>
 ${footer()}`;
- startHero(heroList);startCountdown()}
+ startHero(heroList);startCountdown();startDayCountdown()}
 const CAT_ALIASES={'عدد يدوية':'العدد اليدوية','مستلزمات ورش':'مستلزمات العدد والورش','أدوات قياس':'أدوات القياس','عدد هوائية':'العدد الهوائية','عدد كهربائية':'العدد الكهربائية','سلامة مهنية':'السلامة المهنية','شغل كهرباء':'__electric','كهرباء':'__electric'};
 const resolveCat=v=>CAT_ALIASES[String(v||'').trim()]||String(v||'').trim();
 const resolveBrand=v=>{const raw=String(v||'').trim();if(!raw)return'';if(raw==='__none'||raw==='بدون ماركة'||raw==='منتجات تانية')return'__none';const hit=brands().find(([b])=>norm(b)===norm(raw));return hit?hit[0]:raw};

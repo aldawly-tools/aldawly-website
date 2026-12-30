@@ -793,6 +793,7 @@ function productCard(product) {
   else if (price.kind === "sale") priceHtml = '<span class="pprice">' + money(price.after) + '<small>ج.م</small></span><span class="pold">' + money(price.base) + '</span><span class="poff">-' + price.percent + '%</span>';
   else priceHtml = '<span class="pprice">' + money(price.base) + '<small>ج.م</small></span>';
   const tags = [];
+  const pinnedTag = product.offerSlot === "day" ? '<span class="tag" style="background:#c40010;color:#fff">عرض اليوم · ثابت</span>' : (product.offerSlot === "week" ? '<span class="tag" style="background:#c40010;color:#fff">عرض أسبوعي · ثابت</span>' : "");
   if (brand) tags.push('<span class="tag brand">' + esc(brand) + "</span>");
   if (cat) tags.push('<span class="tag">' + esc(cat) + "</span>");
   if (stock != null && stock > 0) tags.push('<span class="tag">الكمية ' + stock + "</span>");
@@ -805,6 +806,9 @@ function productCard(product) {
     "</div><span class=\"pchev\" aria-hidden=\"true\">›</span></button>" +
     '<div class="pquick-row">' +
       '<button class="pquick-price" type="button" data-price-edit="' + esc(idOf(product)) + '">تعديل السعر</button>' +
+      '<button class="pquick-price" type="button" data-offer-assign="' + esc(idOf(product)) + '" data-offer-slot="week" style="' + (product.offerSlot === "week" ? "background:#c40010;color:#fff" : "") + '">عرض أسبوعي</button>' +
+      '<button class="pquick-price" type="button" data-offer-assign="' + esc(idOf(product)) + '" data-offer-slot="day" style="' + (product.offerSlot === "day" ? "background:#c40010;color:#fff" : "") + '">عرض يومي</button>' +
+      (product.offerSlot ? '<button class="pquick-price" type="button" data-offer-assign="' + esc(idOf(product)) + '" data-offer-slot="">شيل من العرض</button>' : "") +
       googleSearchLink(product) +
       '<button class="pquick-price" type="button" data-fx-open>حوّل سعر</button>' +
       '<button class="pquick-price" type="button" data-print-barcode="' + esc(productBarcode(product)) + '"' +
@@ -835,6 +839,79 @@ function priceSheetHtml(product) {
       '<p class="status" id="psheetStatus"></p>' +
       '<div class="psheet-actions"><button class="btn primary wide" type="button" data-price-save="' + esc(idOf(product)) + '">حفظ السعر والكمية</button></div>' +
     "</div></div>";
+}
+
+
+function closeOfferSheet() { document.getElementById("offerSheet")?.remove(); }
+function openOfferSheet(id, slot) {
+  const product = state.products.find(item => idOf(item) === String(id));
+  if (!product) return;
+  closeOfferSheet();
+  const price = priceOf(product);
+  const endVal = product.offerEndsAt ? String(product.offerEndsAt).slice(0, 10) : "";
+  const slotName = slot === "day" ? "عرض اليوم" : "عروض الأسبوع";
+  document.body.insertAdjacentHTML("beforeend",
+    '<div class="psheet-backdrop" id="offerSheet"><div class="psheet" role="dialog" aria-modal="true">' +
+    '<div class="psheet-head"><b>' + (slot ? "حط المنتج في " + slotName : "شيل المنتج من العرض") + '</b><button class="psheet-x" type="button" data-offer-close aria-label="إغلاق">✕</button></div>' +
+    '<p class="psheet-name">' + esc(panelProductName(product.name)) + '</p>' +
+    (slot ?
+      '<label class="flabel">مكانه فين؟<select class="finput" id="offerSheetSlot"><option value="week"' + (slot === "week" ? " selected" : "") + '>عروض الأسبوع</option><option value="day"' + (slot === "day" ? " selected" : "") + '>عرض اليوم (بيظهر أول الرئيسية)</option></select></label>' +
+      '<label class="flabel">السعر قبل الخصم (ج.م)<input class="finput" id="offerSheetPrice" type="number" min="0" inputmode="decimal" value="' + esc(price.kind === "inquiry" ? "" : price.base) + '" placeholder="فاضي = على واتساب"></label>' +
+      '<label class="flabel">نسبة الخصم %<input class="finput" id="offerSheetPct" type="number" min="0" max="90" inputmode="numeric" value="' + esc(price.kind === "sale" ? price.percent : (Number(product.discountPercent) || 0)) + '"></label>' +
+      '<label class="flabel">السعر بعد الخصم<input class="finput" id="offerSheetAfter" type="text" readonly></label>' +
+      '<label class="flabel">العرض شغال لحد<input class="finput" id="offerSheetEnd" type="date" value="' + esc(endVal) + '"></label>' +
+      '<p class="hint">المنتج بيثبت في العرض وما بيتبدلش لوحده، وتقدر تشيله أو تبدله في أي وقت.</p>'
+      : '<p class="hint">هيتشال من العرض ويرجع منتج عادي.</p>') +
+    '<p class="status" id="offerSheetStatus"></p>' +
+    '<div class="psheet-actions"><button class="btn primary wide" type="button" id="offerSheetSave">' + (slot ? "احفظ في العرض" : "شيله من العرض") + '</button></div>' +
+    '</div></div>');
+  const sheetEl = document.getElementById("offerSheet");
+  sheetEl.addEventListener("click", event => {
+    if (event.target === sheetEl || event.target.closest("[data-offer-close]")) closeOfferSheet();
+  });
+  const sync = () => {
+    const after = document.getElementById("offerSheetAfter");
+    if (!after) return;
+    const base = Number(document.getElementById("offerSheetPrice").value) || 0;
+    const pct = Math.max(0, Math.min(90, Number(document.getElementById("offerSheetPct").value) || 0));
+    after.value = base > 0 ? money(Math.round(base * (100 - pct) / 100)) + " ج.م" : "اسأل عن سعر العرض على واتساب";
+  };
+  document.getElementById("offerSheetPrice")?.addEventListener("input", sync);
+  document.getElementById("offerSheetPct")?.addEventListener("input", sync);
+  sync();
+  document.getElementById("offerSheetSave").addEventListener("click", async e => {
+    if (state.busy) return;
+    const status = document.getElementById("offerSheetStatus");
+    let fields;
+    if (!slot) fields = { offerSlot: null };
+    else {
+      const chosenSlot = document.getElementById("offerSheetSlot").value;
+      const priceRaw = String(document.getElementById("offerSheetPrice").value || "").trim();
+      const pct = Math.max(0, Math.min(90, Math.round(Number(document.getElementById("offerSheetPct").value) || 0)));
+      const endRaw = String(document.getElementById("offerSheetEnd").value || "").trim();
+      fields = {
+        offerSlot: chosenSlot,
+        price: priceRaw === "" ? "" : String(Number(priceRaw) || ""),
+        discountPercent: pct,
+        bulkDiscountStartsAt: null,
+        bulkDiscountEndsAt: endRaw ? new Date(endRaw + "T23:59:59").toISOString() : null,
+        offerTimerEnabled: !!endRaw,
+        offerEndsAt: endRaw ? new Date(endRaw + "T23:59:59").toISOString() : null
+      };
+      slot = chosenSlot;
+    }
+    state.busy = true; e.target.disabled = true; status.textContent = "جارٍ الحفظ…";
+    try {
+      await commitCatalogueUpdate({ patches: [{ id: String(id), fields: fields }], message: slot ? "Pin product " + id + " to " + slot + " offer from products list" : "Remove product " + id + " from offers from products list" });
+      try { await updateDoc(doc(db, "products", String(id)), Object.assign({}, fields, { updatedAt: serverTimestamp() })); } catch (err) { console.warn("Firestore mirror skipped", err); }
+      try { await markCatalogChanged(true); } catch (_) {}
+      state.products = state.products.map(pr => idOf(pr) === String(id) ? Object.assign({}, pr, fields) : pr);
+      closeOfferSheet();
+      toast(slot === "day" ? "اتحط في عرض اليوم وهيظهر أول الرئيسية" : slot === "week" ? "اتحط في عروض الأسبوع وثابت" : "اتشال المنتج من العرض", "ok");
+    } catch (err) {
+      status.textContent = "تعذر الحفظ: " + errorText(err);
+    } finally { state.busy = false; render(); }
+  });
 }
 
 function openPriceSheet(id) {
@@ -6122,7 +6199,7 @@ function offersScreen() {
       "</div></div></div>";
   }).join("");
   const dayList = (state.products || []).filter(pr => pr && pr.offerSlot === "day" && !pr.hiddenFromStore);
-  const dayHtml = '<div class="card-block"><h2>عرض اليوم</h2>' + (dayList.length
+  const dayHtml = '<div class="card-block"><h2>عرض اليوم — بيظهر أول الرئيسية</h2>' + (dayList.length
     ? dayList.map(pr => '<div class="prow" style="justify-content:space-between;align-items:center;gap:10px"><span><b>' + esc(panelProductName(pr.name)) + '</b> <span class="tag" style="background:#c40010;color:#fff">انت اللي ضفته · ثابت</span></span><button class="btn ghost small" type="button" data-offer-remove="' + esc(idOf(pr)) + '">شيله من العرض</button></div>').join("")
     : '<p class="hint">مفيش منتج في عرض اليوم دلوقتي. دوس «ضيف منتج للعرض» واختار مكانه «عرض اليوم».</p>') + "</div>";
   return '<section class="wrap">' + head + dayHtml +
@@ -6537,6 +6614,8 @@ $("#view").addEventListener("click", event => {
   if (marketRefresh) { loadMarket(marketRefresh.dataset.marketRefresh, { force: true }); return; }
   const priceEdit = target.closest("[data-price-edit]");
   if (priceEdit) { openPriceSheet(priceEdit.dataset.priceEdit); return; }
+  const offerAssign = target.closest("[data-offer-assign]");
+  if (offerAssign) { openOfferSheet(offerAssign.dataset.offerAssign, offerAssign.dataset.offerSlot || ""); return; }
   const edit = target.closest("[data-edit]");
   if (edit) {
     const product = state.products.find(item => idOf(item) === edit.dataset.edit);
