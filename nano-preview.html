@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>معاينة طبقات المنتج — الدولي</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:#101318;color:#fff;overflow-x:hidden}
+.badge{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:60;background:#e11d2e;color:#fff;font-size:12px;font-weight:800;padding:5px 14px;border-radius:999px;box-shadow:0 8px 22px rgba(225,29,46,.4)}
+/* ===== Layered hero (Nano Banana idea, original photo untouched) ===== */
+.hero{position:relative;min-height:118dvh;overflow:hidden;background:
+ radial-gradient(560px 380px at 85% -5%,rgba(225,29,46,.34),transparent 62%),
+ radial-gradient(480px 340px at 5% 30%,rgba(255,176,66,.20),transparent 60%),
+ linear-gradient(180deg,#171b23 0%,#101318 58%,#0b0e13 100%)}
+/* workshop pegboard layer (slowest) */
+.layer{position:absolute;inset:0;will-change:transform;pointer-events:none}
+.pegboard{background-image:radial-gradient(rgba(255,255,255,.13) 1.6px,transparent 1.7px);background-size:26px 26px;opacity:.55;inset:-12% 0}
+.shelf{position:absolute;left:-4%;right:-4%;height:14px;border-radius:8px;background:linear-gradient(180deg,#3a2c1e,#241a10);box-shadow:0 18px 34px rgba(0,0,0,.55)}
+.shelf.s1{top:64%}.shelf.s2{top:86%;opacity:.7}
+.gloworb{position:absolute;border-radius:50%;filter:blur(46px);opacity:.55}
+.gloworb.a{width:250px;height:250px;background:#e11d2e;top:8%;inset-inline-end:-70px}
+.gloworb.b{width:210px;height:210px;background:#ffb042;bottom:16%;inset-inline-start:-70px;opacity:.35}
+/* giant title layer (behind product, medium speed) */
+.bigtitle{position:absolute;top:13%;left:0;right:0;text-align:center;will-change:transform;pointer-events:none}
+.bigtitle .ar{font-size:clamp(84px,26vw,150px);font-weight:900;line-height:1.05;color:#fff;text-shadow:0 24px 60px rgba(0,0,0,.6)}
+.bigtitle .ar .dot{color:#e11d2e}
+.bigtitle .en{font-size:clamp(15px,4.4vw,22px);font-weight:800;letter-spacing:9px;color:rgba(255,255,255,.72);margin-top:2px}
+.brand{position:absolute;top:52px;inset-inline-start:20px;font-weight:900;font-size:19px;z-index:5}
+.brand small{display:block;font-size:9px;letter-spacing:3px;color:rgba(255,255,255,.65);margin-top:2px}
+/* product layer (front, fastest) — original photo, no edits */
+.product{position:absolute;top:31%;left:50%;width:min(74vw,360px);transform:translateX(-50%);z-index:4;will-change:transform;text-align:center}
+.product .frame{background:#fff;border-radius:34px;padding:18px;box-shadow:0 44px 90px rgba(0,0,0,.62),0 0 0 1px rgba(255,255,255,.14)}
+.product img{width:100%;aspect-ratio:1;object-fit:contain;display:block;border-radius:22px;background:#fff}
+.product .pname{margin-top:16px;font-size:19px;font-weight:900;line-height:1.6;text-shadow:0 6px 22px rgba(0,0,0,.7)}
+.product .pbrand{color:#ffb042;font-weight:900;letter-spacing:1px;font-size:13px;margin-top:2px}
+/* foreground chips (fastest depth) */
+.fg{position:absolute;z-index:6;will-change:transform;pointer-events:none}
+.chip{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:999px;padding:10px 17px;font-weight:800;font-size:14px;box-shadow:0 16px 36px rgba(0,0,0,.4);white-space:nowrap}
+.fg.c1{top:57%;inset-inline-start:14px}
+.fg.c2{top:66%;inset-inline-end:14px}
+.fg.c3{top:76%;inset-inline-start:22px}
+.hero-cta{position:absolute;left:20px;right:20px;bottom:9dvh;z-index:7;max-width:480px;margin:0 auto}
+.hero-cta .sub{text-align:center;font-size:17px;line-height:1.85;color:rgba(255,255,255,.88);text-shadow:0 4px 18px rgba(0,0,0,.8)}
+.enter{display:block;text-align:center;text-decoration:none;font-weight:900;font-size:20px;padding:18px;border-radius:999px;margin-top:18px;background:#e11d2e;color:#fff;box-shadow:0 18px 40px rgba(225,29,46,.45);transition:transform .18s ease}
+.enter:active{transform:scale(.97)}
+.hint{text-align:center;margin-top:16px;color:rgba(255,255,255,.75);font-weight:700;font-size:14px;animation:bob 1.8s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}
+/* ===== below fold ===== */
+.wrap{max-width:520px;margin:0 auto;padding:8px 16px 120px;background:#101318}
+h2.sec{font-size:27px;font-weight:900;margin:40px 0 6px}
+p.secsub{color:rgba(255,255,255,.72);line-height:1.85;margin-bottom:18px}
+.feat{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:26px;padding:24px;margin-top:16px}
+.feat h3{font-size:21px;margin-bottom:8px}
+.feat p{line-height:1.85;color:rgba(255,255,255,.78)}
+.wa{display:block;text-align:center;text-decoration:none;font-weight:900;font-size:17px;padding:16px;border-radius:999px;margin-top:32px;background:#1faa55;color:#fff;box-shadow:0 14px 30px rgba(31,170,85,.35);transition:transform .18s ease}
+.wa:active{transform:scale(.97)}
+.foot{text-align:center;color:rgba(255,255,255,.55);font-weight:700;margin-top:26px}
+.bar{position:fixed;left:14px;right:14px;bottom:14px;z-index:55;max-width:492px;margin:0 auto;background:rgba(23,27,35,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.14);border-radius:999px;display:flex;justify-content:space-around;padding:10px 6px;box-shadow:0 20px 44px rgba(0,0,0,.5)}
+.bar div{text-align:center;font-size:12px;font-weight:800;color:rgba(255,255,255,.75)}
+.bar span{display:block;font-size:19px;margin-bottom:2px}
+.bar .on{color:#fff}
+[data-aos]{opacity:0;transition:opacity .7s ease,transform .7s cubic-bezier(.22,.8,.3,1)}
+[data-aos="fade-up"]{transform:translateY(34px)}
+[data-aos].aos-animate{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){
+ [data-aos]{opacity:1;transform:none;transition:none}
+ .hint{animation:none}
+}
+</style>
+</head>
+<body>
+<div class="badge">معاينة بس</div>
+
+<header class="hero" id="top">
+  <div class="layer" data-depth="0.12">
+    <div class="pegboard" style="position:absolute;inset:-12% 0"></div>
+    <div class="gloworb a"></div><div class="gloworb b"></div>
+    <div class="shelf s1"></div><div class="shelf s2"></div>
+  </div>
+
+  <div class="brand">الدولي<small>ORIGINAL TOOLS</small></div>
+
+  <div class="bigtitle" data-depth="0.30">
+    <div class="ar">الدولي<span class="dot">.</span></div>
+    <div class="en">ALDAWLY</div>
+  </div>
+
+  <div class="product" data-depth="0.55">
+    <div class="frame">
+      <img src="/assets/products/thumbs/253_1797420000253_0.webp" alt="إمباكت 1/2 بوصة WÜRTH DSS — الصورة الأصلية">
+    </div>
+    <div class="pname">إمباكت 1/2 بوصة WÜRTH DSS</div>
+    <div class="pbrand">WÜRTH · ألماني أصلي</div>
+  </div>
+
+  <div class="fg c1" data-depth="0.85"><div class="chip">عزم أقصى 1321 نيوتن متر</div></div>
+  <div class="fg c2" data-depth="0.95"><div class="chip">عدد أصلية ومستوردة</div></div>
+  <div class="fg c3" data-depth="0.75"><div class="chip">شحن لكل محافظات مصر</div></div>
+
+  <div class="hero-cta">
+    <p class="sub">أهلًا بيك في الدولي — كل أدواتك الأصلية في مكان واحد.</p>
+    <a class="enter" href="#home">ادخل الموقع</a>
+    <div class="hint">اسحب لتحت وشوف الطبقات بتتحرك ↓</div>
+  </div>
+</header>
+
+<main class="wrap" id="home">
+  <h2 class="sec" data-aos="fade-up">منتجات أصلية</h2>
+  <p class="secsub" data-aos="fade-up">عدد يدوية وكهربائية وهوائية من ماركات عالمية أصلية.</p>
+
+  <div class="feat" data-aos="fade-up">
+    <h3>طلبك أسهل</h3>
+    <p>مقدم تأكيد الطلب 300 جنيه، والباقي عند الاستلام. شحن لكل محافظات مصر.</p>
+  </div>
+  <div class="feat" data-aos="fade-up">
+    <h3>الصورة الأصلية زي ما هي</h3>
+    <p>المنتج اللي فوق بصورته الأصلية من المحل، من غير تغيير ماركة أو موديل أو مقاس — الحركة في الطبقات اللي حواليه بس.</p>
+  </div>
+
+  <a class="wa" href="https://wa.me/201024787222" data-aos="fade-up">واتساب للطلب والاستفسار <b>01024787222</b></a>
+  <div class="foot">الدولي للعدد الأصلية</div>
+</main>
+
+<nav class="bar">
+  <div class="on"><span>⌂</span>الرئيسية</div>
+  <div><span>▦</span>المنتجات</div>
+  <div><span>🏷</span>العروض</div>
+  <div><span>🛒</span>السلة</div>
+  <div><span>👤</span>حسابي</div>
+</nav>
+
+<script>
+/* Layered parallax (Nano Banana / Scrollcraft idea): background,
+   title, product and foreground chips move at different depths on
+   scroll. Transform-only + rAF, original product photo untouched. */
+(function(){
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var layers = Array.prototype.slice.call(document.querySelectorAll('[data-depth]'));
+  var hero = document.querySelector('.hero');
+  var ticking = false;
+  function apply(){
+    ticking = false;
+    if(reduce) return;
+    var y = window.scrollY || 0;
+    var limit = hero.offsetHeight;
+    if(y > limit) y = limit;
+    layers.forEach(function(el){
+      var d = parseFloat(el.getAttribute('data-depth')) || 0;
+      var base = el.classList.contains('product') ? 'translateX(-50%) ' : '';
+      el.style.transform = base + 'translate3d(0,' + (y * d).toFixed(1) + 'px,0)';
+    });
+  }
+  function onScroll(){
+    if(!ticking){ ticking = true; requestAnimationFrame(apply); }
+  }
+  if(!reduce){
+    window.addEventListener('scroll', onScroll, {passive:true});
+    window.addEventListener('resize', onScroll, {passive:true});
+    apply();
+  }
+  /* gentle reveal below the fold */
+  var io = ('IntersectionObserver' in window && !reduce) ? new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting){ e.target.classList.add('aos-animate'); io.unobserve(e.target); }
+    });
+  },{threshold:.12, rootMargin:'0px 0px -40px 0px'}) : null;
+  document.querySelectorAll('[data-aos]').forEach(function(el){
+    if(io) io.observe(el); else el.classList.add('aos-animate');
+  });
+})();
+</script>
+</body>
+</html>
