@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>معاينة الحركة الناعمة — الدولي</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:#f6f7f9;color:#14181f}
+.badge{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:50;background:#e11d2e;color:#fff;font-size:12px;font-weight:800;padding:5px 14px;border-radius:999px;box-shadow:0 8px 22px rgba(225,29,46,.35)}
+.wrap{max-width:520px;margin:0 auto;padding:0 16px 110px}
+/* Entry */
+.entry{min-height:100dvh;display:flex;flex-direction:column;justify-content:center;padding:64px 0 40px;position:relative}
+.glow{position:absolute;border-radius:50%;filter:blur(50px);opacity:.5;pointer-events:none;animation:drift 9s ease-in-out infinite alternate}
+.g1{width:240px;height:240px;background:#ffd9a0;top:6%;inset-inline-start:-70px}
+.g2{width:200px;height:200px;background:#ffc4c9;bottom:10%;inset-inline-end:-60px;animation-delay:-4s}
+@keyframes drift{from{transform:translateY(-14px)}to{transform:translateY(18px)}}
+.brand{font-weight:900;font-size:20px;position:relative}
+.brand small{display:block;font-size:10px;letter-spacing:3px;color:#8a93a3;font-weight:700;margin-top:2px}
+.entry h1{font-size:clamp(44px,13vw,64px);line-height:1.18;font-weight:900;margin-top:26px;position:relative}
+.entry h1 .dot{color:#e11d2e}
+.entry .sub{margin-top:14px;font-size:18px;line-height:1.85;color:#3c4454;position:relative}
+.chips{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px;position:relative}
+.chip{background:#fff;border:1px solid #e6e9ef;border-radius:999px;padding:10px 18px;font-weight:800;font-size:14px;box-shadow:0 6px 18px rgba(20,24,31,.06)}
+.enter{display:block;text-align:center;text-decoration:none;font-weight:900;font-size:19px;padding:17px;border-radius:999px;margin-top:30px;background:#e11d2e;color:#fff;box-shadow:0 16px 34px rgba(225,29,46,.35);position:relative;transition:transform .18s ease}
+.enter:active{transform:scale(.97)}
+.hint{text-align:center;margin-top:20px;color:#8a93a3;font-weight:700;font-size:14px;animation:bob 1.8s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}
+/* Reveal: AOS-style pattern from scroll-reveal-libraries skill, implemented locally */
+[data-aos]{opacity:0;transition:opacity .7s ease,transform .7s cubic-bezier(.22,.8,.3,1);will-change:opacity,transform}
+[data-aos="fade-up"]{transform:translateY(34px)}
+[data-aos="fade-down"]{transform:translateY(-26px)}
+[data-aos="zoom-in"]{transform:scale(.92)}
+[data-aos].aos-animate{opacity:1;transform:none}
+h2.sec{font-size:28px;font-weight:900;margin:44px 0 6px}
+p.secsub{color:#5a6374;line-height:1.8;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.card{background:#fff;border:1px solid #e8ebf0;border-radius:22px;padding:14px;box-shadow:0 8px 24px rgba(20,24,31,.05);transition:transform .25s ease,box-shadow .25s ease}
+.card:active{transform:scale(.98)}
+.card img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:14px}
+.card h3{font-size:15px;line-height:1.6;margin-top:10px;min-height:48px}
+.card .brand2{font-size:12px;font-weight:800;color:#e11d2e;letter-spacing:.4px}
+.card .price{margin-top:8px;font-weight:800;color:#8a6d1d;background:#fdf3d7;display:inline-block;padding:5px 12px;border-radius:999px;font-size:13px}
+.feat{background:#14181f;color:#fff;border-radius:26px;padding:26px 24px;margin-top:16px}
+.feat h3{font-size:22px;margin-bottom:8px}
+.feat p{line-height:1.85;color:#cfd6e2}
+.wa{display:block;text-align:center;text-decoration:none;font-weight:900;font-size:17px;padding:16px;border-radius:999px;margin-top:34px;background:#1faa55;color:#fff;box-shadow:0 14px 30px rgba(31,170,85,.35);transition:transform .18s ease}
+.wa:active{transform:scale(.97)}
+.wa b{direction:ltr;display:inline-block}
+.foot{text-align:center;margin-top:26px;font-weight:800;color:#5a6374}
+.bar{position:fixed;bottom:14px;right:14px;left:14px;max-width:492px;margin:0 auto;display:flex;justify-content:space-around;background:rgba(20,24,31,.88);backdrop-filter:blur(14px);border-radius:28px;padding:12px 6px;z-index:40}
+.bar div{text-align:center;font-size:12px;font-weight:700;color:#cfe0ee}
+.bar div span{display:block;font-size:20px;margin-bottom:3px}
+.bar .on{color:#ff5a68}
+@media (prefers-reduced-motion:reduce){
+  [data-aos]{opacity:1;transform:none;transition:none}
+  .glow,.hint{animation:none}
+}
+</style>
+</head>
+<body>
+<div class="badge">معاينة بس — الحركة الناعمة</div>
+<div class="wrap">
+  <section class="entry">
+    <div class="glow g1"></div><div class="glow g2"></div>
+    <div class="brand" data-aos="fade-down">الدولي<small>ORIGINAL TOOLS</small></div>
+    <h1 data-aos="fade-up" data-aos-delay="100">الدولي<span class="dot">.</span><br>أهلًا بيك</h1>
+    <p class="sub" data-aos="fade-up" data-aos-delay="220">عدد أصلية ومستوردة، ألماني أصلي — كل أدواتك الأصلية في مكان واحد.</p>
+    <div class="chips">
+      <span class="chip" data-aos="zoom-in" data-aos-delay="340">مقدم تأكيد الطلب 300 جنيه</span>
+      <span class="chip" data-aos="zoom-in" data-aos-delay="440">شحن لكل محافظات مصر</span>
+    </div>
+    <a class="enter" href="#home" data-aos="fade-up" data-aos-delay="560">ادخل الموقع</a>
+    <div class="hint">اسحب لتحت وشوف الحركة ↓</div>
+  </section>
+
+  <section id="home">
+    <h2 class="sec" data-aos="fade-up">منتجات مميزة</h2>
+    <p class="secsub" data-aos="fade-up" data-aos-delay="100">الكروت بتظهر بنعومة وانت بتسكرول، واحدة ورا التانية.</p>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <div class="feat" data-aos="fade-up">
+    <h3>طلبك أسهل</h3>
+    <p>مقدم تأكيد الطلب 300 جنيه، والباقي عند الاستلام. شحن لكل محافظات مصر.</p>
+  </div>
+  <div class="feat" data-aos="fade-up" style="background:#fff;color:#14181f;border:1px solid #e8ebf0">
+    <h3>منتجات أصلية</h3>
+    <p style="color:#5a6374">عدد يدوية وكهربائية وهوائية من ماركات عالمية أصلية.</p>
+  </div>
+
+  <a class="wa" href="https://wa.me/201024787222" data-aos="zoom-in">واتساب للطلب والاستفسار <b>01024787222</b></a>
+  <div class="foot">الدولي للعدد الأصلية</div>
+</div>
+
+<nav class="bar">
+  <div class="on"><span>⌂</span>الرئيسية</div>
+  <div><span>▦</span>المنتجات</div>
+  <div><span>🏷</span>العروض</div>
+  <div><span>🛒</span>السلة</div>
+  <div><span>👤</span>حسابي</div>
+</nav>
+
+<script>
+/* Scroll-reveal pattern adapted from freshtechbro/claudedesignskills
+   scroll-reveal-libraries skill (AOS data-aos API), reviewed and
+   re-implemented locally with IntersectionObserver: no external
+   library, no tracking, GPU-friendly opacity/transform only. */
+(function(){
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function reveal(el){
+    var d = parseInt(el.getAttribute('data-aos-delay')||'0',10);
+    if(reduce || !d){ el.classList.add('aos-animate'); return; }
+    setTimeout(function(){ el.classList.add('aos-animate'); }, d);
+  }
+  var io = ('IntersectionObserver' in window) ? new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting){ reveal(e.target); io.unobserve(e.target); }
+    });
+  },{threshold:.12, rootMargin:'0px 0px -40px 0px'}) : null;
+  function watch(root){
+    root.querySelectorAll('[data-aos]:not(.aos-animate)').forEach(function(el){
+      if(io && !reduce) io.observe(el); else reveal(el);
+    });
+  }
+  watch(document);
+
+  fetch('/products.json',{cache:'no-cache'}).then(function(r){return r.json();}).then(function(list){
+    var items = list.filter(function(p){ return !p.hiddenFromStore && (p.imageId||p.image); });
+    var featured = items.filter(function(p){ return p.featured; });
+    var pick = (featured.length>=8?featured:items).slice(0,8);
+    var grid = document.getElementById('grid');
+    pick.forEach(function(p,i){
+      var img = p.image || ('/assets/products/thumbs/'+encodeURIComponent(p.imageId)+'.webp');
+      var card = document.createElement('article');
+      card.className='card';
+      card.setAttribute('data-aos','fade-up');
+      card.setAttribute('data-aos-delay', String((i%2)*110));
+      card.innerHTML = '<img loading="lazy" alt="">' +
+        '<div class="brand2"></div><h3></h3><span class="price">السعر عند الاستفسار</span>';
+      card.querySelector('img').src = img;
+      card.querySelector('.brand2').textContent = p.brand||'';
+      card.querySelector('h3').textContent = p.name||'';
+      grid.appendChild(card);
+    });
+    watch(grid);
+  }).catch(function(){});
+})();
+</script>
+</body>
+</html>
