@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>معاينة أفكار صفحة العروض — الدولي</title>
+<style>
+*{box-sizing:border-box;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
+body{margin:0;background:#f4f5f7;color:#17181c;padding:16px 14px 90px}
+.wrap{max-width:880px;margin:auto}
+h1{font-size:24px;margin:6px 0 4px}
+.sub{color:#5b5f6a;margin:0 0 14px;line-height:1.7}
+.note{background:#fff7e6;border:1px solid #f0d48a;border-radius:14px;padding:10px 14px;margin-bottom:14px;line-height:1.7}
+.tabs{display:flex;gap:8px;margin:0 0 16px}
+.tabs button{flex:1;padding:14px 6px;border-radius:14px;border:2px solid #ddd;background:#fff;font-size:17px;font-weight:800;cursor:pointer}
+.tabs button.on{background:#c8102e;border-color:#c8102e;color:#fff}
+.idea{display:none}.idea.on{display:block}
+.card{background:#fff;border:1px solid #e4e6eb;border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+.card h2{margin:0 0 4px;font-size:20px}
+.card .hint{color:#5b5f6a;margin:0 0 12px;line-height:1.7}
+.badge{display:inline-block;background:#ffe9ed;color:#c8102e;font-weight:800;border-radius:999px;padding:3px 12px;font-size:13px;margin-bottom:8px}
+.badge.dark{background:#17181c;color:#fff}
+.prod{display:flex;gap:12px;align-items:center;border:1px solid #eceef2;border-radius:14px;padding:10px;margin-bottom:10px}
+.thumb{width:64px;height:64px;border-radius:12px;background:linear-gradient(135deg,#f2f3f5,#e2e5ea);display:flex;align-items:center;justify-content:center;font-size:26px;flex:0 0 64px}
+.prod .info{flex:1;min-width:0}
+.prod .name{font-weight:800;line-height:1.5}
+.prod .meta{color:#5b5f6a;font-size:14px;line-height:1.7}
+.price b{color:#c8102e;font-size:18px}
+.price s{color:#9aa0ab}
+.left{color:#0a7a42;font-weight:700}
+.rowbtns{display:flex;gap:8px}
+.btn{border:0;border-radius:12px;padding:11px 16px;font-size:15px;font-weight:800;cursor:pointer;background:#eef0f3;color:#17181c}
+.btn.red{background:#c8102e;color:#fff}
+.btn.big{width:100%;padding:16px;font-size:18px;border-radius:16px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.chips button{padding:12px 18px;border-radius:999px;border:2px solid #ddd;background:#fff;font-size:16px;font-weight:800;cursor:pointer}
+.chips button.on{background:#17181c;color:#fff;border-color:#17181c}
+label{display:block;font-weight:800;margin:12px 0 6px}
+input,select{width:100%;padding:13px;border:1.5px solid #d8dbe1;border-radius:12px;font-size:16px;background:#fff}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.grid2{grid-template-columns:1fr}.prod{flex-wrap:wrap}}
+.seg{display:flex;background:#eceef2;border-radius:14px;padding:5px;margin-bottom:14px}
+.seg button{flex:1;padding:13px;border:0;border-radius:10px;background:transparent;font-size:17px;font-weight:800;cursor:pointer}
+.seg button.on{background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+table{width:100%;border-collapse:collapse}
+td,th{padding:11px 8px;border-bottom:1px solid #eceef2;text-align:right;vertical-align:middle}
+th{color:#5b5f6a;font-size:14px}
+.steps{display:flex;gap:6px;margin-bottom:14px}
+.steps span{flex:1;text-align:center;background:#eceef2;border-radius:10px;padding:9px 2px;font-weight:800;font-size:14px}
+.steps span.on{background:#c8102e;color:#fff}
+.pick{display:flex;gap:10px}
+.pick button{flex:1;padding:16px;border-radius:16px;border:2px solid #ddd;background:#fff;font-size:17px;font-weight:800;cursor:pointer}
+.pick button.on{border-color:#c8102e;background:#fff2f4;color:#c8102e}
+.empty{border:2px dashed #d8dbe1;border-radius:14px;padding:18px;text-align:center;color:#5b5f6a;line-height:1.8}
+.foot{position:fixed;right:0;left:0;bottom:0;background:#17181c;color:#fff;text-align:center;padding:14px;font-weight:800}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>معاينة: تنظيم صفحة العروض</h1>
+<p class="sub">دي معاينة بس، اللوحة الحقيقية ما اتلمستش. اختار الفكرة اللي تعجبك برقمها: ١ أو ٢ أو ٣. الأسماء والأسعار اللي تحت أمثلة للشكل بس.</p>
+<div class="note">في التلات أفكار: المدة باختيار سريع <b>يوم / يومين / ٣ أيام / أسبوع</b> من غير ما تكتب تاريخ، والتاريخ بيتحسب لوحده.</div>
+
+<div class="tabs">
+<button class="on" onclick="show(1,this)">فكرة ١</button>
+<button onclick="show(2,this)">فكرة ٢</button>
+<button onclick="show(3,this)">فكرة ٣</button>
+</div>
+
+<!-- فكرة 1 -->
+<section class="idea on" id="idea1">
+<div class="card">
+<span class="badge">فكرة ١ — قسمين تحت بعض</span>
+<h2>العروض</h2>
+<p class="hint">كل حاجة في صفحة واحدة: عرض اليوم فوق، وعروض الأسبوع تحته، وزرار الإضافة كبير وواضح.</p>
+<button class="btn red big">＋ ضيف منتج للعرض</button>
+</div>
+
+<div class="card">
+<h2>🔥 عرض اليوم</h2>
+<p class="hint">بيظهر للعميل أول ما يدخل الرئيسية.</p>
+<div class="prod">
+<div class="thumb">🛠️</div>
+<div class="info"><div class="name">مثال: طقم لقم سداسي ٣/٤ بوصة ١٥ قطعة</div>
+<div class="meta price"><s>٣٥٬٠٠٠ ج</s> <b>٣٠٬٠٠٠ ج</b> · خصم ١٤٪</div>
+<div class="meta left">فاضل يوم واحد</div></div>
+<div class="rowbtns"><button class="btn">عدّله</button><button class="btn">شيله</button></div>
+</div>
+</div>
+
+<div class="card">
+<h2>عروض الأسبوع</h2>
+<p class="hint">المنتجات اللي انت ضفتها ثابتة، وباقي الأماكن بتتملى لوحدها.</p>
+<div class="prod">
+<div class="thumb">🔧</div>
+<div class="info"><div class="name">مثال: متر ليزر WÜRTH</div>
+<div class="meta price"><s>٢٠٬٠٠٠ ج</s> <b>١٨٬٠٠٠ ج</b> · خصم ١٠٪</div>
+<div class="meta left">فاضل ٥ أيام · انت اللي ضفته</div></div>
+<div class="rowbtns"><button class="btn">عدّله</button><button class="btn">شيله</button></div>
+</div>
+<div class="empty">باقي أماكن الأسبوع بتتملى لوحدها من الأقسام</div>
+</div>
+
+<div class="card">
+<h2>إضافة منتج</h2>
+<label>ابحث عن المنتج</label>
+<input placeholder="اكتب اسم المنتج أو الماركة أو الكود">
+<label>مكانه فين؟</label>
+<div class="pick"><button class="on" onclick="pick(this)">عرض اليوم</button><button onclick="pick(this)">عروض الأسبوع</button></div>
+<div class="grid2">
+<div><label>السعر قبل الخصم</label><input inputmode="numeric" placeholder="جنيه"></div>
+<div><label>نسبة الخصم ٪</label><input inputmode="numeric" placeholder="٪"></div>
+</div>
+<label>العرض يقعد قد إيه؟</label>
+<div class="chips"><button class="on" onclick="chip(this)">يوم</button><button onclick="chip(this)">يومين</button><button onclick="chip(this)">٣ أيام</button><button onclick="chip(this)">أسبوع</button></div>
+<button class="btn red big">احفظ في العرض</button>
+</div>
+</section>
+
+<!-- فكرة 2 -->
+<section class="idea" id="idea2">
+<div class="card">
+<span class="badge">فكرة ٢ — تبويبين وجدول خفيف</span>
+<h2>العروض</h2>
+<p class="hint">تتنقل بين عرض اليوم وعروض الأسبوع بزرارين، وكل عرض في سطر واحد خفيف.</p>
+<div class="seg"><button class="on" onclick="seg(this,'d2')">🔥 عرض اليوم</button><button onclick="seg(this,'w2')">عروض الأسبوع</button></div>
+
+<div id="d2">
+<table>
+<tr><th>المنتج</th><th>السعر</th><th>الخصم</th><th>فاضل</th><th></th></tr>
+<tr><td><b>مثال: طقم لقم سداسي</b></td><td class="price"><s>٣٥٬٠٠٠</s> <b>٣٠٬٠٠٠ ج</b></td><td>١٤٪</td><td class="left">يوم</td><td><button class="btn">عدّل</button> <button class="btn">شيل</button></td></tr>
+</table>
+</div>
+<div id="w2" style="display:none">
+<table>
+<tr><th>المنتج</th><th>السعر</th><th>الخصم</th><th>فاضل</th><th></th></tr>
+<tr><td><b>مثال: متر ليزر WÜRTH</b></td><td class="price"><s>٢٠٬٠٠٠</s> <b>١٨٬٠٠٠ ج</b></td><td>١٠٪</td><td class="left">٥ أيام</td><td><button class="btn">عدّل</button> <button class="btn">شيل</button></td></tr>
+<tr><td colspan="5" class="meta" style="color:#5b5f6a">باقي الأماكن بتتملى لوحدها من الأقسام</td></tr>
+</table>
+</div>
+</div>
+
+<div class="card">
+<h2>＋ ضيف منتج</h2>
+<label>ابحث عن المنتج</label>
+<input placeholder="اكتب اسم المنتج أو الماركة أو الكود">
+<div class="grid2">
+<div><label>السعر قبل الخصم</label><input inputmode="numeric" placeholder="جنيه"></div>
+<div><label>نسبة الخصم ٪</label><input inputmode="numeric" placeholder="٪"></div>
+</div>
+<label>المدة</label>
+<div class="chips"><button class="on" onclick="chip(this)">يوم</button><button onclick="chip(this)">يومين</button><button onclick="chip(this)">٣ أيام</button><button onclick="chip(this)">أسبوع</button></div>
+<p class="hint">المنتج بيروح للتبويب اللي انت واقف عليه: عرض اليوم أو عروض الأسبوع.</p>
+<button class="btn red big">احفظ</button>
+</div>
+</section>
+
+<!-- فكرة 3 -->
+<section class="idea" id="idea3">
+<div class="card">
+<span class="badge">فكرة ٣ — خطوات واحدة واحدة</span>
+<h2>ضيف عرض جديد</h2>
+<p class="hint">٤ خطوات بس، كل خطوة في مكانها، وبعد الحفظ العرض يظهر تحت.</p>
+<div class="steps"><span class="on">١ المنتج</span><span>٢ المكان</span><span>٣ السعر</span><span>٤ المدة</span></div>
+
+<label>١ — اختار المنتج</label>
+<input placeholder="ابحث بالاسم أو الماركة أو الكود">
+<label>٢ — مكانه فين؟</label>
+<div class="pick"><button class="on" onclick="pick(this)">🔥 عرض اليوم</button><button onclick="pick(this)">عروض الأسبوع</button></div>
+<div class="grid2">
+<div><label>٣ — السعر قبل الخصم</label><input inputmode="numeric" placeholder="جنيه"></div>
+<div><label>نسبة الخصم ٪</label><input inputmode="numeric" placeholder="٪"></div>
+</div>
+<label>٤ — يقعد قد إيه؟</label>
+<div class="chips"><button class="on" onclick="chip(this)">يوم</button><button onclick="chip(this)">يومين</button><button onclick="chip(this)">٣ أيام</button><button onclick="chip(this)">أسبوع</button></div>
+<button class="btn red big">احفظ العرض</button>
+</div>
+
+<div class="card">
+<h2>العروض الشغالة دلوقتي</h2>
+<p class="hint">عرض اليوم الأول، وبعده عروض الأسبوع.</p>
+<div class="prod">
+<div class="thumb">🔥</div>
+<div class="info"><div class="name">عرض اليوم — مثال: طقم لقم سداسي</div>
+<div class="meta price"><s>٣٥٬٠٠٠ ج</s> <b>٣٠٬٠٠٠ ج</b> · خصم ١٤٪</div>
+<div class="meta left">فاضل يوم واحد</div></div>
+<div class="rowbtns"><button class="btn">عدّله</button><button class="btn">شيله</button></div>
+</div>
+<div class="prod">
+<div class="thumb">🗓️</div>
+<div class="info"><div class="name">عروض الأسبوع — مثال: متر ليزر WÜRTH</div>
+<div class="meta price"><s>٢٠٬٠٠٠ ج</s> <b>١٨٬٠٠٠ ج</b> · خصم ١٠٪</div>
+<div class="meta left">فاضل ٥ أيام</div></div>
+<div class="rowbtns"><button class="btn">عدّله</button><button class="btn">شيله</button></div>
+</div>
+</div>
+</section>
+</div>
+<div class="foot">اختار: فكرة ١ ولا ٢ ولا ٣؟</div>
+<script>
+function show(n,btn){document.querySelectorAll('.idea').forEach(function(e){e.classList.remove('on')});document.getElementById('idea'+n).classList.add('on');document.querySelectorAll('.tabs button').forEach(function(b){b.classList.remove('on')});btn.classList.add('on');window.scrollTo(0,0)}
+function chip(btn){btn.parentElement.querySelectorAll('button').forEach(function(b){b.classList.remove('on')});btn.classList.add('on')}
+function pick(btn){btn.parentElement.querySelectorAll('button').forEach(function(b){b.classList.remove('on')});btn.classList.add('on')}
+function seg(btn,id){btn.parentElement.querySelectorAll('button').forEach(function(b){b.classList.remove('on')});btn.classList.add('on');document.getElementById('d2').style.display=id==='d2'?'block':'none';document.getElementById('w2').style.display=id==='w2'?'block':'none'}
+</script>
+</body>
+</html>
