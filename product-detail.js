@@ -15,7 +15,6 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     + "#productDetail .detail-video-play i{width:72px;height:72px;border-radius:50%;background:#e30613;color:#fff;display:grid;place-items:center;font-size:30px;font-style:normal;padding-inline-start:5px;box-shadow:0 8px 26px rgba(0,0,0,.4)}"
     + "#productDetail .detail-video-label{position:absolute;bottom:12px;inset-inline-start:12px;background:rgba(16,24,32,.88);color:#fff;border-radius:999px;padding:5px 14px;font-size:13.5px;font-weight:900}"
     + "#productDetail .detail-video-title{font-size:13.5px;color:#68717b;font-weight:700;margin:10px 2px 0;line-height:1.7}"
-    + "#productDetail .detail-video-wa{display:block;width:100%;text-align:center;background:#1faa55;color:#fff;border:0;cursor:pointer;font:inherit;font-weight:900;font-size:17px;border-radius:14px;padding:13px 16px;margin-top:12px}"
     + "@media(max-width:520px){#productDetail .detail-video-play i{width:64px;height:64px}}";
   (document.head || document.documentElement).appendChild(st);
 })();
@@ -570,9 +569,8 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       const caption = '<figcaption class="detail-video-title">' + escapeHtml(title) +
           (video.channel ? " — قناة " + escapeHtml(String(video.channel)) : "") +
         '</figcaption>';
-      /* منتج غير متاح أو متشال من المتجر: الفيديو يبان، بس من غير دعوة طلب. */
-      const wa = (item.availability === "unavailable" || item.hiddenFromStore === true) ? "" :
-        '<button type="button" class="detail-video-wa" data-whatsapp-share="' + escapeHtml(item.id) + '">واتساب للطلب والاستفسار</button>';
+      /* زرار واتساب واحد بس في صفحة المنتج (اللي جنب أزرار الشراء/المفضلة)،
+         فمفيش زرار واتساب تاني تحت الفيديو. */
       /* الصورة المصغرة: صورة الفيديو نفسه، ولو مش محفوظة بتتبني من معرّف
          يوتيوب، ولو المنصة مش يوتيوب بنستخدم صورة المنتج كخلفية. */
       let poster = String(video.thumbnail || "").trim();
@@ -586,10 +584,10 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
         '<span class="detail-video-label">شوفه وهو شغال</span>';
       if (embed) return '<figure class="detail-video">' +
         '<button type="button" class="detail-video-facade" data-embed="' + escapeHtml(embed) + '" data-title="' + escapeHtml(title) + '" aria-label="شغّل فيديو ' + escapeHtml(name) + ' وهو شغال">' + inner + '</button>' +
-        caption + wa + '</figure>';
+        caption + '</figure>';
       return '<figure class="detail-video">' +
         '<a class="detail-video-facade" href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer" aria-label="شوف فيديو ' + escapeHtml(name) + ' وهو شغال">' + inner + '</a>' +
-        caption + wa + '</figure>';
+        caption + '</figure>';
     })() : "";
 
     const galleryHtml = uniqueGallery.length > 1 ? '<div class="detail-image-thumbs" id="detailImageThumbs" aria-label="صور المنتج"></div><div class="detail-gallery-dots" id="detailGalleryDots" aria-label="التنقل بين صور المنتج">' + uniqueGallery.map(function(_,index){return '<button type="button" data-gallery-dot="' + index + '" class="' + (index===0?'active':'') + '" aria-label="الصورة ' + (index+1) + '" aria-current="' + (index===0?'true':'false') + '"></button>';}).join("") + '</div>' : '';
