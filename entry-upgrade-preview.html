@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><title>معاينة تطوير صفحة الدخول — الدولي</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;color:#17303a;background:#dfe9ea}
+.switch{position:fixed;inset:0 0 auto 0;z-index:50;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;background:rgba(18,28,32,.92);backdrop-filter:blur(10px)}
+.switch button{border:0;border-radius:99px;padding:9px 14px;font:inherit;font-weight:800;font-size:13px;background:#33454d;color:#fff;cursor:pointer}
+.switch button.on{background:#0e9db5}
+.idea{display:none;min-height:100dvh;padding:70px 18px calc(18px + env(safe-area-inset-bottom));position:relative;overflow:hidden}
+.idea.on{display:block}
+.wrap{width:100%;max-width:520px;margin:0 auto;position:relative;z-index:2}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+.iconbtn{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.55);backdrop-filter:blur(10px);display:grid;place-items:center;font-size:22px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.7)}
+.brand{text-align:center}.brand b{font-size:26px}.brand span{display:block;letter-spacing:5px;font-size:11px;color:#5b7078;font-weight:700;margin-top:2px}
+h1{font-size:58px;line-height:1.18;margin:8px 0 10px;font-weight:900;color:#102b36}
+h1 i{color:#e01b2f;font-style:normal}
+.sub{font-size:19px;line-height:1.85;color:#334e59;margin:0 0 18px;max-width:460px}
+.account{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.5);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.85);border-radius:99px;padding:14px 20px;font-weight:800;font-size:17px;direction:ltr;text-align:left;box-shadow:0 12px 30px rgba(40,70,80,.12)}
+.account .av{width:34px;height:34px;border-radius:50%;background:#1b8fe0;color:#fff;display:grid;place-items:center;font-size:18px;flex:none}
+.enter{display:block;text-align:center;text-decoration:none;background:linear-gradient(135deg,#0e9db5,#087d99);color:#fff;font-weight:900;font-size:21px;padding:18px;border-radius:20px;margin:18px 0 12px;box-shadow:0 16px 34px rgba(8,125,153,.35)}
+.wa{display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;background:rgba(255,255,255,.65);backdrop-filter:blur(12px);color:#0b6e3f;font-weight:900;font-size:16px;padding:15px;border-radius:20px;border:1px solid rgba(255,255,255,.9)}
+.feats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+.feat{background:rgba(255,255,255,.42);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.75);border-radius:24px;padding:18px}
+.feat b{font-size:20px;display:block;margin-bottom:6px}.feat p{margin:0;line-height:1.8;color:#3c565f;font-size:15px}
+.chip{display:inline-block;background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.85);padding:9px 16px;border-radius:99px;font-weight:800;font-size:14px}
+.bottom{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:20px}
+.bottom a{text-decoration:none;color:#fff;background:rgba(70,85,90,.55);backdrop-filter:blur(12px);border-radius:22px;padding:14px 4px;text-align:center;font-weight:800;font-size:15px}
+.bottom a span{display:block;font-size:24px;margin-bottom:6px}
+.bottom a.on{background:linear-gradient(160deg,#17b3c9,#0a8299);box-shadow:0 14px 28px rgba(10,130,153,.35)}
+.foot{text-align:center;color:#425c64;font-weight:700;margin-top:14px;font-size:14px}
+.note{text-align:center;color:#6b7f86;font-size:12px;margin-top:10px}
+/* 1 cleaner same */
+.v1{background:radial-gradient(420px 300px at 88% 30%,rgba(255,196,86,.55),transparent 65%),radial-gradient(360px 280px at 8% 72%,rgba(255,170,60,.35),transparent 65%),linear-gradient(180deg,#e8f2f3 0%,#eef0e6 45%,#8d9290 100%)}
+/* 2 stronger glass */
+.v2{background:radial-gradient(460px 340px at 85% 22%,rgba(255,205,90,.7),transparent 65%),radial-gradient(420px 320px at 5% 80%,rgba(20,170,195,.45),transparent 65%),linear-gradient(180deg,#dff1f4,#f4ecd9 55%,#6f7d7f)}
+.v2 .panel{background:rgba(255,255,255,.38);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.85);border-radius:36px;padding:26px 22px;box-shadow:0 28px 60px rgba(35,65,75,.22)}
+.v2 h1{font-size:52px}.v2 .feat{background:rgba(255,255,255,.55)}
+/* 3 warm golden */
+.v3{background:radial-gradient(500px 360px at 90% 18%,rgba(255,190,70,.75),transparent 65%),radial-gradient(380px 300px at 0% 65%,rgba(120,200,220,.5),transparent 65%),linear-gradient(180deg,#f2f5ee,#f7ecd2 50%,#7c8582)}
+.v3 h1{font-size:64px}.v3 .enter{background:linear-gradient(135deg,#e01b2f,#b30f24);box-shadow:0 16px 34px rgba(224,27,47,.32)}
+.v3 .bottom a.on{background:linear-gradient(160deg,#17b3c9,#0a8299)}
+@media(max-width:420px){h1{font-size:50px}.v3 h1{font-size:54px}.sub{font-size:17px}.feats{grid-template-columns:1fr 1fr}}
+</style></head><body>
+<nav class="switch">
+<button data-i="1" class="on">١ أنضف</button><button data-i="2">٢ زجاجي أقوى</button><button data-i="3">٣ دهبي دافي</button>
+</nav>
+
+<section class="idea v1 on" id="idea1"><div class="wrap">
+<div class="top"><div class="iconbtn">☰</div><div class="brand"><b>الدولي</b><span>ORIGINAL TOOLS</span></div><div class="iconbtn">◎</div></div>
+<h1>الدولي<i>.</i><br>أهلًا بيك</h1>
+<p class="sub">عدد أصلية ومستوردة، ألماني أصلي — كل أدواتك الأصلية في مكان واحد.</p>
+<div class="account"><span class="av">👤</span> Mahmoud Wurth German tool</div>
+<a class="enter" href="/home.html">ادخل الموقع ←</a>
+<a class="wa" href="https://wa.me/201024787222">واتساب للطلب والاستفسار · 01024787222</a>
+<div class="feats">
+<div class="feat"><b>منتجات أصلية</b><p>عدد يدوية وكهربائية وهوائية من ماركات عالمية أصلية.</p></div>
+<div class="feat"><b>طلبك أسهل</b><p>مقدم تأكيد الطلب 300 جنيه، والباقي عند الاستلام.</p></div>
+</div>
+<span class="chip">شحن لكل محافظات مصر</span>
+<div class="bottom"><a class="on" href="/home.html"><span>⌂</span>الرئيسية</a><a href="/home.html#/products"><span>▦</span>المنتجات</a><a href="/home.html#/cart"><span>🛒</span>السلة</a><a href="/home.html#/account"><span>👤</span>حسابي</a></div>
+<p class="foot">الدولي للعدد الأصلية</p><p class="note">معاينة تطوير صفحة الدخول بس — الموقع الحقيقي زي ما هو</p>
+</div></section>
+
+<section class="idea v2" id="idea2"><div class="wrap">
+<div class="top"><div class="iconbtn">☰</div><div class="brand"><b>الدولي</b><span>ORIGINAL TOOLS</span></div><div class="iconbtn">◎</div></div>
+<div class="panel">
+<h1>الدولي<i>.</i> أهلًا بيك</h1>
+<p class="sub">عدد أصلية ومستوردة، ألماني أصلي — كل أدواتك الأصلية في مكان واحد.</p>
+<div class="account"><span class="av">👤</span> Mahmoud Wurth German tool</div>
+<a class="enter" href="/home.html">ادخل الموقع ←</a>
+<a class="wa" href="https://wa.me/201024787222">واتساب للطلب والاستفسار · 01024787222</a>
+<div class="feats">
+<div class="feat"><b>منتجات أصلية</b><p>ماركات عالمية أصلية، يدوي وكهربا وهواء.</p></div>
+<div class="feat"><b>طلبك أسهل</b><p>مقدم 300 جنيه، والباقي عند الاستلام.</p></div>
+</div>
+<span class="chip">شحن لكل محافظات مصر</span>
+</div>
+<div class="bottom"><a class="on" href="/home.html"><span>⌂</span>الرئيسية</a><a href="/home.html#/products"><span>▦</span>المنتجات</a><a href="/home.html#/cart"><span>🛒</span>السلة</a><a href="/home.html#/account"><span>👤</span>حسابي</a></div>
+<p class="foot">الدولي للعدد الأصلية</p><p class="note">معاينة تطوير صفحة الدخول بس — الموقع الحقيقي زي ما هو</p>
+</div></section>
+
+<section class="idea v3" id="idea3"><div class="wrap">
+<div class="top"><div class="iconbtn">☰</div><div class="brand"><b>الدولي</b><span>ORIGINAL TOOLS</span></div><div class="iconbtn">◎</div></div>
+<h1>الدولي<i>.</i><br>أهلًا بيك</h1>
+<p class="sub">عدد أصلية ومستوردة، ألماني أصلي — كل أدواتك الأصلية في مكان واحد.</p>
+<div class="account"><span class="av">👤</span> Mahmoud Wurth German tool</div>
+<a class="enter" href="/home.html">ادخل الموقع ←</a>
+<a class="wa" href="https://wa.me/201024787222">واتساب للطلب والاستفسار · 01024787222</a>
+<div class="feats">
+<div class="feat"><b>منتجات أصلية</b><p>عدد يدوية وكهربائية وهوائية من ماركات عالمية أصلية.</p></div>
+<div class="feat"><b>طلبك أسهل</b><p>مقدم تأكيد الطلب 300 جنيه، والباقي عند الاستلام.</p></div>
+</div>
+<span class="chip">شحن لكل محافظات مصر</span>
+<div class="bottom"><a class="on" href="/home.html"><span>⌂</span>الرئيسية</a><a href="/home.html#/products"><span>▦</span>المنتجات</a><a href="/home.html#/cart"><span>🛒</span>السلة</a><a href="/home.html#/account"><span>👤</span>حسابي</a></div>
+<p class="foot">الدولي للعدد الأصلية</p><p class="note">معاينة تطوير صفحة الدخول بس — الموقع الحقيقي زي ما هو</p>
+</div></section>
+
+<script>
+document.querySelectorAll('.switch button').forEach(b=>b.onclick=()=>{
+document.querySelectorAll('.switch button').forEach(x=>x.classList.toggle('on',x===b));
+document.querySelectorAll('.idea').forEach(s=>s.classList.toggle('on',s.id==='idea'+b.dataset.i));
+scrollTo(0,0);});
+</script></body></html>
