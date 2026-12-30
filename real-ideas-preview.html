@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>معاينة أفكار شكل من واقع الموقع — الدولي</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:#eceae7;color:#1c1a18}
+.switch{position:fixed;inset:0 0 auto 0;z-index:50;display:flex;gap:6px;justify-content:center;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;background:rgba(20,18,17,.92);backdrop-filter:blur(10px)}
+.switch button{border:0;border-radius:99px;padding:9px 13px;font:inherit;font-weight:800;font-size:13px;background:#3a3633;color:#fff;cursor:pointer}
+.switch button.on{background:#c8102e}
+.idea{display:none;min-height:100dvh;padding:64px 16px 118px}
+.idea.on{display:block}
+.wrap{max-width:560px;margin:0 auto}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:#fff;border-radius:18px;padding:12px;box-shadow:0 2px 10px rgba(0,0,0,.07)}
+.card img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:12px}
+.card h3{font-size:14px;margin:10px 0 4px;line-height:1.5;min-height:42px}
+.card p{margin:0;color:#8a6d1d;font-size:13px;font-weight:700}
+.bar{position:fixed;inset:auto 12px calc(12px + env(safe-area-inset-bottom)) 12px;z-index:40;display:flex;justify-content:space-around;padding:10px 4px;border-radius:24px;background:rgba(28,26,24,.94);color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.bar span{text-align:center;font-size:11px;line-height:1.4}
+.bar b{display:block;font-size:19px}
+.bar .act{color:#ff5a6e}
+.wa{display:block;text-align:center;text-decoration:none;font-weight:800;border-radius:16px;padding:15px;margin:16px 0;background:#1faa55;color:#fff;font-size:16px}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.badges span{padding:8px 12px;border-radius:99px;font-size:13px;font-weight:700;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+/* 1 workshop */
+.i1{background:linear-gradient(180deg,#17151a,#2a2226 55%,#3a2a2c);color:#fff}
+.i1 .kicker{color:#ffb3bc;font-weight:800;letter-spacing:.5px}
+.i1 h1{font-size:52px;line-height:1.15;margin:6px 0}
+.i1 h1 i{color:#e01e37;font-style:normal}
+.i1 .sub{color:#e8dedd;font-size:17px;line-height:1.8}
+.i1 .badges span{background:rgba(255,255,255,.12);color:#fff;box-shadow:none}
+.i1 h2{margin:26px 0 12px}
+/* 2 shop card */
+.i2{background:linear-gradient(180deg,#eef6f7,#f7f3ea)}
+.i2 .shopcard{background:linear-gradient(160deg,#fff,#fdf6e3);border-radius:30px;padding:28px 22px;box-shadow:0 18px 44px rgba(90,70,20,.16);text-align:center}
+.i2 .logo{font-size:46px;font-weight:900}.i2 .logo i{color:#c8102e;font-style:normal}
+.i2 .eng{letter-spacing:4px;color:#7a7264;font-size:12px}
+.i2 h1{font-size:34px;margin:14px 0 6px}
+.i2 .sub{color:#5c564c;line-height:1.9;font-size:16px}
+.i2 .badges{justify-content:center}
+.i2 h2{margin:26px 0 12px}
+/* 3 shelf */
+.i3{background:linear-gradient(180deg,#faf3e7,#f3e4cb)}
+.i3 h1{font-size:44px;margin:8px 0}.i3 h1 i{color:#b4551d;font-style:normal}
+.i3 .sub{color:#6b543a;font-size:16px;line-height:1.9}
+.i3 .shelf{background:linear-gradient(180deg,#c98d4e,#a96f35);height:14px;border-radius:6px;margin:6px 0 22px;box-shadow:0 8px 14px rgba(90,55,15,.3)}
+.i3 .card{border-radius:12px 12px 4px 4px}
+.i3 h2{margin:24px 0 10px;color:#5a3d1c}
+/* 4 catalog */
+.i4{background:#fff}
+.i4 .mast{border-top:10px solid #111;border-bottom:3px solid #c8102e;padding:16px 0 12px;display:flex;justify-content:space-between;align-items:end}
+.i4 .mast b{font-size:42px;line-height:1}
+.i4 .mast span{color:#c8102e;font-weight:900;letter-spacing:2px;font-size:12px}
+.i4 h1{font-size:30px;margin:18px 0 6px}
+.i4 .sub{color:#555;line-height:1.9}
+.i4 .card{border:2px solid #111;border-radius:4px;box-shadow:5px 5px 0 #111;position:relative}
+.i4 .num{position:absolute;top:8px;inset-inline-start:8px;background:#c8102e;color:#fff;font-weight:900;border-radius:4px;padding:2px 8px;font-size:12px}
+.i4 h2{margin:26px 0 12px}
+.brands{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px}
+.brands span{flex:0 0 auto;background:#111;color:#fff;font-weight:800;border-radius:8px;padding:9px 14px;font-size:13px}
+</style>
+</head>
+<body>
+<nav class="switch">
+<button data-i="1" class="on">١ ورشة</button>
+<button data-i="2">٢ بطاقة المحل</button>
+<button data-i="3">٣ رف العدة</button>
+<button data-i="4">٤ كتالوج</button>
+</nav>
+
+<section class="idea i1 on" id="idea1"><div class="wrap">
+<div class="kicker">ORIGINAL TOOLS · عدد أصلية ومستوردة</div>
+<h1>الدولي<i>.</i><br>أهلًا بيك</h1>
+<p class="sub">ألماني أصلي — كل أدواتك الأصلية في مكان واحد. منتجات أصلية، وطلبك أسهل.</p>
+<div class="badges"><span>مقدم تأكيد الطلب 300 جنيه</span><span>شحن لكل محافظات مصر</span><span>الباقي عند الاستلام</span></div>
+<a class="wa" href="https://wa.me/201024787222">واتساب للطلب والاستفسار 01024787222</a>
+<h2>من منتجات المحل</h2><div class="grid" data-products="0"></div>
+</div></section>
+
+<section class="idea i2" id="idea2"><div class="wrap">
+<div class="shopcard">
+<div class="logo">الدولي<i>.</i></div><div class="eng">ORIGINAL TOOLS</div>
+<h1>أهلًا بيك في الدولي</h1>
+<p class="sub">عدد أصلية ومستوردة، ألماني أصلي — كل أدواتك الأصلية في مكان واحد.</p>
+<div class="badges"><span>مقدم 300 جنيه</span><span>شحن لكل مصر</span><span>ماركات أصلية</span></div>
+<a class="wa" href="https://wa.me/201024787222">كلمنا واتساب 01024787222</a>
+</div>
+<h2>منتجات أصلية</h2><div class="grid" data-products="4"></div>
+</div></section>
+
+<section class="idea i3" id="idea3"><div class="wrap">
+<h1>رف الدولي<i>.</i></h1>
+<p class="sub">أهلًا بيك — العدة الأصلية مرصوصة قدامك زي رف المحل. ألماني أصلي، ومقدم تأكيد الطلب 300 جنيه والباقي عند الاستلام، وشحن لكل محافظات مصر.</p>
+<a class="wa" href="https://wa.me/201024787222">اطلب على واتساب 01024787222</a>
+<h2>الرف الأول</h2><div class="grid" data-products="8"></div><div class="shelf"></div>
+<h2>الرف التاني</h2><div class="grid" data-products="12"></div><div class="shelf"></div>
+</div></section>
+
+<section class="idea i4" id="idea4"><div class="wrap">
+<div class="mast"><b>الدولي</b><span>ORIGINAL TOOLS</span></div>
+<h1>كتالوج العدد الأصلية</h1>
+<p class="sub">أهلًا بيك — عدد أصلية ومستوردة ألماني. مقدم تأكيد الطلب 300 جنيه، وشحن لكل محافظات مصر.</p>
+<div class="brands"><span>WÜRTH</span><span>KNIPEX</span><span>BOSCH</span><span>WERA</span><span>HAZET</span><span>GESIPA</span></div>
+<a class="wa" href="https://wa.me/201024787222">للطلب والاستفسار واتساب 01024787222</a>
+<h2>من الكتالوج</h2><div class="grid" data-products="16"></div>
+</div></section>
+
+<nav class="bar">
+<span class="act"><b>⌂</b>الرئيسية</span><span><b>◆</b>الماركات</span><span><b>▦</b>المنتجات</span><span><b>🏷</b>العروض</span><span><b>🛒</b>السلة</span><span><b>👤</b>حسابي</span>
+</nav>
+
+<script>
+document.querySelectorAll('.switch button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.switch button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.idea').forEach(s=>s.classList.toggle('on',s.id==='idea'+b.dataset.i));
+  scrollTo(0,0);
+});
+const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+fetch('/products.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
+  const P=(Array.isArray(d)?d:(d.products||d.items||[])).filter(p=>p&&(p.name||p.title));
+  document.querySelectorAll('[data-products]').forEach(g=>{
+    const start=+g.dataset.products;
+    g.innerHTML=P.slice(start,start+4).map((p,i)=>{
+      const img=p.image||(p.imageId?'/assets/products/thumbs/'+encodeURIComponent(p.imageId)+'.webp':'');
+      const price=p.price?esc(p.price)+' جنيه':'السعر عند الاستفسار';
+      const num=g.closest('.i4')?'<span class="num">'+String(start+i+1).padStart(2,'0')+'</span>':'';
+      return '<article class="card">'+num+(img?'<img loading="lazy" src="'+esc(img)+'" alt="">':'')+'<h3>'+esc(p.name||p.title)+'</h3><p>'+price+'</p></article>';
+    }).join('');
+  });
+}).catch(()=>{});
+</script>
+</body>
+</html>
