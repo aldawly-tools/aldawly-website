@@ -175,6 +175,36 @@ body{font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
   .tile{height:60px}
   .frow{padding:9px 0 10px}
 }
+/* Short screens: tighter spacing only, same shapes, so the entry
+   buttons and dock fit without scrolling. */
+@media(max-height:700px){
+  .screen{padding-top:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+  .hero{margin-top:4px}
+  .hero .name{font-size:36px}
+  .hero h2{font-size:30px;margin-top:3px}
+  .swoosh{width:150px;height:10px;margin-top:1px}
+  .hero p{margin-top:4px;line-height:1.55}
+  .idcard{margin-top:8px;padding-top:7px;padding-bottom:7px}
+  .cta{margin-top:7px}
+  .callnote{margin-top:5px}
+  .frow{padding:6px 0 7px}
+  .frow p{margin-top:2px}
+  .chip{margin-top:7px;padding-top:6px;padding-bottom:6px}
+  .dock{margin-top:8px}
+  .foot{margin-top:5px}
+}
+@media(max-height:600px){
+  .hero .name{font-size:32px}
+  .hero h2{font-size:26px}
+  .hero p{font-size:12.5px;line-height:1.5}
+  .idcard{padding-top:6px;padding-bottom:6px}
+  .ava{width:32px;height:32px}
+  .frow h3{font-size:15px}
+  .feat .frow:nth-child(2) h3{font-size:17px}
+  .frow p{font-size:11.5px;line-height:1.5}
+  .feat .frow:nth-child(2) p{font-size:12px}
+  .chip{margin-top:5px;padding-top:5px;padding-bottom:5px}
+}
 .feat .frow:nth-child(2) h3{font-size:20px;letter-spacing:-.01em}
 .feat .frow:nth-child(2) p{font-size:13px}
 </style>
@@ -274,5 +304,5 @@ document.addEventListener("click",function(e){
     .catch(function(){});
 })();
 </script>
-<script src="/session-analytics.js?v=smart2" defer></script></body>
+<script src="/session-analytics.js?v=smart2" defer></script><script src="/motion.js?v=motion1" defer></script></body>
 </html>
