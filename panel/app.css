@@ -1837,3 +1837,21 @@ button.metric.metric-btn:hover{border-color:rgba(178,58,58,.6)}
 .offer-edit .btn{grid-column:span 1}
 .offer-edit [data-offer-status]{grid-column:1/-1;margin:0}
 @media (max-width:520px){.offer-edit{grid-template-columns:1fr}}
+
+/* صفحة العروض فكرة ٣: خطوات واحدة واحدة + مدة سريعة (2026-12-30) */
+.offer-steps{display:flex;gap:6px;margin:12px 0 14px}
+.offer-steps span{flex:1;text-align:center;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:10px;padding:9px 2px;font-weight:800;font-size:14px;color:var(--body)}
+.offer-steps span.on{background:var(--red);border-color:var(--red);color:#fff}
+.offer-step-label{display:block;font-weight:800;margin:14px 0 6px;color:var(--ink)}
+.offer-step-label .finput{margin-top:6px;width:100%}
+.offer-pick{display:flex;gap:10px}
+.offer-pick button{flex:1;padding:16px 8px;border-radius:16px;border:2px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);font-size:17px;font-weight:800;cursor:pointer;font-family:inherit}
+.offer-pick button.on{border-color:var(--red);background:var(--red-soft);color:#ffb3ba}
+.offer-chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.offer-chips button{padding:12px 18px;border-radius:999px;border:2px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);font-size:16px;font-weight:800;cursor:pointer;font-family:inherit}
+.offer-chips button.on{background:var(--ink);color:#141414;border-color:var(--ink)}
+.offer-grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.offer-grid2{grid-template-columns:1fr}}
+.offer-left{color:#7fc9a3;font-weight:800;margin:4px 0}
+.offer-rowbtns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.offer-edit[hidden]{display:none}
