@@ -85,7 +85,7 @@
       <div><dt>آخر خطأ</dt><dd id="s-error">—</dd></div>
     </dl>
   </div>
-  <div class="build">pushoptin-2 · <span id="build-host"></span></div>
+  <div class="build">pushoptin-3 · <span id="build-host"></span></div>
 </div>
 
 <script>
@@ -98,7 +98,11 @@
     console[key] = function () {
       try {
         var line = Array.prototype.map.call(arguments, function (value) {
-          return typeof value === "string" ? value : JSON.stringify(value);
+          if (typeof value === "string") return value;
+          /* JSON.stringify(Error) is "{}" — that hid the real reason behind
+             «{} :error: OneSignal initialization failed» on this page. */
+          if (value && value.message) return value.message;
+          return JSON.stringify(value);
         }).join(" ");
         var worthShowing = key === "warn" || key === "error" ||
           /Subscribing with options|SW ready|Missing required|not allowed|NotAllowed/i.test(line);
@@ -114,7 +118,7 @@
   });
 })();
 </script>
-<script src="onesignal-init.js?v=9f8de5df" defer></script>
+<script src="onesignal-init.js?v=originfix1" defer></script>
 <script>
 (function () {
   "use strict";
@@ -174,8 +178,41 @@
       .catch(function () { return false; });
   }
 
+  /* The OneSignal app is bound in its dashboard to one site origin. The store
+     moved to a new domain, so on this domain the SDK refuses to start
+     ("Can only be used on: <old origin>") and activation hangs forever.
+     Activation still works on the bound origin, so send the owner there;
+     the lasting fix is updating Site URL in the OneSignal dashboard to
+     this domain, after which this page works here again by itself. */
+  function originFix() {
+    var correct = window.__oneSignalCorrectOrigin;
+    if (!correct || correct === location.origin) return false;
+    var target = correct + "/push-optin.html";
+    setState("s-sdk", "مربوطة بدومين تاني", "no");
+    setState("s-error", "Can only be used on: " + correct, "no");
+    var box = $("result");
+    box.className = "result show bad";
+    box.textContent = "";
+    var text = document.createElement("div");
+    text.textContent = "خدمة الإشعارات لسه مربوطة بالدومين القديم، فالتفعيل مش هيشتغل من هنا. دوس الزر اللي تحت وهيفتح صفحة التفعيل على الدومين المربوط، وفعّل من هناك.";
+    var link = document.createElement("a");
+    link.href = target;
+    link.textContent = "افتح صفحة التفعيل على الدومين المربوط";
+    link.style.cssText = "display:block;margin-top:10px;padding:13px 16px;border-radius:12px;background:#d71920;color:#fff;text-align:center;text-decoration:none;font-weight:800";
+    box.appendChild(text);
+    box.appendChild(link);
+    return true;
+  }
+  window.addEventListener("onesignal-load-error", function () { originFix(); });
+
   /* Turns the SDK's own words into a sentence the shop owner can act on. */
   function explain(line) {
+    if (/Can only be used on:/i.test(line)) {
+      var match = /Can only be used on:\s*(\S+)/.exec(line);
+      if (match) window.__oneSignalCorrectOrigin = match[1].replace(/\/$/, "");
+      originFix();
+      return "خدمة الإشعارات مربوطة بالدومين القديم. فعّل من الزر اللي ظهر تحت.";
+    }
     if (/Identity Verification|create-subscription was dropped|jwt/i.test(line)) {
       return "الإشعارات متوقفة من إعدادات التطبيق: «التحقق من الهوية» (Identity Verification) مفعّل. لازم يتوقف من لوحة OneSignal قبل التفعيل.";
     }
@@ -248,8 +285,15 @@
       permission === "granted" ? "yes" : permission === "denied" ? "no" : "meh");
 
     enableDebug(window.__oneSignalInstance);
-    var sdk = window.__oneSignalInstance ? "متصل" : "جارٍ التحميل…";
-    setState("s-sdk", sdk, window.__oneSignalInstance ? "yes" : "meh");
+    if (originFix()) {
+      /* status card already explains the domain mismatch */
+    } else if (window.__oneSignalLoadError) {
+      setState("s-sdk", "فشل التحميل", "no");
+      setState("s-error", String(window.__oneSignalLoadError).slice(0, 140), "no");
+    } else {
+      var sdk = window.__oneSignalInstance ? "متصل" : "جارٍ التحميل…";
+      setState("s-sdk", sdk, window.__oneSignalInstance ? "yes" : "meh");
+    }
 
     return pushRegistration().then(function (registration) {
       setState("s-worker", registration ? "مسجّل (" + registration.scope + ")" : "غير موجود",
@@ -309,6 +353,11 @@
 
   function activate() {
     var button = $("activate");
+    if (originFix()) return;
+    if (window.__oneSignalLoadError) {
+      showResult("bad", "خدمة الإشعارات ما اشتغلتش: " + String(window.__oneSignalLoadError).slice(0, 140));
+      return;
+    }
     if (!("Notification" in window) || !("serviceWorker" in navigator) || !window.isSecureContext) {
       showResult("bad", "الإشعارات تحتاج متصفحًا حديثًا ورابط HTTPS.");
       return;

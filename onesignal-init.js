@@ -2,6 +2,7 @@
   window.OneSignalDeferred = window.OneSignalDeferred || [];
   window.__oneSignalInstance = null;
   window.__oneSignalLoadError = null;
+  window.__oneSignalCorrectOrigin = null;
 
   function initializeOneSignal() {
     if (window.__oneSignalScriptStarted) return;
@@ -13,7 +14,7 @@
       try {
         await OneSignal.init({
           appId: "d87b624d-3b5b-46a9-aac0-ff545ae24022",
-          serviceWorkerPath: "/push/OneSignalSDKWorker.js",
+          serviceWorkerPath: "push/OneSignalSDKWorker.js",
           serviceWorkerParam: { scope: "/push/" },
           // Without this the SDK ignores the two lines above and looks for its worker
           // at the app's default scope (/), where the storefront worker lives. It then
@@ -54,7 +55,18 @@
         }
       } catch (error) {
         window.__oneSignalLoadError = error && error.message ? error.message : String(error);
-        console.error("OneSignal initialization failed:", error);
+        /* The OneSignal app is bound to one site origin in its dashboard
+           (Settings > Push & in-app setup > Web > Site URL) and the SDK
+           refuses to start anywhere else with "Can only be used on: <origin>".
+           The store moved domains, so remember that origin: the activation
+           page sends the owner there, where activation works, until the
+           dashboard Site URL is updated to the current domain. */
+        var match = /Can only be used on:\s*(\S+)/.exec(window.__oneSignalLoadError);
+        if (match) window.__oneSignalCorrectOrigin = match[1].replace(/\/$/, "");
+        window.dispatchEvent(new CustomEvent("onesignal-load-error", {
+          detail: { message: window.__oneSignalLoadError, correctOrigin: window.__oneSignalCorrectOrigin }
+        }));
+        console.warn("OneSignal initialization failed: " + window.__oneSignalLoadError);
       }
     });
 
