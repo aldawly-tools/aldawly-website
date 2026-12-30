@@ -1101,7 +1101,7 @@ function reveal(){const els=document.querySelectorAll('.rv:not(.in)');
  els.forEach(el=>observer.observe(el))}
 function renderNav(cur){const name=profile&&profile.name?String(profile.name).trim():'';
  $('#nav').innerHTML=NAV.filter(([k])=>k!=='favorites'&&k!=='cart').map(([k,n,u])=>`<a href="${u}" class="${cur===k?'on':''}">${k==='account'&&name?'👤 '+esc(name):n}</a>`).join('');
- $('#bottomNav').innerHTML=NAV.filter(([k,,,,desk])=>k!=='favorites'&&k!=='brands'&&!desk).map(([k,n,u,short])=>`<a href="${u}" class="${cur===k?'on':''}"><svg viewBox="0 0 24 24">${BICON[k]}</svg>${short||n}${k==='cart'?'<b id="bCart" hidden>0</b>':''}</a>`).join('');
+ $('#bottomNav').innerHTML=NAV.filter(([k,,,,desk])=>k!=='favorites'&&!desk).map(([k,n,u,short])=>`<a href="${u}" class="${cur===k?'on':''}"><svg viewBox="0 0 24 24">${BICON[k]}</svg>${short||n}${k==='cart'?'<b id="bCart" hidden>0</b>':''}</a>`).join('');
  badges()}
 const KITS=[
  {k:'e',img:'https://images.pexels.com/photos/9679179/pexels-photo-9679179.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=627&w=1200',name:'كهرباء',icon:'⚡',desc:'مفكات عزل، قص كابلات، أفوميتر، سحب أسلاك',ids:[104,112,85,65,127]},
@@ -1511,6 +1511,12 @@ body{background:linear-gradient(180deg,#fdfcfa,#f7f5f1 46%,#f2f6f6)}
  .pname{font-size:14.5px;min-height:45px}
  .add{min-height:46px;font-size:13.5px}
  .ask{width:46px;min-height:46px}
+}
+/* Bottom nav now has 6 items incl. brands: keep it uncrowded on phones. */
+@media(max-width:900px){
+ .bottomNav{gap:1px;padding:7px 3px}
+ .bottomNav a{min-width:0;font-size:10px;padding:7px 0;white-space:nowrap}
+ .bottomNav svg{width:19px;height:19px}
 }
 </style>
 </body>
