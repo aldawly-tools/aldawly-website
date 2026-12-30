@@ -207,6 +207,54 @@ body{font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
 }
 .feat .frow:nth-child(2) h3{font-size:20px;letter-spacing:-.01em}
 .feat .frow:nth-child(2) p{font-size:13px}
+/* Desktop: full screen, no side gaps. Content sits in a wide
+   column, product photo on the left clear of the words. */
+@media(min-width:760px){
+  .screen{max-width:none;margin:0;padding:26px clamp(28px,6vw,96px) 26px}
+  .sh-a{width:520px;height:340px;top:-90px;right:-140px}
+  .sh-b{width:340px;height:340px}
+  .sh-c{width:420px;height:260px;bottom:150px;left:-90px}
+  .sh-d{top:300px;width:220px}
+  .brand b{font-size:22px}
+  .brand span{font-size:9px}
+  .product{top:70px;left:2%;width:min(38vw,560px);z-index:0}
+  .hero,.idcard,.cta,.callnote,.feat,.dock,.foot{
+    width:min(560px,52vw);margin-right:0;margin-left:auto}
+  .hero{margin-top:34px}
+  .hero .name{font-size:76px}
+  .hero h2{font-size:62px}
+  .swoosh{width:280px;height:22px}
+  .hero p{font-size:16px;max-width:520px}
+  .idcard{margin-top:22px;padding:14px 18px}
+  .who{font-size:16px}
+  .cta{margin-top:14px}
+  .btn{height:62px;font-size:17px}
+  .callnote{margin-top:12px;font-size:13px}
+  .feat{margin-top:18px}
+  .frow{padding:15px 0 16px}
+  .frow h3{font-size:21px}
+  .frow p{font-size:14.5px}
+  .feat .frow:nth-child(2) h3{font-size:24px}
+  .feat .frow:nth-child(2) p{font-size:15px}
+  .chip{margin-top:16px;font-size:13.5px;padding:11px 20px}
+  .dock{margin-top:18px}
+  .tile{height:76px;font-size:13px}
+  .foot{margin-top:12px;font-size:12px}
+}
+@media(min-width:760px) and (max-height:900px){
+  .hero{margin-top:16px}
+  .hero .name{font-size:60px}
+  .hero h2{font-size:48px}
+  .swoosh{width:230px;height:18px}
+  .hero p{font-size:14.5px}
+  .idcard{margin-top:14px;padding:11px 16px}
+  .btn{height:56px}
+  .feat{margin-top:10px}
+  .frow{padding:10px 0 11px}
+  .chip{margin-top:10px}
+  .dock{margin-top:12px}
+  .tile{height:66px}
+}
 </style>
 </head>
 <body>
