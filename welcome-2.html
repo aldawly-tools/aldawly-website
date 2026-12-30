@@ -11,7 +11,7 @@
 <style>
 :root{
   --ink:#2B1A0E; --ink-2:#6B4E35; --ink-3:#9C7C5E;
-  --cream:#FBF4E9; --amber:#E8912A;
+  --cream:#FBF4E9; --amber:#E30613;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;min-height:100%}
@@ -20,10 +20,10 @@ body{font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;co
 .screen{position:relative;width:100%;max-width:430px;margin:0 auto;min-height:100svh;overflow:hidden;
   display:flex;flex-direction:column;padding:14px 16px calc(10px + env(safe-area-inset-bottom));
   background:
-    radial-gradient(120% 60% at 88% -6%,#FFD79A 0%,rgba(255,215,154,.45) 34%,transparent 62%),
-    radial-gradient(90% 46% at 6% 16%,#FFC9A0 0%,transparent 55%),
-    radial-gradient(80% 40% at 60% 74%,#FFE7C4 0%,transparent 60%),
-    linear-gradient(180deg,#FDF7EE 0%,#F7ECDD 52%,#F2E4D1 100%)}
+    radial-gradient(120% 60% at 88% -6%,#FFE9E7 0%,rgba(255,228,225,.34) 34%,transparent 62%),
+    radial-gradient(90% 46% at 6% 16%,#FFE6E3 0%,transparent 55%),
+    radial-gradient(80% 40% at 60% 74%,#FFEFEC 0%,transparent 60%),
+    linear-gradient(180deg,#FDF9F7 0%,#F8F0EC 52%,#F3E8E4 100%)}
 .screen::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
   background-image:radial-gradient(rgba(120,80,40,.10) 1px,transparent 1px);background-size:4px 4px;opacity:.35}
 .wrap{position:relative;z-index:1;display:flex;flex-direction:column;flex:1;justify-content:space-between}
@@ -40,9 +40,8 @@ body{font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;co
 /* hero */
 .hero{margin-top:22px}
 .hero .name{display:flex;align-items:flex-end;gap:6px;font-size:50px;font-weight:900;line-height:1;letter-spacing:-.02em;color:#2B1A0E}
-.hero .name i{width:9px;height:9px;border-radius:50%;background:#E4572E;margin-bottom:12px;box-shadow:0 0 0 4px rgba(228,87,46,.10)}
-.hero h2{margin:8px 0 0;font-size:38px;font-weight:900;line-height:1.08;
-  background:linear-gradient(120deg,#C2701C,#E8912A 55%,#B85A2B);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .name i{width:9px;height:9px;border-radius:50%;background:#E30613;margin-bottom:12px;box-shadow:0 0 0 4px rgba(227,6,19,.10)}
+.hero h2{margin:8px 0 0;font-size:38px;font-weight:900;line-height:1.08;color:#241A16}
 .hero p{margin:11px 0 0;font-size:13.5px;line-height:1.85;font-weight:600;color:#6B4E35;max-width:300px}
 
 /* photo identity card */
@@ -54,7 +53,7 @@ body{font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;co
   padding:9px 11px;border-radius:16px;background:rgba(255,250,243,.82);backdrop-filter:blur(16px) saturate(1.2);
   -webkit-backdrop-filter:blur(16px) saturate(1.2);box-shadow:0 10px 22px -12px rgba(40,20,5,.6),inset 0 1px 0 rgba(255,255,255,.85)}
 .ava{width:32px;height:32px;flex:0 0 auto;border-radius:11px;display:grid;place-items:center;
-  background:linear-gradient(150deg,#FFC46B,#E2801F);color:#3A1E05;box-shadow:0 6px 14px -6px rgba(230,140,40,.9)}
+  background:linear-gradient(150deg,#F2121F,#B00510);color:#FFF2F1;box-shadow:0 6px 14px -6px rgba(227,6,19,.8)}
 .ava svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
 .who{flex:1;min-width:0;direction:ltr;text-align:left;font-size:14px;font-weight:800;color:#2B1A0E;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -67,8 +66,8 @@ body{font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;co
   font-size:15px;font-weight:800;transition:transform .15s}
 .btn:active{transform:scale(.98)}
 .btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.solid{background:linear-gradient(150deg,#3B2415,#2B1A0E);color:#FFF4E2;
-  box-shadow:0 18px 30px -16px rgba(43,26,14,.85),inset 0 1px 0 rgba(255,255,255,.12)}
+.solid{background:linear-gradient(150deg,#F2121F,#B00510);color:#FFF2F1;
+  box-shadow:0 18px 30px -16px rgba(227,6,19,.7),inset 0 1px 0 rgba(255,255,255,.22)}
 .outline{background:#fff;color:#2B1A0E;box-shadow:0 10px 22px -14px rgba(90,50,20,.5),inset 0 0 0 1px rgba(120,80,40,.14)}
 .callnote{margin-top:9px;text-align:center;font-size:11.5px;font-weight:700;color:#8A6544}
 .callnote b{color:#2B1A0E;font-weight:900;letter-spacing:.04em;direction:ltr;display:inline-block}
@@ -79,15 +78,15 @@ body{font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;co
 .card{background:#fff;border-radius:22px;padding:12px 13px;
   box-shadow:0 18px 32px -24px rgba(90,50,20,.7),inset 0 0 0 1px rgba(120,80,40,.07)}
 .card h3{margin:0;font-size:14.5px;font-weight:900;color:#2B1A0E;display:flex;align-items:center;gap:7px}
-.card h3 svg{width:16px;height:16px;stroke:#E8912A;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.card h3 svg{width:16px;height:16px;stroke:#E30613;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .card p{margin:5px 0 0;font-size:11.8px;line-height:1.65;font-weight:600;color:#7B5B3E}
 .pay{display:flex;align-items:flex-end;gap:5px;margin-top:4px}
-.pay .num{font-size:34px;font-weight:900;line-height:.9;letter-spacing:-.02em;color:#2B1A0E}
+.pay .num{font-size:34px;font-weight:900;line-height:.9;letter-spacing:-.02em;color:#C40510}
 .pay .cur{font-size:12px;font-weight:800;color:#9C7C5E;padding-bottom:4px}
 .chip{justify-self:center;display:inline-flex;align-items:center;gap:7px;padding:8px 15px;border-radius:999px;
   background:rgba(255,255,255,.86);box-shadow:0 12px 24px -18px rgba(90,50,20,.8),inset 0 0 0 1px rgba(120,80,40,.1);
   font-size:12px;font-weight:800;color:#6B4E35}
-.chip svg{width:16px;height:16px;stroke:#E8912A;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.chip svg{width:16px;height:16px;stroke:#E30613;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
 /* dock */
 .dock{margin-top:14px;display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
@@ -95,17 +94,17 @@ body{font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;co
   text-decoration:none;font-size:11px;font-weight:800;color:#7B5B3E;background:#fff;
   box-shadow:0 14px 26px -20px rgba(90,50,20,.9),inset 0 0 0 1px rgba(120,80,40,.08)}
 .tile svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.tile.on{color:#3A1E05;background:linear-gradient(150deg,#FFC978,#E8912A);
-  box-shadow:0 0 0 1px rgba(232,145,42,.45),0 16px 30px -12px rgba(232,145,42,.85),inset 0 1px 0 rgba(255,255,255,.6)}
+.tile.on{color:#FFF2F1;background:linear-gradient(150deg,#F2121F,#B00510);
+  box-shadow:0 0 0 1px rgba(227,6,19,.35),0 16px 30px -12px rgba(227,6,19,.6),inset 0 1px 0 rgba(255,255,255,.22)}
 .foot{margin-top:9px;text-align:center;font-size:10.5px;font-weight:700;color:#A98A6B}
 
 /* login */
 .login{position:absolute;inset:0;z-index:6;display:none;flex-direction:column;
   padding:14px 16px calc(12px + env(safe-area-inset-bottom));
   background:
-    radial-gradient(110% 50% at 84% -4%,#FFD79A 0%,transparent 60%),
-    radial-gradient(90% 46% at 8% 22%,#FFCBA6 0%,transparent 58%),
-    linear-gradient(180deg,#FDF7EE,#F6EADA 60%,#F1E2CE)}
+    radial-gradient(110% 50% at 84% -4%,#FFE9E7 0%,transparent 60%),
+    radial-gradient(90% 46% at 8% 22%,#FFE7E4 0%,transparent 58%),
+    linear-gradient(180deg,#FDF9F7,#F7EFEB 60%,#F2E6E2)}
 .login.show{display:flex}
 .login .sheet{margin:auto 0;background:#fff;border-radius:26px;padding:18px 15px 16px;
   box-shadow:0 30px 60px -34px rgba(80,45,15,.6),inset 0 0 0 1px rgba(120,80,40,.07)}
@@ -117,23 +116,23 @@ body{font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;co
 .tabs{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:15px;background:#F6EBDC}
 .tabs button{height:38px;border:0;border-radius:11px;background:transparent;font-family:inherit;font-size:13px;
   font-weight:800;color:#8A6544;cursor:pointer}
-.tabs button.on{background:linear-gradient(150deg,#3B2415,#2B1A0E);color:#FFF4E2;box-shadow:0 10px 20px -12px rgba(43,26,14,.9)}
+.tabs button.on{background:linear-gradient(150deg,#241A16,#120C0A);color:#FFF4F2;box-shadow:0 10px 20px -12px rgba(36,26,22,.9)}
 .field{margin-top:12px}
 .field label{display:block;font-size:11.5px;font-weight:800;color:#6B4E35;margin-bottom:6px}
 .field input{width:100%;height:48px;border-radius:14px;padding:0 13px;font-family:inherit;font-size:13.5px;font-weight:600;
   color:#2B1A0E;background:#FBF4E9;border:1px solid rgba(120,80,40,.16);outline:none}
 .field input::placeholder{color:#B79B80}
-.field input:focus{border-color:#E8912A;background:#fff;box-shadow:0 0 0 3px rgba(232,145,42,.16)}
+.field input:focus{border-color:#E30613;background:#fff;box-shadow:0 0 0 3px rgba(227,6,19,.14)}
 .row2{margin-top:11px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;font-weight:700;color:#8A6544}
 .rem{display:flex;align-items:center;gap:6px}
 .rem i{width:16px;height:16px;border-radius:5px;display:inline-grid;place-items:center;font-style:normal;font-size:11px;
-  background:linear-gradient(150deg,#FFC46B,#E2801F);color:#2B1A0E}
-.row2 a{color:#C2701C;text-decoration:none;font-weight:800}
+  background:linear-gradient(150deg,#F2121F,#B00510);color:#FFF2F1}
+.row2 a{color:#C40510;text-decoration:none;font-weight:800}
 .submit{margin-top:14px;width:100%;height:52px;border:0;border-radius:16px;font-family:inherit;font-size:15px;font-weight:900;
-  color:#2B1A0E;background:linear-gradient(150deg,#FFC978,#E8912A);cursor:pointer;
-  box-shadow:0 18px 34px -18px rgba(232,145,42,.95),inset 0 1px 0 rgba(255,255,255,.6)}
+  color:#FFF2F1;background:linear-gradient(150deg,#F2121F,#B00510);cursor:pointer;
+  box-shadow:0 18px 34px -18px rgba(227,6,19,.8),inset 0 1px 0 rgba(255,255,255,.22)}
 .alt{margin-top:12px;text-align:center;font-size:11.5px;font-weight:600;color:#8A6544}
-.alt a{color:#C2701C;font-weight:800;text-decoration:none}
+.alt a{color:#C40510;font-weight:800;text-decoration:none}
 @media(max-height:780px){
   .hero{margin-top:14px}.hero .name{font-size:42px}.hero h2{font-size:32px}
   .idcard img{height:96px}.tile{height:58px}.pay .num{font-size:28px}
