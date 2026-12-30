@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>معاينة تقليب الصفحات — الدولي</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:#f6f4f1;color:#1c1a18}
+.top{position:fixed;inset:0 0 auto 0;z-index:20;padding:calc(10px + env(safe-area-inset-top)) 16px 8px;background:rgba(246,244,241,.92);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:space-between}
+.top b{font-size:20px}.top b i{color:#c8102e;font-style:normal}
+.top span{font-size:12px;background:#c8102e;color:#fff;padding:4px 10px;border-radius:99px}
+.hint{position:fixed;top:calc(52px + env(safe-area-inset-top));inset-inline:0;z-index:20;text-align:center;font-size:13px;color:#6b655e;pointer-events:none}
+#track{display:flex;direction:ltr;height:100dvh;will-change:transform;touch-action:pan-y}
+.page{flex:0 0 100vw;width:100vw;height:100dvh;direction:rtl;overflow-y:auto;overflow-x:hidden;padding:92px 16px 110px;overscroll-behavior:contain}
+.page h1{font-size:26px;margin:4px 0 4px}
+.page .sub{color:#6b655e;font-size:14px;margin:0 0 16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(4,1fr)}}
+.card{background:#fff;border-radius:18px;padding:12px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.card img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:12px}
+.card h3{font-size:14px;margin:10px 0 4px;line-height:1.5;min-height:42px}
+.card p{margin:0;color:#8a6d1d;font-size:13px;font-weight:700}
+.brand{background:#fff;border-radius:18px;padding:22px 10px;text-align:center;font-weight:800;font-size:17px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.empty{background:#fff;border-radius:20px;padding:36px 20px;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.empty .big{font-size:44px}.empty p{color:#6b655e;line-height:1.8}
+nav{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:30;background:rgba(38,34,32,.94);backdrop-filter:blur(14px);border-radius:26px;padding:8px 6px;box-shadow:0 10px 30px rgba(0,0,0,.28)}
+nav .row{position:relative;display:flex}
+#pill{position:absolute;top:0;bottom:0;border-radius:20px;background:#c8102e;will-change:transform,width}
+nav button{position:relative;z-index:1;flex:1;background:none;border:0;color:#d8d2cb;font:inherit;font-size:11px;padding:6px 0 4px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;transition:color .2s}
+nav button .ic{font-size:20px;line-height:1}
+nav button.on{color:#fff;font-weight:800}
+</style>
+</head>
+<body>
+<div class="top"><b>الدولي <i>•</i></b><span>معاينة بس</span></div>
+<div class="hint">اسحب يمين أو شمال بإصبعك — الصفحات هتقلب معاك 👆</div>
+
+<div id="track">
+  <section class="page"><h1>الرئيسية</h1><p class="sub">عدد أصلية ومستوردة — اسحب شمال تروح الماركات</p><div class="grid" id="homeGrid"></div></section>
+  <section class="page"><h1>الماركات</h1><p class="sub">ماركات المحل الحقيقية</p><div class="grid" id="brandGrid"></div></section>
+  <section class="page"><h1>المنتجات</h1><p class="sub">من منتجات المحل الحقيقية</p><div class="grid" id="prodGrid"></div></section>
+  <section class="page"><h1>العروض</h1><p class="sub">عروض الأسبوع وعرض اليوم</p><div class="grid" id="offerGrid"></div></section>
+  <section class="page"><h1>السلة</h1><p class="sub">سلة الطلب</p><div class="empty"><div class="big">🛒</div><p>سلتك فاضية في المعاينة دي.<br>مقدم تأكيد الطلب 300 جنيه، والباقي عند الاستلام.</p></div></section>
+  <section class="page"><h1>حسابي</h1><p class="sub">حساب العميل</p><div class="empty"><div class="big">👤</div><p>سجّل دخولك عشان تتابع طلباتك.<br>دي معاينة لحركة التقليب بس.</p></div></section>
+</div>
+
+<nav><div class="row" id="navRow"><div id="pill"></div></div></nav>
+
+<script>
+const NAMES=['الرئيسية','الماركات','المنتجات','العروض','السلة','حسابي'];
+const ICONS=['⌂','◆','▦','🏷','🛒','👤'];
+const track=document.getElementById('track'),navRow=document.getElementById('navRow'),pill=document.getElementById('pill');
+const btns=NAMES.map((n,i)=>{const b=document.createElement('button');b.innerHTML='<span class="ic">'+ICONS[i]+'</span>'+n;b.onclick=()=>go(i);navRow.appendChild(b);return b});
+let idx=0,pos=0; // pos in pages, fractional while dragging
+function render(anim){
+  const w=innerWidth;
+  track.style.transition=anim?'transform .38s cubic-bezier(.22,.9,.28,1)':'none';
+  track.style.transform='translateX('+(-pos*w)+'px)';
+  // bottom pill follows finger: nav is RTL, item i center from right
+  const bw=navRow.clientWidth/6;
+  pill.style.width=bw+'px';
+  pill.style.transition=anim?'transform .38s cubic-bezier(.22,.9,.28,1)':'none';
+  pill.style.right='0';pill.style.left='auto';
+  pill.style.transform='translateX('+(-pos*bw)+'px)';
+  btns.forEach((b,i)=>b.classList.toggle('on',Math.round(pos)===i));
+}
+function go(i){idx=Math.max(0,Math.min(5,i));pos=idx;render(true)}
+let sx=0,sy=0,dx=0,drag=false,locked=null,pid=null;
+track.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;dx=0;drag=true;locked=null;pid=e.pointerId});
+track.addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==pid)return;
+  const mx=e.clientX-sx,my=e.clientY-sy;
+  if(!locked){if(Math.abs(mx)<8&&Math.abs(my)<8)return;locked=Math.abs(mx)>Math.abs(my)*1.2?'x':'y';if(locked==='x')track.setPointerCapture(pid)}
+  if(locked!=='x')return;
+  dx=mx;
+  let p=idx-dx/innerWidth;
+  // rubber-band at edges
+  if(p<0)p=p*0.35; if(p>5)p=5+(p-5)*0.35;
+  pos=p;render(false);
+});
+function end(e){
+  if(!drag)return;drag=false;
+  if(locked==='x'){
+    const v=dx/innerWidth;
+    if(v<-0.18)idx=Math.min(5,idx+1);       // swipe left -> next
+    else if(v>0.18)idx=Math.max(0,idx-1);   // swipe right -> previous
+  }
+  pos=idx;render(true);
+}
+track.addEventListener('pointerup',end);
+track.addEventListener('pointercancel',end);
+addEventListener('resize',()=>render(false));
+render(false);
+
+const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function card(p){
+  const img=p.image||(p.imageId?'/assets/products/thumbs/'+encodeURIComponent(p.imageId)+'.webp':'');
+  const name=p.name||p.title||'منتج';
+  const price=p.price?esc(p.price):'السعر عند الاستفسار';
+  return '<div class="card">'+(img?'<img loading="lazy" src="'+esc(img)+'" alt="" onerror="this.remove()">':'')+'<h3>'+esc(name)+'</h3><p>'+price+'</p></div>';
+}
+fetch('/products.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
+  const P=Array.isArray(d)?d:(d.products||d.items||[]);
+  document.getElementById('homeGrid').innerHTML=P.slice(0,8).map(card).join('');
+  document.getElementById('prodGrid').innerHTML=P.slice(8,24).map(card).join('');
+  document.getElementById('offerGrid').innerHTML=P.slice(24,32).map(card).join('');
+  const brands=[...new Set(P.map(p=>p.brand).filter(Boolean))];
+  document.getElementById('brandGrid').innerHTML=brands.slice(0,24).map(b=>'<div class="brand">'+esc(b)+'</div>').join('')||'<div class="brand">WÜRTH</div>';
+}).catch(()=>{document.getElementById('homeGrid').innerHTML='<div class="empty"><p>المنتجات ما اتحملتش، جرّب تحديث الصفحة.</p></div>'});
+</script>
+</body>
+</html>
