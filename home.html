@@ -1684,5 +1684,13 @@ body{background:linear-gradient(180deg,#fdfcfa,#f7f5f1 46%,#f2f6f6)}
  },true);
 })();
 </script>
+<style id="aldawly-footer-gap">
+/* Footer gap fix: page ends right after the footer, only a small space
+   left for the fixed bottom bar. The old double spacing (body 86px from
+   scroll-bars.js plus .wrap 104px) left a big empty box under the footer. */
+body{padding-bottom:0!important}
+.wrap{padding-bottom:36px}
+@media(max-width:900px){.wrap{padding-bottom:84px}}
+</style>
 </body>
 </html>
