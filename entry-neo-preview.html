@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>معاينة صفحة الدخول — الدولي</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:#0b0f14;color:#fff;min-height:100dvh}
+.switch{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:50;display:flex;gap:6px;background:rgba(20,24,30,.72);backdrop-filter:blur(14px);padding:6px;border-radius:999px;border:1px solid rgba(255,255,255,.18);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.switch button{border:0;cursor:pointer;font:inherit;font-weight:700;font-size:14px;padding:9px 16px;border-radius:999px;background:transparent;color:#dbe7f3}
+.switch button.on{background:#fff;color:#111}
+.badge{position:fixed;top:62px;left:50%;transform:translateX(-50%);z-index:50;background:#e11d2e;color:#fff;font-size:12px;font-weight:800;padding:4px 12px;border-radius:999px}
+.phone{max-width:480px;margin:0 auto;min-height:100dvh;position:relative;overflow:hidden;padding:104px 18px 118px}
+.version{display:none}
+.version.show{display:block;animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ===== 1 Neo-Tactile dark cyan ===== */
+.v1-wrap{background:radial-gradient(600px 420px at 85% -5%,rgba(56,189,248,.35),transparent 60%),radial-gradient(520px 520px at 0% 105%,rgba(45,212,191,.28),transparent 60%),linear-gradient(165deg,#26313d 0%,#141b24 45%,#0a0f16 100%)}
+.glass{background:linear-gradient(150deg,rgba(255,255,255,.16),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(18px);border-radius:30px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 24px 50px rgba(0,0,0,.45)}
+.v1 .top{display:flex;justify-content:space-between;align-items:center;padding:14px 18px}
+.v1 .brand{font-weight:900;font-size:20px}
+.v1 .brand small{display:block;font-size:10px;letter-spacing:3px;color:#9fd8f5;font-weight:600}
+.v1 .menu{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.12);font-size:19px}
+.v1 .hero{margin-top:16px;padding:30px 24px 24px;position:relative}
+.v1 h1{font-size:52px;line-height:1.15;font-weight:900}
+.v1 h1 .dot{color:#22d3ee;text-shadow:0 0 18px #22d3ee}
+.v1 .sub{margin-top:12px;font-size:17px;line-height:1.8;color:#d7e6f2}
+.v1 .caps{display:flex;gap:10px;margin-top:20px}
+.v1 .cap{flex:1;text-align:center;padding:13px 6px;border-radius:999px;font-weight:800;font-size:14px;background:rgba(255,255,255,.92);color:#16202b;box-shadow:inset 0 -3px 8px rgba(0,0,0,.12)}
+.v1 .cap.blue{background:linear-gradient(180deg,#4f8cff,#2563eb);color:#fff;box-shadow:0 10px 24px rgba(37,99,235,.55),inset 0 1px 0 rgba(255,255,255,.5)}
+.v1 .panel{margin-top:14px;padding:20px 22px}
+.v1 .row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.12);font-size:15px}
+.v1 .row:last-child{border:0}
+.v1 .row b{color:#a5e8ff}
+.slider{height:6px;border-radius:99px;background:rgba(255,255,255,.18);margin:14px 0 4px;position:relative}
+.slider i{position:absolute;inset-inline-start:0;top:0;bottom:0;width:68%;border-radius:99px;background:linear-gradient(90deg,#38bdf8,#2563eb)}
+.slider u{position:absolute;top:50%;inset-inline-start:68%;transform:translate(50%,-50%);width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+.enter{display:block;text-align:center;text-decoration:none;font-weight:900;font-size:19px;padding:17px;border-radius:999px;margin-top:18px}
+.v1 .enter{background:linear-gradient(180deg,#38e1ff,#0891b2);color:#04222b;box-shadow:0 0 0 3px rgba(34,211,238,.25),0 14px 34px rgba(34,211,238,.45)}
+.wa{display:block;text-align:center;text-decoration:none;font-weight:800;font-size:16px;padding:14px;border-radius:999px;margin-top:12px}
+.v1 .wa{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);color:#fff}
+.v1 .wa b{color:#7ef0c1;direction:ltr;display:inline-block}
+.bar{position:absolute;bottom:16px;right:16px;left:16px;display:flex;justify-content:space-around;padding:12px 6px;border-radius:28px}
+.bar div{text-align:center;font-size:12px;font-weight:700;color:#cfe0ee}
+.bar div span{display:block;font-size:20px;margin-bottom:3px}
+.v1 .bar{background:rgba(10,16,24,.72);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(16px)}
+.v1 .bar .on{color:#22d3ee;text-shadow:0 0 14px rgba(34,211,238,.9)}
+
+/* ===== 2 Warm orange glass ===== */
+.v2-wrap{background:radial-gradient(560px 420px at 90% 0%,rgba(249,115,22,.5),transparent 60%),radial-gradient(520px 560px at 0% 100%,rgba(234,88,12,.4),transparent 60%),linear-gradient(170deg,#4a2c1c 0%,#2b1a12 50%,#170d08 100%)}
+.v2 .glass{background:linear-gradient(155deg,rgba(255,214,170,.18),rgba(255,255,255,.05));border:1px solid rgba(255,205,160,.32);box-shadow:inset 0 1px 0 rgba(255,230,200,.45),0 24px 50px rgba(0,0,0,.5)}
+.v2 .top{display:flex;justify-content:space-between;align-items:center;padding:14px 18px}
+.v2 .brand{font-weight:900;font-size:20px}
+.v2 .brand small{display:block;font-size:10px;letter-spacing:3px;color:#ffcf9e;font-weight:600}
+.v2 .menu{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.12);font-size:19px}
+.v2 .hero{margin-top:16px;padding:30px 24px 24px}
+.v2 h1{font-size:52px;line-height:1.15;font-weight:900}
+.v2 h1 .dot{color:#fb923c;text-shadow:0 0 20px #f97316}
+.v2 .sub{margin-top:12px;font-size:17px;line-height:1.8;color:#ffe7d2}
+.v2 .caps{display:flex;gap:10px;margin-top:20px}
+.v2 .cap{flex:1;text-align:center;padding:13px 6px;border-radius:999px;font-weight:800;font-size:14px;background:rgba(255,255,255,.92);color:#3a2113}
+.v2 .cap.hot{background:linear-gradient(180deg,#ffb25e,#f97316);color:#fff;box-shadow:0 10px 26px rgba(249,115,22,.6)}
+.v2 .cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.v2 .card{padding:18px;border-radius:26px}
+.v2 .card h3{font-size:17px;margin-bottom:7px}
+.v2 .card p{font-size:13.5px;line-height:1.7;color:#ffe7d2}
+.v2 .card .big{font-size:30px;font-weight:900;color:#ffb25e}
+.v2 .enter{background:linear-gradient(180deg,#ffb25e,#ea580c);color:#fff;box-shadow:0 0 0 3px rgba(249,115,22,.22),0 14px 34px rgba(249,115,22,.5)}
+.v2 .wa{background:rgba(255,255,255,.1);border:1px solid rgba(255,205,160,.35);color:#fff}
+.v2 .wa b{color:#7ef0c1;direction:ltr;display:inline-block}
+.v2 .bar{background:rgba(35,19,10,.72);border:1px solid rgba(255,205,160,.25);backdrop-filter:blur(16px)}
+.v2 .bar div{color:#ffe0c4}
+.v2 .bar .on{color:#fb923c;text-shadow:0 0 14px rgba(249,115,22,.95)}
+</style>
+</head>
+<body>
+<div class="switch">
+  <button id="b1" class="on" onclick="show(1)">١ زجاجي سماوي</button>
+  <button id="b2" onclick="show(2)">٢ زجاجي برتقالي</button>
+</div>
+<div class="badge">معاينة بس</div>
+
+<div class="phone v1-wrap" id="wrap">
+  <!-- Version 1 -->
+  <section class="version v1 show" id="v1">
+    <div class="glass top"><div class="brand">الدولي<small>ORIGINAL TOOLS</small></div><div class="menu">☰</div></div>
+    <div class="glass hero">
+      <h1>الدولي<span class="dot">.</span><br>أهلًا بيك</h1>
+      <p class="sub">عدد أصلية ومستوردة، ألماني أصلي — كل أدواتك الأصلية في مكان واحد.</p>
+      <div class="caps"><div class="cap">منتجات أصلية</div><div class="cap blue">طلبك أسهل</div></div>
+    </div>
+    <div class="glass panel">
+      <div class="row"><span>مقدم تأكيد الطلب</span><b>300 جنيه</b></div>
+      <div class="row"><span>الشحن</span><b>لكل محافظات مصر</b></div>
+      <div class="slider"><i></i><u></u></div>
+    </div>
+    <a class="enter" href="https://aldawly.dpdns.org/home.html">ادخل الموقع</a>
+    <a class="wa" href="https://wa.me/201024787222">واتساب للطلب والاستفسار <b>01024787222</b></a>
+    <nav class="bar">
+      <div class="on"><span>⌂</span>الرئيسية</div>
+      <div><span>▦</span>المنتجات</div>
+      <div><span>🛒</span>السلة</div>
+      <div><span>👤</span>حسابي</div>
+    </nav>
+  </section>
+
+  <!-- Version 2 -->
+  <section class="version v2" id="v2">
+    <div class="glass top"><div class="brand">الدولي<small>ORIGINAL TOOLS</small></div><div class="menu">☰</div></div>
+    <div class="glass hero">
+      <h1>الدولي<span class="dot">.</span><br>أهلًا بيك</h1>
+      <p class="sub">عدد أصلية ومستوردة، ألماني أصلي — كل أدواتك الأصلية في مكان واحد.</p>
+      <div class="caps"><div class="cap">منتجات أصلية</div><div class="cap hot">طلبك أسهل</div></div>
+    </div>
+    <div class="cards">
+      <div class="glass card"><h3>مقدم تأكيد الطلب</h3><div class="big">300 جنيه</div><p>والباقي عند الاستلام.</p></div>
+      <div class="glass card"><h3>الشحن</h3><div class="big">لكل مصر</div><p>شحن لكل محافظات مصر.</p></div>
+    </div>
+    <a class="enter" href="https://aldawly.dpdns.org/home.html">ادخل الموقع</a>
+    <a class="wa" href="https://wa.me/201024787222">واتساب للطلب والاستفسار <b>01024787222</b></a>
+    <nav class="bar">
+      <div class="on"><span>⌂</span>الرئيسية</div>
+      <div><span>▦</span>المنتجات</div>
+      <div><span>🛒</span>السلة</div>
+      <div><span>👤</span>حسابي</div>
+    </nav>
+  </section>
+</div>
+
+<script>
+function show(n){
+  document.getElementById('v1').classList.toggle('show',n===1);
+  document.getElementById('v2').classList.toggle('show',n===2);
+  document.getElementById('b1').classList.toggle('on',n===1);
+  document.getElementById('b2').classList.toggle('on',n===2);
+  document.getElementById('wrap').className='phone '+(n===1?'v1-wrap':'v2-wrap');
+  window.scrollTo(0,0);
+}
+</script>
+</body>
+</html>
