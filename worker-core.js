@@ -107,7 +107,7 @@ const CATALOG_PUBLIC_KEY = "/api/catalog";
 /* The rendered product page is cached under a key that carries this version, so a change in how
    a page is rendered (a product taken off the store, a new block) shows at once instead of
    waiting for the old copy to age out. Bump it with any such change. */
-const PRODUCT_PAGE_KEY_VERSION = "2";
+const PRODUCT_PAGE_KEY_VERSION = "3";
 const CATALOG_PUBLIC_VERSION_KEY = "/api/catalog?v=5";
 const CATALOG_PUBLIC_STALE_KEY = "/api/catalog?__catalog_stale=2";
 let d1CatalogSchemaReady = false;
@@ -914,8 +914,10 @@ async function handleProductImage(request, env, imageId) {
       await cache.put(cacheKey, response.clone());
       const match = String(data).match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,/i);
       if (match) await writeProductImageStore(env, imageId, match[1].toLowerCase(), String(data).slice(match[0].length).replace(/\s/g, ""));
+      return response;
     }
-    return response;
+    /* مفيش نسخة في فايرستور (صور منتجات كتير موجودة ملفات ثابتة بس): ما نرجّعش
+       404 هنا، نكمل لتحت ونجيب الملف الثابت، وإلا صورة الشير على فيسبوك تطلع فاضية. */
   } catch (error) {
     console.error("Product image route failed", {name:error && error.name || "Error", message:safeErrorMessage(error)});
   }
@@ -1063,20 +1065,23 @@ function renderProductPage(template, product, socialImage, related) {
   html = replaceMeta(html, "property", "og:title", name + " | الدولي — عدد أصلية ومستوردة");
   html = replaceMeta(html, "property", "og:description", description);
   html = replaceMeta(html, "property", "og:url", canonical);
-  if (images[0]) html = replaceMeta(html, "property", "og:image", images[0]);
-  else if (shareImage) html = replaceMeta(html, "property", "og:image", shareImage.url);
+  /* نسخة جديدة في لينك الصورة عشان فيسبوك يجيب الصورة من جديد بدل نسخته
+     القديمة الفاضية اللي خزنها لما الصورة كانت بترجع 404. */
+  const shareUrl = value => value && value.indexOf("/fb-product-image?") !== -1
+    ? value + (value.indexOf("&v=") === -1 ? "&v=share2" : "") : value;
+  const ogImage = shareUrl(images[0] || (shareImage ? shareImage.url : ""));
+  if (ogImage) {
+    html = replaceMeta(html, "property", "og:image", ogImage);
+    html = replaceMeta(html, "property", "og:image:secure_url", ogImage);
+  }
   html = replaceMeta(html, "property", "og:type", "product");
-  if (shareImage && !images[0]) {
-    if (shareImage.width > 0 && shareImage.height > 0) {
-      html = replaceMeta(html, "property", "og:image:width", String(shareImage.width));
-      html = replaceMeta(html, "property", "og:image:height", String(shareImage.height));
-    }
-    html = replaceMeta(html, "property", "og:image:alt", name);
+  if (shareImage && shareImage.width > 0 && shareImage.height > 0) {
+    html = replaceMeta(html, "property", "og:image:width", String(shareImage.width));
+    html = replaceMeta(html, "property", "og:image:height", String(shareImage.height));
   }
   html = replaceMeta(html, "name", "twitter:title", name + " | الدولي — عدد أصلية ومستوردة");
   html = replaceMeta(html, "name", "twitter:description", description);
-  if (images[0]) html = replaceMeta(html, "name", "twitter:image", images[0]);
-  else if (shareImage) html = replaceMeta(html, "name", "twitter:image", shareImage.url);
+  if (ogImage) html = replaceMeta(html, "name", "twitter:image", ogImage);
   html = replaceMeta(html, "property", "og:image:alt", name);
   html = replaceMeta(html, "name", "robots", "index,follow,max-image-preview:large");
   const breadcrumb = {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"الرئيسية","item":SITE + "/"},{"@type":"ListItem","position":2,"name":"المنتجات","item":SITE + "/products"},{"@type":"ListItem","position":3,"name":name,"item":canonical}]};
@@ -1289,6 +1294,13 @@ async function handleProductPage(request, env) {
       try {
         const data = await loadProductImageData(imageIds[0], env.FIRESTORE_API_KEY || FIREBASE_WEB_API_KEY);
         dimensions = data ? imageDimensions(data) : null;
+        if (!dimensions && env.ASSETS && /^[A-Za-z0-9_-]{1,120}$/.test(imageIds[0])) {
+          const asset = await env.ASSETS.fetch(new Request(url.origin + "/assets/products/" + encodeURIComponent(imageIds[0]) + ".webp", {method:"GET"}));
+          if (asset && asset.ok) {
+            const bytes = await asset.arrayBuffer();
+            dimensions = imageDimensions("data:image/webp;base64," + bufferToBase64(bytes.slice(0, 4096)));
+          }
+        }
       } catch (error) {
         console.error("Product share image lookup failed", {name:error && error.name || "Error", message:safeErrorMessage(error)});
       }
