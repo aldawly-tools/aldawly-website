@@ -83,16 +83,25 @@
       var row = p.descRows[0];
       if (row && row.value) return (row.label ? row.label + ": " : "") + String(row.value).trim();
     }
-    var lines = String(p.desc || "").split(/\n+/).filter(function (l) { return l.trim(); });
+    var name = String(p.name || "").trim();
+    var lines = String(p.desc || "").split(/\n+/)
+      .map(function (l) { return l.replace(/^[*•\s]+/, "").trim(); })
+      .filter(function (l) { return l.length > 3; });
+    /* سطر فيه نقطتين غالبًا مواصفة حقيقية: «المقاس: 160 مم» */
     for (var i = 0; i < lines.length; i++) {
-      if (lines[i].indexOf("•") !== -1) return lines[i].replace(/^[•\s]+/, "").trim();
+      if (lines[i].indexOf(":") !== -1 && lines[i].length <= 110) return lines[i];
+    }
+    for (var j = 0; j < lines.length; j++) {
+      if (lines[j].indexOf("•") !== -1) return lines[j];
     }
     var specs = String(p.specs || "").replace(/\s+/g, " ").trim();
     if (specs) return specs;
-    if (lines.length) {
-      var first = lines[0].replace(/^[•\s]+/, "").trim();
-      if (first.length > 100) first = first.slice(0, 97).replace(/\s+\S*$/, "") + "…";
-      return first;
+    /* أي سطر مش مجرد إعادة للاسم */
+    for (var k = 0; k < lines.length; k++) {
+      var line = lines[k];
+      if (name && (line === name || name.indexOf(line) === 0 || line.indexOf(name) === 0)) continue;
+      if (line.length > 110) line = line.slice(0, 107).replace(/\s+\S*$/, "") + "…";
+      return line;
     }
     return String(p.cat || "").trim();
   }
@@ -151,6 +160,7 @@
   function card1(p) {
     return '<article class="c1">' +
       '<div class="c1-media">' +
+        (p.img ? '<img class="c1-blur" src="' + esc(p.img) + '" alt="" aria-hidden="true" onerror="this.style.display=\'none\'">' : '') +
         '<a href="' + esc(p.url) + '" aria-label="عرض تفاصيل ' + esc(p.name) + '">' + imgTag(p, "c1-img", p.name) + '</a>' +
         (brandOrCat(p) ? '<span class="c1-brand">' + esc(brandOrCat(p)) + '</span>' : '') +
         '<button type="button" class="fav c1-fav" data-fav="' + esc(p.id) + '">' + heartSVG() + '</button>' +

@@ -72,8 +72,11 @@ button{font-family:inherit}
   background:linear-gradient(180deg,#121a22,#0e151c);
 }
 .c1-media{position:relative;aspect-ratio:1/1;overflow:hidden;background:#0b1015}
-.c1-media img{width:100%;height:100%;object-fit:cover;transition:transform .55s ease}
-.c1:hover .c1-media img{transform:scale(1.045)}
+.c1-blur{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(24px) saturate(.85) brightness(.45);transform:scale(1.18)}
+.c1-media>a{position:relative;z-index:1;display:grid;place-items:center;width:100%;height:100%;padding:9px}
+.c1-img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;border-radius:10px;transition:transform .5s ease}
+.c1:hover .c1-img{transform:scale(1.035)}
+.c1-brand,.c1-fav,.c1-cond{z-index:2}
 .c1-brand{
   position:absolute;top:10px;right:10px;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
   padding:5px 9px;border-radius:999px;font-size:9.5px;font-weight:900;letter-spacing:.5px;
