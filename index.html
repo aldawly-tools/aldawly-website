@@ -56,8 +56,7 @@ body{font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
   padding:0;cursor:pointer;font:inherit;backdrop-filter:blur(10px)}
 .ic svg,.back svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .brand{text-align:center;line-height:1}
-.brand b{display:block;font-size:17px;font-weight:900;letter-spacing:.01em}
-.brand span{display:block;margin-top:5px;font-size:7.5px;letter-spacing:.34em;color:var(--red-bright);font-weight:700}
+.brand span{display:block;font-size:9px;letter-spacing:.34em;color:var(--red-bright);font-weight:800}
 /* brand logo stage: calm light plaque, big original logo */
 .brandstage{position:absolute;top:80px;left:-8%;width:56%;aspect-ratio:1.55/1;z-index:0;pointer-events:none}
 .plaque{position:absolute;inset:0;border-radius:26px;overflow:hidden;
@@ -79,14 +78,14 @@ body{font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
 .plaque img{z-index:1}
 @media(prefers-reduced-motion:reduce){.plaque img{transition:none}.shine{animation:none}}
 /* hero */
-.hero{position:relative;z-index:1;margin-top:18px;text-align:right}
-.hero .name{display:flex;align-items:flex-start;gap:6px;justify-content:flex-start;font-size:50px;font-weight:900;
-  line-height:1;letter-spacing:-.02em;text-shadow:0 6px 26px rgba(0,0,0,.65)}
-.hero .dot{width:10px;height:10px;border-radius:50%;background:var(--red-bright);margin-top:8px;
+.hero{position:relative;z-index:1;margin-top:14px;text-align:right}
+.hero .name{display:flex;align-items:flex-start;gap:6px;justify-content:flex-start;font-size:46px;font-weight:900;
+  line-height:1.15;letter-spacing:-.02em;text-shadow:0 6px 26px rgba(0,0,0,.65)}
+.hero .dot{width:9px;height:9px;border-radius:50%;background:var(--red-bright);margin-top:12px;
   box-shadow:0 0 16px 2px rgba(227,6,19,.85)}
-.hero h2{margin:6px 0 0;font-size:42px;font-weight:900;line-height:1.05;color:var(--red-bright);
+.hero h2{margin:10px 0 0;font-size:36px;font-weight:900;line-height:1.15;color:var(--red-bright);
   text-shadow:0 4px 24px rgba(227,6,19,.35)}
-.swoosh{display:block;width:196px;height:16px;margin:2px 0 0 auto;stroke:var(--red-bright);fill:none;stroke-width:3;stroke-linecap:round}
+.swoosh{display:block;width:180px;height:14px;margin:8px 0 0 auto;stroke:var(--red-bright);fill:none;stroke-width:3;stroke-linecap:round}
 .hero p{margin:10px 0 0;font-size:13px;line-height:1.8;font-weight:600;color:#D7DEE9;max-width:100%;
   text-shadow:0 2px 14px rgba(5,8,14,.95),0 0 30px rgba(5,8,14,.9)}
 /* name card */
@@ -130,7 +129,7 @@ body{font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
 .chip svg{width:16px;height:16px;stroke:var(--red-bright);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 /* dock */
 .dock{margin-top:12px;display:grid;grid-template-columns:repeat(4,1fr);gap:9px;position:relative;z-index:1}
-.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;height:64px;
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;height:62px;
   border-radius:18px;text-decoration:none;color:var(--ink2);font-size:11px;font-weight:700;
   border:1.5px solid var(--line);background:rgba(12,21,36,.8);box-shadow:var(--shadow)}
 .tile svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
@@ -179,9 +178,9 @@ body{font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
 @media(max-height:900px){
   .brandstage{top:76px;width:54%;left:-8%}
   .hero{margin-top:10px}
-  .hero .name{font-size:44px}
-  .hero h2{font-size:36px}
-  .swoosh{width:172px;height:14px}
+  .hero .name{font-size:42px}
+  .hero h2{font-size:32px;margin-top:6px}
+  .swoosh{width:160px;height:12px;margin-top:6px}
   .hero p{font-size:13px;margin-top:8px;line-height:1.75}
   .pay .num{font-size:38px}
   .tile{height:60px}
@@ -192,9 +191,9 @@ body{font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
 @media(max-height:700px){
   .screen{padding-top:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}
   .hero{margin-top:4px}
-  .hero .name{font-size:36px}
-  .hero h2{font-size:30px;margin-top:3px}
-  .swoosh{width:150px;height:10px;margin-top:1px}
+  .hero .name{font-size:34px}
+  .hero h2{font-size:26px;margin-top:5px}
+  .swoosh{width:140px;height:10px;margin-top:5px}
   .hero p{margin-top:4px;line-height:1.55}
   .idcard{margin-top:8px;padding-top:7px;padding-bottom:7px}
   .cta{margin-top:7px}
@@ -206,8 +205,8 @@ body{font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
   .foot{margin-top:5px}
 }
 @media(max-height:600px){
-  .hero .name{font-size:32px}
-  .hero h2{font-size:26px}
+  .hero .name{font-size:30px}
+  .hero h2{font-size:23px}
   .hero p{font-size:12.5px;line-height:1.5}
   .idcard{padding-top:6px;padding-bottom:6px}
   .ava{width:32px;height:32px}
@@ -227,16 +226,15 @@ body{font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
   .sh-b{width:340px;height:340px}
   .sh-c{width:420px;height:260px;bottom:150px;left:-90px}
   .sh-d{top:300px;width:220px}
-  .brand b{font-size:22px}
-  .brand span{font-size:9px}
+  .brand span{font-size:10px}
   .brandstage{top:23%;left:clamp(36px,4.5vw,84px);width:min(33vw,520px);max-width:calc(46vw - 48px);transform:rotate(-3deg)}
   .plaque{border-radius:38px}
   .hero,.idcard,.cta,.callnote,.feat,.dock,.foot{
     width:min(560px,50vw);margin-right:0;margin-left:auto}
   .hero{margin-top:34px}
-  .hero .name{font-size:76px}
-  .hero h2{font-size:62px}
-  .swoosh{width:280px;height:22px}
+  .hero .name{font-size:68px}
+  .hero h2{font-size:52px;margin-top:14px}
+  .swoosh{width:240px;height:18px;margin-top:12px}
   .hero p{font-size:16px;max-width:520px}
   .idcard{margin-top:22px;padding:14px 18px}
   .who{font-size:16px}
@@ -251,14 +249,15 @@ body{font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
   .feat .frow:nth-child(2) p{font-size:15px}
   .chip{margin-top:16px;font-size:13.5px;padding:11px 20px}
   .dock{margin-top:18px}
-  .tile{height:76px;font-size:13px}
+  .tile{height:58px;flex-direction:row;gap:8px;font-size:13px;border-radius:16px}
+  .tile svg{width:18px;height:18px}
   .foot{margin-top:12px;font-size:12px}
 }
 @media(min-width:760px) and (max-height:900px){
   .hero{margin-top:16px}
-  .hero .name{font-size:60px}
-  .hero h2{font-size:48px}
-  .swoosh{width:230px;height:18px}
+  .hero .name{font-size:56px}
+  .hero h2{font-size:42px;margin-top:10px}
+  .swoosh{width:200px;height:15px;margin-top:9px}
   .hero p{font-size:14.5px}
   .idcard{margin-top:14px;padding:11px 16px}
   .btn{height:56px}
@@ -266,7 +265,7 @@ body{font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
   .frow{padding:10px 0 11px}
   .chip{margin-top:10px}
   .dock{margin-top:12px}
-  .tile{height:66px}
+  .tile{height:52px}
 }
 
 /* Welcome hero: on phones the brand plaque sits square in the top-left corner,
@@ -291,7 +290,7 @@ body{font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
 
   <header class="bar">
     <a class="ic" href="/login.html" aria-label="حسابي"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="3.2"/></svg></a>
-    <div class="brand"><b>الدولي</b><span>ORIGINAL TOOLS</span></div>
+    <div class="brand"><span>ORIGINAL TOOLS</span></div>
     <a class="ic" href="/home.html#/products" aria-label="الأقسام"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></a>
   </header>
 
