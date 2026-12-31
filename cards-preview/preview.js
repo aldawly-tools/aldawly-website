@@ -84,9 +84,10 @@
       if (row && row.value) return (row.label ? row.label + ": " : "") + String(row.value).trim();
     }
     var name = String(p.name || "").trim();
+    var junk = /واتساب|للاستفسار|الاستفسار|للحجز|للطلب|تابعنا|كلمنا|اتصل|\d{11}|\d{4}\s?\d{4}|٠١٠|✅|🔥|⬇/;
     var lines = String(p.desc || "").split(/\n+/)
       .map(function (l) { return l.replace(/^[*•\s]+/, "").trim(); })
-      .filter(function (l) { return l.length > 3; });
+      .filter(function (l) { return l.length > 3 && !junk.test(l); });
     /* سطر فيه نقطتين غالبًا مواصفة حقيقية: «المقاس: 160 مم» */
     for (var i = 0; i < lines.length; i++) {
       if (lines[i].indexOf(":") !== -1 && lines[i].length <= 110) return lines[i];
