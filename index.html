@@ -54,7 +54,8 @@ input{font:inherit;color:inherit}
 .field.has-eye input{padding-inline-end:52px}
 .eye{position:absolute;inset-inline-end:8px;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:12px;color:#8b9aa5;font-size:18px;display:grid;place-items:center}
 .eye svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-#idInput,#phoneInput{direction:ltr;text-align:right}
+#idInput,#phoneInput,#codeInput,#socialEmailInput{direction:ltr;text-align:right}
+#codeInput{letter-spacing:6px;font-size:20px;font-weight:900;text-align:center}
 .bad{border-color:#e30613!important;box-shadow:0 0 0 4px #e3061318!important}
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 16px;flex-wrap:wrap}
 .rem{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:850;color:#43535f}
@@ -267,6 +268,15 @@ input{font:inherit;color:inherit}
         <label class="flabel" for="phoneInput">رقم الموبايل</label>
         <div class="field"><input id="phoneInput" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx"></div>
       </div>
+      <div id="socialEmailWrap" class="hidden">
+        <label class="flabel" for="socialEmailInput">البريد الإلكتروني</label>
+        <div class="field"><input id="socialEmailInput" type="email" inputmode="email" autocomplete="email" placeholder="name@email.com"></div>
+      </div>
+      <div id="codeWrap" class="hidden">
+        <label class="flabel" for="codeInput">كود التأكيد اللي وصل بريدك</label>
+        <div class="field"><input id="codeInput" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="------"></div>
+        <button class="text-btn" type="button" id="resendBtn" style="margin-top:6px">ابعت الكود تاني</button>
+      </div>
       <div id="idWrap">
       <label class="flabel" for="idInput" id="idLabel">رقم الموبايل أو البريد</label>
       <div class="field"><input id="idInput" type="text" inputmode="text" autocomplete="username" placeholder="01xxxxxxxxx أو name@email.com"></div>
@@ -284,7 +294,7 @@ input{font:inherit;color:inherit}
         <a class="fb" id="fbBtn" href="/api/customer-auth/facebook/start"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2.1-.1-2.1 0-3.6 1.3-3.6 3.7V11H8.3v3h2.4v7h2.8z"/></svg>الدخول بالفيسبوك</a>
         <a id="googleBtn" href="/api/customer-auth/google/start"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.7-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.7-.4-3.9z"/></svg>الدخول بالجيميل</a>
       </div>
-      <p class="socialNote" id="socialNote">الدخول بالفيسبوك أو الجيميل، ورقم التليفون إلزامي من ضمن التسجيل.</p>
+      <p class="socialNote" id="socialNote">الدخول بالفيسبوك أو الجيميل، ورقم التليفون إلزامي وكود تأكيد على البريد من ضمن التسجيل.</p>
       <div class="links" id="authLinks"><span id="switchText">لسه ما عندكش حساب؟</span><button class="text-btn" type="button" id="switchBtn">إنشاء حساب</button></div>
     </div>
 
@@ -323,7 +333,8 @@ document.addEventListener("click",function(e){
 "use strict";
 var $=function(id){return document.getElementById(id)};
 var form=$('authForm'),msg=$('msg'),submitBtn=$('submitBtn');
-var idEl=$('idInput'),pw=$('pwInput'),nameEl=$('nameInput'),phoneEl=$('phoneInput');
+var idEl=$('idInput'),pw=$('pwInput'),nameEl=$('nameInput'),phoneEl=$('phoneInput'),codeEl=$('codeInput'),socialEmailEl=$('socialEmailInput');
+var otpStage=false,emailConfigured=null;
 var mode='login',busy=false;
 
 function nextUrl(){
@@ -378,12 +389,14 @@ function setMode(next){
   $('signupTab').classList.toggle('active',signup);
   $('nameWrap').classList.toggle('hidden',!signup);
   $('phoneWrap').classList.toggle('hidden',!(signup||social));
+  $('socialEmailWrap').classList.toggle('hidden',!(social&&otpStage==='email'));
+  $('codeWrap').classList.toggle('hidden',!otpStage||otpStage==='email');
   $('idWrap').classList.toggle('hidden',social);
   $('modeSwitch').classList.toggle('hidden',social);
   $('socialBox').classList.toggle('hidden',social||forgot);
   $('socialNote').classList.toggle('hidden',social||forgot);
   $('authLinks').classList.toggle('hidden',social);
-  $('passwordWrap').classList.toggle('hidden',forgot||social);
+  $('passwordWrap').classList.toggle('hidden',social||(forgot&&otpStage!=='recovery'));
   $('loginOptions').classList.toggle('hidden',mode!=='login');
   $('idLabel').textContent=signup?'البريد الإلكتروني':'رقم الموبايل أو البريد';
   /* رقم الموبايل اللي اتكتب في تاب الدخول مينفعش يفضل في خانة البريد */
@@ -397,11 +410,12 @@ function setMode(next){
   idEl.placeholder=signup?'name@email.com':'01xxxxxxxxx أو name@email.com';
   idEl.autocomplete=signup?'email':'username';idEl.inputMode=signup?'email':'text';
   $('authTitle').textContent=social?'رقم التليفون إلزامي':signup?'إنشاء حساب':forgot?'نسيت كلمة السر؟':'تسجيل الدخول';
-  $('authSub').textContent=social?'اكتب رقم موبايلك عشان نكمل تسجيلك، الرقم إلزامي وبيتحفظ مع حسابك.':signup?'اعمل حسابك في الدولي عشان طلبك يبقى أسرع.':forgot?'كلّمنا واتساب من رقمك المسجّل وهنساعدك ترجع حسابك.':'أهلاً بيك في الدولي، سجّل دخولك وكمّل طلبك بسرعة.';
-  submitBtn.textContent=social?'كمّل التسجيل':signup?'إنشاء الحساب':forgot?'كلّمنا على واتساب':'دخول';
+  $('authSub').textContent=social?'اكتب رقم موبايلك عشان نكمل تسجيلك، الرقم إلزامي وبيتحفظ مع حسابك.':signup?'اعمل حسابك في الدولي عشان طلبك يبقى أسرع.':forgot?(otpStage==='recovery'?'اكتب الكود اللي وصل بريدك واعمل كلمة سر جديدة.':'اكتب رقم الموبايل أو البريد المسجّل وهنبعتلك كود استرجاع على بريدك.'):'أهلاً بيك في الدولي، سجّل دخولك وكمّل طلبك بسرعة.';
+  submitBtn.textContent=social?(otpStage==='code'?'أكّد الكود وكمّل':'كمّل التسجيل'):signup?'إنشاء الحساب':forgot?(otpStage==='recovery'?'اعمل كلمة سر جديدة':'ابعت كود الاسترجاع'):'دخول';
   $('switchText').textContent=signup||forgot?'عندك حساب؟':'لسه ما عندكش حساب؟';
   $('switchBtn').textContent=signup||forgot?'تسجيل الدخول':'إنشاء حساب';
-  pw.autocomplete=signup?'new-password':'current-password';
+  pw.autocomplete=(signup||otpStage==='recovery')?'new-password':'current-password';
+  if(forgot)$('idLabel').textContent='رقم الموبايل أو البريد المسجّل';
   show('');
 }
 async function api(path,options){
@@ -417,10 +431,11 @@ async function api(path,options){
 }
 
 $('eyeBtn').onclick=function(){pw.type=pw.type==='password'?'text':'password';$('eyeBtn').setAttribute('aria-label',pw.type==='password'?'إظهار كلمة السر':'إخفاء كلمة السر');pw.focus()};
-$('loginTab').onclick=function(){setMode('login')};
-$('signupTab').onclick=function(){setMode('signup')};
-$('forgotBtn').onclick=function(){setMode('forgot')};
-$('switchBtn').onclick=function(){setMode(mode==='login'?'signup':'login')};
+$('loginTab').onclick=function(){otpStage=false;setMode('login')};
+$('signupTab').onclick=function(){otpStage=false;setMode('signup')};
+$('forgotBtn').onclick=function(){otpStage=false;setMode('forgot')};
+$('resendBtn').onclick=function(){codeEl.value='';form.requestSubmit()};
+$('switchBtn').onclick=function(){otpStage=false;setMode(mode==='login'?'signup':'login')};
 $('continueBtn').onclick=function(){location.href=nextUrl()};
 $('signOutBtn').onclick=async function(){
   try{await api('/api/customer-auth/logout',{method:'POST',body:'{}'});saveLocalProfile(null);showAccount(null);setMode('login');show('تم تسجيل الخروج.',true)}
@@ -446,21 +461,44 @@ form.addEventListener('submit',async function(e){
     if(!mark(phoneEl,!validPhone(phoneEl.value))){show('اكتب رقم موبايل مصري صحيح، الرقم إلزامي عشان تكمل التسجيل.');return}
     setBusy(true,'بنكمّل تسجيلك...');show('');
     try{
-      var sdata=await api('/api/customer-auth/social/complete',{method:'POST',body:JSON.stringify({phone:cleanPhone(phoneEl.value)})});
+      var sdata=await api('/api/customer-auth/social/complete',{method:'POST',body:JSON.stringify({phone:cleanPhone(phoneEl.value),email:socialEmailEl.value.trim(),code:latinDigits(codeEl.value).replace(/\D/g,'')})});
+      if(sdata.otpRequired){otpStage='code';setMode('social');show(sdata.message||'بعتنا كود تأكيد لبريدك، اكتبه هنا.',true);codeEl.focus();return}
       saveLocalProfile(sdata.customer);form.dataset.done='1';
       show('تم تسجيل دخولك ✅',true);
       try{sessionStorage.setItem('aldawly-entered','1')}catch(_){}
       setTimeout(function(){location.href=sdata.next||nextUrl()},650);
-    }catch(error){show(error.message||'حصلت مشكلة، جرّب تاني.')}
-    finally{if(!form.dataset.done){setBusy(false);submitBtn.textContent='كمّل التسجيل'}}
+    }catch(error){
+      if(/بريدك الإلكتروني/.test(error.message||'')){otpStage='email';setMode('social');socialEmailEl.focus()}
+      show(error.message||'حصلت مشكلة، جرّب تاني.')}
+    finally{if(!form.dataset.done){setBusy(false);submitBtn.textContent=otpStage==='code'?'أكّد الكود وكمّل':'كمّل التسجيل'}}
     return;
   }
   if(mode==='forgot'){
     var who=idEl.value.trim();
-    if(!who){mark(idEl,true);show('اكتب رقم الموبايل أو البريد المسجّل عشان نساعدك.');return}
     if(!(validEmail(who.toLowerCase())||validPhone(who))){mark(idEl,true);show('اكتب رقم الموبايل أو البريد المسجّل عشان نساعدك.');return}
-    var text='أهلاً، نسيت كلمة سر حسابي في الدولي'+(who?' — '+who:'');
-    window.open('https://wa.me/201024787222?text='+encodeURIComponent(text),'_blank','noopener');
+    var identifier=validPhone(who)?cleanPhone(who):who.toLowerCase();
+    setBusy(true,'لحظة...');show('');
+    try{
+      if(otpStage==='recovery'){
+        if(latinDigits(codeEl.value).replace(/\D/g,'').length!==6){mark(codeEl,true);show('اكتب الكود اللي وصلك على البريد (6 أرقام).');return}
+        if(pw.value.length<8){mark(pw,true);show('كلمة السر الجديدة لازم تكون 8 على الأقل.');return}
+        var rdata=await api('/api/customer-auth/recovery/reset',{method:'POST',body:JSON.stringify({identifier:identifier,code:latinDigits(codeEl.value).replace(/\D/g,''),password:pw.value})});
+        saveLocalProfile(rdata.customer);form.dataset.done='1';
+        show('تم استرجاع حسابك وتسجيل دخولك ✅',true);
+        try{sessionStorage.setItem('aldawly-entered','1')}catch(_){}
+        setTimeout(function(){location.href=nextUrl()},650);
+        return;
+      }
+      var qdata=await api('/api/customer-auth/recovery/request',{method:'POST',body:JSON.stringify({identifier:identifier})});
+      if(qdata.configured&&qdata.otpRequired){
+        otpStage='recovery';setMode('forgot');
+        show(qdata.message||'لو الحساب موجود، الكود وصل لبريده المسجّل.',true);
+        codeEl.focus();return;
+      }
+      var text='أهلاً، نسيت كلمة سر حسابي في الدولي — '+who;
+      window.open('https://wa.me/201024787222?text='+encodeURIComponent(text),'_blank','noopener');
+    }catch(error){show(error.message||'حصلت مشكلة، جرّب تاني.')}
+    finally{if(!form.dataset.done){setBusy(false);submitBtn.textContent=otpStage==='recovery'?'اعمل كلمة سر جديدة':'ابعت كود الاسترجاع'}}
     return;
   }
   var identifier=latinDigits(idEl.value).trim().toLowerCase().replace(/\s+/g,'');

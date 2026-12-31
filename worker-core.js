@@ -4125,6 +4125,9 @@ async function ensureCustomerTables(env) {
       await db.prepare("CREATE TABLE IF NOT EXISTS customer_auth_attempts (attempt_key TEXT PRIMARY KEY, failures INTEGER NOT NULL DEFAULT 0, window_started_at INTEGER NOT NULL, locked_until INTEGER NOT NULL DEFAULT 0)").run();
       await db.prepare("CREATE TABLE IF NOT EXISTS customer_social_identities (provider TEXT NOT NULL, provider_id TEXT NOT NULL, customer_id TEXT NOT NULL, email TEXT, created_at INTEGER NOT NULL, PRIMARY KEY (provider, provider_id))").run();
       await db.prepare("CREATE TABLE IF NOT EXISTS customer_social_pending (token_hash TEXT PRIMARY KEY, kind TEXT NOT NULL, provider TEXT NOT NULL, provider_id TEXT, name TEXT, email TEXT, next_path TEXT, expires_at INTEGER NOT NULL, created_at INTEGER NOT NULL)").run();
+      await db.prepare("CREATE TABLE IF NOT EXISTS customer_email_otps (id TEXT PRIMARY KEY, purpose TEXT NOT NULL, email TEXT NOT NULL, phone TEXT, customer_id TEXT, pending_token_hash TEXT, code_hash TEXT NOT NULL, salt TEXT NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, sends INTEGER NOT NULL DEFAULT 1, last_sent_at INTEGER NOT NULL, expires_at INTEGER NOT NULL, consumed_at INTEGER, created_at INTEGER NOT NULL)").run();
+      await db.prepare("CREATE INDEX IF NOT EXISTS idx_customer_email_otps_lookup ON customer_email_otps(purpose, email, created_at)").run();
+      try { await db.prepare("ALTER TABLE customer_accounts ADD COLUMN email_verified_at INTEGER").run(); } catch (_) {}
       return db;
     })().catch(error => { customerTablesReady = null; throw error; });
   }
@@ -4231,6 +4234,7 @@ function publicCustomer(row) {
     phone: String(row.phone || ""),
     email: /@social\.aldawly\.local$/i.test(String(row.email || "")) ? "" : String(row.email || ""),
     status: String(row.status || "active"),
+    emailVerified: !!row.email_verified_at,
     createdAt: Number(row.created_at) || 0,
     lastLoginAt: Number(row.last_login_at) || 0
   };
@@ -4573,6 +4577,203 @@ async function handleCustomerSocial(request, env, provider, step) {
   return customerJson({ error: "Not found" }, 404, request);
 }
 
+
+/* ---------------- كود تأكيد البريد واسترجاع الحساب ----------------
+   الكود 6 أرقام، بيتحفظ مشفر (hash + salt) بس، صالح 10 دقايق،
+   5 محاولات، إعادة إرسال بعد 60 ثانية وبحد أقصى 5 مرات في الساعة.
+   الإرسال بيشتغل أول ما مفاتيح خدمة البريد تتحط في إعدادات الموقع:
+   BREVO_API_KEY + EMAIL_FROM (Brevo مجاني 300 رسالة/يوم، يكفي تأكيد
+   بريد المرسل من غير دومين) أو RESEND_API_KEY + EMAIL_FROM.
+   طول ما الخدمة مش مفعلة، الدخول الحالي شغال زي ما هو ومحدش بيتقفل
+   بره، واسترجاع الحساب بيفضل على واتساب. */
+const EMAIL_OTP_TTL_MS = 10 * 60 * 1000;
+const EMAIL_OTP_RESEND_MS = 60 * 1000;
+const EMAIL_OTP_MAX_SENDS = 5;
+const EMAIL_OTP_MAX_ATTEMPTS = 5;
+
+function emailSenderConfig(env) {
+  const fromRaw = String(env && (env.EMAIL_FROM || env.BREVO_FROM_EMAIL) || "").trim();
+  const match = fromRaw.match(/^(.*?)\s*<([^<>]+)>$/);
+  const fromEmail = (match ? match[2] : fromRaw).trim().toLowerCase();
+  const fromName = (match && match[1].trim()) || "الدولي";
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(fromEmail)) return null;
+  const brevo = String(env && env.BREVO_API_KEY || "").trim();
+  if (brevo) return { provider: "brevo", key: brevo, fromEmail, fromName };
+  const resend = String(env && env.RESEND_API_KEY || "").trim();
+  if (resend) return { provider: "resend", key: resend, fromEmail, fromName };
+  return null;
+}
+function emailOtpConfigured(env) { return !!emailSenderConfig(env); }
+function maskEmail(email) {
+  const parts = String(email || "").split("@");
+  if (parts.length !== 2) return "";
+  const name = parts[0];
+  return (name.length <= 2 ? name[0] + "***" : name.slice(0, 2) + "***") + "@" + parts[1];
+}
+async function sendEmailOtp(env, email, code, purpose) {
+  const cfg = emailSenderConfig(env);
+  if (!cfg) return false;
+  const subject = purpose === "recovery" ? "كود استرجاع حسابك في الدولي" : "كود تأكيد حسابك في الدولي";
+  const line = purpose === "recovery"
+    ? "استخدم الكود ده عشان تعمل كلمة سر جديدة لحسابك في الدولي:"
+    : "استخدم الكود ده عشان تأكد بريدك وتكمل تسجيلك في الدولي:";
+  const text = line + "\n\n" + code + "\n\nالكود صالح 10 دقايق. لو ما طلبتش الكود، تجاهل الرسالة.";
+  const html = '<div dir="rtl" style="font-family:Tahoma,Arial,sans-serif;text-align:right;color:#1c2b36">' +
+    "<p>" + line + '</p><p style="font-size:32px;font-weight:bold;letter-spacing:6px">' + code + "</p>" +
+    "<p>الكود صالح 10 دقايق. لو ما طلبتش الكود، تجاهل الرسالة.</p><p>الدولي للعدد الأصلية والمستوردة</p></div>";
+  try {
+    let res;
+    if (cfg.provider === "brevo") {
+      res = await fetch("https://api.brevo.com/v3/smtp/email", {
+        method: "POST",
+        headers: { "api-key": cfg.key, "content-type": "application/json", accept: "application/json" },
+        body: JSON.stringify({
+          sender: { name: cfg.fromName, email: cfg.fromEmail },
+          to: [{ email }],
+          subject, textContent: text, htmlContent: html
+        })
+      });
+    } else {
+      res = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: { authorization: "Bearer " + cfg.key, "content-type": "application/json" },
+        body: JSON.stringify({
+          from: cfg.fromName + " <" + cfg.fromEmail + ">",
+          to: [email], subject, text, html
+        })
+      });
+    }
+    if (!res.ok) console.error("Email OTP send failed:", cfg.provider, res.status);
+    return res.ok;
+  } catch (error) {
+    console.error("Email OTP send failed:", safeErrorMessage(error));
+    return false;
+  }
+}
+async function issueEmailOtp(db, env, purpose, email, phone, customerId, pendingTokenHash) {
+  const now = Date.now();
+  const recent = await db.prepare(
+    "SELECT * FROM customer_email_otps WHERE purpose = ? AND email = ? AND consumed_at IS NULL ORDER BY created_at DESC LIMIT 1"
+  ).bind(purpose, email).first().catch(() => null);
+  if (recent && now - Number(recent.last_sent_at || 0) < EMAIL_OTP_RESEND_MS) {
+    return { ok: false, cooldown: Math.ceil((EMAIL_OTP_RESEND_MS - (now - Number(recent.last_sent_at))) / 1000) };
+  }
+  const hourAgo = now - 60 * 60 * 1000;
+  const sent = await db.prepare(
+    "SELECT COALESCE(SUM(sends),0) AS total FROM customer_email_otps WHERE purpose = ? AND email = ? AND created_at > ?"
+  ).bind(purpose, email, hourAgo).first().catch(() => null);
+  if (sent && Number(sent.total || 0) >= EMAIL_OTP_MAX_SENDS) return { ok: false, limited: true };
+  const code = String(Math.floor(100000 + Math.random() * 900000));
+  const salt = randomToken(16);
+  const codeHash = await sha256Hex(salt + "|" + purpose + "|" + email + "|" + code);
+  const id = "otp_" + randomToken(18);
+  await db.prepare("DELETE FROM customer_email_otps WHERE expires_at < ?").bind(now).run().catch(() => {});
+  await db.prepare(
+    "INSERT INTO customer_email_otps (id, purpose, email, phone, customer_id, pending_token_hash, code_hash, salt, attempts, sends, last_sent_at, expires_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, 1, ?, ?, ?)"
+  ).bind(id, purpose, email, phone || null, customerId || null, pendingTokenHash || null,
+    codeHash, salt, now, now + EMAIL_OTP_TTL_MS, now).run();
+  const delivered = await sendEmailOtp(env, email, code, purpose);
+  if (!delivered) {
+    await db.prepare("DELETE FROM customer_email_otps WHERE id = ?").bind(id).run().catch(() => {});
+    return { ok: false, sendFailed: true };
+  }
+  return { ok: true, id };
+}
+async function verifyEmailOtp(db, purpose, email, code, pendingTokenHash) {
+  const clean = latinDigits(code).replace(/\D/g, "");
+  if (!/^\d{6}$/.test(clean)) return null;
+  const now = Date.now();
+  let row = await db.prepare(
+    "SELECT * FROM customer_email_otps WHERE purpose = ? AND email = ? AND consumed_at IS NULL AND expires_at > ? ORDER BY created_at DESC LIMIT 1"
+  ).bind(purpose, email, now).first().catch(() => null);
+  if (!row) return null;
+  if (pendingTokenHash && String(row.pending_token_hash || "") !== pendingTokenHash) return null;
+  if (Number(row.attempts || 0) >= EMAIL_OTP_MAX_ATTEMPTS) return null;
+  const hash = await sha256Hex(String(row.salt) + "|" + purpose + "|" + email + "|" + clean);
+  let diff = hash.length ^ String(row.code_hash).length;
+  for (let i = 0; i < Math.min(hash.length, String(row.code_hash).length); i++) {
+    diff |= hash.charCodeAt(i) ^ String(row.code_hash).charCodeAt(i);
+  }
+  if (diff !== 0) {
+    await db.prepare("UPDATE customer_email_otps SET attempts = attempts + 1 WHERE id = ?").bind(row.id).run().catch(() => {});
+    return null;
+  }
+  await db.prepare("UPDATE customer_email_otps SET consumed_at = ? WHERE id = ?").bind(now, row.id).run().catch(() => {});
+  return row;
+}
+
+/* POST /api/customer-auth/recovery/request — يبعت كود استرجاع لبريد الحساب.
+   الرد واحد سواء الحساب موجود أو لا، عشان محدش يعرف مين مسجل. */
+async function handleCustomerRecoveryRequest(request, env) {
+  if (!customerOriginOk(request)) return customerJson({ error: "Forbidden" }, 403, request);
+  if (request.method !== "POST") return customerJson({ error: "Method not allowed" }, 405, request);
+  if (!emailOtpConfigured(env)) {
+    return customerJson({ ok: true, configured: false, whatsapp: true }, 200, request);
+  }
+  const db = await ensureCustomerTables(env).catch(() => null);
+  if (!db) return customerJson({ error: "قاعدة بيانات العملاء مش متاحة دلوقتي." }, 503, request);
+  let body;
+  try { body = await request.json(); } catch { return customerJson({ error: "بيانات غير صحيحة." }, 400, request); }
+  const identifierRaw = latinDigits(body && body.identifier).trim().toLowerCase().replace(/\s+/g, "");
+  const phone = normaliseEgyptMobile(identifierRaw);
+  if (!phone && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(identifierRaw)) {
+    return customerJson({ error: "اكتب رقم الموبايل أو البريد المسجّل." }, 400, request);
+  }
+  const row = phone
+    ? await db.prepare("SELECT * FROM customer_accounts WHERE phone = ?").bind(phone).first().catch(() => null)
+    : await db.prepare("SELECT * FROM customer_accounts WHERE email = ?").bind(identifierRaw).first().catch(() => null);
+  const email = row && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(row.email || "")) &&
+    !/@social\.aldawly\.local$/i.test(String(row.email)) ? String(row.email).toLowerCase() : "";
+  if (row && email && String(row.status || "active") === "active") {
+    const issued = await issueEmailOtp(db, env, "recovery", email, row.phone, row.id, null);
+    if (issued.cooldown) {
+      return customerJson({ error: "استنى " + issued.cooldown + " ثانية قبل ما تطلب كود جديد.", cooldown: issued.cooldown }, 429, request);
+    }
+    if (issued.limited) return customerJson({ error: "طلبت أكواد كتير، جرّب بعد ساعة أو كلّمنا واتساب." }, 429, request);
+    if (issued.sendFailed) return customerJson({ error: "تعذر إرسال الكود دلوقتي، جرّب تاني أو كلّمنا واتساب.", whatsapp: true }, 503, request);
+  }
+  return customerJson({
+    ok: true, configured: true, otpRequired: true,
+    message: "لو الحساب موجود، الكود وصل لبريده المسجّل. اكتبه هنا واعمل كلمة سر جديدة."
+  }, 200, request);
+}
+
+/* POST /api/customer-auth/recovery/reset — كود صحيح + كلمة سر جديدة. */
+async function handleCustomerRecoveryReset(request, env) {
+  if (!customerOriginOk(request)) return customerJson({ error: "Forbidden" }, 403, request);
+  if (request.method !== "POST") return customerJson({ error: "Method not allowed" }, 405, request);
+  if (!emailOtpConfigured(env)) return customerJson({ error: "استرجاع الحساب بالكود لسه بيجهز، كلّمنا واتساب.", whatsapp: true }, 503, request);
+  const db = await ensureCustomerTables(env).catch(() => null);
+  if (!db) return customerJson({ error: "قاعدة بيانات العملاء مش متاحة دلوقتي." }, 503, request);
+  let body;
+  try { body = await request.json(); } catch { return customerJson({ error: "بيانات غير صحيحة." }, 400, request); }
+  const password = String(body && body.password || "");
+  if (password.length < 8 || password.length > 128) {
+    return customerJson({ error: "كلمة السر الجديدة لازم تكون 8 حروف أو أرقام على الأقل." }, 400, request);
+  }
+  const identifierRaw = latinDigits(body && body.identifier).trim().toLowerCase().replace(/\s+/g, "");
+  const phone = normaliseEgyptMobile(identifierRaw);
+  const row = phone
+    ? await db.prepare("SELECT * FROM customer_accounts WHERE phone = ?").bind(phone).first().catch(() => null)
+    : await db.prepare("SELECT * FROM customer_accounts WHERE email = ?").bind(identifierRaw).first().catch(() => null);
+  const email = row && !/@social\.aldawly\.local$/i.test(String(row.email || ""))
+    ? String(row.email || "").toLowerCase() : "";
+  const verified = email ? await verifyEmailOtp(db, "recovery", email, body && body.code, null) : null;
+  if (!row || !verified || String(verified.customer_id || "") !== String(row.id)) {
+    return customerJson({ error: "الكود مش صح أو خلصت صلاحيته، اطلب كود جديد." }, 401, request);
+  }
+  if (String(row.status || "active") !== "active") {
+    return customerJson({ error: "الحساب ده موقوف، كلّمنا على واتساب." }, 403, request);
+  }
+  const now = Date.now();
+  await db.prepare("UPDATE customer_accounts SET password_hash = ?, email_verified_at = ?, updated_at = ?, last_login_at = ? WHERE id = ?")
+    .bind(await makeCustomerPassword(canonicalCustomerPassword(password)), now, now, now, row.id).run();
+  await db.prepare("DELETE FROM customer_sessions WHERE customer_id = ?").bind(row.id).run().catch(() => {});
+  const token = await createCustomerSession(db, row.id, true);
+  const fresh = await db.prepare("SELECT * FROM customer_accounts WHERE id = ?").bind(row.id).first();
+  return customerJson({ ok: true, customer: publicCustomer(fresh) }, 200, request, customerCookie(token, true));
+}
+
 /* POST /api/customer-auth/social/complete — خطوة رقم التليفون الإلزامية بعد
    الدخول بالفيسبوك أو الجيميل. الرقم بيتحفظ مع الحساب وبيبان في اللوحة. */
 async function handleCustomerSocialComplete(request, env) {
@@ -4587,6 +4788,36 @@ async function handleCustomerSocialComplete(request, env) {
   const pending = await readSocialPending(db, socialPendingToken(request), "phone");
   if (!pending) return customerJson({ error: "الجلسة خلصت، ادخل بالفيسبوك أو الجيميل تاني." }, 401, request);
 
+  /* كود تأكيد البريد: لو خدمة البريد مفعلة، الحساب الجديد ما بيكملش
+     غير بكود يوصل لبريد العميل. لو مش مفعلة، التسجيل بيكمل زي دلوقتي
+     عشان محدش يتقفل بره. */
+  const pendingEmail = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(pending.email || ""))
+    ? String(pending.email).toLowerCase()
+    : (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(latinDigits(body && body.email).trim().toLowerCase())
+      ? latinDigits(body && body.email).trim().toLowerCase() : "");
+  let emailVerifiedAt = null;
+  if (emailOtpConfigured(env)) {
+    if (!pendingEmail) {
+      return customerJson({ error: "اكتب بريدك الإلكتروني عشان نبعتلك كود التأكيد.", emailRequired: true }, 400, request);
+    }
+    const pendingHash = await sha256Hex(socialPendingToken(request));
+    const code = latinDigits(body && body.code).replace(/\D/g, "");
+    if (!code) {
+      const issued = await issueEmailOtp(db, env, "social", pendingEmail, phone, null, pendingHash);
+      if (issued.cooldown) {
+        return customerJson({ otpRequired: true, email: maskEmail(pendingEmail), cooldown: issued.cooldown,
+          message: "الكود اتبعت لبريدك، استنى " + issued.cooldown + " ثانية لو عاوز كود جديد." }, 200, request);
+      }
+      if (issued.limited) return customerJson({ error: "طلبت أكواد كتير، جرّب بعد ساعة أو كلّمنا واتساب." }, 429, request);
+      if (issued.sendFailed) return customerJson({ error: "تعذر إرسال الكود دلوقتي، جرّب تاني أو كلّمنا واتساب." }, 503, request);
+      return customerJson({ otpRequired: true, email: maskEmail(pendingEmail),
+        message: "بعتنا كود تأكيد لبريدك " + maskEmail(pendingEmail) + "، اكتبه هنا عشان تكمل التسجيل." }, 200, request);
+    }
+    const verified = await verifyEmailOtp(db, "social", pendingEmail, code, pendingHash);
+    if (!verified) return customerJson({ error: "الكود مش صح أو خلصت صلاحيته، اطلب كود جديد.", otpRequired: true, email: maskEmail(pendingEmail) }, 401, request);
+    emailVerifiedAt = Date.now();
+  }
+
   const byPhone = await db.prepare("SELECT * FROM customer_accounts WHERE phone = ?").bind(phone).first().catch(() => null);
   const linked = await db.prepare(
     "SELECT c.* FROM customer_social_identities i JOIN customer_accounts c ON c.id = i.customer_id WHERE i.provider = ? AND i.provider_id = ?"
@@ -4600,25 +4831,25 @@ async function handleCustomerSocialComplete(request, env) {
     await db.prepare("UPDATE customer_accounts SET phone = ?, updated_at = ?, last_login_at = ? WHERE id = ?")
       .bind(phone, now, now, row.id).run();
   } else {
-    const email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(pending.email || ""))
-      ? String(pending.email).toLowerCase()
-      : pending.provider + "_" + String(pending.provider_id).replace(/[^A-Za-z0-9_-]/g, "") + "@social.aldawly.local";
+    const email = pendingEmail || (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(pending.email || ""))
+      ? String(pending.email).toLowerCase() : "") ||
+      pending.provider + "_" + String(pending.provider_id).replace(/[^A-Za-z0-9_-]/g, "") + "@social.aldawly.local";
     const byEmail = await db.prepare("SELECT * FROM customer_accounts WHERE email = ?").bind(email).first().catch(() => null);
     if (byEmail) {
       row = byEmail;
       if (normaliseEgyptMobile(row.phone) && String(row.phone) !== phone) {
         return customerJson({ error: "البريد ده له حساب برقم تاني، سجّل دخولك برقمك وكلمة السر." }, 409, request);
       }
-      await db.prepare("UPDATE customer_accounts SET phone = ?, updated_at = ?, last_login_at = ? WHERE id = ?")
-        .bind(phone, now, now, row.id).run();
+      await db.prepare("UPDATE customer_accounts SET phone = ?, email_verified_at = COALESCE(?, email_verified_at), updated_at = ?, last_login_at = ? WHERE id = ?")
+        .bind(phone, emailVerifiedAt, now, now, row.id).run();
     } else {
       const id = "cus_" + randomToken(18);
       const name = String(pending.name || "").trim().slice(0, 80) || "عميل الدولي";
       try {
         await db.prepare(
-          "INSERT INTO customer_accounts (id, name, phone, email, password_hash, status, created_at, updated_at, last_login_at) " +
-          "VALUES (?, ?, ?, ?, ?, 'active', ?, ?, ?)"
-        ).bind(id, name, phone, email, await makeCustomerPassword(randomToken(32)), now, now, now).run();
+          "INSERT INTO customer_accounts (id, name, phone, email, password_hash, status, created_at, updated_at, last_login_at, email_verified_at) " +
+          "VALUES (?, ?, ?, ?, ?, 'active', ?, ?, ?, ?)"
+        ).bind(id, name, phone, email, await makeCustomerPassword(randomToken(32)), now, now, now, emailVerifiedAt).run();
       } catch (error) {
         if (/unique|constraint/i.test(String(error && error.message || ""))) {
           return customerJson({ error: "رقم الموبايل أو البريد له حساب بالفعل، سجّل دخولك." }, 409, request);
@@ -8595,6 +8826,9 @@ async function serveStore(request, env, ctx) {
     if (url.pathname === "/api/customer-auth/google/start") return handleCustomerSocial(request, env, "google", "start");
     if (url.pathname === "/api/customer-auth/google/callback") return handleCustomerSocial(request, env, "google", "callback");
     if (url.pathname === "/api/customer-auth/social/complete") return handleCustomerSocialComplete(request, env);
+    if (url.pathname === "/api/customer-auth/email-status") return customerJson({ configured: emailOtpConfigured(env) }, 200, request);
+    if (url.pathname === "/api/customer-auth/recovery/request") return handleCustomerRecoveryRequest(request, env);
+    if (url.pathname === "/api/customer-auth/recovery/reset") return handleCustomerRecoveryReset(request, env);
     if (url.pathname === "/api/admin/customers") return handleAdminCustomers(request, env);
     if (url.pathname === "/api/admin/orders") return handleAdminOrders(request, env);
     if (url.pathname === "/api/admin/cart-events") return handleAdminCartEvents(request, env, url);
