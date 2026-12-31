@@ -4971,7 +4971,9 @@ function blockHead(report, title) {
 /* آخر يوم اتسحب منه تقرير: منه الرقم اللي فوق بيقول «من أول اليوم ده» بدل «آخر 30 يوم»،
    عشان الرقم يفسر نفسه من غير ما تحتاج تفتكر إنك مسحت التقرير. */
 function latestClearDay(report) {
-  const days = (state.clears || []).filter(row => row.report === report)
+  /* المسح على منتج واحد بيخفي سطره هو بس، فمش المفروض يغيّر جملة الرقم اللي فوق.
+     الجملة دي بتتغير لما التقرير كله يتسحب. */
+  const days = (state.clears || []).filter(row => row.report === report && !String(row.productName || "").trim())
     .map(row => String(row.clearedBefore || "").slice(0, 10)).filter(Boolean).sort();
   return days.length ? days[days.length - 1] : "";
 }
@@ -4994,7 +4996,7 @@ function clearsFoot(report) {
   const list = Array.from(groups.values())
     .sort((a, b) => String(b.latest).localeCompare(String(a.latest)))
     .map(entry =>
-      '<div class="lrow"><span>' + (entry.key ? "منتج «" + esc(entry.key) + "»" : "التقرير كله") +
+      '<div class="lrow"><span>' + (entry.key && !/^منتج من غير اسم/.test(entry.key) ? "منتج «" + esc(entry.key) + "»" : entry.key ? "منتج من غير اسم" : "التقرير كله") +
       " — مخفي من أول " + esc(arabicDay(String(entry.latest).slice(0, 10))) +
       (entry.count > 1 ? ' <small class="smart-tag">' + money(entry.count) + " مرات</small>" : "") + "</span>" +
       '<button class="clearrow" type="button" data-restore-clear="' + esc(entry.ids.join(",")) + '">استرجاع</button></div>'
