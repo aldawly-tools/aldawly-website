@@ -107,7 +107,7 @@ const CATALOG_PUBLIC_KEY = "/api/catalog";
 /* The rendered product page is cached under a key that carries this version, so a change in how
    a page is rendered (a product taken off the store, a new block) shows at once instead of
    waiting for the old copy to age out. Bump it with any such change. */
-const PRODUCT_PAGE_KEY_VERSION = "3";
+const PRODUCT_PAGE_KEY_VERSION = "4";
 const CATALOG_PUBLIC_VERSION_KEY = "/api/catalog?v=5";
 const CATALOG_PUBLIC_STALE_KEY = "/api/catalog?__catalog_stale=2";
 let d1CatalogSchemaReady = false;
@@ -1063,13 +1063,15 @@ function renderProductPage(template, product, socialImage, related) {
   html = html.replace(/<link\s+rel=["']canonical["'][^>]*>/i, '<link rel="canonical" href="' + esc(canonical) + '">');
   html = replaceMeta(html, "name", "description", description);
   html = replaceMeta(html, "property", "og:title", name + " | الدولي — عدد أصلية ومستوردة");
-  html = replaceMeta(html, "property", "og:description", description);
+  const shareDescription = description.indexOf("01024787222") === -1
+    ? description.replace(/\s+$/, "") + " — للطلب والاستفسار واتساب 01024787222" : description;
+  html = replaceMeta(html, "property", "og:description", shareDescription);
   html = replaceMeta(html, "property", "og:url", canonical);
   /* نسخة جديدة في لينك الصورة عشان فيسبوك يجيب الصورة من جديد بدل نسخته
      القديمة الفاضية اللي خزنها لما الصورة كانت بترجع 404. */
   const shareUrl = value => value && value.indexOf("/fb-product-image?") !== -1
     ? value + (value.indexOf("&v=") === -1 ? "&v=share2" : "") : value;
-  const ogImage = shareUrl(images[0] || (shareImage ? shareImage.url : ""));
+  const ogImage = shareImage && shareImage.card ? shareImage.url : shareUrl(images[0] || (shareImage ? shareImage.url : ""));
   if (ogImage) {
     html = replaceMeta(html, "property", "og:image", ogImage);
     html = replaceMeta(html, "property", "og:image:secure_url", ogImage);
@@ -1080,7 +1082,7 @@ function renderProductPage(template, product, socialImage, related) {
     html = replaceMeta(html, "property", "og:image:height", String(shareImage.height));
   }
   html = replaceMeta(html, "name", "twitter:title", name + " | الدولي — عدد أصلية ومستوردة");
-  html = replaceMeta(html, "name", "twitter:description", description);
+  html = replaceMeta(html, "name", "twitter:description", shareDescription);
   if (ogImage) html = replaceMeta(html, "name", "twitter:image", ogImage);
   html = replaceMeta(html, "property", "og:image:alt", name);
   html = replaceMeta(html, "name", "robots", "index,follow,max-image-preview:large");
@@ -1306,6 +1308,12 @@ async function handleProductPage(request, env) {
       }
       socialImage = {url:imageUrl, width:dimensions ? dimensions.width : 0, height:dimensions ? dimensions.height : 0};
     }
+    try {
+      const cardAsset = env.ASSETS && await env.ASSETS.fetch(new Request(url.origin + "/assets/share-cards/" + encodeURIComponent(String(product.id)) + ".txt", {method:"GET"}));
+      if (cardAsset && cardAsset.ok) {
+        socialImage = {url:SITE + "/share-card-image?id=" + encodeURIComponent(String(product.id)) + "&v=sharecard1", width:1200, height:630, card:true};
+      }
+    } catch (_) {}
     const related = seoBoughtTogether(products, product);
     const html = renderProductPage(await assetResponse.text(), product, socialImage, related);
     const response = new Response(html, {status:200, headers:{
@@ -8729,7 +8737,7 @@ async function serveStore(request, env, ctx) {
     /* مسار فولدر من غير الشرطة الأخيرة: Pages بيرد 308 على /brands/، والمتصفح اللي مايكملش
        التحويل بيورّي «الصفحة مش موجودة». بنجيب صفحة الفولدر هنا ونرجّعها 200، وبنثبّت
        <base> عشان أي مسار نسبي جوه الصفحة يفضل يتقرأ صح من غير الشرطة. */
-    if (!url.pathname.endsWith("/") && !/^\/(api|assets|img|go|fb-product-image)(\/|$)/i.test(url.pathname)) {
+    if (!url.pathname.endsWith("/") && !/^\/(api|assets|img|go|fb-product-image|share-card-image)(\/|$)/i.test(url.pathname)) {
       try {
         /* «/brands/index» هو العنوان النضيف لملف index: بيتبص على الفولدر نفسه. */
         const dirPath = /\/index$/i.test(url.pathname) ? url.pathname.replace(/\/index$/i, "/") : url.pathname + "/";
@@ -8789,6 +8797,15 @@ async function serveStore(request, env, ctx) {
     if (url.pathname === "/fb-product-image") {
       const imageId = url.searchParams.get("id") || "";
       return handleProductImage(request, env, imageId);
+    }
+    if (url.pathname === "/share-card-image") {
+      const cardId = String(url.searchParams.get("id") || "").trim();
+      if (!/^[A-Za-z0-9_-]{1,60}$/.test(cardId) || !env.ASSETS) return productImageMissing();
+      const asset = await env.ASSETS.fetch(new Request(url.origin + "/assets/share-cards/" + encodeURIComponent(cardId) + ".txt", {method:"GET"}));
+      if (!asset || !asset.ok) return productImageMissing();
+      const b64 = (await asset.text()).replace(/\s/g, "");
+      if (!b64 || b64.length > 400000) return productImageMissing();
+      return imageDataResponse("data:image/jpeg;base64," + b64);
     }
     if (url.pathname === "/product") return handleProductPage(request, env);
     if (url.pathname === "/sitemap.xml") {
