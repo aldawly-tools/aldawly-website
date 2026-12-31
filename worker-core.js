@@ -5441,12 +5441,14 @@ async function handleTrafficSource(request, env) {
     const cacheKey = panelRangeKey("traffic", range.from, range.to);
     const cached = await panelCacheRead(env.VISITS_DB, cacheKey);
     if (cached) return visitJson(cached, 200, request);
-    /* الزائر الواحد بيتحسب مرة واحدة في اليوم، وتحت أول مصدر جاب الزائر في اليوم ده.
-       قبل كده كان كل صف بيتحسب لوحده، فالزائر اللي دخل من مصدرين كان بيتحسب مرتين
-       والإجمالي كان يطلع أكبر من عدد الزوار في بلوك الزيارات. */
+    /* تتبع المصدر بيسجّل كل زيارة، وعدّاد الزيارات بيسجّل الزيارات اللي بيعرفها بس
+       (من غير الروبوتات ومن غير جهاز صاحب المتجر). عشان الرقمين ما يتناقضوش، السطور
+       هنا بتعد الزيارات اللي عدّاد الزيارات نفسه حسبها — نفس الزائر ونفس اليوم — وتحت
+       أول مصدر جاب الزائر. مجموع السطور بقى بيساوي عدد الزوار في بلوك الزيارات. */
     const result = await env.VISITS_DB.prepare(
-      "WITH ranked AS (SELECT source, ROW_NUMBER() OVER (PARTITION BY visitor_id, visit_day ORDER BY created_at, rowid) AS rn " +
-      "FROM traffic_sources WHERE visit_day >= ? AND visit_day <= ?) " +
+      "WITH counted AS (SELECT visitor_id, visit_day FROM site_visits WHERE visit_day >= ? AND visit_day <= ?), " +
+      "ranked AS (SELECT t.source AS source, ROW_NUMBER() OVER (PARTITION BY t.visitor_id, t.visit_day ORDER BY t.created_at) AS rn " +
+      "FROM traffic_sources t JOIN counted c ON c.visitor_id = t.visitor_id AND c.visit_day = t.visit_day) " +
       "SELECT source, COUNT(*) AS count FROM ranked WHERE rn = 1 GROUP BY source ORDER BY count DESC"
     ).bind(range.from, range.to).all();
     const items = (result.results || []).map(row => ({
