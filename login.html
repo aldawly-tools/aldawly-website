@@ -484,7 +484,7 @@ $('signOutBtn').onclick=async function(){
 var params=new URLSearchParams(location.search);
 if(params.get('mode')==='signup')setMode('signup');else if(params.get('mode')==='forgot')setMode('forgot');
 if(params.get('logout')==='1')show('تم تسجيل الخروج.',true);
-if(location.protocol!=='file:')api('/api/customer-auth/me').then(function(data){if(data.customer)showAccount(data.customer)}).catch(function(){});
+if(location.protocol!=='file:')api('/api/customer-auth/me').then(function(data){if(data.customer){saveLocalProfile(data.customer);if(params.get('next')){try{sessionStorage.setItem('aldawly-entered','1')}catch(_){}location.replace(nextUrl());return}showAccount(data.customer)}}).catch(function(){});
 
 form.addEventListener('submit',async function(e){
   e.preventDefault();
@@ -519,7 +519,7 @@ form.addEventListener('submit',async function(e){
     var data=await api('/api/customer-auth/'+mode,{method:'POST',body:JSON.stringify(body)});
     saveLocalProfile(data.customer);
     form.dataset.done='1';show(mode==='signup'?'تم إنشاء حسابك وتسجيل دخولك ✅':'تم تسجيل الدخول ✅',true);
-    setTimeout(function(){location.href=nextUrl()},650);
+    try{sessionStorage.setItem('aldawly-entered','1')}catch(_){}setTimeout(function(){location.href=nextUrl()},650);
   }catch(error){
     show(error.message||'حصلت مشكلة، جرّب تاني.');
   }finally{
