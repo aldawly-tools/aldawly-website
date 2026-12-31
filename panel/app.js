@@ -5568,7 +5568,6 @@ function numbersScreen() {
       metric("إضافة للسلة", money(cartAdds), latestClearDay("cart") ? "من أول " + arabicDay(latestClearDay("cart")) : "آخر 30 يوم") +
       metric("ضغطات واتساب", money(whatsappOrders), latestClearDay("whatsapp") ? "من أول " + arabicDay(latestClearDay("whatsapp")) : "آخر 30 يوم") +
     "</div>" +
-    smartBlocks() +
     '<div class="card-block" id="stat-visits"><h2>الزيارات</h2>' +
       '<div class="chips visits-chips">' +
         '<button class="chip' + (visitsRange === 7 ? " is-on" : "") + '" type="button" data-visits-range="7">آخر 7 أيام</button>' +
@@ -5577,9 +5576,6 @@ function numbersScreen() {
       (bars ? '<div class="chart visits-chart' + (visitsRange === 30 ? " is-wide" : "") + '">' + bars + "</div>" : '<p class="hint">مفيش بيانات بعد.</p>') +
       '<p class="smart-best">' + visitsCompare + "</p>" +
       '<p class="hint">العمود الملوّن هو النهاردة، واللي جانبه إمبارح. الرقم فوق كل عمود هو عدد فتحات الصفحات في اليوم ده، والزوار بيتحسبوا مرة واحدة في اليوم.</p></div>' +
-    '<div class="card-block" id="stat-geo">' + visitGeoBlock() + "</div>" +
-    '<div class="card-block"><h2>مصادر الزيارات</h2>' + (sourceRows || '<p class="hint">مفيش بيانات.</p>') +
-      '<p class="hint">الرقم هو عدد الزيارات آخر 30 يوم (الزائر بيتحسب مرة واحدة في اليوم، وتحت أول مصدر جاب الزائر)، فمجموع السطور بيساوي عدد الزوار في بلوك الزيارات. و«طلب» جنب المصدر معناها طلبات جت من زوار دخلوا منه.</p></div>' +
     '<div class="trio-head"><h2>الناس بتشوف إيه وبتعمل إيه</h2>' +
       '<p class="hint">مشاهدة المنتج، والحط في السلة، والضغط على واتساب — كل رقم بعدد مراته آخر 30 يوم.</p></div>' +
     '<div class="card-block" id="stat-views"><h2>أكتر منتجات اتشافت</h2>' + (viewRows || '<p class="hint">مفيش بيانات.</p>') + "</div>" +
@@ -5592,6 +5588,10 @@ function numbersScreen() {
          when the customer actually sends the message and the shop confirms it. */
       '<p class="hint">دي ضغطات على زرار واتساب، مش طلبات مؤكدة. الطلب بيبقى طلب لما العميل يبعته ويتأكد من اللوحة.</p>' +
       (whatsappRows || '<p class="hint">مفيش بيانات.</p>') + clearsFoot("whatsapp") + "</div>" +
+    smartBlocks() +
+    '<div class="card-block" id="stat-geo">' + visitGeoBlock() + "</div>" +
+    '<div class="card-block"><h2>مصادر الزيارات</h2>' + (sourceRows || '<p class="hint">مفيش بيانات.</p>') +
+      '<p class="hint">الرقم هو عدد الزيارات آخر 30 يوم (الزائر بيتحسب مرة واحدة في اليوم، وتحت أول مصدر جاب الزائر)، فمجموع السطور بيساوي عدد الزوار في بلوك الزيارات. و«طلب» جنب المصدر معناها طلبات جت من زوار دخلوا منه.</p></div>' +
     '<div class="card-block"><h2>أكتر صفحات</h2>' +
       '<p class="hint">الرقم جنب كل صفحة هو عدد مرات فتحها.</p>' +
       (pageRows || '<p class="hint">مفيش بيانات.</p>') + "</div>" +
