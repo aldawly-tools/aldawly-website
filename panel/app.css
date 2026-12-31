@@ -430,6 +430,10 @@ textarea.finput{resize:vertical;line-height:1.5}
 /* الرسمة بتفتح على 7 أيام وبتتوسّع لـ30: الأعمدة بتبقى أرفع والكلام اللي تحت الأعمدة
    بيبقى للنهاردة وإمبارح بس، عشان مايتزاحمش على الفون. */
 .visits-chips{padding:0 0 10px;margin:0}
+/* اسم اليوم تحت العمود أعرض من العمود نفسه، فبنتساب مساحة على الجناب عشان
+   «النهاردة» و«إمبارح» ما يتقصوش عند حرف الشاشة. */
+.visits-chart{padding-inline:14px}
+.visits-chart .bar span{white-space:nowrap;overflow:visible}
 .visits-chart.is-wide{gap:2px}
 .visits-chart.is-wide .bar i{max-width:10px}
 .visits-chart .bar.is-today i{background:linear-gradient(180deg,#ff9096,var(--red));box-shadow:0 0 0 1.5px rgba(255,255,255,.55)}
