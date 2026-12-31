@@ -1,6 +1,6 @@
 /* Aldawly: hide top/bottom bars while scrolling down; stay hidden until scroll up or top, no automatic return.
-   Bottom bar shape 3 (Mahmoud's pick 2026-12-29): dark glass bar, selected icon
-   floats above it in a red circle that slides smoothly between items. */
+   Bottom bar idea 4 (Mahmoud's pick 2026-12-31): separate white cards,
+   the selected card is red and raised above the rest. */
 (function () {
   if (typeof document === 'undefined') return;
   if (/admin|panel|login/.test(location.pathname)) return;
@@ -11,22 +11,20 @@
   css.textContent = [
     '.top,.masthead,.bottomNav,.dawly-app-dock{transition:transform .35s ease,opacity .35s ease;will-change:transform}',
     'body.dawly-bars-hidden .top,body.dawly-bars-hidden .masthead{transform:translateY(-115%);opacity:0;pointer-events:none}',
-    'body.dawly-bars-hidden .bottomNav,body.dawly-bars-hidden .dawly-app-dock{transform:translateY(160%);opacity:0;pointer-events:none}',
+    'body.dawly-bars-hidden .bottomNav,body.dawly-bars-hidden .dawly-app-dock{transform:translateY(190%);opacity:0;pointer-events:none}',
     '.top,.masthead{background:#ffffff!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:0 6px 24px rgba(16,24,32,.10)!important;border-bottom:1px solid #e8e2d8!important}',
-    /* shape 3: dark glass bar + floating red circle over the selected icon */
-    '.bottomNav,.dawly-app-dock{background:rgba(18,14,12,.58)!important;backdrop-filter:blur(18px) saturate(1.3)!important;-webkit-backdrop-filter:blur(18px) saturate(1.3)!important;border:1px solid rgba(255,255,255,.28)!important;border-radius:999px!important;box-shadow:0 14px 34px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.32)!important;overflow:visible!important}',
-    '@media(max-width:900px){.bottomNav{bottom:8px!important;inset-inline:10px!important;padding:11px 4px 5px!important;gap:2px!important}.dawly-app-dock{left:10px!important;right:10px!important;bottom:8px!important;padding:11px 4px calc(5px + env(safe-area-inset-bottom,0px))!important;min-height:0!important}.bottomNav>a,.dawly-app-dock>a,.dawly-app-dock>button{overflow:visible!important;padding:5px 1px 3px!important;font-size:10px!important;gap:1px!important}.bottomNav>a svg,.dawly-app-dock>a svg,.dawly-app-dock>button svg{width:18px!important;height:18px!important;overflow:visible!important}body{padding-bottom:86px!important}}',
-    '.bottomNav>a,.dawly-app-dock>a,.dawly-app-dock>button{position:relative!important;z-index:2!important;background:none!important;color:#cfc7bd!important;transition:color .35s ease!important}',
-    '.bottomNav>a.on,.dawly-app-dock>a.is-active,.dawly-app-dock>button.is-active,.bottomNav>a.dawly-on,.dawly-app-dock>a.dawly-on,.dawly-app-dock>button.dawly-on{background:none!important;color:#fff!important}',
-    '.bottomNav>a svg,.dawly-app-dock>a svg,.dawly-app-dock>button svg{transition:transform .45s cubic-bezier(.6,-.1,.2,1.3)!important}',
-    '.bottomNav>a.on svg,.bottomNav>a.dawly-on svg,.dawly-app-dock>a.is-active svg,.dawly-app-dock>a.dawly-on svg,.dawly-app-dock>button.is-active svg,.dawly-app-dock>button.dawly-on svg{transform:translateY(-12px) scale(1.08)!important;color:#fff!important}',
-    '.bottomNav>a .dawly-nav-label,.dawly-app-dock>a>span,.dawly-app-dock>button>span{transition:transform .4s ease!important}',
-    '.bottomNav>a.on .dawly-nav-label,.bottomNav>a.dawly-on .dawly-nav-label,.dawly-app-dock>a.is-active>span,.dawly-app-dock>a.dawly-on>span,.dawly-app-dock>button.is-active>span,.dawly-app-dock>button.dawly-on>span{transform:translateY(-4px)!important}',
-    '.bottomNav>a.on b,.bottomNav>a.dawly-on b{transform:translateY(-12px)!important}',
-    '.bottomNav b{transition:transform .45s cubic-bezier(.6,-.1,.2,1.3)!important;z-index:3!important}',
-    '.dawly-pill{position:absolute;top:6px;left:0;z-index:1;pointer-events:none;transition:transform .55s cubic-bezier(.6,-.1,.2,1.3)}',
-    '.dawly-pill i{display:block;width:30px;height:30px;margin:0 auto;border-radius:50%;background:linear-gradient(160deg,#ff5a3c,#e30613 58%,#a30410);border:1px solid rgba(255,255,255,.4);box-shadow:0 8px 16px rgba(0,0,0,.45),0 0 0 4px rgba(227,6,19,.14)}',
-    '@media(max-width:380px){.dawly-pill i{width:28px;height:28px}.dawly-pill{top:7px}}',
+    /* idea 4: separate cards, selected card red and raised */
+    '.bottomNav,.dawly-app-dock{background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important}',
+    '@media(max-width:900px){.bottomNav{bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;inset-inline:12px!important;padding:0!important;gap:6px!important}.dawly-app-dock{left:12px!important;right:12px!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;padding:0!important;gap:6px!important;min-height:0!important}.bottomNav>a,.dawly-app-dock>a,.dawly-app-dock>button{overflow:visible!important;padding:9px 0 7px!important;font-size:10.5px!important;gap:3px!important}.bottomNav>a svg,.dawly-app-dock>a svg,.dawly-app-dock>button svg{width:20px!important;height:20px!important;overflow:visible!important}body{padding-bottom:92px!important}}',
+    '.bottomNav>a,.dawly-app-dock>a,.dawly-app-dock>button{position:relative!important;z-index:2!important;flex:1!important;min-width:0!important;background:#fff!important;color:#63798a!important;border-radius:18px!important;box-shadow:0 12px 26px rgba(16,24,32,.16)!important;transition:transform .35s cubic-bezier(.34,1.3,.4,1),background .35s ease,color .35s ease,box-shadow .35s ease!important}',
+    '.bottomNav>a.on,.dawly-app-dock>a.is-active,.dawly-app-dock>button.is-active,.bottomNav>a.dawly-on,.dawly-app-dock>a.dawly-on,.dawly-app-dock>button.dawly-on{background:linear-gradient(160deg,#ff2a35,#e30613 60%,#a30410)!important;color:#fff!important;transform:translateY(-10px)!important;box-shadow:0 18px 30px rgba(227,6,19,.38)!important}',
+    '.bottomNav>a svg,.dawly-app-dock>a svg,.dawly-app-dock>button svg{transition:none!important}',
+    '.bottomNav>a.on svg,.bottomNav>a.dawly-on svg,.dawly-app-dock>a.is-active svg,.dawly-app-dock>a.dawly-on svg,.dawly-app-dock>button.is-active svg,.dawly-app-dock>button.dawly-on svg{transform:none!important;color:#fff!important}',
+    '.bottomNav>a .dawly-nav-label,.dawly-app-dock>a>span,.dawly-app-dock>button>span{line-height:1.5!important;white-space:nowrap!important;transition:none!important}',
+    '.bottomNav>a.on .dawly-nav-label,.bottomNav>a.dawly-on .dawly-nav-label,.dawly-app-dock>a.is-active>span,.dawly-app-dock>a.dawly-on>span,.dawly-app-dock>button.is-active>span,.dawly-app-dock>button.dawly-on>span{transform:none!important}',
+    '.bottomNav b{top:-6px!important;transition:none!important;z-index:3!important}',
+    '.bottomNav>a.on b,.bottomNav>a.dawly-on b{transform:none!important}',
+    '.dawly-pill{display:none!important}',
     '#dawlyAsstBtn{position:fixed!important;left:14px!important;right:auto!important;inset-inline-start:auto!important;inset-inline-end:auto!important;bottom:22px!important;transform:none!important;opacity:1!important;transition:none!important}',
     '#dawlyAsst{left:12px!important;right:auto!important;inset-inline-start:auto!important;inset-inline-end:auto!important}',
     '.assistNudge{left:12px!important;right:auto!important;inset-inline-start:auto!important;inset-inline-end:auto!important}',
@@ -88,7 +86,7 @@
       if (items[i].classList.contains('on') || items[i].classList.contains('is-active') ||
           items[i].classList.contains('dawly-on')) return i;
     }
-    return 0;
+    return -1;
   }
   function wrapLabels(items) {
     items.forEach(function (item) {
@@ -115,6 +113,7 @@
       wrapLabels(items);
       var idx = activeIndex(nav, items);
       items.forEach(function (item, i) { item.classList.toggle('dawly-on', i === idx); });
+      if (idx < 0) { lastIndex = null; busy = false; return; }
       var pill = nav.querySelector('.dawly-pill');
       if (!pill) {
         pill = document.createElement('div');
