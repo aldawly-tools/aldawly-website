@@ -512,7 +512,10 @@ let customer=(()=>{try{return JSON.parse(localStorage.getItem('dawly-modern-cust
 if(!customer||typeof customer!=='object'||Array.isArray(customer))customer={};
 let profile=(()=>{try{return JSON.parse(localStorage.getItem('dawly-customer-profile')||'null')}catch(e){return null}})();
 const safeParse=(k,f)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?f:v}catch(e){return f}};
-let favs=new Set([].concat(safeParse('dawly-modern-favs',[])||[],safeParse('modern-preview-favs',[])||[],safeParse('dawly_saved_products_v1',[])||[]).map(Number).filter(Boolean));
+/* المفضلة مشتركة مع صفحات المنتجات: هناك بيتخزن {id,...} وهنا كان بيتخزن رقم،
+   فبنقرا الشكلين ونكتب الشكل اللي الكل بيفهمه، وأي صنف محفوظ مايتوهش. */
+const favIdOf=x=>{const v=(x&&typeof x==='object')?x.id:x;const n=Number(v);return isFinite(n)&&n>0?n:0};
+let favs=new Set([].concat(safeParse('dawly-modern-favs',[])||[],safeParse('modern-preview-favs',[])||[],safeParse('dawly_saved_products_v1',[])||[]).map(favIdOf).filter(Boolean));
 let cart=(()=>{const out={};const add=(id,q)=>{q=Math.floor(+q);if(id!=null&&q>0)out[id]=Math.min(99,(out[id]||0)+q)};
  try{const dev=localStorage.getItem('dawly_cart_device_v1');const raw=localStorage.getItem(dev?'dawly_cart_v3_'+dev:'dawly_cart_v3_default');const arr=raw?JSON.parse(raw):null;
   if(Array.isArray(arr)){arr.forEach(l=>{if(l)add(l.id,l.qty)});return out}}catch(e){}
@@ -548,7 +551,9 @@ const catCount=k=>P.filter(p=>p.catGroup===k||p.cat===k).length;
 const catRep=k=>{const c=CATS.find(x=>x.key===k);const r=c&&byId(c.rep);return (r&&r.catGroup===k&&imgId(r))?r:(P.find(p=>p.catGroup===k&&p.featured&&imgId(p))||P.find(p=>p.catGroup===k&&imgId(p)))};
 const brands=()=>{const m=new Map();P.forEach(p=>{const b=(p.brand||'').trim();if(b)m.set(b,(m.get(b)||0)+1)});return[...m.entries()].sort((a,b)=>b[1]-a[1])};
 const byId=id=>P.find(p=>String(p.id)===String(id));
-function save(){try{localStorage.setItem('dawly-modern-favs',JSON.stringify([...favs]));localStorage.setItem('dawly_saved_products_v1',JSON.stringify([...favs]));localStorage.setItem('dawly-modern-cart',JSON.stringify(cart));
+function save(){try{localStorage.setItem('dawly-modern-favs',JSON.stringify([...favs]));
+ const rich={};try{(safeParse('dawly_saved_products_v1',[])||[]).forEach(x=>{if(x&&typeof x==='object'&&x.id!=null)rich[String(favIdOf(x))]=x})}catch(e){}
+ localStorage.setItem('dawly_saved_products_v1',JSON.stringify([...favs].map(id=>rich[String(id)]||{id:String(id)})));localStorage.setItem('dawly-modern-cart',JSON.stringify(cart));
  let dev=localStorage.getItem('dawly_cart_device_v1');if(!dev){dev=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'d'+Date.now().toString(36)+Math.random().toString(36).slice(2);localStorage.setItem('dawly_cart_device_v1',dev)}
  localStorage.setItem('dawly_cart_v3_'+dev,JSON.stringify(Object.entries(cart).map(([id,qty])=>({id:isNaN(+id)?id:+id,qty}))));
  localStorage.setItem('dawly_cart_last_updated_v1',String(Date.now()))}catch(e){}badges()}
