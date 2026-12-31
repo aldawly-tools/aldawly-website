@@ -1252,6 +1252,7 @@ function anim(el,keys,opt){try{return el.animate(keys,opt);}catch(e){return null
 function isSkip(el){return !!(el&&el.closest&&el.closest(SKIP))}
 
 /* ---------- 1) content eases in once, clearly ---------- */
+var track=[],ticking=false;
 function canReveal(el){
  if(!el||el.nodeType!==1||seen.has(el))return false;
  if(el.classList&&el.classList.contains('rv'))return false;
@@ -1262,12 +1263,6 @@ function canReveal(el){
  var r=box(el);
  return r.width>=40&&r.height>=18;
 }
-var io=('IntersectionObserver'in w)?new IntersectionObserver(function(list){
- var hits=list.filter(function(e){return e.isIntersecting});
- hits.sort(function(a,b){return box(a.target).top-box(b.target).top});
- hits.forEach(function(e,i){io.unobserve(e.target);show(e.target,Math.min(i,6)*75)});
-},{threshold:.08,rootMargin:'0px 0px -50px 0px'}):null;
-
 function show(el,delay){
  el.style.opacity='';
  var a=anim(el,[
@@ -1282,13 +1277,28 @@ function watch(el){
  if(!canReveal(el))return;
  seen.add(el);
  el.style.opacity='0';
- var r=box(el);
- if(r.top<w.innerHeight*0.9){
-  var k=stats.reveals%6;
-  setTimeout(function(){show(el,k*75)},20);
- }else if(io){io.observe(el);}
- else{show(el,0);}
+ track.push(el);
 }
+function pass(){
+ ticking=false;
+ if(!track.length)return;
+ var vh=w.innerHeight,batch=[];
+ track=track.filter(function(el){
+  if(!el.isConnected)return false;
+  var r=box(el);
+  if(r.bottom>0&&r.top<vh*0.94){batch.push({el:el,top:r.top});return false;}
+  return true;
+ });
+ batch.sort(function(a,b){return a.top-b.top});
+ batch.forEach(function(o,i){show(o.el,Math.min(i,6)*75)});
+}
+function schedule(){
+ if(ticking)return;
+ ticking=true;
+ requestAnimationFrame(pass);
+}
+w.addEventListener('scroll',schedule,{passive:true});
+w.addEventListener('resize',schedule,{passive:true});
 
 /* ---------- 2) numbers count up where a number is the point ---------- */
 function parseNum(txt){
@@ -1413,6 +1423,7 @@ function scan(root){
 }
 scan(d.body);
 watchBadges();
+schedule();
 var queued=[],scheduled=false;
 new MutationObserver(function(list){
  list.forEach(function(m){arr(m.addedNodes).forEach(function(n){if(n.nodeType===1)queued.push(n)})});
@@ -1423,18 +1434,21 @@ new MutationObserver(function(list){
   var nodes=queued;queued=[];
   nodes.forEach(function(n){if(n.isConnected)scan(n)});
   watchBadges();
+  schedule();
  });
 }).observe(d.body,{childList:true,subtree:true});
 
-/* nothing may stay invisible: whatever is on screen and still hidden gets shown */
+/* nothing may stay invisible: anything on screen and still hidden gets shown */
 function rescue(){
- arr(d.querySelectorAll('[style*="opacity: 0"]')).forEach(function(el){
-  if(el.style.opacity!=='0')return;
-  if(box(el).top<w.innerHeight*1.05)show(el,0);
+ var vh=w.innerHeight;
+ track.slice().forEach(function(el){
+  if(!el.isConnected){track=track.filter(function(x){return x!==el});return;}
+  if(box(el).top<vh)show(el,0);
  });
 }
-setTimeout(rescue,2600);
-w.addEventListener('load',function(){setTimeout(rescue,600)});
+setTimeout(rescue,2400);
+setTimeout(rescue,5000);
+w.addEventListener('load',function(){setTimeout(rescue,500)});
 w.addEventListener('pageshow',function(){setTimeout(rescue,300)});
 
 stats.setup=Math.round(((w.performance&&w.performance.now?w.performance.now():Date.now())-t0)*100)/100;
