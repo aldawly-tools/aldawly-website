@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
-<head><base href="/">
+<head>
+<base href="/">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>الدولي — عدد أصلية ومستوردة — أهلاً بيك</title>
@@ -14,618 +15,136 @@
 <meta property="og:image" content="https://aldawly.dpdns.org/assets/store-hero.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/app-icon-192.png">
-<meta name="theme-color" content="#0b0d10">
-<style>html,body,body *:not(input):not(textarea):not(select){-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}img,a{-webkit-user-drag:none!important;user-drag:none!important}</style>
-<script>(function(){var block=function(e){e.preventDefault();e.stopPropagation();return false};["copy","cut","contextmenu","selectstart","dragstart"].forEach(function(ev){document.addEventListener(ev,block,true);window.addEventListener(ev,block,true)});document.addEventListener("keydown",function(e){var k=(e.key||"").toLowerCase();if((e.ctrlKey||e.metaKey)&&["c","x","a"].indexOf(k)>-1){e.preventDefault();e.stopPropagation()}},true);document.addEventListener("selectionchange",function(){var sel=window.getSelection&&window.getSelection();if(sel&&sel.rangeCount&&!sel.isCollapsed){try{sel.removeAllRanges()}catch(_){}}})})();</script>
+<meta name="theme-color" content="#fbf7ef">
 <style>
-:root{
-  --navy:#070C15; --navy2:#0B1321; --panel:#0C1524;
-  --red:#E30613; --red-bright:#FF2E3C; --red-deep:#B00510;
-  --ink:#F5F7FA; --ink2:#C9D2DF; --dim:#8B99AD;
-  --line:rgba(255,46,60,.42);
-  --shadow:0 26px 50px -28px rgba(0,0,0,.95), inset 0 1px 0 rgba(255,255,255,.06);
-}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--ink:#101820;--mut:#5c6d7a;--red:#e30613;--red2:#b00510;--line:#10182014;--card:#fff}
+*{box-sizing:border-box}
 html,body{margin:0;min-height:100%}
-body{font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
-  background:var(--navy);color:var(--ink);overflow-x:hidden;-webkit-font-smoothing:antialiased}
-.screen{position:relative;width:100%;max-width:430px;margin:0 auto;min-height:100svh;overflow:hidden;
-  display:flex;flex-direction:column;justify-content:space-between;isolation:isolate;
-  padding:14px 16px calc(12px + env(safe-area-inset-bottom));
-  background:
-    radial-gradient(70% 34% at 88% -6%,rgba(227,6,19,.20) 0%,transparent 62%),
-    radial-gradient(60% 30% at 0% 66%,rgba(227,6,19,.10) 0%,transparent 64%),
-    linear-gradient(180deg,#0A1220 0%,#070C15 46%,#05080E 100%)}
-/* angled shapes */
-.sh{position:absolute;pointer-events:none;z-index:-1}
-.sh-a{top:-40px;right:-60px;width:230px;height:150px;background:linear-gradient(135deg,var(--red),var(--red-deep));
-  clip-path:polygon(100% 0,0 0,100% 100%);opacity:.92}
-.sh-b{top:0;right:0;width:150px;height:150px;background:linear-gradient(225deg,rgba(255,46,60,.30),transparent 70%);
-  clip-path:polygon(100% 0,0 0,100% 100%)}
-.sh-c{bottom:104px;left:-40px;width:190px;height:120px;
-  background:linear-gradient(90deg,rgba(227,6,19,.55),rgba(227,6,19,0));
-  clip-path:polygon(0 100%,100% 100%,0 0);opacity:.7}
-.sh-d{top:196px;left:-30px;width:120px;height:2px;background:var(--red);transform:rotate(-38deg);opacity:.5}
-.grain{position:absolute;inset:0;z-index:-1;opacity:.35;pointer-events:none;
-  background-image:radial-gradient(rgba(255,255,255,.05) 1px,transparent 1px);background-size:3px 3px;mix-blend-mode:overlay}
-/* header */
-.bar,.top{display:flex;align-items:center;justify-content:space-between;gap:10px;position:relative;z-index:3}
-.ic,.back{width:42px;height:42px;display:grid;place-items:center;border-radius:50%;
-  border:1.5px solid var(--line);background:rgba(12,21,36,.72);color:var(--ink);text-decoration:none;
-  padding:0;cursor:pointer;font:inherit;backdrop-filter:blur(10px)}
-.ic svg,.back svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.brand{text-align:center;line-height:1}
-.brand span{display:block;font-size:9px;letter-spacing:.34em;color:var(--red-bright);font-weight:800}
-/* brand logo stage: calm light plaque, big original logo */
-.brandstage{position:absolute;top:80px;left:-8%;width:56%;aspect-ratio:1.55/1;z-index:0;pointer-events:none}
-.plaque{position:absolute;inset:0;border-radius:26px;overflow:hidden;
-  background:linear-gradient(155deg,#FFFFFF 0%,#F2F5F9 55%,#DCE4EE 100%);
-  border:2px solid rgba(255,255,255,.85);
-  box-shadow:0 34px 60px -22px rgba(0,0,0,.9),inset 0 2px 0 #fff,inset 0 -14px 26px rgba(11,19,33,.14)}
-.plaque img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:13% 10%;
-  opacity:0;transform:scale(.55) rotate(-7deg);filter:blur(10px) drop-shadow(0 10px 14px rgba(11,19,33,.28));
-  transition:opacity .85s cubic-bezier(.16,1.3,.3,1),transform .85s cubic-bezier(.16,1.3,.3,1),filter .85s ease}
-.plaque img.on{opacity:1;transform:scale(1) rotate(0);filter:blur(0) drop-shadow(0 10px 14px rgba(11,19,33,.28))}
-.plaque img.out{opacity:0;transform:scale(1.35) rotate(5deg);filter:blur(12px)}
-.shine{position:absolute;top:-30%;bottom:-30%;width:34%;left:-45%;z-index:2;pointer-events:none;
-  background:linear-gradient(100deg,transparent,rgba(255,255,255,.85),transparent);
-  transform:skewX(-18deg);animation:logoShine 3.2s ease-in-out infinite}
-@keyframes logoShine{0%,55%{left:-45%}90%,100%{left:125%}}
-.plaque img{z-index:1}
-@media(prefers-reduced-motion:reduce){.plaque img{transition:none}.shine{animation:none}}
-/* hero */
-.hero{position:relative;z-index:1;margin-top:14px;text-align:right}
-.hero .name{display:flex;align-items:flex-start;gap:6px;justify-content:flex-start;font-size:46px;font-weight:900;
-  line-height:1.15;letter-spacing:-.02em;text-shadow:0 6px 26px rgba(0,0,0,.65)}
-.hero .dot{width:9px;height:9px;border-radius:50%;background:var(--red-bright);margin-top:12px;
-  box-shadow:0 0 16px 2px rgba(227,6,19,.85)}
-.hero h2{margin:10px 0 0;font-size:36px;font-weight:900;line-height:1.15;color:var(--red-bright);
-  text-shadow:0 4px 24px rgba(227,6,19,.35)}
-.swoosh{display:block;width:180px;height:14px;margin:8px 0 0 auto;stroke:var(--red-bright);fill:none;stroke-width:3;stroke-linecap:round}
-.hero p{margin:10px 0 0;font-size:13px;line-height:1.8;font-weight:600;color:#D7DEE9;max-width:100%;
-  text-shadow:0 2px 14px rgba(5,8,14,.95),0 0 30px rgba(5,8,14,.9)}
-/* name card */
-.idcard{margin-top:14px;display:flex;align-items:center;gap:11px;text-decoration:none;color:inherit;
-  padding:10px 12px;border-radius:999px;border:1.5px solid var(--line);background:rgba(12,21,36,.82);
-  box-shadow:var(--shadow);position:relative;z-index:1}
-.ava{flex:0 0 auto;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;
-  background:linear-gradient(150deg,var(--red-bright),var(--red-deep));color:#FFF2F1;
-  box-shadow:0 6px 16px -6px rgba(227,6,19,.85)}
-.ava svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
-.who{flex:1;min-width:0;font-size:14px;font-weight:700;direction:ltr;text-align:left;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.chev{flex:0 0 auto;width:20px;height:20px;display:grid;place-items:center;color:var(--dim)}
-.chev svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-/* cta */
-.cta{margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:10px;position:relative;z-index:1}
-.btn{display:flex;align-items:center;justify-content:center;gap:8px;height:56px;border-radius:999px;
-  text-decoration:none;font-size:15px;font-weight:800;border:1.5px solid transparent;transition:transform .16s}
-.btn:active{transform:scale(.98)}
-.btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.solid{background:linear-gradient(150deg,var(--red-bright),var(--red-deep));color:#FFF3F2;border-color:rgba(255,120,128,.6);
-  box-shadow:0 18px 34px -16px rgba(227,6,19,.85), inset 0 1px 0 rgba(255,255,255,.28)}
-.outline{background:rgba(12,21,36,.78);color:var(--ink);border-color:var(--line);box-shadow:var(--shadow)}
-.callnote{margin-top:8px;text-align:center;font-size:11.5px;font-weight:600;color:var(--dim);position:relative;z-index:1}
-.callnote b{color:var(--ink);font-weight:800;letter-spacing:.04em;direction:ltr;display:inline-block}
-/* features */
-.feat{display:grid;gap:0;position:relative;z-index:1}
-.frow{padding:11px 0 12px;border-top:2px solid rgba(227,6,19,.55)}
-.frow:first-child{border-top:2px solid rgba(227,6,19,.55)}
-.frow h3{margin:0;font-size:17px;font-weight:900;color:var(--ink);display:flex;align-items:center;gap:9px}
-.mk{display:inline-flex;gap:3px;flex:0 0 auto}
-.mk i{display:block;width:5px;height:17px;background:var(--red-bright);transform:skewX(-18deg)}
-.frow p{margin:4px 0 0;font-size:12.5px;line-height:1.7;font-weight:600;color:var(--ink2)}
-.pay{display:flex;align-items:flex-end;gap:8px;margin-top:1px}
-.pay .num{font-size:44px;font-weight:900;line-height:.92;letter-spacing:-.02em;color:var(--red-bright);
-  text-shadow:0 6px 26px rgba(227,6,19,.45)}
-.pay .cur{font-size:13px;font-weight:800;color:var(--dim);padding-bottom:6px}
-.chip{margin-top:12px;display:inline-flex;align-items:center;gap:7px;justify-self:center;
-  padding:9px 16px;border-radius:999px;border:1.5px solid var(--line);background:rgba(12,21,36,.8);
-  font-size:12px;font-weight:800;color:var(--ink);box-shadow:var(--shadow)}
-.chip svg{width:16px;height:16px;stroke:var(--red-bright);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-/* dock */
-.dock{margin-top:12px;display:grid;grid-template-columns:repeat(4,1fr);gap:9px;position:relative;z-index:1}
-.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;height:62px;
-  border-radius:18px;text-decoration:none;color:var(--ink2);font-size:11px;font-weight:700;
-  border:1.5px solid var(--line);background:rgba(12,21,36,.8);box-shadow:var(--shadow)}
-.tile svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.tile.on{background:linear-gradient(150deg,var(--red-bright),var(--red-deep));color:#FFF3F2;
-  border-color:rgba(255,120,128,.7);box-shadow:0 18px 34px -14px rgba(227,6,19,.85), inset 0 1px 0 rgba(255,255,255,.3)}
-.tile.on svg{stroke:#FFF3F2}
-.foot{margin-top:8px;display:flex;align-items:center;justify-content:center;gap:10px;
-  font-size:10.5px;font-weight:600;color:var(--dim)}
-.foot:before,.foot:after{content:"";height:1.5px;width:34px;background:rgba(227,6,19,.7)}
-/* login */
-.login{position:absolute;inset:0;z-index:6;display:none;flex-direction:column;
-  padding:14px 16px calc(12px + env(safe-area-inset-bottom));
-  background:
-    radial-gradient(70% 34% at 88% -4%,rgba(227,6,19,.28) 0%,transparent 62%),
-    linear-gradient(180deg,rgba(9,17,29,.94),#070C15 46%,#05080E 100%);
-  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
-.login.show{display:flex}
-.login .sh-a{opacity:.8}
-.sheet{margin:auto 0;padding:20px 16px 17px;border-radius:22px;border:1.5px solid var(--line);
-  background:linear-gradient(160deg,#0D1727,#0A1220);box-shadow:0 34px 60px -30px rgba(0,0,0,.95), inset 0 1px 0 rgba(255,255,255,.07)}
-.sheet h1{margin:0;font-size:23px;font-weight:900}
-.sheet .sub{margin:6px 0 0;font-size:12px;line-height:1.7;color:var(--dim);font-weight:600}
-.tabs{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;border-radius:999px;
-  border:1.5px solid var(--line);background:rgba(6,11,20,.7)}
-.tabs button{height:40px;border:1.5px solid transparent;border-radius:999px;background:transparent;color:var(--dim);
-  font-family:inherit;font-size:13px;font-weight:800;cursor:pointer}
-.tabs button.on{background:linear-gradient(150deg,var(--red-bright),var(--red-deep));color:#FFF3F2;border-color:rgba(255,120,128,.6);
-  box-shadow:0 12px 24px -12px rgba(227,6,19,.85), inset 0 1px 0 rgba(255,255,255,.28)}
-.field{margin-top:12px}
-.field label{display:block;font-size:11.5px;font-weight:700;color:var(--ink2);margin-bottom:6px}
-.field input{width:100%;height:50px;border-radius:14px;padding:0 14px;font-family:inherit;font-size:13.5px;font-weight:600;
-  color:var(--ink);background:rgba(6,11,20,.85);border:1.5px solid rgba(255,46,60,.30);outline:none}
-.field input::placeholder{color:rgba(139,153,173,.7)}
-.field input:focus{border-color:var(--red-bright);box-shadow:0 0 0 3px rgba(227,6,19,.22)}
-.row2{margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;font-weight:700;color:var(--dim)}
-.rem{display:flex;align-items:center;gap:6px;cursor:pointer}
-.rem i{width:17px;height:17px;border-radius:5px;border:1.5px solid rgba(255,120,128,.7);display:inline-grid;place-items:center;
-  background:linear-gradient(150deg,var(--red-bright),var(--red-deep));color:#FFF3F2;font-style:normal;font-size:11px;line-height:1}
-.row2 a{color:var(--red-bright);text-decoration:none;font-weight:800}
-.submit{margin-top:15px;width:100%;height:54px;border:1.5px solid rgba(255,120,128,.6);border-radius:999px;font-family:inherit;
-  font-size:15px;font-weight:900;color:#FFF3F2;cursor:pointer;
-  background:linear-gradient(150deg,var(--red-bright),var(--red-deep));
-  box-shadow:0 20px 38px -16px rgba(227,6,19,.9), inset 0 1px 0 rgba(255,255,255,.28)}
-.alt{margin-top:12px;text-align:center;font-size:11.5px;font-weight:600;color:var(--dim)}
-.alt a{color:var(--red-bright);text-decoration:none;font-weight:800}
-@media(max-height:900px){
-  .brandstage{top:76px;width:54%;left:-8%}
-  .hero{margin-top:10px}
-  .hero .name{font-size:42px}
-  .hero h2{font-size:32px;margin-top:6px}
-  .swoosh{width:160px;height:12px;margin-top:6px}
-  .hero p{font-size:13px;margin-top:8px;line-height:1.75}
-  .pay .num{font-size:38px}
-  .tile{height:60px}
-  .frow{padding:9px 0 10px}
-}
-/* Short screens: tighter spacing only, same shapes, so the entry
-   buttons and dock fit without scrolling. */
-@media(max-height:700px){
-  .screen{padding-top:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}
-  .hero{margin-top:4px}
-  .hero .name{font-size:34px}
-  .hero h2{font-size:26px;margin-top:5px}
-  .swoosh{width:140px;height:10px;margin-top:5px}
-  .hero p{margin-top:4px;line-height:1.55}
-  .idcard{margin-top:8px;padding-top:7px;padding-bottom:7px}
-  .cta{margin-top:7px}
-  .callnote{margin-top:5px}
-  .frow{padding:6px 0 7px}
-  .frow p{margin-top:2px}
-  .chip{margin-top:7px;padding-top:6px;padding-bottom:6px}
-  .dock{margin-top:8px}
-  .foot{margin-top:5px}
-}
-@media(max-height:600px){
-  .hero .name{font-size:30px}
-  .hero h2{font-size:23px}
-  .hero p{font-size:12.5px;line-height:1.5}
-  .idcard{padding-top:6px;padding-bottom:6px}
-  .ava{width:32px;height:32px}
-  .frow h3{font-size:15px}
-  .feat .frow:nth-child(2) h3{font-size:17px}
-  .frow p{font-size:11.5px;line-height:1.5}
-  .feat .frow:nth-child(2) p{font-size:12px}
-  .chip{margin-top:5px;padding-top:5px;padding-bottom:5px}
-}
-.feat .frow:nth-child(2) h3{font-size:20px;letter-spacing:-.01em}
-.feat .frow:nth-child(2) p{font-size:13px}
-/* Desktop: full screen, no side gaps. Content sits in a wide
-   column, product photo on the left clear of the words. */
-@media(min-width:760px){
-  .screen{max-width:none;margin:0;padding:26px clamp(28px,6vw,96px) 26px}
-  .sh-a{width:520px;height:340px;top:-90px;right:-140px}
-  .sh-b{width:340px;height:340px}
-  .sh-c{width:420px;height:260px;bottom:150px;left:-90px}
-  .sh-d{top:300px;width:220px}
-  .brand span{font-size:10px}
-  .brandstage{top:23%;left:clamp(36px,4.5vw,84px);width:min(33vw,520px);max-width:calc(46vw - 48px);transform:rotate(-3deg)}
-  .plaque{border-radius:38px}
-  .hero,.idcard,.cta,.callnote,.feat,.dock,.foot{
-    width:min(560px,50vw);margin-right:0;margin-left:auto}
-  .hero{margin-top:34px}
-  .hero .name{font-size:68px}
-  .hero h2{font-size:52px;margin-top:14px}
-  .swoosh{width:240px;height:18px;margin-top:12px}
-  .hero p{font-size:16px;max-width:520px}
-  .idcard{margin-top:22px;padding:14px 18px}
-  .who{font-size:16px}
-  .cta{margin-top:14px}
-  .btn{height:62px;font-size:17px}
-  .callnote{margin-top:12px;font-size:13px}
-  .feat{margin-top:18px}
-  .frow{padding:15px 0 16px}
-  .frow h3{font-size:21px}
-  .frow p{font-size:14.5px}
-  .feat .frow:nth-child(2) h3{font-size:24px}
-  .feat .frow:nth-child(2) p{font-size:15px}
-  .chip{margin-top:16px;font-size:13.5px;padding:11px 20px}
-  .dock{margin-top:18px}
-  .tile{height:58px;flex-direction:row;gap:8px;font-size:13px;border-radius:16px}
-  .tile svg{width:18px;height:18px}
-  .foot{margin-top:12px;font-size:12px}
-}
-@media(min-width:760px) and (max-height:900px){
-  .hero{margin-top:16px}
-  .hero .name{font-size:56px}
-  .hero h2{font-size:42px;margin-top:10px}
-  .swoosh{width:200px;height:15px;margin-top:9px}
-  .hero p{font-size:14.5px}
-  .idcard{margin-top:14px;padding:11px 16px}
-  .btn{height:56px}
-  .feat{margin-top:10px}
-  .frow{padding:10px 0 11px}
-  .chip{margin-top:10px}
-  .dock{margin-top:12px}
-  .tile{height:52px}
+body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;background:
+ radial-gradient(900px 520px at 92% -6%,#e3061318,transparent 60%),
+ radial-gradient(850px 500px at -6% 14%,#0a9aa81f,transparent 55%),
+ radial-gradient(700px 460px at 55% 108%,#ffb7031c,transparent 60%),
+ linear-gradient(180deg,#fbf7ef,#f4f1ea 46%,#eef4f4)}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer;color:inherit;background:none;border:0}
+input{font:inherit;color:inherit}
+.hidden{display:none!important}
+.top{position:sticky;top:0;z-index:80;background:#fffffff2;backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
+.topin{max-width:1320px;margin:0 auto;padding:11px 20px;display:flex;align-items:center;gap:14px}
+.logo{flex:none;font-size:28px;font-weight:950;line-height:1;white-space:nowrap}
+.logo i{color:var(--red);font-style:normal}
+.logo small{display:block;font-size:10px;font-weight:850;color:var(--mut);letter-spacing:.24em;margin-top:3px}
+.nav{display:flex;gap:3px;margin-inline-start:auto}
+.nav a{padding:9px 12px;border-radius:999px;font-size:14px;font-weight:850;color:#43535f}
+.nav a:hover{background:#1018200d}
+.acts{display:flex;gap:8px;flex:none}
+.act{width:44px;height:44px;display:grid;place-items:center;border-radius:15px;background:#fff;border:1px solid var(--line);box-shadow:0 8px 20px #1018200d}
+.act svg{width:20px;height:20px;stroke:var(--ink);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.act.wa svg{stroke:#0a9aa8}
+.panel{background:#fff;border:1px solid #ffffffcc;border-radius:30px;box-shadow:0 26px 60px #10182012}
+.panel h2{margin:0 0 6px;font-size:27px;font-weight:950}
+.panel .sub{margin:0 0 20px;color:var(--mut);font-size:14.5px;font-weight:750;line-height:1.7}
+.mode-switch{display:flex;gap:6px;background:#f2efe8;border:1px solid var(--line);border-radius:16px;padding:5px;margin-bottom:20px}
+.mode-switch button{flex:1;padding:12px 10px;border-radius:12px;font-size:15px;font-weight:900;color:#5c6d7a}
+.mode-switch button.active{background:#fff;color:var(--red);box-shadow:0 6px 16px #10182012}
+.flabel{display:block;font-size:13px;font-weight:900;color:#43535f;margin:0 2px 7px}
+.field{position:relative;margin-bottom:14px}
+.field input{width:100%;height:62px;border:1px solid #1018201f;border-radius:16px;background:#fbfaf6;padding:0 18px;font-size:16.5px;font-weight:750;outline:0;transition:.2s}
+.field input:focus{border-color:#e3061373;background:#fff;box-shadow:0 0 0 4px #e3061314}
+.field.has-eye input{padding-inline-end:52px}
+.eye{position:absolute;inset-inline-end:8px;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:12px;color:#8b9aa5;font-size:18px}
+.bad{border-color:#e30613!important;box-shadow:0 0 0 4px #e3061318!important}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 16px;flex-wrap:wrap}
+.rem{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:850;color:#43535f}
+.rem input{width:18px;height:18px;accent-color:var(--red)}
+.text-btn{color:var(--red);font-weight:900;font-size:14px;padding:4px 2px}
+.submit{width:100%;height:64px;border-radius:18px;background:linear-gradient(90deg,var(--red),var(--red2));color:#fff;font-size:17px;font-weight:950;box-shadow:0 16px 34px #e3061333}
+.submit:disabled{opacity:.6}
+.guest{width:100%;height:54px;border-radius:18px;border:1px solid #1018201f;background:#fff;font-weight:900;font-size:15.5px;margin-top:10px}
+.links{margin-top:14px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;font-weight:850;color:var(--mut)}
+.account-box .who{white-space:pre-line;font-weight:850;color:#43535f;margin:0 0 14px}
+.msg{margin:12px 2px 0;font-size:14px;font-weight:850;color:#b00510}
+.msg.on{min-height:22px}
+.msg.good{color:#0a7a4a}
+.kicker{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:12.5px;font-weight:900;color:#43535f;box-shadow:0 8px 18px #1018200d}
+.kicker i{width:8px;height:8px;border-radius:50%;background:var(--red)}
+@media(max-width:640px){
+ .nav{display:none}
+ .topin{padding:10px 14px}
+ .logo{font-size:24px}
+ .panel{border-radius:24px}
+ .panel h2{font-size:22px}
+ .field input{height:54px;font-size:15px;padding:0 14px}
+ .field.has-eye input{padding-inline-end:48px}
+ .submit{height:56px;font-size:16px}
 }
 
-/* Welcome hero: on phones the brand plaque sits square in the top-left corner,
-   inset by the page gutter, clear of the headline and the sub-line, with the
-   carousel dots pulled in under it so nothing is clipped at any phone width. */
-@media(max-width:759px){
-  /* The plaque sits square and fully inside the screen: no rotation, and its
-     left edge lines up with the page gutter, so no corner is cut at any width. */
-  .brandstage{top:80px;left:14px;width:46%;max-width:calc(100% - 28px);transform:none}
-  .hero{padding-top:68px}
-}
+.sheetWrap .panel .field input{height:54px}
+.sheetWrap .panel .submit{height:56px}
+.sheetWrap .panel .sub{margin-bottom:14px}
+.sheetWrap .panel .field{margin-bottom:11px}
+.sheetWrap .panel .row{margin:0 0 12px}
 
-/* ===== one page: login form inside the entry page ===== */
-#authForm{position:relative;z-index:1;margin-top:14px;padding:18px 16px 15px;border-radius:22px;
-  border:1.5px solid var(--line);background:linear-gradient(160deg,#0D1727,#0A1220);
-  box-shadow:0 34px 60px -30px rgba(0,0,0,.95), inset 0 1px 0 rgba(255,255,255,.07);overflow:hidden;text-align:right}
-#authForm:before{content:"";position:absolute;top:-1px;left:-1px;width:78px;height:78px;
-  background:linear-gradient(225deg,rgba(255,46,60,.24),transparent 64%);
-  clip-path:polygon(0 0,100% 0,0 100%);pointer-events:none}
-#authForm h2{position:relative;margin:0;font-size:22px;font-weight:900}
-#authForm .sub{position:relative;margin:5px 0 0;font-size:11.5px;line-height:1.7;color:var(--dim);font-weight:600}
-#authForm .mode-switch{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;border-radius:999px;
-  border:1.5px solid var(--line);background:rgba(6,11,20,.7)}
-#authForm .mode-switch button{height:40px;border:1.5px solid transparent;border-radius:999px;background:transparent;color:var(--dim);
-  font-family:inherit;font-size:13px;font-weight:800;cursor:pointer}
-#authForm .mode-switch button.active{background:linear-gradient(150deg,var(--red-bright),var(--red-deep));color:#FFF3F2;
-  border-color:rgba(255,120,128,.6);box-shadow:0 12px 24px -12px rgba(227,6,19,.85), inset 0 1px 0 rgba(255,255,255,.28)}
-#authForm .field{margin-top:0}
-#authForm .flabel{display:block;font-size:11.5px;font-weight:700;color:var(--ink2);margin:12px 0 5px}
-#authForm .field input{width:100%;height:48px;border-radius:14px;padding:0 13px;font-family:inherit;font-size:13.5px;font-weight:600;
-  color:var(--ink);background:rgba(6,11,20,.85);border:1.5px solid rgba(255,46,60,.30);outline:none}
-#authForm .field input::placeholder{color:rgba(139,153,173,.7)}
-#authForm .field input:focus{border-color:var(--red-bright);box-shadow:0 0 0 3px rgba(227,6,19,.22)}
-#authForm .field input.bad{border-color:#FFB03A;box-shadow:0 0 0 3px rgba(255,176,58,.22)}
-#authForm .field.has-eye input{padding-left:52px}
-#authForm .eye{position:absolute;left:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;
-  border:1.5px solid rgba(255,46,60,.30);background:rgba(227,6,19,.14);color:#FFB4AD;font-size:14px;cursor:pointer;font-family:inherit;line-height:1}
-#authForm .row{margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
-#authForm .rem{display:flex;align-items:center;gap:7px;font-size:11.5px;font-weight:700;color:var(--ink2);cursor:pointer}
-#authForm .rem input{appearance:none;-webkit-appearance:none;margin:0;width:18px;height:18px;border-radius:6px;
-  border:1.5px solid rgba(255,120,128,.7);background:rgba(6,11,20,.85);display:inline-grid;place-items:center;cursor:pointer}
-#authForm .rem input:checked{background:linear-gradient(150deg,var(--red-bright),var(--red-deep));border-color:rgba(255,140,146,.95)}
-#authForm .rem input:checked::after{content:"\2713";color:#FFF3F2;font-size:11px;font-weight:900;line-height:1}
-#authForm .text-btn{border:0;background:none;color:var(--red-bright);font-family:inherit;font-size:11.5px;font-weight:800;cursor:pointer;padding:0}
-#authForm .submit{margin-top:16px;width:100%;height:54px;border:1.5px solid rgba(255,120,128,.6);border-radius:999px;
-  font-family:inherit;font-size:15px;font-weight:900;color:#FFF3F2;cursor:pointer;
-  background:linear-gradient(150deg,var(--red-bright),var(--red-deep));
-  box-shadow:0 20px 38px -16px rgba(227,6,19,.9), inset 0 1px 0 rgba(255,255,255,.28)}
-#authForm .submit[disabled]{opacity:.65;cursor:wait}
-#authForm .links{margin-top:14px;display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap;
-  font-size:11.5px;font-weight:600;color:var(--dim)}
-#authForm .msg{display:none;margin:11px 0 0;padding:9px 12px;border-radius:12px;text-align:center;font-size:11.5px;font-weight:700;
-  line-height:1.6;color:#FFC9C4;border:1.5px solid rgba(255,46,60,.35);background:rgba(227,6,19,.10)}
-#authForm .msg.on{display:block}
-#authForm .msg.good{color:var(--ink);border-color:rgba(255,46,60,.42);background:rgba(255,255,255,.05)}
-#authForm .guest{width:100%;margin-top:10px;height:46px;border-radius:999px;border:1.5px solid var(--line);
-  background:rgba(12,21,36,.78);color:var(--ink);font-family:inherit;font-size:13px;font-weight:800;cursor:pointer}
-#authForm .hidden{display:none!important}
-#authForm .account-box .who{white-space:pre-line;margin:10px 0 2px;font-size:12.5px;font-weight:700;line-height:1.8;color:var(--ink2);direction:ltr;text-align:left}
-.cta{margin-top:12px}
-@media(min-width:760px){
-  .hero,#authForm,.cta,.callnote,.feat,.dock,.foot{width:min(560px,50vw);margin-right:0;margin-left:auto}
-  .hero{margin-top:16px}
-  .hero .name{font-size:56px}
-  .hero h2{font-size:42px;margin-top:10px}
-  .swoosh{width:200px;height:15px;margin-top:9px}
-  .hero p{font-size:14.5px}
-  #authForm{margin-top:16px;padding:20px 22px 17px}
-  .brandstage{top:18%}
-}
-
-
-/* ===== compact page: smaller logo, words spread, smaller overall size ===== */
-.screen{max-width:460px;padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
-.brandstage{width:32%;left:2%}
-.hero{margin-top:8px}
-.hero .name{font-size:38px}
-.hero h2{font-size:29px;margin-top:6px}
-.swoosh{width:145px;height:11px;margin-top:5px}
-.hero p{max-width:none;font-size:13px;line-height:1.75;margin-top:7px}
-#authForm{margin-top:10px;padding:15px 16px 13px;border-radius:18px}
-#authForm h2{font-size:19px}
-#authForm .sub{font-size:11.5px;margin-top:3px}
-#authForm .mode-switch{margin-top:9px}
-#authForm .mode-switch button{height:36px;font-size:12.5px}
-#authForm .flabel{font-size:11.5px;margin:9px 0 4px}
-#authForm .field input{height:46px;font-size:13.5px;padding:0 13px;border-radius:12px}
-#authForm .row{margin-top:10px}
-#authForm .submit{margin-top:12px;height:48px;font-size:14px}
-#authForm .links{margin-top:10px}
-.cta{margin-top:9px;gap:8px}
-.btn{height:48px;font-size:13.5px}
-.callnote{margin-top:6px;font-size:11px}
-.feat{margin-top:6px}
-.frow{padding:8px 0 9px}
-.frow h3{font-size:15.5px}
-.feat .frow:nth-child(2) h3{font-size:17px}
-.frow p,.feat .frow:nth-child(2) p{font-size:12px;line-height:1.65}
-.pay .num{font-size:34px}
-.chip{margin-top:8px;padding:7px 13px;font-size:11.5px}
-.dock{margin-top:9px;gap:7px}
-.tile{height:54px;font-size:10.5px;border-radius:15px}
-.foot{margin-top:6px;font-size:10px}
-.ic,.back{width:38px;height:38px}
-@media(max-width:759px){
-  .brandstage{top:62px;left:14px;width:30%;max-width:118px}
-  .hero{padding-top:4px}
-}
-@media(min-width:760px){
-  .screen{max-width:none;padding:18px clamp(24px,4.5vw,72px) 18px}
-  .brandstage{top:19%;left:clamp(24px,3vw,56px);width:min(16vw,240px);max-width:calc(27vw - 36px)}
-  .hero,#authForm,.cta,.callnote,.feat,.dock,.foot{width:min(700px,61vw)}
-  .hero{margin-top:10px}
-  .hero .name{font-size:48px}
-  .hero h2{font-size:36px;margin-top:8px}
-  .swoosh{width:180px;height:13px}
-  .hero p{font-size:14.5px;line-height:1.85;max-width:none}
-  #authForm{margin-top:12px;padding:18px 22px 15px}
-  #authForm h2{font-size:21px}
-  #authForm .field input{height:48px}
-  .btn{height:52px;font-size:15px}
-  .frow{padding:10px 0 11px}
-  .frow h3{font-size:18px}
-  .feat .frow:nth-child(2) h3{font-size:20px}
-  .frow p,.feat .frow:nth-child(2) p{font-size:13.5px}
-  .tile{height:50px;font-size:12px}
-}
-
-/* ===== desktop balance: content and logo share the full width ===== */
-@media(min-width:760px){
-  .screen{padding:18px clamp(24px,4vw,64px) 18px}
-  /* content column on the right, about three fifths of the width */
-  .hero,#authForm,.cta,.callnote,.feat,.dock,.foot{width:min(720px,58vw);margin-right:0;margin-left:auto}
-  /* logo plaque centred in the remaining left space, moderate size,
-     vertically centred beside the words instead of floating in a corner */
-  .brandstage{top:50%;left:clamp(24px,4vw,64px);width:min(30vw,400px);max-width:calc(38vw - 40px);
-    transform:translateY(-62%) rotate(-3deg)}
-}
-@media(min-width:1280px){
-  /* very wide screens: keep the whole group centred, no empty middle */
-  .screen{padding-inline:calc((100vw - 1180px)/2)}
-  .brandstage{left:calc((100vw - 1180px)/2)}
-  .hero,#authForm,.cta,.callnote,.feat,.dock,.foot{width:min(720px,57vw)}
-}
-
-/* ===== one screen, calm layout: everything visible without scrolling,
-   nothing squeezed. Small straight logo card, no carousel dots, full-width
-   form fields, dock spread across the width, footer fully visible. ===== */
-html,body{height:100%;overflow:hidden}
-.screen{height:100svh;min-height:0;justify-content:space-between;gap:8px;
-  padding:12px 16px calc(10px + env(safe-area-inset-bottom))}
-.bar{flex:0 0 auto}
-.ic,.back{width:40px;height:40px}
-.hero{margin-top:0;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px}
-.hero .name{font-size:36px;line-height:1.12}
-.hero .dot{width:7px;height:7px;margin-top:0}
-.hero h2{font-size:25px;margin:0;line-height:1.12}
-.swoosh{display:none}
-.hero p{display:none}
-#authForm{margin-top:0;padding:16px 16px 14px}
-#authForm h2{font-size:20px}
-#authForm .sub{display:none}
-#authForm .mode-switch{margin-top:12px}
-#authForm .mode-switch button{height:38px;font-size:13px}
-#authFields{display:grid;grid-template-columns:1fr 1fr;column-gap:10px}
-#authFields>*{grid-column:1/-1;min-width:0}
-#nameWrap{grid-column:1}
-#phoneWrap{grid-column:2}
-#authForm .flabel{margin:12px 0 5px;font-size:12px}
-#authForm .field input{height:48px;font-size:14px}
-#authForm .row{margin-top:12px}
-#authForm .submit{margin-top:14px;height:50px;font-size:15px}
-#authForm .links{margin-top:10px}
-#authForm .guest{height:46px;margin-top:10px}
-#authForm .account-box:not(.hidden){display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
-#authForm .account-box .who{grid-column:1/-1}
-.cta{margin-top:0;grid-template-columns:1.45fr 1fr;gap:9px}
-.btn{height:50px;font-size:13.5px;white-space:nowrap}
-.btn svg{width:19px;height:19px;flex:0 0 auto}
-.feat{margin-top:0;grid-template-columns:1fr 1fr;gap:6px 14px;align-items:start}
-.frow{padding:9px 0 0}
-.frow h3,.feat .frow:nth-child(2) h3{font-size:15px;gap:7px;line-height:1.35}
-.frow p,.feat .frow:nth-child(2) p{font-size:12px;line-height:1.6;margin-top:3px}
-.chip{grid-column:1/-1;margin-top:4px;padding:8px 14px;font-size:12px;justify-self:center}
-.dock{margin-top:0;gap:8px}
-.tile{height:54px;font-size:11px;gap:4px}
-.foot{margin-top:0;font-size:10.5px}
-@media(max-width:759px){
-  .brandstage{top:64px;left:16px;width:31%;max-width:112px;transform:none}
-  .plaque{border-radius:18px}
-  .hero{padding-top:6px;width:calc(100% - 124px);min-height:66px;align-content:center}
-}
-/* Shorter phones: one gentle step down, still readable. */
-@media(max-height:780px){
-  .screen{gap:7px;padding-top:10px}
-  .hero .name{font-size:32px}
-  .hero h2{font-size:22px}
-  #authForm{padding:13px 15px 12px}
-  #authForm .mode-switch{margin-top:10px}
-  #authForm .mode-switch button{height:35px}
-  #authForm .flabel{margin:9px 0 4px}
-  #authForm .field input{height:45px}
-  #authForm .row{margin-top:9px}
-  #authForm .submit{margin-top:11px;height:47px}
-  #authForm .links{margin-top:8px}
-  .btn{height:47px}
-  .frow{padding-top:7px}
-  .tile{height:50px}
-}
-@media(max-height:680px){
-  .screen{gap:6px}
-  .ic,.back{width:36px;height:36px}
-  .hero .name{font-size:28px}
-  .hero h2{font-size:20px}
-  #authForm h2{font-size:18px}
-  #authForm .mode-switch button{height:32px}
-  #authForm .flabel{margin:7px 0 3px;font-size:11px}
-  #authForm .field input{height:42px;font-size:13px}
-  #authForm .submit{height:44px}
-  .btn{height:44px;font-size:13px}
-  .frow h3,.feat .frow:nth-child(2) h3{font-size:13.5px}
-  .frow p,.feat .frow:nth-child(2) p{font-size:11px;line-height:1.5}
-  .chip{padding:6px 12px;font-size:11px}
-  .tile{height:47px}
-}
-/* Desktop: words and form in the right column, small straight logo with the
-   shop points and call buttons under it on the left, dock and footer spread
-   across the full width at the bottom. */
-@media(min-width:760px){
-  .screen{display:grid;grid-template-columns:min(620px,55vw) 1fr;
-    grid-template-rows:auto auto auto 1fr auto auto;column-gap:5vw;row-gap:10px;
-    padding:16px clamp(28px,4.5vw,72px)}
-  .bar{grid-column:1/-1;grid-row:1}
-  .hero{grid-column:1;grid-row:2;width:auto;min-height:0;padding-top:0}
-  .hero .name{font-size:46px}
-  .hero h2{font-size:32px}
-  #authForm{grid-column:1;grid-row:3;width:auto;padding:18px 20px 16px}
-  .feat{grid-column:2;grid-row:3;width:auto;align-self:end;
-    grid-template-columns:1fr;gap:0;padding-bottom:118px}
-  .cta{grid-column:2;grid-row:3;width:auto;align-self:end;
-    grid-template-columns:1fr;gap:9px}
-  .dock{grid-column:1/-1;grid-row:5;width:auto}
-  .tile{height:52px;flex-direction:row;gap:8px;font-size:13px}
-  .foot{grid-column:1/-1;grid-row:6;width:auto}
-  .brandstage{top:92px;left:clamp(28px,4.5vw,72px);width:min(24vw,300px);
-    max-width:calc(36vw - 48px);transform:none}
-  .plaque{border-radius:22px}
-}
-@media(min-width:760px) and (max-height:700px){
-  .screen{row-gap:8px;padding-top:12px;padding-bottom:12px}
-  .hero .name{font-size:38px}
-  .hero h2{font-size:26px}
-  #authForm{padding:13px 18px 12px}
-  #authForm .mode-switch{margin-top:9px}
-  #authForm .mode-switch button{height:32px}
-  #authForm .flabel{margin:7px 0 3px}
-  #authForm .field input{height:42px}
-  #authForm .row{margin-top:8px}
-  #authForm .submit{margin-top:10px;height:44px}
-  #authForm .links{margin-top:8px}
-  .brandstage{top:78px;width:min(21vw,260px)}
-  .btn{height:46px}
-  .tile{height:48px}
-}
-@media(min-width:1280px){
-  .screen{padding-inline:calc((100vw - 1180px)/2);
-    grid-template-columns:min(620px,52vw) 1fr}
-  .brandstage{left:calc((100vw - 1180px)/2)}
-}
-
-/* Signup has two extra fields: on phones the shop points step aside so the
-   whole form still fits one screen; on short desktop windows the form
-   tightens one step. */
-@media(max-width:759px){
-  .screen:has(#nameWrap:not(.hidden)) .feat{display:none}
-}
-@media(min-width:760px) and (max-height:700px){
-  .screen:has(#nameWrap:not(.hidden)) .hero .name{font-size:32px}
-  .screen:has(#nameWrap:not(.hidden)) .hero h2{font-size:22px}
-  .screen:has(#nameWrap:not(.hidden)) #authForm{padding:11px 18px 10px}
-  .screen:has(#nameWrap:not(.hidden)) #authForm .mode-switch button{height:30px}
-  .screen:has(#nameWrap:not(.hidden)) #authForm .flabel{margin:5px 0 2px}
-  .screen:has(#nameWrap:not(.hidden)) #authForm .field input{height:38px}
-  .screen:has(#nameWrap:not(.hidden)) #authForm .submit{height:41px;margin-top:8px}
-  .screen:has(#nameWrap:not(.hidden)) .tile{height:44px}
-}
-
-/* ===== desktop balance 2: two aligned columns, no empty middle ===== */
-@media(min-width:760px){
-  .screen{grid-template-columns:minmax(0,1.18fr) minmax(0,.82fr);
-    grid-template-rows:auto auto auto auto auto auto;
-    column-gap:clamp(28px,4vw,56px);row-gap:12px;align-content:space-between;
-    padding:16px clamp(28px,4.5vw,72px)}
-  .bar{grid-column:1/-1;grid-row:1}
-  .hero{grid-column:1;grid-row:2;align-self:center}
-  .hero .dot{display:none}
-  /* logo card is a real grid cell in the left column, aligned with the
-     headline, one fixed size for every brand logo */
-  .brandstage{position:relative;top:auto;left:auto;grid-column:2;grid-row:2;
-    width:min(100%,340px);max-width:none;height:68px;aspect-ratio:auto;
-    justify-self:center;align-self:center;transform:none}
-  .plaque{border-radius:20px}
-  .plaque img{padding:6% 8%}
-  #authForm{grid-column:1;grid-row:3/5;align-self:stretch}
-  /* shop points fill the left column beside the form, spread evenly */
-  .feat{grid-column:2;grid-row:3;align-self:stretch;width:auto;padding-bottom:0;
-    display:flex;flex-direction:column;justify-content:space-evenly;gap:8px}
-  .frow{padding:10px 0 2px}
-  .chip{align-self:flex-start;margin-top:6px}
-  .cta{grid-column:2;grid-row:4;align-self:end;width:auto;
-    grid-template-columns:1fr;gap:9px}
-  .cta .btn{height:50px;font-size:14px;padding:0 8px}
-  /* dock and footer spread across the full width */
-  .dock{grid-column:1/-1;grid-row:5;width:100%;margin:0}
-  .foot{grid-column:1/-1;grid-row:6;width:100%;margin:0}
-}
-@media(min-width:760px) and (max-height:700px){
-  .screen{row-gap:9px;padding-top:12px;padding-bottom:12px}
-  .brandstage{width:min(100%,300px);height:56px}
-  .cta .btn{height:46px}
-}
-@media(min-width:760px) and (min-height:701px){
-  .brandstage{height:88px;width:min(100%,370px)}
-}
-@media(min-width:1280px){
-  .screen{padding-inline:max(72px,calc((100vw - 1240px)/2))}
-}
-
-/* ===== desktop gap fix: columns closer, spread evenly, no empty middle ===== */
-@media(min-width:760px){
-  .screen{grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);
-    column-gap:clamp(24px,3vw,40px)}
-  .brandstage{width:min(100%,430px);justify-self:stretch}
-  .feat,.cta{width:100%}
-  .cta .btn{width:100%}
-}
-@media(min-width:760px) and (max-height:700px){
-  .brandstage{width:min(100%,380px)}
-}
-@media(min-width:760px) and (min-height:701px){
-  .brandstage{width:min(100%,430px)}
+.top{position:sticky}
+.sheetWrap{min-height:calc(100svh - 91px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px 20px 12px}
+.headline{text-align:center;max-width:640px}
+.headline h1{margin:10px 0 6px;font-size:clamp(25px,2.6vw,32px);font-weight:950;line-height:1.2}
+.headline h1 em{color:var(--red);font-style:normal}
+.headline p{margin:0;color:#43535f;font-weight:750;line-height:1.65;font-size:14.5px}
+.sheetWrap .panel{width:min(700px,100%);padding:20px 36px 14px}
+.sheetWrap .panel .mode-switch{margin-bottom:14px}
+.sheetWrap .panel h2{font-size:25px;margin-bottom:4px}
+.guestBig{width:min(700px,100%);display:flex;align-items:center;justify-content:center;gap:10px;height:54px;border-radius:20px;background:#fff;border:1.5px solid #e3061340;color:var(--red);font-size:16.5px;font-weight:950;box-shadow:0 14px 30px #1018200f}
+.guestBig svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.feat{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;max-width:760px}
+.feat span{display:inline-flex;align-items:center;gap:7px;padding:8px 13px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:12.5px;font-weight:900;color:#43535f;box-shadow:0 8px 18px #1018200d}
+.feat svg{width:15px;height:15px;stroke:var(--red);fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.help{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;font-size:13.5px;font-weight:850;color:var(--mut)}
+.help a{display:inline-flex;align-items:center;gap:7px;color:#43535f;font-weight:900}
+.help a svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.foot{text-align:center;font-size:12px;font-weight:800;color:var(--mut);padding:0 0 12px}
+.dock{display:none}
+@media(max-width:900px){
+ body{padding-bottom:86px}
+ .sheetWrap{min-height:0;padding:10px 12px 96px;gap:8px}
+ .headline h1{font-size:24px;margin:7px 0 4px}
+ .headline .kicker{font-size:11.5px;padding:6px 11px}
+ .headline p{font-size:12.8px;line-height:1.55}
+ .sheetWrap .panel{padding:16px 13px 12px}
+ .sheetWrap .panel .sub{font-size:13px;margin-bottom:12px}
+ .sheetWrap .panel .mode-switch{margin-bottom:12px}
+ .sheetWrap .panel .mode-switch button{padding:10px 8px;font-size:14px}
+ .sheetWrap .panel .field input{height:52px}
+ .sheetWrap .panel .submit{height:54px}
+ .sheetWrap .panel .field{margin-bottom:9px}
+ .sheetWrap .panel .flabel{font-size:12px;margin-bottom:5px}
+ .sheetWrap .panel h2{font-size:21px}
+ .guestBig{height:54px;font-size:15px;border-radius:16px}
+ .feat{display:none}
+ .feat span{font-size:11.5px;padding:7px 10px}
+ .dock{display:flex;position:fixed;z-index:85;bottom:10px;inset-inline:12px;gap:6px;padding:7px;border-radius:22px;background:#101820e8;backdrop-filter:blur(16px);border:1px solid #ffffff2b;box-shadow:0 20px 40px #00000040}
+ .dock a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px;border-radius:16px;font-size:11px;font-weight:900;color:#a9bcc9}
+ .dock a.on{background:linear-gradient(135deg,var(--red),var(--red2));color:#fff}
+ .dock svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 }
 </style>
+<script>(function(){var block=function(e){e.preventDefault();e.stopPropagation();return false};["copy","cut","contextmenu","selectstart","dragstart"].forEach(function(ev){document.addEventListener(ev,block,true);window.addEventListener(ev,block,true)});document.addEventListener("keydown",function(e){var k=(e.key||"").toLowerCase();if((e.ctrlKey||e.metaKey)&&["c","x","a"].indexOf(k)>-1){e.preventDefault();e.stopPropagation()}},true);document.addEventListener("selectionchange",function(){var sel=window.getSelection&&window.getSelection();if(sel&&sel.rangeCount&&!sel.isCollapsed){try{sel.removeAllRanges()}catch(_){}}})})();</script>
 </head>
 <body>
-<main class="screen">
-  <div class="sh sh-a"></div><div class="sh sh-b"></div><div class="sh sh-c"></div><div class="sh sh-d"></div>
-  <div class="grain"></div>
-  <div class="brandstage" aria-hidden="true"><div class="plaque"><img class="on" src="https://aldawly.dpdns.org/assets/products/brand_logo_wurth.webp" alt=""><img alt=""><span class="shine"></span></div></div>
-
-  <header class="bar">
-    <a class="ic" href="#authForm" aria-label="حسابي"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="3.2"/></svg></a>
-    <div class="brand"><span>ORIGINAL TOOLS</span></div>
-    <a class="ic" href="/home.html#/products" aria-label="الأقسام"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></a>
-  </header>
-
-  <section class="hero">
-    <div class="name">الدولي<i class="dot"></i></div>
-    <h2>أهلاً بيك</h2>
-    <svg class="swoosh" viewBox="0 0 196 16" aria-hidden="true"><path d="M3 12C58 4 138 2 193 7"/></svg>
-    <p>عدد أصلية ومستوردة، ألماني أصلي — كل أدواتك الأصلية في مكان واحد.</p>
-  </section>
-
-  <form class="panel" id="authForm" novalidate>
+<header class="top"><div class="topin">
+<a class="logo" href="/home.html">الدولي<i>.</i><small>ORIGINAL TOOLS</small></a>
+<nav class="nav"><a href="/home.html">الرئيسية</a><a href="/home.html#/products">المنتجات</a><a href="/home.html#/offers">العروض</a><a href="/home.html#/cart">السلة</a></nav>
+<div class="acts">
+<a class="act" href="/home.html#/products" aria-label="المنتجات"><svg viewBox="0 0 24 24"><path d="M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z"/></svg></a>
+<a class="act wa" href="https://wa.me/201024787222" target="_blank" rel="noopener" aria-label="واتساب"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.4A8.5 8.5 0 1 1 21 11.5z"/></svg></a>
+</div></div></header>
+<main class="sheetWrap">
+  <div class="headline">
+    <span class="kicker"><i></i>الدولي للعدد الأصلية والمستوردة</span>
+    <h1>أهلاً بيك في <em>الدولي</em></h1>
+    <p>عدد أصلية ومستوردة، ألماني أصلي — كل أدواتك الأصلية في مكان واحد، وشحن لكل محافظات مصر.</p>
+  </div>
+<form class="panel" id="authForm" novalidate>
     <h2 id="authTitle">تسجيل الدخول</h2>
     <p class="sub" id="authSub">أهلاً بيك في الدولي، سجّل دخولك وكمّل طلبك بسرعة.</p>
 
@@ -665,39 +184,26 @@ html,body{height:100%;overflow:hidden}
 
     <p class="msg" id="msg" role="status" aria-live="polite"></p>
   </form>
-
-  <div class="cta">
-    <a class="btn solid" href="https://wa.me/201024787222">
-      <svg viewBox="0 0 24 24"><path d="M20 11.6a7.6 7.6 0 0 1-11.2 6.8L4.4 19.6l1.2-4.2A7.6 7.6 0 1 1 20 11.6z"/><path d="M9.6 9.2c.4 2.2 2.2 4 4.4 4.4l.9-1.1 1.5.7-.2 1.4c-2.4.4-6.3-2.8-7.2-6.1l1.3-.4.8 1.6-1.5 1.5"/></svg>
-      <span>واتساب 01024787222</span></a>
-    <a class="btn outline" href="tel:+201002878301">
-      <svg viewBox="0 0 24 24"><path d="M6.3 4h3l1.4 3.6-2 1.5a11 11 0 0 0 5.2 5.2l1.5-2L19 13.7v3a2.3 2.3 0 0 1-2.5 2.3C10.3 18.4 5.6 13.7 4 7.5A2.3 2.3 0 0 1 6.3 4z"/></svg>
-      <span>اتصال</span></a>
-  </div>
-
-  <section class="feat">
-    <div class="frow">
-      <h3><span class="mk"><i></i><i></i></span>منتجات أصلية</h3>
-      <p>عدد يدوية وكهربائية وهوائية من ماركات عالمية أصلية.</p>
-    </div>
-    <div class="frow">
-      <h3><span class="mk"><i></i><i></i></span>طلبك أسهل مع الدولي</h3>
-      <p>اطلب اللي محتاجه من غير تعقيد.</p>
-    </div>
-    <div class="chip"><svg viewBox="0 0 24 24"><path d="M3 16.5V6h11v10.5M14 9.5h4l3 3v4h-3"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>شحن لكل محافظات مصر</div>
+  <a class="guestBig" href="/home.html#/products"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>كمّل التسوق كزائر</a>
+  <section class="feat" aria-label="مميزات الدولي">
+    <span><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>منتجات أصلية</span>
+    <span><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>طلبك أسهل مع الدولي</span>
+    <span><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>شحن لكل محافظات مصر</span>
   </section>
-
-  <nav class="dock" aria-label="أقسام الدولي">
-    <a class="tile on" href="/home.html"><svg viewBox="0 0 24 24"><path d="M4 10.5L12 4l8 6.5V20H4z"/></svg>الرئيسية</a>
-    <a class="tile" href="/home.html#/products"><svg viewBox="0 0 24 24"><path d="M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z"/></svg>المنتجات</a>
-    <a class="tile" href="/home.html#/cart"><svg viewBox="0 0 24 24"><path d="M4 5h2l2.2 9.4h9.1L19 8H7"/><circle cx="9.4" cy="18.4" r="1.5"/><circle cx="16.6" cy="18.4" r="1.5"/></svg>السلة</a>
-    <a class="tile" href="/home.html#/offers"><svg viewBox="0 0 24 24"><path d="M4 4h7l9 9-7 7-9-9z"/><circle cx="8.5" cy="8.5" r="1.6"/></svg>العروض</a>
-  </nav>
-  <div class="foot">الدولي للعدد الأصلية</div>
-
-  
-  
+  <div class="help">
+    <a href="https://wa.me/201024787222" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.4A8.5 8.5 0 1 1 21 11.5z"/></svg>واتساب 01024787222</a>
+    <span>·</span>
+    <a href="tel:+201002878301"><svg viewBox="0 0 24 24"><path d="M6.3 4h3l1.4 3.6-2 1.5a11 11 0 0 0 5.2 5.2l1.5-2L19 13.7v3a2.3 2.3 0 0 1-2.5 2.3C10.3 18.4 5.6 13.7 4 7.5A2.3 2.3 0 0 1 6.3 4z"/></svg>اتصال</a>
+  </div>
 </main>
+<nav class="dock" aria-label="أقسام الدولي">
+  <a class="tile on" href="/home.html"><svg viewBox="0 0 24 24"><path d="M4 10.5L12 4l8 6.5V20H4z"/></svg>الرئيسية</a>
+  <a class="tile" href="/home.html#/products"><svg viewBox="0 0 24 24"><path d="M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z"/></svg>المنتجات</a>
+  <a class="tile" href="/home.html#/cart"><svg viewBox="0 0 24 24"><path d="M4 5h2l2.2 9.4h9.1L19 8H7"/><circle cx="9.4" cy="18.4" r="1.5"/><circle cx="16.6" cy="18.4" r="1.5"/></svg>السلة</a>
+  <a class="tile" href="/home.html#/offers"><svg viewBox="0 0 24 24"><path d="M4 4h7l9 9-7 7-9-9z"/><circle cx="8.5" cy="8.5" r="1.6"/></svg>العروض</a>
+</nav>
+<div class="foot">الدولي للعدد الأصلية</div>
+
 <script>
 /* أي دخول من صفحة البداية للموقع يتسجّل في نفس الزيارة، عشان الرئيسية ما ترجّعش العميل هنا تاني. */
 document.addEventListener("click",function(e){
@@ -847,70 +353,8 @@ form.addEventListener('submit',async function(e){
 });
 })();
 </script>
-<script>
-/* لوجو الماركة بيطير: يدخل من الجنب ويلف لفة كاملة ويقف كبير في النص، وبيتبدل تلقائيًا بين لوجوهات الماركات الأصلية. */
-(function(){
-  var imgs=document.querySelectorAll(".plaque img");
-  if(imgs.length<2)return;
-  var base="https://aldawly.dpdns.org/assets/products/brand_logo_";
-  var list=["wurth","knipex","hazet","bosch","gesipa","wera","bahco","beta","elora","koken","luxtools","modeco","nes","ozito","riss","usag","workpro"];
-  list.forEach(function(n){var im=new Image();im.src=base+n+".webp";});
-  var idx=0,front=0,busy=false;
-  var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  function preload(src,done){var im=new Image();im.onload=function(){done(true)};im.onerror=function(){done(false)};im.src=src;}
-  function finish(next,back,old){
-    [back,old].forEach(function(el){el.getAnimations().forEach(function(a){a.cancel();});});
-    old.classList.remove("on");old.classList.add("out");
-    back.classList.remove("out");back.classList.add("on");
-    front=1-front;idx=next;busy=false;
-  }
-  function show(next){
-    busy=true;
-    var back=imgs[1-front],old=imgs[front];
-    back.src=base+list[next]+".webp";
-    back.classList.remove("out");
-    if(reduced){
-      requestAnimationFrame(function(){requestAnimationFrame(function(){finish(next,back,old);});});
-      return;
-    }
-    old.animate([
-      {opacity:1,transform:"translateX(0) rotate(0deg) scale(1)"},
-      {opacity:0,transform:"translateX(125%) rotate(28deg) scale(.75)"}
-    ],{duration:540,easing:"cubic-bezier(.5,.05,.8,.5)",fill:"forwards"});
-    back.classList.add("on");
-    back.animate([
-      {opacity:0,transform:"translateX(-135%) rotate(-360deg) scale(.65)",filter:"blur(4px) drop-shadow(0 10px 14px rgba(11,19,33,.28))"},
-      {opacity:1,transform:"translateX(4%) rotate(-14deg) scale(1.07)",filter:"blur(0) drop-shadow(0 10px 14px rgba(11,19,33,.28))",offset:.78},
-      {opacity:1,transform:"translateX(0) rotate(0deg) scale(1)",filter:"blur(0) drop-shadow(0 10px 14px rgba(11,19,33,.28))"}
-    ],{duration:980,easing:"cubic-bezier(.25,.85,.3,1)",fill:"forwards"});
-    setTimeout(function(){finish(next,back,old);},1030);
-  }
-  function cycle(){
-    if(busy||document.hidden)return;
-    var next=(idx+1)%list.length;
-    preload(base+list[next]+".webp",function(ok){
-      if(!ok){idx=next;cycle();return;}
-      if(!busy)show(next);
-    });
-  }
-  setTimeout(function(){cycle();setInterval(cycle,3800);},2300);
-})();
-</script>
-
-<script>
-/* Wrap the identifier label and field together so the desktop form can put
-   identifier and password side by side in one row. */
-(function(){
-  var label=document.getElementById("idLabel");
-  if(!label||!label.parentNode)return;
-  var field=label.nextElementSibling;
-  if(!field)return;
-  var wrap=document.createElement("div");
-  wrap.className="idWrap";
-  label.parentNode.insertBefore(wrap,label);
-  wrap.appendChild(label);
-  wrap.appendChild(field);
-})();
-</script>
-<script src="/session-analytics.js?v=smart2" defer></script><script src="/motion.js?v=motion1" defer></script><script>(function(){try{if(!("serviceWorker" in navigator))return;var hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.register("/service-worker.js",{updateViaCache:"none"}).then(function(reg){return reg.update();}).catch(function(){});if(hadController){navigator.serviceWorker.addEventListener("controllerchange",function(){try{if(sessionStorage.getItem("aldawly-sw-reloaded")==="1")return;sessionStorage.setItem("aldawly-sw-reloaded","1");}catch(_){}location.reload();});}}catch(_){}})();</script></body>
+<script src="/session-analytics.js?v=smart2"></script>
+<script src="/motion.js?v=motion1"></script>
+<script>(function(){try{if(!("serviceWorker" in navigator))return;var hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.register("/service-worker.js",{updateViaCache:"none"}).then(function(reg){return reg.update();}).catch(function(){});if(hadController){navigator.serviceWorker.addEventListener("controllerchange",function(){try{if(sessionStorage.getItem("aldawly-sw-reloaded")==="1")return;sessionStorage.setItem("aldawly-sw-reloaded","1");}catch(_){}location.reload();});}}catch(_){}})();</script>
+</body>
 </html>
