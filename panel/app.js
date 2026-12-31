@@ -5473,7 +5473,6 @@ function numbersScreen() {
   const previousViews = Number(previous && previous.pageviews) || 0;
   /* المقارنة بتظهر بس لو الفترة اللي قبلها كانت متسجلة من أولها. العدّ بدأ يوم
      «since»، وأي فترة قبل كده ناقصة، فمقارنتها بتطلّع فرق كبير وهو مش نمو حقيقي. */
-  const trackedSince = String(visits.since || "");
   /* المقارنة بتظهر بس لو كل أيام الفترة اللي قبلهم فيها عدّ. في أيام في النص العدّ وقف
      (أو المتجر كان مقفول)، والفرق معاها بيبان نمو وهو مش نمو. */
   const previousWindow = daily.slice(-visitsRange * 2, -visitsRange);
@@ -5484,9 +5483,7 @@ function numbersScreen() {
     if (!currentViews) return "لسه مفيش زيارات متسجلة في الفترة دي.";
     const head = span + ": " + money(currentViews) + " زيارة من " + money(currentVisitors) + " زائر.";
     if (!previousTracked) {
-      return head + (trackedSince
-        ? " مفيش مقارنة بالفترة اللي قبلهم لسه: العدّ بدأ من " + arabicDay(trackedSince) + "، وفي أيام في الفترة اللي قبلها من غير عدّ، فالفرق مش هيكون حقيقي."
-        : " مفيش مقارنة بالفترة اللي قبلهم لسه: العدّ لسه ما كملش الفترتين.");
+      return head + " مفيش مقارنة بالفترة اللي قبلهم لسه: العدّ ما كانش شغال على طول الفترة اللي قبلها، فالفرق مش هيكون حقيقي.";
     }
     if (!previousViews) return head + " الفترة اللي قبلهم مكنش فيها زيارات متسجلة، فمفيش مقارنة.";
     const diff = currentViews - previousViews;
