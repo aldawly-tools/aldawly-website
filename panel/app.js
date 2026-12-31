@@ -135,6 +135,8 @@ const state = {
   user: null,
   authReady: false,
   tab: "home",
+  /* الرسمة بتفتح على 7 أيام: ده اللي بيتقرا في ثانية على الفون. */
+  visitsRange: 7,
   /* #products/<id> مقروء من العنوان قبل أي كتابة في الهاش: اللينك بيفضل محفوظ لحد ما الكتالوج
      يتحمّل، حتى لو الـauth رد مرتين أو syncPanelURL كتب العنوان من تاني. */
   pendingProductId: "",
@@ -5447,11 +5449,38 @@ function numbersScreen() {
   const visits = data.visits || {};
   const stats = visits.stats || {};
   const daily = Array.isArray(visits.daily) ? visits.daily : [];
-  const max = Math.max(1, ...daily.map(day => Number(day.pageviews) || 0));
-  const bars = daily.map(day => {
+  /* الرسمة: 7 أيام أو 30، والنهاردة وإمبارح متعلم عليهم بلون واسم. الأرقام كلها من نفس
+     الرد المخزّن، فمفيش قراءة زيادة على قاعدة البيانات لما يبدّل بين المدتين. */
+  const visitsRange = state.visitsRange === 30 ? 30 : 7;
+  const slice = daily.slice(-visitsRange);
+  const peak = Math.max(1, ...slice.map(day => Number(day.pageviews) || 0));
+  const todayKey = String(visits.today || "");
+  const yesterdayKey = String(visits.yesterday || "");
+  const bars = slice.map((day, index) => {
     const value = Number(day.pageviews) || 0;
-    return '<div class="bar"><i style="height:' + Math.max(2, Math.round(value / max * 100)) + '%"></i><span>' + esc(String(day.day).slice(8)) + "</span></div>";
+    const key = String(day.day);
+    const isToday = key === todayKey;
+    const isYesterday = key === yesterdayKey;
+    const showLabel = isToday || isYesterday || (visitsRange === 7) || index === 0 || index === slice.length - 1;
+    const label = isToday ? "النهاردة" : isYesterday ? "إمبارح" : showLabel ? esc(String(key).slice(8)) : "";
+    return '<div class="bar' + (isToday ? " is-today" : isYesterday ? " is-yest" : "") + '">' +
+      '<i style="height:' + Math.max(2, Math.round(value / peak * 100)) + '%"></i><span>' + label + "</span></div>";
   }).join("");
+  const current = visitsRange === 30 ? stats.last30 : stats.last7;
+  const previous = visitsRange === 30 ? stats.previous30 : stats.previous7;
+  const currentViews = Number(current && current.pageviews) || 0;
+  const currentVisitors = Number(current && current.visits) || 0;
+  const previousViews = Number(previous && previous.pageviews) || 0;
+  const visitsCompare = (() => {
+    if (!currentViews) return "لسه مفيش زيارات متسجلة في الفترة دي.";
+    const span = visitsRange === 30 ? "آخر 30 يوم" : "آخر 7 أيام";
+    const head = span + ": " + money(currentViews) + " زيارة من " + money(currentVisitors) + " زائر. ";
+    if (!previousViews) return head + "الفترة اللي قبلهم مكنش فيها زيارات متسجلة، فمفيش مقارنة.";
+    const diff = currentViews - previousViews;
+    if (!diff) return head + "زي اللي قبلهم بالظبط (" + money(previousViews) + " زيارة).";
+    return head + (diff > 0 ? "أكتر من اللي قبلهم بـ" : "أقل من اللي قبلهم بـ") +
+      money(Math.abs(diff)) + " زيارة (كانوا " + money(previousViews) + ").";
+  })();
   const metric = (label, value, note) => '<div class="metric"><span>' + label + "</span><strong>" + value + "</strong>" + (note ? "<small>" + note + "</small>" : "") + "</div>";
   const sources = Array.isArray(data.sources) ? data.sources : [];
   const viewList = Array.isArray(data.views) ? data.views : [];
@@ -5540,14 +5569,20 @@ function numbersScreen() {
       metric("ضغطات واتساب", money(whatsappOrders), latestClearDay("whatsapp") ? "من أول " + arabicDay(latestClearDay("whatsapp")) : "آخر 30 يوم") +
     "</div>" +
     smartBlocks() +
-    '<div class="card-block" id="stat-visits"><h2>الزيارات — آخر 14 يوم</h2><div class="chart">' + (bars || '<p class="hint">مفيش بيانات بعد.</p>') + "</div></div>" +
+    '<div class="card-block" id="stat-visits"><h2>الزيارات</h2>' +
+      '<div class="chips visits-chips">' +
+        '<button class="chip' + (visitsRange === 7 ? " is-on" : "") + '" type="button" data-visits-range="7">آخر 7 أيام</button>' +
+        '<button class="chip' + (visitsRange === 30 ? " is-on" : "") + '" type="button" data-visits-range="30">آخر 30 يوم</button>' +
+      "</div>" +
+      (bars ? '<div class="chart visits-chart' + (visitsRange === 30 ? " is-wide" : "") + '">' + bars + "</div>" : '<p class="hint">مفيش بيانات بعد.</p>') +
+      '<p class="smart-best">' + visitsCompare + "</p>" +
+      '<p class="hint">العمود الملوّن هو النهاردة، واللي جانبه إمبارح. الرقم فوق كل عمود هو عدد فتحات الصفحات في اليوم ده، والزوار بيتحسبوا مرة واحدة في اليوم.</p></div>' +
     '<div class="card-block" id="stat-geo">' + visitGeoBlock() + "</div>" +
     '<div class="card-block"><h2>مصادر الزيارات</h2>' + (sourceRows || '<p class="hint">مفيش بيانات.</p>') +
-      '<p class="hint">الرقم هو الزوار آخر 30 يوم، و«طلب» جنب المصدر معناها طلبات جت من زوار دخلوا منه.</p></div>' +
-    '<div class="card-block"><h2>أكتر منتجات اتشافت</h2>' + (viewRows || '<p class="hint">مفيش بيانات.</p>') + "</div>" +
-    '<div class="card-block"><h2>أكتر صفحات</h2>' +
-      '<p class="hint">الرقم جنب كل صفحة هو عدد مرات فتحها.</p>' +
-      (pageRows || '<p class="hint">مفيش بيانات.</p>') + "</div>" +
+      '<p class="hint">الرقم هو عدد الزيارات آخر 30 يوم (الزائر بيتحسب مرة واحدة في اليوم، وتحت أول مصدر جاب الزائر)، فمجموع السطور بيساوي عدد الزوار في بلوك الزيارات. و«طلب» جنب المصدر معناها طلبات جت من زوار دخلوا منه.</p></div>' +
+    '<div class="trio-head"><h2>الناس بتشوف إيه وبتعمل إيه</h2>' +
+      '<p class="hint">مشاهدة المنتج، والحط في السلة، والضغط على واتساب — كل رقم بعدد مراته آخر 30 يوم.</p></div>' +
+    '<div class="card-block" id="stat-views"><h2>أكتر منتجات اتشافت</h2>' + (viewRows || '<p class="hint">مفيش بيانات.</p>') + "</div>" +
     '<div class="card-block" id="stat-cart">' + blockHead("cart", "إضافة للسلة — آخر 30 يوم") +
       '<p class="hint">أي منتج الناس بتحطه في السلة، وعدد المرات.</p>' +
       (cartRows || '<p class="hint">مفيش بيانات.</p>') + clearsFoot("cart") + "</div>" +
@@ -5557,6 +5592,9 @@ function numbersScreen() {
          when the customer actually sends the message and the shop confirms it. */
       '<p class="hint">دي ضغطات على زرار واتساب، مش طلبات مؤكدة. الطلب بيبقى طلب لما العميل يبعته ويتأكد من اللوحة.</p>' +
       (whatsappRows || '<p class="hint">مفيش بيانات.</p>') + clearsFoot("whatsapp") + "</div>" +
+    '<div class="card-block"><h2>أكتر صفحات</h2>' +
+      '<p class="hint">الرقم جنب كل صفحة هو عدد مرات فتحها.</p>' +
+      (pageRows || '<p class="hint">مفيش بيانات.</p>') + "</div>" +
   "</section>";
 }
 
@@ -6794,6 +6832,12 @@ $("#view").addEventListener("click", event => {
   if (target.closest("#cartMore")) { loadCartEvents(true); return; }
   if (target.closest("#retryCart")) { loadCartEvents(false); return; }
   if (target.closest("#retryReviews")) { state.reviewsReady = false; loadReviews(); return; }
+  const rangeBtn = target.closest("[data-visits-range]");
+  if (rangeBtn) {
+    const next = Number(rangeBtn.dataset.visitsRange) === 30 ? 30 : 7;
+    if (next !== state.visitsRange) { state.visitsRange = next; render(); }
+    return;
+  }
   if (target.closest("#retryNumbers")) { state.numbersReady = false; loadNumbers(); return; }
   if (target.closest("#retryGeo")) { loadVisitGeo(); return; }
   const geoPeriod = target.closest("[data-geo-period]");

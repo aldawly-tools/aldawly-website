@@ -1959,8 +1959,10 @@ async function handleAdminVisits(request, env) {
       }
       return total;
     };
+    /* آخر 30 يوم بالتفصيل: نفس الاستعلام الواحد فوق (site_daily صف لكل يوم)، فالشاشة
+       تقدر ترسم 7 أيام أو 30 من غير أي قراءة زيادة. */
     const series = [];
-    for (let i = 13; i >= 0; i--) {
+    for (let i = 29; i >= 0; i--) {
       const key = shiftDayKey(today, -i);
       const found = byDay.get(key) || {pageviews:0, visits:0};
       series.push({day:key, pageviews:found.pageviews, visits:found.visits});
@@ -1975,6 +1977,10 @@ async function handleAdminVisits(request, env) {
         yesterday: range(yesterday, yesterday),
         last7: range(from7, today),
         last30: range(from30, today),
+        /* الفترة اللي قبلها، عشان الشاشة تقول «أكتر ولا أقل من قبل» من نفس الأرقام
+           بدل ما تخمّن نسبة. */
+        previous7: range(shiftDayKey(today, -13), shiftDayKey(today, -7)),
+        previous30: range(shiftDayKey(today, -59), shiftDayKey(today, -30)),
         allTime: range("0000-01-01", "9999-12-31")
       },
       topPages: (topRows.results || []).map(row => ({path:String(row.path), pageviews:Number(row.views)||0, visits:Number(row.visitors)||0})),
@@ -5435,13 +5441,18 @@ async function handleTrafficSource(request, env) {
     const cacheKey = panelRangeKey("traffic", range.from, range.to);
     const cached = await panelCacheRead(env.VISITS_DB, cacheKey);
     if (cached) return visitJson(cached, 200, request);
+    /* الزائر الواحد بيتحسب مرة واحدة في اليوم، وتحت أول مصدر جاب الزائر في اليوم ده.
+       قبل كده كان كل صف بيتحسب لوحده، فالزائر اللي دخل من مصدرين كان بيتحسب مرتين
+       والإجمالي كان يطلع أكبر من عدد الزوار في بلوك الزيارات. */
     const result = await env.VISITS_DB.prepare(
-      "SELECT source, COUNT(*) AS count, COUNT(DISTINCT visitor_id) AS uniqueVisitors FROM traffic_sources WHERE visit_day >= ? AND visit_day <= ? GROUP BY source ORDER BY count DESC"
+      "WITH ranked AS (SELECT source, ROW_NUMBER() OVER (PARTITION BY visitor_id, visit_day ORDER BY created_at, rowid) AS rn " +
+      "FROM traffic_sources WHERE visit_day >= ? AND visit_day <= ?) " +
+      "SELECT source, COUNT(*) AS count FROM ranked WHERE rn = 1 GROUP BY source ORDER BY count DESC"
     ).bind(range.from, range.to).all();
     const items = (result.results || []).map(row => ({
       source: String(row.source || "other"),
       count: Number(row.count) || 0,
-      uniqueVisitors: Number(row.uniqueVisitors) || 0
+      uniqueVisitors: Number(row.count) || 0
     }));
     const payload = { from: range.from, to: range.to, items, total: items.reduce((sum, row) => sum + row.count, 0) };
     await panelCacheWrite(env.VISITS_DB, cacheKey, payload, PANEL_CACHE_MS);
