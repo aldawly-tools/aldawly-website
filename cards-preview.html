@@ -506,8 +506,6 @@ const LOGOS={wurth:'brand_logo_wurth',knipex:'brand_logo_knipex',hazet:'brand_lo
 const LOGO_FILES=new Set(['brand_logo_bahco','brand_logo_beta','brand_logo_bosch','brand_logo_elora','brand_logo_gesipa','brand_logo_hazet','brand_logo_knipex','brand_logo_koken','brand_logo_luxtools','brand_logo_modeco','brand_logo_nes','brand_logo_normex','brand_logo_ozito','brand_logo_riss','brand_logo_swag','brand_logo_te_tools','brand_logo_usag','brand_logo_wera','brand_logo_wurth']);
 const brandLogo=b=>{const hit=P.find(p=>(p.brand||'')===b&&LOGO_FILES.has(p.brandLogoImageId));return hit?hit.brandLogoImageId:(LOGOS[norm(b).replace(/[^a-z0-9]/g,'')]||'')};
 const brandName=b=>{const v=String(b||'').trim();return /^[A-Za-z0-9&+\- ]+$/.test(v)?v.toUpperCase():v};
-const brandInTitle=p=>{const norm=x=>String(x||'').toUpperCase().replace(/[ÄÂÀ]/g,'A').replace(/[ÖÔ]/g,'O').replace(/[ÜÛ]/g,'U').replace(/ẞ/g,'SS').replace(/[^A-Z0-9\u0600-\u06FF]+/g,' ').trim();
- const b=norm(brandName(p.brand));return !!b&&norm(cleanText(p.name)).includes(b)};
 const cleanText=t=>String(t||'').replace(/ماركه/g,'ماركة').replace(/الاصليه/g,'الأصلية').replace(/اصليه/g,'أصلية');
 const imgId=p=>p.imageId||(Array.isArray(p.imageIds)&&p.imageIds[0])||'';
 const thumb=p=>imgId(p)?'/assets/products/thumbs/'+encodeURIComponent(imgId(p))+'.webp':'';
@@ -573,7 +571,7 @@ function pcard(p,offer){const off=offer===true||isOffer(p);return `<article clas
  <button type="button" class="quickBtn" onclick="quickView(event,${p.id})">معاينة سريعة</button></div>
  <div class="pbody"><span class="pcat">${esc((CATS.find(c=>c.key===p.catGroup)||{}).name||p.catGroup||'')}</span>
  <a href="/product?id=${p.id}" onclick="event.preventDefault();location.hash='#/product/${p.id}'"><h3 class="pname">${esc(cleanText(p.name))}</h3></a>
- ${p.brand&&!brandInTitle(p)?`<span class="pbrand">${esc(brandName(p.brand))}</span>`:''}
+ ${p.brand?`<span class="pbrand">${esc(brandName(p.brand))}</span>`:''}
  <div class="pprice">${priceHTML(p)}${off&&priceInfo(p).now===null?'<span class="offerNote">سعر العرض على واتساب</span>':''}</div>
  <div class="prow"><button type="button" class="add" onclick="addCart(event,${p.id})">ضيف للسلة</button>
  <a class="ask" target="_blank" rel="noopener" href="${waLink(waProductText(p,off))}" aria-label="اسأل واتساب">${WAICON}</a></div></div></article>`}
