@@ -436,7 +436,8 @@ textarea.finput{resize:vertical;line-height:1.5}
 .visits-chart .bar span{white-space:nowrap;overflow:visible}
 /* الجملة تحت الرسمة ليها سطرها لوحدها بعرض الكارت، وبمسافة واضحة عن الأعمدة
    وأسماء الأيام، عشان ما تتقراش كأنها جزء من الرسمة. */
-.visits-chart{margin-bottom:12px}
+.visits-chart{margin-bottom:8px}
+.visits-span{margin:0 0 8px;font-size:11.5px;font-weight:700;color:var(--muted)}
 .visits-compare{display:block;width:100%;margin:0 0 8px;font-size:13px;font-weight:800;line-height:1.6;color:var(--body)}
 .visits-chart.is-wide{gap:2px}
 .visits-chart.is-wide .bar i{max-width:10px}

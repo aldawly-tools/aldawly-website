@@ -5461,11 +5461,18 @@ function numbersScreen() {
     const key = String(day.day);
     const isToday = key === todayKey;
     const isYesterday = key === yesterdayKey;
-    const showLabel = isToday || isYesterday || (visitsRange === 7) || index === 0 || index === slice.length - 1;
+    /* 30 عمود مش فيهم مكان لـ30 اسم يوم، فأسماء الأيام بتظهر في عرض الـ7 أيام بس،
+       وفي الـ30 بيبقى النهاردة وإمبارح، وفوق الرسمة سطر بيقول الفترة من كام لكام. */
+    const showLabel = isToday || isYesterday || visitsRange === 7;
     const label = isToday ? "النهاردة" : isYesterday ? "إمبارح" : showLabel ? esc(String(key).slice(8)) : "";
     return '<div class="bar' + (isToday ? " is-today" : isYesterday ? " is-yest" : "") + '">' +
       '<i style="height:' + Math.max(2, Math.round(value / peak * 100)) + '%"></i><span>' + label + "</span></div>";
   }).join("");
+  const firstDayKey = slice.length ? String(slice[0].day) : "";
+  const lastDayKey = slice.length ? String(slice[slice.length - 1].day) : "";
+  const visitsSpan = firstDayKey && lastDayKey
+    ? '<p class="visits-span">من ' + esc(arabicDay(firstDayKey)) + " لحد " + esc(arabicDay(lastDayKey)) + "</p>"
+    : "";
   const current = visitsRange === 30 ? stats.last30 : stats.last7;
   const previous = visitsRange === 30 ? stats.previous30 : stats.previous7;
   const currentViews = Number(current && current.pageviews) || 0;
@@ -5584,6 +5591,7 @@ function numbersScreen() {
         '<button class="chip' + (visitsRange === 30 ? " is-on" : "") + '" type="button" data-visits-range="30">آخر 30 يوم</button>' +
       "</div>" +
       (bars ? '<div class="chart visits-chart' + (visitsRange === 30 ? " is-wide" : "") + '">' + bars + "</div>" : '<p class="hint">مفيش بيانات بعد.</p>') +
+      visitsSpan +
       '<p class="visits-compare">' + visitsCompare + "</p>" +
       '<p class="hint">العمود الملوّن هو النهاردة، واللي جانبه إمبارح. الرقم فوق كل عمود هو عدد فتحات الصفحات في اليوم ده، والزوار بيتحسبوا مرة واحدة في اليوم.</p></div>' +
     '<div class="trio-head"><h2>الناس بتشوف إيه وبتعمل إيه</h2>' +
