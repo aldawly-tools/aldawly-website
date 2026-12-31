@@ -5451,11 +5451,14 @@ function numbersScreen() {
     return '<div class="bar"><i style="height:' + Math.max(2, Math.round(value / max * 100)) + '%"></i><span>' + esc(String(day.day).slice(8)) + "</span></div>";
   }).join("");
   const metric = (label, value, note) => '<div class="metric"><span>' + label + "</span><strong>" + value + "</strong>" + (note ? "<small>" + note + "</small>" : "") + "</div>";
-  const sourceTotal = data.sources.reduce((sum, row) => sum + (Number(row.count) || 0), 0);
+  const sources = Array.isArray(data.sources) ? data.sources : [];
+  const viewList = Array.isArray(data.views) ? data.views : [];
+  const eventList = Array.isArray(data.events) ? data.events : [];
+  const sourceTotal = sources.reduce((sum, row) => sum + (Number(row.count) || 0), 0);
   /* One row per named source, ordered by count. Every unknown host is folded into a single
      «أخرى» row so the list stays compact, and the share is of all visits. */
   const sourceTotals = new Map();
-  data.sources.forEach(row => {
+  sources.forEach(row => {
     const key = sourceIsOther(row.source) ? "other" : String(row.source || "other");
     sourceTotals.set(key, (sourceTotals.get(key) || 0) + (Number(row.count) || 0));
   });
@@ -5468,13 +5471,13 @@ function numbersScreen() {
       return '<div class="lrow"><span>' + esc(sourceLabelOf(entry[0])) + (orders ? ' <small class="smart-tag">' + money(orders) + " طلب</small>" : "") +
         "</span><b>" + money(entry[1]) + "</b><small>" + (sourceTotal ? Math.round(entry[1] / sourceTotal * 100) : 0) + "%</small></div>";
     }).join("");
-  const viewRows = data.views.slice().sort((a, b) => (Number(b.total) || 0) - (Number(a.total) || 0)).slice(0, 6).map(row => {
+  const viewRows = viewList.slice().sort((a, b) => (Number(b.total) || 0) - (Number(a.total) || 0)).slice(0, 6).map(row => {
     const product = state.products.find(item => idOf(item) === String(row.productId));
     return '<div class="lrow"><span>' + esc(product ? String(product.name).slice(0, 42) : "منتج " + row.productId) + "</span><b>" + money(Number(row.total) || 0) + "</b></div>";
   }).join("");
-  const cartAdds = data.events.filter(event => event.eventType === "add_to_cart").reduce((sum, event) => sum + (Number(event.count) || 0), 0);
-  const whatsappOrders = data.events.filter(event => event.eventType === "whatsapp_order").reduce((sum, event) => sum + (Number(event.count) || 0), 0);
-  const productRows = type => data.events
+  const cartAdds = eventList.filter(event => event.eventType === "add_to_cart").reduce((sum, event) => sum + (Number(event.count) || 0), 0);
+  const whatsappOrders = eventList.filter(event => event.eventType === "whatsapp_order").reduce((sum, event) => sum + (Number(event.count) || 0), 0);
+  const productRows = type => eventList
     .filter(event => event.eventType === type)
     .sort((a, b) => (Number(b.count) || 0) - (Number(a.count) || 0))
     .slice(0, 12)
@@ -5884,7 +5887,9 @@ function restoreHomeSnapshot() {
     const snap = JSON.parse(raw);
     if (!snap || !snap.visits) return;
     if (state.numbersReady) return;
-    state.numbers = { visits: snap.visits, events: snap.events || [] };
+    /* اللقطة دي للكارت في الرئيسية بس: مفيش فيها مصادر ولا مشاهدات ولا مسحات.
+       من غير السطور دي شاشة الأرقام كانت بتقع وهي بتقرا القوايم الفاضية. */
+    state.numbers = { visits: snap.visits, events: snap.events || [], sources: [], views: [], clears: [] };
     state.numbersReady = true;
     state.eventsReady = true;
     state.numbersFromCache = Number(snap.at) || 0;
@@ -6670,7 +6675,7 @@ function switchTab(tab) {
   if (tab === "cart" && !state.ordersReady) loadOrders();
   if (tab === "cart" && !state.cartReady) loadCartEvents();
   if (tab === "reviews" && !state.reviewsReady) loadReviews();
-  if (tab === "numbers" && !state.numbersReady) loadNumbers();
+  if (tab === "numbers" && (!state.numbersReady || state.numbersFromCache)) loadNumbers();
 }
 
 /* شيت حالة المتجر بيتحط في <body> مش جوّه #view، فلازم ليه مستمع على المستند كله. */
