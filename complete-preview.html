@@ -10,7 +10,7 @@
 function profile(){try{var c=JSON.parse(localStorage.getItem('dawly-customer-profile')||'null');return c&&(c.name||c.phone||c.email)?c:null}catch(_){return null}}
 function settle(ok){state=ok?'in':'out';var list=waiting;waiting=[];list.forEach(function(f){try{f(ok)}catch(_){}})}
 function verify(){if(checking)return;checking=true;fetch('/api/customer-auth/me',{credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'}}).then(function(r){return r.ok?r.json():{customer:null}}).then(function(d){settle(!!(d&&d.customer))}).catch(function(){settle(!!profile())})}
-window.AldawlyGate={signedIn:function(){return state==='in'},ensureSignedIn:function(next,reason){return new Promise(function(resolve){if(state==='in')return resolve(true);var done=function(ok){if(ok)return resolve(true);try{sessionStorage.setItem('aldawly-entered','1')}catch(_){}location.href='/complete-entry-preview.html?v=full7&next='+encodeURIComponent('complete-preview.html?v=full7#/cart')+'&reason=cart';resolve(false)};if(state==='out')return done(false);waiting.push(done);verify()})}};
+window.AldawlyGate={signedIn:function(){return state==='in'},ensureSignedIn:function(next,reason){return new Promise(function(resolve){if(state==='in')return resolve(true);var done=function(ok){if(ok)return resolve(true);try{sessionStorage.setItem('aldawly-entered','1')}catch(_){}location.href='/complete-entry-preview.html?v=full8&next='+encodeURIComponent('complete-preview.html?v=full8#/cart')+'&reason=cart';resolve(false)};if(state==='out')return done(false);waiting.push(done);verify()})}};
 verify();})();
 </script>
 <script id="aldawly-welcome-first">/* صفحة البداية «الدولي أهلاً بيك» هي أول صفحة على طول: الدخول المباشر على الرئيسية
@@ -1149,10 +1149,10 @@ function account(){const name=profile&&profile.name?String(profile.name).trim():
  <h1>${name?'أهلاً، <em>'+esc(name)+'</em>':'أهلاً بيك في <em>الدولي</em>'}</h1>
  <p class="sub">${name?'انت مسجّل دخولك، وطلباتك محفوظة عندنا.':'اعمل حساب أو سجل دخولك عشان طلباتك تبقى محفوظة عندنا. '}</p><div style="height:26px"></div>
  <section class="serv accountGrid">
-  ${name?`<a class="scard" href="/complete-entry-preview.html?v=full7"><span class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg></span><h3>حسابي وطلباتي</h3><p>شوف حسابك وطلباتك عند الدولي.</p></a>
+  ${name?`<a class="scard" href="/complete-entry-preview.html?v=full8"><span class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg></span><h3>حسابي وطلباتي</h3><p>شوف حسابك وطلباتك عند الدولي.</p></a>
   <a class="scard" href="#/products"><span class="icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg></span><h3>كمّل تسوق</h3><p>شوف منتجات الدولي الأصلية.</p></a>`
-  :`<a class="scard" href="/complete-entry-preview.html?v=full7&mode=signup"><span class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg></span><h3>إنشاء حساب</h3><p>حساب جديد برقم موبايلك في دقيقة.</p></a>
-  <a class="scard" href="/complete-entry-preview.html?v=full7"><span class="icon"><svg viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 8l4 4-4 4M14 12H3"/></svg></span><h3>تسجيل الدخول</h3><p>لو عندك حساب، ادخل برقم الموبايل أو البريد.</p></a>`}
+  :`<a class="scard" href="/complete-entry-preview.html?v=full8&mode=signup"><span class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg></span><h3>إنشاء حساب</h3><p>حساب جديد برقم موبايلك في دقيقة.</p></a>
+  <a class="scard" href="/complete-entry-preview.html?v=full8"><span class="icon"><svg viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 8l4 4-4 4M14 12H3"/></svg></span><h3>تسجيل الدخول</h3><p>لو عندك حساب، ادخل برقم الموبايل أو البريد.</p></a>`}
  </section>${footer()}`}
 
 const NAV=[['home','الرئيسية','#/'],['brands','الماركات','#/brands'],['products','المنتجات','#/products'],['categories','الأقسام','#/categories',null,1],['advisor','الدعم الفني','/advisor',null,1],['contact','تواصل معنا','#/contact',null,1],['about','عن الدولي','#/about',null,1],['offers','عروض الأسبوع','#/offers','العروض'],['favorites','المفضلة','#/favorites'],['cart','السلة','#/cart'],['account','حسابي','#/account']];
@@ -1830,7 +1830,7 @@ html,body{overflow-x:clip}
  .all .arrow{width:46px;height:46px}
 }
 </style>
-<script src="/motion.js?v=motion1" defer></script><script src="/assets/ui-motion.js?v=uim2" defer></script><div id="pvtag">معاينة كاملة — نفس الشكل الحالي + حركة أقوى · <a href="/complete-entry-preview.html?v=full7">صفحة الدخول</a></div>
+<script>(function(){function load(){["/motion.js?v=motion1","/assets/ui-motion.js?v=uim2"].forEach(function(src){var sc=document.createElement("script");sc.src=src;sc.defer=true;document.body.appendChild(sc)})}if("requestIdleCallback" in window)requestIdleCallback(load,{timeout:2500});else setTimeout(load,1200)})();</script><div id="pvtag">معاينة كاملة — نفس الشكل الحالي + حركة أقوى · <a href="/complete-entry-preview.html?v=full8">صفحة الدخول</a></div>
 <!-- complete preview: current shape unchanged, strongest motion layer only -->
 <style>
 #pvtag{position:fixed;bottom:calc(92px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:9999;width:max-content;max-width:min(340px,calc(100vw - 150px));text-align:center;background:#111d;color:#fff;border:1px solid #fff4;border-radius:999px;padding:5px 12px;font:700 11px Tahoma;backdrop-filter:blur(10px)}@media(max-width:640px){#pvtag{font-size:10px;padding:4px 9px;bottom:calc(84px + env(safe-area-inset-bottom))}}
@@ -1847,23 +1847,44 @@ html,body{overflow-x:clip}
 @keyframes pvin{from{opacity:0;transform:translateY(34px) scale(.97)}}
 @media(prefers-reduced-motion:reduce){#pvstars,#pvwipe{display:none}.pvshine:after{animation:none}.pvreveal{animation:none}}
 </style>
-<canvas id="pvstars"></canvas><div id="pvwipe"></div>
+<style id="pv-lite">
+/* lite: same shape/grid, cheaper paint on mobile */
+#pvstars{opacity:.10;contain:strict}
+.pvtilt{will-change:auto}
+@media(hover:hover){.pvtilt:hover{will-change:transform}}
+.pvshine:after{animation-duration:4.5s}
+.pvshine.pvoff:after{animation-play-state:paused}
+@media(max-width:900px){
+ .top,.bottomNav,.dock,#pvtag{backdrop-filter:blur(8px)!important;-webkit-backdrop-filter:blur(8px)!important}
+ .heroText,.marquee,.scard,.dinfo,.panel,.guestBig,.feat span{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+ .card:before,.bcard:before,.tcard:after,.heroText:before{filter:blur(42px);opacity:.18}
+ .pcard,.card,.bcard,.dealCard{box-shadow:0 8px 22px #1018200d}
+ .pcard:hover,.card:hover,.bcard:hover{box-shadow:0 14px 30px #10182016}
+ .floatChip{animation-duration:7s}
+ section,.pcard,.card,.bcard{content-visibility:auto;contain-intrinsic-size:auto 320px}
+ img{content-visibility:auto}
+}
+@media(max-width:600px){.pvshine:after{animation-duration:5.5s}}
+</style>
+<canvas id="pvstars" aria-hidden="true"></canvas><div id="pvwipe"></div>
 <script>
 (function(){const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 // particles, pointer-events none, shape untouched
 const cv=document.getElementById('pvstars'),cx=cv.getContext('2d');let W,H,mx=0,my=0,pts=[];
-function size(){W=cv.width=innerWidth;H=cv.height=innerHeight}size();addEventListener('resize',size);
-const N=reduced?0:(innerWidth<600?70:130);
+const DPR=innerWidth<600?.6:.8;function size(){W=cv.width=Math.round(innerWidth*DPR);H=cv.height=Math.round(innerHeight*DPR);cv.style.width=innerWidth+'px';cv.style.height=innerHeight+'px'}size();let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(size,180)},{passive:true});
+const N=reduced?0:(innerWidth<600?24:52);
 for(let i=0;i<N;i++)pts.push({x:Math.random(),y:Math.random(),z:Math.random()*.9+.1,r:Math.random()*2+.6,h:[0,210,45][i%3]});
 addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5},{passive:true});
-(function draw(t){cx.clearRect(0,0,W,H);for(const p of pts){p.y-=.0004*p.z;if(p.y<0)p.y=1;
+let last=0,scrolling=false,scrollT;addEventListener('scroll',()=>{scrolling=true;clearTimeout(scrollT);scrollT=setTimeout(()=>scrolling=false,140)},{passive:true});
+(function draw(t){requestAnimationFrame(draw);if(!N||document.hidden||scrolling||t-last<33)return;last=t;cx.clearRect(0,0,W,H);for(const p of pts){p.y-=.0008*p.z;if(p.y<0)p.y=1;
 const x=(p.x+mx*.05*p.z)*W,y=(p.y+my*.05*p.z)*H,tw=.5+.45*Math.sin(t/550+p.x*22);
-cx.beginPath();cx.arc(x,y,p.r*p.z*1.7,0,7);cx.fillStyle='hsla('+p.h+',90%,'+(p.h?72:62)+'%,'+(tw*p.z*.8)+')';cx.shadowBlur=10;cx.shadowColor=cx.fillStyle;cx.fill()}
-if(N)requestAnimationFrame(draw)})(0);
+cx.beginPath();cx.arc(x,y,p.r*p.z*1.7*DPR,0,7);cx.fillStyle='hsla('+p.h+',90%,'+(p.h?72:62)+'%,'+(tw*p.z*.8)+')';cx.fill()}})(0);
 // shine on buttons + tilt on cards (delegated, works for SPA renders)
 function enhance(){document.querySelectorAll('.btn,button.submit,.guestBig,.social a,.heroSeeBtn,.heroWaBtn').forEach(el=>el.classList.add('pvshine'));
 document.querySelectorAll('[class*="card"]:not(.payCard),[class*="Card"]:not(.payCard)').forEach(el=>el.classList.add('pvtilt'))}
-enhance();let pvT;new MutationObserver(()=>{clearTimeout(pvT);pvT=setTimeout(enhance,120)}).observe(document.body,{childList:true,subtree:true});
+const io=('IntersectionObserver' in window)?new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('pvoff',!e.isIntersecting)),{rootMargin:'80px'}):null;
+function watch(){if(io)document.querySelectorAll('.pvshine:not([data-pvw])').forEach(el=>{el.dataset.pvw=1;io.observe(el)})}
+enhance();watch();let pvT;new MutationObserver(()=>{clearTimeout(pvT);pvT=setTimeout(()=>{enhance();watch()},300)}).observe(document.body,{childList:true,subtree:true});
 document.addEventListener('pointermove',e=>{if(e.pointerType&&e.pointerType!=='mouse')return;const el=e.target.closest('.pvtilt');if(!el||reduced)return;
 const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
 el.style.transform='perspective(900px) rotateY('+(x*10)+'deg) rotateX('+(-y*8)+'deg) translateY(-4px) scale(1.02)';
