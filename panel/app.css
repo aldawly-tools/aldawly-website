@@ -766,6 +766,12 @@ button.metric.metric-btn .metric-go{position:absolute;inset-inline-end:10px;top:
 .clearrow{border:1px solid #eaeaea;background:#fff;color:#8a8f95;border-radius:8px;padding:2px 8px;font-size:11px;font-weight:800;font-family:inherit;cursor:pointer;margin-inline-start:8px}
 .clearrow:hover{border-color:#f0c9cc;color:#b70e1b}
 .clears{margin-top:12px;padding-top:10px;border-top:1px dashed #ececec}
+/* سطر المسح محتاج يعرض الاسم والتاريخ كاملين، وبالكلام الكبير على الفون كانوا بيتقصوا
+   بنقط. فالسطر بقى سطرين: الاسم فوق، وتحتيه «مخفي من أول … · كام مرة» وجنبها الاسترجاع. */
+.clears .lrow{grid-template-columns:1fr auto;row-gap:2px;align-items:start}
+.clears .lrow>span{grid-column:1/-1;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.5}
+.clears .lrow>small{min-width:0;text-align:start}
+.clears .lrow>button{justify-self:end;align-self:center}
 .clears .hint{margin:0 0 6px}
 
 /* ---------- desktop width: the panel was pinned to 920px, which left wide empty

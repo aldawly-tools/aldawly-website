@@ -4996,9 +4996,9 @@ function clearsFoot(report) {
   const list = Array.from(groups.values())
     .sort((a, b) => String(b.latest).localeCompare(String(a.latest)))
     .map(entry =>
-      '<div class="lrow"><span>' + (entry.key && !/^منتج من غير اسم/.test(entry.key) ? "منتج «" + esc(entry.key) + "»" : entry.key ? "منتج من غير اسم" : "التقرير كله") +
-      " — مخفي من أول " + esc(arabicDay(String(entry.latest).slice(0, 10))) +
-      (entry.count > 1 ? ' <small class="smart-tag">' + money(entry.count) + " مرات</small>" : "") + "</span>" +
+      '<div class="lrow"><span>' + (entry.key && !/^منتج من غير اسم/.test(entry.key) ? "منتج «" + esc(entry.key) + "»" : entry.key ? "منتج من غير اسم" : "التقرير كله") + "</span>" +
+      "<small>مخفي من أول " + esc(arabicDay(String(entry.latest).slice(0, 10))) +
+      (entry.count > 1 ? " · " + money(entry.count) + " مرات" : "") + "</small>" +
       '<button class="clearrow" type="button" data-restore-clear="' + esc(entry.ids.join(",")) + '">استرجاع</button></div>'
     ).join("");
   return '<div class="clears">' +
