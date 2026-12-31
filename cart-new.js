@@ -204,7 +204,14 @@ function buildCombined(){
   });
  }).catch(function(){combinedFile=proofFile;return combinedFile});
 }
-function confirmOrder(){
+
+function gateOrder(){
+ if(!window.AldawlyGate)return Promise.resolve(true);
+ if(window.AldawlyGate.signedIn())return Promise.resolve(true);
+ var next=(location.pathname||"/").replace(/^\//,"")+(location.search||"")+(location.hash||"");
+ return window.AldawlyGate.ensureSignedIn(next||"home.html#/cart");
+}
+function confirmOrderInner(){
  var c=cart(),tt=totals(),dep=tt.priced?Math.min(300,tt.total):300,saveLang=lang;lang="ar";
  var lines=c.map(function(l,i){var p=prod(l.id)||{};return (i+1)+") "+(p.name||"منتج")+" ×"+l.qty});
  var msg="🧾 صورة تحويل المقدم + صورة المنتج\n🛒 طلب جديد من الدولي\n"+lines.join("\n")
@@ -220,6 +227,7 @@ function confirmOrder(){
    var imgLinks=productImages().map(function(it){return "📷 صورة المنتج: "+new URL(it.url,location.href).href}).join("\n");
    window.open("https://wa.me/201024787222?text="+encodeURIComponent(msg+(imgLinks?"\n"+imgLinks:"")+"\n(هرافق صورة التحويل هنا)"),"_blank");done();}
 }
+function confirmOrder(){gateOrder().then(function(ok){if(ok)confirmOrderInner();});}
 root.addEventListener("click",function(e){
  var b;
  if(e.target.closest("[data-dwc-lang]")){captureData();lang=lang==="ar"?"en":"ar";try{localStorage.setItem("dawly_cart_lang",lang);localStorage.setItem("dawly_site_lang",lang)}catch(err){}return render()}
@@ -227,7 +235,7 @@ root.addEventListener("click",function(e){
  if(e.target.closest("[data-dwc-clear]")){save([]);return render()}
  if(b=e.target.closest("[data-dwc-del]")){save(cart().filter(function(l){return String(l.id)!==b.dataset.dwcDel}));return render()}
  if(b=e.target.closest("[data-dwc-qty]")){var c=cart();c.forEach(function(l){if(String(l.id)===b.dataset.dwcQty)l.qty=Math.max(1,l.qty+Number(b.dataset.d))});save(c);return render()}
- if(e.target.closest("[data-dwc-next]")){step=2;return render()}
+ if(e.target.closest("[data-dwc-next]")){gateOrder().then(function(ok){if(ok){step=2;render()}});return}
  if(b=e.target.closest("[data-dwc-back]")){captureData();step=Number(b.dataset.dwcBack);return render()}
  if(e.target.closest("[data-dwc-pay]")){
    cust={name:(document.getElementById("dwcName").value||"").trim(),phone:(document.getElementById("dwcPhone").value||"").trim(),addr:(document.getElementById("dwcAddr").value||"").trim()};
