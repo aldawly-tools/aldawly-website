@@ -8,7 +8,32 @@ var TOAST_MS=3500;
 var lastCount=-1;
 var reduceMotion=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
-function read(){try{var v=JSON.parse(localStorage.getItem(KEY)||"[]");return Array.isArray(v)?v:[]}catch(e){return[]}}
+/* An entry is a product object with an id. Very old versions of the site saved bare ids
+   (a number or a string) in the same list, so every entry is normalised on the way in and
+   nothing throws when a stored list still has the old shape. */
+function normalizeEntry(x){
+ if(x&&typeof x==="object"){
+  var id=idOf(x);
+  if(!id)return null;
+  if(String(x.id)!==id)x.id=id;
+  return x;
+ }
+ var bare=normId(x);
+ return bare?{id:bare}:null;
+}
+function rawList(){
+ try{var v=JSON.parse(localStorage.getItem(KEY)||"[]");return Array.isArray(v)?v:[]}catch(e){return[]}
+}
+function read(){
+ var raw=rawList(),out=[],seen={};
+ for(var i=0;i<raw.length;i++){
+  var e=normalizeEntry(raw[i]);
+  if(!e||seen[e.id])continue;
+  seen[e.id]=1;
+  out.push(e);
+ }
+ return out;
+}
 function clean(s){return String(s||"").trim()}
 /* one product, one id, whichever page saved it: the products page keeps the bare id,
    the home cards carry it inside the /product?id= link */
@@ -366,17 +391,28 @@ function refreshAll(){
  syncBadges(false);
  scan();
 }
+/* Repair whatever shape the saved list is in, keeping every product it holds: a bare id
+   becomes {id:"205"}, a stored url id becomes the plain id, and duplicates collapse.
+   Anything unreadable is dropped only because it cannot be shown again. */
 function migrateIds(){
- var list=read(),changed=false;
- for(var i=0;i<list.length;i++){
-  var n=idOf(list[i]);
-  if(String(list[i].id)!==n){list[i].id=n;changed=true}
+ var raw=rawList();
+ if(!raw.length)return;
+ var out=[],seen={},changed=false;
+ for(var i=0;i<raw.length;i++){
+  var e=normalizeEntry(raw[i]);
+  if(!e){changed=true;continue}
+  if(e!==raw[i])changed=true;
+  else if(String(raw[i].id)!==e.id)changed=true;
+  if(seen[e.id]){changed=true;continue}
+  seen[e.id]=1;
+  out.push(e);
  }
- if(changed)write(list);
+ if(changed)write(out);
 }
 function boot(){
  addStyles();
- migrateIds();
+ /* a broken stored list must never stop the hearts from mounting again */
+ try{migrateIds()}catch(e){}
  watchEntryScroll();
  mountDock();
  mountMenuBadge();
