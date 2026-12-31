@@ -314,3 +314,171 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { enhance(); armNudge(); });
   else { enhance(); armNudge(); }
 })();
+
+/* الدولي — زر واتساب عائم + شريط عروض متحرك + تنبيه سلة متروكة.
+   العروض من تعيين محمود بس (offerSlot) ومن غير أسعار مخترعة. */
+(function () {
+  'use strict';
+  if (window.__dawlyFeatures) return; window.__dawlyFeatures = 1;
+  var WA = '201024787222';
+  var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>\"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', "'": '&#39;' }[c]; }); };
+  var route = function () { var m = (location.hash || '').match(/^#\/([a-z]+)/); return m ? m[1] : 'home'; };
+  var isHome = function () { return route() === 'home' && (/home\.html$/.test(location.pathname) || location.pathname === '/'); };
+
+  var css = document.createElement('style');
+  css.id = 'dawly-features-css';
+  css.textContent = [
+    '.dawlyWaFloat{position:fixed;z-index:138;inset-inline-end:16px;bottom:22px;width:54px;height:54px;border-radius:50%;background:#1faa55;color:#fff;display:grid;place-items:center;box-shadow:0 14px 32px rgba(20,120,60,.42);opacity:0;pointer-events:none;transform:translateY(14px) scale(.9);transition:opacity .3s ease,transform .3s ease;text-decoration:none}',
+    '.dawlyWaFloat.show{opacity:1;pointer-events:auto;transform:none}',
+    '.dawlyWaFloat svg{width:28px;height:28px;fill:#fff}',
+    '.dawlyWaFloat:active{transform:scale(.94)}',
+    '@media(max-width:900px){.dawlyWaFloat{inset-inline-end:10px;bottom:94px;width:47px;height:47px}.dawlyWaFloat svg{width:25px;height:25px}}',
+    '.offersTicker{overflow:hidden;background:linear-gradient(90deg,#8f0410,#e30613 55%,#b00510);color:#fff;font-weight:900;font-size:13.5px;border-radius:16px;margin:0 0 16px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}',
+    '.offersTickerTrack{display:flex;width:max-content;animation:offersTickerMove 30s linear infinite;padding:10px 0}',
+    '.offersTicker:hover .offersTickerTrack,.offersTicker:focus-within .offersTickerTrack,.offersTicker:active .offersTickerTrack{animation-play-state:paused}',
+    '.offersTicker a{color:#fff;text-decoration:none;padding:0 20px;white-space:nowrap}',
+    '.offersTicker i{color:#ffd166;font-style:normal}',
+    '@keyframes offersTickerMove{to{transform:translateX(50%)}}',
+    '.cartNudge{position:fixed;z-index:137;inset-inline:12px;bottom:158px;max-width:430px;margin:0 auto;background:#101820;color:#fff;border-radius:20px;box-shadow:0 20px 46px rgba(16,24,32,.4);padding:14px 16px;display:flex;gap:12px;align-items:center;animation:nudgeIn .45s ease}',
+    '@media(min-width:901px){.cartNudge{bottom:88px;inset-inline-end:16px;inset-inline-start:auto;margin:0}}',
+    '.cartNudge b{display:block;font-size:15px;line-height:1.6}',
+    '.cartNudge span{display:block;font-size:13px;opacity:.85;font-weight:700;line-height:1.6}',
+    '.cartNudge .go{flex:none;background:#e30613;color:#fff;text-decoration:none;font-weight:950;padding:11px 16px;border-radius:999px}',
+    '.cartNudge .x{flex:none;width:28px;height:28px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;cursor:pointer;font-size:14px}',
+    '@media(prefers-reduced-motion:reduce){.offersTickerTrack{animation:none}.offersTicker{overflow-x:auto}.dawlyWaFloat,.cartNudge{transition:none;animation:none}}'
+  ].join('\n');
+  document.head.appendChild(css);
+
+  /* ---------- 1) زر واتساب عائم ----------
+     بيظهر بس بعد ما الشريط اللي فوق يختفي مع السكرول، وبيختفي في
+     صفحة المنتج والسلة عشان واتساب ما يتكررش في نفس الصفحة. */
+  var waBtn = document.createElement('a');
+  waBtn.className = 'dawlyWaFloat';
+  waBtn.href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent('أهلاً الدولي، عاوز أستفسر عن منتج');
+  waBtn.target = '_blank'; waBtn.rel = 'noopener';
+  waBtn.setAttribute('aria-label', 'كلمنا على واتساب 01024787222');
+  waBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 14.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.39-1.47-.88-.79-1.47-1.76-1.64-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.35-.27.28-1.04 1.02-1.04 2.5 0 1.47 1.07 2.9 1.22 3.1.15.2 2.11 3.22 5.11 4.51.71.31 1.27.49 1.7.63.72.23 1.37.2 1.89.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35M12.04 21.79h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.83 9.83 0 0 1-1.51-5.26c0-5.44 4.43-9.86 9.88-9.86a9.82 9.82 0 0 1 9.85 9.87c0 5.44-4.43 9.88-9.84 9.88m8.42-18.3A11.82 11.82 0 0 0 12.04 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.9 11.9 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.9 0-3.18-1.24-6.16-3.48-8.41"/></svg>';
+  document.body.appendChild(waBtn);
+  function waVisibility() {
+    var r = route();
+    var hide = r === 'product' || r === 'cart' || document.querySelector('.assistNudge') ||
+      (document.querySelector('.modal') && getComputedStyle(document.querySelector('.modal')).display !== 'none' && document.querySelector('.modalBox') && document.querySelector('.modalBox').children.length);
+    waBtn.classList.toggle('show', !hide && window.scrollY > 320);
+  }
+  addEventListener('scroll', waVisibility, { passive: true });
+  addEventListener('hashchange', function () { setTimeout(waVisibility, 60); });
+  setInterval(waVisibility, 1500);
+
+  /* ---------- 2) شريط العروض المتحرك فوق الرئيسية ----------
+     عروض محمود المعيّنة بس (عرض اليوم / عرض الأسبوع)، ولو مفيش
+     عروض معيّنة الشريط ما يظهرش خالص. */
+  var offersCache = null;
+  function assignedOffers() {
+    if (offersCache) return offersCache;
+    offersCache = fetch('/products.json', { credentials: 'same-origin' })
+      .then(function (r) { return r.json(); })
+      .then(function (list) {
+        return (Array.isArray(list) ? list : []).filter(function (p) {
+          return p && !p.hiddenFromStore && p.availability !== 'unavailable' &&
+            (p.offerSlot === 'day' || p.offerSlot === 'week') &&
+            (!p.offerEndsAt || Date.parse(p.offerEndsAt) > Date.now());
+        });
+      })
+      .catch(function () { return []; });
+    return offersCache;
+  }
+  function priceOf(p) {
+    var m = String(p.price == null ? '' : p.price).match(/\d[\d,]*(?:\.\d+)?/);
+    if (!m) return null;
+    var n = parseFloat(m[0].replace(/,/g, ''));
+    return isFinite(n) && n > 0 ? n : null;
+  }
+  function ticker() {
+    if (!isHome() || document.querySelector('.offersTicker')) return;
+    var app = document.getElementById('app');
+    if (!app || !app.children.length || app.querySelector('.loading')) return;
+    assignedOffers().then(function (list) {
+      if (!list.length || !isHome() || document.querySelector('.offersTicker')) return;
+      var app2 = document.getElementById('app');
+      if (!app2 || !app2.children.length) return;
+      var items = list.map(function (p) {
+        var price = priceOf(p);
+        var pct = Math.max(0, Math.min(90, Number(p.discountPercent) || 0));
+        var tail = price ? ' — EGP ' + Math.round(pct ? price * (1 - pct / 100) : price).toLocaleString('en-US') + (pct ? ' (خصم ' + pct + '٪)' : '')
+                         : ' — سعر العرض على واتساب';
+        return '<a href="#/product/' + p.id + '"><i>🔥</i> ' + (p.offerSlot === 'day' ? 'عرض اليوم' : 'عرض الأسبوع') + ': ' + esc(p.name) + esc(tail) + '</a>';
+      }).join('');
+      var bar = document.createElement('div');
+      bar.className = 'offersTicker';
+      bar.setAttribute('aria-label', 'عروض الدولي');
+      bar.innerHTML = '<div class="offersTickerTrack">' + items + items + '</div>';
+      app2.insertBefore(bar, app2.firstChild);
+    });
+  }
+
+  /* ---------- 3) تنبيه السلة المتروكة ----------
+     لو في منتجات في السلة والعميل ما كملش، نفكره مرة واحدة في
+     الجلسة، وقفل التنبيه بيوقفه لحد ما السلة تتغير. */
+  function cartCount() {
+    try {
+      var dev = localStorage.getItem('dawly_cart_device_v1');
+      var raw = localStorage.getItem(dev ? 'dawly_cart_v3_' + dev : 'dawly_cart_v3_default');
+      if (raw) {
+        var arr = JSON.parse(raw);
+        if (Array.isArray(arr)) return arr.reduce(function (a, l) { return a + (l && +l.qty > 0 ? +l.qty : 0); }, 0);
+      }
+      var c = JSON.parse(localStorage.getItem('dawly-modern-cart') || '{}');
+      if (c && typeof c === 'object') return Object.keys(c).reduce(function (a, k) { return a + (+c[k] > 0 ? +c[k] : 0); }, 0);
+    } catch (e) {}
+    return 0;
+  }
+  function cartSig() {
+    try {
+      var dev = localStorage.getItem('dawly_cart_device_v1');
+      return localStorage.getItem(dev ? 'dawly_cart_v3_' + dev : 'dawly_cart_v3_default') ||
+             localStorage.getItem('dawly-modern-cart') || '';
+    } catch (e) { return ''; }
+  }
+  var cartTimer = null;
+  function armCartNudge() {
+    clearTimeout(cartTimer);
+    var count = cartCount();
+    if (!count || route() === 'cart') return;
+    var sig = cartSig();
+    try {
+      if (localStorage.getItem('dawly-cart-nudge-off') === sig) return;
+      if (sessionStorage.getItem('dawly-cart-nudge') === sig) return;
+    } catch (e) {}
+    var last = 0;
+    try { last = +localStorage.getItem('dawly_cart_last_updated_v1') || 0; } catch (e) {}
+    var oldCart = last && (Date.now() - last > 2 * 60 * 60 * 1000);
+    cartTimer = setTimeout(function () {
+      if (!cartCount() || route() === 'cart' || document.querySelector('.cartNudge')) return;
+      try { sessionStorage.setItem('dawly-cart-nudge', sig); } catch (e) {}
+      var n = cartCount();
+      var box = document.createElement('div');
+      box.className = 'cartNudge';
+      box.setAttribute('role', 'status');
+      box.innerHTML = '<div style="flex:1;min-width:0"><b>🛒 سلتك مستنياك</b><span>في ' +
+        (n === 1 ? 'منتج واحد' : n === 2 ? 'منتجان' : n + ' منتجات') +
+        ' في السلة، كمّل طلبك والمقدم 300 جنيه والباقي عند الاستلام.</span></div>' +
+        '<a class="go" href="#/cart">أكمل الطلب</a>' +
+        '<button type="button" class="x" aria-label="اقفل التنبيه">✕</button>';
+      box.querySelector('.x').onclick = function () {
+        try { localStorage.setItem('dawly-cart-nudge-off', sig); } catch (e) {}
+        box.remove();
+      };
+      box.querySelector('.go').onclick = function () { box.remove(); };
+      document.body.appendChild(box);
+      setTimeout(function () { if (box.parentNode) box.remove(); }, 45000);
+    }, oldCart ? 5000 : 30000);
+  }
+  addEventListener('hashchange', function () {
+    var old = document.querySelector('.cartNudge'); if (old && route() === 'cart') old.remove();
+    setTimeout(function () { ticker(); armCartNudge(); }, 80);
+  });
+  addEventListener('storage', function () { armCartNudge(); });
+  new MutationObserver(function () { ticker(); }).observe(document.getElementById('app') || document.body, { childList: true });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { ticker(); armCartNudge(); waVisibility(); });
+  else { ticker(); armCartNudge(); waVisibility(); }
+})();
