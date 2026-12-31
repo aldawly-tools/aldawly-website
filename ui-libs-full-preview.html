@@ -1,0 +1,136 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>معاينة كل الحركات — الدولي</title>
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#07090f;color:#fff;line-height:1.85;overflow-x:hidden}
+:root{--spring:cubic-bezier(.34,1.56,.64,1);--bez:cubic-bezier(.22,1,.36,1);--red:#e30613}
+.bg{position:fixed;inset:0;z-index:-1;background:radial-gradient(700px 400px at 85% -5%,#e3061355,transparent),radial-gradient(600px 400px at 0 40%,#1d4ed833,transparent),#07090f}
+.bg:before{content:"";position:absolute;inset:0;background-image:linear-gradient(#ffffff10 1px,transparent 1px),linear-gradient(90deg,#ffffff10 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(70% 50% at 50% 0,#000,transparent);animation:grid 14s linear infinite}
+@keyframes grid{to{background-position:0 44px,44px 0}}
+.orb{position:absolute;border-radius:50%;filter:blur(50px);opacity:.55;animation:orb 9s var(--bez) infinite alternate}
+@keyframes orb{to{transform:translate(-60px,70px) scale(1.25)}}
+.wrap{max-width:1120px;margin:auto;padding:24px 14px 150px}
+.tag{display:inline-block;background:#ffffff14;border:1px solid #ffffff2b;border-radius:999px;padding:2px 14px;font-size:13px;color:#ffd7da;backdrop-filter:blur(10px)}
+h1{font-size:clamp(30px,7vw,58px);line-height:1.35;margin:10px 0}
+.shine{background:linear-gradient(100deg,#fff 35%,#ff5964 50%,#fff 65%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 3.2s var(--bez) infinite}
+@keyframes shine{to{background-position:-220% 0}}
+.word{display:inline-block;opacity:0;transform:translateY(24px) rotate(2deg);animation:word .8s var(--spring) forwards}
+@keyframes word{to{opacity:1;transform:none}}
+.sub{color:#c9d1dc;max-width:720px}section{margin:44px 0}.src{font-size:13px;color:#93a5bb}
+.glass{background:linear-gradient(145deg,#ffffff1c,#ffffff08);border:1px solid #ffffff30;border-radius:26px;backdrop-filter:blur(18px) saturate(1.5);box-shadow:inset 0 1px 0 #ffffff40,0 24px 60px #0008}
+.entry{padding:26px;position:relative;overflow:hidden}.entry:before{content:"";position:absolute;inset:-45%;background:conic-gradient(from 0deg,transparent,#e3061326,transparent 28%);animation:spin 10s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}.entry>*{position:relative}
+.logo{font-size:36px;font-weight:900}.logo b{color:#ff2a35}
+.brands{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.brands span{background:#fff;color:#111;border-radius:12px;padding:5px 16px;font-weight:800;animation:float 3.4s var(--bez) infinite alternate}
+.brands span:nth-child(2n){animation-delay:.5s}@keyframes float{to{transform:translateY(-7px) rotate(-1.5deg)}}
+.btn{position:relative;overflow:hidden;border:0;border-radius:16px;padding:13px 24px;font:inherit;font-weight:800;cursor:pointer;transition:transform .4s var(--spring),box-shadow .4s;color:#fff;text-decoration:none;display:inline-block}
+.btn:active{transform:scale(.95)}.red{background:linear-gradient(135deg,#ff2a35,#a8000c);box-shadow:0 14px 34px #e3061355}
+.btn:after{content:"";position:absolute;top:0;bottom:0;width:45%;left:-60%;background:linear-gradient(100deg,transparent,#ffffff66,transparent);transform:skewX(-20deg);animation:btnshine 2.8s var(--bez) infinite}
+@keyframes btnshine{55%,100%{left:130%}}
+.gbtn{background:#ffffff16;border:1px solid #ffffff35;backdrop-filter:blur(14px)}
+input{width:100%;padding:13px;border-radius:14px;border:1px solid #ffffff30;background:#00000055;color:#fff;font:inherit;margin:6px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.counters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;text-align:center}
+.counter{padding:20px}.num{font-size:42px;font-weight:900;line-height:1.2;font-variant-numeric:tabular-nums}
+.digit{display:inline-block;animation:roll .7s var(--spring)}@keyframes roll{from{transform:translateY(60%);opacity:0}}
+.card{padding:16px;transform-style:preserve-3d;will-change:transform;position:relative}
+.card:before{content:"";position:absolute;inset:0;border-radius:26px;padding:1px;background:linear-gradient(140deg,#ff2a35,#ffffff33,#3b82f6);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.card img{width:100%;height:220px;object-fit:contain;background:#fff;border-radius:18px;transform:translateZ(35px)}
+.card h3{transform:translateZ(25px);margin:10px 0 2px}.price{font-size:24px;font-weight:900;color:#ffd7da}
+.reveal{opacity:0;transform:translateY(44px) scale(.97);transition:all .9s var(--bez)}.reveal.on{opacity:1;transform:none}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}.tab{padding:9px 20px;border-radius:999px;background:#ffffff12;border:1px solid #ffffff2b;color:#fff;font:inherit;font-weight:800;cursor:pointer;transition:all .45s var(--spring)}
+.tab.on{background:linear-gradient(135deg,#ff2a35,#a8000c);transform:translateY(-3px) scale(1.05)}
+.page{display:none;padding:22px;margin-top:14px}.page.on{display:block;animation:page .65s var(--spring)}
+@keyframes page{from{opacity:0;transform:translateX(-46px) scale(.97)}}
+.drag{padding:12px}.drag li{list-style:none;background:#ffffff12;border:1px solid #ffffff28;border-radius:14px;padding:12px 16px;margin:8px 0;cursor:grab;font-weight:800;transition:transform .3s var(--spring),opacity .3s}
+.drag li:active{cursor:grabbing}.drag li.over{transform:scale(1.03);border-color:#ff2a35}.drag li.dragging{opacity:.45}
+details{padding:6px 20px;margin:10px 0}summary{cursor:pointer;font-weight:900;padding:10px 0}
+.think{display:flex;gap:6px;align-items:center}.think i{width:10px;height:10px;border-radius:50%;background:#ff2a35;animation:think 1s var(--bez) infinite}
+.think i:nth-child(2){animation-delay:.15s}.think i:nth-child(3){animation-delay:.3s}
+@keyframes think{40%{transform:translateY(-9px) scale(1.3);opacity:.5}}
+dialog{border:1px solid #ffffff35;border-radius:26px;background:#12161f;color:#fff;padding:28px;max-width:min(92vw,430px);box-shadow:0 30px 80px #000}
+dialog::backdrop{background:#000a;backdrop-filter:blur(6px)}dialog[open]{animation:page .55s var(--spring)}
+nav{position:fixed;bottom:14px;right:50%;transform:translateX(50%);width:min(96vw,620px);display:flex;justify-content:space-around;padding:10px 6px;border-radius:30px;background:#ffffff1a;border:1px solid #ffffff38;backdrop-filter:blur(22px) saturate(1.7);box-shadow:inset 0 1px 0 #ffffff55,0 24px 50px #000a;z-index:9}
+nav button{background:none;border:0;color:#dbe4ef;font:inherit;font-size:12px;font-weight:800;cursor:pointer;padding:7px 8px;border-radius:18px;transition:all .5s var(--spring);line-height:1.5}
+nav button span{display:block;font-size:21px}nav button.on{background:linear-gradient(145deg,#ff2a35,#a8000c);color:#fff;transform:translateY(-13px) scale(1.12);box-shadow:0 14px 28px #e3061366}
+@media(max-width:560px){.entry{padding:18px}nav button{font-size:11px;padding:6px 4px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal,.word{opacity:1;transform:none}}
+</style></head><body>
+<div class="bg"><div class="orb" style="width:280px;height:280px;background:#e30613;top:-60px;left:8%"></div><div class="orb" style="width:220px;height:220px;background:#2563eb;top:45%;right:-40px;animation-delay:2s"></div></div>
+<div class="wrap">
+<span class="tag">معاينة بس — الموقع الحي ما اتغيرش</span>
+<h1><span class="shine">الدولي</span> <span class="word" style="animation-delay:.1s">للعدد</span> <span class="word" style="animation-delay:.25s">الأصلية</span> <span class="word" style="animation-delay:.4s">والمستوردة</span></h1>
+<p class="sub">كل تأثيرات المكتبات التسعة في مكان واحد: خلفية متحركة، نص بيلمع، كروت ثلاثية، زجاج سائل، أرقام بتلف، انتقالات صفحات، وسحب وترتيب للإدارة.</p>
+<p class="src">الخلفية والنص: Magic UI + React Bits</p>
+
+<section class="entry glass reveal">
+<div class="logo">الدولي <b>•</b> ALDAWLY</div>
+<div class="brands"><span>WÜRTH</span><span>KNIPEX</span><span>HAZET</span><span>BOSCH</span><span>STAHLWILLE</span><span>KOKEN</span></div>
+<p>سجل دخولك عشان تكمل الطلب، وبعدها هترجع للسلة على طول. منتجاتك محفوظة في السلة زي ما هي، مش هتضيع.</p>
+<div class="row"><button class="btn red magnetic">الدخول بفيسبوك</button><button class="btn gbtn magnetic">الدخول بجيميل</button><button class="btn gbtn magnetic">كمّل كزائر</button></div>
+<input placeholder="رقم الموبايل أو الإيميل"><input type="password" placeholder="كلمة السر">
+<div class="row"><button class="btn red magnetic">دخول</button><button class="btn gbtn">إنشاء حساب</button><button class="btn gbtn">نسيت كلمة السر</button></div>
+<p class="src">صفحة الدخول: Liquid Glass + Motion + Bézier Easing — الأزرار مغناطيسية على الكمبيوتر</p>
+</section>
+
+<section class="reveal"><h2>أرقام بتلف</h2><div class="counters">
+<div class="counter glass"><div class="num" data-count="250">0</div>منتج</div>
+<div class="counter glass"><div class="num" data-count="24">0</div>ماركة</div>
+<div class="counter glass"><div class="num" data-count="30000">0</div>جنيه — طقم لقم WÜRTH ‏3/4 بوصة 15 قطعة</div>
+</div><p class="src">NumberFlow — السعر ده سعر حقيقي محفوظ، وباقي الأسعار عند الاستفسار</p></section>
+
+<section class="reveal"><h2>كروت منتجات ثلاثية</h2><div class="grid">
+<article class="card glass tilt"><img src="https://aldawly.dpdns.org/fb-product-image?id=86_1795148963792_0" alt="مسدس سيليكون WÜRTH"><h3>مسدس سيليكون احترافي WÜRTH</h3><div>قوة تحمل عالية</div><div class="price">السعر عند الاستفسار</div><button class="btn red magnetic">ضيف للسلة</button></article>
+<article class="card glass tilt"><img src="https://aldawly.dpdns.org/fb-product-image?id=86_1795148963792_0" alt="منتج الدولي"><h3>عدد أصلية ومستوردة</h3><div>حرّك الموبايل أو الماوس فوق الكارت وشوف الميل ثلاثي الأبعاد</div><div class="price">مثال للمعاينة</div><button class="btn gbtn magnetic">شوف المنتج</button></article>
+</div><p class="src">Magic UI + React Bits — إطار مضيء وميل 3D</p></section>
+
+<section class="reveal"><h2>انتقالات الصفحات</h2><div class="tabs">
+<button class="tab on" data-p="p1">الرئيسية</button><button class="tab" data-p="p2">المنتجات</button><button class="tab" data-p="p3">العروض</button><button class="tab" data-p="p4">السلة</button></div>
+<div class="page glass on" id="p1">أهلًا بيك في الدولي — عدد أصلية ومستوردة، شحن لكل محافظات مصر.</div>
+<div class="page glass" id="p2">المنتجات: يدوية، كهربائية، هوائية، قياس، ورشة، سلامة.</div>
+<div class="page glass" id="p3">العروض اللي محمود بيحددها من لوحة الإدارة بس، من غير أسعار مخترعة.</div>
+<div class="page glass" id="p4">السلة: مقدم تأكيد الطلب 300 جنيه، والباقي عند الاستلام.</div>
+<p class="src">Motion — انتقال نابض بين الأقسام</p></section>
+
+<section class="reveal"><h2>سحب وترتيب — لوحة الإدارة</h2>
+<ul class="drag glass" id="drag">
+<li draggable="true">⠿ عرض اليوم</li><li draggable="true">⠿ صفقات الدولي</li><li draggable="true">⠿ اختيارات الأسبوع</li><li draggable="true">⠿ منتجات مميزة</li>
+</ul><p class="src">dnd kit — اسحب أي قسم ورتبه، دي للإدارة مش للعميل</p></section>
+
+<section class="reveal"><h2>قوائم ومساعد ونافذة</h2>
+<details class="glass"><summary>الشحن بياخد قد إيه؟</summary>حوالي 24 ساعة، والتكلفة حسب المحافظة.</details>
+<details class="glass"><summary>الدفع إزاي؟</summary>مقدم تأكيد الطلب 300 جنيه، والباقي عند الاستلام.</details>
+<div class="glass" style="padding:18px"><b>مساعد المحل</b><div class="think"><span>بيفكر</span><i></i><i></i><i></i></div></div>
+<p style="margin-top:14px"><button class="btn red magnetic" id="openModal">افتح نافذة متحركة</button>
+<a class="btn gbtn magnetic" href="https://wa.me/201024787222">واتساب 01024787222</a></p>
+<p class="src">Animate UI + Affect UI — فتح ناعم ومؤشر تفكير المساعد</p></section>
+</div>
+
+<dialog id="modal"><h3>نافذة زجاجية متحركة</h3><p>دي شكل تأكيد الطلب أو تفاصيل منتج سريعة، بتفتح بحركة نابضة.</p><button class="btn red" id="closeModal">تمام</button></dialog>
+
+<nav id="nav">
+<button class="on"><span>⌂</span>الرئيسية</button><button><span>★</span>الماركات</button><button><span>▦</span>المنتجات</button><button><span>🏷</span>العروض</button><button><span>🛒</span>السلة</button><button><span>👤</span>حسابي</button>
+</nav>
+<script>
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+// scroll reveal + counters
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');e.target.querySelectorAll('[data-count]').forEach(count);io.unobserve(e.target)}}),{threshold:.18});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+function count(el){const end=+el.dataset.count;if(reduced){el.textContent=end.toLocaleString('ar-EG');return}
+const t0=performance.now(),dur=1600;(function step(t){const p=Math.min(1,(t-t0)/dur),ease=1-Math.pow(1-p,4);
+el.innerHTML=Math.round(end*ease).toLocaleString('ar-EG').split('').map(c=>'<span class="digit">'+c+'</span>').join('');
+if(p<1)requestAnimationFrame(step)})(t0)}
+// 3D tilt
+document.querySelectorAll('.tilt').forEach(c=>{c.addEventListener('pointermove',e=>{if(reduced)return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=`perspective(800px) rotateY(${x*14}deg) rotateX(${-y*14}deg) translateY(-4px)`});c.addEventListener('pointerleave',()=>c.style.transform='')});
+// magnetic buttons (desktop)
+if(matchMedia('(pointer:fine)').matches&&!reduced)document.querySelectorAll('.magnetic').forEach(b=>{b.addEventListener('pointermove',e=>{const r=b.getBoundingClientRect();b.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.18}px,${(e.clientY-r.top-r.height/2)*.28}px)`});b.addEventListener('pointerleave',()=>b.style.transform='')});
+// tabs page transition
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab,.page').forEach(x=>x.classList.remove('on'));t.classList.add('on');document.getElementById(t.dataset.p).classList.add('on')});
+// drag reorder
+let dragEl=null;const list=document.getElementById('drag');
+list.querySelectorAll('li').forEach(li=>{li.addEventListener('dragstart',()=>{dragEl=li;li.classList.add('dragging')});
+li.addEventListener('dragend',()=>{li.classList.remove('dragging');list.querySelectorAll('li').forEach(x=>x.classList.remove('over'))});
+li.addEventListener('dragover',e=>{e.preventDefault();if(li!==dragEl){li.classList.add('over');const r=li.getBoundingClientRect();list.insertBefore(dragEl,e.clientY<r.top+r.height/2?li:li.nextSibling)}});
+li.addEventListener('dragleave',()=>li.classList.remove('over'))});
+// modal + nav
+const m=document.getElementById('modal');document.getElementById('openModal').onclick=()=>m.showModal();document.getElementById('closeModal').onclick=()=>m.close();
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#nav button').forEach(x=>x.classList.remove('on'));b.classList.add('on')});
+</script></body></html>
