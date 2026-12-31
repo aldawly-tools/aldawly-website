@@ -233,7 +233,10 @@
     models.forEach(function (p) { items[p.id] = p; order.push(p.id); });
     var html;
     if (design === "2") {
-      html = '<div class="c2-list">' + models.map(row2).join("") + '</div>';
+      /* الشاشة الكبيرة بتقسم القايمة لعمودين، والموبايل بيعرضهم تحت بعض */
+      var half = Math.ceil(models.length / 2);
+      html = '<div class="c2-list">' + models.slice(0, half).map(row2).join("") + '</div>' +
+             '<div class="c2-list">' + models.slice(half).map(row2).join("") + '</div>';
     } else if (design === "3") {
       html = models.map(card3).join("");
     } else {

@@ -77,6 +77,7 @@ button{font-family:inherit}
 .c1-img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;border-radius:10px;transition:transform .5s ease}
 .c1:hover .c1-img{transform:scale(1.035)}
 .c1-brand,.c1-fav,.c1-cond{z-index:2}
+.c1-media::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 70px rgba(0,0,0,.5)}
 .c1-brand{
   position:absolute;top:10px;right:10px;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
   padding:5px 9px;border-radius:999px;font-size:9.5px;font-weight:900;letter-spacing:.5px;
@@ -174,7 +175,7 @@ button{font-family:inherit}
 
 /* ---------- شاشات أكبر ---------- */
 @media(min-width:760px){
-  .c1-media{aspect-ratio:4/5}
+  .c1-media{aspect-ratio:4/3}
   .g1{grid-template-columns:repeat(2,1fr)}
   .g3{grid-template-columns:repeat(2,1fr)}
 }
@@ -185,6 +186,7 @@ button{font-family:inherit}
   .g2{grid-template-columns:repeat(2,1fr);gap:18px}
   .g3{grid-template-columns:repeat(3,1fr);gap:18px}
   .c1-name{font-size:15px}
+  .c1-media>a{padding:6px}
   .c2{padding:12px}
   .c2-thumb{width:86px;height:86px}
 }
