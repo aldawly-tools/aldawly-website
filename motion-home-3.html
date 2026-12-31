@@ -1939,6 +1939,7 @@ function pass(){
  mbatch.sort(function(a,b){return a.top-b.top});
  mbatch.forEach(function(o,i){maskIn(o.el,Math.min(i,4)*80)});
  if(LEVEL>=2)onScroll();
+ if(LEVEL>=3&&!d.querySelector('.mt-aura'))level3();
 }
 function schedule(){if(ticking)return;ticking=true;requestAnimationFrame(pass);}
 w.addEventListener('scroll',schedule,{passive:true});
