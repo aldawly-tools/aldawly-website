@@ -396,6 +396,24 @@ body{font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
   .frow p,.feat .frow:nth-child(2) p{font-size:13.5px}
   .tile{height:50px;font-size:12px}
 }
+
+/* ===== desktop balance: content and logo share the full width ===== */
+@media(min-width:760px){
+  .screen{padding:18px clamp(24px,4vw,64px) 18px}
+  /* content column on the right, about three fifths of the width */
+  .hero,#authForm,.cta,.callnote,.feat,.dock,.foot{width:min(720px,58vw);margin-right:0;margin-left:auto}
+  /* logo plaque centred in the remaining left space, moderate size,
+     vertically centred beside the words instead of floating in a corner */
+  .brandstage{top:50%;left:clamp(24px,4vw,64px);width:min(30vw,400px);max-width:calc(38vw - 40px);
+    transform:translateY(-62%) rotate(-3deg)}
+  .logodots{bottom:-22px}
+}
+@media(min-width:1280px){
+  /* very wide screens: keep the whole group centred, no empty middle */
+  .screen{padding-inline:calc((100vw - 1180px)/2)}
+  .brandstage{left:calc((100vw - 1180px)/2)}
+  .hero,#authForm,.cta,.callnote,.feat,.dock,.foot{width:min(720px,57vw)}
+}
 </style>
 </head>
 <body>
