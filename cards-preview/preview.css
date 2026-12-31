@@ -1,0 +1,200 @@
+/* معاينات تصاميم كروت المنتجات — ملف مشترك للصفحات الثلاثة.
+   مش مربوط بأي صفحة في المتجر، ومش مستورد في أي ملف تاني. */
+:root{
+  --bg:#0a0e13;--panel:#111820;--panel2:#0d131a;--line:#1f2a35;--line2:#17212b;
+  --ink:#eef2f6;--muted:#93a1b0;--muted2:#7f8c9a;--red:#d71920;--red2:#b80f17;--green:#159a55;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg);color:var(--ink);
+  font-family:Cairo,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+img{display:block}
+a{text-decoration:none;color:inherit}
+button{font-family:inherit}
+
+/* ---------- شريط المعاينة ---------- */
+.pv-top{
+  position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;
+  padding:0 12px;height:56px;background:rgba(10,14,19,.94);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.pv-brand{display:flex;flex-direction:column;line-height:1.15;margin-inline-end:auto}
+.pv-brand b{font-size:14px;font-weight:900;letter-spacing:.2px}
+.pv-brand span{font-size:9.5px;font-weight:700;color:var(--muted2)}
+.pv-badge{
+  font-size:9.5px;font-weight:800;color:#ffd7d9;background:rgba(215,25,32,.16);
+  border:1px solid rgba(215,25,32,.42);border-radius:999px;padding:4px 8px;white-space:nowrap;
+}
+.pv-tabs{display:flex;gap:6px}
+.pv-tab{
+  width:32px;height:32px;border-radius:10px;display:grid;place-items:center;
+  border:1px solid var(--line);background:#121a23;color:#c6d0da;
+  font-size:13px;font-weight:900;cursor:pointer;
+}
+.pv-tab.is-on{background:var(--red);border-color:var(--red);color:#fff}
+
+.pv-head{padding:16px 14px 4px;max-width:1500px;margin:0 auto}
+.pv-head h1{margin:0;font-size:17px;font-weight:900;letter-spacing:.1px}
+.pv-head h1 i{
+  font-style:normal;color:#fff;background:var(--red);border-radius:7px;
+  padding:2px 8px;font-size:13px;margin-inline-end:7px;
+}
+.pv-head p{margin:7px 0 0;font-size:12px;line-height:1.75;color:var(--muted);max-width:62ch}
+.pv-wrap{max-width:1500px;margin:0 auto;padding:14px 14px 56px}
+.pv-empty{padding:40px 14px;text-align:center;font-size:13px;color:var(--muted)}
+.pv-foot{
+  max-width:1500px;margin:0 auto;padding:0 14px 30px;font-size:10.5px;
+  color:#6d7b89;line-height:1.8;text-align:center;
+}
+
+/* ---------- مشترك بين التصاميم ---------- */
+.noimg{display:grid;place-items:center;background:#0b1015}
+.noimg::after{content:"عدد الدولي";font-size:10px;font-weight:800;color:#4c5a68;letter-spacing:.4px}
+.fav{display:grid;place-items:center;cursor:pointer;padding:0;transition:background .18s,border-color .18s,transform .18s}
+.fav:active{transform:scale(.93)}
+.fav svg{width:16px;height:16px}
+.fav.is-saved{background:var(--red)!important;border-color:#e0474d!important;color:#fff!important}
+.fav.is-saved svg{fill:#fff}
+.cond{
+  font-size:9.5px;font-weight:800;padding:4px 8px;border-radius:7px;
+  background:#12351f;color:#7ee2a5;border:1px solid #1d5a33;white-space:nowrap;
+}
+
+/* ============ تصميم ١ — كارت غلاف ============ */
+.g1{display:grid;gap:14px;grid-template-columns:1fr}
+.c1{
+  position:relative;display:flex;flex-direction:column;overflow:hidden;
+  border-radius:18px;border:1px solid var(--line);
+  background:linear-gradient(180deg,#121a22,#0e151c);
+}
+.c1-media{position:relative;aspect-ratio:4/5;overflow:hidden;background:#0b1015}
+.c1-media img{width:100%;height:100%;object-fit:cover;transition:transform .55s ease}
+.c1:hover .c1-media img{transform:scale(1.045)}
+.c1-brand{
+  position:absolute;top:10px;right:10px;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  padding:5px 9px;border-radius:999px;font-size:9.5px;font-weight:900;letter-spacing:.5px;
+  background:rgba(8,12,16,.74);border:1px solid rgba(255,255,255,.09);color:#e8eef5;
+  backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);
+}
+.c1-fav{
+  position:absolute;top:10px;left:10px;width:34px;height:34px;border-radius:50%;
+  background:rgba(8,12,16,.68);border:1px solid rgba(255,255,255,.12);color:#e3ebf2;
+  backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);
+}
+.c1-cond{position:absolute;bottom:10px;right:10px}
+.c1-body{display:flex;flex-direction:column;gap:7px;padding:11px 12px 13px}
+.c1-name{
+  margin:0;font-size:14.5px;font-weight:800;line-height:1.5;color:#f3f6f9;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:43px;
+}
+.c1-cat{
+  font-size:10.5px;font-weight:700;color:var(--muted2);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.c1-price{font-size:10.5px;font-weight:800;color:#9dabb8}
+.c1-ask{
+  margin-top:3px;display:flex;align-items:center;justify-content:center;gap:7px;height:40px;
+  border-radius:12px;background:var(--green);color:#fff;font-size:12.5px;font-weight:800;
+}
+.c1-ask svg{width:15px;height:15px;flex:none}
+
+/* ============ تصميم ٢ — صف مضغوط ============ */
+.g2{display:grid;gap:14px;grid-template-columns:1fr}
+.c2-list{background:var(--panel2);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.c2{
+  display:grid;grid-template-columns:78px minmax(0,1fr) auto;gap:11px;align-items:center;
+  padding:10px 11px;border-bottom:1px solid var(--line2);
+}
+.c2:last-child{border-bottom:0}
+.c2-thumb{width:78px;height:78px;border-radius:12px;overflow:hidden;background:#0a0f14;border:1px solid #1a242f}
+.c2-thumb img{width:100%;height:100%;object-fit:cover}
+.c2-text{min-width:0;display:flex;flex-direction:column;gap:4px}
+.c2-name{
+  margin:0;font-size:13px;font-weight:800;line-height:1.45;color:#eef2f6;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.c2-meta{
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+  font-size:10px;font-weight:700;color:var(--muted2);
+}
+.c2-meta .sep{width:3px;height:3px;border-radius:50%;background:#3c4a58;flex:none}
+.c2-meta .cond{font-size:8.5px;padding:3px 6px;border-radius:6px}
+.c2-price{font-size:9.5px;font-weight:800;color:#8d9aa8}
+.c2-acts{display:flex;flex-direction:column;gap:7px;flex:none}
+.c2-btn{
+  width:36px;height:36px;border-radius:11px;border:1px solid #24303d;
+  background:#131c25;color:#c9d4de;
+}
+.c2-btn svg{width:16px;height:16px}
+.c2-btn.wa{background:var(--green);border-color:var(--green);color:#fff}
+.c2-btn.wa svg{width:17px;height:17px}
+
+/* ============ تصميم ٣ — تحريري بخط مواصفات ============ */
+.g3{display:grid;gap:14px;grid-template-columns:1fr}
+.c3{
+  display:flex;flex-direction:column;gap:9px;padding:13px;
+  border-radius:16px;border:1px solid var(--line);background:var(--panel2);
+}
+.c3-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.c3-brand{
+  font-size:9.5px;font-weight:900;letter-spacing:1.7px;color:#ff5a60;
+  text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.c3-fav{width:30px;height:30px;border-radius:50%;border:1px solid #24303d;background:#111a23;color:#cfd8e1}
+.c3-shot{
+  aspect-ratio:4/3;border-radius:12px;background:#eef1f4;padding:14px;
+  display:grid;place-items:center;overflow:hidden;
+}
+.c3-shot img{width:100%;height:100%;object-fit:contain}
+.c3-name{
+  margin:0;font-size:16px;font-weight:900;line-height:1.45;color:#f4f7fa;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.c3-spec{
+  font-size:11.5px;font-weight:600;line-height:1.65;color:#93a1b0;
+  border-top:1px solid #1a242e;padding-top:8px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.c3-price{font-size:10.5px;font-weight:800;color:#8d9aa8}
+.c3-foot{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-top:auto;padding-top:9px;border-top:1px solid #1a242e;
+}
+.c3-tags{display:flex;align-items:center;gap:6px;min-width:0}
+.c3-cat{font-size:10px;font-weight:700;color:var(--muted2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c3-ask{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:900;color:#ff5a60;white-space:nowrap}
+.c3-ask svg{width:13px;height:13px}
+
+/* ---------- شاشات أكبر ---------- */
+@media(min-width:760px){
+  .g1{grid-template-columns:repeat(2,1fr)}
+  .g3{grid-template-columns:repeat(2,1fr)}
+}
+@media(min-width:1000px){
+  .pv-head{padding-top:22px}
+  .pv-head h1{font-size:19px}
+  .g1{grid-template-columns:repeat(3,1fr);gap:18px}
+  .g2{grid-template-columns:repeat(2,1fr);gap:18px}
+  .g3{grid-template-columns:repeat(3,1fr);gap:18px}
+  .c1-name{font-size:15px}
+  .c2{padding:12px}
+  .c2-thumb{width:86px;height:86px}
+}
+@media(min-width:1280px){
+  .g3{grid-template-columns:repeat(4,1fr)}
+}
+@media(prefers-reduced-motion:reduce){
+  .c1-media img{transition:none}
+}
+/* روابط تغلّف الصور أو الأسماء */
+.c1-media a{display:block;width:100%;height:100%}
+.c1-name a,.c2-name a,.c3-name a{color:inherit}
+.c2-thumb{display:block}
+.c3-shot{display:grid}
+.c3-shot img{pointer-events:none}
+.c2-meta b{font-weight:900;color:#b7c2cd}
+.noimg{width:100%;height:100%;min-height:120px}
