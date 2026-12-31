@@ -316,6 +316,14 @@ function setMode(next){
   $('passwordWrap').classList.toggle('hidden',forgot);
   $('loginOptions').classList.toggle('hidden',mode!=='login');
   $('idLabel').textContent=signup?'البريد الإلكتروني':'رقم الموبايل أو البريد';
+  /* رقم الموبايل اللي اتكتب في تاب الدخول مينفعش يفضل في خانة البريد */
+  var typed=(idEl.value||'').trim();
+  if(signup&&typed&&/^[+\d][\d\s()-]{6,}$/.test(typed)){
+    if(!(phoneEl.value||'').trim())phoneEl.value=typed;
+    idEl.value='';
+  }else if(mode==='login'&&!(idEl.value||'').trim()&&(phoneEl.value||'').trim()){
+    idEl.value=phoneEl.value.trim();
+  }
   idEl.placeholder=signup?'name@email.com':'01xxxxxxxxx أو name@email.com';
   idEl.autocomplete=signup?'email':'username';idEl.inputMode=signup?'email':'text';
   $('authTitle').textContent=signup?'إنشاء حساب':forgot?'نسيت كلمة السر؟':'تسجيل الدخول';

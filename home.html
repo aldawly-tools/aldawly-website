@@ -541,7 +541,7 @@ function waLink(text){return 'https://wa.me/'+WA+'?text='+encodeURIComponent(tex
 const countAr=(n,one,two,few,many)=>n===1?one:n===2?two:(n>=3&&n<=10?few:many);
 const toolsAr=n=>n===1?'أداة واحدة':n===2?'أداتين':n+' '+countAr(n,'أداة','أداتين','أدوات','أداة');
 const prodsAr=n=>n===1?'منتج واحد':n===2?'منتجان':n+' '+countAr(n,'منتج','منتجان','منتجات','منتجًا');
-const toolsOriginalAr=n=>n===1?'أداة واحدة أصلية':n===2?'أداتان أصليتان':toolsAr(n)+' أصلية';
+const toolsOriginalAr=n=>n===0?'مفيش نتايج مطابقة':n===1?'أداة واحدة أصلية':n===2?'أداتان أصليتان':toolsAr(n)+' أصلية';
 const piecesAr=n=>n===1?'قطعة واحدة':n===2?'قطعتان':n+' '+countAr(n,'قطعة','قطعتان','قطع','قطعة');
 const priceNum=v=>{const t=String(v??'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).trim();if(/\d\s*[-–—]\s*\d/.test(t))return null;const m=t.match(/\d[\d,]*(?:\.\d+)?/);if(!m)return null;const n=parseFloat(m[0].replace(/,/g,''));return isFinite(n)&&n>0?n:null};
 const fmtEGP=n=>'EGP '+Math.round(n).toLocaleString('en-US');
@@ -734,7 +734,7 @@ function weeklyOffers(n){if(!P.length)return[];const key=offerEnd().toDateString
  offerCache=out;offerIds=new Set(out.map(p=>p.id));return out.slice(0,n||8)}
 function cdParts(){let ms=Math.max(0,offerEnd()-new Date());const d=Math.floor(ms/864e5);ms%=864e5;
  const h=Math.floor(ms/36e5);ms%=36e5;const m=Math.floor(ms/6e4);ms%=6e4;const sec=Math.floor(ms/1e3);return[d,h,m,sec]}
-const offerEndText=()=>{try{return offerEnd().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})}catch(e){return ''}};
+const offerEndText=()=>{try{return offerEnd().toLocaleDateString('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'long'})}catch(e){return ''}};
 function dayOffer(){const list=P.filter(p=>p.offerSlot==='day'&&(!p.offerEndsAt||Date.parse(p.offerEndsAt)>Date.now()));if(!list.length)return'';
  return `<div class="secHead rv"><div><span class="kicker"><i></i>النهاردة بس</span><h2>عرض <em>اليوم</em></h2></div><a class="more" href="#/offers">كل العروض ←</a></div><section class="pgrid">${list.map(p=>pcard(p,true)).join('')}</section>`}
 function dayOfferList(){return P.filter(p=>p.offerSlot==='day'&&(!p.offerEndsAt||Date.parse(p.offerEndsAt)>Date.now()))}
