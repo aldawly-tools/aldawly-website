@@ -5,6 +5,14 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 
+<script>/* preview gate: same cart rule, stay inside preview */
+(function(){var state='unknown',waiting=[],checking=false;
+function profile(){try{var c=JSON.parse(localStorage.getItem('dawly-customer-profile')||'null');return c&&(c.name||c.phone||c.email)?c:null}catch(_){return null}}
+function settle(ok){state=ok?'in':'out';var list=waiting;waiting=[];list.forEach(function(f){try{f(ok)}catch(_){}})}
+function verify(){if(checking)return;checking=true;fetch('/api/customer-auth/me',{credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'}}).then(function(r){return r.ok?r.json():{customer:null}}).then(function(d){settle(!!(d&&d.customer))}).catch(function(){settle(!!profile())})}
+window.AldawlyGate={signedIn:function(){return state==='in'},ensureSignedIn:function(next,reason){return new Promise(function(resolve){if(state==='in')return resolve(true);var done=function(ok){if(ok)return resolve(true);try{sessionStorage.setItem('aldawly-entered','1')}catch(_){}location.href='/complete-entry-preview.html?v=full3&next='+encodeURIComponent('complete-preview.html?v=full3#/cart')+'&reason=cart';resolve(false)};if(state==='out')return done(false);waiting.push(done);verify()})}};
+verify();})();
+</script>
 <script id="aldawly-welcome-first">/* صفحة البداية «الدولي أهلاً بيك» هي أول صفحة على طول: الدخول المباشر على الرئيسية
    من غير ما يعدّي عليها (أو على تسجيل الدخول) في نفس الزيارة يرجع لها الأول.
    روابط المنتجات والأقسام المباشرة (#/product/… وغيرها) تفضل شغالة زي ما هي. */
@@ -21,12 +29,10 @@
 <style id="aldawly-nocopy-style">html,body,body *:not(input):not(textarea):not(select):not([contenteditable="true"]):not(.numInline):not(.num){-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}input,textarea,select,[contenteditable="true"],.numInline,.payCard .num,.spec span{-webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default!important}img,a{-webkit-user-drag:none!important;user-drag:none!important}</style>
 <script id="aldawly-nocopy">(function(){var allow=function(t){return !!(t&&t.closest&&t.closest('input,textarea,select,[contenteditable="true"],.numInline,.payCard .num,.spec span'))};var note=function(){try{toast('النسخ مش متاح من الموقع 🔒')}catch(_){}};var block=function(e){if(allow(e.target))return;e.preventDefault();e.stopPropagation();if(e.clipboardData){try{e.clipboardData.setData('text/plain','')}catch(_){}}if(e.type==='copy'||e.type==='cut'||e.type==='contextmenu')note();return false};['copy','cut','contextmenu','selectstart','dragstart'].forEach(function(ev){document.addEventListener(ev,block,true);window.addEventListener(ev,block,true)});document.oncopy=block;document.oncut=block;document.oncontextmenu=block;document.onselectstart=block;document.ondragstart=block;document.addEventListener('keydown',function(e){if(allow(e.target))return;var k=(e.key||'').toLowerCase();if((e.ctrlKey||e.metaKey)&&['c','x','a'].indexOf(k)>-1){e.preventDefault();e.stopPropagation();note()}},true);document.addEventListener('selectionchange',function(){var s=window.getSelection&&window.getSelection();if(s&&s.rangeCount&&!s.isCollapsed&&!allow(s.anchorNode&&s.anchorNode.parentElement)){try{s.removeAllRanges()}catch(_){}}});var lockImgs=function(){document.querySelectorAll('img:not([draggable="false"])').forEach(function(i){i.draggable=false;i.setAttribute('draggable','false')})};document.addEventListener('DOMContentLoaded',lockImgs);new MutationObserver(lockImgs).observe(document.documentElement,{childList:true,subtree:true})})();</script>
 
-<link rel="canonical" href="https://aldawly.dpdns.org/home.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="الدولي — عدد أصلية ومستوردة">
 <meta property="og:title" content="الدولي — عدد أصلية ومستوردة">
 <meta property="og:description" content="عدد أصلية ومستوردة من أكبر الماركات الألمانية، والشحن لكل محافظات مصر.">
-<meta property="og:url" content="https://aldawly.dpdns.org/home.html">
 <meta property="og:image" content="https://aldawly.dpdns.org/assets/store-hero.png">
 <title>الدولي — عدد أصلية ومستوردة</title>
 <meta name="description" content="الدولي — عدد أصلية ومستوردة: أطقم جاهزة حسب الحرفة، عروض أسبوعية، وأكتر من 240 أداة أصلية من WÜRTH وWERA وKNIPEX وHAZET وBOSCH. الشحن لكل محافظات مصر.">
@@ -631,7 +637,7 @@ function marquee(){const make=hide=>brands().map(([b])=>{const logo=brandLogo(b)
  return `<div class="marquee autoMove" data-auto aria-label="الماركات المتحركة"><div class="mtrack autoTrackRaw">${make(false)}${make(true)}</div></div>${ctlBar('الماركات')}`}
 function footer(){return `<footer class="foot"><div class="bigName" dir="ltr">ALDAWLY.</div>
  <p>الدولي للعدد الأصلية، عدد أصلية ومستوردة من ماركات عالمية.<br>شحن لكل محافظات مصر، والدفع متاح بطرق سهلة ومريحة.<br>واتساب للطلب والاستفسار، والرقم التاني للاتصال.</p>
- <nav class="footLinks"><a href="#/">الرئيسية</a><a href="#/products">المنتجات</a><a href="#/offers">عروض الأسبوع</a><a href="#/brands">الماركات</a><a href="#/account">حسابي</a><a href="#/categories">الأقسام</a><a href="/advisor">الدعم الفني</a><a href="#/contact">تواصل معنا</a><a href="#/about">عن الدولي</a><a href="/install.html">تثبيت التطبيق</a><a href="/complete-entry-preview.html?v=full2">الدخول للإدارة</a><a href="https://www.facebook.com/wurth.tools" target="_blank" rel="noopener">فيسبوك</a><a href="https://youtube.com/@mahmoudwurthgerman" target="_blank" rel="noopener">يوتيوب</a></nav>
+ <nav class="footLinks"><a href="#/">الرئيسية</a><a href="#/products">المنتجات</a><a href="#/offers">عروض الأسبوع</a><a href="#/brands">الماركات</a><a href="#/account">حسابي</a><a href="#/categories">الأقسام</a><a href="/advisor">الدعم الفني</a><a href="#/contact">تواصل معنا</a><a href="#/about">عن الدولي</a><a href="/install.html">تثبيت التطبيق</a><a href="/door.html">الدخول للإدارة</a><a href="https://www.facebook.com/wurth.tools" target="_blank" rel="noopener">فيسبوك</a><a href="https://youtube.com/@mahmoudwurthgerman" target="_blank" rel="noopener">يوتيوب</a></nav>
  <div class="heroBtns" style="justify-content:center"><a class="btn green" target="_blank" rel="noopener" href="${waLink('أهلاً الدولي، عاوز أستفسر عن منتج')}">واتساب للطلب والاستفسار <span class="numInline">01024787222</span></a>
  <a class="btn" href="tel:+201002878301">اتصال <span class="numInline">01002878301</span></a></div></footer>`}
 function syncProductsHash(){const pr=new URLSearchParams();if(curCat)pr.set('cat',curCat);if(curBrand)pr.set('brand',curBrand);if(query)pr.set('q',query);if(sortBy&&sortBy!=='featured')pr.set('sort',sortBy);
@@ -1141,12 +1147,12 @@ function cartPage(){const items=cartItems();
 function account(){const name=profile&&profile.name?String(profile.name).trim():'';
  app.innerHTML=`<span class="kicker"><i></i>حسابك عند الدولي</span>
  <h1>${name?'أهلاً، <em>'+esc(name)+'</em>':'أهلاً بيك في <em>الدولي</em>'}</h1>
- <p class="sub">${name?'انت مسجّل دخولك، وطلباتك محفوظة عندنا.':'اعمل حساب أو سجل دخولك عشان طلباتك تبقى محفوظة عندنا. الزر هيفتح صفحة حساب الدولي الحقيقية.'}</p><div style="height:26px"></div>
+ <p class="sub">${name?'انت مسجّل دخولك، وطلباتك محفوظة عندنا.':'اعمل حساب أو سجل دخولك عشان طلباتك تبقى محفوظة عندنا. '}</p><div style="height:26px"></div>
  <section class="serv accountGrid">
-  ${name?`<a class="scard" href="/complete-entry-preview.html?v=full2"><span class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg></span><h3>حسابي وطلباتي</h3><p>شوف حسابك وطلباتك عند الدولي.</p></a>
+  ${name?`<a class="scard" href="/complete-entry-preview.html?v=full3"><span class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg></span><h3>حسابي وطلباتي</h3><p>شوف حسابك وطلباتك عند الدولي.</p></a>
   <a class="scard" href="#/products"><span class="icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg></span><h3>كمّل تسوق</h3><p>شوف منتجات الدولي الأصلية.</p></a>`
-  :`<a class="scard" href="/complete-entry-preview.html?v=full2&mode=signup"><span class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg></span><h3>إنشاء حساب</h3><p>حساب جديد برقم موبايلك في دقيقة.</p></a>
-  <a class="scard" href="/complete-entry-preview.html?v=full2"><span class="icon"><svg viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 8l4 4-4 4M14 12H3"/></svg></span><h3>تسجيل الدخول</h3><p>لو عندك حساب، ادخل برقم الموبايل أو البريد.</p></a>`}
+  :`<a class="scard" href="/complete-entry-preview.html?v=full3&mode=signup"><span class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg></span><h3>إنشاء حساب</h3><p>حساب جديد برقم موبايلك في دقيقة.</p></a>
+  <a class="scard" href="/complete-entry-preview.html?v=full3"><span class="icon"><svg viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 8l4 4-4 4M14 12H3"/></svg></span><h3>تسجيل الدخول</h3><p>لو عندك حساب، ادخل برقم الموبايل أو البريد.</p></a>`}
  </section>${footer()}`}
 
 const NAV=[['home','الرئيسية','#/'],['brands','الماركات','#/brands'],['products','المنتجات','#/products'],['categories','الأقسام','#/categories',null,1],['advisor','الدعم الفني','/advisor',null,1],['contact','تواصل معنا','#/contact',null,1],['about','عن الدولي','#/about',null,1],['offers','عروض الأسبوع','#/offers','العروض'],['favorites','المفضلة','#/favorites'],['cart','السلة','#/cart'],['account','حسابي','#/account']];
@@ -1821,12 +1827,12 @@ html,body{overflow-x:clip}
  .all .arrow{width:46px;height:46px}
 }
 </style>
-<script src="/motion.js?v=motion1" defer></script><script src="/assets/ui-motion.js?v=uim2" defer></script><div id="pvtag">معاينة كاملة — نفس الشكل الحالي + حركة أقوى · <a href="/complete-entry-preview.html?v=full2">صفحة الدخول</a></div>
+<script src="/motion.js?v=motion1" defer></script><script src="/assets/ui-motion.js?v=uim2" defer></script><div id="pvtag">معاينة كاملة — نفس الشكل الحالي + حركة أقوى · <a href="/complete-entry-preview.html?v=full3">صفحة الدخول</a></div>
 <!-- complete preview: current shape unchanged, strongest motion layer only -->
 <style>
-#pvtag{position:fixed;top:8px;left:8px;z-index:9999;max-width:calc(100vw - 16px);background:#111c;color:#fff;border:1px solid #fff4;border-radius:999px;padding:5px 14px;font:700 12px Tahoma;backdrop-filter:blur(10px)}
+#pvtag{position:fixed;top:calc(8px + env(safe-area-inset-top));left:8px;z-index:9999;max-width:calc(100vw - 16px);background:#111c;color:#fff;border:1px solid #fff4;border-radius:999px;padding:5px 14px;font:700 12px Tahoma;backdrop-filter:blur(10px)}
 #pvtag a{color:#ffd166}
-#pvstars{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.38}
+#pvstars{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.38}
 #pvwipe{position:fixed;inset:0;z-index:9998;pointer-events:none;background:linear-gradient(115deg,transparent 30%,#e3061355 50%,transparent 70%);transform:translateX(110%)}
 #pvwipe.go{animation:pvwipe .8s cubic-bezier(.22,1,.36,1)}
 @keyframes pvwipe{to{transform:translateX(-110%)}}
@@ -1859,7 +1865,7 @@ document.addEventListener('pointermove',e=>{const el=e.target.closest('.pvtilt')
 const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
 el.style.transform='perspective(900px) rotateY('+(x*10)+'deg) rotateX('+(-y*8)+'deg) translateY(-4px) scale(1.02)';
 el.style.boxShadow='0 24px 50px rgba(227,6,19,.22)'},{passive:true});
-document.addEventListener('pointerout',e=>{const el=e.target.closest('.pvtilt');if(el){el.style.transform='';el.style.boxShadow=''}},{passive:true});
+document.addEventListener('pointerout',e=>{const el=e.target.closest('.pvtilt');if(el&&!el.contains(e.relatedTarget)){el.style.transform='';el.style.boxShadow=''}},{passive:true});
 // section transition + reveal on hash change
 const wipe=document.getElementById('pvwipe');
 addEventListener('hashchange',()=>{if(reduced)return;wipe.classList.remove('go');void wipe.offsetWidth;wipe.classList.add('go');
