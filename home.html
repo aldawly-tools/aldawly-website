@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script src="/auth-gate.js?v=loginreq1"></script>
+<script src="/auth-gate.js?v=guest1"></script>
 <script id="aldawly-welcome-first">/* صفحة البداية «الدولي أهلاً بيك» هي أول صفحة على طول: الدخول المباشر على الرئيسية
    من غير ما يعدّي عليها (أو على تسجيل الدخول) في نفس الزيارة يرجع لها الأول.
    روابط المنتجات والأقسام المباشرة (#/product/… وغيرها) تفضل شغالة زي ما هي. */
@@ -981,7 +981,8 @@ function customerValid(mark){readCustomer();let ok=true;
   if(err&&mark)err.classList.toggle('show',!good);
   if(!good)ok=false});
  return ok}
-window.checkoutGo=step=>{if(step===3&&!customerValid(true)){toast('كمّل الاسم ورقم موبايل صحيح والعنوان');return}
+window.checkoutGo=step=>{if(step>=2&&window.AldawlyGate&&!window.AldawlyGate.signedIn()){window.AldawlyGate.ensureSignedIn('home.html#/cart');toast('سجّل دخولك الأول عشان تكمّل الطلب');return}
+ if(step===3&&!customerValid(true)){toast('كمّل الاسم ورقم موبايل صحيح والعنوان');return}
  readCustomer();checkoutStep=step;cartPage();reveal();window.scrollTo({top:0})};
 window.selectPay=m=>{readCustomer();if(m!==payMethod){proofFile=null;if(proofUrl)URL.revokeObjectURL(proofUrl);proofUrl='';pendingOrder=null}payMethod=m;cartPage();reveal()};
 window.copyNum=async num=>{try{await navigator.clipboard.writeText(num);toast('اتنسخ الرقم '+num+' ✓')}catch(e){toast('الرقم: '+num)}};
@@ -1024,6 +1025,7 @@ async function combinedOrderImage(items){const proof=await loadImg(proofUrl);
  return new Promise(res=>c.toBlob(res,'image/jpeg',.92))}
 let sending=false;window.confirmOrder=async()=>{if(sending)return;const items=cartItems();if(!items.length)return;sending=true;const cbtn=document.querySelector('[data-confirm-order]');if(cbtn){cbtn.disabled=true;cbtn.textContent='بيتبعت…'}try{await confirmOrderInner(items)}finally{sending=false;const b=document.querySelector('[data-confirm-order]');if(b){b.disabled=!proofFile;b.textContent='تأكيد الطلب وإرساله واتساب'}}};
 async function confirmOrderInner(items){
+ if(window.AldawlyGate&&!window.AldawlyGate.signedIn()){await window.AldawlyGate.ensureSignedIn('home.html#/cart');return}
  if(!customerValid(true)){checkoutStep=2;cartPage();reveal();toast('كمّل بياناتك الأول');return}
  if(!proofFile){toast('ضيف صورة تحويل المقدم الأول');return}
  if(!pendingOrder)pendingOrder={number:'DW-'+String(Date.now()).slice(-6)+String(Math.floor(Math.random()*100)).padStart(2,'0'),recorded:null};

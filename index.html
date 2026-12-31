@@ -127,6 +127,49 @@ input{font:inherit;color:inherit}
  .dock a.on{background:linear-gradient(135deg,var(--red),var(--red2));color:#fff}
  .dock svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 }
+
+/* --- desktop entry: fit the viewport exactly, no vertical scroll --- */
+@media(min-width:901px){
+ html{height:100%}
+ body{min-height:100svh;display:flex;flex-direction:column}
+ .top{flex:none}
+ .topin{padding:clamp(5px,1.4vh,11px) 20px}
+ .logo{font-size:clamp(20px,3.4vh,28px)}
+ .logo small{font-size:clamp(8.5px,1.2vh,10px);margin-top:clamp(2px,.4vh,3px)}
+ .foot{flex:none;padding:0 0 clamp(1px,.9vh,12px);font-size:clamp(10px,1.15vh,12px)}
+ .sheetWrap{flex:1 0 auto;min-height:0;padding:clamp(1px,1.1vh,14px) 20px;gap:clamp(1px,.9vh,10px);justify-content:center}
+ .sheetWrap>*{flex:none}
+ .headline .kicker{padding:clamp(2px,.85vh,8px) clamp(10px,1vw,14px);font-size:clamp(10.5px,1.3vh,12.5px)}
+ .headline h1{margin:clamp(1px,.8vh,10px) 0 clamp(1px,.5vh,6px);font-size:clamp(16px,2.9vh,32px)}
+ .headline p{font-size:clamp(10.6px,1.5vh,14.5px);line-height:1.45}
+ .sheetWrap .panel{padding:clamp(8px,2vh,20px) clamp(20px,3vw,36px) clamp(5px,1.4vh,14px)}
+ .sheetWrap .panel h2{font-size:clamp(16px,2.5vh,25px);margin-bottom:clamp(2px,.5vh,4px)}
+ .sheetWrap .panel .sub{font-size:clamp(10.5px,1.5vh,14.5px);margin-bottom:clamp(4px,1.4vh,14px);line-height:1.55}
+ .sheetWrap .panel .mode-switch{padding:clamp(1px,.5vh,5px);margin-bottom:clamp(5px,1.4vh,14px)}
+ .sheetWrap .panel .mode-switch button{padding:clamp(6px,1.15vh,12px) 10px;font-size:clamp(13px,1.6vh,15px)}
+ .sheetWrap .panel .flabel{font-size:clamp(11px,1.35vh,13px);margin-bottom:clamp(1px,.7vh,7px)}
+ .sheetWrap .panel .field{margin-bottom:clamp(3px,1.1vh,11px)}
+ .sheetWrap .panel .field input{height:clamp(38px,6.1vh,54px);font-size:clamp(14.5px,1.7vh,16.5px)}
+ .sheetWrap .panel .row{margin:0 0 clamp(5px,1.2vh,12px)}
+ .sheetWrap .panel .submit{height:clamp(38px,6.2vh,56px);font-size:clamp(14.5px,1.75vh,17px)}
+ .sheetWrap .panel .links{margin-top:clamp(4px,1.4vh,14px);font-size:clamp(12px,1.45vh,14px)}
+ .sheetWrap .panel .msg{margin:clamp(2px,.9vh,12px) 2px 0}
+ .guestBig{height:clamp(36px,6vh,54px);font-size:clamp(13.5px,1.7vh,16.5px)}
+ .feat span{padding:clamp(1px,.8vh,8px) clamp(9px,.9vw,13px);font-size:clamp(10.5px,1.3vh,12.5px)}
+ .help{font-size:clamp(11px,1.35vh,13.5px);gap:clamp(6px,.8vw,12px)}
+}
+
+@media(min-width:901px) and (max-height:619px){
+ .sheetWrap{gap:1px}
+ .headline .kicker{padding:1px clamp(10px,1vw,14px)}
+ .headline h1{margin:0 0 1px}
+ .sheetWrap .panel{padding:6px clamp(20px,3vw,36px) 4px}
+ .sheetWrap .panel .sub{margin-bottom:3px}
+ .sheetWrap .panel .mode-switch{margin-bottom:4px}
+ .sheetWrap .panel .field input{height:36px}
+ .sheetWrap .panel .submit{height:36px}
+ .guestBig{height:34px}
+}
 </style>
 <script>(function(){var block=function(e){e.preventDefault();e.stopPropagation();return false};["copy","cut","contextmenu","selectstart","dragstart"].forEach(function(ev){document.addEventListener(ev,block,true);window.addEventListener(ev,block,true)});document.addEventListener("keydown",function(e){var k=(e.key||"").toLowerCase();if((e.ctrlKey||e.metaKey)&&["c","x","a"].indexOf(k)>-1){e.preventDefault();e.stopPropagation()}},true);document.addEventListener("selectionchange",function(){var sel=window.getSelection&&window.getSelection();if(sel&&sel.rangeCount&&!sel.isCollapsed){try{sel.removeAllRanges()}catch(_){}}})})();</script>
 </head>
