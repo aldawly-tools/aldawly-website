@@ -494,10 +494,10 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const norm=s=>String(s||'').toLowerCase().replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/ü/g,'u').replace(/ä/g,'a').replace(/ö/g,'o').replace(/ß/g,'ss').replace(/[\u064B-\u0652\u0640]/g,'').trim();
 const CATS=[
  {key:'العدد اليدوية',name:'العدد اليدوية',img:'https://images.pexels.com/photos/162553/keys-workshop-mechanic-tools-162553.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',desc:'مفاتيح وبنسات ومفكات وطقم لقم من أكبر الماركات العالمية الأصلية.',bg:'linear-gradient(155deg,#fff1f2,#ffe0e3 72%)',glow:'#e30613',icon:'<path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7z"/>'},
- {key:'مستلزمات العدد والورش',name:'مستلزمات العدد والورش',img:'https://images.pexels.com/photos/4480461/pexels-photo-4480461.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=627&w=1200',desc:'شنط وعربات ومستلزمات تنظيم وشغل للورشة.',bg:'linear-gradient(155deg,#e6f7f9,#c9edf1 72%)',glow:'#1d93a5',icon:'<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V6a3 3 0 0 1 3-3h0a3 3 0 0 1 3 3v2M3 13h18"/>'},
- {key:'أدوات القياس',name:'أدوات القياس',img:'https://images.pexels.com/photos/7778196/pexels-photo-7778196.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940',desc:'متر ليزر وبوكليز وقياس دقيق.',bg:'linear-gradient(155deg,#f0ebff,#ddd2ff 72%)',glow:'#7c5cff',icon:'<rect x="3" y="9" width="18" height="6" rx="1"/><path d="M7 9v3M11 9v3M15 9v3M19 9v3"/>'},
- {key:'العدد الهوائية',name:'العدد الهوائية',img:'https://images.pexels.com/photos/32391495/pexels-photo-32391495.jpeg?auto=compress&cs=tinysrgb&dpr=1&w=500',desc:'دباسات ومسدسات برشام وإمباكت وصنفرة بالهواء.',bg:'linear-gradient(155deg,#fff4e0,#ffe3b3 72%)',glow:'#ff9f2e',icon:'<path d="M4 14c4-1 5-4 9-4h7M4 18c5-1 6-4 11-4h5M6 10c3 0 4-2 7-2"/>'},
  {key:'العدد الكهربائية',name:'العدد الكهربائية',img:'https://images.pexels.com/photos/3877525/pexels-photo-3877525.jpeg?auto=compress&cs=tinysrgb&h=627&fit=crop&w=1200',desc:'مناشير وصنفرة ومعدات كهربائية للورشة والموقع.',bg:'linear-gradient(155deg,#ffeaf4,#ffd0e6 72%)',glow:'#e83e8c',icon:'<path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/>'},
+ {key:'العدد الهوائية',name:'العدد الهوائية',img:'https://images.pexels.com/photos/32391495/pexels-photo-32391495.jpeg?auto=compress&cs=tinysrgb&dpr=1&w=500',desc:'دباسات ومسدسات برشام وإمباكت وصنفرة بالهواء.',bg:'linear-gradient(155deg,#fff4e0,#ffe3b3 72%)',glow:'#ff9f2e',icon:'<path d="M4 14c4-1 5-4 9-4h7M4 18c5-1 6-4 11-4h5M6 10c3 0 4-2 7-2"/>'},
+ {key:'أدوات القياس',name:'أدوات القياس',img:'https://images.pexels.com/photos/7778196/pexels-photo-7778196.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940',desc:'متر ليزر وبوكليز وقياس دقيق.',bg:'linear-gradient(155deg,#f0ebff,#ddd2ff 72%)',glow:'#7c5cff',icon:'<rect x="3" y="9" width="18" height="6" rx="1"/><path d="M7 9v3M11 9v3M15 9v3M19 9v3"/>'},
+ {key:'مستلزمات العدد والورش',name:'مستلزمات العدد والورش',img:'https://images.pexels.com/photos/4480461/pexels-photo-4480461.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=627&w=1200',desc:'شنط وعربات ومستلزمات تنظيم وشغل للورشة.',bg:'linear-gradient(155deg,#e6f7f9,#c9edf1 72%)',glow:'#1d93a5',icon:'<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V6a3 3 0 0 1 3-3h0a3 3 0 0 1 3 3v2M3 13h18"/>'},
  {key:'السلامة المهنية',name:'السلامة المهنية',img:'https://images.pexels.com/photos/8960987/pexels-photo-8960987.jpeg?auto=compress&cs=tinysrgb&h=627&fit=crop&w=1200',desc:'نظارات وسماعات ومعدات حماية لشغل آمن.',bg:'linear-gradient(155deg,#e7f8ee,#c6f0d8 72%)',glow:'#2ecc71',icon:'<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/>'}
 ];
 const GLOWS=['#e30613','#1d93a5','#7c5cff','#ff9f2e','#e83e8c','#2ecc71','#3d8bff','#ffb703'];
@@ -1106,7 +1106,8 @@ function reveal(){const els=document.querySelectorAll('.rv:not(.in)');
  observer=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');observer.unobserve(e.target)}}),{threshold:.06});
  els.forEach(el=>observer.observe(el))}
 function renderNav(cur){const name=profile&&profile.name?String(profile.name).trim():'';
- $('#nav').innerHTML=NAV.filter(([k])=>k!=='favorites'&&k!=='cart').map(([k,n,u])=>`<a href="${u}" class="${cur===k?'on':''}${k==='account'?' acctNav':''}"${k==='account'&&name?` title="${esc(name)}"`:''}>${k==='account'&&name?'👤 '+esc(name):n}</a>`).join('');
+ const TOPORDER=['home','products','brands','categories','offers','advisor','contact','about','account'];
+ $('#nav').innerHTML=NAV.filter(([k])=>k!=='favorites'&&k!=='cart').slice().sort((a,b)=>TOPORDER.indexOf(a[0])-TOPORDER.indexOf(b[0])).map(([k,n,u])=>`<a href="${u}" class="${cur===k?'on':''}${k==='account'?' acctNav':''}"${k==='account'&&name?` title="${esc(name)}"`:''}>${k==='account'&&name?'👤 '+esc(name):n}</a>`).join('');
  $('#bottomNav').innerHTML=NAV.filter(([k,,,,desk])=>k!=='favorites'&&!desk).map(([k,n,u,short])=>`<a href="${u}" class="${cur===k?'on':''}"><svg viewBox="0 0 24 24">${BICON[k]}</svg>${short||n}${k==='cart'?'<b id="bCart" hidden>0</b>':''}</a>`).join('');
  badges()}
 const KITS=[
@@ -1725,6 +1726,46 @@ h1{line-height:1.35}
  .catCard h3{line-height:1.5}
  .pname{line-height:1.6;min-height:44px}
  .secHead h2{line-height:1.45}
+}
+</style>
+<style id="aldawly-categories-order">
+/* Categories page order (Mahmoud 2026-12-31 «الترتيب بقا»): top bar fits
+   with the logo visible, category cards in a clean grid with the name
+   first, the words under it and the tool count last, nothing clipped
+   or stuck together, on desktop and mobile. Bottom card bar unchanged. */
+html,body{overflow-x:clip}
+.topin{max-width:1320px}
+.logo{flex:none}
+.nav{flex:1 1 auto;min-width:0;justify-content:center;flex-wrap:nowrap}
+.nav a{flex:none}
+.acts{flex:none}
+@media(min-width:901px) and (max-width:1240px){
+ .topin{gap:8px;padding-inline:14px}
+ .logo{font-size:24px}
+ .nav a{font-size:13px;padding:9px 7px}
+ .nav a.acctNav{max-width:130px}
+ .act{width:40px;height:40px}
+}
+#app>.secHead:first-child{margin-top:14px}
+.secHead,.grid,.all{max-width:100%}
+.grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card.catCard{min-width:0}
+.catCard .catTop{align-items:center}
+.catBody{width:100%;justify-content:flex-end}
+.catCard h3{font-size:25px;font-weight:950}
+.catCard p{font-size:14px;max-width:34ch}
+.catCard .count{align-self:flex-start;white-space:nowrap}
+.all{min-height:0}
+.all>div{min-width:0}
+@media(max-width:900px){
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:640px){
+ .catCard h3{font-size:18px}
+ .catCard .count{font-size:11.5px;padding:5px 10px}
+ .all{padding:20px}
+ .all b{font-size:20px}
+ .all .arrow{width:46px;height:46px}
 }
 </style>
 <script src="/motion.js?v=motion1" defer></script></body>
