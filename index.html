@@ -338,6 +338,64 @@ body{font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
   #authForm{margin-top:16px;padding:20px 22px 17px}
   .brandstage{top:18%}
 }
+
+
+/* ===== compact page: smaller logo, words spread, smaller overall size ===== */
+.screen{max-width:460px;padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+.brandstage{width:32%;left:2%}
+.hero{margin-top:8px}
+.hero .name{font-size:38px}
+.hero h2{font-size:29px;margin-top:6px}
+.swoosh{width:145px;height:11px;margin-top:5px}
+.hero p{max-width:none;font-size:13px;line-height:1.75;margin-top:7px}
+#authForm{margin-top:10px;padding:15px 16px 13px;border-radius:18px}
+#authForm h2{font-size:19px}
+#authForm .sub{font-size:11.5px;margin-top:3px}
+#authForm .mode-switch{margin-top:9px}
+#authForm .mode-switch button{height:36px;font-size:12.5px}
+#authForm .flabel{font-size:11.5px;margin:9px 0 4px}
+#authForm .field input{height:46px;font-size:13.5px;padding:0 13px;border-radius:12px}
+#authForm .row{margin-top:10px}
+#authForm .submit{margin-top:12px;height:48px;font-size:14px}
+#authForm .links{margin-top:10px}
+.cta{margin-top:9px;gap:8px}
+.btn{height:48px;font-size:13.5px}
+.callnote{margin-top:6px;font-size:11px}
+.feat{margin-top:6px}
+.frow{padding:8px 0 9px}
+.frow h3{font-size:15.5px}
+.feat .frow:nth-child(2) h3{font-size:17px}
+.frow p,.feat .frow:nth-child(2) p{font-size:12px;line-height:1.65}
+.pay .num{font-size:34px}
+.chip{margin-top:8px;padding:7px 13px;font-size:11.5px}
+.dock{margin-top:9px;gap:7px}
+.tile{height:54px;font-size:10.5px;border-radius:15px}
+.foot{margin-top:6px;font-size:10px}
+.ic,.back{width:38px;height:38px}
+@media(max-width:759px){
+  .brandstage{top:62px;left:14px;width:30%;max-width:118px}
+  .logodots{bottom:-15px}
+  .hero{padding-top:4px}
+}
+@media(min-width:760px){
+  .screen{max-width:none;padding:18px clamp(24px,4.5vw,72px) 18px}
+  .brandstage{top:19%;left:clamp(24px,3vw,56px);width:min(16vw,240px);max-width:calc(27vw - 36px)}
+  .hero,#authForm,.cta,.callnote,.feat,.dock,.foot{width:min(700px,61vw)}
+  .hero{margin-top:10px}
+  .hero .name{font-size:48px}
+  .hero h2{font-size:36px;margin-top:8px}
+  .swoosh{width:180px;height:13px}
+  .hero p{font-size:14.5px;line-height:1.85;max-width:none}
+  #authForm{margin-top:12px;padding:18px 22px 15px}
+  #authForm h2{font-size:21px}
+  #authForm .field input{height:48px}
+  .btn{height:52px;font-size:15px}
+  .frow{padding:10px 0 11px}
+  .frow h3{font-size:18px}
+  .feat .frow:nth-child(2) h3{font-size:20px}
+  .frow p,.feat .frow:nth-child(2) p{font-size:13.5px}
+  .tile{height:50px;font-size:12px}
+}
 </style>
 </head>
 <body>
