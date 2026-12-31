@@ -296,6 +296,18 @@ body{color:#fff;background:radial-gradient(900px 500px at 85% -10%,#d7192055,tra
 .help{color:#c9d1de}.help a{color:#fff}
 .foot{color:#9aa7ba}
 .msg{color:#ff8a8f}.msg.good{color:#4ade80}
+/* صورة الورشة: جنب الكارت على الديسكتوب، وشريط عريض فوقه على الفون. نفس الكارت
+   ونفس الحقول ونفس الأزرار — الصورة بس هي اللي اتضافت. */
+.lookSplit{display:flex;align-items:stretch;justify-content:center;gap:18px;width:min(1140px,100%);flex:none}
+.lookRight{display:flex;flex-direction:column;gap:8px;width:min(700px,100%)}
+.lookRight .panel{width:100%}
+.lookLeft{position:relative;width:min(340px,30vw);border-radius:26px;overflow:hidden;box-shadow:0 26px 60px #00000066;flex:none;background:#0b0d12}
+.lookLeft img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 26%}
+@media(max-width:999px){
+ .lookSplit{flex-direction:column;align-items:center;gap:8px;width:100%}
+ .lookRight{width:100%}
+ .lookLeft{order:-1;width:100%;height:clamp(96px,14svh,140px);border-radius:20px}
+}
 @media(max-width:900px){
  .dock{background:#12151de6;border-color:#ffffff2b;backdrop-filter:blur(18px);box-shadow:0 18px 45px #0009}
  .dock a{background:#ffffff12;color:#dbe3ef;box-shadow:none;font-size:10px}
@@ -317,7 +329,7 @@ body{color:#fff;background:radial-gradient(900px 500px at 85% -10%,#d7192055,tra
     <h1>أهلاً بيك في <em>الدولي</em></h1>
     <p>عدد أصلية ومستوردة، ألماني أصلي — كل أدواتك الأصلية في مكان واحد، وشحن لكل محافظات مصر.</p>
   </div>
-  <div class="brandStage" aria-hidden="true"><div class="brandPlaque"><img class="on" src="/assets/products/brand_logo_wurth.webp" alt=""><img alt=""><span class="shine"></span></div></div>
+  <div class="lookSplit"><div class="lookRight">
 <form class="panel" id="authForm" novalidate>
     <h2 id="authTitle">تسجيل الدخول</h2>
     <p class="sub" id="authSub">أهلاً بيك في الدولي، سجّل دخولك وكمّل طلبك بسرعة.</p>
@@ -376,6 +388,7 @@ body{color:#fff;background:radial-gradient(900px 500px at 85% -10%,#d7192055,tra
     <p class="msg" id="msg" role="status" aria-live="polite"></p>
   </form>
   <a class="guestBig" href="/home.html#/products"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>كمّل التسوق كزائر</a>
+  </div><div class="lookLeft"><img src="/assets/entry-workshop.webp" alt=""></div></div>
   <section class="feat" aria-label="مميزات الدولي">
     <span><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>منتجات أصلية</span>
     <span><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>طلبك أسهل مع الدولي</span>
