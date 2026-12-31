@@ -5570,7 +5570,10 @@ function loadHomeData() {
   [["storeState", loadStoreState], ["orders", loadOrders], ["customers", loadCustomers], ["reviews", loadReviews], ["numbers", loadNumbers], ["discounts", loadCodes]].forEach(pair => {
     const key = pair[0];
     const loader = pair[1];
-    if (state[key + "Ready"] || homeInFlight.has(key)) return;
+    /* لقطة الرئيسية بتخلي numbersReady صح من غير ما يكون فيه أرقام حقيقية (ولا مصادر
+       ولا مسحات)، فلازم الأرقام تتجاب من الشبكة رغم إنها "جاهزة". */
+    const staleNumbers = key === "numbers" && state.numbersFromCache;
+    if ((state[key + "Ready"] && !staleNumbers) || homeInFlight.has(key)) return;
     homeInFlight.add(key);
     Promise.resolve(loader()).catch(() => {}).finally(() => homeInFlight.delete(key));
   });
