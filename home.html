@@ -458,6 +458,36 @@ body{background:linear-gradient(180deg,#fbf7ef,#f4f1ea 46%,#eef4f4)}
 .dayTopWa{background:#1faa55;color:#fff}
 @media(max-width:640px){.dayTop{padding:16px 14px;border-radius:24px}.dayTopHead h2{font-size:25px}.dayTopCard{grid-template-columns:1fr;padding:14px}.dayTopImg{min-height:190px}.dayTopName{font-size:21px}.dayCd b{min-width:46px;font-size:17px}}
 </style>
+<style id="aldawly-deals">
+.dealsTop{margin:6px 0 34px}
+.dealsHead{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;margin:8px 0 18px}
+.dealsHead h2{margin:8px 0 4px;font-size:clamp(34px,5vw,56px);font-weight:950;line-height:1.15}
+.dealsHead h2 em{color:#e30613;font-style:normal}
+.dealsHead p{margin:0;color:var(--mut);font-weight:700;line-height:1.8}
+.dealCd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#14181d;color:#fff;border-radius:20px;padding:12px 16px;box-shadow:0 16px 34px #0002}
+.dealCd span{font-weight:800;color:#ffd166}
+.dealCd b{min-width:58px;text-align:center;background:#ffffff1c;border:1px solid #ffffff2e;border-radius:14px;padding:7px 8px;font-size:22px;line-height:1.1}
+.dealCd small{display:block;font-size:11px;color:#d8dee6;font-weight:800;margin-top:3px}
+.dealsGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.dealCard{position:relative;overflow:hidden;background:#fff;border:2px solid #ffd7da;border-radius:30px;box-shadow:0 22px 48px #e306131f;display:flex;flex-direction:column}
+.dealBadge{position:absolute;z-index:3;top:14px;inset-inline-start:14px;background:linear-gradient(90deg,#e30613,#ff7a45);color:#fff;border-radius:999px;padding:8px 15px;font-weight:950;box-shadow:0 12px 24px #e3061340}
+.dealImg{display:block;background:#fff;aspect-ratio:1/.82;overflow:hidden}
+.dealImg img{width:100%;height:100%;object-fit:contain;padding:14px;box-sizing:border-box}
+.dealBody{padding:20px;display:flex;flex-direction:column;gap:10px;flex:1}
+.dealBrand{color:#e30613;font-weight:950;font-size:13px;letter-spacing:.04em}
+.dealName{margin:0;font-size:23px;font-weight:950;line-height:1.55}
+.dealPrices{margin-top:auto;background:#fff7f7;border:1px solid #ffd7da;border-radius:20px;padding:14px 16px;display:grid;gap:7px}
+.dealBefore,.dealAfter{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:850}
+.dealBefore{color:#7b8b97}.dealBefore s{font-size:18px}
+.dealAfter{color:#14181d;font-size:19px}.dealAfter b{color:#c40010;font-size:27px}
+.dealPct{background:#e30613;color:#fff;border-radius:999px;padding:4px 11px;font-size:13px;font-weight:950}
+.dealNote{color:#7b8b97;font-size:13px;font-weight:750;line-height:1.7}
+.dealBtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dealBtns a,.dealBtns button{border:0;border-radius:16px;padding:14px 10px;text-align:center;text-decoration:none;font:inherit;font-weight:950;cursor:pointer}
+.dealAdd{background:#e30613;color:#fff}.dealWa{background:#e9f9ef;color:#087a35}
+@media(max-width:1060px){.dealsGrid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:680px){.dealsGrid{grid-template-columns:1fr}.dealImg{aspect-ratio:1/.9}.dealsHead h2{font-size:36px}.dealCd{width:100%;box-sizing:border-box}.dealCd b{flex:1}.dealName{font-size:21px}}
+</style>
 </head>
 <body oncopy="return false" oncut="return false" oncontextmenu="return false" onselectstart="return false" ondragstart="return false">
 <header class="top"><div class="topin">
@@ -752,6 +782,28 @@ let dayCdTimer=null;function startDayCountdown(){clearInterval(dayCdTimer);const
  let ms=Math.max(0,dayEnd()-new Date());const hh=Math.floor(ms/36e5);ms%=36e5;const mm=Math.floor(ms/6e4);const ss=Math.floor(ms%6e4/1e3);
  h.textContent=String(hh).padStart(2,'0');$('#dayCdM').textContent=String(mm).padStart(2,'0');$('#dayCdS').textContent=String(ss).padStart(2,'0')};
  tick();dayCdTimer=setInterval(tick,1000)}
+function assignedDeals(){return P.filter(p=>(p.offerSlot==='day'||p.offerSlot==='week')&&(!p.offerEndsAt||Date.parse(p.offerEndsAt)>Date.now())).sort((a,b)=>(a.offerSlot==='day'?0:1)-(b.offerSlot==='day'?0:1))}
+function dealCard(p){const c=priceInfo(p);const before=(c.base!==null)?fmtEGP(c.base):'—';const after=(c.now!==null)?fmtEGP(c.now):'سعر الصفقة على واتساب';const pct=(c.pct)?'<span class="dealPct">خصم '+c.pct+'٪</span>':'';
+ return `<article class="dealCard"><span class="dealBadge">${p.offerSlot==='day'?'صفقة اليوم':'صفقة الأسبوع'}</span>
+ <a class="dealImg" href="/product?id=${p.id}" onclick="event.preventDefault();location.hash='#/product/${p.id}'" aria-label="${esc(cleanText(p.name))}">${imgTag(p)}</a>
+ <div class="dealBody"><span class="dealBrand">${esc(brandName(p.brand||'الدولي'))}</span>
+ <h3 class="dealName">${esc(cleanText(p.name))}</h3>
+ <div class="dealPrices"><div class="dealBefore"><span>السعر قبل الصفقة</span><s dir="ltr">${before}</s></div>
+ <div class="dealAfter"><span>سعر الصفقة</span><b dir="ltr">${after}</b>${pct}</div>
+ <span class="dealNote">السعر مكتوب زي ما هو متسجل في اللوحة.</span></div>
+ <div class="dealBtns"><button type="button" class="dealAdd" onclick="addCart(event,${p.id})">ضيف للسلة</button>
+ <a class="dealWa" target="_blank" rel="noopener" href="${waLink('أهلاً الدولي، عاوز الصفقة على: '+cleanText(p.name)+'\n'+location.origin+'/product?id='+p.id)}">اطلب على واتساب</a></div></div></article>`}
+function dealsTop(){const list=assignedDeals().slice(0,24);if(!list.length)return'';
+ const ends=list.map(p=>Date.parse(p.offerEndsAt||'')).filter(x=>isFinite(x)&&x>Date.now());
+ const cd=ends.length?`<div class="dealCd" aria-label="العد التنازلي لنهاية الصفقات"><span>باقي على نهاية الصفقات</span>
+  <b><span id="dealCdD">--</span><small>يوم</small></b><b><span id="dealCdH">--</span><small>ساعة</small></b><b><span id="dealCdM">--</span><small>دقيقة</small></b><b><span id="dealCdS">--</span><small>ثانية</small></b></div>`:'';
+ return `<section class="dealsTop" aria-label="صفقات الدولي"><div class="dealsHead"><div><span class="kicker"><i></i>لفترة محدودة</span>
+  <h2>صفقات <em>الدولي</em></h2><p>الصفقات اللي عيّنتها في اللوحة، بسعرها قبل وبعد.</p></div>
+  ${cd}</div>
+  <div class="dealsGrid">${list.map(p=>dealCard(p)).join('')}</div></section>`}
+let dealCdTimer=null;function startDealsCountdown(){clearInterval(dealCdTimer);const assigned=assignedDeals();const ends=assigned.map(p=>Date.parse(p.offerEndsAt||'')).filter(x=>isFinite(x)&&x>Date.now());if(!ends.length)return;const target=Math.min(...ends);
+ const tick=()=>{const d=$('#dealCdD');if(!d){clearInterval(dealCdTimer);return}let ms=Math.max(0,target-Date.now());const dd=Math.floor(ms/864e5);ms%=864e5;const hh=Math.floor(ms/36e5);ms%=36e5;const mm=Math.floor(ms/6e4);const ss=Math.floor(ms%6e4/1e3);
+ d.textContent=dd;$('#dealCdH').textContent=String(hh).padStart(2,'0');$('#dealCdM').textContent=String(mm).padStart(2,'0');$('#dealCdS').textContent=String(ss).padStart(2,'0')};tick();dealCdTimer=setInterval(tick,1000)}
 function offersHero(){const[d,h,m,sec]=cdParts();return `<section class="offersHero rv">
  <span class="kicker"><i></i>لفترة محدودة كل أسبوع</span>
  <h2>عروض الأسبوع</h2>
@@ -775,7 +827,7 @@ function home(){const feat=P.filter(p=>p.featured&&imgId(p));const allImg=P.filt
  const pricedFirst=P.filter(p=>priceInfo(p).now!==null&&imgId(p));const show=[...pricedFirst,...(feat.length?feat:P)].filter((p,i,a)=>a.findIndex(x=>x.id===p.id)===i).slice(0,10);const hp=heroList[0]||P[0];heroIdx=0;
  const rec=recent.map(byId).filter(Boolean).slice(0,4);
  app.innerHTML=`<h1 class="srOnly">الدولي — عدد أصلية ومستوردة</h1>
- ${dayOfferTop()}
+ ${dealsTop()||dayOfferTop()}
  <section class="heroLightWrap" aria-label="منتجات الدولي">
   <div class="heroLightCard" id="heroVisual">
    <div class="heroProgress" aria-hidden="true"><i id="heroProgFill"></i></div>
@@ -854,7 +906,7 @@ function home(){const feat=P.filter(p=>p.featured&&imgId(p));const allImg=P.filt
   <a class="scard rv" href="https://youtube.com/@mahmoudwurthgerman" target="_blank" rel="noopener"><span class="icon">▶️</span><h3>يوتيوب الدولي</h3><p>شوف شغلنا على يوتيوب، فيديوهات قصيرة للمنتجات.</p></a>
  </section>
 ${footer()}`;
- startHero(heroList);startCountdown();startDayCountdown()}
+ startHero(heroList);startCountdown();startDayCountdown();startDealsCountdown()}
 const CAT_ALIASES={'عدد يدوية':'العدد اليدوية','مستلزمات ورش':'مستلزمات العدد والورش','أدوات قياس':'أدوات القياس','عدد هوائية':'العدد الهوائية','عدد كهربائية':'العدد الكهربائية','سلامة مهنية':'السلامة المهنية','شغل كهرباء':'__electric','كهرباء':'__electric'};
 const resolveCat=v=>CAT_ALIASES[String(v||'').trim()]||String(v||'').trim();
 const resolveBrand=v=>{const raw=String(v||'').trim();if(!raw)return'';if(raw==='__none'||raw==='بدون ماركة'||raw==='منتجات تانية')return'__none';const hit=brands().find(([b])=>norm(b)===norm(raw));return hit?hit[0]:raw};

@@ -5948,7 +5948,7 @@ function homeScreen() {
     tool("home", "⌂", "الرئيسية") + tool("products", "☰", "المنتجات") +
     tool("orders", "✓", "الطلبات", "is-red") +
     tool("customers", "👥", "العملاء") +
-    tool("discounts", "%", "الخصومات") + tool("offers", "🏷", "عروض الأسبوع") + tool("cart", "◎", "السلة") +
+    tool("discounts", "%", "الخصومات") + tool("offers", "🏷", "الصفقات والعروض") + tool("cart", "◎", "السلة") +
     tool("reviews", "★", "التقييمات") + tool("numbers", "↗", "الأرقام") + '</div>';
 
 
@@ -6227,17 +6227,17 @@ function offerCardHtml(product, slot, i) {
 }
 
 function offersScreen() {
-  const head = '<div class="screen-head"><h1>العروض</h1>' +
-    '<p>ضيف عرض جديد في ٤ خطوات واحدة واحدة، والمدة باختيار سريع من غير ما تكتب تاريخ. المنتج اللي تضيفه بنفسك بيثبت وما بيتبدلش لوحده، والسعر والنسبة انت اللي تدخلهم.</p></div>' +
-    '<div class="card-block offer-steps-card"><h2>ضيف عرض جديد</h2>' +
-    '<p class="hint">٤ خطوات بس، كل خطوة في مكانها، وبعد الحفظ العرض يظهر تحت.</p>' +
+  const head = '<div class="screen-head"><h1>الصفقات والعروض</h1>' +
+    '<p>دي الصفقات اللي بتظهر للعميل في بند «صفقات الدولي» في أول الرئيسية، لحد ٢٤ صفقة. ضيف صفقة جديدة في ٤ خطوات واحدة واحدة، والمدة باختيار سريع من غير ما تكتب تاريخ. المنتج اللي تضيفه بنفسك بيثبت وما بيتبدلش لوحده، والسعر والنسبة انت اللي تدخلهم. لو مفيش صفقات معيّنة، البند مش بيظهر على الموقع خالص.</p></div>' +
+    '<div class="card-block offer-steps-card"><h2>ضيف صفقة جديدة</h2>' +
+    '<p class="hint">٤ خطوات بس، كل خطوة في مكانها، وبعد الحفظ الصفقة تظهر تحت وفي أول الرئيسية.</p>' +
     '<div class="offer-steps"><span class="on">١ المنتج</span><span>٢ المكان</span><span>٣ السعر</span><span>٤ المدة</span></div>' +
     '<label class="offer-step-label">١ — اختار المنتج<input class="finput" type="search" id="offerAddSearch" placeholder="ابحث بالاسم أو الماركة أو الكود"></label>' +
     '<div id="offerAddResults" style="margin:10px 0"></div>' +
     '<p class="hint" id="offerAddChosen">لسه ما اخترتش منتج.</p>' +
     '<span class="offer-step-label">٢ — مكانه فين؟</span>' +
     '<div class="offer-pick" id="offerAddSlot"><button type="button" data-slot="day" class="on">🔥 عرض اليوم</button><button type="button" data-slot="week">عروض الأسبوع</button></div>' +
-    '<p class="hint">عرض اليوم بيظهر للعميل أول ما يدخل الرئيسية.</p>' +
+    '<p class="hint">الاتنين بيظهروا في بند «صفقات الدولي» في أول الرئيسية، وصفقة اليوم بتتقدم الأول.</p>' +
     '<div class="offer-grid2">' +
     '<label class="offer-step-label">٣ — السعر قبل الخصم (ج.م)<input class="finput" type="number" min="0" inputmode="decimal" id="offerAddPrice" placeholder="فاضي = على واتساب"></label>' +
     '<label class="offer-step-label">نسبة الخصم %<input class="finput" type="number" min="0" max="90" inputmode="numeric" id="offerAddPct" value="0"></label>' +
@@ -6245,10 +6245,16 @@ function offersScreen() {
     '<label class="offer-step-label">السعر بعد الخصم<input class="finput" type="text" readonly id="offerAddAfter" value="اسأل عن سعر العرض على واتساب"></label>' +
     '<span class="offer-step-label">٤ — يقعد قد إيه؟</span>' +
     offerDaysChips(1, 'data-offer-days id="offerAddDays"') +
-    '<button class="btn primary" type="button" id="offerAddSave" style="width:100%;padding:15px;font-size:17px;margin-top:14px">احفظ العرض</button>' +
+    '<button class="btn primary" type="button" id="offerAddSave" style="width:100%;padding:15px;font-size:17px;margin-top:14px">احفظ الصفقة</button>' +
     '<p class="hint" id="offerAddStatus"></p></div>';
   if (!state.ready) return '<section class="wrap">' + head + skeleton(3) + "</section>";
   const dayList = (state.products || []).filter(pr => pr && pr.offerSlot === "day" && !pr.hiddenFromStore && (!pr.offerEndsAt || Date.parse(pr.offerEndsAt) > Date.now()));
+  const weekPinned = (state.products || []).filter(pr => pr && pr.offerSlot === "week" && !pr.hiddenFromStore && (!pr.offerEndsAt || Date.parse(pr.offerEndsAt) > Date.now()));
+  const dealsCount = Math.min(24, dayList.length + weekPinned.length);
+  const dealsHtml = '<div class="card-block"><h2>🏷 بند «صفقات الدولي» على الموقع</h2>' +
+    (dealsCount
+      ? '<p class="hint">شغال دلوقتي بـ' + dealsCount + ' صفقة من اللي عيّنتها (' + dayList.length + ' صفقة اليوم + ' + weekPinned.length + ' صفقة الأسبوع)، وبيظهر في أول الرئيسية. <a class="linklike" href="/home.html?v=dealslive1" target="_blank" rel="noopener">شوفه زي العميل</a></p>'
+      : '<p class="hint">مفيش صفقات معيّنة دلوقتي، فالبند مش ظاهر على الموقع. عيّن صفقة من الخطوات اللي فوق وهيظهر على طول في أول الرئيسية.</p>') + "</div>";
   const weekList = weeklyOffers();
   const dayHtml = '<div class="card-block"><h2>🔥 عرض اليوم</h2>' +
     '<p class="hint">بيظهر للعميل أول ما يدخل الرئيسية.</p>' +
@@ -6261,8 +6267,8 @@ function offersScreen() {
       ? '<div class="plist offer-admin-list">' + weekList.map((pr, i) => offerCardHtml(pr, "week", i)).join("") + "</div>"
       : '<p class="hint">مفيش منتجات جاهزة لعروض الأسبوع دلوقتي.</p>') + "</div>";
   return '<section class="wrap">' + head +
-    '<div class="screen-head"><h1>العروض الشغالة دلوقتي</h1><p>عرض اليوم الأول، وبعده عروض الأسبوع.</p></div>' +
-    dayHtml + weekHtml + "</section>";
+    '<div class="screen-head"><h1>الصفقات الشغالة دلوقتي</h1><p>صفقة اليوم الأول، وبعدها صفقات الأسبوع، وكلهم في بند الصفقات أول الرئيسية.</p></div>' +
+    dealsHtml + dayHtml + weekHtml + "</section>";
 }
 
 function wireOffers() {
@@ -6324,7 +6330,7 @@ function wireOffers() {
       try { await updateDoc(doc(db, "products", chosenId), Object.assign({}, fields, { updatedAt: serverTimestamp() })); } catch (err) { console.warn("Firestore mirror skipped", err); }
       try { await markCatalogChanged(true); } catch (_) {}
       state.products = state.products.map(pr => idOf(pr) === chosenId ? Object.assign({}, pr, fields) : pr);
-      toast(slot === "day" ? "اتضاف المنتج لعرض اليوم وهيظهر أول الرئيسية" : "اتضاف المنتج لعروض الأسبوع وثابت", "ok");
+      toast(slot === "day" ? "اتضافت الصفقة لعرض اليوم وهتظهر في بند الصفقات أول الرئيسية" : "اتضافت الصفقة لعروض الأسبوع وهتظهر في بند الصفقات أول الرئيسية", "ok");
     } catch (err) {
       status.textContent = "تعذر الحفظ: " + errorText(err);
     } finally { state.busy = false; render(); }
@@ -6404,7 +6410,7 @@ function assistantAsk() {
   const go = tab => switchTab(tab);
   if (/طلب/.test(q)) return go("orders");
   if (/تقييم/.test(q)) return go("reviews");
-  if (/عروض|عرض/.test(q)) return go("offers");
+  if (/صفقات|صفقة|عروض|عرض/.test(q)) return go("offers");
   if (/خصم/.test(q)) return go("discounts");
   if (/سله|سلال/.test(q)) return go("cart");
   if (/ارقام|زيارات|احصائ/.test(q)) return go("numbers");
@@ -6427,7 +6433,7 @@ document.addEventListener("keydown", event => {
 
 /* ---------------- render + wiring ---------------- */
 
-const TAB_TITLES = { home: "الرئيسية", products: "المنتجات", discounts: "الخصومات", offers: "عروض الأسبوع", orders: "الطلبات", customers: "العملاء", cart: "السلة", reviews: "التقييمات", numbers: "الأرقام" };
+const TAB_TITLES = { home: "الرئيسية", products: "المنتجات", discounts: "الخصومات", offers: "الصفقات والعروض", orders: "الطلبات", customers: "العملاء", cart: "السلة", reviews: "التقييمات", numbers: "الأرقام" };
 
 /* A tab opened straight from the address (a deep link, or the back gesture) has no tap to
    start its load, so rendering asks for it once. */
