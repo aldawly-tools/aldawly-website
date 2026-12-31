@@ -10,7 +10,7 @@
 function profile(){try{var c=JSON.parse(localStorage.getItem('dawly-customer-profile')||'null');return c&&(c.name||c.phone||c.email)?c:null}catch(_){return null}}
 function settle(ok){state=ok?'in':'out';var list=waiting;waiting=[];list.forEach(function(f){try{f(ok)}catch(_){}})}
 function verify(){if(checking)return;checking=true;fetch('/api/customer-auth/me',{credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'}}).then(function(r){return r.ok?r.json():{customer:null}}).then(function(d){settle(!!(d&&d.customer))}).catch(function(){settle(!!profile())})}
-window.AldawlyGate={signedIn:function(){return state==='in'},ensureSignedIn:function(next,reason){return new Promise(function(resolve){if(state==='in')return resolve(true);var done=function(ok){if(ok)return resolve(true);try{sessionStorage.setItem('aldawly-entered','1')}catch(_){}location.href='/complete-entry-preview.html?v=full4&next='+encodeURIComponent('complete-preview.html?v=full4#/cart')+'&reason=cart';resolve(false)};if(state==='out')return done(false);waiting.push(done);verify()})}};
+window.AldawlyGate={signedIn:function(){return state==='in'},ensureSignedIn:function(next,reason){return new Promise(function(resolve){if(state==='in')return resolve(true);var done=function(ok){if(ok)return resolve(true);try{sessionStorage.setItem('aldawly-entered','1')}catch(_){}location.href='/complete-entry-preview.html?v=full5&next='+encodeURIComponent('complete-preview.html?v=full5#/cart')+'&reason=cart';resolve(false)};if(state==='out')return done(false);waiting.push(done);verify()})}};
 verify();})();
 </script>
 <script id="aldawly-welcome-first">/* صفحة البداية «الدولي أهلاً بيك» هي أول صفحة على طول: الدخول المباشر على الرئيسية
@@ -1149,10 +1149,10 @@ function account(){const name=profile&&profile.name?String(profile.name).trim():
  <h1>${name?'أهلاً، <em>'+esc(name)+'</em>':'أهلاً بيك في <em>الدولي</em>'}</h1>
  <p class="sub">${name?'انت مسجّل دخولك، وطلباتك محفوظة عندنا.':'اعمل حساب أو سجل دخولك عشان طلباتك تبقى محفوظة عندنا. '}</p><div style="height:26px"></div>
  <section class="serv accountGrid">
-  ${name?`<a class="scard" href="/complete-entry-preview.html?v=full4"><span class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg></span><h3>حسابي وطلباتي</h3><p>شوف حسابك وطلباتك عند الدولي.</p></a>
+  ${name?`<a class="scard" href="/complete-entry-preview.html?v=full5"><span class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg></span><h3>حسابي وطلباتي</h3><p>شوف حسابك وطلباتك عند الدولي.</p></a>
   <a class="scard" href="#/products"><span class="icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg></span><h3>كمّل تسوق</h3><p>شوف منتجات الدولي الأصلية.</p></a>`
-  :`<a class="scard" href="/complete-entry-preview.html?v=full4&mode=signup"><span class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg></span><h3>إنشاء حساب</h3><p>حساب جديد برقم موبايلك في دقيقة.</p></a>
-  <a class="scard" href="/complete-entry-preview.html?v=full4"><span class="icon"><svg viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 8l4 4-4 4M14 12H3"/></svg></span><h3>تسجيل الدخول</h3><p>لو عندك حساب، ادخل برقم الموبايل أو البريد.</p></a>`}
+  :`<a class="scard" href="/complete-entry-preview.html?v=full5&mode=signup"><span class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg></span><h3>إنشاء حساب</h3><p>حساب جديد برقم موبايلك في دقيقة.</p></a>
+  <a class="scard" href="/complete-entry-preview.html?v=full5"><span class="icon"><svg viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 8l4 4-4 4M14 12H3"/></svg></span><h3>تسجيل الدخول</h3><p>لو عندك حساب، ادخل برقم الموبايل أو البريد.</p></a>`}
  </section>${footer()}`}
 
 const NAV=[['home','الرئيسية','#/'],['brands','الماركات','#/brands'],['products','المنتجات','#/products'],['categories','الأقسام','#/categories',null,1],['advisor','الدعم الفني','/advisor',null,1],['contact','تواصل معنا','#/contact',null,1],['about','عن الدولي','#/about',null,1],['offers','عروض الأسبوع','#/offers','العروض'],['favorites','المفضلة','#/favorites'],['cart','السلة','#/cart'],['account','حسابي','#/account']];
@@ -1827,12 +1827,12 @@ html,body{overflow-x:clip}
  .all .arrow{width:46px;height:46px}
 }
 </style>
-<script src="/motion.js?v=motion1" defer></script><script src="/assets/ui-motion.js?v=uim2" defer></script><div id="pvtag">معاينة كاملة — نفس الشكل الحالي + حركة أقوى · <a href="/complete-entry-preview.html?v=full4">صفحة الدخول</a></div>
+<script src="/motion.js?v=motion1" defer></script><script src="/assets/ui-motion.js?v=uim2" defer></script><div id="pvtag">معاينة كاملة — نفس الشكل الحالي + حركة أقوى · <a href="/complete-entry-preview.html?v=full5">صفحة الدخول</a></div>
 <!-- complete preview: current shape unchanged, strongest motion layer only -->
 <style>
-#pvtag{position:fixed;bottom:calc(92px + env(safe-area-inset-bottom));left:8px;z-index:9999;max-width:min(340px,calc(100vw - 16px));background:#111d;color:#fff;border:1px solid #fff4;border-radius:999px;padding:5px 12px;font:700 11px Tahoma;backdrop-filter:blur(10px)}
+#pvtag{position:fixed;bottom:calc(92px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:9999;width:max-content;max-width:min(340px,calc(100vw - 150px));text-align:center;background:#111d;color:#fff;border:1px solid #fff4;border-radius:999px;padding:5px 12px;font:700 11px Tahoma;backdrop-filter:blur(10px)}@media(max-width:640px){#pvtag{font-size:10px;padding:4px 9px;bottom:calc(84px + env(safe-area-inset-bottom))}}
 #pvtag a{color:#ffd166}
-#pvstars{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.22}
+#pvstars{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.13}
 #pvwipe{position:fixed;inset:0;z-index:9998;pointer-events:none;background:linear-gradient(115deg,transparent 30%,#e3061355 50%,transparent 70%);transform:translateX(110%)}
 #pvwipe.go{animation:pvwipe .8s cubic-bezier(.22,1,.36,1)}
 @keyframes pvwipe{to{transform:translateX(-110%)}}
@@ -1861,7 +1861,7 @@ if(N)requestAnimationFrame(draw)})(0);
 function enhance(){document.querySelectorAll('.btn,button.submit,.guestBig,.social a,.heroSeeBtn,.heroWaBtn').forEach(el=>el.classList.add('pvshine'));
 document.querySelectorAll('[class*="card"]:not(.payCard),[class*="Card"]:not(.payCard)').forEach(el=>el.classList.add('pvtilt'))}
 enhance();let pvT;new MutationObserver(()=>{clearTimeout(pvT);pvT=setTimeout(enhance,120)}).observe(document.body,{childList:true,subtree:true});
-document.addEventListener('pointermove',e=>{const el=e.target.closest('.pvtilt');if(!el||reduced)return;
+document.addEventListener('pointermove',e=>{if(e.pointerType&&e.pointerType!=='mouse')return;const el=e.target.closest('.pvtilt');if(!el||reduced)return;
 const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
 el.style.transform='perspective(900px) rotateY('+(x*10)+'deg) rotateX('+(-y*8)+'deg) translateY(-4px) scale(1.02)';
 el.style.boxShadow='0 24px 50px rgba(227,6,19,.22)'},{passive:true});
