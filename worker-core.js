@@ -4582,8 +4582,11 @@ async function handleCustomerSocial(request, env, provider, step) {
    الكود 6 أرقام، بيتحفظ مشفر (hash + salt) بس، صالح 10 دقايق،
    5 محاولات، إعادة إرسال بعد 60 ثانية وبحد أقصى 5 مرات في الساعة.
    الإرسال بيشتغل أول ما مفاتيح خدمة البريد تتحط في إعدادات الموقع:
-   BREVO_API_KEY + EMAIL_FROM (Brevo مجاني 300 رسالة/يوم، يكفي تأكيد
-   بريد المرسل من غير دومين) أو RESEND_API_KEY + EMAIL_FROM.
+   MAILJET_API_KEY + MAILJET_SECRET_KEY + EMAIL_FROM (Mailjet مجاني
+   6000 رسالة/شهر و200/يوم، تأكيد المرسل برابط على البريد من غير دومين)
+   أو BREVO_API_KEY + EMAIL_FROM (Brevo مجاني 300 رسالة/يوم) أو
+   RESEND_API_KEY + EMAIL_FROM. Mailjet الأول لو مفاتيحه موجودة،
+   وBrevo يفضل احتياطي.
    طول ما الخدمة مش مفعلة، الدخول الحالي شغال زي ما هو ومحدش بيتقفل
    بره، واسترجاع الحساب بيفضل على واتساب. */
 const EMAIL_OTP_TTL_MS = 10 * 60 * 1000;
@@ -4597,6 +4600,11 @@ function emailSenderConfig(env) {
   const fromEmail = (match ? match[2] : fromRaw).trim().toLowerCase();
   const fromName = (match && match[1].trim()) || "الدولي";
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(fromEmail)) return null;
+  const mailjetKey = String(env && env.MAILJET_API_KEY || "").trim();
+  const mailjetSecret = String(env && env.MAILJET_SECRET_KEY || "").trim();
+  if (mailjetKey && mailjetSecret) {
+    return { provider: "mailjet", key: mailjetKey, secret: mailjetSecret, fromEmail, fromName };
+  }
   const brevo = String(env && env.BREVO_API_KEY || "").trim();
   if (brevo) return { provider: "brevo", key: brevo, fromEmail, fromName };
   const resend = String(env && env.RESEND_API_KEY || "").trim();
@@ -4623,7 +4631,31 @@ async function sendEmailOtp(env, email, code, purpose) {
     "<p>الكود صالح 10 دقايق. لو ما طلبتش الكود، تجاهل الرسالة.</p><p>الدولي للعدد الأصلية والمستوردة</p></div>";
   try {
     let res;
-    if (cfg.provider === "brevo") {
+    if (cfg.provider === "mailjet") {
+      res = await fetch("https://api.mailjet.com/v3.1/send", {
+        method: "POST",
+        headers: {
+          authorization: "Basic " + btoa(cfg.key + ":" + cfg.secret),
+          "content-type": "application/json", accept: "application/json"
+        },
+        body: JSON.stringify({
+          Messages: [{
+            From: { Email: cfg.fromEmail, Name: cfg.fromName },
+            To: [{ Email: email }],
+            Subject: subject, TextPart: text, HTMLPart: html
+          }]
+        })
+      });
+      /* Mailjet ممكن يرد 200 وحالة الرسالة error، فنتأكد من الحالة. */
+      if (res.ok) {
+        const data = await res.clone().json().catch(() => null);
+        const status = data && data.Messages && data.Messages[0] && data.Messages[0].Status;
+        if (status && status !== "success") {
+          console.error("Email OTP send failed: mailjet", status);
+          return false;
+        }
+      }
+    } else if (cfg.provider === "brevo") {
       res = await fetch("https://api.brevo.com/v3/smtp/email", {
         method: "POST",
         headers: { "api-key": cfg.key, "content-type": "application/json", accept: "application/json" },
