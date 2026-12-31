@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>الدولي — معاينة أفكار شريط التنقل</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--red:#e30613;--red2:#a30410;--ink:#101820;--bg:#eef2f5;--mut:#43535f}
+body{font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:linear-gradient(180deg,#f7fafc,var(--bg));color:var(--ink);min-height:100dvh;overflow-x:hidden}
+.top{padding:20px 18px 6px;text-align:center;max-width:620px;margin:0 auto}
+.top h1{font-size:25px;font-weight:950}
+.top h1 span{color:var(--red)}
+.top p{margin-top:6px;font-size:14.5px;font-weight:700;color:var(--mut);line-height:1.85}
+.switch{display:flex;gap:8px;justify-content:center;margin:16px auto 4px;max-width:420px}
+.switch button{flex:1;border:2px solid #d7e1e8;background:#fff;color:var(--ink);border-radius:16px;padding:10px 0;font:inherit;font-size:19px;font-weight:950;cursor:pointer;transition:.25s}
+.switch button.on{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 10px 22px #e3061340}
+.ideaName{margin-top:12px;font-size:19px;font-weight:950}
+.ideaDesc{margin-top:3px;font-size:14px;font-weight:700;color:var(--mut);line-height:1.8;min-height:25px}
+.stage{overflow:hidden;margin-top:10px;touch-action:pan-y;cursor:grab}
+.track{display:flex;transition:transform .55s cubic-bezier(.22,.9,.28,1);will-change:transform}
+.panel{flex:0 0 100%;padding:10px 20px 170px;text-align:center}
+.card{background:#fff;border-radius:26px;padding:36px 22px;box-shadow:0 18px 40px #10182014;max-width:520px;margin:0 auto}
+.card .big{width:82px;height:82px;margin:0 auto 15px;border-radius:50%;background:linear-gradient(135deg,#fff1f2,#ffe0e3);display:grid;place-items:center}
+.card .big svg{width:39px;height:39px;stroke:var(--red);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.card h2{font-size:24px;font-weight:950}
+.card p{margin-top:8px;font-size:15px;font-weight:700;color:var(--mut);line-height:1.9}
+.hint{margin-top:17px;font-size:13.5px;font-weight:800;color:#7a8b98}
+
+/* أساس الشريط */
+.navWrap{position:fixed;z-index:85;bottom:calc(14px + env(safe-area-inset-bottom));inset-inline:12px;max-width:560px;margin-inline:auto}
+.nav{position:relative}
+.group{display:flex;align-items:stretch}
+.nav button{flex:1;border:0;background:none;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:900;color:#63798a;cursor:pointer;position:relative;transition:.35s cubic-bezier(.34,1.3,.4,1)}
+.nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;transition:.35s}
+.nav button .lbl{white-space:nowrap;line-height:1.5}
+.ind{display:none;position:absolute;pointer-events:none;transition:inset-inline-start .5s cubic-bezier(.34,1.25,.4,1),width .5s}
+
+/* ١ المتوسّع: المختار يتمدد كبسولة حمرا باسمه */
+.idea1 .group{background:#fff;border-radius:999px;padding:7px;box-shadow:0 20px 42px #1018202b}
+.idea1 .nav button{flex:0 0 46px;border-radius:999px;padding:9px 0;color:#63798a}
+.idea1 .nav button .lbl{max-width:0;overflow:hidden;opacity:0;transition:.4s;font-size:12px}
+.idea1 .nav button.on{flex:1 1 auto;background:linear-gradient(135deg,#ff2a35,var(--red) 60%,var(--red2));color:#fff;flex-direction:row;gap:6px;box-shadow:0 10px 22px #e3061355}
+.idea1 .nav button.on .lbl{max-width:90px;opacity:1}
+
+/* ٢ الزجاجي الفاتح: مؤشر أحمر منزلق من فوق وكل الأسماء باينة */
+.idea2 .group{background:#ffffffd9;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid #ffffff;border-radius:24px;padding:9px 6px 7px;box-shadow:0 20px 42px #10182026}
+.idea2 .nav button{padding-top:5px}
+.idea2 .nav button.on{color:var(--red)}
+.idea2 .nav button.on svg{transform:translateY(-2px) scale(1.12)}
+.idea2 .ind{display:block;top:0;height:4px;border-radius:0 0 6px 6px;background:linear-gradient(90deg,#ff2a35,var(--red2))}
+
+/* ٣ السلة مرفوعة: شريط أبيض والسلة دايرة حمرا كبيرة طالعة لفوق */
+.idea3 .group{background:#fff;border-radius:26px;padding:10px 6px 8px;box-shadow:0 20px 42px #10182026}
+.idea3 .nav button.on{color:var(--red)}
+.idea3 .nav button.cart{color:#fff}
+.idea3 .nav button.cart svg{width:26px;height:26px;background:linear-gradient(135deg,#ff2a35,var(--red) 60%,var(--red2));border-radius:50%;padding:13px;box-sizing:content-box;transform:translateY(-24px);box-shadow:0 14px 26px #e3061366,0 0 0 6px var(--bg)}
+.idea3 .nav button.cart .lbl{color:#63798a;margin-top:-20px}
+.idea3 .nav button.cart.on .lbl{color:var(--red)}
+
+/* ٤ البطاقات المنفصلة: كل قسم بطاقة لوحده والمختارة حمرا وترتفع */
+.idea4 .group{gap:6px}
+.idea4 .nav button{background:#fff;border-radius:18px;padding:9px 0 7px;box-shadow:0 12px 26px #1018201f;font-size:10.5px}
+.idea4 .nav button.on{background:linear-gradient(160deg,#ff2a35,var(--red) 60%,var(--red2));color:#fff;transform:translateY(-10px);box-shadow:0 18px 30px #e3061355}
+@media(prefers-reduced-motion:reduce){.track,.nav button,.nav button svg,.ind,.switch button{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+<h1>الدولي <span>— معاينة</span></h1>
+<p>أربع أفكار لشريط التنقل اللي تحت. دوّس ١ ٢ ٣ ٤ عشان تجرب كل فكرة، ودوّس على أي قسم أو اسحب يمين وشمال.</p>
+<div class="switch" id="switch"></div>
+<div class="ideaName" id="ideaName"></div>
+<p class="ideaDesc" id="ideaDesc"></p>
+</header>
+<main class="stage" id="stage"><div class="track" id="track"></div></main>
+<div class="navWrap idea1" id="navWrap"><nav class="nav" id="nav"><span class="ind" id="ind"></span><div class="group" id="group"></div></nav></div>
+<script>
+const ITEMS=[
+['home','الرئيسية','<path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/>','الصفحة الرئيسية فيها العروض والمنتجات المميزة.'],
+['brands','الماركات','<path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5L12 3z"/>','كل الماركات العالمية الأصلية في مكان واحد.'],
+['products','المنتجات','<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/>','كل العدد الأصلية والمستوردة.'],
+['offers','العروض','<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.4"/>','عروض الأسبوع وعرض اليوم.'],
+['cart','السلة','<path d="M4 5h2l2.4 11.2A2 2 0 0 0 10.4 18h7.9a2 2 0 0 0 2-1.6L22 8H7"/><circle cx="10.5" cy="21" r="1"/><circle cx="18" cy="21" r="1"/>','منتجاتك اللي اخترتها وإتمام الطلب.'],
+['account','حسابي','<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/>','حسابك وطلباتك.']];
+const IDEAS=[
+['١ — المتوسّع','القسم المختار بيتمدد كبسولة حمرا فيها الأيقونة والاسم، وباقي الأقسام أيقونات بس.'],
+['٢ — الزجاجي الفاتح','شريط أبيض شفاف خفيف، مؤشر أحمر بيتحرك فوق القسم المختار، وكل الأسماء باينة.'],
+['٣ — السلة مرفوعة','شريط أبيض نضيف، والسلة دايرة حمرا كبيرة طالعة لفوق عشان عين العميل تروح لها.'],
+['٤ — البطاقات المنفصلة','كل قسم بطاقة بيضاء لوحده، والبطاقة المختارة بتبقى حمرا وترتفع عن الباقي.']];
+const track=document.getElementById('track'),group=document.getElementById('group'),
+navWrap=document.getElementById('navWrap'),nav=document.getElementById('nav'),ind=document.getElementById('ind'),
+sw=document.getElementById('switch'),ideaName=document.getElementById('ideaName'),ideaDesc=document.getElementById('ideaDesc');
+track.innerHTML=ITEMS.map(([,n,ic,d])=>`<section class="panel"><div class="card"><div class="big"><svg viewBox="0 0 24 24">${ic}</svg></div><h2>${n}</h2><p>${d}</p></div><p class="hint">اسحب يمين أو شمال للتنقل بين الأقسام</p></section>`).join('');
+ITEMS.forEach(([id,n,ic],i)=>{const b=document.createElement('button');b.type='button';if(id==='cart')b.className='cart';
+ b.innerHTML=`<svg viewBox="0 0 24 24">${ic}</svg><span class="lbl">${n}</span>`;b.onclick=()=>go(i);group.appendChild(b)});
+const btns=[...group.querySelectorAll('button')];let cur=0,idea=0;
+function place(){const b=btns[cur],nr=nav.getBoundingClientRect(),br=b.getBoundingClientRect();
+ /* inset-inline-start في RTL بيتحسب من اليمين */
+ ind.style.width=Math.min(br.width,44)+'px';
+ ind.style.insetInlineStart=(nr.right-(br.left+br.width/2)-Math.min(br.width,44)/2)+'px'}
+function go(i){cur=Math.max(0,Math.min(ITEMS.length-1,i));
+ btns.forEach((b,j)=>b.classList.toggle('on',j===cur));
+ track.style.transform=`translateX(${cur*100}%)`;requestAnimationFrame(place)}
+IDEAS.forEach(([n],i)=>{const b=document.createElement('button');b.type='button';b.textContent='١٢٣٤'[i];
+ b.onclick=()=>setIdea(i);sw.appendChild(b)});
+const swBtns=[...sw.querySelectorAll('button')];
+function setIdea(i){idea=i;navWrap.className='navWrap idea'+(i+1);
+ swBtns.forEach((b,j)=>b.classList.toggle('on',j===i));
+ ideaName.textContent=IDEAS[i][0];ideaDesc.textContent=IDEAS[i][1];
+ requestAnimationFrame(place);setTimeout(place,420)}
+let x0=null,y0=null;
+const stage=document.getElementById('stage');
+stage.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+stage.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;
+ if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy))go(cur+(dx<0?1:-1));x0=null},{passive:true});
+stage.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){x0=e.clientX;y0=e.clientY}});
+stage.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse'||x0===null)return;const dx=e.clientX-x0,dy=e.clientY-y0;
+ if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy))go(cur+(dx<0?1:-1));x0=null});
+addEventListener('resize',place);
+setIdea(0);go(0);
+</script>
+</body>
+</html>
