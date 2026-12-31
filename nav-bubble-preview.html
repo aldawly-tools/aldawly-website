@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>الدولي — معاينة شريط التنقل الجديد</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--red:#e30613;--red2:#a30410;--ink:#101820;--bg:#eef2f5}
+body{font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);min-height:100dvh;overflow-x:hidden}
+.top{padding:22px 20px 8px;text-align:center}
+.top h1{font-size:26px;font-weight:950}
+.top h1 span{color:var(--red)}
+.top p{margin-top:6px;font-size:14.5px;font-weight:700;color:#43535f;line-height:1.8}
+.stage{overflow:hidden;margin-top:14px}
+.track{display:flex;transition:transform .55s cubic-bezier(.22,.9,.28,1);will-change:transform}
+.panel{flex:0 0 100%;padding:10px 20px 150px;text-align:center}
+.card{background:#fff;border-radius:26px;padding:38px 22px;box-shadow:0 18px 40px #10182014;max-width:520px;margin:0 auto}
+.card .big{width:84px;height:84px;margin:0 auto 16px;border-radius:50%;background:linear-gradient(135deg,#fff1f2,#ffe0e3);display:grid;place-items:center}
+.card .big svg{width:40px;height:40px;stroke:var(--red);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.card h2{font-size:24px;font-weight:950}
+.card p{margin-top:8px;font-size:15px;font-weight:700;color:#43535f;line-height:1.9}
+.hint{margin-top:18px;font-size:13.5px;font-weight:800;color:#7a8b98}
+/* الشريط الأسود والدايرة المرفوعة */
+.navWrap{position:fixed;z-index:85;bottom:calc(14px + env(safe-area-inset-bottom));inset-inline:14px;max-width:560px;margin-inline:auto}
+.nav{position:relative;display:flex;background:#101820;border-radius:28px;padding:10px 8px 8px;box-shadow:0 24px 48px #00000055}
+.nav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:16px;font-size:11.5px;font-weight:900;color:#a9bcc9;text-decoration:none;position:relative;z-index:2;transition:color .3s}
+.nav a svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;transition:transform .45s cubic-bezier(.34,1.4,.4,1),opacity .3s}
+.nav a.on{color:#fff}
+.nav a.on svg{transform:translateY(-30px) scale(1.05);stroke:#fff}
+.bubble{position:absolute;top:-26px;width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,#ff2a35,var(--red) 55%,var(--red2));box-shadow:0 14px 28px #e3061366,0 0 0 7px var(--bg);z-index:1;transition:inset-inline-start .55s cubic-bezier(.34,1.25,.4,1);pointer-events:none}
+@media(prefers-reduced-motion:reduce){.track,.bubble,.nav a svg{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+<h1>الدولي <span>— معاينة</span></h1>
+<p>ده شكل شريط التنقل اللي تحت زي الصورة: الأيقونة المختارة في دايرة حمرا مرفوعة فوق الشريط الأسود وبتتحرك بنعومة.<br>دوّس على أي قسم أو اسحب يمين وشمال عشان تشوف الحركة.</p>
+</header>
+<main class="stage" id="stage"><div class="track" id="track"></div></main>
+<div class="navWrap"><nav class="nav" id="nav"><span class="bubble" id="bubble"></span></nav></div>
+<script>
+const ITEMS=[
+['home','الرئيسية','<path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/>','الصفحة الرئيسية فيها العروض والمنتجات المميزة.'],
+['brands','الماركات','<path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5L12 3z"/>','كل الماركات العالمية الأصلية في مكان واحد.'],
+['products','المنتجات','<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/>','كل العدد الأصلية والمستوردة.'],
+['offers','العروض','<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.4"/>','عروض الأسبوع وعرض اليوم.'],
+['cart','السلة','<path d="M4 5h2l2.4 11.2A2 2 0 0 0 10.4 18h7.9a2 2 0 0 0 2-1.6L22 8H7"/><circle cx="10.5" cy="21" r="1"/><circle cx="18" cy="21" r="1"/>','منتجاتك اللي اخترتها وإتمام الطلب.'],
+['account','حسابي','<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/>','حسابك وطلباتك.']];
+const track=document.getElementById('track'),nav=document.getElementById('nav'),bubble=document.getElementById('bubble');
+track.innerHTML=ITEMS.map(([,n,ic,d])=>`<section class="panel"><div class="card"><div class="big"><svg viewBox="0 0 24 24">${ic}</svg></div><h2>${n}</h2><p>${d}</p></div><p class="hint">اسحب يمين أو شمال للتنقل بين الأقسام</p></section>`).join('');
+ITEMS.forEach(([,n,ic],i)=>{const a=document.createElement('a');a.href='#';a.innerHTML=`<svg viewBox="0 0 24 24">${ic}</svg>${n}`;a.onclick=e=>{e.preventDefault();go(i)};nav.appendChild(a)});
+const links=[...nav.querySelectorAll('a')];let cur=0;
+function place(){const a=links[cur],nr=nav.getBoundingClientRect(),ar=a.getBoundingClientRect();
+ /* inset-inline-start في RTL بيتحسب من اليمين */
+ bubble.style.insetInlineStart=(nr.right-(ar.left+ar.width/2)-29)+'px'}
+function go(i){cur=Math.max(0,Math.min(ITEMS.length-1,i));
+ links.forEach((a,j)=>a.classList.toggle('on',j===cur));
+ track.style.transform=`translateX(${cur*100}%)`;place()}
+let x0=null,y0=null;
+const stage=document.getElementById('stage');
+stage.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+stage.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;
+ if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy))go(cur+(dx<0?1:-1));x0=null},{passive:true});
+addEventListener('resize',place);
+go(0);requestAnimationFrame(place);
+</script>
+</body>
+</html>
