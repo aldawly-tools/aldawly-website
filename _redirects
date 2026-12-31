@@ -28,3 +28,7 @@
 # Old login screen replaced by /login.html; the removed file was still answering at the edge.
 /login-v2.html  /login.html  301
 /login-v2       /login.html  301
+
+# Favorites are the SPA's own page; the old standalone favorites page is retired.
+/favorites.html  /home.html#/favorites  301
+/favorites       /home.html#/favorites  301
