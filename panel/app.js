@@ -4897,7 +4897,7 @@ function visitGeoBlock() {
     : "";
   /* The three numbers in each row are named once above them, so nothing needs explaining:
      the governorate, its visitors, and its share of all visitors. */
-  const columns = '<div class="geocols" aria-hidden="true"><span>المحافظة</span><span>زائر</span><span>من الإجمالي</span><i></i></div>';
+  const columns = '<div class="geocols" aria-hidden="true"><span>المكان</span><span>زائر</span><span>من الإجمالي</span><i></i></div>';
   return head + switcher + columns + '<div class="geolist">' + rows + "</div>" + foot + since + missing + note;
 }
 
@@ -4926,14 +4926,17 @@ async function clearAnalyticsReport(report, productName) {
   loadNumbers();
 }
 
-async function restoreAnalyticsClear(id) {
-  if (!id) return;
+async function restoreAnalyticsClear(ids) {
+  const list = String(ids || "").split(",").map(item => item.trim()).filter(Boolean);
+  if (!list.length) return;
   try {
-    const response = await fetch("/api/store-events-clear?id=" + encodeURIComponent(id), {
-      method: "DELETE",
-      headers: { accept: "application/json", authorization: "Bearer " + await token() }
-    });
-    if (!response.ok) throw new Error("HTTP " + response.status);
+    for (const id of list) {
+      const response = await fetch("/api/store-events-clear?id=" + encodeURIComponent(id), {
+        method: "DELETE",
+        headers: { accept: "application/json", authorization: "Bearer " + await token() }
+      });
+      if (!response.ok) throw new Error("HTTP " + response.status);
+    }
     toast("رجعت الأرقام زي ما كانت.", "ok");
   } catch (error) {
     toast("مقدرتش أرجّع الأرقام. جرّب تاني.", "err");
@@ -4965,13 +4968,37 @@ function blockHead(report, title) {
     '<button class="clearall" type="button" data-clear-report="' + report + '">مسح التقرير</button></div>';
 }
 
+/* آخر يوم اتسحب منه تقرير: منه الرقم اللي فوق بيقول «من أول اليوم ده» بدل «آخر 30 يوم»،
+   عشان الرقم يفسر نفسه من غير ما تحتاج تفتكر إنك مسحت التقرير. */
+function latestClearDay(report) {
+  const days = (state.clears || []).filter(row => row.report === report)
+    .map(row => String(row.clearedBefore || "").slice(0, 10)).filter(Boolean).sort();
+  return days.length ? days[days.length - 1] : "";
+}
+
 function clearsFoot(report) {
   const rows = (state.clears || []).filter(row => row.report === report);
-  const list = rows.map(row =>
-    '<div class="lrow"><span>' + (row.productName ? "منتج «" + esc(row.productName) + "»" : "التقرير كله") +
-    " — مخفي من أول " + esc(String(row.clearedBefore || "").slice(0, 10)) + "</span>" +
-    '<button class="clearrow" type="button" data-restore-clear="' + esc(row.id) + '">استرجاع</button></div>'
-  ).join("");
+  /* المسح الواحد ممكن يتضغط أكتر من مرة على نفس الحاجة، وآخر مرة هي اللي شغالة. فالقائمة
+     بتعرض سطر واحد لكل حاجة مع تاريخه وعدد مرات المسح، بدل حيطة من نفس السطر متكرر.
+     و«استرجاع» بيرجّع كل المسحات اللي على السطر ده مرة واحدة. */
+  const groups = new Map();
+  rows.forEach(row => {
+    const key = String(row.productName || "");
+    const entry = groups.get(key) || { key, ids: [], count: 0, latest: "" };
+    entry.ids.push(String(row.id));
+    entry.count += 1;
+    const at = String(row.clearedBefore || row.createdAt || "");
+    if (at > entry.latest) entry.latest = at;
+    groups.set(key, entry);
+  });
+  const list = Array.from(groups.values())
+    .sort((a, b) => String(b.latest).localeCompare(String(a.latest)))
+    .map(entry =>
+      '<div class="lrow"><span>' + (entry.key ? "منتج «" + esc(entry.key) + "»" : "التقرير كله") +
+      " — مخفي من أول " + esc(arabicDay(String(entry.latest).slice(0, 10))) +
+      (entry.count > 1 ? ' <small class="smart-tag">' + money(entry.count) + " مرات</small>" : "") + "</span>" +
+      '<button class="clearrow" type="button" data-restore-clear="' + esc(entry.ids.join(",")) + '">استرجاع</button></div>'
+    ).join("");
   return '<div class="clears">' +
     '<p class="hint">' + (rows.length ? "الأرقام دي مستخبية من التقرير، والبيانات نفسها موجودة:" : "مفيش أرقام مستخبية في التقرير ده.") + "</p>" +
     list + "</div>";
@@ -5267,7 +5294,8 @@ function smartBlocks() {
     funnelRow("شاف منتج", f.viewers || 0, 0, money(f.views || 0) + " مشاهدة منتج") +
     funnelRow("حط في السلة", f.cartVisitors || 0, f.viewers || 0, money(f.cartAdds || 0) + " إضافة للسلة") +
     funnelRow("طلب فعلًا", f.orderVisitors || 0, f.viewers || 0, money(f.orders || 0) + " طلب مسجل من الموقع") +
-    '<p class="hint">النسبة من اللي شافوا منتج. الطلب هنا اللي اتسجل من الموقع واتحول لواتساب.</p></div>';
+    '<p class="hint">النسبة من اللي شافوا منتج. الطلب هنا اللي اتسجل من الموقع واتحول لواتساب.</p>' +
+    (latestClearDay("cart") ? '<p class="hint">القمع بيعد كل اللي حصل في الفترة، وكمان اللي ممسوح من تقرير «إضافة للسلة» تحت.</p>' : "") + "</div>";
 
   const hours = Array.isArray(smart.hours) ? smart.hours : [];
   const maxHour = Math.max(1, ...hours.map(row => Number(row.views) || 0));
@@ -5371,7 +5399,10 @@ function smartBlocks() {
         }).join("") + '</div><p class="hint">الأحمر الأقوى اهتمامًا آخر 30 يوم، والباهت هو القسم النايم اللي محتاج بوستات.</p>'
       : '<p class="hint">لسه مفيش مشاهدات كفاية لرسم الخريطة.</p>') + "</div>";
 
-  const bp = smart.bestPost || null;
+  const bpRaw = smart.bestPost || null;
+  /* الدرجة بتتحسب على أعلى منتج، فلو مفيش ولا مشاهدة في الفترة بيطلع 100 من غير أي نشاط.
+     الرقم ده مش ترشيح، فالبلوك بيقول إن مفيش نشاط كفاية بدل ما يعرض 100 على صفر. */
+  const bp = bpRaw && ((Number(bpRaw.views7) || 0) + (Number(bpRaw.whatsapp7) || 0) + (Number(bpRaw.todayViews) || 0)) > 0 ? bpRaw : null;
   const bestPostBlock = '<div class="card-block" id="stat-best-post"><h2>أحسن منتج لبوست النهاردة</h2>' +
     (bp ? '<p class="smart-best"><b>' + esc(productName(bp.productId)) + "</b></p>" +
       '<p class="hint">' + (bp.reason === "spike"
@@ -5398,7 +5429,7 @@ function smartBlocks() {
     (wk ? '<div class="metrics smart-metrics">' +
         '<div class="metric"><span>زيارات الأسبوع</span><strong>' + money(wk.visits7) + '</strong><small>' + money(wk.visitors7) + ' زائر</small></div>' +
         '<div class="metric"><span>طلبات الأسبوع</span><strong>' + money(wk.orders7) + '</strong><small>من الموقع</small></div></div>' +
-      (wk.bestProduct ? '<p class="smart-best">أحسن منتج: <b>' + esc(productName(wk.bestProduct.productId)) + "</b> بدرجة " + money(wk.bestProduct.score) + " (" + money(wk.bestProduct.views7) + " مشاهدة و" + money(wk.bestProduct.whatsapp7) + " واتساب).</p>" : "") +
+      (wk.bestProduct && ((Number(wk.bestProduct.views7) || 0) + (Number(wk.bestProduct.whatsapp7) || 0)) > 0 ? '<p class="smart-best">أحسن منتج: <b>' + esc(productName(wk.bestProduct.productId)) + "</b> بدرجة " + money(wk.bestProduct.score) + " (" + money(wk.bestProduct.views7) + " مشاهدة و" + money(wk.bestProduct.whatsapp7) + " واتساب).</p>" : "") +
       (wk.bestDay ? '<p class="hint">أحسن يوم كان ' + esc(arabicDay(wk.bestDay.day)) + " بـ" + money(wk.bestDay.pageviews) + " زيارة و" + money(wk.bestDay.orders) + " طلب.</p>" : "") +
       '<p class="hint">أهم حاجة الأسبوع الجاي: ' + esc(weeklyNextStep(sleeping)) + "</p>"
       : '<p class="hint">لسه بنجمع بيانات الأسبوع…</p>') + "</div>";
@@ -5435,11 +5466,11 @@ function numbersScreen() {
     .map(entry => {
       const orders = sourceOrders.get(entry[0]) || 0;
       return '<div class="lrow"><span>' + esc(sourceLabelOf(entry[0])) + (orders ? ' <small class="smart-tag">' + money(orders) + " طلب</small>" : "") +
-        "</span><b>" + entry[1] + "</b><small>" + (sourceTotal ? Math.round(entry[1] / sourceTotal * 100) : 0) + "%</small></div>";
+        "</span><b>" + money(entry[1]) + "</b><small>" + (sourceTotal ? Math.round(entry[1] / sourceTotal * 100) : 0) + "%</small></div>";
     }).join("");
   const viewRows = data.views.slice().sort((a, b) => (Number(b.total) || 0) - (Number(a.total) || 0)).slice(0, 6).map(row => {
     const product = state.products.find(item => idOf(item) === String(row.productId));
-    return '<div class="lrow"><span>' + esc(product ? String(product.name).slice(0, 42) : "منتج " + row.productId) + "</span><b>" + (Number(row.total) || 0) + "</b></div>";
+    return '<div class="lrow"><span>' + esc(product ? String(product.name).slice(0, 42) : "منتج " + row.productId) + "</span><b>" + money(Number(row.total) || 0) + "</b></div>";
   }).join("");
   const cartAdds = data.events.filter(event => event.eventType === "add_to_cart").reduce((sum, event) => sum + (Number(event.count) || 0), 0);
   const whatsappOrders = data.events.filter(event => event.eventType === "whatsapp_order").reduce((sum, event) => sum + (Number(event.count) || 0), 0);
@@ -5448,8 +5479,8 @@ function numbersScreen() {
     .sort((a, b) => (Number(b.count) || 0) - (Number(a.count) || 0))
     .slice(0, 12)
     .map(event => {
-      const name = String(event.productName || "منتج من غير اسم").slice(0, 40);
-      return '<div class="lrow"><span>' + esc(name) + "</span><b>" + (Number(event.count) || 0) + "</b>" +
+      const name = String(event.productName || "من غير منتج محدد").slice(0, 40);
+      return '<div class="lrow"><span>' + esc(name) + "</span><b>" + money(Number(event.count) || 0) + "</b>" +
         '<button class="clearrow" type="button" data-clear-report="' + (type === "add_to_cart" ? "cart" : "whatsapp") + '" data-clear-name="' + esc(name) + '">مسح</button></div>';
     })
     .join("");
@@ -5471,7 +5502,7 @@ function numbersScreen() {
   const pageHead = '<div class="lrow is-head"><span>الصفحة</span><b>فتحات</b></div>';
   const pageRows = pageList.length ? pageHead + pageList.map(entry =>
     '<div class="lrow"' + (entry.raws && entry.raws.length ? ' title="' + esc(entry.raws.join(" · ")) + '"' : "") + '>' +
-      "<span>" + esc(entry.label) + "</span><b>" + entry.opens + "</b></div>").join("") : "";
+      "<span>" + esc(entry.label) + "</span><b>" + money(entry.opens) + "</b></div>").join("") : "";
   /* «متحسبش زياراتى»: علامة على الجهاز ده وحده، فكل جهاز بيتظبط لوحده (تليفونه، الخط التاني،
      اللابتوب). مسجل الدخول أصلاً مستثنى من العدّ؛ المفتاح ده بيغطي الجهاز اللي بيفتح فيه
      المتجر من غير تسجيل دخول. */
@@ -5494,14 +5525,14 @@ function numbersScreen() {
     '<div class="screen-head"><h1>الأرقام</h1><p>آخر 30 يوم. اليوم بيتحسب بتوقيت القاهرة.</p></div>' +
     selfCard +
     '<div class="metrics">' +
-      metric("زيارات النهاردة", money(stats.today ? stats.today.pageviews : 0), stats.today ? stats.today.visits + " زائر" : "") +
+      metric("زيارات النهاردة", money(stats.today ? stats.today.pageviews : 0), stats.today ? money(stats.today.visits) + " زائر" : "") +
       metric("إمبارح", money(stats.yesterday ? stats.yesterday.pageviews : 0)) +
       metric("آخر 7 أيام", money(stats.last7 ? stats.last7.pageviews : 0)) +
       metric("آخر 30 يوم", money(stats.last30 ? stats.last30.pageviews : 0)) +
       metric("كل الوقت", money(stats.allTime ? stats.allTime.pageviews : 0)) +
       metric("زوار مختلفين", money(stats.last30 ? stats.last30.visits : 0), "آخر 30 يوم") +
-      metric("إضافة للسلة", money(cartAdds), "آخر 30 يوم") +
-      metric("ضغطات واتساب", money(whatsappOrders), "آخر 30 يوم") +
+      metric("إضافة للسلة", money(cartAdds), latestClearDay("cart") ? "من أول " + arabicDay(latestClearDay("cart")) : "آخر 30 يوم") +
+      metric("ضغطات واتساب", money(whatsappOrders), latestClearDay("whatsapp") ? "من أول " + arabicDay(latestClearDay("whatsapp")) : "آخر 30 يوم") +
     "</div>" +
     smartBlocks() +
     '<div class="card-block" id="stat-visits"><h2>الزيارات — آخر 14 يوم</h2><div class="chart">' + (bars || '<p class="hint">مفيش بيانات بعد.</p>') + "</div></div>" +

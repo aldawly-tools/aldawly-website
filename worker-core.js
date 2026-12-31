@@ -5487,6 +5487,15 @@ async function handleStoreEventClears(request, env) {
     const report = String(body.report || "");
     if (!REPORTS.has(report)) return visitJson({ error: "Unknown report." }, 400, request);
     const productName = String(body.productName || "").slice(0, 180);
+    /* ضغطة مزدوجة على «مسح» كانت بتكتب نفس المسح مرتين، وكل ضغطة زيادة بتضيف سطر في
+       قائمة «مستخبية». نفس الحاجة متسوحة تاني في أقل من دقيقة هي نفس الضغطة، فبنرد
+       بالمسح الموجود بدل ما نكتب واحد جديد. */
+    const recent = await env.VISITS_DB.prepare(
+      "SELECT id, cleared_before FROM analytics_clears WHERE report = ? AND product_name = ? ORDER BY created_at DESC LIMIT 1"
+    ).bind(report, productName).first();
+    if (recent && Date.now() - Date.parse(String(recent.cleared_before || "")) < 60000) {
+      return visitJson({ ok: true, id: String(recent.id || ""), report, productName, clearedBefore: String(recent.cleared_before || ""), duplicate: true }, 200, request);
+    }
     const id = crypto.randomUUID();
     const now = new Date().toISOString();
     await env.VISITS_DB.prepare(
