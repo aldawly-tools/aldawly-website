@@ -27,14 +27,14 @@
     '.dawly-pill{position:absolute;top:6px;left:0;z-index:1;pointer-events:none;transition:transform .55s cubic-bezier(.6,-.1,.2,1.3)}',
     '.dawly-pill i{display:block;width:30px;height:30px;margin:0 auto;border-radius:50%;background:linear-gradient(160deg,#ff5a3c,#e30613 58%,#a30410);border:1px solid rgba(255,255,255,.4);box-shadow:0 8px 16px rgba(0,0,0,.45),0 0 0 4px rgba(227,6,19,.14)}',
     '@media(max-width:380px){.dawly-pill i{width:28px;height:28px}.dawly-pill{top:7px}}',
-    '#dawlyAsstBtn{transition:transform .35s ease,bottom .35s ease,opacity .35s ease;transform-origin:bottom center;left:14px!important;right:auto!important;inset-inline-start:auto!important;inset-inline-end:auto!important}',
+    '#dawlyAsstBtn{position:fixed!important;left:14px!important;right:auto!important;inset-inline-start:auto!important;inset-inline-end:auto!important;bottom:22px!important;transform:none!important;opacity:1!important;transition:none!important}',
     '#dawlyAsst{left:12px!important;right:auto!important;inset-inline-start:auto!important;inset-inline-end:auto!important}',
-    '.assistNudge{inset-inline-end:auto!important;inset-inline-start:12px!important}',
-    '@media(max-width:900px){#dawlyAsstBtn{width:38px!important;height:38px!important;left:8px!important;right:auto!important;bottom:92px!important;opacity:.92}#dawlyAsstBtn svg{width:17px!important;height:17px!important}#dawlyAsst{left:12px!important;right:auto!important}}',
-    'body.dawly-bars-hidden #dawlyAsstBtn{transform:translateY(70px)}',
-    'body.dawly-scrolling #dawlyAsstBtn{opacity:.35;transform:scale(.85)}',
-    'body.dawly-scrolling.dawly-bars-hidden #dawlyAsstBtn{opacity:.85;transform:translateY(70px) scale(.92)}',
-    '.assistNudge{bottom:92px!important}',
+    '.assistNudge{left:12px!important;right:auto!important;inset-inline-start:auto!important;inset-inline-end:auto!important}',
+    '@media(max-width:900px){#dawlyAsstBtn{width:44px!important;height:44px!important;left:10px!important;right:auto!important;bottom:calc(92px + env(safe-area-inset-bottom,0px))!important;opacity:1!important}#dawlyAsstBtn svg{width:20px!important;height:20px!important}#dawlyAsst{left:12px!important;right:auto!important;bottom:calc(148px + env(safe-area-inset-bottom,0px))!important}}',
+    'body.dawly-bars-hidden #dawlyAsstBtn{transform:none!important}',
+    'body.dawly-scrolling #dawlyAsstBtn{opacity:1!important;transform:none!important}',
+    'body.dawly-scrolling.dawly-bars-hidden #dawlyAsstBtn{opacity:1!important;transform:none!important}',
+    '.assistNudge{left:12px!important;right:auto!important;bottom:88px!important}@media(max-width:900px){.assistNudge{bottom:calc(148px + env(safe-area-inset-bottom,0px))!important}}',
     '@media (prefers-reduced-motion: reduce){.top,.masthead,.bottomNav,.dawly-app-dock,#dawlyAsstBtn,.dawly-pill{transition:none!important}}'
   ].join('');
   document.head.appendChild(css);

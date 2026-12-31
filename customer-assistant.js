@@ -249,12 +249,12 @@
   /* ---------- الشكل ---------- */
   var css = document.createElement('style');
   css.textContent = [
-    '#dawlyAsstBtn{position:fixed;z-index:139;bottom:22px;inset-inline-start:22px;width:56px;height:56px;display:grid;place-items:center;',
+    '#dawlyAsstBtn{position:fixed;z-index:139;bottom:22px;left:14px;right:auto;width:52px;height:52px;display:grid;place-items:center;',
     'border:1px solid rgba(255,255,255,.25);border-radius:50%;cursor:pointer;color:#fff;',
     'background:rgba(20,28,38,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 14px 34px rgba(10,15,20,.4)}',
     '#dawlyAsstBtn svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}',
     '#dawlyAsstBtn .dot{position:absolute;top:3px;inset-inline-end:3px;width:11px;height:11px;border-radius:50%;background:#35d07f;border:2px solid #fff}',
-    '#dawlyAsst{position:fixed;z-index:140;bottom:88px;inset-inline-start:22px;width:min(384px,calc(100vw - 24px));',
+    '#dawlyAsst{position:fixed;z-index:140;bottom:86px;left:12px;right:auto;width:min(384px,calc(100vw - 24px));',
     'height:min(560px,calc(100dvh - 120px));display:none;flex-direction:column;overflow:hidden;border-radius:22px;',
     'background:rgba(16,24,32,.88);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);color:#eef3f7;border:1px solid rgba(255,255,255,.14);box-shadow:0 28px 70px rgba(0,0,0,.5);',
     'font-family:Tahoma,Arial,sans-serif;direction:rtl;text-align:right}',
@@ -286,8 +286,8 @@
     '.daRow input:focus{border-color:#c20e1c}',
     '.daRow button{flex:0 0 auto;border:0;border-radius:13px;padding:0 18px;background:linear-gradient(135deg,#c20e1c,#8f0a15);color:#fff;font:950 14px Tahoma,Arial,sans-serif;cursor:pointer}',
     '.daTyping{align-self:flex-start;color:#a9bcc9;font-size:13px;font-weight:800;padding:4px 8px}',
-    '@media(max-width:900px){#dawlyAsstBtn{bottom:94px;inset-inline-start:10px;width:46px;height:46px}',
-    '#dawlyAsst{bottom:160px;inset-inline-start:12px;height:min(520px,calc(100dvh - 182px))}}'
+    '@media(max-width:900px){#dawlyAsstBtn{bottom:calc(92px + env(safe-area-inset-bottom,0px));left:10px;right:auto;width:44px;height:44px}',
+    '#dawlyAsst{bottom:calc(148px + env(safe-area-inset-bottom,0px));left:12px;right:auto;height:min(520px,calc(100dvh - 168px))}}'
   ].join('');
   document.head.appendChild(css);
 

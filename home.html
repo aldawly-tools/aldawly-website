@@ -782,7 +782,7 @@ function home(){const feat=P.filter(p=>p.featured&&imgId(p));const allImg=P.filt
    <div class="heroBrandRow"><span class="heroBrandChip" id="heroBrand">${hp?esc(brandName(hp.brand||'ALDAWLY')):'ALDAWLY'}</span><span class="heroCat" id="heroCat">${hp?esc(cleanText(hp.category||'عدد أصلية ومستوردة')):'عدد أصلية ومستوردة'}</span></div>
    <a class="heroMain" id="heroLink" href="/product?id=${hp?hp.id:''}" onclick="event.preventDefault();location.hash='#/product/'+(heroListG[heroIdx]?heroListG[heroIdx].id:'')" aria-label="شوف المنتج">${hp?`<img class="on" decoding="async" fetchpriority="high" src="${thumb(hp)}" srcset="${thumb(hp)} 420w, ${full(hp)} 900w" sizes="(max-width:1060px) 90vw, 560px" alt="${esc(cleanText(hp.name))}" onerror="imgFallback(this,'${thumb(hp)}','${full(hp)}')"><img decoding="async" alt="" aria-hidden="true">`:''}</a>
    <div class="heroLightCopy"><h2 class="heroLightName" id="heroName">${hp?esc(cleanText(hp.name)):''}</h2>
-   <p class="heroLightSub">منتج أصلي من <b>الدولي</b> · <span style="white-space:nowrap">السعر على واتساب</span></p></div>
+   <p class="heroLightSub">منتج أصلي من&nbsp;<b>الدولي</b> · <span style="white-space:nowrap">السعر على واتساب</span></p></div>
    <div class="heroLightActions"><a class="heroSeeBtn" id="heroSee" href="/product?id=${hp?hp.id:''}" onclick="event.preventDefault();location.hash='#/product/'+(heroListG[heroIdx]?heroListG[heroIdx].id:'')">شوف المنتج</a><a class="heroWaBtn" id="heroWa" target="_blank" rel="noopener" href="${hp?waLink('أهلاً، عاوز أعرف سعر: '+cleanText(hp.name)):'https://wa.me/201024787222'}" aria-label="اسأل على واتساب">${WAICON}</a></div>
    <div class="heroThumbs" id="heroThumbs"></div>
   </div>
@@ -1170,6 +1170,7 @@ function render(scroll=true){closeQuick();const rawHash=location.hash||'#/';
  const cur=page==='product'?'products':(page||'home');
  renderNav(cur);reveal();if(scroll)window.scrollTo({top:0})}
 addEventListener('hashchange',()=>{if(productsLoaded)render(true)});
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href="#/categories"]');if(!a)return;e.preventDefault();if(location.hash==='#/categories'){if(productsLoaded)render(true)}else location.hash='#/categories'});
 renderNav(route()==='product'?'products':route());fetch('/products.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})
  .then(d=>{const raw=Array.isArray(d)?d:(d&&d.products)||[];const seen=new Set();
   P=raw.filter(p=>{if(!p||p.id==null||!p.name||p.hiddenFromStore||p.availability==='unavailable'||seen.has(String(p.id)))return false;
@@ -1473,7 +1474,7 @@ html,body{overflow-x:hidden!important;max-width:100%}
  },450);
 })();
 </script>
-<script src="/session-analytics.js?v=smart2" defer></script><script src="/customer-assistant.js?v=assistant4" defer></script><script src="/scroll-bars.js?v=glasspill1" defer></script><script src="/site-extras.js?v=feat1" defer></script><script src="/product-interest.js?v=interest1" defer></script><script>(function(){try{if(!("serviceWorker" in navigator))return;var hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.register("/service-worker.js",{updateViaCache:"none"}).then(function(reg){return reg.update();}).catch(function(){});if(hadController){navigator.serviceWorker.addEventListener("controllerchange",function(){try{if(sessionStorage.getItem("aldawly-sw-reloaded")==="1")return;sessionStorage.setItem("aldawly-sw-reloaded","1");}catch(_){}location.reload();});}}catch(_){}})();</script><style id="aldawly-clean-shape">
+<script src="/session-analytics.js?v=smart2" defer></script><script src="/customer-assistant.js?v=floatfix1" defer></script><script src="/scroll-bars.js?v=floatfix1" defer></script><script src="/site-extras.js?v=floatfix1" defer></script><script src="/product-interest.js?v=interest1" defer></script><script>(function(){try{if(!("serviceWorker" in navigator))return;var hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.register("/service-worker.js",{updateViaCache:"none"}).then(function(reg){return reg.update();}).catch(function(){});if(hadController){navigator.serviceWorker.addEventListener("controllerchange",function(){try{if(sessionStorage.getItem("aldawly-sw-reloaded")==="1")return;sessionStorage.setItem("aldawly-sw-reloaded","1");}catch(_){}location.reload();});}}catch(_){}})();</script><style id="aldawly-clean-shape">
 /* Clean shape only: bigger product images, lighter colours, wider spacing,
    clearer section titles, uniform cart/WhatsApp buttons. No new elements. */
 body{background:linear-gradient(180deg,#fdfcfa,#f7f5f1 46%,#f2f6f6)}
@@ -1619,7 +1620,7 @@ body{background:linear-gradient(180deg,#fdfcfa,#f7f5f1 46%,#f2f6f6)}
   if(animating||window.innerWidth>900||e.touches.length!==1)return;
   if(document.body.style.overflow==='hidden')return;
   var t=e.target;
-  if(t.closest&&t.closest('input,select,textarea,video,iframe,[contenteditable],.hscroll,[data-auto],.heroLightCard,.gal,.modal,.bottomNav,.top,.ctlBar,#dawlyAsstBtn,#dawlyAsst,.marquee'))return;
+  if(t.closest&&t.closest('input,select,textarea,video,iframe,[contenteditable],.hscroll,[data-auto],.heroLightCard,.gal,.modal,.bottomNav,.top,.ctlBar,#dawlyAsstBtn,#dawlyAsst,.dawlyWaFloat,.cartNudge,.assistNudge,.marquee'))return;
   if(curIndex()<0)return;
   if(KEYS[curIndex()]==='cart'||KEYS[curIndex()]==='account')capture();
   sx=lastMoveX=e.touches[0].clientX;sy=e.touches[0].clientY;st=lastMoveT=Date.now();tracking=true;
@@ -1681,6 +1682,13 @@ body{background:linear-gradient(180deg,#fdfcfa,#f7f5f1 46%,#f2f6f6)}
 body{padding-bottom:0!important}
 .wrap{padding-bottom:36px}
 @media(max-width:900px){.wrap{padding-bottom:84px}}
+</style>
+<style id="aldawly-float-fix">
+/* Long account name wraps on two lines instead of being clipped. */
+.nav{align-items:center}
+.nav a.acctNav{white-space:normal;overflow:visible;text-overflow:clip;max-width:176px;line-height:1.35;text-align:center;overflow-wrap:break-word}
+@media(min-width:901px) and (max-width:1240px){.nav{overflow:visible}.nav a.acctNav{max-width:176px}}
+.heroLightSub b{margin-inline-start:1px}
 </style>
 <script src="/motion.js?v=motion1" defer></script></body>
 </html>
