@@ -1,0 +1,100 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>معاينة حركات الدولي — الدولي</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#0b0d12;color:#fff;line-height:1.8;overflow-x:hidden}
+:root{--spring:cubic-bezier(.34,1.56,.64,1);--smooth:cubic-bezier(.22,1,.36,1);--red:#e30613}
+.wrap{max-width:1100px;margin:auto;padding:22px 14px 130px}h1{font-size:clamp(28px,6vw,52px);line-height:1.35;margin:8px 0}
+.sub{color:#c9d1dc}.tag{display:inline-block;background:#1b2230;border:1px solid #ffffff2b;border-radius:999px;padding:2px 12px;font-size:13px;color:#ffd7da}
+section{margin:34px 0}.src{font-size:13px;color:#9fb0c3}
+.entry{position:relative;border-radius:28px;padding:26px;background:radial-gradient(600px 300px at 85% 0,#e3061355,transparent),linear-gradient(145deg,#151a24,#090b10);border:1px solid #ffffff22;overflow:hidden}
+.entry:before{content:"";position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent,#e3061322,transparent 30%);animation:spin 9s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+.entry>*{position:relative}.logo{font-size:34px;font-weight:900}.logo b{color:var(--red)}
+.brands{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.brands span{background:#fff;color:#111;border-radius:12px;padding:6px 14px;font-weight:800;animation:float 3.4s var(--smooth) infinite alternate}
+.brands span:nth-child(2n){animation-delay:.5s}@keyframes float{to{transform:translateY(-6px) rotate(-1deg)}}
+.btn{border:0;border-radius:16px;padding:13px 22px;font:inherit;font-weight:800;cursor:pointer;transition:transform .35s var(--spring),box-shadow .35s}
+.btn:active{transform:scale(.96)}.red{background:linear-gradient(135deg,#ff2a35,#b8000d);color:#fff;box-shadow:0 12px 30px #e3061344}
+.ghost{background:#ffffff14;color:#fff;border:1px solid #ffffff33}.wa{background:#22c55e;color:#062b14}
+.shine{position:relative;overflow:hidden}.shine:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,#ffffff55 50%,transparent 65%);transform:translateX(120%);animation:shine 2.8s var(--smooth) infinite}
+@keyframes shine{55%,100%{transform:translateX(-120%)}}
+input{width:100%;padding:13px;border-radius:14px;border:1px solid #ffffff33;background:#ffffff12;color:#fff;font:inherit;margin:6px 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.stat{background:#141a26;border:1px solid #ffffff1f;border-radius:20px;padding:18px;text-align:center}
+.num{font-size:38px;font-weight:900;color:#fff}.num i{font-style:normal;color:var(--red)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.card{background:#fff;color:#141a22;border-radius:24px;padding:16px;position:relative;transition:transform .45s var(--spring),box-shadow .45s;overflow:hidden}
+.card:hover{transform:translateY(-8px) rotate(-.4deg);box-shadow:0 24px 50px #0008}
+.card img{width:100%;height:210px;object-fit:contain;background:#f6f7f9;border-radius:16px}
+.card:before{content:"";position:absolute;inset:0;border-radius:24px;padding:2px;background:linear-gradient(135deg,#e30613,transparent 40%,#ffb3b8);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:0;transition:.4s}
+.card:hover:before{opacity:1}
+.reveal{opacity:0;transform:translateY(26px);transition:.8s var(--smooth)}.reveal.in{opacity:1;transform:none}
+.words span{display:inline-block;opacity:0;transform:translateY(18px) rotate(2deg);transition:.7s var(--spring)}
+.words.in span{opacity:1;transform:none}
+.drag{display:flex;gap:10px;flex-wrap:wrap}.chip{background:#1a2232;border:1px solid #ffffff2b;border-radius:999px;padding:10px 18px;cursor:grab;user-select:none;touch-action:none;transition:transform .3s var(--spring)}
+.chip.dragging{opacity:.65;transform:scale(1.08) rotate(-2deg);cursor:grabbing}
+details{background:#141a26;border:1px solid #ffffff1f;border-radius:18px;padding:14px 18px;margin:10px 0}
+summary{cursor:pointer;font-weight:800}.pill{display:inline-flex;gap:8px;align-items:center;background:#1a2232;border-radius:999px;padding:8px 16px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--red);animation:pulse 1.1s infinite alternate}@keyframes pulse{to{transform:scale(1.7);opacity:.5}}
+nav{position:fixed;bottom:14px;right:50%;transform:translateX(50%);width:min(680px,94vw);display:flex;justify-content:space-around;padding:10px;border-radius:28px;background:#ffffff1c;backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);border:1px solid #ffffff55;box-shadow:inset 0 1px 0 #ffffffaa,0 20px 45px #0009;z-index:9}
+nav button{background:none;border:0;color:#fff;font:inherit;font-size:13px;padding:8px 10px;border-radius:18px;cursor:pointer;transition:.45s var(--spring)}
+nav button.on{background:linear-gradient(135deg,#ff2a35,#b8000d);transform:translateY(-10px) scale(1.08);box-shadow:0 14px 28px #e3061366}
+@media(max-width:640px){.stats{grid-template-columns:1fr 1fr 1fr}.num{font-size:26px}nav button{font-size:11px;padding:7px 5px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal,.words span{opacity:1;transform:none}}
+</style></head><body><div class="wrap">
+<span class="tag">معاينة بس — الموقع الحي ما اتغيرش</span>
+<h1 class="words" id="title">حركات قوية وحديثة للدولي</h1>
+<p class="sub">نفس أفكار المكتبات التسعة، بس خفيفة ومن غير React، عشان الموقع يفضل سريع على الموبايل.</p>
+
+<section class="entry reveal">
+<div class="logo">الدولي <b>ALDAWLY</b></div>
+<p>عدد أصلية ومستوردة — سجل دخولك أو كمّل كزائر، والتسجيل عند الطلب من السلة.</p>
+<div class="brands"><span>WÜRTH</span><span>HAZET</span><span>KNIPEX</span><span>BOSCH</span><span>STAHLWILLE</span></div>
+<input placeholder="رقم الموبايل أو البريد الإلكتروني"><input type="password" placeholder="كلمة السر">
+<p><button class="btn red shine magnetic">تسجيل الدخول</button> <button class="btn ghost magnetic">فيسبوك</button> <button class="btn ghost magnetic">جيميل</button></p>
+<p><button class="btn ghost">إنشاء حساب</button> <button class="btn ghost">نسيت كلمة السر</button> <button class="btn ghost">كمّل كزائر</button></p>
+<p><a class="btn wa shine" style="text-decoration:none" href="https://wa.me/201024787222">واتساب 01024787222</a></p>
+<p class="src">الفكرة: Magic UI لمعة الزر + React Bits خلفية متحركة + Motion زر مغناطيسي ونابض</p>
+</section>
+
+<section class="reveal"><h2>أرقام بتتحرك</h2><div class="stats">
+<div class="stat"><div class="num" data-n="250">0</div>منتج</div>
+<div class="stat"><div class="num" data-n="24">0</div>ماركة</div>
+<div class="stat"><div class="num" data-n="6">0</div>أقسام رئيسية</div></div>
+<p class="src">الفكرة: NumberFlow — الرقم بيعدّ ويلف لحد ما يوصل</p></section>
+
+<section class="reveal"><h2>كروت منتجات</h2><div class="grid">
+<article class="card"><img src="https://aldawly.dpdns.org/fb-product-image?id=86_1795148963792_0" alt="مسدس سيليكون WÜRTH"><h3>مسدس سيليكون احترافي WÜRTH</h3><p>السعر عند الاستفسار على واتساب</p><button class="btn red magnetic">ضيف للسلة</button></article>
+<article class="card"><img src="https://aldawly.dpdns.org/fb-product-image?id=86_1795148963792_0" alt="منتج الدولي"><h3>عدد أصلية ومستوردة</h3><p>مرّر أو دوس على الكارت وشوف الإطار والرفعة</p><button class="btn red magnetic">شوف المنتج</button></article>
+</div><p class="src">الفكرة: Magic UI إطار مضيء + Animate UI حركة ناعمة + Bézier Easing منحنى حركة مضبوط</p></section>
+
+<section class="reveal"><h2>رتّب الأقسام بإيدك</h2>
+<div class="drag" id="drag"><span class="chip">عدد يدوية</span><span class="chip">عدد كهربائية</span><span class="chip">عدد هوائية</span><span class="chip">قياس</span><span class="chip">ورشة</span><span class="chip">سلامة</span></div>
+<p class="src">الفكرة: dnd kit — سحب وترتيب، تنفع في لوحة الإدارة لترتيب العروض والمنتجات المميزة، مش للعميل</p></section>
+
+<section class="reveal"><h2>مساعد المحل</h2>
+<p><span class="pill"><span class="dot"></span> المساعد بيفكر…</span></p>
+<details><summary>إزاي أطلب؟</summary><p>ضيف المنتج للسلة، سجل دخولك، وابعته على واتساب. مقدم تأكيد الطلب 300 جنيه، والباقي عند الاستلام.</p></details>
+<details><summary>الشحن والدفع؟</summary><p>الشحن لكل محافظات مصر، وتفاصيل الطلب والدفع والشحن على واتساب.</p></details>
+<p class="src">الفكرة: Affect UI مؤشر تفكير المساعد + Animate UI فتح وقفل ناعم</p></section>
+
+<section class="reveal"><h2>الخلاصة</h2>
+<p>اللي ينفعنا فعلًا: عدّادات الأرقام، لمعة الأزرار، إطار الكروت، شريط تنقل زجاجي سائل، وحركات نابضة خفيفة. اللي ما ينفعناش: React كله، خلفيات تقيلة، وسحب للعميل.</p></section>
+</div>
+
+<nav id="nav"><button class="on">🏠<br>الرئيسية</button><button>⭐<br>الماركات</button><button>▦<br>المنتجات</button><button>🏷<br>العروض</button><button>🛒<br>السلة</button><button>👤<br>حسابي</button></nav>
+<script>
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const t=document.getElementById('title');t.innerHTML=t.textContent.split(' ').map((w,i)=>`<span style="transition-delay:${i*90}ms">${w}</span>`).join(' ');
+requestAnimationFrame(()=>t.classList.add('in'));
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');e.target.querySelectorAll('.num').forEach(count)}}),{threshold:.25});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+function count(el){if(el.done)return;el.done=1;const end=+el.dataset.n;if(reduced){el.textContent=end;return}
+const s=performance.now();(function f(now){const p=Math.min(1,(now-s)/1400),e=1-Math.pow(1-p,4);el.textContent=Math.round(end*e);if(p<1)requestAnimationFrame(f)})(s)}
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#nav button').forEach(x=>x.classList.remove('on'));b.classList.add('on')});
+if(matchMedia('(pointer:fine)').matches&&!reduced)document.querySelectorAll('.magnetic').forEach(b=>{
+b.addEventListener('pointermove',e=>{const r=b.getBoundingClientRect();b.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.18}px,${(e.clientY-r.top-r.height/2)*.28}px) scale(1.04)`});
+b.addEventListener('pointerleave',()=>b.style.transform='')});
+let dragEl=null;document.querySelectorAll('.chip').forEach(c=>{
+c.addEventListener('pointerdown',e=>{dragEl=c;c.classList.add('dragging');c.setPointerCapture(e.pointerId)});
+c.addEventListener('pointermove',e=>{if(dragEl!==c)return;const over=document.elementFromPoint(e.clientX,e.clientY)?.closest('.chip');
+if(over&&over!==c){const box=document.getElementById('drag');const a=[...box.children].indexOf(c),b=[...box.children].indexOf(over);box.insertBefore(c,a<b?over.nextSibling:over)}});
+c.addEventListener('pointerup',()=>{c.classList.remove('dragging');dragEl=null})});
+</script></body></html>
