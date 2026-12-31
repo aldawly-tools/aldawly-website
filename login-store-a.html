@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>الدخول — الدولي</title>
+<style>
+:root{--ink:#101820;--mut:#5c6d7a;--red:#e30613;--red2:#b00510;--line:#10182014;--card:#fff}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;background:
+ radial-gradient(900px 520px at 92% -6%,#e3061318,transparent 60%),
+ radial-gradient(850px 500px at -6% 14%,#0a9aa81f,transparent 55%),
+ radial-gradient(700px 460px at 55% 108%,#ffb7031c,transparent 60%),
+ linear-gradient(180deg,#fbf7ef,#f4f1ea 46%,#eef4f4)}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer;color:inherit;background:none;border:0}
+input{font:inherit;color:inherit}
+.hidden{display:none!important}
+.top{position:sticky;top:0;z-index:80;background:#fffffff2;backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
+.topin{max-width:1320px;margin:0 auto;padding:11px 20px;display:flex;align-items:center;gap:14px}
+.logo{flex:none;font-size:28px;font-weight:950;line-height:1;white-space:nowrap}
+.logo i{color:var(--red);font-style:normal}
+.logo small{display:block;font-size:10px;font-weight:850;color:var(--mut);letter-spacing:.24em;margin-top:3px}
+.nav{display:flex;gap:3px;margin-inline-start:auto}
+.nav a{padding:9px 12px;border-radius:999px;font-size:14px;font-weight:850;color:#43535f}
+.nav a:hover{background:#1018200d}
+.acts{display:flex;gap:8px;flex:none}
+.act{width:44px;height:44px;display:grid;place-items:center;border-radius:15px;background:#fff;border:1px solid var(--line);box-shadow:0 8px 20px #1018200d}
+.act svg{width:20px;height:20px;stroke:var(--ink);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.act.wa svg{stroke:#0a9aa8}
+.panel{background:#fff;border:1px solid #ffffffcc;border-radius:30px;box-shadow:0 26px 60px #10182012}
+.panel h2{margin:0 0 6px;font-size:27px;font-weight:950}
+.panel .sub{margin:0 0 20px;color:var(--mut);font-size:14.5px;font-weight:750;line-height:1.7}
+.mode-switch{display:flex;gap:6px;background:#f2efe8;border:1px solid var(--line);border-radius:16px;padding:5px;margin-bottom:20px}
+.mode-switch button{flex:1;padding:12px 10px;border-radius:12px;font-size:15px;font-weight:900;color:#5c6d7a}
+.mode-switch button.active{background:#fff;color:var(--red);box-shadow:0 6px 16px #10182012}
+.flabel{display:block;font-size:13px;font-weight:900;color:#43535f;margin:0 2px 7px}
+.field{position:relative;margin-bottom:14px}
+.field input{width:100%;height:62px;border:1px solid #1018201f;border-radius:16px;background:#fbfaf6;padding:0 18px;font-size:16.5px;font-weight:750;outline:0;transition:.2s}
+.field input:focus{border-color:#e3061373;background:#fff;box-shadow:0 0 0 4px #e3061314}
+.field.has-eye input{padding-inline-end:52px}
+.eye{position:absolute;inset-inline-end:8px;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:12px;color:#8b9aa5;font-size:18px}
+.bad{border-color:#e30613!important;box-shadow:0 0 0 4px #e3061318!important}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 16px;flex-wrap:wrap}
+.rem{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:850;color:#43535f}
+.rem input{width:18px;height:18px;accent-color:var(--red)}
+.text-btn{color:var(--red);font-weight:900;font-size:14px;padding:4px 2px}
+.submit{width:100%;height:64px;border-radius:18px;background:linear-gradient(90deg,var(--red),var(--red2));color:#fff;font-size:17px;font-weight:950;box-shadow:0 16px 34px #e3061333}
+.submit:disabled{opacity:.6}
+.guest{width:100%;height:54px;border-radius:18px;border:1px solid #1018201f;background:#fff;font-weight:900;font-size:15.5px;margin-top:10px}
+.links{margin-top:14px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;font-weight:850;color:var(--mut)}
+.account-box .who{white-space:pre-line;font-weight:850;color:#43535f;margin:0 0 14px}
+.msg{margin:12px 2px 0;font-size:14px;font-weight:850;color:#b00510}
+.msg.on{min-height:22px}
+.msg.good{color:#0a7a4a}
+.kicker{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:12.5px;font-weight:900;color:#43535f;box-shadow:0 8px 18px #1018200d}
+.kicker i{width:8px;height:8px;border-radius:50%;background:var(--red)}
+@media(max-width:640px){
+ .nav{display:none}
+ .topin{padding:10px 14px}
+ .logo{font-size:24px}
+ .panel{border-radius:24px}
+ .panel h2{font-size:22px}
+ .field input{height:54px;font-size:15px;padding:0 14px}
+ .field.has-eye input{padding-inline-end:48px}
+ .submit{height:56px;font-size:16px}
+}
+
+.split{display:grid;grid-template-columns:1.02fr .98fr;gap:40px;max-width:1180px;margin:0 auto;padding:40px 24px 34px;min-height:calc(100svh - 67px);align-items:center}
+.intro h1{margin:16px 0 12px;font-size:clamp(32px,3.4vw,48px);line-height:1.15;font-weight:950}
+.intro h1 em{color:var(--red);font-style:normal}
+.intro .lead{margin:0 0 22px;font-size:16.5px;line-height:1.9;color:#43535f;font-weight:750;max-width:46ch}
+.pts{list-style:none;margin:0 0 26px;padding:0;display:grid;gap:12px}
+.pts li{display:flex;align-items:center;gap:12px;font-size:15.5px;font-weight:900}
+.pts svg{width:26px;height:26px;stroke:var(--red);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.contact{display:flex;gap:10px;flex-wrap:wrap}
+.contact a{display:inline-flex;align-items:center;gap:9px;height:52px;padding:0 20px;border-radius:16px;background:#fff;border:1px solid var(--line);font-weight:900;font-size:15px;box-shadow:0 10px 24px #1018200d}
+.contact a svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.contact a.wa{background:linear-gradient(90deg,var(--red),var(--red2));color:#fff;border-color:transparent;box-shadow:0 14px 30px #e3061330}
+.side{display:flex;flex-direction:column;gap:14px;justify-content:center}
+.side .panel{padding:44px 40px 34px;width:100%}
+.guestRow{text-align:center}
+.guestLink{display:inline-flex;align-items:center;gap:8px;font-size:16px;font-weight:950;color:var(--red);padding:10px 6px}
+.guestLink svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.tiny{margin:2px 0 0;font-size:13px;font-weight:800;color:var(--mut)}
+@media(max-width:900px){
+ .split{grid-template-columns:1fr;gap:18px;padding:18px 14px 26px;min-height:0;align-items:stretch}
+ .intro .kicker{display:none}
+ .intro h1{font-size:27px;margin:6px 0 6px}
+ .intro .lead{font-size:14.5px;line-height:1.75;margin-bottom:14px}
+ .pts{display:none}
+ .contact{display:none}
+ .side .panel{padding:18px 14px 14px}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="topin">
+<a class="logo" href="/home.html">الدولي<i>.</i><small>ORIGINAL TOOLS</small></a>
+<nav class="nav"><a href="/home.html">الرئيسية</a><a href="/home.html#/products">المنتجات</a><a href="/home.html#/offers">العروض</a><a href="/home.html#/cart">السلة</a></nav>
+<div class="acts">
+<a class="act" href="/home.html#/products" aria-label="المنتجات"><svg viewBox="0 0 24 24"><path d="M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z"/></svg></a>
+<a class="act wa" href="https://wa.me/201024787222" target="_blank" rel="noopener" aria-label="واتساب"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.4A8.5 8.5 0 1 1 21 11.5z"/></svg></a>
+</div></div></header>
+<main class="split">
+  <section class="intro">
+    <span class="kicker"><i></i>الدولي للعدد الأصلية والمستوردة</span>
+    <h1>أهلاً بيك في <em>الدولي</em></h1>
+    <p class="lead">عدد يدوية وكهربائية وهوائية من ماركات عالمية أصلية، والشحن لكل محافظات مصر.</p>
+    <ul class="pts">
+      <li><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>منتجات أصلية بضمان الوكيل</li>
+      <li><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>اطلب على واتساب من غير تعقيد</li>
+      <li><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>شحن لكل محافظات مصر</li>
+    </ul>
+    <div class="contact">
+      <a class="wa" href="https://wa.me/201024787222" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.4A8.5 8.5 0 1 1 21 11.5z"/></svg>واتساب 01024787222</a>
+      <a href="tel:+201002878301"><svg viewBox="0 0 24 24"><path d="M6.3 4h3l1.4 3.6-2 1.5a11 11 0 0 0 5.2 5.2l1.5-2L19 13.7v3a2.3 2.3 0 0 1-2.5 2.3C10.3 18.4 5.6 13.7 4 7.5A2.3 2.3 0 0 1 6.3 4z"/></svg>اتصال</a>
+    </div>
+  </section>
+  <section class="side">
+<form class="panel" id="authForm" novalidate>
+  <h2 id="authTitle">تسجيل الدخول</h2>
+  <p class="sub" id="authSub">أهلاً بيك في الدولي، سجّل دخولك وكمّل طلبك بسرعة.</p>
+  <div class="mode-switch" id="modeSwitch" role="tablist" aria-label="الدخول أو إنشاء حساب">
+    <button type="button" id="loginTab" class="active">دخول</button>
+    <button type="button" id="signupTab">إنشاء حساب</button>
+  </div>
+  <div id="accountBox" class="account-box hidden">
+    <p class="who" id="accountWho"></p>
+    <button class="submit" type="button" id="continueBtn">كمّل التسوق</button>
+    <button class="guest" type="button" id="signOutBtn">تسجيل الخروج</button>
+  </div>
+  <div id="authFields">
+    <div id="nameWrap" class="hidden">
+      <label class="flabel" for="nameInput">الاسم</label>
+      <div class="field"><input id="nameInput" autocomplete="name" placeholder="اكتب اسمك"></div>
+    </div>
+    <div id="phoneWrap" class="hidden">
+      <label class="flabel" for="phoneInput">رقم الموبايل</label>
+      <div class="field"><input id="phoneInput" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx"></div>
+    </div>
+    <label class="flabel" for="idInput" id="idLabel">رقم الموبايل أو البريد</label>
+    <div class="field"><input id="idInput" type="text" inputmode="text" autocomplete="username" placeholder="01xxxxxxxxx أو name@email.com"></div>
+    <div id="passwordWrap">
+      <label class="flabel" for="pwInput">كلمة السر</label>
+      <div class="field has-eye" style="position:relative"><input id="pwInput" type="password" autocomplete="current-password" placeholder="اكتب كلمة السر"><button class="eye" type="button" id="eyeBtn" aria-label="إظهار كلمة السر">◉</button></div>
+    </div>
+    <div class="row" id="loginOptions">
+      <label class="rem"><input type="checkbox" id="remember" checked> افتكرني</label>
+      <button class="text-btn" type="button" id="forgotBtn">نسيت كلمة السر؟</button>
+    </div>
+    <button class="submit" type="submit" id="submitBtn">دخول</button>
+    <div class="links"><span id="switchText">لسه ما عندكش حساب؟</span><button class="text-btn" type="button" id="switchBtn">إنشاء حساب</button></div>
+  </div>
+  <p class="msg" id="msg" role="status" aria-live="polite"></p>
+</form>
+    <div class="guestRow">
+      <a class="guestLink" href="/home.html#/products"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>كمّل التسوق كزائر</a>
+      <p class="tiny">مش لازم حساب عشان تتفرج على المنتجات وتطلب.</p>
+    </div>
+  </section>
+</main>
+
+<script>
+/* أي دخول من صفحة البداية للموقع يتسجّل في نفس الزيارة، عشان الرئيسية ما ترجّعش العميل هنا تاني. */
+document.addEventListener("click",function(e){
+  var a=e.target&&e.target.closest?e.target.closest("a[href]"):null;
+  if(!a)return;
+  var href=a.getAttribute("href")||"";if(href.indexOf("/home.html")===0||href.indexOf("/login.html")===0){try{sessionStorage.setItem("aldawly-entered","1");}catch(_){}}
+},true);
+</script>
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var form=$('authForm'),msg=$('msg'),submitBtn=$('submitBtn');
+var idEl=$('idInput'),pw=$('pwInput'),nameEl=$('nameInput'),phoneEl=$('phoneInput');
+var mode='login',busy=false;
+
+function nextUrl(){
+  var next=new URLSearchParams(location.search).get('next')||'home.html';
+  return /^[a-z0-9._/-]+(?:\?[a-z0-9._~!$&'()*+,;=:@%/-]*)?(?:#\/[a-z0-9._~!$&'()*+,;=:@%/-]*)?$/i.test(next)&&next.indexOf('//')!==0&&next.indexOf('/panel')!==0&&next.indexOf('panel/')!==0?next:'home.html';
+}
+var msgTimer=null;
+function show(text,good){
+  clearTimeout(msgTimer);
+  msg.textContent=text||'';
+  msg.classList.toggle('on',!!text);
+  msg.classList.toggle('good',!!good);
+  if(text&&good){msgTimer=setTimeout(function(){msg.textContent='';msg.classList.remove('on','good')},3500)}
+}
+function setBusy(value,label){
+  busy=value;submitBtn.disabled=value;
+  ['loginTab','signupTab','switchBtn','forgotBtn'].forEach(function(id){$(id).disabled=value});
+  if(label)submitBtn.textContent=label;
+}
+function latinDigits(v){return String(v||'').replace(/[٠-٩]/g,function(c){return '٠١٢٣٤٥٦٧٨٩'.indexOf(c)}).replace(/[۰-۹]/g,function(c){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(c)})}
+function cleanPhone(v){
+  var d=latinDigits(v).replace(/\D/g,'');
+  if(d.indexOf('0020')===0)d=d.slice(2);
+  if(d.indexOf('20')===0&&d.length===12)d='0'+d.slice(2);
+  if(d.length===10&&d.charAt(0)==='1')d='0'+d;
+  return d;
+}
+function validEmail(v){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)}
+function validPhone(v){return /^01[0125][0-9]{8}$/.test(cleanPhone(v))}
+function mark(el,bad){el.classList.toggle('bad',bad);return !bad}
+function saveLocalProfile(customer){
+  try{if(customer)localStorage.setItem('dawly-customer-profile',JSON.stringify(customer));else localStorage.removeItem('dawly-customer-profile')}catch(_){}
+}
+function showAccount(customer){
+  var signed=!!customer;
+  $('accountBox').classList.toggle('hidden',!signed);
+  $('authFields').classList.toggle('hidden',signed);
+  $('modeSwitch').classList.toggle('hidden',signed);
+  if(signed){
+    $('authTitle').textContent='حسابك في الدولي';
+    $('authSub').textContent='انت مسجّل دخولك.';
+    $('accountWho').textContent=[customer.name,customer.phone,customer.email].filter(Boolean).join('\n');
+    saveLocalProfile(customer);
+  }
+}
+function setMode(next){
+  mode=next;
+  var signup=mode==='signup',forgot=mode==='forgot';
+  $('loginTab').classList.toggle('active',mode==='login');
+  $('signupTab').classList.toggle('active',signup);
+  $('nameWrap').classList.toggle('hidden',!signup);
+  $('phoneWrap').classList.toggle('hidden',!signup);
+  $('passwordWrap').classList.toggle('hidden',forgot);
+  $('loginOptions').classList.toggle('hidden',mode!=='login');
+  $('idLabel').textContent=signup?'البريد الإلكتروني':'رقم الموبايل أو البريد';
+  idEl.placeholder=signup?'name@email.com':'01xxxxxxxxx أو name@email.com';
+  idEl.autocomplete=signup?'email':'username';idEl.inputMode=signup?'email':'text';
+  $('authTitle').textContent=signup?'إنشاء حساب':forgot?'نسيت كلمة السر؟':'تسجيل الدخول';
+  $('authSub').textContent=signup?'اعمل حسابك في الدولي عشان طلبك يبقى أسرع.':forgot?'كلّمنا واتساب من رقمك المسجّل وهنساعدك ترجع حسابك.':'أهلاً بيك في الدولي، سجّل دخولك وكمّل طلبك بسرعة.';
+  submitBtn.textContent=signup?'إنشاء الحساب':forgot?'كلّمنا على واتساب':'دخول';
+  $('switchText').textContent=signup||forgot?'عندك حساب؟':'لسه ما عندكش حساب؟';
+  $('switchBtn').textContent=signup||forgot?'تسجيل الدخول':'إنشاء حساب';
+  pw.autocomplete=signup?'new-password':'current-password';
+  show('');
+}
+async function api(path,options){
+  var response;
+  try{response=await fetch(path,Object.assign({
+    credentials:'same-origin',cache:'no-store',
+    headers:{'content-type':'application/json','accept':'application/json'}
+  },options||{}));}catch(_){throw new Error('النت مش واصل، اتأكد من الاتصال وجرّب تاني.')}
+  var data={};
+  try{data=await response.json()}catch(_){}
+  if(!response.ok)throw new Error(data.error||'حصلت مشكلة، جرّب تاني.');
+  return data;
+}
+
+$('eyeBtn').onclick=function(){pw.type=pw.type==='password'?'text':'password';$('eyeBtn').setAttribute('aria-label',pw.type==='password'?'إظهار كلمة السر':'إخفاء كلمة السر');pw.focus()};
+$('loginTab').onclick=function(){setMode('login')};
+$('signupTab').onclick=function(){setMode('signup')};
+$('forgotBtn').onclick=function(){setMode('forgot')};
+$('switchBtn').onclick=function(){setMode(mode==='login'?'signup':'login')};
+$('continueBtn').onclick=function(){location.href=nextUrl()};
+$('signOutBtn').onclick=async function(){
+  try{await api('/api/customer-auth/logout',{method:'POST',body:'{}'});saveLocalProfile(null);showAccount(null);setMode('login');show('تم تسجيل الخروج.',true)}
+  catch(e){show(e.message)}
+};
+[idEl,pw,nameEl,phoneEl].forEach(function(el){el.addEventListener('input',function(){el.classList.remove('bad')})});
+var params=new URLSearchParams(location.search);
+if(params.get('mode')==='signup')setMode('signup');else if(params.get('mode')==='forgot')setMode('forgot');
+if(params.get('logout')==='1'){show('تم تسجيل الخروج.',true);params.delete('logout');history.replaceState(null,'',location.pathname+(params.toString()?'?'+params.toString():'')+location.hash)}
+if(location.protocol!=='file:')api('/api/customer-auth/me').then(function(data){if(data.customer){saveLocalProfile(data.customer);if(params.get('next')){try{sessionStorage.setItem('aldawly-entered','1')}catch(_){}location.replace(nextUrl());return}showAccount(data.customer)}}).catch(function(){});
+
+form.addEventListener('submit',async function(e){
+  e.preventDefault();
+  if(busy)return;
+  if(mode==='forgot'){
+    var who=idEl.value.trim();
+    if(who&&!(validEmail(who.toLowerCase())||validPhone(who))){mark(idEl,true);show('اكتب رقم الموبايل أو البريد المسجّل عشان نساعدك.');return}
+    var text='أهلاً، نسيت كلمة سر حسابي في الدولي'+(who?' — '+who:'');
+    window.open('https://wa.me/201024787222?text='+encodeURIComponent(text),'_blank','noopener');
+    return;
+  }
+  var identifier=latinDigits(idEl.value).trim().toLowerCase().replace(/\s+/g,'');
+  var password=pw.value;
+  var ok=true;
+  if(mode==='signup'){
+    ok=mark(nameEl,nameEl.value.trim().length<2)&&ok;
+    ok=mark(phoneEl,!validPhone(phoneEl.value))&&ok;
+    ok=mark(idEl,!validEmail(identifier))&&ok;
+    ok=mark(pw,password.length<8)&&ok;
+    if(!ok){show('راجع الاسم ورقم الموبايل والبريد وكلمة السر (8 على الأقل).');return}
+  }else{
+    ok=mark(idEl,!(validEmail(identifier)||validPhone(identifier)))&&ok;
+    ok=mark(pw,password.length<1)&&ok;
+    if(!ok){show('اكتب رقم الموبايل أو البريد وكلمة السر.');return}
+  }
+  setBusy(true,mode==='signup'?'بنعمل الحساب...':'بندخّلك...');
+  show('');
+  try{
+    var body=mode==='signup'
+      ?{name:nameEl.value.trim(),phone:cleanPhone(phoneEl.value),email:identifier,password:password,remember:true}
+      :{identifier:validPhone(identifier)?cleanPhone(identifier):identifier,password:password,remember:$('remember').checked};
+    var data=await api('/api/customer-auth/'+mode,{method:'POST',body:JSON.stringify(body)});
+    saveLocalProfile(data.customer);
+    form.dataset.done='1';show(mode==='signup'?'تم إنشاء حسابك وتسجيل دخولك ✅':'تم تسجيل الدخول ✅',true);
+    try{sessionStorage.setItem('aldawly-entered','1')}catch(_){}setTimeout(function(){location.href=nextUrl()},650);
+  }catch(error){
+    show(error.message||'حصلت مشكلة، جرّب تاني.');
+  }finally{
+    if(!form.dataset.done){setBusy(false);submitBtn.textContent=mode==='signup'?'إنشاء الحساب':'دخول';}
+  }
+});
+})();
+</script>
+</body>
+</html>
