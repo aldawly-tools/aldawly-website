@@ -361,7 +361,14 @@
   document.body.appendChild(waBtn);
   function waVisibility() {
     var r = route();
-    var hide = r === 'product' || r === 'cart' || document.querySelector('.assistNudge') ||
+    var legacyProduct = /\/product(\.html)?$/.test(location.pathname);
+    var foot = document.querySelector('.foot,.footer');
+    var footVisible = !!(foot && foot.getBoundingClientRect().top < window.innerHeight - 40);
+    var barsShown = !document.body.classList.contains('dawly-bars-hidden');
+    var headerWa = document.querySelector('.top .act.wa,.masthead .act.wa');
+    var hide = r === 'product' || r === 'cart' || legacyProduct || footVisible ||
+      (barsShown && headerWa && window.scrollY > 320) ||
+      document.querySelector('.assistNudge') ||
       (document.querySelector('.modal') && getComputedStyle(document.querySelector('.modal')).display !== 'none' && document.querySelector('.modalBox') && document.querySelector('.modalBox').children.length);
     waBtn.classList.toggle('show', !hide && window.scrollY > 320);
   }
@@ -461,7 +468,7 @@
       box.setAttribute('role', 'status');
       box.innerHTML = '<div style="flex:1;min-width:0"><b>🛒 سلتك مستنياك</b><span>في ' +
         (n === 1 ? 'منتج واحد' : n === 2 ? 'منتجان' : n + ' منتجات') +
-        ' في السلة، كمّل طلبك والمقدم 300 جنيه والباقي عند الاستلام.</span></div>' +
+        ' في السلة، كمّل طلبك بمقدم تأكيد الطلب والباقي عند الاستلام.</span></div>' +
         '<a class="go" href="#/cart">أكمل الطلب</a>' +
         '<button type="button" class="x" aria-label="اقفل التنبيه">✕</button>';
       box.querySelector('.x').onclick = function () {
