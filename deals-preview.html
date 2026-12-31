@@ -4,22 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <script src="/auth-gate.js?v=cartnote1"></script>
-<script id="aldawly-welcome-first">/* صفحة البداية «الدولي أهلاً بيك» هي أول صفحة على طول: الدخول المباشر على الرئيسية
-   من غير ما يعدّي عليها (أو على تسجيل الدخول) في نفس الزيارة يرجع لها الأول.
-   روابط المنتجات والأقسام المباشرة (#/product/… وغيرها) تفضل شغالة زي ما هي. */
-(function(){try{
-  var h=location.hash||"";
-  var bare=(h===""||h==="#"||h==="#/");
-  var entered=false;
-  try{entered=sessionStorage.getItem("aldawly-entered")==="1";}catch(_){}
-  var fromSite=false;
-  try{fromSite=!!document.referrer&&new URL(document.referrer).origin===location.origin;}catch(_){}
-  if(entered||fromSite){try{sessionStorage.setItem("aldawly-entered","1");}catch(_){}return;}
-  if(bare)location.replace("/?v=first1");
-}catch(_){}})();</script>
+<!-- معاينة: من غير تحويل لصفحة الدخول، تفتح على طول كزائر أول مرة -->
 <style id="aldawly-nocopy-style">html,body,body *:not(input):not(textarea):not(select):not([contenteditable="true"]):not(.numInline):not(.num){-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}input,textarea,select,[contenteditable="true"],.numInline,.payCard .num,.spec span{-webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default!important}img,a{-webkit-user-drag:none!important;user-drag:none!important}</style>
 <script id="aldawly-nocopy">(function(){var allow=function(t){return !!(t&&t.closest&&t.closest('input,textarea,select,[contenteditable="true"],.numInline,.payCard .num,.spec span'))};var note=function(){try{toast('النسخ مش متاح من الموقع 🔒')}catch(_){}};var block=function(e){if(allow(e.target))return;e.preventDefault();e.stopPropagation();if(e.clipboardData){try{e.clipboardData.setData('text/plain','')}catch(_){}}if(e.type==='copy'||e.type==='cut'||e.type==='contextmenu')note();return false};['copy','cut','contextmenu','selectstart','dragstart'].forEach(function(ev){document.addEventListener(ev,block,true);window.addEventListener(ev,block,true)});document.oncopy=block;document.oncut=block;document.oncontextmenu=block;document.onselectstart=block;document.ondragstart=block;document.addEventListener('keydown',function(e){if(allow(e.target))return;var k=(e.key||'').toLowerCase();if((e.ctrlKey||e.metaKey)&&['c','x','a'].indexOf(k)>-1){e.preventDefault();e.stopPropagation();note()}},true);document.addEventListener('selectionchange',function(){var s=window.getSelection&&window.getSelection();if(s&&s.rangeCount&&!s.isCollapsed&&!allow(s.anchorNode&&s.anchorNode.parentElement)){try{s.removeAllRanges()}catch(_){}}});var lockImgs=function(){document.querySelectorAll('img:not([draggable="false"])').forEach(function(i){i.draggable=false;i.setAttribute('draggable','false')})};document.addEventListener('DOMContentLoaded',lockImgs);new MutationObserver(lockImgs).observe(document.documentElement,{childList:true,subtree:true})})();</script>
-<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="robots" content="noindex,nofollow">
 <link rel="canonical" href="https://aldawly.dpdns.org/home.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="الدولي — عدد أصلية ومستوردة">
