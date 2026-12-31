@@ -31,7 +31,7 @@
 
   function goLogin() {
     try { sessionStorage.setItem("aldawly-entered", "1"); } catch (_) {}
-    location.replace("/login.html?next=" + encodeURIComponent(nextTarget()));
+    location.replace("/?next=" + encodeURIComponent(nextTarget()));
   }
 
   var verified = false;
