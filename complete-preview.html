@@ -10,7 +10,7 @@
 function profile(){try{var c=JSON.parse(localStorage.getItem('dawly-customer-profile')||'null');return c&&(c.name||c.phone||c.email)?c:null}catch(_){return null}}
 function settle(ok){state=ok?'in':'out';var list=waiting;waiting=[];list.forEach(function(f){try{f(ok)}catch(_){}})}
 function verify(){if(checking)return;checking=true;fetch('/api/customer-auth/me',{credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'}}).then(function(r){return r.ok?r.json():{customer:null}}).then(function(d){settle(!!(d&&d.customer))}).catch(function(){settle(!!profile())})}
-window.AldawlyGate={signedIn:function(){return state==='in'},ensureSignedIn:function(next,reason){return new Promise(function(resolve){if(state==='in')return resolve(true);var done=function(ok){if(ok)return resolve(true);try{sessionStorage.setItem('aldawly-entered','1')}catch(_){}location.href='/complete-entry-preview.html?v=full6&next='+encodeURIComponent('complete-preview.html?v=full6#/cart')+'&reason=cart';resolve(false)};if(state==='out')return done(false);waiting.push(done);verify()})}};
+window.AldawlyGate={signedIn:function(){return state==='in'},ensureSignedIn:function(next,reason){return new Promise(function(resolve){if(state==='in')return resolve(true);var done=function(ok){if(ok)return resolve(true);try{sessionStorage.setItem('aldawly-entered','1')}catch(_){}location.href='/complete-entry-preview.html?v=full7&next='+encodeURIComponent('complete-preview.html?v=full7#/cart')+'&reason=cart';resolve(false)};if(state==='out')return done(false);waiting.push(done);verify()})}};
 verify();})();
 </script>
 <script id="aldawly-welcome-first">/* صفحة البداية «الدولي أهلاً بيك» هي أول صفحة على طول: الدخول المباشر على الرئيسية
@@ -1149,10 +1149,10 @@ function account(){const name=profile&&profile.name?String(profile.name).trim():
  <h1>${name?'أهلاً، <em>'+esc(name)+'</em>':'أهلاً بيك في <em>الدولي</em>'}</h1>
  <p class="sub">${name?'انت مسجّل دخولك، وطلباتك محفوظة عندنا.':'اعمل حساب أو سجل دخولك عشان طلباتك تبقى محفوظة عندنا. '}</p><div style="height:26px"></div>
  <section class="serv accountGrid">
-  ${name?`<a class="scard" href="/complete-entry-preview.html?v=full6"><span class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg></span><h3>حسابي وطلباتي</h3><p>شوف حسابك وطلباتك عند الدولي.</p></a>
+  ${name?`<a class="scard" href="/complete-entry-preview.html?v=full7"><span class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg></span><h3>حسابي وطلباتي</h3><p>شوف حسابك وطلباتك عند الدولي.</p></a>
   <a class="scard" href="#/products"><span class="icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg></span><h3>كمّل تسوق</h3><p>شوف منتجات الدولي الأصلية.</p></a>`
-  :`<a class="scard" href="/complete-entry-preview.html?v=full6&mode=signup"><span class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg></span><h3>إنشاء حساب</h3><p>حساب جديد برقم موبايلك في دقيقة.</p></a>
-  <a class="scard" href="/complete-entry-preview.html?v=full6"><span class="icon"><svg viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 8l4 4-4 4M14 12H3"/></svg></span><h3>تسجيل الدخول</h3><p>لو عندك حساب، ادخل برقم الموبايل أو البريد.</p></a>`}
+  :`<a class="scard" href="/complete-entry-preview.html?v=full7&mode=signup"><span class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg></span><h3>إنشاء حساب</h3><p>حساب جديد برقم موبايلك في دقيقة.</p></a>
+  <a class="scard" href="/complete-entry-preview.html?v=full7"><span class="icon"><svg viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 8l4 4-4 4M14 12H3"/></svg></span><h3>تسجيل الدخول</h3><p>لو عندك حساب، ادخل برقم الموبايل أو البريد.</p></a>`}
  </section>${footer()}`}
 
 const NAV=[['home','الرئيسية','#/'],['brands','الماركات','#/brands'],['products','المنتجات','#/products'],['categories','الأقسام','#/categories',null,1],['advisor','الدعم الفني','/advisor',null,1],['contact','تواصل معنا','#/contact',null,1],['about','عن الدولي','#/about',null,1],['offers','عروض الأسبوع','#/offers','العروض'],['favorites','المفضلة','#/favorites'],['cart','السلة','#/cart'],['account','حسابي','#/account']];
@@ -1830,7 +1830,7 @@ html,body{overflow-x:clip}
  .all .arrow{width:46px;height:46px}
 }
 </style>
-<script src="/motion.js?v=motion1" defer></script><script src="/assets/ui-motion.js?v=uim2" defer></script><div id="pvtag">معاينة كاملة — نفس الشكل الحالي + حركة أقوى · <a href="/complete-entry-preview.html?v=full6">صفحة الدخول</a></div>
+<script src="/motion.js?v=motion1" defer></script><script src="/assets/ui-motion.js?v=uim2" defer></script><div id="pvtag">معاينة كاملة — نفس الشكل الحالي + حركة أقوى · <a href="/complete-entry-preview.html?v=full7">صفحة الدخول</a></div>
 <!-- complete preview: current shape unchanged, strongest motion layer only -->
 <style>
 #pvtag{position:fixed;bottom:calc(92px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:9999;width:max-content;max-width:min(340px,calc(100vw - 150px));text-align:center;background:#111d;color:#fff;border:1px solid #fff4;border-radius:999px;padding:5px 12px;font:700 11px Tahoma;backdrop-filter:blur(10px)}@media(max-width:640px){#pvtag{font-size:10px;padding:4px 9px;bottom:calc(84px + env(safe-area-inset-bottom))}}
@@ -1875,16 +1875,19 @@ addEventListener('hashchange',()=>{if(reduced)return;wipe.classList.remove('go')
 setTimeout(()=>{const m=document.querySelector('main')||document.body;m.classList.remove('pvreveal');void m.offsetWidth;m.classList.add('pvreveal')},120)});
 })();
 </script>
-<style id="pv-natural-scroll">
-/* Product strips: natural finger scroll, no custom drag / auto-move */
-.autoMove:has(.pcard),.offerMove{overflow-x:auto!important;overflow-y:hidden;cursor:auto!important;touch-action:pan-x pan-y;scroll-behavior:smooth;scroll-snap-type:x proximity;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
-.autoMove:has(.pcard)::-webkit-scrollbar,.offerMove::-webkit-scrollbar{display:none}
-.autoMove:has(.pcard) .autoTrack,.offerMove .offerTrack{animation:none!important;transform:none!important}
+<style id="pv-product-grid">
+/* Products: fixed responsive grid, no horizontal scroll (Mahmoud's pick) */
+.autoMove:has(.pcard),.offerMove{overflow:visible!important;cursor:auto!important;touch-action:pan-y;-webkit-mask-image:none!important;mask-image:none!important;direction:rtl}
+.autoMove:has(.pcard) .autoTrack,.offerMove .offerTrack{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;width:auto!important;padding:6px 2px 20px;animation:none!important;transform:none!important;will-change:auto}
 .autoMove:has(.pcard) .offerDup,.offerMove .offerDup{display:none!important}
-.autoMove:has(.pcard) .pcard,.offerMove .pcard{scroll-snap-align:start}
-.hscroll{scroll-snap-type:x proximity;touch-action:pan-x pan-y;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scroll-behavior:smooth}
-.ctlBar .play{display:none}
-@media(max-width:900px){.ctlBar{display:none}}
+.autoMove:has(.pcard) .pcard,.offerMove .pcard{flex:none!important;width:auto;min-width:0;scroll-snap-align:none}
+.hscroll{display:grid!important;grid-auto-flow:row!important;grid-auto-columns:auto!important;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible!important;scroll-snap-type:none!important;touch-action:pan-y}
+.hscroll .pcard{min-width:0;scroll-snap-align:none}
+/* hide strip controls next to product grids (keep hero/brands controls) */
+.autoMove:has(.pcard)+.ctlBar,.offerMove+.ctlBar{display:none!important}
+@media(max-width:1100px){.autoMove:has(.pcard) .autoTrack,.offerMove .offerTrack,.hscroll{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:900px){.autoMove:has(.pcard) .autoTrack,.offerMove .offerTrack,.hscroll{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding-bottom:12px}}
+@media(min-width:1600px){.autoMove:has(.pcard) .autoTrack,.offerMove .offerTrack,.hscroll{grid-template-columns:repeat(5,minmax(0,1fr))}}
 </style>
 </body>
 </html>
