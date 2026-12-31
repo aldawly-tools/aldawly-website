@@ -170,6 +170,21 @@ input{font:inherit;color:inherit}
  .sheetWrap .panel .submit{height:36px}
  .guestBig{height:34px}
 }
+/* تاب إنشاء حساب فيه حقلين زيادة، فبنضغط المسافات شوية عشان الصفحة تفضل من غير سكرول على الكمبيوتر */
+@media (min-width:901px){
+ body.mode-signup .sheetWrap{padding-block:clamp(1px,.8vh,10px)}
+ body.mode-signup .sheetWrap .panel{padding-top:clamp(6px,1.4vh,14px);padding-bottom:clamp(4px,1vh,10px)}
+ body.mode-signup .sheetWrap .panel h2{font-size:clamp(15px,2.2vh,22px)}
+ body.mode-signup .sheetWrap .panel .sub{font-size:clamp(10px,1.3vh,13px);margin-bottom:clamp(3px,1vh,10px)}
+ body.mode-signup .sheetWrap .panel .mode-switch{margin-bottom:clamp(4px,1vh,10px)}
+ body.mode-signup .sheetWrap .panel .flabel{margin-bottom:clamp(1px,.5vh,5px)}
+ body.mode-signup .sheetWrap .panel .field{margin-bottom:clamp(2px,.8vh,8px)}
+ body.mode-signup .sheetWrap .panel .field input{height:clamp(34px,5.4vh,50px)}
+ body.mode-signup .sheetWrap .panel .submit{height:clamp(34px,5.6vh,52px)}
+ body.mode-signup .sheetWrap .panel .links{margin-top:clamp(3px,1vh,10px)}
+ body.mode-signup .feat span{padding:clamp(1px,.6vh,6px) clamp(8px,.8vw,12px);font-size:clamp(10px,1.2vh,12px)}
+}
+@media (min-width:901px) and (max-height:770px){ body.mode-signup .feat{display:none} }
 </style>
 <script>(function(){var block=function(e){e.preventDefault();e.stopPropagation();return false};["copy","cut","contextmenu","selectstart","dragstart"].forEach(function(ev){document.addEventListener(ev,block,true);window.addEventListener(ev,block,true)});document.addEventListener("keydown",function(e){var k=(e.key||"").toLowerCase();if((e.ctrlKey||e.metaKey)&&["c","x","a"].indexOf(k)>-1){e.preventDefault();e.stopPropagation()}},true);document.addEventListener("selectionchange",function(){var sel=window.getSelection&&window.getSelection();if(sel&&sel.rangeCount&&!sel.isCollapsed){try{sel.removeAllRanges()}catch(_){}}})})();</script>
 </head>
@@ -308,6 +323,7 @@ function showAccount(customer){
 }
 function setMode(next){
   mode=next;
+  document.body.classList.toggle('mode-signup',next==='signup');
   var signup=mode==='signup',forgot=mode==='forgot';
   $('loginTab').classList.toggle('active',mode==='login');
   $('signupTab').classList.toggle('active',signup);
