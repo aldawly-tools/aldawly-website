@@ -1348,15 +1348,12 @@ function pop(el,big){
  if(big)anim(el,[{translate:'0 0',scale:'1'},{translate:'0 -8px',scale:'1.025'},{translate:'0 0',scale:'1'}],{duration:380,easing:'cubic-bezier(.2,1.2,.35,1)'});
  else anim(el,[{scale:'1'},{scale:'1.04'},{scale:'1'}],{duration:280,easing:'cubic-bezier(.2,1.3,.4,1)'});
 }
-function ringOn(el,color){
- if(!el||!el.appendChild)return;
- var cs=getComputedStyle(el);
- if(cs.position==='static')el.style.position='relative';
- var s=d.createElement('span');
- s.className='mt-ring';s.setAttribute('aria-hidden','true');
- if(color)s.style.borderColor=color;
- el.appendChild(s);
- setTimeout(function(){if(s.parentNode)s.parentNode.removeChild(s)},650);
+function pulse(el,rgb){
+ if(!el)return;
+ anim(el,[
+  {boxShadow:'0 0 0 0 rgba('+rgb+',.6)'},
+  {boxShadow:'0 0 0 16px rgba('+rgb+',0)'}
+ ],{duration:620,easing:'ease-out'});
 }
 d.addEventListener('pointerdown',function(e){
  var el=e.target.closest&&e.target.closest(PRESS);
@@ -1385,15 +1382,15 @@ d.addEventListener('click',function(e){
  var fav=t.closest('[data-fav],.dawly-favorite-toggle');
  if(fav){
   anim(fav,[{scale:'1'},{scale:'1.55'},{scale:'.9'},{scale:'1'}],{duration:480,easing:'cubic-bezier(.2,1.5,.4,1)'});
-  ringOn(fav);
-  if(card)ringOn(card,'#e30613');
+  pulse(fav,'227,6,19');
+  if(card)pulse(card,'227,6,19');
  }
  var add=t.closest('.add,[onclick*="addCart"],.dy-card-buy:not(.is-ask)');
  if(add&&!/\u0627\u0633\u0623\u0644|\u0648\u0627\u062a\u0633\u0627\u0628/.test(add.textContent)){
   add.classList.remove('mt-ok');void add.offsetWidth;add.classList.add('mt-ok');
   setTimeout(function(){add.classList.remove('mt-ok')},760);
  }
-});
+},true);
 
 /* ---------- cart badge answers too ---------- */
 function watchBadges(){
@@ -1406,7 +1403,7 @@ function watchBadges(){
    if(now===last)return;
    last=now;
    b.classList.remove('mt-badge');void b.offsetWidth;b.classList.add('mt-badge');
-   ringOn(b,'#1fbf6b');
+   pulse(b,'31,191,107');
    setTimeout(function(){b.classList.remove('mt-badge')},620);
   }).observe(b,{childList:true,characterData:true,subtree:true});
  });
