@@ -402,10 +402,13 @@ function nextUrl(){
   var next=new URLSearchParams(location.search).get('next')||'home.html';
   return /^[a-z0-9._/-]+(?:\?[a-z0-9._~!$&'()*+,;=:@%/-]*)?(?:#\/[a-z0-9._~!$&'()*+,;=:@%/-]*)?$/i.test(next)&&next.indexOf('//')!==0&&next.indexOf('/panel')!==0&&next.indexOf('panel/')!==0?next:'home.html';
 }
+var msgTimer=null;
 function show(text,good){
+  clearTimeout(msgTimer);
   msg.textContent=text||'';
   msg.classList.toggle('on',!!text);
   msg.classList.toggle('good',!!good);
+  if(text&&good){msgTimer=setTimeout(function(){msg.textContent='';msg.classList.remove('on','good')},3500)}
 }
 function setBusy(value,label){
   busy=value;submitBtn.disabled=value;
@@ -424,7 +427,7 @@ function validEmail(v){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)}
 function validPhone(v){return /^01[0125][0-9]{8}$/.test(cleanPhone(v))}
 function mark(el,bad){el.classList.toggle('bad',bad);return !bad}
 function saveLocalProfile(customer){
-  try{localStorage.setItem('dawly-customer-profile',JSON.stringify(customer||{}))}catch(_){}
+  try{if(customer)localStorage.setItem('dawly-customer-profile',JSON.stringify(customer));else localStorage.removeItem('dawly-customer-profile')}catch(_){}
 }
 function showAccount(customer){
   var signed=!!customer;
@@ -483,7 +486,7 @@ $('signOutBtn').onclick=async function(){
 [idEl,pw,nameEl,phoneEl].forEach(function(el){el.addEventListener('input',function(){el.classList.remove('bad')})});
 var params=new URLSearchParams(location.search);
 if(params.get('mode')==='signup')setMode('signup');else if(params.get('mode')==='forgot')setMode('forgot');
-if(params.get('logout')==='1')show('تم تسجيل الخروج.',true);
+if(params.get('logout')==='1'){show('تم تسجيل الخروج.',true);params.delete('logout');history.replaceState(null,'',location.pathname+(params.toString()?'?'+params.toString():'')+location.hash)}
 if(location.protocol!=='file:')api('/api/customer-auth/me').then(function(data){if(data.customer){saveLocalProfile(data.customer);if(params.get('next')){try{sessionStorage.setItem('aldawly-entered','1')}catch(_){}location.replace(nextUrl());return}showAccount(data.customer)}}).catch(function(){});
 
 form.addEventListener('submit',async function(e){
