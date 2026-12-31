@@ -784,9 +784,12 @@ function dealCardPreview(p,demo){const c=priceInfo(p);const before=(!demo&&c.bas
  <span class="dealNote">${demo?'الأرقام دي هتظهر من اللوحة لما تعيّن الصفقة وسعرها.':'السعر مكتوب زي ما هو متسجل في اللوحة.'}</span></div>
  <div class="dealBtns"><button type="button" class="dealAdd" onclick="addCart(event,${p.id})">ضيف للسلة</button>
  <a class="dealWa" target="_blank" rel="noopener" href="${waLink('أهلاً الدولي، عاوز الصفقة على: '+cleanText(p.name)+'\n'+location.origin+'/product?id='+p.id)}">اطلب على واتساب</a></div></div></article>`}
-function dealsPreview(){const assigned=assignedDeals();const demo=!assigned.length;const list=demo?P.filter(p=>p.featured&&imgId(p)).slice(0,3):assigned.slice(0,6);
+function dealsPreview(){const assigned=assignedDeals();const demo=!assigned.length;let list;
+ if(demo){const seenB=new Set(),first=[],rest=[];P.filter(p=>imgId(p)).forEach(p=>{const b=String(p.brand||'').toLowerCase();if(p.featured&&!seenB.has(b)){seenB.add(b);first.push(p)}else rest.push(p)});
+  list=first.concat(rest.filter(p=>p.featured),rest).slice(0,18)}
+ else list=assigned.slice(0,24);
  if(!list.length)return'';
- return `<div class="previewBar">دي معاينة بس يا محمود — قسم الصفقات في أول الرئيسية، والموقع الحقيقي ما اتغيرش.</div>
+ return `<div class="previewBar">دي معاينة بس يا محمود — قسم صفقات طويل فيه ${list.length} منتج في أول الرئيسية، والموقع الحقيقي ما اتغيرش.</div>
  <section class="dealsTop" aria-label="صفقات الدولي"><div class="dealsHead"><div><span class="kicker"><i></i>لفترة محدودة</span>
  <h2>صفقات <em>الدولي</em></h2><p>${demo?'مفيش صفقات معيّنة في اللوحة دلوقتي، فدي أمثلة للشكل بس. أول ما تعيّن صفقة هتظهر هنا بمنتجها وسعرها.':'الصفقات اللي عيّنتها في اللوحة، بسعرها قبل وبعد.'}</p></div>
  <div class="dealCd" aria-label="العد التنازلي لنهاية الصفقات"><span>باقي على نهاية الصفقات</span>
