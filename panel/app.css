@@ -434,6 +434,10 @@ textarea.finput{resize:vertical;line-height:1.5}
    «النهاردة» و«إمبارح» ما يتقصوش عند حرف الشاشة. */
 .visits-chart{padding-inline:14px}
 .visits-chart .bar span{white-space:nowrap;overflow:visible}
+/* الجملة تحت الرسمة ليها سطرها لوحدها بعرض الكارت، وبمسافة واضحة عن الأعمدة
+   وأسماء الأيام، عشان ما تتقراش كأنها جزء من الرسمة. */
+.visits-chart{margin-bottom:12px}
+.visits-compare{display:block;width:100%;margin:0 0 8px;font-size:13px;font-weight:800;line-height:1.6;color:var(--body)}
 .visits-chart.is-wide{gap:2px}
 .visits-chart.is-wide .bar i{max-width:10px}
 .visits-chart .bar.is-today i{background:linear-gradient(180deg,#ff9096,var(--red));box-shadow:0 0 0 1.5px rgba(255,255,255,.55)}

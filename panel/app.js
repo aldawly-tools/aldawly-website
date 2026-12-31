@@ -5471,14 +5471,27 @@ function numbersScreen() {
   const currentViews = Number(current && current.pageviews) || 0;
   const currentVisitors = Number(current && current.visits) || 0;
   const previousViews = Number(previous && previous.pageviews) || 0;
+  /* المقارنة بتظهر بس لو الفترة اللي قبلها كانت متسجلة من أولها. العدّ بدأ يوم
+     «since»، وأي فترة قبل كده ناقصة، فمقارنتها بتطلّع فرق كبير وهو مش نمو حقيقي. */
+  const trackedSince = String(visits.since || "");
+  /* المقارنة بتظهر بس لو كل أيام الفترة اللي قبلهم فيها عدّ. في أيام في النص العدّ وقف
+     (أو المتجر كان مقفول)، والفرق معاها بيبان نمو وهو مش نمو. */
+  const previousWindow = daily.slice(-visitsRange * 2, -visitsRange);
+  const previousTracked = previousWindow.length === visitsRange &&
+    previousWindow.every(day => (Number(day.pageviews) || 0) > 0);
   const visitsCompare = (() => {
-    if (!currentViews) return "لسه مفيش زيارات متسجلة في الفترة دي.";
     const span = visitsRange === 30 ? "آخر 30 يوم" : "آخر 7 أيام";
-    const head = span + ": " + money(currentViews) + " زيارة من " + money(currentVisitors) + " زائر. ";
-    if (!previousViews) return head + "الفترة اللي قبلهم مكنش فيها زيارات متسجلة، فمفيش مقارنة.";
+    if (!currentViews) return "لسه مفيش زيارات متسجلة في الفترة دي.";
+    const head = span + ": " + money(currentViews) + " زيارة من " + money(currentVisitors) + " زائر.";
+    if (!previousTracked) {
+      return head + (trackedSince
+        ? " مفيش مقارنة بالفترة اللي قبلهم لسه: العدّ بدأ من " + arabicDay(trackedSince) + "، وفي أيام في الفترة اللي قبلها من غير عدّ، فالفرق مش هيكون حقيقي."
+        : " مفيش مقارنة بالفترة اللي قبلهم لسه: العدّ لسه ما كملش الفترتين.");
+    }
+    if (!previousViews) return head + " الفترة اللي قبلهم مكنش فيها زيارات متسجلة، فمفيش مقارنة.";
     const diff = currentViews - previousViews;
-    if (!diff) return head + "زي اللي قبلهم بالظبط (" + money(previousViews) + " زيارة).";
-    return head + (diff > 0 ? "أكتر من اللي قبلهم بـ" : "أقل من اللي قبلهم بـ") +
+    if (!diff) return head + " زي اللي قبلهم بالظبط (" + money(previousViews) + " زيارة).";
+    return head + " " + (diff > 0 ? "أكتر من اللي قبلهم بـ" : "أقل من اللي قبلهم بـ") +
       money(Math.abs(diff)) + " زيارة (كانوا " + money(previousViews) + ").";
   })();
   const metric = (label, value, note) => '<div class="metric"><span>' + label + "</span><strong>" + value + "</strong>" + (note ? "<small>" + note + "</small>" : "") + "</div>";
@@ -5574,7 +5587,7 @@ function numbersScreen() {
         '<button class="chip' + (visitsRange === 30 ? " is-on" : "") + '" type="button" data-visits-range="30">آخر 30 يوم</button>' +
       "</div>" +
       (bars ? '<div class="chart visits-chart' + (visitsRange === 30 ? " is-wide" : "") + '">' + bars + "</div>" : '<p class="hint">مفيش بيانات بعد.</p>') +
-      '<p class="smart-best">' + visitsCompare + "</p>" +
+      '<p class="visits-compare">' + visitsCompare + "</p>" +
       '<p class="hint">العمود الملوّن هو النهاردة، واللي جانبه إمبارح. الرقم فوق كل عمود هو عدد فتحات الصفحات في اليوم ده، والزوار بيتحسبوا مرة واحدة في اليوم.</p></div>' +
     '<div class="trio-head"><h2>الناس بتشوف إيه وبتعمل إيه</h2>' +
       '<p class="hint">مشاهدة المنتج، والحط في السلة، والضغط على واتساب — كل رقم بعدد مراته آخر 30 يوم.</p></div>' +

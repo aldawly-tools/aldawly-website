@@ -1959,10 +1959,10 @@ async function handleAdminVisits(request, env) {
       }
       return total;
     };
-    /* آخر 30 يوم بالتفصيل: نفس الاستعلام الواحد فوق (site_daily صف لكل يوم)، فالشاشة
-       تقدر ترسم 7 أيام أو 30 من غير أي قراءة زيادة. */
+    /* آخر 60 يوم بالتفصيل: نفس الاستعلام الواحد فوق (site_daily صف لكل يوم)، فالشاشة
+       تقدر ترسم 7 أيام أو 30، وتقارن بالفترة اللي قبلهم، من غير أي قراءة زيادة. */
     const series = [];
-    for (let i = 29; i >= 0; i--) {
+    for (let i = 59; i >= 0; i--) {
       const key = shiftDayKey(today, -i);
       const found = byDay.get(key) || {pageviews:0, visits:0};
       series.push({day:key, pageviews:found.pageviews, visits:found.visits});
@@ -1984,6 +1984,9 @@ async function handleAdminVisits(request, env) {
         allTime: range("0000-01-01", "9999-12-31")
       },
       topPages: (topRows.results || []).map(row => ({path:String(row.path), pageviews:Number(row.views)||0, visits:Number(row.visitors)||0})),
+      /* أول يوم بدأ فيه العدّ. الشاشة بتستخدمه عشان ما تقارنش بفترة كانت قبل بداية
+         العدّ أصلاً، لأن الفرق وقتها بيبان كأنه نمو وهو مجرد إن العدّ لسه بادئ. */
+      since: (dayRows.results || []).length ? String(dayRows.results[0].day) : "",
       daily: series
     };
     await panelCacheWrite(db, cacheKey, payload, PANEL_CACHE_MS);
