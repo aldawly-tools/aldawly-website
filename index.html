@@ -414,6 +414,154 @@ body{font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
   .brandstage{left:calc((100vw - 1180px)/2)}
   .hero,#authForm,.cta,.callnote,.feat,.dock,.foot{width:min(720px,57vw)}
 }
+
+/* ===== one screen: everything visible, no scrolling to see the bottom =====
+   The whole page is exactly one viewport tall. Sections are compacted and
+   spread over the height: headline beside the small logo, the three shop
+   points in one row, and on desktop the two login fields side by side. */
+html,body{height:100%;overflow:hidden}
+.screen{height:100svh;min-height:0;justify-content:space-between;gap:7px;
+  padding:10px 14px calc(8px + env(safe-area-inset-bottom))}
+.bar{flex:0 0 auto}
+.ic,.back{width:34px;height:34px}
+.hero{margin-top:0;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px}
+.hero .name{font-size:34px;line-height:1.12}
+.hero .dot{width:7px;height:7px;margin-top:0}
+.hero h2{font-size:24px;margin:0;line-height:1.12}
+.swoosh{display:none}
+.hero p{flex-basis:100%;font-size:12px;line-height:1.55;margin-top:3px}
+#authForm{margin-top:0;padding:12px 14px 11px}
+#authForm h2{font-size:18px}
+#authForm .sub{font-size:11px;margin-top:2px;line-height:1.5}
+#authForm .mode-switch{margin-top:8px}
+#authForm .mode-switch button{height:32px;font-size:12.5px}
+#authFields{display:grid;grid-template-columns:1fr 1fr;column-gap:10px}
+#authFields>*{grid-column:1/-1;min-width:0}
+#nameWrap{grid-column:1}
+#phoneWrap{grid-column:2}
+#authForm .flabel{margin:8px 0 3px;font-size:11px}
+#authForm .field input{height:42px;font-size:13px}
+#authForm .row{margin-top:8px}
+#authForm .submit{margin-top:9px;height:44px;font-size:14px}
+#authForm .links{margin-top:7px}
+#authForm .guest{height:40px;margin-top:8px}
+#authForm .account-box:not(.hidden){display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+#authForm .account-box .who{grid-column:1/-1}
+#authForm .account-box .submit,#authForm .account-box .guest{margin-top:4px}
+.cta{margin-top:0;gap:8px}
+.btn{height:44px;font-size:13px}
+.feat{margin-top:0;grid-template-columns:1fr 1fr .85fr;gap:10px;align-items:start}
+.frow{padding:7px 0 0}
+.frow h3,.feat .frow:nth-child(2) h3{font-size:13px;gap:6px;line-height:1.35}
+.frow p,.feat .frow:nth-child(2) p{font-size:10.5px;line-height:1.5;margin-top:2px}
+.mk i{width:4px;height:13px}
+.chip{margin-top:7px;padding:7px 9px;font-size:10.5px;justify-self:stretch;justify-content:center;text-align:center}
+.dock{margin-top:0;gap:7px}
+.tile{height:48px;font-size:10.5px;gap:3px;border-radius:14px}
+.tile svg{width:18px;height:18px}
+.foot{margin-top:0;font-size:9.5px}
+@media(max-width:759px){
+  .brandstage{top:50px;left:14px;width:26%;max-width:96px}
+  .logodots{bottom:-13px}
+  .hero{padding-top:0;width:calc(100% - 106px)}
+}
+/* Shorter screens shrink a step more so the bottom stays on screen. */
+@media(max-height:720px){
+  .screen{gap:6px;padding-top:8px}
+  .hero .name{font-size:29px}
+  .hero h2{font-size:21px}
+  .hero p{font-size:11.5px;line-height:1.45}
+  #authForm{padding:10px 13px 9px}
+  #authForm h2{font-size:17px}
+  #authForm .mode-switch button{height:30px}
+  #authForm .flabel{margin:6px 0 2px}
+  #authForm .field input{height:39px}
+  #authForm .row{margin-top:6px}
+  #authForm .submit{margin-top:7px;height:41px}
+  #authForm .links{margin-top:5px}
+  .btn{height:41px}
+  .frow{padding-top:6px}
+  .chip{margin-top:6px;padding:6px 8px}
+  .tile{height:45px}
+}
+@media(max-height:660px){
+  .screen{gap:5px}
+  .ic,.back{width:31px;height:31px}
+  .hero .name{font-size:26px}
+  .hero h2{font-size:19px}
+  .hero p{font-size:11px}
+  #authForm .sub{font-size:10.5px}
+  #authForm .mode-switch{margin-top:6px}
+  #authForm .mode-switch button{height:28px}
+  #authForm .field input{height:37px}
+  #authForm .submit{height:39px}
+  .btn{height:39px;font-size:12.5px}
+  .frow h3,.feat .frow:nth-child(2) h3{font-size:12px}
+  .frow p,.feat .frow:nth-child(2) p{font-size:10px;line-height:1.45}
+  .tile{height:43px}
+  .foot{font-size:9px}
+}
+@media(min-width:760px){
+  .screen{padding:14px clamp(24px,4vw,64px);gap:8px}
+  .hero,#authForm,.cta,.callnote,.feat,.dock,.foot{width:min(720px,58vw)}
+  .hero{margin-top:0}
+  .hero .name{font-size:42px}
+  .hero h2{font-size:30px}
+  .hero p{font-size:13.5px;line-height:1.6}
+  #authForm{padding:14px 18px 12px}
+  #authForm h2{display:inline-block;font-size:20px}
+  #authForm .sub{display:inline-block;margin:0 10px 0 0;font-size:11.5px}
+  /* identifier and password side by side, name and phone too */
+  #authFields>.idWrap{grid-column:1}
+  #passwordWrap{grid-column:2}
+  #authFields:has(#passwordWrap.hidden)>.idWrap{grid-column:1/-1}
+  #authForm .field input{height:44px}
+  #authForm .submit{height:46px}
+  .btn{height:46px;font-size:14px}
+  .frow h3,.feat .frow:nth-child(2) h3{font-size:15px}
+  .frow p,.feat .frow:nth-child(2) p{font-size:12px}
+  .chip{font-size:11.5px;padding:8px 10px}
+  .tile{height:46px;font-size:12px}
+}
+@media(min-width:1280px){
+  .screen{padding-inline:calc((100vw - 1180px)/2)}
+  .brandstage{left:calc((100vw - 1180px)/2)}
+  .hero,#authForm,.cta,.callnote,.feat,.dock,.foot{width:min(720px,57vw)}
+}
+/* Desktop one screen: words and form in the right column, the shop points
+   stacked under the logo on the left, dock across the bottom. Nothing sits
+   below the fold, even on a short laptop window. */
+@media(min-width:760px){
+  .screen{display:grid;grid-template-columns:min(720px,58vw) 1fr;
+    grid-template-rows:auto auto auto auto 1fr auto auto;column-gap:4vw;row-gap:8px}
+  .bar{grid-column:1/-1;grid-row:1}
+  .hero{grid-column:1;grid-row:2;width:auto}
+  #authForm{grid-column:1;grid-row:3;width:auto}
+  .cta{grid-column:1;grid-row:4;width:auto}
+  .feat{grid-column:2;grid-row:2/5;width:auto;align-self:end;
+    grid-template-columns:1fr;gap:2px}
+  .dock{grid-column:1/-1;grid-row:6;width:auto}
+  .foot{grid-column:1/-1;grid-row:7;width:auto}
+  .brandstage{top:44%;width:min(28vw,360px);transform:translateY(-80%) rotate(-3deg)}
+}
+@media(min-width:760px) and (max-height:700px){
+  .screen{padding-top:10px;padding-bottom:10px;row-gap:6px}
+  .hero .name{font-size:36px}
+  .hero h2{font-size:26px}
+  .hero p{font-size:12.5px}
+  #authForm{padding:11px 16px 10px}
+  #authForm .mode-switch button{height:30px}
+  #authForm .flabel{margin:6px 0 2px}
+  #authForm .field input{height:40px}
+  #authForm .row{margin-top:6px}
+  #authForm .submit{margin-top:7px;height:42px}
+  #authForm .links{margin-top:5px}
+  .btn{height:42px}
+  .tile{height:44px}
+}
+@media(min-width:1280px){
+  .screen{grid-template-columns:min(720px,57vw) 1fr}
+}
 </style>
 </head>
 <body>
@@ -711,5 +859,20 @@ form.addEventListener('submit',async function(e){
 })();
 </script>
 
+<script>
+/* Wrap the identifier label and field together so the desktop form can put
+   identifier and password side by side in one row. */
+(function(){
+  var label=document.getElementById("idLabel");
+  if(!label||!label.parentNode)return;
+  var field=label.nextElementSibling;
+  if(!field)return;
+  var wrap=document.createElement("div");
+  wrap.className="idWrap";
+  label.parentNode.insertBefore(wrap,label);
+  wrap.appendChild(label);
+  wrap.appendChild(field);
+})();
+</script>
 <script src="/session-analytics.js?v=smart2" defer></script><script src="/motion.js?v=motion1" defer></script><script>(function(){try{if(!("serviceWorker" in navigator))return;var hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.register("/service-worker.js",{updateViaCache:"none"}).then(function(reg){return reg.update();}).catch(function(){});if(hadController){navigator.serviceWorker.addEventListener("controllerchange",function(){try{if(sessionStorage.getItem("aldawly-sw-reloaded")==="1")return;sessionStorage.setItem("aldawly-sw-reloaded","1");}catch(_){}location.reload();});}}catch(_){}})();</script></body>
 </html>
