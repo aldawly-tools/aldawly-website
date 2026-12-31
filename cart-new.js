@@ -3,16 +3,16 @@
 "use strict";
 var PAY={
  instapay:{label:"InstaPay",ar:"إنستا باي",num:"01024787222",link:"https://ipn.eg/S/ycnae3087/instapay/3ZGhaU",acct:"ycnae3087@instapay"},
- vodafone:{label:"Vodafone Cash",ar:"فودافون كاش",num:"01024097414",link:"http://vf.eg/vfcash?id=mt&qrId=Jv7yf5",acct:"01024097414"}
+ vodafone:{label:"Vodafone Cash",ar:"فودافون كاش",num:"01024097414",link:"https://vf.eg/vfcash?id=mt&qrId=Jv7yf5",acct:"01024097414"}
 };
 var lang="ar";try{lang=(localStorage.getItem("dawly_site_lang")||localStorage.getItem("dawly_cart_lang"))==="en"?"en":"ar"}catch(e){}
 var T={
  ar:{cart:"سلة المشتريات",items:"منتج",qtyNote:"الكمية = عدد القطع اللي عاوز تشتريها",clear:"مسح الكل",code:"الكود",unit:"سعر الوحدة",onReq:"عند الاستفسار",empty:"السلة فارغة حاليًا",unitNote:"السعر المعروض للقطعة الواحدة",subtotal:"الإجمالي الفرعي",checkout:"إتمام الطلب - مقدم 300 جنيه",depNote:function(){return "مقدم 300 جنيه إنستا باي "+PAY.instapay.num+" أو فودافون كاش "+PAY.vodafone.num+" لتأكيد الطلب."},product:"منتج",afterPrices:"بعد تأكيد الأسعار",
  data:"بياناتك",name:"الاسم بالكامل *",namePh:"اكتب اسمك",phone:"رقم الهاتف *",addr:"العنوان *",addrPh:"المحافظة - المدينة - الشارع",nextPay:"التالي: الدفع ←",backCart:"→ الرجوع للسلة",
- confirmVia:"تأكيد عبر",payNote:function(m){return "الدفع بـ"+m+" - مقدم 300 جنيه لتأكيد الطلب."},depReq:"مقدم 300 جنيه",depLabel:"مقدم تأكيد الطلب",depAmt:"300",depCur:"جنيه",depReqSub:"والباقي عند الاستلام",sendTo:function(m){return "أرسل إلى رقم "+m},copy:"نسخ",copied:"تم النسخ ✓",payHere:function(m){return "ادفع "+m+" من هنا ←"},acct:"حساب إنستا باي / اسم المستخدم",orderTotal:"إجمالي الطلب",reqDep:"المقدم المطلوب",remaining:"المتبقي عند الاستلام",yourOrder:"طلبك",total:"الإجمالي",upload:function(m){return "ارفع صورة تحويل الـ"+m+" *"},uploadClick:"اضغط لرفع صورة التحويل",proofReady:"✓ صورة التحويل وصورة المنتج جاهزين للإرسال مع بعض",preparing:"⏳ بنجهّز صورة التحويل + صورة المنتج…",confirm:"تأكيد الطلب",backData:"→ الرجوع للبيانات",fillAll:"كمّل الاسم ورقم الهاتف والعنوان",done:function(n){return "تم إرسال طلبك يا "+n+" ✅ هنأكد معاك على واتساب."},toggle:"English"},
- en:{cart:"Your Cart",items:"items",qtyNote:"Quantity = how many you want to buy",clear:"Clear all",code:"Code",unit:"Unit",onReq:"Price on request",empty:"Your cart is empty",unitNote:"Unit price shown per item",subtotal:"Subtotal",checkout:"Checkout - 300 EGP Deposit",depNote:function(){return "A 300 EGP deposit is required via InstaPay "+PAY.instapay.num+" or Vodafone Cash "+PAY.vodafone.num+" to confirm your order."},product:"Product",afterPrices:"After price confirmation",
+ confirmVia:"تأكيد عبر",payNote:function(m){return "الدفع بـ"+m+" - مقدم تأكيد الطلب "+depNow()+" جنيه."},depReq:"مقدم 300 جنيه",depLabel:"مقدم تأكيد الطلب",depAmt:"300",depCur:"جنيه",depReqSub:"والباقي عند الاستلام",sendTo:function(m){return "أرسل إلى رقم "+m},copy:"نسخ",copied:"تم النسخ ✓",payHere:function(m){return "ادفع "+m+" من هنا ←"},acct:"حساب إنستا باي / اسم المستخدم",orderTotal:"إجمالي الطلب",reqDep:"المقدم المطلوب",remaining:"المتبقي عند الاستلام",yourOrder:"طلبك",total:"الإجمالي",upload:function(m){return "ارفع صورة تحويل الـ"+m+" *"},uploadClick:"اضغط لرفع صورة التحويل",proofReady:"✓ صورة التحويل وصورة المنتج جاهزين للإرسال مع بعض",preparing:"⏳ بنجهّز صورة التحويل + صورة المنتج…",confirm:"تأكيد الطلب",backData:"→ الرجوع للبيانات",fillAll:"كمّل الاسم ورقم الهاتف والعنوان",done:function(n){return "تم إرسال طلبك يا "+n+" ✅ هنأكد معاك على واتساب."},toggle:"English"},
+ en:{cart:"Your Cart",items:"items",qtyNote:"Quantity = how many you want to buy",clear:"Clear all",code:"Code",unit:"Unit",onReq:"Price on request",empty:"Your cart is empty",unitNote:"Unit price shown per item",subtotal:"Subtotal",checkout:"Checkout",depNote:function(){return "A "+depNow()+" EGP order confirmation deposit via InstaPay "+PAY.instapay.num+" or Vodafone Cash "+PAY.vodafone.num+" to confirm your order."},product:"Product",afterPrices:"After price confirmation",
  data:"Your Details",name:"Full name *",namePh:"Write your name",phone:"Phone number *",addr:"Address *",addrPh:"Governorate - City - Street",nextPay:"Next: Payment →",backCart:"← Back to cart",
- confirmVia:"Confirm via",payNote:function(m){return "Payment via "+m+" - 300 EGP deposit required to confirm your order."},depReq:"300 EGP deposit",depLabel:"ORDER CONFIRMATION DEPOSIT",depAmt:"300",depCur:"EGP",depReqSub:"The rest on delivery",sendTo:function(m){return "SEND TO "+m.toUpperCase()+" NUMBER"},copy:"Copy",copied:"✓ Copied",payHere:function(m){return "Pay with "+m+" here →"},acct:"INSTAPAY ACCOUNT / USERNAME",orderTotal:"Order Total",reqDep:"Required Deposit",remaining:"Remaining Balance",yourOrder:"Your Order",total:"Total",upload:function(m){return "Upload "+m+" Payment Screenshot *"},uploadClick:"Click to upload your transfer screenshot",proofReady:"✓ Transfer + product image ready to send together",preparing:"⏳ Preparing transfer + product image…",confirm:"Confirm Order",backData:"← Back to details",fillAll:"Please complete your name, phone number and address",done:function(n){return "Your order was sent, "+n+" ✅ We will confirm with you on WhatsApp."},toggle:"العربية"}
+ confirmVia:"Confirm via",payNote:function(m){return "Payment via "+m+" - "+depNow()+" EGP order confirmation deposit."},depReq:"300 EGP deposit",depLabel:"ORDER CONFIRMATION DEPOSIT",depAmt:"300",depCur:"EGP",depReqSub:"The rest on delivery",sendTo:function(m){return "SEND TO "+m.toUpperCase()+" NUMBER"},copy:"Copy",copied:"✓ Copied",payHere:function(m){return "Pay with "+m+" here →"},acct:"INSTAPAY ACCOUNT / USERNAME",orderTotal:"Order Total",reqDep:"Required Deposit",remaining:"Remaining Balance",yourOrder:"Your Order",total:"Total",upload:function(m){return "Upload "+m+" Payment Screenshot *"},uploadClick:"Click to upload your transfer screenshot",proofReady:"✓ Transfer + product image ready to send together",preparing:"⏳ Preparing transfer + product image…",confirm:"Confirm Order",backData:"← Back to details",fillAll:"Please complete your name, phone number and address",done:function(n){return "Your order was sent, "+n+" ✅ We will confirm with you on WhatsApp."},toggle:"العربية"}
 };
 function t(){return T[lang]}
 function mLabel(m){return lang==="ar"?m.ar:m.label}
@@ -69,6 +69,7 @@ function prod(id){return prods().find(function(p){return String(p.id)===String(i
 function price(line){var p=prod(line.id);if(Number(line.unitPrice)>0)return Number(line.unitPrice);if(p&&Number(p.price)>0)return Number(p.price);return null}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function egp(n){return (Math.round(n*100)/100).toLocaleString("en-US",{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})+(lang==="ar"?" ج.م":" EGP")}
+function depNow(){var tt=totals();return tt.priced?Math.min(300,tt.total):300}
 function totals(){var c=cart(),t2=0,priced=true;c.forEach(function(l){var p=price(l);if(p===null)priced=false;else t2+=p*l.qty});return{total:t2,priced:priced,count:c.reduce(function(s,l){return s+l.qty},0)}}
 var css="#dwCartNew{position:fixed;inset:0;z-index:13000;background:#0a0a0a;color:#f5f5f5;font-family:Cairo,Tahoma,Arial,sans-serif;overflow:auto;display:none}"
 +"#dwCartNew.on{display:block}.dwc-wrap{box-sizing:border-box;width:100%;max-width:560px;margin:0 auto;padding:18px 16px 40px}"
@@ -103,7 +104,7 @@ function head(title){return '<div class="dwc-head"><h2>'+title+'</h2><button cla
 function captureData(){var n=document.getElementById("dwcName");if(n)cust={name:n.value,phone:document.getElementById("dwcPhone").value,addr:document.getElementById("dwcAddr").value}}
 function render(){
  root.setAttribute("dir",lang==="ar"?"rtl":"ltr");root.setAttribute("lang",lang);root.setAttribute("aria-label",t().cart);
- var c=cart(),tt=totals(),dep=Math.min(300,tt.total||300),rem=Math.max(0,tt.total-dep),L=t();
+ var c=cart(),tt=totals(),dep=tt.priced?Math.min(300,tt.total):300,rem=Math.max(0,tt.total-dep),L=t();
  if(step===1){
   root.innerHTML='<div class="dwc-wrap">'+head('🛒 '+L.cart+' <span class="dwc-badge">'+tt.count+' '+L.items+'</span>')
   +'<div class="dwc-sub"><span>'+L.qtyNote+'</span><button class="dwc-clear" data-dwc-clear>🗑 '+L.clear+'</button></div>'
@@ -126,16 +127,16 @@ function render(){
   root.innerHTML='<div class="dwc-wrap">'+head('<span style="color:#f5c542">'+L.confirmVia+'</span> '+ml)
   +'<p class="dwc-small" style="text-align:start">'+L.payNote(ml)+'</p>'
   +'<div class="dwc-methods"><button data-dwc-method="instapay" class="'+(method==="instapay"?"on":"")+'">'+mLabel(PAY.instapay)+'</button><button data-dwc-method="vodafone" class="'+(method==="vodafone"?"on":"")+'">'+mLabel(PAY.vodafone)+'</button></div>'
-  +'<div class="dwc-gold"><span class="dwc-chip">'+ml+'</span><div class="dwc-dep-label">'+L.depLabel+'</div><div class="dwc-dep-amt">'+L.depAmt+' <small>'+L.depCur+'</small></div><p>'+L.depReqSub+'</p>'
+  +'<div class="dwc-gold"><span class="dwc-chip">'+ml+'</span><div class="dwc-dep-label">'+L.depLabel+'</div><div class="dwc-dep-amt">'+dep+' <small>'+L.depCur+'</small></div><p>'+L.depReqSub+'</p>'
   +'<div class="dwc-paybox"><button class="dwc-copy" data-dwc-copy="'+m.num+'">⧉ '+L.copy+'</button><div class="dwc-meta">'+L.sendTo(ml)+'</div><div class="num">'+m.num+'</div>'
   +'<a href="'+m.link+'" target="_blank" rel="noopener" style="color:#14b8a6;font-weight:900">'+L.payHere(ml)+'</a></div>'
   +(method==="instapay"?'<div class="dwc-paybox"><button class="dwc-copy" data-dwc-copy="'+m.acct+'">⧉ '+L.copy+'</button><div class="dwc-meta">'+L.acct+'</div><div class="num" style="font-size:22px">'+m.acct+'</div></div>':"")
-  +'<div class="dwc-row"><span>'+L.orderTotal+'</span><span>'+egp(tt.total)+'</span></div>'
+  +'<div class="dwc-row"><span>'+L.orderTotal+'</span><span>'+(tt.priced?egp(tt.total):L.afterPrices)+'</span></div>'
   +'<div class="dwc-row"><span style="color:#f5c542;font-weight:900">'+L.reqDep+'</span><b style="font-size:24px">'+egp(dep)+'</b></div>'
-  +'<div class="dwc-row"><span>'+L.remaining+'</span><span>'+egp(rem)+'</span></div></div>'
+  +'<div class="dwc-row"><span>'+L.remaining+'</span><span>'+(tt.priced?egp(rem):L.afterPrices)+'</span></div></div>'
   +'<div class="dwc-paybox"><h3 style="margin:0 0 10px">'+L.yourOrder+' ('+tt.count+' '+L.items+')</h3>'
   +c.map(function(l){var p=prod(l.id)||{},pr=price(l);return '<div class="dwc-row" style="font-size:15px"><span>'+esc(p.name||L.product)+' × '+l.qty+'</span><span>'+(pr===null?"":egp(pr*l.qty))+'</span></div>'}).join("")
-  +'<div class="dwc-row"><span>'+L.total+'</span><b style="font-size:20px;color:#fff">'+egp(tt.total)+'</b></div></div>'
+  +'<div class="dwc-row"><span>'+L.total+'</span><b style="font-size:20px;color:#fff">'+(tt.priced?egp(tt.total):L.afterPrices)+'</b></div></div>'
   +'<p style="font-weight:800">'+L.upload(ml)+'</p>'
   +'<label class="dwc-upload"><input type="file" id="dwcProof" accept="image/*" hidden><span id="dwcProofTxt">☁<br>'+L.uploadClick+'<br><small>JPG, JPEG, PNG or WEBP - max 10MB</small></span></label>'
   +'<button class="dwc-cta" id="dwcConfirm" disabled>🛡 '+L.confirm+'</button>'
@@ -152,13 +153,13 @@ function render(){
       if(b2)b2.disabled=!combinedFile;
     });}
   productImages().forEach(function(it){var im=new Image();im.src=it.url});
-  inp.addEventListener("change",function(){proofFile=inp.files[0]||null;combinedFile=null;showProof();});
+  inp.addEventListener("change",function(){var f=inp.files[0]||null;if(f&&(!/^image\//.test(f.type)||f.size>10*1024*1024)){proofFile=null;combinedFile=null;document.getElementById("dwcProofTxt").innerHTML="اختار صورة تحويل (JPG/PNG/WEBP) أصغر من 10MB";document.getElementById("dwcConfirm").disabled=true;return}proofFile=f;combinedFile=null;showProof();});
   showProof();
   document.getElementById("dwcConfirm").addEventListener("click",confirmOrder);
  }
 }
 function open(){step=1;proofFile=null;combinedFile=null;render();root.classList.add("on");document.body.style.overflow="hidden";
- if(!prods().length&&window.fetch){fetch("/products.json").then(function(r){return r.json()}).then(function(list){if(Array.isArray(list)&&list.length){window.DAWLY_PRODUCTS=list;if(root.classList.contains("on"))render()}}).catch(function(){})}
+ if(!prods().length&&window.fetch){fetch("/products.json").then(function(r){return r.json()}).then(function(list){if(Array.isArray(list)&&list.length){window.DAWLY_PRODUCTS=list;if(root.classList.contains("on")){captureData();render()}}}).catch(function(){})}
  var old=document.getElementById("cartDrawer");if(old){old.classList.remove("open","on")}
  var ov=document.getElementById("cartOverlay");if(ov)ov.classList.remove("open","on");}
 function close(){root.classList.remove("on");document.body.style.overflow="";syncCounters()}
@@ -204,7 +205,7 @@ function buildCombined(){
  }).catch(function(){combinedFile=proofFile;return combinedFile});
 }
 function confirmOrder(){
- var c=cart(),tt=totals(),dep=Math.min(300,tt.total||300),saveLang=lang;lang="ar";
+ var c=cart(),tt=totals(),dep=tt.priced?Math.min(300,tt.total):300,saveLang=lang;lang="ar";
  var lines=c.map(function(l,i){var p=prod(l.id)||{};return (i+1)+") "+(p.name||"منتج")+" ×"+l.qty});
  var msg="🧾 صورة تحويل المقدم + صورة المنتج\n🛒 طلب جديد من الدولي\n"+lines.join("\n")
   +"\nالإجمالي: "+egp(tt.total)+"\nالمقدم: "+egp(dep)+" ("+PAY[method].ar+")"

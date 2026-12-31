@@ -302,7 +302,7 @@
   var queued = false;
   function enhance() {
     trustBar();
-    dailyOffer();
+    /* daily offer: home shows the assigned one only, no invented offer */
     imageSearchChip();
   }
   function queue() {

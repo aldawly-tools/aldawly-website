@@ -88,7 +88,7 @@
     if (!name) { err.textContent = "اكتب اسمك الأول."; document.getElementById("qoName").focus(); return; }
     if (!phone) {
       err.textContent = rawPhone
-        ? "رقم الموبايل لازم 11 رقم ويبدأ بـ 010 أو 011 أو 012 أو 015 — زي 01012345678."
+        ? "رقم الموبايل 11 رقم ويبدأ بـ 010 أو 011 أو 012 أو 015 — زي 01012345678."
         : "اكتب رقم الموبايل.";
       document.getElementById("qoPhone").focus();
       return;
@@ -119,7 +119,7 @@
       finalUrl = link.toString();
     } catch (_) {}
     var win = window.open(finalUrl, "_blank");
-    if (win) { try { win.opener = null; } catch (_) {} } else { location.href = current.url; }
+    if (win) { try { win.opener = null; } catch (_) {} } else { location.href = finalUrl; }
     button.disabled = false;
     button.textContent = "ابعت الطلب على واتساب";
     close();

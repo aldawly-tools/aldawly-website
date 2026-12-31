@@ -228,10 +228,10 @@ body{font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
   .sh-d{top:300px;width:220px}
   .brand b{font-size:22px}
   .brand span{font-size:9px}
-  .brandstage{top:19%;left:3.5%;width:min(41vw,640px);transform:rotate(-4deg)}
+  .brandstage{top:19%;left:2.5%;width:min(38vw,620px);transform:rotate(-4deg)}
   .plaque{border-radius:38px}
   .hero,.idcard,.cta,.callnote,.feat,.dock,.foot{
-    width:min(560px,52vw);margin-right:0;margin-left:auto}
+    width:min(560px,50vw);margin-right:0;margin-left:auto}
   .hero{margin-top:34px}
   .hero .name{font-size:76px}
   .hero h2{font-size:62px}
@@ -422,7 +422,7 @@ document.addEventListener("click",function(e){
     if(busy||document.hidden)return;
     var next=(idx+1)%list.length;
     preload(base+list[next]+".webp",function(ok){
-      if(!ok){idx=next;return;}
+      if(!ok){dots[next].style.display="none";idx=next;cycle();return;}
       if(!busy)show(next);
     });
   }
@@ -430,5 +430,5 @@ document.addEventListener("click",function(e){
 })();
 </script>
 
-<script src="/session-analytics.js?v=smart2" defer></script><script src="/motion.js?v=motion1" defer></script></body>
+<script src="/session-analytics.js?v=smart2" defer></script><script src="/motion.js?v=motion1" defer></script><script>(function(){try{if(!("serviceWorker" in navigator))return;var hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.register("/service-worker.js",{updateViaCache:"none"}).then(function(reg){return reg.update();}).catch(function(){});if(hadController){navigator.serviceWorker.addEventListener("controllerchange",function(){try{if(sessionStorage.getItem("aldawly-sw-reloaded")==="1")return;sessionStorage.setItem("aldawly-sw-reloaded","1");}catch(_){}location.reload();});}}catch(_){}})();</script></body>
 </html>
