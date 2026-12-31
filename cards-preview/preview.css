@@ -71,7 +71,7 @@ button{font-family:inherit}
   border-radius:18px;border:1px solid var(--line);
   background:linear-gradient(180deg,#121a22,#0e151c);
 }
-.c1-media{position:relative;aspect-ratio:4/5;overflow:hidden;background:#0b1015}
+.c1-media{position:relative;aspect-ratio:1/1;overflow:hidden;background:#0b1015}
 .c1-media img{width:100%;height:100%;object-fit:cover;transition:transform .55s ease}
 .c1:hover .c1-media img{transform:scale(1.045)}
 .c1-brand{
@@ -110,8 +110,8 @@ button{font-family:inherit}
   padding:10px 11px;border-bottom:1px solid var(--line2);
 }
 .c2:last-child{border-bottom:0}
-.c2-thumb{width:78px;height:78px;border-radius:12px;overflow:hidden;background:#0a0f14;border:1px solid #1a242f}
-.c2-thumb img{width:100%;height:100%;object-fit:cover}
+.c2-thumb{width:78px;height:78px;border-radius:12px;overflow:hidden;background:#eef1f4;border:1px solid #1a242f}
+.c2-thumb img{width:100%;height:100%;object-fit:contain}
 .c2-text{min-width:0;display:flex;flex-direction:column;gap:4px}
 .c2-name{
   margin:0;font-size:13px;font-weight:800;line-height:1.45;color:#eef2f6;
@@ -171,6 +171,7 @@ button{font-family:inherit}
 
 /* ---------- شاشات أكبر ---------- */
 @media(min-width:760px){
+  .c1-media{aspect-ratio:4/5}
   .g1{grid-template-columns:repeat(2,1fr)}
   .g3{grid-template-columns:repeat(2,1fr)}
 }
