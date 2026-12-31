@@ -113,7 +113,7 @@
       sec.setAttribute('aria-label', 'عرض اليوم');
       sec.innerHTML =
         '<div class="doImg"><img src="' + esc(thumb(p)) + '" alt="' + esc(p.name) + '" onerror="this.src=\'/assets/products/' + encodeURIComponent(imgId(p)) + '.webp\'">' +
-        '<span class="offerStamp" aria-hidden="true"><span class="ring"></span><span class="core">OFFER</span></span></div>' +
+        '<span class="offerStamp" aria-hidden="true"><span class="ring"></span><span class="core">عرض</span></span></div>' +
         '<div class="doBody"><span class="doKick">⭐ عرض اليوم من الدولي</span>' +
         '<h2>' + esc(p.name) + '</h2>' +
         (p.brand ? '<span class="doPrice">' + esc(String(p.brand).toUpperCase()) + '</span>' : '') +
