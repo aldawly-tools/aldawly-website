@@ -2036,6 +2036,8 @@ function watchBadges(){
 var heroImg=null,heroWrap=null;
 function onScroll(){
  var y=w.scrollY||0;
+ if(!heroImg)heroImg=d.querySelector('.heroMain');
+ if(!heroWrap)heroWrap=d.querySelector('.heroLightWrap');
  if(heroImg){
   var t=Math.min(y,700)*0.05;
   heroImg.style.translate='0 '+t.toFixed(1)+'px';
