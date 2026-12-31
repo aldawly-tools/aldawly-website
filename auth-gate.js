@@ -40,11 +40,13 @@
     return p.replace(/^\//, "") + (location.search || "") + (location.hash || "");
   }
 
-  function goLogin(next) {
+  function goLogin(next, reason) {
     if (leaving) return;
     leaving = true;
     try { sessionStorage.setItem("aldawly-entered", "1"); } catch (_) {}
-    location.replace("/?next=" + encodeURIComponent(next || nextTarget()));
+    var url = "/?next=" + encodeURIComponent(next || nextTarget());
+    if (reason === "cart") url += "&reason=cart";
+    location.replace(url);
   }
 
   function settle(value) {
@@ -81,12 +83,12 @@
   window.AldawlyGate = {
     signedIn: function () { return state === "in"; },
     /* true لو العميل مسجّل، ولو مش مسجّل بترجّعه لصفحة الدخول وترجع false */
-    ensureSignedIn: function (next) {
+    ensureSignedIn: function (next, reason) {
       return new Promise(function (resolve) {
         if (state === "in") return resolve(true);
         var done = function (ok) {
           if (ok) return resolve(true);
-          goLogin(next || nextTarget());
+          goLogin(next || nextTarget(), reason);
           resolve(false);
         };
         if (state === "out") return done(false);

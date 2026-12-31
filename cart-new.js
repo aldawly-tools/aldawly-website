@@ -209,7 +209,7 @@ function gateOrder(){
  if(!window.AldawlyGate)return Promise.resolve(true);
  if(window.AldawlyGate.signedIn())return Promise.resolve(true);
  var next=(location.pathname||"/").replace(/^\//,"")+(location.search||"")+(location.hash||"");
- return window.AldawlyGate.ensureSignedIn(next||"home.html#/cart");
+ return window.AldawlyGate.ensureSignedIn(next||"home.html#/cart","cart");
 }
 function confirmOrderInner(){
  var c=cart(),tt=totals(),dep=tt.priced?Math.min(300,tt.total):300,saveLang=lang;lang="ar";

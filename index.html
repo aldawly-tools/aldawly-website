@@ -65,6 +65,11 @@ input{font:inherit;color:inherit}
 .guest{width:100%;height:54px;border-radius:18px;border:1px solid #1018201f;background:#fff;font-weight:900;font-size:15.5px;margin-top:10px}
 .links{margin-top:14px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;font-weight:850;color:var(--mut)}
 .account-box .who{white-space:pre-line;font-weight:850;color:#43535f;margin:0 0 14px}
+.cartNote{display:flex;gap:10px;align-items:flex-start;background:#fff7e8;border:1.5px solid #f2b54466;border-radius:16px;padding:11px 14px;margin:0 0 14px;color:#7a4b00;font-size:14.5px;font-weight:900;line-height:1.65}
+.cartNote svg{width:21px;height:21px;flex:none;margin-top:2px;stroke:#d98a00;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cartNote small{display:block;font-size:12.5px;font-weight:800;color:#9a6a1a}
+@media(max-width:900px){.cartNote{font-size:13.5px;padding:9px 12px;margin-bottom:11px;border-radius:14px}}
+@media(min-width:901px){.cartNote{padding:clamp(6px,1.2vh,11px) 14px;margin-bottom:clamp(6px,1.4vh,14px);font-size:clamp(12.5px,1.6vh,14.5px)}}
 .msg{margin:12px 2px 0;font-size:14px;font-weight:850;color:#b00510}
 .msg.on{min-height:22px}
 .msg.good{color:#0a7a4a}
@@ -234,6 +239,7 @@ input{font:inherit;color:inherit}
 <form class="panel" id="authForm" novalidate>
     <h2 id="authTitle">تسجيل الدخول</h2>
     <p class="sub" id="authSub">أهلاً بيك في الدولي، سجّل دخولك وكمّل طلبك بسرعة.</p>
+    <div class="cartNote hidden" id="cartNote" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h2l2.2 9.4h9.1L19 8H7"/><circle cx="9.4" cy="18.4" r="1.5"/><circle cx="16.6" cy="18.4" r="1.5"/></svg><span>سجل دخولك عشان تكمل الطلب، وبعدها هترجع للسلة على طول<small>منتجاتك محفوظة في السلة زي ما هي، مش هتضيع.</small></span></div>
 
     <div class="mode-switch" id="modeSwitch" role="tablist" aria-label="الدخول أو إنشاء حساب">
       <button type="button" id="loginTab" class="active">دخول</button>
@@ -343,6 +349,7 @@ function showAccount(customer){
   $('accountBox').classList.toggle('hidden',!signed);
   $('authFields').classList.toggle('hidden',signed);
   $('modeSwitch').classList.toggle('hidden',signed);
+  if(signed)$('cartNote').classList.add('hidden');
   if(signed){
     $('authTitle').textContent='حسابك في الدولي';
     $('authSub').textContent='انت مسجّل دخولك.';
@@ -403,6 +410,7 @@ $('signOutBtn').onclick=async function(){
 };
 [idEl,pw,nameEl,phoneEl].forEach(function(el){el.addEventListener('input',function(){el.classList.remove('bad')})});
 var params=new URLSearchParams(location.search);
+if(params.get('reason')==='cart'||(params.get('next')||'').indexOf('#/cart')>-1)$('cartNote').classList.remove('hidden');
 if(params.get('mode')==='signup')setMode('signup');else if(params.get('mode')==='forgot')setMode('forgot');
 if(params.get('logout')==='1'){show('تم تسجيل الخروج.',true);params.delete('logout');history.replaceState(null,'',location.pathname+(params.toString()?'?'+params.toString():'')+location.hash)}
 if(location.protocol!=='file:')api('/api/customer-auth/me').then(function(data){if(data.customer){saveLocalProfile(data.customer);if(params.get('next')){try{sessionStorage.setItem('aldawly-entered','1')}catch(_){}location.replace(nextUrl());return}showAccount(data.customer)}}).catch(function(){});
