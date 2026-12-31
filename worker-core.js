@@ -4131,12 +4131,20 @@ function customerDb(env) {
   return (env && (env.VISITS_DB || env.DB)) || null;
 }
 
-async function ensureCustomerTables(env) {
-  const db = customerDb(env);
-  if (!db) return null;
-  if (!customerTablesReady) {
-    customerTablesReady = (async () => {
-      await db.prepare("CREATE TABLE IF NOT EXISTS customer_accounts (id TEXT PRIMARY KEY, name TEXT NOT NULL, phone TEXT NOT NULL UNIQUE, email TEXT NOT NULL UNIQUE, password_hash TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'active', created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, last_login_at INTEGER)").run();
+/* The tables are already there in the normal case, so one cheap read replaces nine
+   writes on every cold start — D1 throttles those first, and a throttled setup used to
+   answer the login with "database unavailable". A transient D1 hiccup is retried twice
+   before the visitor is told anything. */
+async function prepareCustomerTables(db) {
+  try {
+    /* every table the customer flows touch, including the newest one, so a table added in a
+       later release is still created on a database that already had the older ones */
+    await db.prepare("SELECT 1 FROM customer_accounts LIMIT 1").first();
+    await db.prepare("SELECT 1 FROM customer_email_otps LIMIT 1").first();
+    await db.prepare("SELECT 1 FROM customer_social_identities LIMIT 1").first();
+    return db;
+  } catch (_) { /* first run on a fresh database, or a new table: build everything below */ }
+await db.prepare("CREATE TABLE IF NOT EXISTS customer_accounts (id TEXT PRIMARY KEY, name TEXT NOT NULL, phone TEXT NOT NULL UNIQUE, email TEXT NOT NULL UNIQUE, password_hash TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'active', created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, last_login_at INTEGER)").run();
       await db.prepare("CREATE TABLE IF NOT EXISTS customer_sessions (token_hash TEXT PRIMARY KEY, customer_id TEXT NOT NULL, expires_at INTEGER NOT NULL, created_at INTEGER NOT NULL, last_seen_at INTEGER NOT NULL)").run();
       await db.prepare("CREATE INDEX IF NOT EXISTS idx_customer_sessions_customer ON customer_sessions(customer_id)").run();
       await db.prepare("CREATE TABLE IF NOT EXISTS customer_auth_attempts (attempt_key TEXT PRIMARY KEY, failures INTEGER NOT NULL DEFAULT 0, window_started_at INTEGER NOT NULL, locked_until INTEGER NOT NULL DEFAULT 0)").run();
@@ -4145,10 +4153,23 @@ async function ensureCustomerTables(env) {
       await db.prepare("CREATE TABLE IF NOT EXISTS customer_email_otps (id TEXT PRIMARY KEY, purpose TEXT NOT NULL, email TEXT NOT NULL, phone TEXT, customer_id TEXT, pending_token_hash TEXT, code_hash TEXT NOT NULL, salt TEXT NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, sends INTEGER NOT NULL DEFAULT 1, last_sent_at INTEGER NOT NULL, expires_at INTEGER NOT NULL, consumed_at INTEGER, created_at INTEGER NOT NULL)").run();
       await db.prepare("CREATE INDEX IF NOT EXISTS idx_customer_email_otps_lookup ON customer_email_otps(purpose, email, created_at)").run();
       try { await db.prepare("ALTER TABLE customer_accounts ADD COLUMN email_verified_at INTEGER").run(); } catch (_) {}
-      return db;
-    })().catch(error => { customerTablesReady = null; throw error; });
+  return db;
+}
+
+async function ensureCustomerTables(env, attempt) {
+  const db = customerDb(env);
+  if (!db) return null;
+  attempt = attempt || 0;
+  if (!customerTablesReady) {
+    customerTablesReady = prepareCustomerTables(db).catch(error => { customerTablesReady = null; throw error; });
   }
-  return customerTablesReady;
+  try {
+    return await customerTablesReady;
+  } catch (error) {
+    if (attempt >= 2) throw error;
+    await new Promise(resolve => setTimeout(resolve, 150 * (attempt + 1)));
+    return ensureCustomerTables(env, attempt + 1);
+  }
 }
 
 function customerJson(data, status, request, cookie) {

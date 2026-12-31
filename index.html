@@ -565,6 +565,16 @@ async function api(path,options){
   if(!response.ok)throw new Error(data.error||'حصلت مشكلة، جرّب تاني.');
   return data;
 }
+/* السيرفر ساعات بيقول «قاعدة البيانات مش متاحة» لثانية واحدة (ضغط على D1)، والزائر
+   مايستاهلش يقف قصاده. بنحاول مرة كمان قبل ما نعرض الرسالة. */
+async function apiWithRetry(path,options){
+  try{return await api(path,options)}
+  catch(error){
+    if(!/قاعدة بيانات|مش متاحة دلوقتي/.test(String(error&&error.message||'')))throw error;
+    await new Promise(function(r){setTimeout(r,900)});
+    return api(path,options);
+  }
+}
 
 $('eyeBtn').onclick=function(){pw.type=pw.type==='password'?'text':'password';$('eyeBtn').setAttribute('aria-label',pw.type==='password'?'إظهار كلمة السر':'إخفاء كلمة السر');pw.focus()};
 $('loginTab').onclick=function(){otpStage=false;setMode('login')};
@@ -657,7 +667,7 @@ form.addEventListener('submit',async function(e){
     var body=mode==='signup'
       ?{name:nameEl.value.trim(),phone:cleanPhone(phoneEl.value),email:identifier,password:password,remember:true}
       :{identifier:validPhone(identifier)?cleanPhone(identifier):identifier,password:password,remember:$('remember').checked};
-    var data=await api('/api/customer-auth/'+mode,{method:'POST',body:JSON.stringify(body)});
+    var data=await apiWithRetry('/api/customer-auth/'+mode,{method:'POST',body:JSON.stringify(body)});
     saveLocalProfile(data.customer);
     form.dataset.done='1';show(mode==='signup'?'تم إنشاء حسابك وتسجيل دخولك ✅':'تم تسجيل الدخول ✅',true);
     try{sessionStorage.setItem('aldawly-entered','1')}catch(_){}setTimeout(function(){location.href=nextUrl()},650);
