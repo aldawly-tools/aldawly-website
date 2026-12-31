@@ -495,6 +495,7 @@ function renderLogin(messageText, busy) {
         '<button class="btn primary wide" id="loginBtn" type="submit"' + (busy ? " disabled" : "") + '>' + (busy ? "جارٍ التحقق…" : "دخول") + "</button>" +
       "</form>" +
       '<p class="login-status" id="loginStatus">' + esc(messageText || "") + "</p>" +
+      '<p class="login-note">أو ادخل من <a href="/door.html">باب الإدارة</a>.</p>' +
     "</div>" +
   "</section>";
   const form = $("#loginForm");
@@ -7063,10 +7064,21 @@ if (cached) {
 /* آخر أرقام شافها في الرئيسية: بتتعرض فورًا، والتحميل الحقيقي بيصحّحها. */
 restoreHomeSnapshot();
 
-/* Something on screen immediately: the SDK modules are the slowest thing on this page. */
+/* Something on screen immediately: the SDK modules are the slowest thing on this page.
+   A visitor who never signed in here gets the plain answer (the panel needs the owner's
+   login, and the door is one tap away) instead of skeletons that look like loading forever.
+   The device that remembers a session keeps the skeletons, because it really is loading. */
 if (!state.user) {
   const view = $("#view");
-  if (view) view.innerHTML = '<section class="wrap">' + skeleton(6) + "</section>";
+  let rememberedHere = false;
+  try { rememberedHere = localStorage.getItem(AUTH_HINT_KEY) === "1"; } catch (_) {}
+  if (view) view.innerHTML = rememberedHere
+    ? '<section class="wrap">' + skeleton(6) + "</section>"
+    : '<section class="wrap"><div class="login-card">' +
+        '<div class="login-head"><span class="mark">الدولي</span><small>لوحة الإدارة</small></div>' +
+        '<p class="login-note">الصفحة دي محتاجة تسجيل دخول بحساب المالك. نموذج الدخول بيظهر تحت، أو ادخل من باب الإدارة.</p>' +
+        '<a class="btn primary wide" href="/door.html">الدخول للإدارة</a>' +
+      "</div></section>";
 }
 /* لينك منتج في العنوان (#products/<id>): بنقراه هنا، قبل ما الـauth ولا syncPanelURL يكتبوا
    في الهاش، عشان اللينك يفتح المحرّر من أول مرة. */

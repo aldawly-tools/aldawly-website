@@ -457,7 +457,8 @@ form.addEventListener('submit',async function(e){
   }
   if(mode==='forgot'){
     var who=idEl.value.trim();
-    if(who&&!(validEmail(who.toLowerCase())||validPhone(who))){mark(idEl,true);show('اكتب رقم الموبايل أو البريد المسجّل عشان نساعدك.');return}
+    if(!who){mark(idEl,true);show('اكتب رقم الموبايل أو البريد المسجّل عشان نساعدك.');return}
+    if(!(validEmail(who.toLowerCase())||validPhone(who))){mark(idEl,true);show('اكتب رقم الموبايل أو البريد المسجّل عشان نساعدك.');return}
     var text='أهلاً، نسيت كلمة سر حسابي في الدولي'+(who?' — '+who:'');
     window.open('https://wa.me/201024787222?text='+encodeURIComponent(text),'_blank','noopener');
     return;

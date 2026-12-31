@@ -1221,7 +1221,7 @@ function render(scroll=true){closeQuick();const rawHash=location.hash||'#/';
  else if(page==='about')aboutPage();
  else if(!page||page==='home')home();
  else app.innerHTML=`<div class="empty"><b>الصفحة دي مش موجودة</b><a href="#/">ارجع للرئيسية</a> · <a href="#/products">شوف المنتجات</a></div>${footer()}`;
- lastHash=rawHash;document.title=(page==='product'&&byId(arg)?cleanText(byId(arg).name)+' — الدولي':page==='cart'?'سلة المشتريات — الدولي':page==='offers'?'عروض الأسبوع — الدولي':page==='products'?'المنتجات — الدولي':'الدولي — عدد أصلية ومستوردة');
+ lastHash=rawHash;document.title=(page==='product'&&byId(arg)?cleanText(byId(arg).name)+' — الدولي':page==='cart'?'سلة المشتريات — الدولي':page==='offers'?'عروض الأسبوع — الدولي':page==='products'?'المنتجات — الدولي':page==='brands'?'الماركات الأصلية — الدولي':page==='categories'?'أقسام المنتجات — الدولي':page==='contact'?'تواصل معنا — الدولي':page==='about'?'عن الدولي — عدد أصلية ومستوردة':'الدولي — عدد أصلية ومستوردة');
  const cur=page==='product'?'products':(page||'home');
  renderNav(cur);reveal();if(scroll)window.scrollTo({top:0})}
 addEventListener('hashchange',()=>{if(productsLoaded)render(true)});
