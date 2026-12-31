@@ -71,9 +71,6 @@ body{font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
   background:linear-gradient(100deg,transparent,rgba(255,255,255,.85),transparent);
   transform:skewX(-18deg);animation:logoShine 3.2s ease-in-out infinite}
 @keyframes logoShine{0%,55%{left:-45%}90%,100%{left:125%}}
-.logodots{position:absolute;left:50%;bottom:-26px;transform:translateX(-50%);display:flex;gap:5px;z-index:2}
-.logodots i{width:6px;height:6px;border-radius:99px;background:rgba(255,255,255,.35);transition:all .4s}
-.logodots i.on{width:20px;background:var(--red-bright)}
 .plaque img{z-index:1}
 @media(prefers-reduced-motion:reduce){.plaque img{transition:none}.shine{animation:none}}
 /* hero */
@@ -274,9 +271,6 @@ body{font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
   /* The plaque sits square and fully inside the screen: no rotation, and its
      left edge lines up with the page gutter, so no corner is cut at any width. */
   .brandstage{top:80px;left:14px;width:46%;max-width:calc(100% - 28px);transform:none}
-  .logodots{bottom:-18px;gap:4px}
-  .logodots i{width:5px;height:5px}
-  .logodots i.on{width:16px}
   .hero{padding-top:68px}
 }
 
@@ -374,7 +368,6 @@ body{font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
 .ic,.back{width:38px;height:38px}
 @media(max-width:759px){
   .brandstage{top:62px;left:14px;width:30%;max-width:118px}
-  .logodots{bottom:-15px}
   .hero{padding-top:4px}
 }
 @media(min-width:760px){
@@ -406,7 +399,6 @@ body{font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
      vertically centred beside the words instead of floating in a corner */
   .brandstage{top:50%;left:clamp(24px,4vw,64px);width:min(30vw,400px);max-width:calc(38vw - 40px);
     transform:translateY(-62%) rotate(-3deg)}
-  .logodots{bottom:-22px}
 }
 @media(min-width:1280px){
   /* very wide screens: keep the whole group centred, no empty middle */
@@ -415,152 +407,129 @@ body{font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
   .hero,#authForm,.cta,.callnote,.feat,.dock,.foot{width:min(720px,57vw)}
 }
 
-/* ===== one screen: everything visible, no scrolling to see the bottom =====
-   The whole page is exactly one viewport tall. Sections are compacted and
-   spread over the height: headline beside the small logo, the three shop
-   points in one row, and on desktop the two login fields side by side. */
+/* ===== one screen, calm layout: everything visible without scrolling,
+   nothing squeezed. Small straight logo card, no carousel dots, full-width
+   form fields, dock spread across the width, footer fully visible. ===== */
 html,body{height:100%;overflow:hidden}
-.screen{height:100svh;min-height:0;justify-content:space-between;gap:7px;
-  padding:10px 14px calc(8px + env(safe-area-inset-bottom))}
+.screen{height:100svh;min-height:0;justify-content:space-between;gap:8px;
+  padding:12px 16px calc(10px + env(safe-area-inset-bottom))}
 .bar{flex:0 0 auto}
-.ic,.back{width:34px;height:34px}
+.ic,.back{width:40px;height:40px}
 .hero{margin-top:0;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px}
-.hero .name{font-size:34px;line-height:1.12}
+.hero .name{font-size:36px;line-height:1.12}
 .hero .dot{width:7px;height:7px;margin-top:0}
-.hero h2{font-size:24px;margin:0;line-height:1.12}
+.hero h2{font-size:25px;margin:0;line-height:1.12}
 .swoosh{display:none}
-.hero p{flex-basis:100%;font-size:12px;line-height:1.55;margin-top:3px}
-#authForm{margin-top:0;padding:12px 14px 11px}
-#authForm h2{font-size:18px}
-#authForm .sub{font-size:11px;margin-top:2px;line-height:1.5}
-#authForm .mode-switch{margin-top:8px}
-#authForm .mode-switch button{height:32px;font-size:12.5px}
+.hero p{display:none}
+#authForm{margin-top:0;padding:16px 16px 14px}
+#authForm h2{font-size:20px}
+#authForm .sub{display:none}
+#authForm .mode-switch{margin-top:12px}
+#authForm .mode-switch button{height:38px;font-size:13px}
 #authFields{display:grid;grid-template-columns:1fr 1fr;column-gap:10px}
 #authFields>*{grid-column:1/-1;min-width:0}
 #nameWrap{grid-column:1}
 #phoneWrap{grid-column:2}
-#authForm .flabel{margin:8px 0 3px;font-size:11px}
-#authForm .field input{height:42px;font-size:13px}
-#authForm .row{margin-top:8px}
-#authForm .submit{margin-top:9px;height:44px;font-size:14px}
-#authForm .links{margin-top:7px}
-#authForm .guest{height:40px;margin-top:8px}
+#authForm .flabel{margin:12px 0 5px;font-size:12px}
+#authForm .field input{height:48px;font-size:14px}
+#authForm .row{margin-top:12px}
+#authForm .submit{margin-top:14px;height:50px;font-size:15px}
+#authForm .links{margin-top:10px}
+#authForm .guest{height:46px;margin-top:10px}
 #authForm .account-box:not(.hidden){display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
 #authForm .account-box .who{grid-column:1/-1}
-#authForm .account-box .submit,#authForm .account-box .guest{margin-top:4px}
-.cta{margin-top:0;gap:8px}
-.btn{height:44px;font-size:13px}
-.feat{margin-top:0;grid-template-columns:1fr 1fr .85fr;gap:10px;align-items:start}
-.frow{padding:7px 0 0}
-.frow h3,.feat .frow:nth-child(2) h3{font-size:13px;gap:6px;line-height:1.35}
-.frow p,.feat .frow:nth-child(2) p{font-size:10.5px;line-height:1.5;margin-top:2px}
-.mk i{width:4px;height:13px}
-.chip{margin-top:7px;padding:7px 9px;font-size:10.5px;justify-self:stretch;justify-content:center;text-align:center}
-.dock{margin-top:0;gap:7px}
-.tile{height:48px;font-size:10.5px;gap:3px;border-radius:14px}
-.tile svg{width:18px;height:18px}
-.foot{margin-top:0;font-size:9.5px}
+.cta{margin-top:0;grid-template-columns:1.45fr 1fr;gap:9px}
+.btn{height:50px;font-size:13.5px;white-space:nowrap}
+.btn svg{width:19px;height:19px;flex:0 0 auto}
+.feat{margin-top:0;grid-template-columns:1fr 1fr;gap:6px 14px;align-items:start}
+.frow{padding:9px 0 0}
+.frow h3,.feat .frow:nth-child(2) h3{font-size:15px;gap:7px;line-height:1.35}
+.frow p,.feat .frow:nth-child(2) p{font-size:12px;line-height:1.6;margin-top:3px}
+.chip{grid-column:1/-1;margin-top:4px;padding:8px 14px;font-size:12px;justify-self:center}
+.dock{margin-top:0;gap:8px}
+.tile{height:54px;font-size:11px;gap:4px}
+.foot{margin-top:0;font-size:10.5px}
 @media(max-width:759px){
-  .brandstage{top:50px;left:14px;width:26%;max-width:96px}
-  .logodots{bottom:-13px}
-  .hero{padding-top:0;width:calc(100% - 106px)}
+  .brandstage{top:64px;left:16px;width:31%;max-width:112px;transform:none}
+  .plaque{border-radius:18px}
+  .hero{padding-top:6px;width:calc(100% - 124px);min-height:66px;align-content:center}
 }
-/* Shorter screens shrink a step more so the bottom stays on screen. */
-@media(max-height:720px){
-  .screen{gap:6px;padding-top:8px}
-  .hero .name{font-size:29px}
-  .hero h2{font-size:21px}
-  .hero p{font-size:11.5px;line-height:1.45}
-  #authForm{padding:10px 13px 9px}
-  #authForm h2{font-size:17px}
-  #authForm .mode-switch button{height:30px}
-  #authForm .flabel{margin:6px 0 2px}
-  #authForm .field input{height:39px}
-  #authForm .row{margin-top:6px}
-  #authForm .submit{margin-top:7px;height:41px}
-  #authForm .links{margin-top:5px}
-  .btn{height:41px}
-  .frow{padding-top:6px}
-  .chip{margin-top:6px;padding:6px 8px}
-  .tile{height:45px}
+/* Shorter phones: one gentle step down, still readable. */
+@media(max-height:780px){
+  .screen{gap:7px;padding-top:10px}
+  .hero .name{font-size:32px}
+  .hero h2{font-size:22px}
+  #authForm{padding:13px 15px 12px}
+  #authForm .mode-switch{margin-top:10px}
+  #authForm .mode-switch button{height:35px}
+  #authForm .flabel{margin:9px 0 4px}
+  #authForm .field input{height:45px}
+  #authForm .row{margin-top:9px}
+  #authForm .submit{margin-top:11px;height:47px}
+  #authForm .links{margin-top:8px}
+  .btn{height:47px}
+  .frow{padding-top:7px}
+  .tile{height:50px}
 }
-@media(max-height:660px){
-  .screen{gap:5px}
-  .ic,.back{width:31px;height:31px}
-  .hero .name{font-size:26px}
-  .hero h2{font-size:19px}
-  .hero p{font-size:11px}
-  #authForm .sub{font-size:10.5px}
-  #authForm .mode-switch{margin-top:6px}
-  #authForm .mode-switch button{height:28px}
-  #authForm .field input{height:37px}
-  #authForm .submit{height:39px}
-  .btn{height:39px;font-size:12.5px}
-  .frow h3,.feat .frow:nth-child(2) h3{font-size:12px}
-  .frow p,.feat .frow:nth-child(2) p{font-size:10px;line-height:1.45}
-  .tile{height:43px}
-  .foot{font-size:9px}
+@media(max-height:680px){
+  .screen{gap:6px}
+  .ic,.back{width:36px;height:36px}
+  .hero .name{font-size:28px}
+  .hero h2{font-size:20px}
+  #authForm h2{font-size:18px}
+  #authForm .mode-switch button{height:32px}
+  #authForm .flabel{margin:7px 0 3px;font-size:11px}
+  #authForm .field input{height:42px;font-size:13px}
+  #authForm .submit{height:44px}
+  .btn{height:44px;font-size:13px}
+  .frow h3,.feat .frow:nth-child(2) h3{font-size:13.5px}
+  .frow p,.feat .frow:nth-child(2) p{font-size:11px;line-height:1.5}
+  .chip{padding:6px 12px;font-size:11px}
+  .tile{height:47px}
 }
+/* Desktop: words and form in the right column, small straight logo with the
+   shop points and call buttons under it on the left, dock and footer spread
+   across the full width at the bottom. */
 @media(min-width:760px){
-  .screen{padding:14px clamp(24px,4vw,64px);gap:8px}
-  .hero,#authForm,.cta,.callnote,.feat,.dock,.foot{width:min(720px,58vw)}
-  .hero{margin-top:0}
-  .hero .name{font-size:42px}
-  .hero h2{font-size:30px}
-  .hero p{font-size:13.5px;line-height:1.6}
-  #authForm{padding:14px 18px 12px}
-  #authForm h2{display:inline-block;font-size:20px}
-  #authForm .sub{display:inline-block;margin:0 10px 0 0;font-size:11.5px}
-  /* identifier and password side by side, name and phone too */
-  #authFields>.idWrap{grid-column:1}
-  #passwordWrap{grid-column:2}
-  #authFields:has(#passwordWrap.hidden)>.idWrap{grid-column:1/-1}
-  #authForm .field input{height:44px}
-  #authForm .submit{height:46px}
-  .btn{height:46px;font-size:14px}
-  .frow h3,.feat .frow:nth-child(2) h3{font-size:15px}
-  .frow p,.feat .frow:nth-child(2) p{font-size:12px}
-  .chip{font-size:11.5px;padding:8px 10px}
-  .tile{height:46px;font-size:12px}
-}
-@media(min-width:1280px){
-  .screen{padding-inline:calc((100vw - 1180px)/2)}
-  .brandstage{left:calc((100vw - 1180px)/2)}
-  .hero,#authForm,.cta,.callnote,.feat,.dock,.foot{width:min(720px,57vw)}
-}
-/* Desktop one screen: words and form in the right column, the shop points
-   stacked under the logo on the left, dock across the bottom. Nothing sits
-   below the fold, even on a short laptop window. */
-@media(min-width:760px){
-  .screen{display:grid;grid-template-columns:min(720px,58vw) 1fr;
-    grid-template-rows:auto auto auto auto 1fr auto auto;column-gap:4vw;row-gap:8px}
+  .screen{display:grid;grid-template-columns:min(620px,55vw) 1fr;
+    grid-template-rows:auto auto auto 1fr auto auto;column-gap:5vw;row-gap:10px;
+    padding:16px clamp(28px,4.5vw,72px)}
   .bar{grid-column:1/-1;grid-row:1}
-  .hero{grid-column:1;grid-row:2;width:auto}
-  #authForm{grid-column:1;grid-row:3;width:auto}
-  .cta{grid-column:1;grid-row:4;width:auto}
-  .feat{grid-column:2;grid-row:2/5;width:auto;align-self:end;
-    grid-template-columns:1fr;gap:2px}
-  .dock{grid-column:1/-1;grid-row:6;width:auto}
-  .foot{grid-column:1/-1;grid-row:7;width:auto}
-  .brandstage{top:44%;width:min(28vw,360px);transform:translateY(-80%) rotate(-3deg)}
+  .hero{grid-column:1;grid-row:2;width:auto;min-height:0;padding-top:0}
+  .hero .name{font-size:46px}
+  .hero h2{font-size:32px}
+  #authForm{grid-column:1;grid-row:3;width:auto;padding:18px 20px 16px}
+  .feat{grid-column:2;grid-row:3;width:auto;align-self:end;
+    grid-template-columns:1fr;gap:0;padding-bottom:118px}
+  .cta{grid-column:2;grid-row:3;width:auto;align-self:end;
+    grid-template-columns:1fr;gap:9px}
+  .dock{grid-column:1/-1;grid-row:5;width:auto}
+  .tile{height:52px;flex-direction:row;gap:8px;font-size:13px}
+  .foot{grid-column:1/-1;grid-row:6;width:auto}
+  .brandstage{top:92px;left:clamp(28px,4.5vw,72px);width:min(24vw,300px);
+    max-width:calc(36vw - 48px);transform:none}
+  .plaque{border-radius:22px}
 }
 @media(min-width:760px) and (max-height:700px){
-  .screen{padding-top:10px;padding-bottom:10px;row-gap:6px}
-  .hero .name{font-size:36px}
+  .screen{row-gap:8px;padding-top:12px;padding-bottom:12px}
+  .hero .name{font-size:38px}
   .hero h2{font-size:26px}
-  .hero p{font-size:12.5px}
-  #authForm{padding:11px 16px 10px}
-  #authForm .mode-switch button{height:30px}
-  #authForm .flabel{margin:6px 0 2px}
-  #authForm .field input{height:40px}
-  #authForm .row{margin-top:6px}
-  #authForm .submit{margin-top:7px;height:42px}
-  #authForm .links{margin-top:5px}
-  .btn{height:42px}
-  .tile{height:44px}
+  #authForm{padding:13px 18px 12px}
+  #authForm .mode-switch{margin-top:9px}
+  #authForm .mode-switch button{height:32px}
+  #authForm .flabel{margin:7px 0 3px}
+  #authForm .field input{height:42px}
+  #authForm .row{margin-top:8px}
+  #authForm .submit{margin-top:10px;height:44px}
+  #authForm .links{margin-top:8px}
+  .brandstage{top:78px;width:min(21vw,260px)}
+  .btn{height:46px}
+  .tile{height:48px}
 }
 @media(min-width:1280px){
-  .screen{grid-template-columns:min(720px,57vw) 1fr}
+  .screen{padding-inline:calc((100vw - 1180px)/2);
+    grid-template-columns:min(620px,52vw) 1fr}
+  .brandstage{left:calc((100vw - 1180px)/2)}
 }
 </style>
 </head>
@@ -568,7 +537,7 @@ html,body{height:100%;overflow:hidden}
 <main class="screen">
   <div class="sh sh-a"></div><div class="sh sh-b"></div><div class="sh sh-c"></div><div class="sh sh-d"></div>
   <div class="grain"></div>
-  <div class="brandstage" aria-hidden="true"><div class="plaque"><img class="on" src="https://aldawly.dpdns.org/assets/products/brand_logo_wurth.webp" alt=""><img alt=""><span class="shine"></span></div><div class="logodots"></div></div>
+  <div class="brandstage" aria-hidden="true"><div class="plaque"><img class="on" src="https://aldawly.dpdns.org/assets/products/brand_logo_wurth.webp" alt=""><img alt=""><span class="shine"></span></div></div>
 
   <header class="bar">
     <a class="ic" href="#authForm" aria-label="حسابي"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="3.2"/></svg></a>
@@ -809,12 +778,9 @@ form.addEventListener('submit',async function(e){
 /* لوجو الماركة بيطير: يدخل من الجنب ويلف لفة كاملة ويقف كبير في النص، وبيتبدل تلقائيًا بين لوجوهات الماركات الأصلية. */
 (function(){
   var imgs=document.querySelectorAll(".plaque img");
-  var dotsBox=document.querySelector(".logodots");
-  if(imgs.length<2||!dotsBox)return;
+  if(imgs.length<2)return;
   var base="https://aldawly.dpdns.org/assets/products/brand_logo_";
   var list=["wurth","knipex","hazet","bosch","gesipa","wera","bahco","beta","elora","koken","luxtools","modeco","nes","ozito","riss","usag","workpro"];
-  var dots=list.map(function(){var d=document.createElement("i");dotsBox.appendChild(d);return d;});
-  dots[0].classList.add("on");
   list.forEach(function(n){var im=new Image();im.src=base+n+".webp";});
   var idx=0,front=0,busy=false;
   var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -823,7 +789,6 @@ form.addEventListener('submit',async function(e){
     [back,old].forEach(function(el){el.getAnimations().forEach(function(a){a.cancel();});});
     old.classList.remove("on");old.classList.add("out");
     back.classList.remove("out");back.classList.add("on");
-    dots[idx].classList.remove("on");dots[next].classList.add("on");
     front=1-front;idx=next;busy=false;
   }
   function show(next){
@@ -851,7 +816,7 @@ form.addEventListener('submit',async function(e){
     if(busy||document.hidden)return;
     var next=(idx+1)%list.length;
     preload(base+list[next]+".webp",function(ok){
-      if(!ok){dots[next].style.display="none";idx=next;cycle();return;}
+      if(!ok){idx=next;cycle();return;}
       if(!busy)show(next);
     });
   }
