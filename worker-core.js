@@ -4123,6 +4123,8 @@ async function ensureCustomerTables(env) {
       await db.prepare("CREATE TABLE IF NOT EXISTS customer_sessions (token_hash TEXT PRIMARY KEY, customer_id TEXT NOT NULL, expires_at INTEGER NOT NULL, created_at INTEGER NOT NULL, last_seen_at INTEGER NOT NULL)").run();
       await db.prepare("CREATE INDEX IF NOT EXISTS idx_customer_sessions_customer ON customer_sessions(customer_id)").run();
       await db.prepare("CREATE TABLE IF NOT EXISTS customer_auth_attempts (attempt_key TEXT PRIMARY KEY, failures INTEGER NOT NULL DEFAULT 0, window_started_at INTEGER NOT NULL, locked_until INTEGER NOT NULL DEFAULT 0)").run();
+      await db.prepare("CREATE TABLE IF NOT EXISTS customer_social_identities (provider TEXT NOT NULL, provider_id TEXT NOT NULL, customer_id TEXT NOT NULL, email TEXT, created_at INTEGER NOT NULL, PRIMARY KEY (provider, provider_id))").run();
+      await db.prepare("CREATE TABLE IF NOT EXISTS customer_social_pending (token_hash TEXT PRIMARY KEY, kind TEXT NOT NULL, provider TEXT NOT NULL, provider_id TEXT, name TEXT, email TEXT, next_path TEXT, expires_at INTEGER NOT NULL, created_at INTEGER NOT NULL)").run();
       return db;
     })().catch(error => { customerTablesReady = null; throw error; });
   }
@@ -4227,7 +4229,7 @@ function publicCustomer(row) {
     id: String(row.id),
     name: String(row.name || ""),
     phone: String(row.phone || ""),
-    email: String(row.email || ""),
+    email: /@social\.aldawly\.local$/i.test(String(row.email || "")) ? "" : String(row.email || ""),
     status: String(row.status || "active"),
     createdAt: Number(row.created_at) || 0,
     lastLoginAt: Number(row.last_login_at) || 0
@@ -4396,6 +4398,249 @@ async function handleCustomerAuth(request, env, action) {
   }
 
   return customerJson({ error: "Not found" }, 404, request);
+}
+
+
+/* ---------------- الدخول بالفيسبوك والجيميل ----------------
+   الزرين بيشتغلوا أول ما مفاتيح التطبيق تتحط في إعدادات الموقع:
+   FACEBOOK_APP_ID / FACEBOOK_APP_SECRET و GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET.
+   رقم التليفون إلزامي: حساب جديد من فيسبوك أو جيميل ما بيكملش ولا بيدخل
+   الموقع غير لما العميل يكتب رقم موبايل مصري صحيح، والرقم بيتحفظ مع حسابه
+   وبيبان في اللوحة زي أي عميل. اللي له حساب قديم بنفس البريد بيتربط ويدخل
+   على طول لأن رقمه متسجل أصلًا. */
+const SOCIAL_PENDING_COOKIE = "dawly_social_pending";
+function socialConfig(env, provider) {
+  if (provider === "facebook") {
+    return { id: String(env && env.FACEBOOK_APP_ID || "").trim(), secret: String(env && env.FACEBOOK_APP_SECRET || "").trim() };
+  }
+  return { id: String(env && env.GOOGLE_CLIENT_ID || "").trim(), secret: String(env && env.GOOGLE_CLIENT_SECRET || "").trim() };
+}
+function socialNextPath(value) {
+  const next = String(value || "home.html");
+  return /^[a-z0-9._/-]+(?:\?[a-z0-9._~!$&'()*+,;=:@%/-]*)?(?:#\/[a-z0-9._~!$&'()*+,;=:@%/-]*)?$/i.test(next) &&
+    !next.startsWith("//") && !next.startsWith("/panel") && !next.startsWith("panel/")
+    ? next : "home.html";
+}
+function socialRedirect(request, path, cookie) {
+  const headers = { location: new URL(path, new URL(request.url).origin).toString(), "cache-control": "no-store" };
+  if (cookie) headers["set-cookie"] = cookie;
+  return new Response(null, { status: 302, headers });
+}
+function socialPendingCookie(token) {
+  return SOCIAL_PENDING_COOKIE + "=" + encodeURIComponent(token) + "; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=900";
+}
+function clearSocialPendingCookie() {
+  return SOCIAL_PENDING_COOKIE + "=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0";
+}
+function socialPendingToken(request) {
+  const cookie = String(request.headers.get("Cookie") || "");
+  const match = cookie.match(new RegExp("(?:^|;\\s*)" + SOCIAL_PENDING_COOKIE + "=([^;]+)"));
+  try { return match ? decodeURIComponent(match[1]) : ""; } catch (_) { return ""; }
+}
+async function saveSocialPending(db, kind, provider, profile, nextPath) {
+  const token = randomToken(32);
+  const now = Date.now();
+  await db.prepare("DELETE FROM customer_social_pending WHERE expires_at < ?").bind(now).run().catch(() => {});
+  await db.prepare(
+    "INSERT INTO customer_social_pending (token_hash, kind, provider, provider_id, name, email, next_path, expires_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
+  ).bind(await sha256Hex(token), kind, provider, String(profile && profile.id || ""),
+    String(profile && profile.name || "").slice(0, 80), String(profile && profile.email || "").slice(0, 160),
+    socialNextPath(nextPath), now + 15 * 60 * 1000, now).run();
+  return token;
+}
+async function readSocialPending(db, token, kind) {
+  if (!token) return null;
+  return db.prepare("SELECT * FROM customer_social_pending WHERE token_hash = ? AND kind = ? AND expires_at > ?")
+    .bind(await sha256Hex(token), kind, Date.now()).first().catch(() => null);
+}
+async function socialProfile(provider, code, redirectUri, config) {
+  if (provider === "facebook") {
+    const tokenUrl = new URL("https://graph.facebook.com/v21.0/oauth/access_token");
+    tokenUrl.searchParams.set("client_id", config.id);
+    tokenUrl.searchParams.set("client_secret", config.secret);
+    tokenUrl.searchParams.set("redirect_uri", redirectUri);
+    tokenUrl.searchParams.set("code", code);
+    const tokenRes = await fetch(tokenUrl.toString());
+    const tokenData = await tokenRes.json().catch(() => ({}));
+    if (!tokenRes.ok || !tokenData.access_token) throw new Error("facebook token");
+    const meUrl = new URL("https://graph.facebook.com/v21.0/me");
+    meUrl.searchParams.set("fields", "id,name,email");
+    meUrl.searchParams.set("access_token", tokenData.access_token);
+    const meRes = await fetch(meUrl.toString());
+    const me = await meRes.json().catch(() => ({}));
+    if (!meRes.ok || !me.id) throw new Error("facebook profile");
+    return { id: String(me.id), name: String(me.name || ""), email: String(me.email || "").trim().toLowerCase() };
+  }
+  const tokenRes = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST",
+    headers: { "content-type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      code, client_id: config.id, client_secret: config.secret,
+      redirect_uri: redirectUri, grant_type: "authorization_code"
+    }).toString()
+  });
+  const tokenData = await tokenRes.json().catch(() => ({}));
+  if (!tokenRes.ok || !tokenData.access_token) throw new Error("google token");
+  const meRes = await fetch("https://openidconnect.googleapis.com/v1/userinfo", {
+    headers: { authorization: "Bearer " + tokenData.access_token }
+  });
+  const me = await meRes.json().catch(() => ({}));
+  if (!meRes.ok || !me.sub) throw new Error("google profile");
+  return {
+    id: String(me.sub), name: String(me.name || ""),
+    email: me.email_verified === false ? "" : String(me.email || "").trim().toLowerCase()
+  };
+}
+
+async function handleCustomerSocial(request, env, provider, step) {
+  const url = new URL(request.url);
+  const config = socialConfig(env, provider);
+  const db = await ensureCustomerTables(env).catch(() => null);
+  if (!db) return socialRedirect(request, "/?social=error");
+
+  if (step === "start") {
+    if (request.method !== "GET") return customerJson({ error: "Method not allowed" }, 405, request);
+    if (!config.id || !config.secret) return socialRedirect(request, "/?social=setup&provider=" + provider);
+    const nextPath = socialNextPath(url.searchParams.get("next"));
+    const state = await saveSocialPending(db, "state", provider, null, nextPath);
+    const redirectUri = url.origin + "/api/customer-auth/" + provider + "/callback";
+    let target;
+    if (provider === "facebook") {
+      target = new URL("https://www.facebook.com/v21.0/dialog/oauth");
+      target.searchParams.set("client_id", config.id);
+      target.searchParams.set("redirect_uri", redirectUri);
+      target.searchParams.set("state", state);
+      target.searchParams.set("scope", "public_profile,email");
+      target.searchParams.set("response_type", "code");
+    } else {
+      target = new URL("https://accounts.google.com/o/oauth2/v2/auth");
+      target.searchParams.set("client_id", config.id);
+      target.searchParams.set("redirect_uri", redirectUri);
+      target.searchParams.set("state", state);
+      target.searchParams.set("scope", "openid email profile");
+      target.searchParams.set("response_type", "code");
+      target.searchParams.set("prompt", "select_account");
+    }
+    return socialRedirect(request, target.toString());
+  }
+
+  if (step === "callback") {
+    if (request.method !== "GET") return customerJson({ error: "Method not allowed" }, 405, request);
+    const code = String(url.searchParams.get("code") || "");
+    const stateRow = await readSocialPending(db, String(url.searchParams.get("state") || ""), "state");
+    if (!code || !stateRow || stateRow.provider !== provider || !config.id || !config.secret) {
+      return socialRedirect(request, "/?social=error");
+    }
+    await db.prepare("DELETE FROM customer_social_pending WHERE token_hash = ?").bind(stateRow.token_hash).run().catch(() => {});
+    let profile;
+    try {
+      profile = await socialProfile(provider, code, url.origin + "/api/customer-auth/" + provider + "/callback", config);
+    } catch (error) {
+      console.error("Social login failed:", provider, safeErrorMessage(error));
+      return socialRedirect(request, "/?social=error");
+    }
+    const nextPath = socialNextPath(stateRow.next_path);
+    let row = await db.prepare(
+      "SELECT c.* FROM customer_social_identities i JOIN customer_accounts c ON c.id = i.customer_id WHERE i.provider = ? AND i.provider_id = ?"
+    ).bind(provider, profile.id).first().catch(() => null);
+    if (!row && profile.email) {
+      row = await db.prepare("SELECT * FROM customer_accounts WHERE email = ?").bind(profile.email).first().catch(() => null);
+      if (row) {
+        await db.prepare(
+          "INSERT OR IGNORE INTO customer_social_identities (provider, provider_id, customer_id, email, created_at) VALUES (?, ?, ?, ?, ?)"
+        ).bind(provider, profile.id, row.id, profile.email, Date.now()).run().catch(() => {});
+      }
+    }
+    if (row) {
+      if (String(row.status || "active") !== "active") return socialRedirect(request, "/?social=disabled");
+      /* رقم التليفون إلزامي حتى للي داخل بفيسبوك أو جيميل: لو الحساب المرتبط
+         مالوش رقم، بيكمل خطوة الرقم الأول قبل ما يدخل. */
+      if (!normaliseEgyptMobile(row.phone)) {
+        const token = await saveSocialPending(db, "phone", provider,
+          { id: profile.id, name: row.name, email: profile.email || row.email }, nextPath);
+        return socialRedirect(request, "/?social=phone&next=" + encodeURIComponent(nextPath), socialPendingCookie(token));
+      }
+      await db.prepare("UPDATE customer_accounts SET last_login_at = ?, updated_at = ? WHERE id = ?")
+        .bind(Date.now(), Date.now(), row.id).run().catch(() => {});
+      const token = await createCustomerSession(db, row.id, true);
+      return socialRedirect(request, "/" + nextPath.replace(/^\//, ""), customerCookie(token, true));
+    }
+    /* حساب جديد: ما بيتنشأش ولا بيدخل غير بعد رقم التليفون الإلزامي. */
+    const token = await saveSocialPending(db, "phone", provider, profile, nextPath);
+    return socialRedirect(request, "/?social=phone&next=" + encodeURIComponent(nextPath), socialPendingCookie(token));
+  }
+
+  return customerJson({ error: "Not found" }, 404, request);
+}
+
+/* POST /api/customer-auth/social/complete — خطوة رقم التليفون الإلزامية بعد
+   الدخول بالفيسبوك أو الجيميل. الرقم بيتحفظ مع الحساب وبيبان في اللوحة. */
+async function handleCustomerSocialComplete(request, env) {
+  if (!customerOriginOk(request)) return customerJson({ error: "Forbidden" }, 403, request);
+  if (request.method !== "POST") return customerJson({ error: "Method not allowed" }, 405, request);
+  const db = await ensureCustomerTables(env).catch(() => null);
+  if (!db) return customerJson({ error: "قاعدة بيانات العملاء مش متاحة دلوقتي." }, 503, request);
+  let body;
+  try { body = await request.json(); } catch { return customerJson({ error: "بيانات غير صحيحة." }, 400, request); }
+  const phone = normaliseEgyptMobile(body && body.phone);
+  if (!phone) return customerJson({ error: "اكتب رقم موبايل مصري صحيح، الرقم إلزامي عشان تكمل التسجيل." }, 400, request);
+  const pending = await readSocialPending(db, socialPendingToken(request), "phone");
+  if (!pending) return customerJson({ error: "الجلسة خلصت، ادخل بالفيسبوك أو الجيميل تاني." }, 401, request);
+
+  const byPhone = await db.prepare("SELECT * FROM customer_accounts WHERE phone = ?").bind(phone).first().catch(() => null);
+  const linked = await db.prepare(
+    "SELECT c.* FROM customer_social_identities i JOIN customer_accounts c ON c.id = i.customer_id WHERE i.provider = ? AND i.provider_id = ?"
+  ).bind(pending.provider, pending.provider_id).first().catch(() => null);
+  let row = linked;
+  if (byPhone && (!row || String(byPhone.id) !== String(row.id))) {
+    return customerJson({ error: "رقم الموبايل ده له حساب بالفعل، سجّل دخولك برقمك وكلمة السر." }, 409, request);
+  }
+  const now = Date.now();
+  if (row) {
+    await db.prepare("UPDATE customer_accounts SET phone = ?, updated_at = ?, last_login_at = ? WHERE id = ?")
+      .bind(phone, now, now, row.id).run();
+  } else {
+    const email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(pending.email || ""))
+      ? String(pending.email).toLowerCase()
+      : pending.provider + "_" + String(pending.provider_id).replace(/[^A-Za-z0-9_-]/g, "") + "@social.aldawly.local";
+    const byEmail = await db.prepare("SELECT * FROM customer_accounts WHERE email = ?").bind(email).first().catch(() => null);
+    if (byEmail) {
+      row = byEmail;
+      if (normaliseEgyptMobile(row.phone) && String(row.phone) !== phone) {
+        return customerJson({ error: "البريد ده له حساب برقم تاني، سجّل دخولك برقمك وكلمة السر." }, 409, request);
+      }
+      await db.prepare("UPDATE customer_accounts SET phone = ?, updated_at = ?, last_login_at = ? WHERE id = ?")
+        .bind(phone, now, now, row.id).run();
+    } else {
+      const id = "cus_" + randomToken(18);
+      const name = String(pending.name || "").trim().slice(0, 80) || "عميل الدولي";
+      try {
+        await db.prepare(
+          "INSERT INTO customer_accounts (id, name, phone, email, password_hash, status, created_at, updated_at, last_login_at) " +
+          "VALUES (?, ?, ?, ?, ?, 'active', ?, ?, ?)"
+        ).bind(id, name, phone, email, await makeCustomerPassword(randomToken(32)), now, now, now).run();
+      } catch (error) {
+        if (/unique|constraint/i.test(String(error && error.message || ""))) {
+          return customerJson({ error: "رقم الموبايل أو البريد له حساب بالفعل، سجّل دخولك." }, 409, request);
+        }
+        console.error("Social signup failed:", safeErrorMessage(error));
+        return customerJson({ error: "تعذر إنشاء الحساب دلوقتي، جرّب تاني." }, 503, request);
+      }
+      row = await db.prepare("SELECT * FROM customer_accounts WHERE id = ?").bind(id).first();
+    }
+    await db.prepare(
+      "INSERT OR IGNORE INTO customer_social_identities (provider, provider_id, customer_id, email, created_at) VALUES (?, ?, ?, ?, ?)"
+    ).bind(pending.provider, pending.provider_id, row.id, String(pending.email || ""), now).run().catch(() => {});
+  }
+  await db.prepare("DELETE FROM customer_social_pending WHERE token_hash = ?").bind(pending.token_hash).run().catch(() => {});
+  const fresh = await db.prepare("SELECT * FROM customer_accounts WHERE id = ?").bind(row.id).first();
+  const token = await createCustomerSession(db, row.id, true);
+  const headers = new Headers(visitCorsHeaders(request));
+  headers.append("set-cookie", customerCookie(token, true));
+  headers.append("set-cookie", clearSocialPendingCookie());
+  return new Response(JSON.stringify({ ok: true, customer: publicCustomer(fresh), next: socialNextPath(pending.next_path) }), {
+    status: 200, headers
+  });
 }
 
 /* GET /api/admin/customers — owner only. Accounts plus how many site orders
@@ -8345,6 +8590,11 @@ async function serveStore(request, env, ctx) {
     if (url.pathname === "/api/customer-auth/login") return handleCustomerAuth(request, env, "login");
     if (url.pathname === "/api/customer-auth/me") return handleCustomerAuth(request, env, "me");
     if (url.pathname === "/api/customer-auth/logout") return handleCustomerAuth(request, env, "logout");
+    if (url.pathname === "/api/customer-auth/facebook/start") return handleCustomerSocial(request, env, "facebook", "start");
+    if (url.pathname === "/api/customer-auth/facebook/callback") return handleCustomerSocial(request, env, "facebook", "callback");
+    if (url.pathname === "/api/customer-auth/google/start") return handleCustomerSocial(request, env, "google", "start");
+    if (url.pathname === "/api/customer-auth/google/callback") return handleCustomerSocial(request, env, "google", "callback");
+    if (url.pathname === "/api/customer-auth/social/complete") return handleCustomerSocialComplete(request, env);
     if (url.pathname === "/api/admin/customers") return handleAdminCustomers(request, env);
     if (url.pathname === "/api/admin/orders") return handleAdminOrders(request, env);
     if (url.pathname === "/api/admin/cart-events") return handleAdminCartEvents(request, env, url);
