@@ -1,28 +1,43 @@
-/* Aldawly UI motion — adapted ideas: Magic UI, Liquid Glass, Motion, React Bits, Animate UI. Lightweight, no React. */
+/* Aldawly UI motion v2 — clearly visible on mobile. Magic UI / Liquid Glass / Motion / React Bits ideas, vanilla. */
 :root{--uim-ease:cubic-bezier(.22,1.36,.36,1);--uim-ease2:cubic-bezier(.16,1,.3,1)}
 @media (prefers-reduced-motion:no-preference){
- .btn,.go,.more{position:relative;overflow:hidden;transition:transform .35s var(--uim-ease),box-shadow .35s var(--uim-ease2)}
- .btn::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);transform:translateX(120%);pointer-events:none}
- .btn:hover::after{transform:translateX(-120%);transition:transform .7s var(--uim-ease2)}
- .btn:active,button:active{transform:scale(.97)}
- .scard,.tcard,.catCard,.bcard,.pcard,.dealCard,.brandCard{transition:transform .45s var(--uim-ease),box-shadow .45s var(--uim-ease2);transform-style:preserve-3d;will-change:transform}
- .scard:hover,.tcard:hover,.catCard:hover,.bcard:hover,.pcard:hover{box-shadow:0 18px 40px rgba(196,0,16,.16),0 0 0 1px rgba(196,0,16,.18)}
- .uim-reveal{opacity:0;transform:translateY(22px) scale(.985)}
- .uim-reveal.uim-in{opacity:1;transform:none;transition:opacity .7s var(--uim-ease2),transform .7s var(--uim-ease)}
- h1,h2,.heroName,#heroName{background-size:200% 100%}
- .uim-shine-text{background-image:linear-gradient(100deg,currentColor 40%,#ff4655 50%,currentColor 60%);-webkit-background-clip:text;background-clip:text;color:transparent;animation:uimShine 3.2s var(--uim-ease2) infinite}
- @keyframes uimShine{0%{background-position:120% 0}100%{background-position:-80% 0}}
- .nav,#nav,.bottomNav{backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5)}
- .nav a,.nav button,#nav a,#nav button{transition:transform .4s var(--uim-ease),background .3s,color .3s}
- .nav .on,#nav .on,.nav [aria-current],#nav [aria-current]{transform:translateY(-6px) scale(1.05)}
- .uim-orb{position:fixed;border-radius:50%;filter:blur(60px);opacity:.16;pointer-events:none;z-index:-1;animation:uimFloat 9s ease-in-out infinite alternate}
- @keyframes uimFloat{from{transform:translateY(-14px)}to{transform:translateY(20px)}}
+ .uim-bg{position:fixed;inset:-20%;z-index:0;pointer-events:none;opacity:.55;background:radial-gradient(420px 300px at 85% 8%,rgba(227,6,19,.38),transparent 65%),radial-gradient(380px 280px at 8% 88%,rgba(255,122,69,.30),transparent 65%),radial-gradient(300px 220px at 55% 55%,rgba(18,181,192,.16),transparent 65%);animation:uimBg 9s ease-in-out infinite alternate}
+ @keyframes uimBg{from{transform:translate3d(2%,-1%,0) scale(1)}to{transform:translate3d(-2%,2%,0) scale(1.08)}}
+ main,.sheetWrap,.wrap{position:relative;z-index:1}
+ .headline h1 em,.secHead h2 em,.heroLightName{background-image:linear-gradient(100deg,#e30613 25%,#ff8a5c 42%,#ffffff 50%,#ff4655 58%,#e30613 75%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:uimShine 2.8s var(--uim-ease2) infinite}
+ @keyframes uimShine{0%{background-position:115% 0}100%{background-position:-115% 0}}
+ .kicker i{animation:uimPulse 1.4s ease-in-out infinite}
+ @keyframes uimPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(227,6,19,.55)}50%{transform:scale(1.35);box-shadow:0 0 0 7px rgba(227,6,19,0)}}
+ .btn,.submit,.guestBig,.social a{position:relative;overflow:hidden;transition:transform .35s var(--uim-ease),box-shadow .35s var(--uim-ease2)}
+ .btn::after,.submit::after,.guestBig::after,.social a::after{content:"";position:absolute;top:-20%;bottom:-20%;width:45%;left:-60%;pointer-events:none;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-18deg);animation:uimSweep 2.6s ease-in-out infinite}
+ @keyframes uimSweep{0%,55%{left:-60%}85%,100%{left:125%}}
+ .btn:active,.submit:active,.guestBig:active,button:active{transform:scale(.96)}
+ .panel,.heroLightCard{animation:uimGlow 3.4s ease-in-out infinite}
+ @keyframes uimGlow{0%,100%{box-shadow:0 18px 44px rgba(0,0,0,.28),0 0 0 1px rgba(255,255,255,.14),0 0 26px rgba(227,6,19,.22)}50%{box-shadow:0 22px 52px rgba(0,0,0,.32),0 0 0 1px rgba(255,255,255,.22),0 0 52px rgba(227,6,19,.48)}}
+ .uim-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 4px}
+ .uim-stats div{background:rgba(16,24,32,.92);border:1px solid rgba(255,255,255,.16);border-radius:20px;padding:13px 6px;text-align:center;color:#fff;box-shadow:0 14px 30px rgba(16,24,32,.22),inset 0 1px 0 rgba(255,255,255,.18);backdrop-filter:blur(12px)}
+ .uim-stats b{display:block;font-size:26px;font-weight:950;line-height:1.1;color:#ff5a3c}
+ .uim-stats span{font-size:12px;font-weight:850;color:#dbe3ef}
+ .scard,.tcard,.catCard,.bcard,.pcard,.dealCard,.brandCard{transition:transform .4s var(--uim-ease),box-shadow .4s var(--uim-ease2);transform-style:preserve-3d;touch-action:pan-y}
+ .pcard,.bcard,.catCard{box-shadow:0 10px 26px rgba(16,24,32,.10),0 0 0 1px rgba(227,6,19,.10)}
+ .pcard:active,.bcard:active,.catCard:active,.scard:active{box-shadow:0 16px 36px rgba(227,6,19,.28),0 0 0 2px rgba(227,6,19,.35)}
+ .pcard img,.bcard img{transition:transform .5s var(--uim-ease)}
+ .pcard:active img{transform:scale(1.06)}
+ .uim-reveal{opacity:0;transform:translateY(34px) scale(.96);filter:blur(4px)}
+ .uim-reveal.uim-in{opacity:1;transform:none;filter:none;transition:opacity .65s var(--uim-ease2),transform .65s var(--uim-ease),filter .65s var(--uim-ease2)}
+ .bottomNav{background:rgba(13,18,26,.78)!important;backdrop-filter:blur(22px) saturate(1.7);-webkit-backdrop-filter:blur(22px) saturate(1.7);border:1px solid rgba(255,255,255,.28)!important;box-shadow:0 24px 48px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.35)!important}
+ .bottomNav a{transition:transform .45s var(--uim-ease),background .3s,color .3s}
+ .bottomNav a.on{transform:translateY(-11px) scale(1.07);background:linear-gradient(120deg,#a30410,#e30613,#ff7a45,#e30613)!important;background-size:220% 100%!important;animation:uimNavBg 3s linear infinite;box-shadow:0 14px 28px rgba(227,6,19,.55),inset 0 1px 0 rgba(255,255,255,.45)}
+ @keyframes uimNavBg{0%{background-position:0 0}100%{background-position:220% 0}}
+ .bottomNav a.on svg{animation:uimBounce 1.6s ease-in-out infinite}
+ @keyframes uimBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px) scale(1.12)}}
+ .nav a.on{box-shadow:0 10px 24px rgba(227,6,19,.45)}
+ .uim-page-in{animation:uimPage .55s var(--uim-ease2)}
+ @keyframes uimPage{from{opacity:0;transform:translateY(22px) scale(.985)}to{opacity:1;transform:none}}
  .uim-thinking{display:inline-flex;gap:4px}.uim-thinking i{width:6px;height:6px;border-radius:50%;background:#c40010;animation:uimDot 1s infinite}
  .uim-thinking i:nth-child(2){animation-delay:.15s}.uim-thinking i:nth-child(3){animation-delay:.3s}
  @keyframes uimDot{0%,100%{transform:translateY(0);opacity:.4}50%{transform:translateY(-5px);opacity:1}}
  details>summary{cursor:pointer}details[open]>*:not(summary){animation:uimOpen .45s var(--uim-ease2)}
  @keyframes uimOpen{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
- .uim-page-in{animation:uimPage .55s var(--uim-ease2)}
- @keyframes uimPage{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 }
-@media (prefers-reduced-motion:reduce){.uim-reveal{opacity:1;transform:none}.uim-orb{display:none}}
+@media (prefers-reduced-motion:reduce){.uim-reveal{opacity:1;transform:none;filter:none}.uim-bg{display:none}}
