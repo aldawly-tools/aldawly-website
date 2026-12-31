@@ -345,6 +345,20 @@ body{color:#fff;background:radial-gradient(900px 500px at 85% -10%,#d7192055,tra
  .feat,.help{display:none}
  .foot{font-size:10.5px;padding:2px 0 0}
 }
+
+/* فون صغير أو شاشة أقصر من 800px: الشريط بيتقصّر شوية والكارت بيضغط سنة، عشان الفرق
+   اللي بيفضل تحت البار يبقى أقل، وأي حاجة تحت بتتقري بالسكرول من غير ما تتخبى. */
+@media(max-width:560px) and (max-height:800px){
+ .lookLeft{height:40px;border-radius:14px}
+ .headline h1{font-size:19px;margin:4px 0 2px}
+ .headline p{font-size:11px;line-height:1.4}
+ .sheetWrap .panel h2{font-size:17.5px}
+ .sheetWrap .panel .sub{font-size:11px;margin-bottom:6px}
+ .sheetWrap .panel .field input{height:42px}
+ .sheetWrap .panel .submit{height:44px}
+ .sheetWrap .panel .social a{height:40px}
+ .guestBig{height:40px}
+}
 </style>
 <script>(function(){var block=function(e){e.preventDefault();e.stopPropagation();return false};["copy","cut","contextmenu","selectstart","dragstart"].forEach(function(ev){document.addEventListener(ev,block,true);window.addEventListener(ev,block,true)});document.addEventListener("keydown",function(e){var k=(e.key||"").toLowerCase();if((e.ctrlKey||e.metaKey)&&["c","x","a"].indexOf(k)>-1){e.preventDefault();e.stopPropagation()}},true);document.addEventListener("selectionchange",function(){var sel=window.getSelection&&window.getSelection();if(sel&&sel.rangeCount&&!sel.isCollapsed){try{sel.removeAllRanges()}catch(_){}}})})();</script>
 </head>
