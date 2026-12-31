@@ -1243,7 +1243,7 @@ if(reduce)return;
 var arr=function(n){return Array.prototype.slice.call(n||[])};
 var SKIP='header,.top,.masthead,.bottomNav,.dock,.bottom-bar,.mobile-menu-drawer,.mobile-menu-overlay,#cartDrawer,#cartOverlay,#modal,.modal,[class*="drawer"],[class*="Drawer"],.floating-actions,.assistant-widget,[id*="assistant"],.cart-quickbar,.qs-bar,.toast,.dawly-fav-toast,.skip-motion,script,style';
 var REVEAL='.heroLightWrap,.secHead,.promise,.all,.pcard,.scard,.tcard,.bcard,.card,.catCard,.kitCard,.section-heading,.catalog-filters,.product-toolbar,.product-card,.active-brand-banner,.recently-viewed-section,.about-box,.brand-filter-panel,.footer-accordion-cell,.product-detail-shell>*';
-var NUM='.product-results-count,.brand-filter-count,.count,.pinterest';
+var NUM='.product-results-count,.brand-filter-count,.filter-count,.count,.pinterest';
 var PRESS='.pcard,.product-card,.scard,.tcard,.bcard,.card,button,a.button-primary,a.btn,.add,.ask,.heroSeeBtn,.heroWaBtn,.dy-card-buy,.dy-card-wa,.quickBtn,.act,.brand-filter-item,.filter-chip';
 
 var seen=new WeakSet(),numDone=new WeakSet(),pressed=null;
@@ -1337,7 +1337,7 @@ function watchNum(el){
  if(!('IntersectionObserver'in w)){go();return;}
  var nio=new IntersectionObserver(function(l){
   if(l.some(function(e){return e.isIntersecting})){nio.disconnect();go();}
- },{threshold:.35});
+ },{threshold:.05});
  nio.observe(el);
 }
 
