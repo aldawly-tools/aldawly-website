@@ -15,7 +15,7 @@
 <meta property="og:image" content="https://aldawly.dpdns.org/assets/store-hero.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/app-icon-192.png">
-<meta name="theme-color" content="#fbf7ef">
+<meta name="theme-color" content="#0b0d12">
 <style>
 :root{--ink:#101820;--mut:#5c6d7a;--red:#e30613;--red2:#b00510;--line:#10182014;--card:#fff}
 *{box-sizing:border-box}
@@ -263,6 +263,44 @@ input{font:inherit;color:inherit}
  .sheetWrap{padding-bottom:106px}
  .guestBig{margin-top:4px}
 }
+
+/* الثيم ١: داكن فخم — شكل فقط، كل الوظائف زي ما هي */
+:root{--ink:#fff;--mut:#c9d1de;--line:#ffffff24;--card:#ffffff14}
+body{color:#fff;background:radial-gradient(900px 500px at 85% -10%,#d7192055,transparent 60%),radial-gradient(700px 500px at 0 110%,#d7192033,transparent),linear-gradient(160deg,#0b0d12,#171b24 55%,#0b0d12)}
+.top{background:#0b0d12e6;border-bottom:1px solid #ffffff1f}
+.logo{color:#fff}.logo small{color:#c9d1de}
+.nav a{color:#dbe3ef}.nav a:hover{background:#ffffff14}
+.act{background:#ffffff12;border-color:#ffffff2b;box-shadow:0 0 24px #d7192033}.act svg{stroke:#fff}.act.wa svg{stroke:#2dd4bf}
+.headline h1{color:#fff}.headline h1 em{color:#ff2a32}.headline p{color:#c9d1de;line-height:1.85}
+.kicker{background:#ffffff14;color:#dbe3ef;border-color:#ffffff2b}
+.brandPlaque{box-shadow:0 0 42px #d7192066;border-color:#ffffff2b}
+.panel{background:#ffffff14;border:1px solid #ffffff2b;backdrop-filter:blur(20px);box-shadow:0 0 42px #d7192066;color:#fff}
+.panel .sub{color:#c9d1de;line-height:1.85}
+.mode-switch{background:#ffffff12;border-color:#ffffff33}
+.mode-switch button{color:#c9d1de}.mode-switch button.active{background:#ff2a32;color:#fff;box-shadow:0 0 24px #d7192066}
+.flabel{color:#dbe3ef}
+.field input{background:#ffffff12;border-color:#ffffff33;color:#fff}
+.field input::placeholder{color:#9aa7ba}
+.field input:focus{background:#ffffff1a;border-color:#ff2a32;box-shadow:0 0 0 4px #d7192033}
+.eye{color:#c9d1de}
+.rem{color:#dbe3ef}.text-btn{color:#ff5a61}
+.submit{background:linear-gradient(135deg,#ff2a32,#d71920);box-shadow:0 0 32px #d7192066}
+.guest{background:transparent;border:1px dashed #ffffff40;color:#fff}
+.social a{background:#fff;color:#1f2937;border-color:#ffffff33}
+.social a.fb{background:#1877f2;color:#fff}
+.socialNote{color:#c9d1de;line-height:1.8}
+.links{color:#c9d1de}
+.account-box .who{color:#dbe3ef}
+.guestBig{background:#ffffff14;border:1.5px solid #ff2a3266;color:#fff;box-shadow:0 0 28px #d7192040;backdrop-filter:blur(14px)}
+.feat span{background:#ffffff14;border-color:#ffffff2b;color:#dbe3ef;backdrop-filter:blur(12px)}
+.help{color:#c9d1de}.help a{color:#fff}
+.foot{color:#9aa7ba}
+.msg{color:#ff8a8f}.msg.good{color:#4ade80}
+@media(max-width:900px){
+ .dock{background:#12151de6;border-color:#ffffff2b;backdrop-filter:blur(18px);box-shadow:0 18px 45px #0009}
+ .dock a{background:#ffffff12;color:#dbe3ef;box-shadow:none;font-size:10px}
+ .dock a.on{background:linear-gradient(160deg,#ff2a35,#d71920 60%,#b00510);color:#fff;box-shadow:0 0 28px #d7192080}
+}
 </style>
 <script>(function(){var block=function(e){e.preventDefault();e.stopPropagation();return false};["copy","cut","contextmenu","selectstart","dragstart"].forEach(function(ev){document.addEventListener(ev,block,true);window.addEventListener(ev,block,true)});document.addEventListener("keydown",function(e){var k=(e.key||"").toLowerCase();if((e.ctrlKey||e.metaKey)&&["c","x","a"].indexOf(k)>-1){e.preventDefault();e.stopPropagation()}},true);document.addEventListener("selectionchange",function(){var sel=window.getSelection&&window.getSelection();if(sel&&sel.rangeCount&&!sel.isCollapsed){try{sel.removeAllRanges()}catch(_){}}})})();</script>
 </head>
@@ -351,9 +389,11 @@ input{font:inherit;color:inherit}
 </main>
 <nav class="dock" aria-label="أقسام الدولي">
   <a class="tile on" href="/home.html"><svg viewBox="0 0 24 24"><path d="M4 10.5L12 4l8 6.5V20H4z"/></svg>الرئيسية</a>
+  <a class="tile" href="/home.html#/brands"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.9l-5.4 2.9 1.1-6.1L3.2 9.4l6.1-.8z"/></svg>الماركات</a>
   <a class="tile" href="/home.html#/products"><svg viewBox="0 0 24 24"><path d="M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z"/></svg>المنتجات</a>
-  <a class="tile" href="/home.html#/cart"><svg viewBox="0 0 24 24"><path d="M4 5h2l2.2 9.4h9.1L19 8H7"/><circle cx="9.4" cy="18.4" r="1.5"/><circle cx="16.6" cy="18.4" r="1.5"/></svg>السلة</a>
   <a class="tile" href="/home.html#/offers"><svg viewBox="0 0 24 24"><path d="M4 4h7l9 9-7 7-9-9z"/><circle cx="8.5" cy="8.5" r="1.6"/></svg>العروض</a>
+  <a class="tile" href="/home.html#/cart"><svg viewBox="0 0 24 24"><path d="M4 5h2l2.2 9.4h9.1L19 8H7"/><circle cx="9.4" cy="18.4" r="1.5"/><circle cx="16.6" cy="18.4" r="1.5"/></svg>السلة</a>
+  <a class="tile" href="/home.html#/account"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.2-3.4 3.8-5 7-5s5.8 1.6 7 5"/></svg>حسابي</a>
 </nav>
 <div class="foot">الدولي للعدد الأصلية</div>
 
