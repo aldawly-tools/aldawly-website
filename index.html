@@ -313,6 +313,37 @@ body{color:#fff;background:radial-gradient(900px 500px at 85% -10%,#d7192055,tra
  .dock a{background:#ffffff12;color:#dbe3ef;box-shadow:none;font-size:10px}
  .dock a.on{background:linear-gradient(160deg,#ff2a35,#d71920 60%,#b00510);color:#fff;box-shadow:0 0 28px #d7192080}
 }
+
+/* على الفون الكارت لازم يبان كامل فوق البار من غير سكرول: الشريط بيتقصّر، والمسافات
+   الداخلية للكارت بتتظبط، والشرائح التعريفية وروابط المساعدة بتنزل تحت (بتفضل موجودة
+   على الديسكتوب). الكلام زي ما هو: العنوان والوصف وكل حقول الكارت وأزراره. */
+@media(max-width:560px){
+ .sheetWrap{padding:8px 12px 74px;gap:6px}
+ .headline{margin:0}
+ .headline .kicker{font-size:10.5px;padding:4px 9px}
+ .headline h1{font-size:21px;margin:5px 0 3px;line-height:1.15}
+ .headline p{font-size:11.5px;line-height:1.45}
+ .lookLeft{height:clamp(54px,8svh,76px);border-radius:16px}
+ .lookSplit{gap:6px}
+ .lookRight{gap:6px}
+ .sheetWrap .panel{padding:11px 11px 8px;border-radius:22px}
+ .sheetWrap .panel h2{font-size:18.5px;margin-bottom:2px}
+ .sheetWrap .panel .sub{font-size:11.5px;line-height:1.45;margin-bottom:8px}
+ .sheetWrap .panel .mode-switch{margin-bottom:8px;padding:3px}
+ .sheetWrap .panel .mode-switch button{padding:7px 6px;font-size:13px}
+ .sheetWrap .panel .field{margin-bottom:6px}
+ .sheetWrap .panel .field input{height:44px;font-size:15px;border-radius:13px}
+ .sheetWrap .panel .flabel{font-size:11px;margin-bottom:3px}
+ .sheetWrap .panel .row{margin:0 0 7px;font-size:12px}
+ .sheetWrap .panel .submit{height:46px;font-size:14.5px;border-radius:14px}
+ .sheetWrap .panel .social{gap:6px;margin-top:8px}
+ .sheetWrap .panel .social a{height:42px;font-size:12.5px;border-radius:13px}
+ .sheetWrap .panel .socialNote{font-size:10.5px;line-height:1.4;margin-top:6px}
+ .sheetWrap .panel .links{font-size:12px;margin-top:7px}
+ .guestBig{height:44px;font-size:14px;border-radius:16px}
+ .feat,.help{display:none}
+ .foot{font-size:10.5px;padding:2px 0 0}
+}
 </style>
 <script>(function(){var block=function(e){e.preventDefault();e.stopPropagation();return false};["copy","cut","contextmenu","selectstart","dragstart"].forEach(function(ev){document.addEventListener(ev,block,true);window.addEventListener(ev,block,true)});document.addEventListener("keydown",function(e){var k=(e.key||"").toLowerCase();if((e.ctrlKey||e.metaKey)&&["c","x","a"].indexOf(k)>-1){e.preventDefault();e.stopPropagation()}},true);document.addEventListener("selectionchange",function(){var sel=window.getSelection&&window.getSelection();if(sel&&sel.rangeCount&&!sel.isCollapsed){try{sel.removeAllRanges()}catch(_){}}})})();</script>
 </head>
