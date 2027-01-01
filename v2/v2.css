@@ -186,8 +186,8 @@ section.block{padding:1.6rem 0}
 .desc{color:#c7d0d9;font-size:.82rem;line-height:1.95;white-space:pre-line;margin:.9rem 0 0}
 .videoBox{margin-top:1rem;border-radius:1rem;overflow:hidden;border:1px solid var(--line);background:#000}
 .videoBox iframe{display:block;width:100%;aspect-ratio:16/9;border:0}
-.buyBar{position:fixed;bottom:calc(4.1rem + env(safe-area-inset-bottom));inset-inline:0;z-index:35;display:flex;gap:.5rem;padding:.55rem 1rem;background:rgba(9,12,16,.96);border-top:1px solid var(--line);backdrop-filter:blur(.9rem);-webkit-backdrop-filter:blur(.9rem)}
-.buyBar .btn{flex:1;padding:.75rem 1rem}
+.buyBar{position:fixed;bottom:calc(4.1rem + env(safe-area-inset-bottom));inset-inline:0;z-index:35;display:flex;gap:.5rem;padding:.5rem 1rem;background:rgba(9,12,16,.96);border-top:1px solid var(--line);backdrop-filter:blur(.9rem);-webkit-backdrop-filter:blur(.9rem)}
+.buyBar .btn{flex:1;padding:.7rem .5rem;font-size:.8rem;white-space:nowrap;gap:.35rem}
 body[data-page="product"] main{padding-bottom:5.6rem}
 .pinfo .acts .mobileHide{display:none}
 
