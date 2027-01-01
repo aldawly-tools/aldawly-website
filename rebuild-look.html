@@ -40,7 +40,7 @@ h1 span{background:linear-gradient(100deg,#fff 20%,#ff5c66 55%,#fff 85%);-webkit
 .btn.ghost:hover{background:rgba(255,255,255,.1);transform:translateY(-3px)}
 .btn:active{transform:translateY(0) scale(.985)}
 
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:46px 0 10px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:46px 0 10px}
 .stat{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid var(--line);border-radius:20px;padding:22px 16px;text-align:center;backdrop-filter:blur(10px)}
 .stat b{display:block;font-size:clamp(24px,4vw,34px);font-weight:900;letter-spacing:-.5px}
 .stat span{display:block;margin-top:6px;color:var(--dim);font-size:13px;font-weight:700}
@@ -74,7 +74,7 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:30px 0 40px;colo
 
 .reveal{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.9,.3,1)}
 .reveal.in{opacity:1;transform:none}
-@media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}.stats{grid-template-columns:repeat(2,1fr)}.links{display:none}.search{display:none}}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}.stats{grid-template-columns:repeat(3,1fr)}.links{display:none}.search{display:none}}
 @media(max-width:520px){.grid{grid-template-columns:1fr 1fr;gap:12px}.body{padding:12px}.body h3{font-size:13px;min-height:52px}.hero{padding:38px 0 20px}}
 @media (prefers-reduced-motion: reduce){.reveal{opacity:1;transform:none;transition:none}.card,.shot img,.btn{transition:none}}
 </style>
@@ -100,7 +100,6 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:30px 0 40px;colo
     </div>
     <div class="stats">
       <div class="stat"><b data-count="250">0</b><span>منتج</span></div>
-      <div class="stat"><b data-count="21">0</b><span>ماركة</span></div>
       <div class="stat"><b data-count="19">0</b><span>قسم</span></div>
       <div class="stat"><b data-count="6">0</b><span>مجموعة رئيسية</span></div>
     </div>
