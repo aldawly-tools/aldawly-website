@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>معاينة أشكال الفوتر — الدولي</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:#eef2f5;color:#16222c}
+.wrap{max-width:980px;margin:0 auto;padding:18px 14px 40px}
+h1{font-size:22px;margin:6px 0 4px}.sub{color:#5a6b78;font-size:14px;margin:0 0 18px;line-height:1.7}
+.idea{margin:0 0 26px}.tag{display:flex;align-items:center;gap:10px;margin:0 2px 8px}
+.num{width:30px;height:30px;border-radius:50%;background:#e30613;color:#fff;font-weight:900;display:grid;place-items:center;font-size:16px;flex:none}
+.tag b{font-size:16px}.tag span{color:#5a6b78;font-size:13px}
+.foot{border-radius:22px;padding:20px 16px;text-align:center;overflow:hidden}
+.big{direction:ltr;font-weight:950;letter-spacing:.02em;line-height:1.1}
+.foot p{margin:6px auto 0;max-width:640px;font-size:12.5px;line-height:1.65;font-weight:700}
+.links{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:12px 0 0}
+.links a{text-decoration:none;font-size:12px;font-weight:900;padding:6px 10px;border-radius:999px}
+.btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.btn{text-decoration:none;font-weight:900;font-size:13px;padding:10px 14px;border-radius:999px}
+.green{background:#16a34a;color:#fff}.call{background:#fff;color:#16222c;border:1px solid #d5dee5}
+.numInline{direction:ltr;unicode-bidi:isolate}
+/* 1 compact dark */
+.f1{color:#fff;background:radial-gradient(500px 240px at 90% 0%,#e3061355,transparent 60%),linear-gradient(160deg,#1b2a38,#0b141d)}
+.f1 .big{font-size:clamp(28px,6vw,44px);background:linear-gradient(90deg,#fff,#9db4c4);-webkit-background-clip:text;background-clip:text;color:transparent}
+.f1 p{color:#c7d6e1}.f1 .links a{border:1px solid #ffffff33;background:#ffffff14;color:#fff}
+/* 2 light */
+.f2{background:#fff;border:1px solid #dde6ec;box-shadow:0 8px 24px #16222c14;color:#16222c}
+.f2 .big{font-size:clamp(26px,5.5vw,40px);color:#16222c}.f2 .big i{color:#e30613;font-style:normal}
+.f2 p{color:#5a6b78}.f2 .links a{background:#eef2f5;color:#16222c;border:1px solid #dde6ec}
+/* 3 two columns */
+.f3{color:#fff;background:linear-gradient(160deg,#1b2a38,#0b141d);text-align:right}
+.f3 .cols{display:grid;grid-template-columns:1fr;gap:14px}
+.f3 .big{font-size:30px;color:#fff}.f3 p{margin:6px 0 0;color:#c7d6e1}
+.f3 .links{justify-content:flex-start;margin:0}.f3 .links a{border:1px solid #ffffff33;background:#ffffff14;color:#fff}
+.f3 .btns{justify-content:flex-start}
+@media(min-width:760px){.f3 .cols{grid-template-columns:1.1fr 1fr;align-items:start}}
+/* 4 minimal */
+.f4{background:transparent;border-top:3px solid #e30613;border-radius:0;padding:16px 6px;color:#16222c}
+.f4 .big{font-size:24px;color:#16222c}.f4 p{color:#5a6b78}
+.f4 .links{gap:4px 14px}.f4 .links a{padding:4px 2px;border-radius:0;color:#16222c;text-decoration:underline;text-underline-offset:3px}
+/* 5 red bar grid */
+.f5{color:#fff;background:#101c26;padding:0 0 18px}
+.f5 .bar{background:#e30613;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.f5 .big{font-size:24px;color:#fff}.f5 .bar span{font-size:12px;font-weight:900}
+.f5 p{color:#c7d6e1;padding:0 16px}
+.f5 .links{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0 16px}
+.f5 .links a{border:1px solid #ffffff2b;background:#ffffff10;color:#fff;text-align:center}
+.f5 .btns{padding:0 16px}
+@media(min-width:760px){.foot{padding:24px 28px}.f4{padding:18px 6px}.f5{padding:0 0 20px}.f5 .links{grid-template-columns:repeat(5,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>معاينة أشكال الفوتر</h1>
+<p class="sub">دي معاينة بس، الموقع الحي زي ما هو. اختار رقم الشكل اللي يعجبك وننفذه.</p>
+<div id="ideas"></div>
+</div>
+<script>
+var LINKS=[["الرئيسية","/home.html#/"],["المنتجات","/home.html#/products"],["عروض الأسبوع","/home.html#/offers"],["الماركات","/home.html#/brands"],["حسابي","/home.html#/account"],["الأقسام","/home.html#/categories"],["الدعم الفني","/advisor"],["تواصل معنا","/home.html#/contact"],["عن الدولي","/home.html#/about"],["تثبيت التطبيق","/install.html"],["الدخول للإدارة","/door.html"],["فيسبوك","https://www.facebook.com/wurth.tools"],["يوتيوب","https://youtube.com/@mahmoudwurthgerman"]];
+var TEXT="الدولي للعدد الأصلية، عدد أصلية ومستوردة من ماركات عالمية.<br>شحن لكل محافظات مصر، والدفع متاح بطرق سهلة ومريحة.<br>واتساب للطلب والاستفسار، والرقم التاني للاتصال.";
+function links(){return '<nav class="links">'+LINKS.map(function(l){return '<a href="'+l[1]+'">'+l[0]+'</a>'}).join("")+"</nav>"}
+function btns(){return '<div class="btns"><a class="btn green" target="_blank" rel="noopener" href="https://wa.me/201024787222">واتساب للطلب والاستفسار <span class="numInline">01024787222</span></a><a class="btn call" href="tel:+201002878301">اتصال <span class="numInline">01002878301</span></a></div>'}
+function foot(cls,inner){return '<footer class="foot '+cls+'">'+inner+"</footer>"}
+var IDEAS=[
+["الغامق المضغوط","نفس شكل الحالي بس أصغر بكتير",
+ foot("f1",'<div class="big">ALDAWLY.</div><p>'+TEXT+"</p>"+links()+btns())],
+["الأبيض الخفيف","فاتح ونضيف، أخف على العين",
+ foot("f2",'<div class="big">ALDAWLY<i>.</i></div><p>'+TEXT+"</p>"+links()+btns())],
+["عمودين","الاسم والتواصل في جنب، والروابط في جنب",
+ foot("f3",'<div class="cols"><div><div class="big">ALDAWLY.</div><p>'+TEXT+"</p>"+btns()+"</div><div>"+links()+"</div></div>")],
+["البسيط خالص","من غير صندوق، خط أحمر وروابط صغيرة",
+ foot("f4",'<div class="big">ALDAWLY.</div><p>'+TEXT+"</p>"+links()+btns())],
+["الشريط الأحمر","عنوان أحمر فوق والروابط شبكة مرتبة",
+ foot("f5",'<div class="bar"><div class="big">ALDAWLY.</div><span>عدد أصلية ومستوردة</span></div><p>'+TEXT+"</p>"+links()+btns())]
+];
+document.getElementById("ideas").innerHTML=IDEAS.map(function(it,i){
+ return '<section class="idea"><div class="tag"><div class="num">'+(i+1)+"</div><b>"+it[0]+"</b><span>"+it[1]+"</span></div>"+it[2]+"</section>";
+}).join("");
+</script>
+</body>
+</html>
