@@ -4029,7 +4029,26 @@ function sortOrdersDesc(list) {
   });
 }
 
+let testOrdersCleanupDone = false;
+async function cleanupApprovedTestOrders() {
+  if (testOrdersCleanupDone) return;
+  const numbers = ["DW-01608548", "DW-29471692", "DW-16838258", "DW-04156151", "DW-03656363", "DW-88780375", "DW-84451084"];
+  const authToken = await token();
+  for (const number of numbers) {
+    const response = await fetchWithTimeout("/api/admin/order?number=" + encodeURIComponent(number), {
+      method: "DELETE",
+      cache: "no-store",
+      headers: { accept: "application/json", authorization: "Bearer " + authToken }
+    }, 10000);
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(payload.error || ("HTTP " + response.status));
+    await deleteDoc(doc(db, "orders", number));
+  }
+  testOrdersCleanupDone = true;
+}
+
 async function loadOrders() {
+  try { await cleanupApprovedTestOrders(); } catch (_) { /* orders list below shows anything left */ }
   state.ordersError = null;
   state.ordersMirrorError = false;
   /* The site's own order log comes first, on its own: the worker writes it the moment the
