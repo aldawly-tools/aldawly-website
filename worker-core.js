@@ -5813,6 +5813,101 @@ async function handleSearchMiss(request, env) {
   }
 }
 
+
+/* ===== Insights: الناس بتشوف إيه وبتعمل إيه + مين هيشتري قريب؟ =====
+   Privacy-safe: event type + visitor id + product + optional signed-in customer
+   name/phone (for the owner to message). No passwords, no addresses, no payment data. */
+const INSIGHT_TYPES = new Set(["product_view","search_zero","whatsapp_click","cart_add","checkout_step","order_done","signup"]);
+let insightTableReady = false;
+async function ensureInsightTable(env) {
+  if (insightTableReady) return;
+  await env.VISITS_DB.prepare("CREATE TABLE IF NOT EXISTS insight_events (id TEXT PRIMARY KEY, event_type TEXT NOT NULL, visitor_id TEXT NOT NULL, customer_name TEXT NOT NULL DEFAULT '', customer_phone TEXT NOT NULL DEFAULT '', product_id TEXT NOT NULL DEFAULT '', product_name TEXT NOT NULL DEFAULT '', detail TEXT NOT NULL DEFAULT '', visit_day TEXT NOT NULL, created_at TEXT NOT NULL)").run();
+  await env.VISITS_DB.prepare("CREATE INDEX IF NOT EXISTS idx_insight_day ON insight_events(visit_day)").run();
+  await env.VISITS_DB.prepare("CREATE INDEX IF NOT EXISTS idx_insight_visitor ON insight_events(visitor_id, created_at)").run();
+  insightTableReady = true;
+}
+async function handleInsightEvent(request, env) {
+  if (request.method !== "POST") return visitJson({ error: "Method not allowed" }, 405, request);
+  if (!env.VISITS_DB) return visitJson({ error: "Storage unavailable." }, 503, request);
+  const origin = request.headers.get("Origin") || "";
+  if (origin && origin !== new URL(request.url).origin) return visitJson({ error: "Forbidden" }, 403, request);
+  const ua = String(request.headers.get("user-agent") || "");
+  if (!ua.trim() || PAGEVIEW_BOT_RE.test(ua)) return visitJson({ ok: true, skipped: true }, 200, request);
+  let body; try { body = await request.json(); } catch { return visitJson({ error: "Invalid JSON." }, 400, request); }
+  const type = String(body.eventType || ""), visitorId = String(body.visitorId || ""), day = String(body.day || "");
+  if (!INSIGHT_TYPES.has(type) || !/^[A-Za-z0-9-]{16,80}$/.test(visitorId) || !validVisitDay(day)) return visitJson({ error: "Invalid event." }, 400, request);
+  try {
+    await ensureInsightTable(env);
+    const rows = await env.VISITS_DB.prepare("SELECT COUNT(*) AS c FROM insight_events WHERE visitor_id=? AND visit_day=?").bind(visitorId, day).first();
+    if (Number(rows && rows.c) >= 60) return visitJson({ ok: true, skipped: "cap" }, 200, request);
+    const phone = String(body.customerPhone || "").replace(/\D/g, "").slice(0, 15);
+    await env.VISITS_DB.prepare("INSERT INTO insight_events (id,event_type,visitor_id,customer_name,customer_phone,product_id,product_name,detail,visit_day,created_at) VALUES (?,?,?,?,?,?,?,?,?,?)")
+      .bind(crypto.randomUUID(), type, visitorId,
+        String(body.customerName || "").slice(0, 80),
+        /^01\d{9}$/.test(phone) ? phone : "",
+        String(body.productId || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 80),
+        String(body.productName || "").slice(0, 180),
+        String(body.detail || "").slice(0, 120), day, new Date().toISOString()).run();
+    return visitJson({ ok: true }, 201, request);
+  } catch (e) { console.error("Insight event failed:", e); return visitJson({ error: "تعذر التسجيل." }, 503, request); }
+}
+async function handleAdminInsights(request, env) {
+  const owner = await adminEmailFromRequest(request);
+  if (owner.error) return visitJson({ error: owner.error }, owner.status || 401, request);
+  if (!env.VISITS_DB) return visitJson({ error: "Storage unavailable." }, 503, request);
+  const db = env.VISITS_DB;
+  try {
+    await ensureInsightTable(env); await ensureAnalyticsTables(env); await ensureSmartTables(env);
+    const today = new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Cairo" });
+    const from = new Date(Date.now() - 29 * 86400000).toLocaleDateString("en-CA", { timeZone: "Africa/Cairo" });
+    const all = async (sql, ...b) => (await db.prepare(sql).bind(...b).all()).results || [];
+    const one = async (sql, ...b) => await db.prepare(sql).bind(...b).first() || {};
+    const [visitors, views, cart, wa, orders, funnelEv, zeroSearch, activity, prodViews, prodEvents, buyersRaw] = await Promise.all([
+      one("SELECT COUNT(DISTINCT visitor_id) AS c FROM site_visits WHERE visit_day>=?", from),
+      one("SELECT COUNT(*) AS c, COUNT(DISTINCT visitor_id) AS v FROM product_views WHERE visit_day>=?", from),
+      one("SELECT COUNT(*) AS c, COUNT(DISTINCT visitor_id) AS v FROM store_events WHERE event_type='add_to_cart' AND visit_day>=?", from),
+      one("SELECT COUNT(*) AS c, COUNT(DISTINCT visitor_id) AS v FROM store_events WHERE event_type IN ('whatsapp_ask','whatsapp_order') AND visit_day>=?", from),
+      one("SELECT COUNT(*) AS c FROM web_orders WHERE visit_day>=?", from),
+      all("SELECT event_type AS t, COUNT(*) AS c, COUNT(DISTINCT visitor_id) AS v FROM insight_events WHERE visit_day>=? GROUP BY event_type", from),
+      all("SELECT term, COUNT(*) AS c FROM search_misses WHERE visit_day>=? GROUP BY term ORDER BY c DESC LIMIT 20", from).catch(() => []),
+      all("SELECT event_type AS t, product_name AS p, detail AS d, customer_name AS n, created_at AS at FROM insight_events WHERE visit_day>=? ORDER BY created_at DESC LIMIT 50", from),
+      all("SELECT product_id AS id, COUNT(*) AS views FROM product_views WHERE visit_day>=? GROUP BY product_id ORDER BY views DESC LIMIT 60", from),
+      all("SELECT product_id AS id, product_name AS name, event_type AS t, COUNT(*) AS c FROM store_events WHERE visit_day>=? AND product_id<>'' GROUP BY product_id,event_type", from),
+      all("SELECT visitor_id AS vid, MAX(customer_name) AS name, MAX(customer_phone) AS phone, MAX(created_at) AS lastAt, " +
+        "SUM(CASE WHEN event_type='cart_add' THEN 3 WHEN event_type='checkout_step' THEN 4 WHEN event_type='whatsapp_click' THEN 3 WHEN event_type='product_view' THEN 1 ELSE 0 END) AS score, " +
+        "GROUP_CONCAT(DISTINCT event_type) AS types, MAX(product_name) AS product FROM insight_events WHERE visit_day>=? AND event_type<>'order_done' GROUP BY visitor_id ORDER BY score DESC, lastAt DESC LIMIT 60", from)
+    ]);
+    const ev = {}; funnelEv.forEach(r => ev[r.t] = { count: Number(r.c) || 0, visitors: Number(r.v) || 0 });
+    const funnel = [
+      { step: "دخل الموقع", count: Number(visitors.c) || 0 },
+      { step: "شاف منتج", count: Number(views.v) || 0 },
+      { step: "حط في السلة", count: Number(cart.v) || 0 },
+      { step: "وصل للدفع", count: (ev.checkout_step || {}).visitors || 0 },
+      { step: "سأل واتساب", count: Math.max(Number(wa.v) || 0, (ev.whatsapp_click || {}).visitors || 0) },
+      { step: "كمل الطلب", count: Number(orders.c) || 0 }
+    ];
+    const prodMap = {};
+    prodViews.forEach(r => { prodMap[r.id] = { id: r.id, name: "", views: Number(r.views) || 0, cart: 0, whatsapp: 0 }; });
+    prodEvents.forEach(r => { const p = prodMap[r.id] || (prodMap[r.id] = { id: r.id, name: r.name || "", views: 0, cart: 0, whatsapp: 0 }); if (r.name) p.name = r.name; if (r.t === "add_to_cart") p.cart += Number(r.c) || 0; else p.whatsapp += Number(r.c) || 0; });
+    const products = Object.values(prodMap).sort((a, b) => b.views - a.views).slice(0, 40);
+    const alerts = [];
+    products.filter(p => p.views >= 15 && p.cart === 0 && p.whatsapp === 0).slice(0, 3).forEach(p =>
+      alerts.push("منتج بيتشاف كتير ومحدش بيطلب" + (p.name ? " («" + p.name + "»)" : " (كود " + p.id + ")") + " — جرّب تحط سعره أو تعمله عرض."));
+    if (zeroSearch.length) alerts.push("ناس بتدور على «" + zeroSearch[0].term + "» ومش بتلاقيه — راجع اسم المنتج أو ضيفه.");
+    if (funnel[2].count > 0 && funnel[5].count === 0) alerts.push("في سلال بتتساب ومفيش طلب كمل — راجع خطوة الدفع والمقدم.");
+    const buyers = buyersRaw.filter(b => Number(b.score) >= 3).map(b => ({
+      name: b.name || "زائر", phone: b.phone || "", product: b.product || "", score: Number(b.score) || 0,
+      lastAt: b.lastAt, types: String(b.types || "").split(","),
+      reason: String(b.types || "").includes("checkout_step") ? "وصل للدفع وما كملش" :
+        String(b.types || "").includes("cart_add") ? "حط في السلة وما كملش" :
+        String(b.types || "").includes("whatsapp_click") ? "سأل واتساب وما طلبش" : "شاف المنتج كذا مرة"
+    }));
+    return visitJson({ from, today, funnel, products, zeroSearch, activity, buyers, alerts,
+      totals: { visitors: Number(visitors.c) || 0, views: Number(views.c) || 0, cartAdds: Number(cart.c) || 0, whatsapp: Number(wa.c) || 0, orders: Number(orders.c) || 0, signups: (ev.signup || {}).count || 0 } }, 200, request);
+  } catch (e) { console.error("Admin insights failed:", e); return visitJson({ error: "تعذر تحميل البيانات." }, 503, request); }
+}
+
+
 /* GET /api/admin/live-visitors — owner only, no cache: sessions active in last 5 minutes. */
 async function handleAdminLiveVisitors(request, env) {
   const json = (data, status) => new Response(JSON.stringify(data), { status: status || 200, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
@@ -8897,6 +8992,8 @@ async function serveStore(request, env, ctx) {
     }
     if (url.pathname === "/api/admin/visits") return handleAdminVisits(request, env);
     if (url.pathname === "/api/admin/smart-numbers") return handleAdminSmartNumbers(request, env);
+    if (url.pathname === "/api/admin/insights") return handleAdminInsights(request, env);
+    if (url.pathname === "/api/insights/event") return handleInsightEvent(request, env);
     if (url.pathname === "/api/session-ping") return handleSessionPing(request, env);
     if (url.pathname === "/api/search-miss") return handleSearchMiss(request, env);
     if (url.pathname === "/api/admin/live-visitors") return handleAdminLiveVisitors(request, env);
