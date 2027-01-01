@@ -84,13 +84,15 @@
             "<h3>" + V2.esc(product.name) + "</h3>" +
             '<div class="p">السعر عند الاستفسار</div>' +
           "</div>" +
-          '<div class="qty">' +
-            '<button type="button" data-qty="' + product.id + '" data-step="1" aria-label="زوّد">+</button>' +
-            "<span>" + line.qty + "</span>" +
-            '<button type="button" data-qty="' + product.id + '" data-step="-1" aria-label="قلّل">−</button>' +
+          '<div class="ctrl">' +
+            '<div class="qty">' +
+              '<button type="button" data-qty="' + product.id + '" data-step="1" aria-label="زوّد">+</button>' +
+              "<span>" + line.qty + "</span>" +
+              '<button type="button" data-qty="' + product.id + '" data-step="-1" aria-label="قلّل">−</button>' +
+            "</div>" +
+            '<button class="del" type="button" data-del="' + product.id + '" aria-label="اشيل من السلة">' +
+              '<svg viewBox="0 0 24 24"><path d="M5 7h14M9 7V5h6v2M7 7l1 12h8l1-12"/></svg></button>' +
           "</div>" +
-          '<button class="del" type="button" data-del="' + product.id + '" aria-label="اشيل من السلة">' +
-            '<svg viewBox="0 0 24 24"><path d="M5 7h14M9 7V5h6v2M7 7l1 12h8l1-12"/></svg></button>' +
         "</div>";
       }).join("") + "</div>" +
       '<div class="summary">' +

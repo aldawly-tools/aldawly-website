@@ -436,6 +436,7 @@
         S.all = Array.isArray(list) ? list : [];
         buildIndex();
         S.loaded = true;
+        paintBadges();
         (S.waiting || []).forEach(function (fn) { fn(S); });
         S.waiting = [];
         return S;

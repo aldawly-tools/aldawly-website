@@ -110,15 +110,18 @@
         '<p class="catLine">' + V2.esc(product.cat || "") + (product.catGroup ? " · " + V2.esc(product.catGroup) : "") + "</p>" +
         '<p class="price" style="font-size:1rem;margin:.6rem 0 .2rem">السعر عند الاستفسار</p>' +
         '<div class="acts">' +
-          '<button class="btn wa" type="button" data-ask="' + product.id + '">' +
+          '<button class="btn wa mobileHide" type="button" data-ask="' + product.id + '">' +
             '<svg viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-12.3 7.6L3 21l1.9-5.7A8.5 8.5 0 1 1 21 11.5z"/></svg>اسأل عن السعر على واتساب</button>' +
+          '<button class="btn primary mobileHide" type="button" data-add="' + product.id + '">' +
+            (inCart ? "في السلة ✓ — زوّد واحد" : "أضف للسلة") + "</button>" +
           '<button class="btn ghost' + (isFav ? " on" : "") + '" type="button" data-fav="' + product.id + '">' +
             (isFav ? "محفوظ في المفضلة ♥" : "أضف للمفضلة ♡") + "</button>" +
         "</div>" +
         '<div class="buyBar">' +
+          '<button class="btn wa" type="button" data-ask="' + product.id + '">' +
+            '<svg viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-12.3 7.6L3 21l1.9-5.7A8.5 8.5 0 1 1 21 11.5z"/></svg>السعر على واتساب</button>' +
           '<button class="btn primary" type="button" data-add="' + product.id + '">' +
-            (inCart ? "في السلة ✓ — زوّد واحد" : "أضف للسلة") + "</button>" +
-          '<a class="btn ghost" href="cart.html">السلة</a>' +
+            (inCart ? "في السلة ✓" : "أضف للسلة") + "</button>" +
         "</div>" +
         (product.desc ? '<p class="desc">' + V2.esc(product.desc) + "</p>" : "") +
         specsHtml +
