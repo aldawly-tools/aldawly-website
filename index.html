@@ -377,9 +377,55 @@ body{color:#fff;background:radial-gradient(900px 500px at 85% -10%,#d7192055,tra
  .lookLeft{display:none}
  .sheetWrap{padding-top:4px}
 }
+.headline,.lookLeft,.feat,.help{display:none!important}
+.sheetWrap{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))!important}
+
+/* نسخة ٥ — من غير كارت: صورة كبيرة فوق والخانات على الخلفية */
+body{background:linear-gradient(180deg,#080a0e,#0c1015 60%,#080a0e)!important}
+.v5hero{position:relative;width:100%;height:min(38svh,300px);border-radius:0 0 26px 26px;overflow:hidden;margin-bottom:14px}
+.v5hero img{width:100%;height:100%;object-fit:cover;object-position:50% 55%;filter:saturate(.95)}
+.v5shade{position:absolute;inset:0;background:linear-gradient(180deg,#000000b3,#00000066 34%,transparent 58%,#080a0edd 92%,#080a0e)}
+.v5logo{position:absolute;top:14px;inset-inline-end:16px;text-align:left}
+.v5logo span{font-size:30px;font-weight:950;color:#fff;line-height:1;text-shadow:0 4px 18px #00000099}
+.v5logo small{display:block;font-size:9px;font-weight:900;letter-spacing:.32em;color:#ff5a61;margin-top:6px}
+.sheetWrap{justify-content:flex-start!important;padding-top:0!important}
+body .panel{background:transparent!important;border:0!important;box-shadow:none!important;padding:0 4px!important;animation:none!important;max-width:560px;margin:0 auto;border-radius:0!important}
+body .panel h2{font-size:22px;color:#fff;text-align:right;margin-bottom:14px}
+body .panel .sub{color:#9aa7ba;text-align:right;font-size:12.5px}
+.mode-switch{background:#ffffff08!important;border-color:#ffffff14!important;border-radius:14px}
+.mode-switch button.active{background:#e30613!important;color:#fff!important;box-shadow:0 8px 20px #e3061340!important}
+.field{margin-bottom:16px}
+.field input{background:transparent!important;border:0!important;border-bottom:1px solid #ffffff2e!important;border-radius:0!important;
+ height:52px!important;padding:0 2px!important;color:#fff!important;font-size:16px!important}
+.field input:focus{border-bottom-color:#ff2a32!important;box-shadow:none!important;background:transparent!important}
+.field.has-eye input{padding-inline-end:44px!important}
+.eye{inset-inline-end:0;width:40px;height:40px}
+.flabel{color:#8b98a8;font-size:12px}
+.row{margin:6px 0 20px}
+.text-btn{color:#ff5a61!important}
+.submit{width:100%!important;height:58px!important;border-radius:16px!important;background:linear-gradient(160deg,#ff2a36,#c8101e 62%,#8f0b16)!important;
+ color:#fff!important;font-size:17px!important;font-weight:950!important;box-shadow:0 16px 34px #e3061340!important}
+.social a{height:48px;border-radius:14px}
+.socialNote{color:#8b98a8;font-size:11.5px}
+.links{color:#9aa7ba}
+.guestBig{background:transparent!important;border:1px solid #ffffff26!important;color:#c9d1de!important;border-radius:16px;height:50px}
+.msg{font-size:13px}
+@media(max-width:560px){
+ .v5hero{height:min(34svh,260px)}
+ .v5logo span{font-size:26px}
+ body .panel h2{font-size:20px}
+ .field input{height:50px!important;font-size:15.5px!important}
+ .submit{height:56px!important;font-size:16px!important}
+ .social a{height:44px;font-size:13px}
+}
 </style>
 <script>(function(){var block=function(e){e.preventDefault();e.stopPropagation();return false};["copy","cut","contextmenu","selectstart","dragstart"].forEach(function(ev){document.addEventListener(ev,block,true);window.addEventListener(ev,block,true)});document.addEventListener("keydown",function(e){var k=(e.key||"").toLowerCase();if((e.ctrlKey||e.metaKey)&&["c","x","a"].indexOf(k)>-1){e.preventDefault();e.stopPropagation()}},true);document.addEventListener("selectionchange",function(){var sel=window.getSelection&&window.getSelection();if(sel&&sel.rangeCount&&!sel.isCollapsed){try{sel.removeAllRanges()}catch(_){}}})})();</script>
-<link rel="stylesheet" href="/assets/ui-motion.css?v=smooth1"><link rel="stylesheet" href="/assets/polish.css?v=navlight3"></head>
+<link rel="stylesheet" href="/assets/ui-motion.css?v=smooth1"><link rel="stylesheet" href="/assets/polish.css?v=navlight3"><style>
+/* previews: keep the decorative motion layer inside the viewport so phones get no horizontal scroll */
+html,body{max-width:100%;overflow-x:hidden!important}
+.uim-bg{left:0!important;right:0!important;width:100%!important;max-width:100%!important}
+</style>
+</head>
 <body>
 <header class="top"><div class="topin">
 <a class="logo" href="/home.html">الدولي<i>.</i><small>ORIGINAL TOOLS</small></a>
@@ -388,6 +434,12 @@ body{color:#fff;background:radial-gradient(900px 500px at 85% -10%,#d7192055,tra
 <a class="act" href="/home.html#/products" aria-label="المنتجات"><svg viewBox="0 0 24 24"><path d="M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z"/></svg></a>
 </div></div></header>
 <main class="sheetWrap">
+<div class="v5hero">
+  <img src="/assets/entry-workshop.webp" alt="">
+  <div class="v5shade"></div>
+  <div class="v5logo"><span>الدولي</span><small>ORIGINAL TOOLS</small></div>
+</div>
+
   <div class="headline">
     <span class="kicker"><i></i>الدولي للعدد الأصلية والمستوردة</span>
     <h1>أهلاً بيك في <em>الدولي</em></h1>
