@@ -386,14 +386,14 @@ body{background:
  radial-gradient(520px 420px at 50% 108%,#d7192033,transparent 66%),
  linear-gradient(170deg,#080a0e,#12161f 55%,#0a0c11)!important}
 .gHero{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;max-width:560px;margin:0 auto;padding:10px 0 4px}
+.sheetWrap{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))!important}
 .gBrand{min-width:0}
 .gName{font-size:clamp(32px,10vw,48px);font-weight:950;line-height:1;color:#fff;letter-spacing:-1px;text-shadow:0 0 34px #e3061359}
 .gSub{font-size:11px;font-weight:900;letter-spacing:.34em;color:#ff6b73;margin-top:7px}
 .gTag{font-size:12.5px;font-weight:800;color:#c9d1de;margin-top:8px;line-height:1.5}
-.gPics{display:flex;gap:6px;flex:none}
+.gPics{display:flex;gap:7px;flex:none;align-items:center}
 .gPics img{width:60px;height:60px;border-radius:15px;object-fit:cover;background:#0e1218;border:1px solid #ffffff1f;box-shadow:0 10px 22px #00000066}
-.gPics img:nth-child(2){width:52px;height:52px;margin-top:14px}
-.gPics img:nth-child(3){width:46px;height:46px;margin-top:24px}
+.gPics img:nth-child(2),.gPics img:nth-child(3){width:60px;height:60px}
 
 .lookRight{position:relative;padding-top:22px}
 .gLock{position:absolute;top:0;left:50%;translate:-50% 0;width:54px;height:54px;border-radius:50%;
@@ -431,9 +431,7 @@ body .panel .sub{color:#c9d1de;text-align:center;font-size:12.5px}
  .gName{font-size:34px}
  .gSub{font-size:9.5px;letter-spacing:.28em}
  .gTag{font-size:11px;margin-top:6px}
- .gPics img{width:50px;height:50px;border-radius:13px}
- .gPics img:nth-child(2){width:44px;height:44px;margin-top:10px}
- .gPics img:nth-child(3){width:40px;height:40px;margin-top:18px}
+ .gPics img,.gPics img:nth-child(2),.gPics img:nth-child(3){width:52px;height:52px;border-radius:13px}
  body .panel{padding:30px 11px 10px!important;border-radius:22px!important}
  .field input{height:50px;font-size:15px}
  .submit{height:52px!important;font-size:15.5px!important}
@@ -830,8 +828,8 @@ form.addEventListener('submit',async function(e){
   setTimeout(function(){cycle();setInterval(cycle,3800);},2300);
 })();
 </script>
-<script src="/session-analytics.js?v=smart2"></script>
+<script src="/analytics-guard.js?v=exclude1"></script><script src="/session-analytics.js?v=exclude1"></script>
 <script src="/motion.js?v=motion1"></script>
 <script>(function(){try{if(!("serviceWorker" in navigator))return;var hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.register("/service-worker.js",{updateViaCache:"none"}).then(function(reg){return reg.update();}).catch(function(){});if(hadController){navigator.serviceWorker.addEventListener("controllerchange",function(){try{if(sessionStorage.getItem("aldawly-sw-reloaded")==="1")return;sessionStorage.setItem("aldawly-sw-reloaded","1");}catch(_){}location.reload();});}}catch(_){}})();</script>
-<script src="/assets/ui-motion.js?v=uim2" defer></script><script src="/assets/insights-track.js?v=insights2" defer></script></body>
+<script src="/assets/ui-motion.js?v=uim2" defer></script><script src="/assets/insights-track.js?v=exclude1" defer></script></body>
 </html>
