@@ -916,12 +916,24 @@ const CAT_ALIASES={'عدد يدوية':'العدد اليدوية','مستلزم
 const resolveCat=v=>CAT_ALIASES[String(v||'').trim()]||String(v||'').trim();
 const resolveBrand=v=>{const raw=String(v||'').trim();if(!raw)return'';if(raw==='__none'||raw==='بدون ماركة'||raw==='منتجات تانية')return'__none';const hit=brands().find(([b])=>norm(b)===norm(raw));return hit?hit[0]:raw};
 window.quickElectric=()=>{curCat='__electric';curBrand='';query='';showN=24;syncProductsHash();products();window.scrollTo({top:0})};
+let searchSuggestion='';
+const SEARCH_ALIASES={kniper:'knipex',knp:'knipex',knipx:'knipex',knipes:'knipex',knipe:'knipex','نيبكس':'knipex','كنيبكس':'knipex','كنيكس':'knipex',wurtt:'wurth',worth:'wurth',wirth:'wurth','فيرت':'wurth','وورث':'wurth','ورث':'wurth',hazett:'hazet','هازت':'hazet','هازيت':'hazet',bosh:'bosch','بوش':'bosch',werra:'wera','فيرا':'wera','ويرا':'wera',betta:'beta','بيتا':'beta',baco:'bahco','باكو':'bahco',gesippa:'gesipa','جيسيبا':'gesipa',kokenn:'koken','كوكن':'koken',ozitto:'ozito','اوزيتو':'ozito',workproo:'workpro','وركبرو':'workpro',eloraa:'elora','الورا':'elora',usagg:'usag','يوساج':'usag',modecoo:'modeco','موديكو':'modeco','سيلكون':'سيليكون','سليكون':'سيليكون','مسدسس':'مسدس','شنيورر':'شنيور','مفكاتت':'مفكات','بنسات':'بنسه','كماشات':'كماشه'};
+function editDist(a,b){if(Math.abs(a.length-b.length)>2)return 99;let prev=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){let cur=[i];for(let j=1;j<=b.length;j++)cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));prev=cur}return prev[b.length]}
+function isSubseq(a,b){let i=0;for(const c of b)if(c===a[i])i++;return i===a.length}
+function tokenClose(t,words){if(words.some(w=>w===t||w.startsWith(t)||t.startsWith(w)))return t;let best='',bd=99;for(const w of words){if(w.length<3)continue;const d=editDist(t,w);if(d<bd){bd=d;best=w}}const lim=t.length>=7?2:t.length>=4?1:0;if(best&&bd<=lim)return best;if(t.length>=3&&/^[a-z0-9]+$/.test(t)){const hit=words.find(w=>w.length>t.length&&isSubseq(t,w));if(hit)return hit}return ''}
+function correctedToken(t,allWords){const alias=SEARCH_ALIASES[t];if(alias)return{token:alias,changed:true};if(allWords.some(w=>w===t||w.startsWith(t)))return{token:t,changed:false};const close=tokenClose(t,allWords);return close?{token:close,changed:close!==t}:{token:t,changed:false}}
 function filtered(){let list=P.filter(p=>(!curCat||(curCat==='__electric'?(p.catGroup==='العدد الكهربائية'||p.cat==='أجهزة القياس الكهربائية'):(p.catGroup===curCat||p.cat===curCat)))&&(!curBrand||(curBrand==='__none'?!(p.brand||'').trim():(p.brand||'')===curBrand)));
- if(query){const toks=norm(query).split(/\s+/).filter(Boolean);
+ searchSuggestion='';
+ if(query){const rawToks=norm(query).split(/\s+/).filter(Boolean);
   const SYN={'متر':['متر'],'ليزر':['ليزر','الليزر','laser'],'الليزر':['ليزر','الليزر','laser'],'بوكليز':['بوكليز','كاليبر','caliper'],'لقم':['لقم','لقمه','سوكت','socket'],'بنسة':['بنسه','بنسة'],'بنسه':['بنسه','بنسة']};
+  const vocab=[...new Set(list.flatMap(p=>norm(p.name+' '+(p.brand||'')+' '+(p.cat||'')+' '+(p.catGroup||'')).split(/[^a-z0-9\u0600-\u06ff]+/).filter(w=>w.length>=3)))];
+  const corrected=rawToks.map(t=>correctedToken(t,vocab));
+  const toks=corrected.map(x=>x.token);
+  if(corrected.some(x=>x.changed))searchSuggestion=toks.map(t=>{const b=brands().find(([name])=>norm(name)===t);return b?brandName(b[0]):t}).join(' ');
   list=list.filter(p=>{const primary=norm(p.name+' '+(p.brand||'')+' '+(p.cat||'')+' '+(p.catGroup||'')+' '+(p.barcode||''));
    const hay=primary+' '+norm(p.desc||'');
-   return toks.every(t=>{const alts=SYN[t]||[t,t.replace(/^ال/,'')];return alts.some(a=>a&&hay.includes(norm(a)))})})}
+   const words=primary.split(/[^a-z0-9\u0600-\u06ff]+/).filter(Boolean);
+   return toks.every((t,i)=>{const alts=SYN[t]||[t,t.replace(/^ال/,'')];return alts.some(a=>a&&hay.includes(norm(a)))||!!tokenClose(rawToks[i],words)})})}
  if(query&&sortBy==='featured'){const phrase=norm(query),toks=phrase.split(/\s+/).filter(Boolean);
   const score=p=>{const nm=norm(p.name);return (nm.includes(phrase)?100:0)+toks.filter(t=>nm.includes(t)||nm.includes(t.replace(/^ال/,''))).length*10+(p.featured?1:0)};
   list=[...list].sort((a,b)=>score(b)-score(a)||b.id-a.id)}
@@ -944,6 +956,7 @@ function products(){const list=filtered();const shown=list.slice(0,showN);if(que
  ${CATS.map(c=>`<button class="chip ${curCat===c.key?'on':''}" onclick="goCat('${c.key}')">${c.name} <small>${catCount(c.key)}</small></button>`).join('')}
  ${curBrand?`<button class="chip on" onclick="clearBrand()">${esc(curBrand==='__none'?'منتجات تانية':brandName(curBrand))} ✕</button>`:''}
  ${query?`<button class="chip on" onclick="clearQuery()">بحث: ${esc(query)} ✕</button>`:''}</div>
+ ${searchSuggestion&&list.length?`<div class="empty" style="padding:16px;margin-bottom:18px"><b>قصدك ${esc(searchSuggestion)}؟</b>دي أقرب نتائج لبحثك «${esc(query)}»</div>`:''}
  <section class="pgrid">${shown.length?shown.map(pcard).join(''):'<div class="empty"><b>مفيش منتجات مطابقة</b>جرّب كلمة تانية أو اسألنا على واتساب <span class="numInline">01024787222</span><br><button type="button" class="btn red" style="margin-top:16px" onclick="clearFilters()">امسح البحث والفلاتر</button></div>'}</section>
  ${list.length>showN?`<div style="text-align:center;margin-top:30px"><button class="btn red" onclick="showMore()">شوف منتجات أكتر (${list.length-showN} باقي)</button></div>`:''}
  ${footer()}`;
