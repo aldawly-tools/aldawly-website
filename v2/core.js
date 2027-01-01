@@ -146,10 +146,38 @@
     return "/assets/products/" + encodeURIComponent(id) + ".webp";
   }
 
+  /* شعارات الماركات ملفات حقيقية في /assets/products — نفس اللي الموقع الحي بيستخدمه.
+     بنتحقق من الاسم الأول (من جدول الموقع)، وبعدها من اسم الماركة نفسه. */
+  var BRAND_LOGO_IDS = {
+    wurth: "brand_logo_wurth", knipex: "brand_logo_knipex", hazet: "brand_logo_hazet",
+    bahco: "brand_logo_bahco", gesipa: "brand_logo_gesipa", bosch: "brand_logo_bosch",
+    usag: "brand_logo_usag", riss: "brand_logo_riss", ozito: "brand_logo_ozito",
+    elora: "brand_logo_elora", wera: "brand_logo_wera", beta: "brand_logo_beta",
+    koken: "brand_logo_koken", luxtools: "brand_logo_luxtools", modeco: "brand_logo_modeco",
+    nes: "brand_logo_nes", normex: "brand_logo_normex", swag: "brand_logo_swag",
+    tetools: "brand_logo_te_tools"
+  };
+  var LOGO_FILES = {
+    brand_logo_bahco: 1, brand_logo_beta: 1, brand_logo_bosch: 1, brand_logo_elora: 1,
+    brand_logo_gesipa: 1, brand_logo_hazet: 1, brand_logo_knipex: 1, brand_logo_koken: 1,
+    brand_logo_luxtools: 1, brand_logo_modeco: 1, brand_logo_nes: 1, brand_logo_normex: 1,
+    brand_logo_ozito: 1, brand_logo_riss: 1, brand_logo_swag: 1, brand_logo_te_tools: 1,
+    brand_logo_usag: 1, brand_logo_wera: 1, brand_logo_wurth: 1
+  };
+
+  function brandLogoId(brandName, productLogoId) {
+    if (productLogoId && LOGO_FILES[productLogoId]) return productLogoId;
+    var key = norm(brandName).replace(/[^a-z0-9]/g, "");
+    return BRAND_LOGO_IDS[key] || "";
+  }
+
+  function brandLogoUrl(brandName, productLogoId) {
+    var id = brandLogoId(brandName, productLogoId);
+    return id ? "/assets/products/" + id + ".webp" : "";
+  }
+
   function brandLogo(product) {
-    return product && product.brandLogoImageId
-      ? "/img/" + encodeURIComponent(product.brandLogoImageId)
-      : "";
+    return product ? brandLogoUrl(product.brand || "", product.brandLogoImageId) : "";
   }
 
   /* ---------------- روابط ---------------- */
@@ -395,7 +423,7 @@
       if (brand) {
         if (!brands[brand]) brands[brand] = { name: brand, count: 0, logo: "" };
         brands[brand].count++;
-        if (!brands[brand].logo && product.brandLogoImageId) brands[brand].logo = "/img/" + encodeURIComponent(product.brandLogoImageId);
+        if (!brands[brand].logo) brands[brand].logo = brandLogoUrl(brand, product.brandLogoImageId);
       }
       var group = String(product.catGroup || "").trim();
       if (group) groups[group] = (groups[group] || 0) + 1;
@@ -478,6 +506,7 @@
     imageUrl: imageUrl,
     productUrl: productUrl,
     brandLogo: brandLogo,
+    brandLogoUrl: brandLogoUrl,
     waLink: waLink,
     askText: askText,
     toast: toast,

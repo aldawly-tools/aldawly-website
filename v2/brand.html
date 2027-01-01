@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="v2.css?v=p1b">
+<link rel="stylesheet" href="v2.css?v=p1c">
 </head>
 <body data-page="brands">
 <div class="bgfx"><i class="a"></i><i class="b"></i></div>
@@ -20,6 +20,7 @@
   <div class="brandHero" id="brandHero"></div>
   <div class="toolbar"><span class="count" id="count"></span></div>
   <div class="grid" id="grid" style="padding-bottom:1.5rem"></div>
+  <div class="loadMore" id="loadMoreWrap" hidden><button class="btn ghost" type="button" id="loadMore">عرض المزيد</button></div>
 </main>
 
 <footer class="siteFoot">
@@ -39,13 +40,23 @@
 <nav class="dock" id="dock" aria-label="تنقل سريع"></nav>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="core.js?v=p1b"></script>
+<script src="core.js?v=p1c"></script>
 <script>
 (function () {
+  var PAGE = 24;
+  var shown = PAGE;
+  var products = [];
+
+  function paint() {
+    V2.renderGrid(document.getElementById("grid"), products.slice(0, shown));
+    document.getElementById("count").textContent = "بيظهر " + Math.min(shown, products.length) + " من " + products.length + " منتج";
+    document.getElementById("loadMoreWrap").hidden = shown >= products.length;
+  }
+
   V2.ready(function (S) {
     var name = new URLSearchParams(location.search).get("b") || "";
     var brand = S.brands.filter(function (item) { return item.name === name; })[0];
-    var products = S.live.filter(function (product) { return String(product.brand || "") === name; });
+    products = S.live.filter(function (product) { return String(product.brand || "") === name; });
 
     if (!brand) {
       document.getElementById("brandHero").innerHTML = '<h1>الماركة مش موجودة</h1>';
@@ -58,8 +69,11 @@
       "<div><h1>" + V2.esc(brand.name) + "</h1><p>" + products.length + " منتج</p></div>";
     V2.fixBrokenImages(document.getElementById("brandHero"));
 
-    document.getElementById("count").textContent = products.length + " منتج من " + brand.name;
-    V2.renderGrid(document.getElementById("grid"), products);
+    paint();
+    document.getElementById("loadMore").addEventListener("click", function () {
+      shown += PAGE;
+      paint();
+    });
     document.title = brand.name + " · الدولي";
   });
 })();
