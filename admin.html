@@ -1,7 +1,6 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<script src="/price-format.js?v=80fecabd"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0b12">
@@ -9,13 +8,14 @@
 <title>لوحة الإدارة · الدولي</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preload" href="/panel/app.js?v=adminperf1" as="script" crossorigin>
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js?v=pr3">
 <link rel="stylesheet" href="/panel/app.css?v=offers5">
-
-<link rel="stylesheet" href="/assets/ui-motion.css?v=uim2"></head>
+</head>
 <body>
 
 <div class="app">
@@ -91,8 +91,7 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="/firebase-config.js"></script>
-<script src="/tool-families.js?v=bought1"></script><script src="/barcode-utils.js?v=qrfix1"></script><script type="module" src="/panel/app.js?v=deals1"></script>
+<script src="/price-format.js?v=80fecabd" defer></script><script src="/firebase-config.js" defer></script><script type="module" src="/panel/app.js?v=adminperf1"></script>
 <script>
 /* The page puts the scroll back where it was when the customer comes back to it.
    The filters live in the address, so the address is also the key: the same view
@@ -120,7 +119,23 @@
   else window.addEventListener('load',restore);
 })();
 </script>
-<script src="/quick-order.js?v=30334229"></script>
-<script type="module" src="/panel/review-prices.js?v=smartprice1"></script>
-<script src="/panel/admin-lang.js?v=offers4" defer></script><script src="/assets/ui-motion.js?v=uim2" defer></script><script src="/panel/insights.js?v=insights3" defer></script><script src="/analytics-guard.js?v=exclude1"></script></body>
+<script>
+/* Admin opens first; secondary tools load when the browser is idle or when their tab is tapped. */
+(function(){
+  var loaded={},queue=[
+    ["/tool-families.js?v=bought1",0],["/barcode-utils.js?v=qrfix1",0],
+    ["/quick-order.js?v=30334229",0],["/panel/review-prices.js?v=smartprice1",1],
+    ["/panel/admin-lang.js?v=offers4",0],["/panel/insights.js?v=insights3",0]
+  ];
+  function load(item){return new Promise(function(resolve){if(loaded[item[0]])return resolve();loaded[item[0]]=1;var el=document.createElement("script");el.src=item[0];if(item[1])el.type="module";el.onload=el.onerror=resolve;document.body.appendChild(el);});}
+  function loadAll(){queue.reduce(function(p,item){return p.then(function(){return load(item);});},Promise.resolve());}
+  function idle(){if("requestIdleCallback" in window)requestIdleCallback(loadAll,{timeout:2500});else setTimeout(loadAll,1200);}
+  if(document.readyState==="complete")idle();else window.addEventListener("load",idle,{once:true});
+  document.addEventListener("click",function(ev){
+    var tab=ev.target.closest&&ev.target.closest("[data-tab]");
+    if(tab&&(tab.dataset.tab==="people"||tab.dataset.tab==="buyers"))load(queue[5]);
+    if(tab&&tab.dataset.tab==="products"){load(queue[0]);load(queue[1]);load(queue[3]);}
+  },true);
+})();
+</script></body>
 </html>

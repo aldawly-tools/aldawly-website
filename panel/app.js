@@ -650,10 +650,9 @@ function writeCache(products) {
 }
 
 async function loadProducts() {
-  loadIntlPrices();
   setSync("busy");
   try {
-    const response = await fetch("/products.json", { cache: "no-store", headers: { accept: "application/json" } });
+    const response = await fetch("/products.json", { cache: "default", headers: { accept: "application/json" } });
     if (!response.ok) throw new Error("HTTP " + response.status);
     const list = await response.json();
     if (!Array.isArray(list)) throw new Error("bad payload");
@@ -1893,13 +1892,14 @@ function previewHtml(preview) {
 async function loadIntlPrices() {
   if (state.intlPrices) return state.intlPrices;
   try {
-    const response = await fetch("/intl-prices.json", { cache: "no-store" });
+    const response = await fetch("/intl-prices.json", { cache: "default" });
     const data = await response.json();
     state.intlPrices = (data && data.items) || {};
   } catch (_) { state.intlPrices = {}; }
   return state.intlPrices;
 }
 function openEditor(product) {
+  loadIntlPrices();
   state.editor = {
     id: product ? idOf(product) : null,
     dirty: false,
@@ -5625,7 +5625,9 @@ const homeInFlight = new Set();
 let editorHistory = false;
 
 function loadHomeData() {
-  [["storeState", loadStoreState], ["orders", loadOrders], ["customers", loadCustomers], ["reviews", loadReviews], ["numbers", loadNumbers], ["discounts", loadCodes]].forEach(pair => {
+  const urgent = [["storeState", loadStoreState], ["orders", loadOrders]];
+  const later = [["customers", loadCustomers], ["reviews", loadReviews], ["numbers", loadNumbers], ["discounts", loadCodes]];
+  const run = pairs => pairs.forEach(pair => {
     const key = pair[0];
     const loader = pair[1];
     /* لقطة الرئيسية بتخلي numbersReady صح من غير ما يكون فيه أرقام حقيقية (ولا مصادر
@@ -5635,6 +5637,14 @@ function loadHomeData() {
     homeInFlight.add(key);
     Promise.resolve(loader()).catch(() => {}).finally(() => homeInFlight.delete(key));
   });
+  run(urgent);
+  const loadLater = () => later.reduce((chain, pair) => chain.then(() => new Promise(resolve => {
+    run([pair]);
+    const wait = () => homeInFlight.has(pair[0]) ? setTimeout(wait, 120) : resolve();
+    wait();
+  })), Promise.resolve());
+  if ("requestIdleCallback" in window) requestIdleCallback(loadLater, { timeout: 1800 });
+  else setTimeout(loadLater, 700);
 }
 
 /* ---------------- store open / closed ---------------- */
@@ -7190,8 +7200,8 @@ if (bootLink && decodeURIComponent(bootLink[1]) !== "backups") {
   state.tab = "products";
   try { state.pendingProductId = decodeURIComponent(bootLink[1]); } catch (_) { state.pendingProductId = bootLink[1]; }
 }
-loadStaticIndex();
 bootAuth();
+if ("requestIdleCallback" in window) requestIdleCallback(loadStaticIndex, { timeout: 3000 }); else setTimeout(loadStaticIndex, 1500);
 
 
 /* ---------------- customers ---------------- */
