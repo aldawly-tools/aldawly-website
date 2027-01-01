@@ -1126,7 +1126,7 @@ const PAY={
  vodafone:{name:'فودافون كاش',num:'01024097414',link:'https://vf.eg/vfcash?id=mt&qrId=Jv7yf5',note:'حوّل على الرقم ده'}
 };
 const cartItems=()=>Object.entries(cart).map(([id,q])=>({p:byId(id),q})).filter(x=>x.p);
-function stepsHtml(){return `<div class="steps"><span class="${checkoutStep===1?'on':''}">1 · المنتجات</span><span class="${checkoutStep===2?'on':''}">2 · بياناتك</span><span class="${checkoutStep===3?'on':''}">3 · الدفع</span></div>`}
+function stepsHtml(){return `<div class="steps"><span class="${checkoutStep===1?'on':''}">1 · المنتجات</span><span class="${checkoutStep>=2?'on':''}">2 · بياناتك والدفع</span></div>`}
 function readCustomer(){const n=$('#custName'),ph=$('#custPhone'),ad=$('#custAddress');
  if(n)customer.name=n.value.trim();if(ph)customer.phone=ph.value.trim();if(ad)customer.address=ad.value.trim();
  try{localStorage.setItem('dawly-modern-customer',JSON.stringify(customer))}catch(e){}
@@ -1141,7 +1141,7 @@ function customerValid(mark){readCustomer();let ok=true;
   if(!good)ok=false});
  return ok}
 window.checkoutGo=async step=>{if(step>=2&&window.AldawlyGate&&!window.AldawlyGate.signedIn()){const ok=await window.AldawlyGate.ensureSignedIn('home.html#/cart','cart');if(!ok){toast('سجّل دخولك الأول عشان تكمّل الطلب');return}}
- if(step===3&&!customerValid(true)){toast('كمّل الاسم ورقم موبايل صحيح والعنوان');return}
+ if(step>2)step=2;
  readCustomer();checkoutStep=step;cartPage();reveal();window.scrollTo({top:0})};
 window.selectPay=m=>{readCustomer();if(m!==payMethod){proofFile=null;if(proofUrl)URL.revokeObjectURL(proofUrl);proofUrl='';pendingOrder=null;clearPendingOrder()}payMethod=m;cartPage();reveal()};
 window.copyNum=async num=>{try{await navigator.clipboard.writeText(num);toast('اتنسخ الرقم '+num+' ✓')}catch(e){toast('الرقم: '+num)}};
@@ -1185,7 +1185,7 @@ async function combinedOrderImage(items){const proof=await loadImg(proofUrl);
 let sending=false;window.confirmOrder=async()=>{if(sending)return;const items=cartItems();if(!items.length)return;sending=true;const cbtn=document.querySelector('[data-confirm-order]');if(cbtn){cbtn.disabled=true;cbtn.textContent='بيتبعت…'}try{await confirmOrderInner(items)}finally{sending=false;const b=document.querySelector('[data-confirm-order]');if(b){b.disabled=false;b.textContent=payMethod==='instapay'?'حوّلت، أكمل الطلب':'تأكيد الطلب وإرساله واتساب'}}};
 async function confirmOrderInner(items){
  if(window.AldawlyGate&&!window.AldawlyGate.signedIn()){const ok=await window.AldawlyGate.ensureSignedIn('home.html#/cart','cart');if(!ok)return}
- if(!customerValid(true)){checkoutStep=2;cartPage();reveal();toast('كمّل بياناتك الأول');return}
+ if(!customerValid(true)){checkoutStep=2;toast('كمّل الاسم ورقم موبايل صحيح والعنوان');const bad=document.querySelector('.field input.bad,.field textarea.bad');if(bad){bad.scrollIntoView({behavior:'smooth',block:'center'});bad.focus({preventScroll:true})}return}
  if(!pendingOrder)pendingOrder={number:'DW-'+String(Date.now()).slice(-6)+String(Math.floor(Math.random()*100)).padStart(2,'0'),recorded:null};
  const number=pendingOrder.number;
  const text=orderText(items,number);
@@ -1218,16 +1218,11 @@ function cartPage(){const items=cartItems();
    <div class="deposit" style="margin:0 0 18px"><small>مقدم تأكيد الطلب</small><b>${deposit} جنيه</b><span>مقدم ثابت مهما كان عدد المنتجات، والباقي عند الاستلام بعد تأكيد السعر النهائي على واتساب.</span></div>
    <button type="button" class="btn red" style="width:100%" onclick="checkoutGo(2)">إتمام الطلب - مقدم ${deposit} جنيه</button>
    <a class="btn" style="width:100%;margin-top:11px" href="#/products">كمّل تسوق</a></div></div>`}
- else if(checkoutStep===2){body=`<div class="cartWrap">
-  <div class="sum" style="position:static">${stepsHtml()}<h3>بياناتك</h3>
+ else{const pay=PAY[payMethod];body=`<div class="cartWrap">
+  <div class="sum" style="position:static">${stepsHtml()}<h3>بياناتك والدفع</h3>
    <div class="field"><label for="custName">الاسم</label><input id="custName" autocomplete="name" aria-describedby="errName" value="${esc(customer.name||'')}" placeholder="اسمك"><span class="fieldError" id="errName">اكتب الاسم</span></div>
    <div class="field"><label for="custPhone">رقم الموبايل</label><input id="custPhone" type="tel" inputmode="tel" autocomplete="tel" aria-describedby="phoneHint errPhone" value="${esc(customer.phone||'')}" placeholder="01xxxxxxxxx"><span class="fieldHint" id="phoneHint">رقم موبايل مصري من 11 رقم يبدأ بـ 01</span><span class="fieldError" id="errPhone">اكتب رقم موبايل صحيح من 11 رقم</span></div>
-   <div class="field"><label for="custAddress">العنوان</label><textarea id="custAddress" rows="3" autocomplete="street-address" aria-describedby="errAddress" placeholder="المحافظة - المدينة - الشارع - أقرب علامة">${esc(customer.address||'')}</textarea><span class="fieldError" id="errAddress">اكتب العنوان بالتفصيل</span></div>
-   <button type="button" class="btn red" style="width:100%" onclick="checkoutGo(3)">كمّل للدفع</button>
-   <button type="button" class="btn" style="width:100%;margin-top:11px" onclick="checkoutGo(1)">رجوع للسلة</button></div>
-  <div>${items.map(({p,q})=>`<div class="cartItem"><a class="thumb" href="#/product/${p.id}">${imgTag(p)}</a><div><h3>${esc(cleanText(p.name))}</h3><p>الكمية: ${q}</p></div></div>`).join('')}</div></div>`}
- else{const pay=PAY[payMethod];body=`<div class="cartWrap">
-  <div class="sum" style="position:static">${stepsHtml()}<h3>الدفع وتأكيد الطلب</h3>
+   <div class="field"><label for="custAddress">العنوان</label><textarea id="custAddress" rows="2" autocomplete="street-address" aria-describedby="errAddress" placeholder="المحافظة - المدينة - الشارع - أقرب علامة">${esc(customer.address||'')}</textarea><span class="fieldError" id="errAddress">اكتب العنوان بالتفصيل</span></div>
    <div class="deposit" style="margin:0 0 18px"><small>مقدم تأكيد الطلب</small><b>${deposit} جنيه</b><span>مقدم ثابت مهما كان عدد المنتجات، والباقي عند الاستلام بعد تأكيد السعر النهائي على واتساب.</span></div>
    ${Object.entries(PAY).map(([k,v])=>`<div class="payCard ${payMethod===k?'on':''}">
      <button type="button" style="flex:1;min-width:190px;text-align:start" onclick="selectPay('${k}')"><b>${v.name}</b><br><span class="num">${v.num}</span><br><small style="color:#5c6d7a;font-weight:750">${esc(v.note)}</small></button>
@@ -1241,10 +1236,10 @@ function cartPage(){const items=cartItems();
     <input type="file" accept="image/*" onchange="proofChosen(this)" aria-label="صورة تحويل المقدم"></label>
    <button type="button" data-confirm-order class="btn green" style="width:100%;margin-top:16px" onclick="confirmOrder()">${payMethod==='instapay'?'حوّلت، أكمل الطلب':'تأكيد الطلب وإرساله واتساب'}</button>
    <p class="orderNote">طلبك بيكمل حتى لو إحنا مش موجودين دلوقتي، والباقي عند الاستلام.</p>
-   <button type="button" class="btn" style="width:100%;margin-top:11px" onclick="checkoutGo(2)">رجوع لبياناتك</button>
+   <button type="button" class="btn" style="width:100%;margin-top:11px" onclick="checkoutGo(1)">رجوع للمنتجات</button>
    <button type="button" class="btn" style="width:100%;margin-top:11px" onclick="clearCartAfterOrder()">مسح السلة بعد الإرسال</button></div>
   <div>${items.map(({p,q})=>`<div class="cartItem"><a class="thumb" href="#/product/${p.id}">${imgTag(p)}</a><div><h3>${esc(cleanText(p.name))}</h3><p>الكمية: ${q} · ${priceHTML(p)}</p></div></div>`).join('')}
-   <div class="sum" style="position:static"><h3>بيانات الطلب</h3><p style="line-height:2;font-weight:750;color:#43535f;margin:0">${esc(customer.name||'')}<br>${esc(cleanPhone(customer.phone||''))}<br>${esc(customer.address||'')}<br>الدفع: ${pay.name}</p></div></div></div>`}
+</div>`}
  app.innerHTML=`<span class="kicker"><i></i>طلبك</span><h1>سلة <em>المشتريات</em></h1>
  <p class="sub">${items.length?piecesAr(count)+' في السلة':'السلة فاضية'}</p><div style="height:26px"></div>
  ${body}${footer()}`}
