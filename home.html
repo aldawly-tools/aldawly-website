@@ -599,7 +599,7 @@ function priceInfo(p){let b=priceNum(p&&p.price);if(b===null&&String(p&&p.id)===
  return{base:b,now:pct?Math.round(b*(1-pct/100)):b,pct}}
 function priceHTML(p){const c=priceInfo(p);if(c.now===null)return /التوريد بالطلب/.test(String(p&&p.price||''))?'التوريد بالطلب':'السعر عند الاستفسار';
  return '<b dir="ltr">'+fmtEGP(c.now)+'</b>'+(c.pct?' <s dir="ltr" style="color:#8a94a0;font-size:.86em">'+fmtEGP(c.base)+'</s> <span style="color:#c40010">خصم '+c.pct+'٪</span>':'')}
-function waProductText(p,offer){return (offer?'أهلاً الدولي، عاوز عرض الأسبوع على: ':'أهلاً الدولي، عاوز أستفسر عن: ')+cleanText(p.name)+(p.barcode?'\nالكود: '+p.barcode:'')+(priceInfo(p).now!==null?'\nالسعر: '+fmtEGP(priceInfo(p).now):'')+'\n'+location.origin+'/product?id='+p.id}
+function waProductText(p,offer){return (offer?'أهلاً الدولي، عاوز عرض الأسبوع على: ':'أهلاً الدولي، عاوز أطلب: ')+cleanText(p.name)+(p.barcode?'\nالكود: '+p.barcode:'')+(priceInfo(p).now!==null?'\nالسعر: '+fmtEGP(priceInfo(p).now):'')+'\n'+location.origin+'/product?id='+p.id}
 const cleanDesc=d=>{const lines=cleanText(d).split(/\n+/).map(l=>l.trim()).filter(Boolean);const out=[];
  for(let i=0;i<lines.length;i++){const l=lines[i];
   if(/^[•\-*]\s*(الماركة|ماركة)\s*:?\s*$/.test(l)||/^(الماركة|ماركة)\s*:?\s*$/.test(l)){if(lines[i+1]&&!/^[•\-*]/.test(lines[i+1])&&lines[i+1].split(/\s+/).length<=2)i++;continue}
@@ -618,7 +618,7 @@ function pcard(p,offer){const off=offer===true||isOffer(p);return `<article clas
  ${p.brand?`<span class="pbrand">${esc(brandName(p.brand))}</span>`:''}
  <div class="pprice">${priceHTML(p)}${off&&priceInfo(p).now===null?'<span class="offerNote">سعر العرض على واتساب</span>':''}</div>
  <div class="prow"><button type="button" class="add" onclick="addCart(event,${p.id})">ضيف للسلة</button>
- <a class="ask" target="_blank" rel="noopener" href="${waLink(waProductText(p,off))}" aria-label="اسأل واتساب">${WAICON}</a></div></div></article>`}
+ <a class="ask" target="_blank" rel="noopener" href="${waLink(waProductText(p,off))}" aria-label="اطلب على واتساب">${WAICON}</a></div></div></article>`}
 let lastFocus=null;window.quickView=(e,id)=>{e.preventDefault();e.stopPropagation();const p=byId(id);if(!p)return;lastFocus=document.activeElement;
  $('#modalBox').innerHTML=`<button class="modalClose" onclick="closeQuick()" aria-label="اقفل">✕</button>
  <div class="qgrid"><div class="qimg">${imgTag(p)}</div>
@@ -1020,7 +1020,7 @@ function product(id){const p=byId(id);if(!p){app.innerHTML='<div class="empty"><
    ${p.barcode?`<div class="spec"><b>كود المنتج</b><span>${esc(p.barcode)}</span></div>`:''}
    <div class="dbtns"><span class="qty"><button onclick="qtyCh(-1)">−</button><b id="qtyN">1</b><button onclick="qtyCh(1)">+</button></span>
    <button class="btn red" onclick="addCart(event,${p.id},+document.getElementById('qtyN').textContent)">ضيف للسلة</button>
-   <a class="btn green" target="_blank" rel="noopener" href="${waLink(waProductText(p,isOffer(p)))}">اسأل على واتساب</a>
+   <a class="btn green" href="#" onclick="event.preventDefault();location.assign(waLink(waProductText(byId(${p.id}),${isOffer(p)})+'\nالكمية: '+document.getElementById('qtyN').textContent))">اطلب على واتساب</a>
    <button type="button" class="btn" data-fav-label="${p.id}" onclick="toggleFav(event,${p.id})">${favs.has(p.id)?'♥ في المفضلة':'♡ المفضلة'}</button>
    <button class="btn" onclick="shareProduct(${p.id})">مشاركة</button></div>
   </div>
@@ -1202,6 +1202,7 @@ async function confirmOrderInner(items){
  toast(proofFile?'بنفتح واتساب، ابعت الطلب '+number+' وارفق صورة التحويل اللي اخترتها':'بنفتح واتساب، ابعت الطلب '+number+' وطلبك بيكمل حتى لو إحنا مش موجودين دلوقتي');
  location.assign(waLink(text))}
 window.clearCartAfterOrder=()=>{cart={};pendingOrder=null;clearPendingOrder();checkoutStep=1;proofFile=null;if(proofUrl)URL.revokeObjectURL(proofUrl);proofUrl='';save();cartPage();reveal();toast('اتمسحت السلة')};
+window.directWaOrder=()=>{const items=cartItems();if(!items.length)return;const text='أهلاً الدولي، عاوز أطلب:\n'+items.map((x,i)=>(i+1)+') '+cleanText(x.p.name)+(x.p.barcode?' ('+x.p.barcode+')':'')+' ×'+x.q).join('\n')+'\nمقدم تأكيد الطلب 300 جنيه، والباقي عند الاستلام.';location.assign(waLink(text))};
 function cartPage(){const items=cartItems();
  if(!items.length)checkoutStep=1;
  if(!customer.name&&profile&&profile.name)customer.name=profile.name;
@@ -1217,6 +1218,7 @@ function cartPage(){const items=cartItems();
   <div class="sum">${stepsHtml()}<h3>سلة المشتريات</h3><p style="margin:0 0 16px;color:#43535f;font-weight:800;line-height:1.9">${piecesAr(count)} في السلة.${pricedItems.length?' المعروف سعره: <b dir="ltr">'+fmtEGP(knownTotal)+'</b>'+(allPriced?', والباقي بعد المقدم: <b dir="ltr">'+fmtEGP(Math.max(0,knownTotal-deposit))+'</b>.':', وباقي الأسعار بتتأكد على واتساب.'):' السعر النهائي بيتأكد على واتساب قبل تأكيد الطلب.'}</p>
    <div class="deposit" style="margin:0 0 18px"><small>مقدم تأكيد الطلب</small><b>${deposit} جنيه</b><span>مقدم ثابت مهما كان عدد المنتجات، والباقي عند الاستلام بعد تأكيد السعر النهائي على واتساب.</span></div>
    <button type="button" class="btn red" style="width:100%" onclick="checkoutGo(2)">إتمام الطلب - مقدم ${deposit} جنيه</button>
+   <button type="button" class="btn green" style="width:100%;margin-top:11px" onclick="directWaOrder()">اطلب على واتساب على طول</button>
    <a class="btn" style="width:100%;margin-top:11px" href="#/products">كمّل تسوق</a></div></div>`}
  else{const pay=PAY[payMethod];body=`<div class="cartWrap">
   <div class="sum" style="position:static">${stepsHtml()}<h3>بياناتك والدفع</h3>
