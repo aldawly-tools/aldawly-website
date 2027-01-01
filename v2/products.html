@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#07090c">
+<title>المنتجات · الدولي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="v2.css">
+</head>
+<body data-page="products">
+<div class="bgfx"><i class="a"></i><i class="b"></i></div>
+
+<header class="siteHead" id="siteHead"></header>
+
+<main class="wrap">
+  <div class="pageTop">
+    <h1>المنتجات</h1>
+    <p>اختار القسم أو اكتب اسم المنتج، واسأل عن السعر على واتساب.</p>
+  </div>
+
+  <div class="search">
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+    <input id="q" type="search" inputmode="search" placeholder="اكتب اسم المنتج أو الماركة…" aria-label="بحث في المنتجات" autocomplete="off">
+    <button type="button" id="clearQ" aria-label="امسح البحث" hidden>✕</button>
+  </div>
+
+  <div class="filters" id="groupFilters" aria-label="تصفية بالمجموعة"></div>
+  <div class="filters" id="catFilters" aria-label="تصفية بالقسم"></div>
+
+  <div class="toolbar">
+    <span class="count" id="count">…</span>
+    <div class="selectWrap">
+      <select id="brandFilter" aria-label="تصفية بالماركة"><option value="">كل الماركات</option></select>
+      <select id="sortBy" aria-label="ترتيب">
+        <option value="">الترتيب الافتراضي</option>
+        <option value="name">الاسم أ – ي</option>
+        <option value="new">الأحدث إضافة</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+  <div class="loadMore" id="loadMoreWrap" hidden><button class="btn ghost" type="button" id="loadMore">عرض المزيد</button></div>
+</main>
+
+<footer class="siteFoot">
+  <div class="wrap frow">
+    <div>
+      <span class="logo">ال<b>دولي</b></span>
+      <div>عدد أصلية ومستوردة — للطلب والاستفسار على واتساب.</div>
+    </div>
+    <div>
+      <a href="https://wa.me/201024787222" target="_blank" rel="noopener">واتساب 01024787222</a>
+      <span> · </span>
+      <a href="tel:+201002878301">اتصال 01002878301</a>
+    </div>
+  </div>
+</footer>
+
+<nav class="dock" id="dock" aria-label="تنقل سريع"></nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="core.js"></script>
+<script>
+(function () {
+  var PAGE = 24;
+  var state = { q: "", group: "", cat: "", brand: "", sort: "", shown: PAGE };
+  var list = [];
+
+  function fromUrl() {
+    var params = new URLSearchParams(location.search);
+    state.q = params.get("q") || "";
+    state.group = params.get("group") || "";
+    state.cat = params.get("cat") || "";
+    state.brand = params.get("brand") || "";
+    state.sort = params.get("sort") || "";
+  }
+  function toUrl() {
+    var params = new URLSearchParams();
+    if (state.q) params.set("q", state.q);
+    if (state.group) params.set("group", state.group);
+    if (state.cat) params.set("cat", state.cat);
+    if (state.brand) params.set("brand", state.brand);
+    if (state.sort) params.set("sort", state.sort);
+    var query = params.toString();
+    history.replaceState(null, "", location.pathname + (query ? "?" + query : ""));
+  }
+
+  function matches(product) {
+    if (state.group && String(product.catGroup || "") !== state.group) return false;
+    if (state.cat && String(product.cat || "") !== state.cat) return false;
+    if (state.brand && String(product.brand || "") !== state.brand) return false;
+    if (state.q) {
+      var needle = V2.norm(state.q);
+      var hay = V2.norm([product.name, product.brand, product.cat, product.catGroup, product.partNumber, product.barcode].join(" "));
+      if (hay.indexOf(needle) === -1) return false;
+    }
+    return true;
+  }
+
+  function sortList(items) {
+    var copy = items.slice();
+    if (state.sort === "name") {
+      copy.sort(function (a, b) { return String(a.name).localeCompare(String(b.name), "ar"); });
+    } else if (state.sort === "new") {
+      copy.sort(function (a, b) {
+        var da = Number(a.updatedAt) || Number(a.id) || 0;
+        var db = Number(b.updatedAt) || Number(b.id) || 0;
+        return db - da;
+      });
+    } else {
+      copy.sort(function (a, b) {
+        var fa = a.featured ? (Number(a.featuredOrder) || 500) : 999;
+        var fb = b.featured ? (Number(b.featuredOrder) || 500) : 999;
+        if (fa !== fb) return fa - fb;
+        return Number(b.id) - Number(a.id);
+      });
+    }
+    return copy;
+  }
+
+  function render() {
+    list = sortList(V2.S.live.filter(matches));
+    var slice = list.slice(0, state.shown);
+    V2.renderGrid(document.getElementById("grid"), slice);
+    document.getElementById("count").textContent = list.length
+      ? "بيظهر " + slice.length + " من " + list.length + " منتج"
+      : "مفيش منتجات مطابقة";
+    document.getElementById("loadMoreWrap").hidden = slice.length >= list.length;
+    document.getElementById("clearQ").hidden = !state.q;
+    document.querySelectorAll("[data-group]").forEach(function (chip) {
+      chip.classList.toggle("on", chip.getAttribute("data-group") === state.group);
+    });
+    document.querySelectorAll("[data-cat]").forEach(function (chip) {
+      chip.classList.toggle("on", chip.getAttribute("data-cat") === state.cat);
+    });
+    toUrl();
+  }
+
+  function buildFilters(S) {
+    var groups = document.getElementById("groupFilters");
+    groups.innerHTML = '<button class="chip' + (state.group ? "" : " on") + '" type="button" data-group="">كل الأقسام</button>' +
+      S.groups.map(function (group) {
+        return '<button class="chip" type="button" data-group="' + V2.esc(group.name) + '">' +
+          V2.esc(group.name) + "<i>" + group.count + "</i></button>";
+      }).join("");
+
+    var cats = document.getElementById("catFilters");
+    cats.innerHTML = S.cats.map(function (cat) {
+      return '<button class="chip" type="button" data-cat="' + V2.esc(cat.name) + '">' +
+        V2.esc(cat.name) + "<i>" + cat.count + "</i></button>";
+    }).join("");
+
+    var brandSelect = document.getElementById("brandFilter");
+    brandSelect.innerHTML = '<option value="">كل الماركات</option>' + S.brands.map(function (brand) {
+      return '<option value="' + V2.esc(brand.name) + '">' + V2.esc(brand.name) + " (" + brand.count + ")</option>";
+    }).join("");
+    brandSelect.value = state.brand;
+
+    document.getElementById("q").value = state.q;
+    document.getElementById("sortBy").value = state.sort;
+  }
+
+  V2.ready(function (S) {
+    fromUrl();
+    buildFilters(S);
+    render();
+
+    var q = document.getElementById("q");
+    var timer = null;
+    q.addEventListener("input", function () {
+      clearTimeout(timer);
+      timer = setTimeout(function () {
+        state.q = q.value.trim();
+        state.shown = PAGE;
+        render();
+      }, 220);
+    });
+    document.getElementById("clearQ").addEventListener("click", function () {
+      q.value = ""; state.q = ""; state.shown = PAGE; render(); q.focus();
+    });
+    document.getElementById("brandFilter").addEventListener("change", function (event) {
+      state.brand = event.target.value; state.shown = PAGE; render();
+    });
+    document.getElementById("sortBy").addEventListener("change", function (event) {
+      state.sort = event.target.value; render();
+    });
+    document.getElementById("loadMore").addEventListener("click", function () {
+      state.shown += PAGE; render();
+    });
+    document.addEventListener("click", function (event) {
+      var chip = event.target.closest("[data-group],[data-cat]");
+      if (!chip) return;
+      if (chip.hasAttribute("data-group")) {
+        state.group = chip.getAttribute("data-group");
+        state.cat = "";
+      } else {
+        state.cat = chip.getAttribute("data-cat");
+      }
+      state.shown = PAGE;
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#07090c">
+<title>السلة · الدولي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="v2.css">
+</head>
+<body data-page="cart">
+<div class="bgfx"><i class="a"></i><i class="b"></i></div>
+
+<header class="siteHead" id="siteHead"></header>
+
+<main class="wrap">
+  <div class="pageTop">
+    <h1>السلة</h1>
+    <p id="cartNote">الأصناف اللي اخترتها.</p>
+  </div>
+  <div id="cartBody"></div>
+</main>
+
+<footer class="siteFoot">
+  <div class="wrap frow">
+    <div>
+      <span class="logo">ال<b>دولي</b></span>
+      <div>عدد أصلية ومستوردة — للطلب والاستفسار على واتساب.</div>
+    </div>
+    <div>
+      <a href="https://wa.me/201024787222" target="_blank" rel="noopener">واتساب 01024787222</a>
+      <span> · </span>
+      <a href="tel:+201002878301">اتصال 01002878301</a>
+    </div>
+  </div>
+</footer>
+
+<nav class="dock" id="dock" aria-label="تنقل سريع"></nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="core.js"></script>
+<script>
+(function () {
+  function cartLines() {
+    var S = V2.S;
+    return Object.keys(S.cart).map(function (id) {
+      var product = S.byId[id];
+      return product ? { product: product, qty: S.cart[id] } : null;
+    }).filter(Boolean);
+  }
+
+  function waText(lines) {
+    var text = "عايز أعرف سعر الأصناف دي:";
+    lines.forEach(function (line, index) {
+      text += "\n" + (index + 1) + ") " + line.product.name + " ×" + line.qty +
+        "\n" + location.origin + V2.productUrl(line.product);
+    });
+    return text;
+  }
+
+  function render() {
+    var lines = cartLines();
+    var body = document.getElementById("cartBody");
+
+    if (!lines.length) {
+      document.getElementById("cartNote").textContent = "السلة فاضية.";
+      body.innerHTML = '<div class="empty"><b>السلة فاضية</b><a href="products.html">شوف المنتجات</a></div>';
+      return;
+    }
+
+    var pieces = lines.reduce(function (sum, line) { return sum + line.qty; }, 0);
+    document.getElementById("cartNote").textContent = lines.length + " صنف · " + pieces + " قطعة";
+
+    body.innerHTML =
+      '<div class="cartList">' + lines.map(function (line) {
+        var product = line.product;
+        return '<div class="cItem">' +
+          '<a href="' + V2.productUrl(product) + '"><img src="' + V2.imageUrl(product) + '" alt="' + V2.esc(product.name) + '" loading="lazy" data-fallback></a>' +
+          '<div class="t">' +
+            (product.brand ? '<div class="b">' + V2.esc(product.brand) + "</div>" : "") +
+            "<h3>" + V2.esc(product.name) + "</h3>" +
+            '<div class="p">السعر عند الاستفسار</div>' +
+          "</div>" +
+          '<div class="qty">' +
+            '<button type="button" data-qty="' + product.id + '" data-step="1" aria-label="زوّد">+</button>' +
+            "<span>" + line.qty + "</span>" +
+            '<button type="button" data-qty="' + product.id + '" data-step="-1" aria-label="قلّل">−</button>' +
+          "</div>" +
+          '<button class="del" type="button" data-del="' + product.id + '" aria-label="اشيل من السلة">' +
+            '<svg viewBox="0 0 24 24"><path d="M5 7h14M9 7V5h6v2M7 7l1 12h8l1-12"/></svg></button>' +
+        "</div>";
+      }).join("") + "</div>" +
+      '<div class="summary">' +
+        '<div class="sumRow"><span>عدد الأصناف</span><b>' + lines.length + "</b></div>" +
+        '<div class="sumRow"><span>عدد القطع</span><b>' + pieces + "</b></div>" +
+        '<div class="sumRow"><span>الإجمالي</span><b>عند الاستفسار</b></div>' +
+        '<div class="sumRow note">الأسعار بتوصلك على واتساب بعد ما تبعتلنا الأصناف.</div>' +
+        '<a class="btn wa wide" style="margin-top:.6rem" target="_blank" rel="noopener" href="' + V2.waLink(waText(lines)) + '">' +
+          "اسأل عن سعر السلة على واتساب</a>" +
+      "</div>" +
+      '<p class="cartNote">تحب تكمل تتفرج؟ <a href="products.html" style="color:#ff9098;font-weight:800">رجوع للمنتجات</a></p>';
+
+    V2.fixBrokenImages(body);
+  }
+
+  V2.ready(render);
+  document.addEventListener("v2:cart", render);
+})();
+</script>
+</body>
+</html>

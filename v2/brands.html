@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#07090c">
+<title>الماركات · الدولي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="v2.css">
+</head>
+<body data-page="brands">
+<div class="bgfx"><i class="a"></i><i class="b"></i></div>
+
+<header class="siteHead" id="siteHead"></header>
+
+<main class="wrap">
+  <div class="pageTop">
+    <h1>الماركات</h1>
+    <p>الماركات الموجودة في الكتالوج، وكل واحدة بعدد منتجاتها.</p>
+  </div>
+  <div class="brandGrid" id="grid" style="padding-bottom:1.5rem"></div>
+</main>
+
+<footer class="siteFoot">
+  <div class="wrap frow">
+    <div>
+      <span class="logo">ال<b>دولي</b></span>
+      <div>عدد أصلية ومستوردة — للطلب والاستفسار على واتساب.</div>
+    </div>
+    <div>
+      <a href="https://wa.me/201024787222" target="_blank" rel="noopener">واتساب 01024787222</a>
+      <span> · </span>
+      <a href="tel:+201002878301">اتصال 01002878301</a>
+    </div>
+  </div>
+</footer>
+
+<nav class="dock" id="dock" aria-label="تنقل سريع"></nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="core.js"></script>
+<script>
+(function () {
+  V2.ready(function (S) {
+    document.getElementById("grid").innerHTML = S.brands.map(function (brand) {
+      return '<a class="brandCard" href="brand.html?b=' + encodeURIComponent(brand.name) + '">' +
+        (brand.logo
+          ? '<img src="' + brand.logo + '" alt="' + V2.esc(brand.name) + '" loading="lazy" data-fallback>'
+          : '<span class="nm">' + V2.esc(brand.name) + "</span>") +
+        '<span class="n">' + brand.count + " منتج</span></a>";
+    }).join("");
+    V2.fixBrokenImages(document.getElementById("grid"));
+  });
+})();
+</script>
+</body>
+</html>

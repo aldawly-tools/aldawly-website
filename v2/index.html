@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#07090c">
+<title>الدولي — عدد أصلية ومستوردة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="v2.css">
+</head>
+<body data-page="index">
+<div class="bgfx"><i class="a"></i><i class="b"></i></div>
+
+<header class="siteHead" id="siteHead"></header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <span class="kicker">الدولي · عدد أصلية ومستوردة</span>
+    <h1>كل عدّة ورشتك<br><span>من الماركات الأصلية</span></h1>
+    <p>تختار اللي محتاجه، تسأل عن السعر، والسعر يوصلك على واتساب في أسرع وقت.</p>
+    <div class="ctas">
+      <a class="btn primary" href="products.html">اتفرج على المنتجات</a>
+      <a class="btn ghost" href="brands.html">الماركات</a>
+    </div>
+    <div class="stats">
+      <div class="stat"><b data-count="0" id="statProducts">0</b><span>منتج</span></div>
+      <div class="stat"><b data-count="0" id="statCats">0</b><span>قسم</span></div>
+      <div class="stat"><b data-count="0" id="statBrands">0</b><span>ماركة</span></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="head">
+      <div><h2>الأقسام</h2><p>اضغط على قسم تشوف منتجاته</p></div>
+      <a class="moreLink" href="products.html">كل المنتجات</a>
+    </div>
+    <div class="groupStrip" id="groupStrip"></div>
+  </section>
+
+  <section class="block">
+    <div class="head">
+      <div><h2>منتجات مختارة</h2><p>من نفس كتالوج الموقع</p></div>
+      <a class="moreLink" href="products.html">كل المنتجات</a>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section class="block">
+    <div class="head">
+      <div><h2>الماركات</h2><p>اضغط على ماركة تشوف كل منتجاتها</p></div>
+      <a class="moreLink" href="brands.html">كل الماركات</a>
+    </div>
+    <div class="brandGrid" id="brandStrip"></div>
+  </section>
+
+</main>
+
+<footer class="siteFoot">
+  <div class="wrap frow">
+    <div>
+      <span class="logo">ال<b>دولي</b></span>
+      <div>عدد أصلية ومستوردة — للطلب والاستفسار على واتساب.</div>
+    </div>
+    <div>
+      <a href="https://wa.me/201024787222" target="_blank" rel="noopener">واتساب 01024787222</a>
+      <span> · </span>
+      <a href="tel:+201002878301">اتصال 01002878301</a>
+    </div>
+  </div>
+</footer>
+
+<nav class="dock" id="dock" aria-label="تنقل سريع"></nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="core.js"></script>
+<script>
+(function () {
+  V2.ready(function (S) {
+    document.getElementById("statProducts").setAttribute("data-count", S.live.length);
+    document.getElementById("statCats").setAttribute("data-count", S.cats.length);
+    document.getElementById("statBrands").setAttribute("data-count", S.brands.length);
+    V2.countUp();
+
+    document.getElementById("groupStrip").innerHTML = S.groups.map(function (group) {
+      var image = V2.groupImage(group.name);
+      return '<a class="groupCard" href="products.html?group=' + encodeURIComponent(group.name) + '">' +
+        (image ? '<img src="' + image + '" alt="" loading="lazy" data-fallback>' : "") +
+        "<span>" + V2.esc(group.name) + "</span><i>" + group.count + " منتج</i></a>";
+    }).join("");
+    V2.fixBrokenImages(document.getElementById("groupStrip"));
+
+    var featured = S.live.filter(function (p) { return p.featured && p.imageIds && p.imageIds.length; })
+      .sort(function (a, b) { return (a.featuredOrder || 999) - (b.featuredOrder || 999); });
+    if (featured.length < 8) {
+      S.live.forEach(function (p) {
+        if (featured.length >= 8) return;
+        if (featured.indexOf(p) > -1) return;
+        if (!p.imageIds || !p.imageIds.length) return;
+        featured.push(p);
+      });
+    }
+    V2.renderGrid(document.getElementById("grid"), featured.slice(0, 8));
+
+    document.getElementById("brandStrip").innerHTML = S.brands.slice(0, 8).map(function (brand) {
+      return '<a class="brandCard" href="brand.html?b=' + encodeURIComponent(brand.name) + '">' +
+        (brand.logo ? '<img src="' + brand.logo + '" alt="' + V2.esc(brand.name) + '" loading="lazy" data-fallback>' : '<span class="nm">' + V2.esc(brand.name) + "</span>") +
+        '<span class="n">' + brand.count + " منتج</span></a>";
+    }).join("");
+    V2.fixBrokenImages(document.getElementById("brandStrip"));
+  });
+})();
+</script>
+</body>
+</html>
