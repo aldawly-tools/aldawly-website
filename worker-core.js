@@ -5832,10 +5832,11 @@ async function handleInsightEvent(request, env) {
   const origin = request.headers.get("Origin") || "";
   if (origin && origin !== new URL(request.url).origin) return visitJson({ error: "Forbidden" }, 403, request);
   const ua = String(request.headers.get("user-agent") || "");
-  if (!ua.trim() || PAGEVIEW_BOT_RE.test(ua)) return visitJson({ ok: true, skipped: true }, 200, request);
+  if (!ua.trim() || PAGEVIEW_BOT_RE.test(ua) || deviceAsksNotToCount(request)) return visitJson({ ok: true, skipped: true }, 200, request);
   let body; try { body = await request.json(); } catch { return visitJson({ error: "Invalid JSON." }, 400, request); }
   const type = String(body.eventType || ""), visitorId = String(body.visitorId || ""), day = String(body.day || "");
   if (!INSIGHT_TYPES.has(type) || !/^[A-Za-z0-9-]{16,80}$/.test(visitorId) || !validVisitDay(day)) return visitJson({ error: "Invalid event." }, 400, request);
+  if (await ownerDeviceRequest(request, env)) return visitJson({ ok: true, skipped: true }, 200, request);
   try {
     await ensureInsightTable(env);
     const rows = await env.VISITS_DB.prepare("SELECT COUNT(*) AS c FROM insight_events WHERE visitor_id=? AND visit_day=?").bind(visitorId, day).first();
@@ -5874,8 +5875,8 @@ async function handleAdminInsights(request, env) {
       all("SELECT product_id AS id, COUNT(*) AS views FROM product_views WHERE visit_day>=? GROUP BY product_id ORDER BY views DESC LIMIT 60", from),
       all("SELECT product_id AS id, product_name AS name, event_type AS t, COUNT(*) AS c FROM store_events WHERE visit_day>=? AND product_id<>'' GROUP BY product_id,event_type", from),
       all("SELECT visitor_id AS vid, MAX(customer_name) AS name, MAX(customer_phone) AS phone, MAX(created_at) AS lastAt, " +
-        "SUM(CASE WHEN event_type='cart_add' THEN 3 WHEN event_type='checkout_step' THEN 4 WHEN event_type='whatsapp_click' THEN 3 WHEN event_type='product_view' THEN 1 ELSE 0 END) AS score, " +
-        "GROUP_CONCAT(DISTINCT event_type) AS types, MAX(product_name) AS product FROM insight_events WHERE visit_day>=? AND event_type<>'order_done' GROUP BY visitor_id ORDER BY score DESC, lastAt DESC LIMIT 60", from)
+        "(CASE WHEN SUM(event_type='checkout_step')>0 THEN 4 ELSE 0 END + CASE WHEN SUM(event_type='cart_add')>0 THEN 3 ELSE 0 END + CASE WHEN SUM(event_type='whatsapp_click')>0 THEN 3 ELSE 0 END + MIN(SUM(event_type='product_view'),3)) AS score, " +
+        "GROUP_CONCAT(DISTINCT event_type) AS types, MAX(product_name) AS product FROM insight_events WHERE visit_day>=? GROUP BY visitor_id HAVING SUM(event_type='order_done')=0 ORDER BY score DESC, lastAt DESC LIMIT 60", from)
     ]);
     const ev = {}; funnelEv.forEach(r => ev[r.t] = { count: Number(r.c) || 0, visitors: Number(r.v) || 0 });
     const funnel = [
@@ -5888,7 +5889,7 @@ async function handleAdminInsights(request, env) {
     ];
     const prodMap = {};
     prodViews.forEach(r => { prodMap[r.id] = { id: r.id, name: "", views: Number(r.views) || 0, cart: 0, whatsapp: 0 }; });
-    prodEvents.forEach(r => { const p = prodMap[r.id] || (prodMap[r.id] = { id: r.id, name: r.name || "", views: 0, cart: 0, whatsapp: 0 }); if (r.name) p.name = r.name; if (r.t === "add_to_cart") p.cart += Number(r.c) || 0; else p.whatsapp += Number(r.c) || 0; });
+    prodEvents.forEach(r => { const p = prodMap[r.id] || (prodMap[r.id] = { id: r.id, name: r.name || "", views: 0, cart: 0, whatsapp: 0 }); if (r.name) p.name = r.name; if (r.t === "add_to_cart") p.cart += Number(r.c) || 0; else if (r.t === "whatsapp_ask" || r.t === "whatsapp_order") p.whatsapp += Number(r.c) || 0; });
     const products = Object.values(prodMap).sort((a, b) => b.views - a.views).slice(0, 40);
     const alerts = [];
     products.filter(p => p.views >= 15 && p.cart === 0 && p.whatsapp === 0).slice(0, 3).forEach(p =>
@@ -5903,7 +5904,7 @@ async function handleAdminInsights(request, env) {
         String(b.types || "").includes("whatsapp_click") ? "سأل واتساب وما طلبش" : "شاف المنتج كذا مرة"
     }));
     return visitJson({ from, today, funnel, products, zeroSearch, activity, buyers, alerts,
-      totals: { visitors: Number(visitors.c) || 0, views: Number(views.c) || 0, cartAdds: Number(cart.c) || 0, whatsapp: Number(wa.c) || 0, orders: Number(orders.c) || 0, signups: (ev.signup || {}).count || 0 } }, 200, request);
+      totals: { visitors: Number(visitors.c) || 0, views: Number(views.c) || 0, cartAdds: Number(cart.c) || 0, whatsapp: Math.max(Number(wa.c) || 0, (ev.whatsapp_click || {}).count || 0), orders: Number(orders.c) || 0, signups: (ev.signup || {}).count || 0 } }, 200, request);
   } catch (e) { console.error("Admin insights failed:", e); return visitJson({ error: "تعذر تحميل البيانات." }, 503, request); }
 }
 

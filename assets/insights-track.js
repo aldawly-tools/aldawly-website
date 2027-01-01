@@ -28,11 +28,8 @@
       var btn=e.target.closest?e.target.closest('button,a'):null;
       var text=btn?(btn.textContent||'').trim():'';
       if(a&&/wa\.me|api\.whatsapp/.test(a.href)){var p=productFromHash();send('whatsapp_click',{productId:p?p.id:'',productName:p?p.name:'',detail:text.slice(0,60)});return;}
-      if(/ضيف للسلة|أضف للسلة|اضافة للسلة|إضافة للسلة/.test(text)){var p2=productFromHash();send('cart_add',{productId:p2?p2.id:'',productName:p2?p2.name:''});return;}
+      if(/ضيف للسلة|أضف للسلة|اضافة للسلة|إضافة للسلة/.test(text)){var p2=productFromHash();var card=btn.closest?btn.closest('[data-product-id],[data-id]'):null;var cid=card?(card.getAttribute('data-product-id')||card.getAttribute('data-id')||''):'';var cname=card?((card.querySelector('h3,h4')||{}).textContent||'').trim().slice(0,180):'';send('cart_add',{productId:(p2?p2.id:cid),productName:(p2&&p2.name?p2.name:cname)});return;}
       if(/إتمام الطلب|اتمام الطلب|تأكيد الطلب|اكمل الطلب|أكمل الطلب|الدفع/.test(text)&&location.hash.indexOf('cart')>-1)send('checkout_step',{detail:text.slice(0,60)});
-      if(/إنشاء حساب|انشاء حساب|سجل حساب/.test(text))send('signup',{detail:'form'});
     },true);
-    if(location.hash.indexOf('cart')>-1)send('checkout_step',{detail:'cart_open'});
-    window.addEventListener('hashchange',function(){if(location.hash.indexOf('cart')>-1)send('checkout_step',{detail:'cart_open'});});
   }catch(e){}
 })();
