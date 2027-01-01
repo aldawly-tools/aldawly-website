@@ -283,6 +283,7 @@ select.sel{padding:0 18px;min-height:52px;border-radius:999px;background:#fff;bo
 .dinfo{border-radius:36px;border:1px solid #ffffffcc;background:#ffffffd9;backdrop-filter:blur(14px);box-shadow:var(--sh);padding:34px}
 .dinfo h1{font-size:clamp(27px,3.4vw,42px);margin:12px 0 12px}
 .dprice{display:inline-flex;padding:10px 19px;border-radius:999px;background:#fff3d6;border:1px solid #ffb70366;color:#8a5d00;font-weight:950;font-size:16px}
+.adminPrice{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px;border-radius:18px;background:#fff3d6;border:2px dashed #ffb703;color:#8a5d00;font-weight:950}.adminPrice input{width:130px;padding:9px 12px;border-radius:12px;border:1px solid #ffb70388;font:inherit;font-weight:900;text-align:center;background:#fff;color:#101820}.adminPrice button{padding:9px 18px;border:0;border-radius:12px;background:#e30613;color:#fff;font:inherit;font-weight:950;cursor:pointer}.adminPrice button:disabled{opacity:.55}.adminPrice .apMsg{font-size:13px}
 .ddesc{color:#43535f;line-height:2;font-size:15px;font-weight:650;white-space:pre-line;margin:20px 0}
 .spec{display:flex;justify-content:space-between;gap:16px;padding:13px 4px;border-top:1px solid var(--line);font-size:14px}
 .spec b{color:var(--mut);font-weight:850}.spec span{font-weight:850;text-align:end}
@@ -1004,7 +1005,7 @@ function product(id){const p=byId(id);if(!p){app.innerHTML='<div class="empty"><
   <div class="gal"><div class="gmain" id="gmain">${ids.length?`<img decoding="async" src="${full(p,ids[0])}" alt="${esc(cleanText(p.name))}" onerror="this.onerror=null;this.src='/assets/products/thumbs/${encodeURIComponent(ids[0])}.webp'">`:'<span class="noimg"><b>🔧</b>الصورة قريبًا</span>'}</div>
   ${ids.length>1?`<div class="gthumbs">${ids.map((im,i)=>`<button class="${i===0?'on':''}" onclick="galImg(this,'${esc(im)}')"><img loading="lazy" src="/assets/products/thumbs/${encodeURIComponent(im)}.webp" onerror="this.src='/assets/products/${encodeURIComponent(im)}.webp'" alt=""></button>`).join('')}</div>`:''}${productVideoHTML(p)}</div>
   <div class="dinfo"><span class="kicker"><i></i>${esc(brandName(p.brand)||'الدولي')}، ${esc((CATS.find(c=>c.key===p.catGroup)||{}).name||p.catGroup||'')}</span>
-   <h1>${esc(cleanText(p.name))}</h1><span class="dprice">${priceHTML(p)}</span>${isOffer(p)?'<span class="offerTag">عرض</span><span class="offerNote">سعر العرض بيتأكد على واتساب</span>':''}
+   <h1>${esc(cleanText(p.name))}</h1><span class="dprice" id="dpriceBox">${priceHTML(p)}</span>${isOffer(p)?'<span class="offerTag">عرض</span><span class="offerNote">سعر العرض بيتأكد على واتساب</span>':''}
    ${cleanDesc(p.desc)?`<p class="ddesc">${esc(specs.length?descIntro(p.desc):cleanDesc(p.desc))}</p>`:''}
    ${specs.map(r=>`<div class="spec"><b>${esc(cleanText(r.label))}</b><span>${esc(cleanText(r.value))}</span></div>`).join('')}
    ${p.barcode?`<div class="spec"><b>كود المنتج</b><span>${esc(p.barcode)}</span></div>`:''}
@@ -1016,7 +1017,47 @@ function product(id){const p=byId(id);if(!p){app.innerHTML='<div class="empty"><
   </div>
  </section>
  ${rel.length?`<div class="secHead"><div><span class="kicker"><i></i>من نفس الفكرة</span><h2>عادة ما يتم <em>شراؤه معًا</em></h2></div></div>
- <section class="pgrid">${rel.map(pcard).join('')}</section>`:''}${footer()}`;}
+ <section class="pgrid">${rel.map(pcard).join('')}</section>`:''}${footer()}`;initAdminPrice(p)}
+/* خانة إضافة السعر للمدير بس: بتظهر مكان «السعر عند الاستفسار» على صفحة المنتج
+   بعد ما السيرفر يتحقق من جلسة إدارة Firebase، والحفظ بيتحقق تاني على السيرفر.
+   العميل العادي ما بيشوفش الخانة أصلًا، وبعد الحفظ بيشوف السعر الحقيقي. */
+let adminPriceToken='';
+async function initAdminPrice(p){
+ const box=document.getElementById('dpriceBox');if(!box||!p)return;
+ try{
+  if(!window.DAWLY_FIREBASE_CONFIG)await new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='/firebase-config.js';sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)});
+  const [{initializeApp,getApps},{getAuth,onAuthStateChanged}]=await Promise.all([
+   import('https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js'),
+   import('https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js')]);
+  const app=getApps().length?getApps()[0]:initializeApp(window.DAWLY_FIREBASE_CONFIG);
+  const user=await new Promise(res=>{let stop=()=>{};stop=onAuthStateChanged(getAuth(app),u=>{stop();res(u)},()=>res(null))});
+  const admins=['elgoharemahmoud@gmail.com','ahmedelgohare90@gmail.com'];
+  if(!user||!admins.includes(String(user.email||'').toLowerCase()))return;
+  adminPriceToken=await user.getIdToken();
+  const chk=await fetch('/api/admin/product-price',{headers:{authorization:'Bearer '+adminPriceToken},cache:'no-store'});
+  if(!chk.ok)return;
+  const cur=priceInfo(p).base;
+  box.className='adminPrice';box.id='dpriceBox';
+  box.innerHTML='<span>سعر البيع (للمدير بس)</span><input id="adminPriceInput" inputmode="numeric" dir="ltr" placeholder="اكتب السعر" value="'+(cur===null?'':cur)+'"><span>جنيه</span><button type="button" id="adminPriceSave" onclick="saveAdminPrice('+p.id+')">احفظ السعر</button><span class="apMsg" id="adminPriceMsg">'+(cur===null?'العميل شايف: السعر عند الاستفسار':'العميل شايف: '+fmtEGP(cur))+'</span>';
+ }catch(_){/* مش مدير أو مفيش جلسة: الخانة ما تظهرش */}
+}
+window.saveAdminPrice=async id=>{
+ const input=document.getElementById('adminPriceInput'),btn=document.getElementById('adminPriceSave'),msg=document.getElementById('adminPriceMsg');
+ if(!input||!adminPriceToken)return;
+ const raw=input.value.trim().replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/,/g,'');
+ const price=raw===''?null:Number(raw);
+ if(price!==null&&(!isFinite(price)||price<=0)){msg.textContent='اكتب سعر صحيح أكبر من صفر';return}
+ btn.disabled=true;msg.textContent='بيحفظ…';
+ try{
+  const r=await fetch('/api/admin/product-price',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+adminPriceToken},body:JSON.stringify({id:String(id),price})});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok||!d.ok)throw new Error(d.error||('HTTP '+r.status));
+  const p=byId(id);if(p)p.price=d.price===null?'السعر عند الاستفسار':String(d.price);
+  msg.textContent=d.price===null?'اتحفظ ✓ العميل شايف: السعر عند الاستفسار':'اتحفظ ✓ العميل شايف: '+fmtEGP(d.price);
+  toast('اتحفظ السعر ✓');
+ }catch(e){msg.textContent='ما اتحفظش: '+e.message}
+ btn.disabled=false;
+};
 window.shareProduct=async id=>{const p=byId(id);if(!p)return;const url=location.origin+'/product?id='+id;
  try{if(navigator.share){await navigator.share({title:cleanText(p.name),text:cleanText(p.name)+'، الدولي للعدد الأصلية',url});toast('اتشارك المنتج ✓');return}}catch(e){}
  try{await navigator.clipboard.writeText(url);toast('اتنسخ لينك المنتج ✓')}catch(e){toast(url)}};

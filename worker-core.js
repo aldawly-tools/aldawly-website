@@ -2385,7 +2385,8 @@ async function adminEmailFromRequest(request) {
     return { error: "Could not verify the session.", status: 503 };
   }
   if (!PUSH_ADMIN_EMAILS.includes(email)) return { error: "This account is not allowed.", status: 403 };
-  return { email };
+  const google = Array.isArray(user && user.providerUserInfo) && user.providerUserInfo.some(p => p.providerId === "google.com");
+  return { email, trusted: !!(user && (user.emailVerified === true || google)) };
 }
 
 async function sha256Hex(text) {
@@ -6822,6 +6823,47 @@ async function handleAdminProductImage(request, env) {
   }
 }
 
+/* GET/POST /api/admin/product-price — owner only. The storefront product page asks
+   here before it ever shows the price field, and saving re-verifies the same
+   Firebase admin session on the server; hiding the field is never the security.
+   POST body: {id, price} with price a positive number, or null to clear it back
+   to «السعر عند الاستفسار». Only the price field of that one product changes,
+   through the same commit + publish path as a panel save, so the customer sees
+   the real price (and the merchant feed picks it up) right after saving. */
+async function handleAdminProductPrice(request, env, url) {
+  const json = (data, status=200) => new Response(JSON.stringify(data), {status, headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});
+  const auth = await adminEmailFromRequest(request);
+  if (auth.error) return json({error: auth.error}, auth.status || 401);
+  if (!auth.trusted) return json({error:"غير مصرح بهذا الحساب."}, 403);
+  if (request.method === "GET") return json({ok:true, admin:true});
+  if (request.method !== "POST") return json({error:"Method not allowed"}, 405);
+  let body;
+  try { body = await request.json(); } catch (_) { return json({error:"بيانات غير صالحة."}, 400); }
+  const id = String(body && body.id || "").trim();
+  if (!id || id.length > 120) return json({error:"رقم المنتج غير صالح."}, 400);
+  let price = null;
+  if (body.price !== null && body.price !== "" && body.price !== undefined) {
+    price = Number(String(body.price).replace(/[٠-٩]/g, c => "٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/,/g, ""));
+    if (!isFinite(price) || price <= 0 || price > 10000000) return json({error:"اكتب سعر صحيح أكبر من صفر."}, 400);
+    price = Math.round(price);
+  }
+  try {
+    const stored = await readCatalogFromGitHub(env);
+    const target = stored.products.find(item => String(item._docId || item.id) === id || String(item.id) === id);
+    if (!target) return json({error:"المنتج مش موجود."}, 404);
+    target.price = price === null ? "السعر عند الاستفسار" : String(price);
+    target.updatedAt = new Date().toISOString();
+    const products = stored.products.filter(item => item && String(item.name || "").trim());
+    products.sort((a,b) => String(a.name).localeCompare(String(b.name), "ar"));
+    const commit = await commitCatalogFile(env, products, "Set price " + id + ": " + (price === null ? "on request" : price + " EGP"));
+    const result = await publishCatalogSnapshot(env, products, url.origin || url);
+    return json({ok:true, id, price, commitSha:commit.sha, catalogCount:result.catalogCount}, 200);
+  } catch (error) {
+    console.error("Admin product price failed", safeErrorMessage(error));
+    return json({error:"تعذر حفظ السعر: " + safeErrorMessage(error)}, 502);
+  }
+}
+
 async function handleAdminCatalogProduct(request, env, url) {
   const json = (data, status=200) => new Response(JSON.stringify(data), {status, headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});
   if (request.method !== "POST") return json({error:"Method not allowed"},405);
@@ -9042,6 +9084,7 @@ async function serveStore(request, env, ctx) {
     if (url.pathname === "/api/traffic-source") return handleTrafficSource(request, env);
     if (url.pathname === "/api/store-events") return handleStoreEvents(request, env);
     if (url.pathname === "/api/store-events-clear") return handleStoreEventClears(request, env);
+    if (url.pathname === "/api/admin/product-price") return handleAdminProductPrice(request, env, url);
     if (url.pathname === "/api/admin/catalog-product") return handleAdminCatalogProduct(request, env, url);
     if (url.pathname === "/api/admin/catalog-update") return handleAdminCatalogUpdate(request, env, url);
     if (url.pathname === "/api/admin/catalog-backup") return handleAdminCatalogBackup(request, env, url);
