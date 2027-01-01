@@ -4029,23 +4029,7 @@ function sortOrdersDesc(list) {
   });
 }
 
-/* Temporary cleanup: delete only the approved test order DW-99221617. Remove after verification. */
-let testOrderCleanupDone = false;
-async function cleanupApprovedTestOrder() {
-  if (testOrderCleanupDone) return;
-  testOrderCleanupDone = true;
-  const number = "DW-99221617";
-  try {
-    await fetchWithTimeout("/api/admin/order?number=" + encodeURIComponent(number), {
-      method: "DELETE", cache: "no-store",
-      headers: { accept: "application/json", authorization: "Bearer " + await token() }
-    }, 10000);
-  } catch (_) {}
-  try { await deleteDoc(doc(db, "orders", number)); } catch (_) {}
-}
-
 async function loadOrders() {
-  await cleanupApprovedTestOrder();
   state.ordersError = null;
   state.ordersMirrorError = false;
   /* The site's own order log comes first, on its own: the worker writes it the moment the
