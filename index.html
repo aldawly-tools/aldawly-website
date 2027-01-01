@@ -370,7 +370,12 @@ body{color:#fff;background:radial-gradient(900px 500px at 85% -10%,#d7192055,tra
  body .top .act svg{stroke:#fff!important}
 }
 @media(max-width:560px){
- .sheetWrap{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+ .sheetWrap{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+}
+/* فون مش طويل: نشيل شريط صورة الورشة عشان زرار «كمّل التسوق كزائر» يبان كامل فوق الشريط */
+@media(max-width:560px) and (max-height:920px){
+ .lookLeft{display:none}
+ .sheetWrap{padding-top:4px}
 }
 </style>
 <script>(function(){var block=function(e){e.preventDefault();e.stopPropagation();return false};["copy","cut","contextmenu","selectstart","dragstart"].forEach(function(ev){document.addEventListener(ev,block,true);window.addEventListener(ev,block,true)});document.addEventListener("keydown",function(e){var k=(e.key||"").toLowerCase();if((e.ctrlKey||e.metaKey)&&["c","x","a"].indexOf(k)>-1){e.preventDefault();e.stopPropagation()}},true);document.addEventListener("selectionchange",function(){var sel=window.getSelection&&window.getSelection();if(sel&&sel.rangeCount&&!sel.isCollapsed){try{sel.removeAllRanges()}catch(_){}}})})();</script>
