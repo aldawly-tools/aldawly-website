@@ -84,3 +84,7 @@ body.is-scrolling .autoTrack,body.is-scrolling .offerTrack,body.is-scrolling .mt
 @media(max-width:820px){
  .bottomNav{background:rgba(255,255,255,.95)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:0 12px 32px rgba(16,24,32,.15),inset 0 1px 0 #fff!important}
 }
+
+/* navlight3 force: beat injected scroll-bars black container */
+body #bottomNav,body .bottomNav,body .dawly-app-dock{background:rgba(255,255,255,.97)!important;background-color:rgba(255,255,255,.97)!important;border:1px solid rgba(16,24,32,.08)!important;box-shadow:0 18px 40px rgba(16,24,32,.16),inset 0 1px 0 #fff!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body #bottomNav>a:not(.on),body .bottomNav>a:not(.on){background:transparent!important;box-shadow:none!important;color:#63798a!important}
