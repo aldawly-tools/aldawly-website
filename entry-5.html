@@ -421,7 +421,12 @@ body .panel .sub{color:#9aa7ba;text-align:right;font-size:12.5px}
 }
 </style>
 <script>(function(){var block=function(e){e.preventDefault();e.stopPropagation();return false};["copy","cut","contextmenu","selectstart","dragstart"].forEach(function(ev){document.addEventListener(ev,block,true);window.addEventListener(ev,block,true)});document.addEventListener("keydown",function(e){var k=(e.key||"").toLowerCase();if((e.ctrlKey||e.metaKey)&&["c","x","a"].indexOf(k)>-1){e.preventDefault();e.stopPropagation()}},true);document.addEventListener("selectionchange",function(){var sel=window.getSelection&&window.getSelection();if(sel&&sel.rangeCount&&!sel.isCollapsed){try{sel.removeAllRanges()}catch(_){}}})})();</script>
-<link rel="stylesheet" href="/assets/ui-motion.css?v=smooth1"><link rel="stylesheet" href="/assets/polish.css?v=navlight3"></head>
+<link rel="stylesheet" href="/assets/ui-motion.css?v=smooth1"><link rel="stylesheet" href="/assets/polish.css?v=navlight3"><style>
+/* previews: keep the decorative motion layer inside the viewport so phones get no horizontal scroll */
+html,body{max-width:100%;overflow-x:hidden!important}
+.uim-bg{left:0!important;right:0!important;width:100%!important;max-width:100%!important}
+</style>
+</head>
 <body>
 <header class="top"><div class="topin">
 <a class="logo" href="/home.html">الدولي<i>.</i><small>ORIGINAL TOOLS</small></a>
