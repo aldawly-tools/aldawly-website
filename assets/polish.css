@@ -72,3 +72,15 @@ body.is-scrolling .autoTrack,body.is-scrolling .offerTrack,body.is-scrolling .mt
  .mt-aura{display:none}
  .headline h1 em,.secHead h2 em,.heroLightName{animation:none}
 }
+
+/* navlight1: modern light glass bottom nav, no black background, floating */
+.bottomNav{background:rgba(255,255,255,.86)!important;border:1px solid rgba(255,255,255,.9)!important;box-shadow:0 18px 44px rgba(16,24,32,.16),0 2px 10px rgba(16,24,32,.07),inset 0 1px 0 #fff!important;backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);border-radius:28px!important;padding:7px!important;gap:4px!important}
+.bottomNav a{color:#5b6b7a!important;background:transparent!important;border-radius:21px!important;transition:transform .25s cubic-bezier(.34,1.56,.64,1),background .25s,color .25s,box-shadow .25s}
+.bottomNav a:hover{background:rgba(227,6,19,.06)!important;color:#101820!important;transform:translateY(-2px)}
+.bottomNav a.on{background:linear-gradient(140deg,#ff2a35,#e30613 55%,#b30511)!important;color:#fff!important;transform:translateY(-7px);box-shadow:0 14px 28px rgba(227,6,19,.38),inset 0 1px 0 rgba(255,255,255,.45)!important}
+.bottomNav a.on svg{stroke:#fff}
+.bottomNav a:active{transform:scale(.94)}
+.bottomNav a.on:active{transform:translateY(-7px) scale(.96)}
+@media(max-width:820px){
+ .bottomNav{background:rgba(255,255,255,.95)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:0 12px 32px rgba(16,24,32,.15),inset 0 1px 0 #fff!important}
+}
