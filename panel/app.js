@@ -5376,7 +5376,7 @@ function smartBlocks() {
     '<div class="lrow"><span>كملوا وطلبوا</span><b>' + money(ab.orderedVisitors || 0) + '</b><small>زائر</small></div>' +
     '<div class="lrow"><span>سابوا السلة ومشيوا</span><b>' + money(ab.abandonedVisitors || 0) + '</b><small>' +
     (ab.cartVisitors ? Math.round((ab.abandonedVisitors || 0) / ab.cartVisitors * 100) + "%" : "—") + "</small></div>" +
-    '<p class="hint">اللي ساب السلة غالبًا وقف عند السعر أو الشحن. سعر مكتوب ومقدم واضح بيقللوا الرقم ده.</p></div>';
+    '<p class="hint">اللي ساب السلة غالبًا وقف عند السعر أو الشحن. سعر مكتوب ودفع واضح بيقللوا الرقم ده.</p></div>';
 
   const fc = smart.forecast || {};
   const forecastBlock = '<div class="card-block" id="stat-forecast"><h2>توقع بكرة تقريبي</h2>' +
