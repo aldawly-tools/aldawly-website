@@ -1,0 +1,31 @@
+/* Footer idea 5 — red strip, compact, site-wide (footer5) */
+footer.foot.foot5,footer.footer.foot5,footer.site-foot.foot5{
+  margin-top:42px!important;border-radius:22px!important;color:#fff!important;
+  background:#101c26!important;padding:0 0 18px!important;text-align:center!important;
+  overflow:hidden!important;position:relative!important;box-shadow:0 14px 34px #10182022!important;
+  font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif!important;
+}
+.foot5 .footBar{background:#e30613;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.foot5 .bigName{direction:ltr;unicode-bidi:isolate;font-size:24px!important;font-weight:950;letter-spacing:.02em;line-height:1.1;color:#fff!important;background:none!important;-webkit-text-fill-color:#fff!important}
+.foot5 .footBar span{font-size:12px;font-weight:900;color:#fff;white-space:nowrap}
+.foot5>p{color:#c7d6e1!important;font-size:12.5px!important;font-weight:700;line-height:1.65!important;margin:12px auto 0!important;padding:0 16px;max-width:640px}
+.foot5 .footLinks{display:grid!important;grid-template-columns:repeat(3,1fr);gap:6px;padding:0 16px;margin:12px 0 0!important}
+.foot5 .footLinks a{border:1px solid #ffffff2b!important;background:#ffffff10!important;color:#fff!important;text-align:center;text-decoration:none!important;font-size:12px!important;font-weight:900;padding:7px 6px!important;border-radius:999px;line-height:1.4}
+.foot5 .footLinks a:hover{background:#e30613!important;border-color:transparent!important}
+.foot5 .footBtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:0 16px;margin-top:12px}
+.foot5 .footBtns a{text-decoration:none!important;font-weight:900;font-size:13px!important;padding:10px 14px!important;border-radius:999px;line-height:1.4;max-width:100%}
+.foot5 .footBtns .green{background:#16a34a!important;color:#fff!important;border:1px solid transparent}
+.foot5 .footBtns .call{background:#fff!important;color:#16222c!important;border:1px solid #d5dee5}
+.foot5 .numInline{direction:ltr;unicode-bidi:isolate}
+@media(min-width:760px){
+  footer.foot.foot5,footer.footer.foot5,footer.site-foot.foot5{padding-bottom:20px!important}
+  .foot5 .footLinks{grid-template-columns:repeat(5,1fr)}
+  .foot5 .footBar{padding:12px 22px}
+  .foot5>p,.foot5 .footLinks,.foot5 .footBtns{padding-left:22px;padding-right:22px}
+}
+@media(max-width:380px){
+  .foot5 .bigName{font-size:21px!important}
+  .foot5 .footBar span{font-size:11px}
+  .foot5 .footLinks a{font-size:11px!important;padding:7px 3px!important}
+  .foot5 .footBtns a{flex:1 1 100%;text-align:center}
+}

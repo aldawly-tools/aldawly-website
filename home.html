@@ -500,7 +500,7 @@ body{background:linear-gradient(180deg,#fbf7ef,#f4f1ea 46%,#eef4f4)}
 .cartSpacer{height:96px}
 @media(max-width:900px){.stickyCheckout{bottom:calc(92px + env(safe-area-inset-bottom));width:calc(100% - 24px)}.cartSpacer{height:190px}}
 </style>
-</head>
+<link rel="stylesheet" href="/footer-red.css?v=footer5"></head>
 <body oncopy="return false" oncut="return false" oncontextmenu="return false" onselectstart="return false" ondragstart="return false">
 <header class="top"><div class="topin">
 <a class="logo" href="#/">الدولي<i>.</i><small>ORIGINAL TOOLS</small></a>
@@ -649,11 +649,11 @@ function ctlBar(label){return `<div class="ctlBar" role="group" aria-label="ال
 function marquee(){const make=hide=>brands().map(([b])=>{const logo=brandLogo(b);
  return `<a class="mitem" ${hide?'aria-hidden="true" tabindex="-1"':''} aria-label="${esc(brandName(b))}" href="#/products?brand=${encodeURIComponent(b)}">${logo?`<img loading="lazy" decoding="async" src="/assets/products/${logo}.webp" alt="" onerror="this.outerHTML='${esc(brandName(b))}'">`:esc(brandName(b))}<i></i></a>`}).join('');
  return `<div class="marquee autoMove" data-auto aria-label="الماركات المتحركة"><div class="mtrack autoTrackRaw">${make(false)}${make(true)}</div></div>${ctlBar('الماركات')}`}
-function footer(){return `<footer class="foot"><div class="bigName" dir="ltr">ALDAWLY.</div>
+function footer(){return `<footer class="foot foot5"><div class="footBar"><div class="bigName" dir="ltr">ALDAWLY.</div><span>عدد أصلية ومستوردة</span></div>
  <p>الدولي للعدد الأصلية، عدد أصلية ومستوردة من ماركات عالمية.<br>شحن لكل محافظات مصر، والدفع متاح بطرق سهلة ومريحة.<br>واتساب للطلب والاستفسار، والرقم التاني للاتصال.</p>
- <nav class="footLinks"><a href="#/">الرئيسية</a><a href="#/products">المنتجات</a><a href="#/offers">عروض الأسبوع</a><a href="#/brands">الماركات</a><a href="#/account">حسابي</a><a href="#/categories">الأقسام</a><a href="/advisor">الدعم الفني</a><a href="#/contact">تواصل معنا</a><a href="#/about">عن الدولي</a><a href="/install.html">تثبيت التطبيق</a><a href="/door.html">الدخول للإدارة</a><a href="https://www.facebook.com/wurth.tools" target="_blank" rel="noopener">فيسبوك</a><a href="https://youtube.com/@mahmoudwurthgerman" target="_blank" rel="noopener">يوتيوب</a></nav>
- <div class="heroBtns" style="justify-content:center"><a class="btn green" target="_blank" rel="noopener" href="${waLink('أهلاً الدولي، عاوز أستفسر عن منتج')}">واتساب للطلب والاستفسار <span class="numInline">01024787222</span></a>
- <a class="btn" href="tel:+201002878301">اتصال <span class="numInline">01002878301</span></a></div></footer>`}
+ <nav class="footLinks"><a href="#/">الرئيسية</a><a href="#/products">المنتجات</a><a href="#/offers">عروض الأسبوع</a><a href="#/brands">الماركات</a><a href="#/account">حسابي</a><a href="#/categories">الأقسام</a><a href="/advisor">الدعم الفني</a><a href="#/contact">تواصل معنا</a><a href="#/about">عن الدولي</a><a href="/install.html">تثبيت التطبيق</a><a href="/install.html#android">تثبيت أندرويد</a><a href="/install.html#iphone">تثبيت آيفون</a><a href="/door.html">الدخول للإدارة</a><a href="https://www.facebook.com/wurth.tools" target="_blank" rel="noopener">فيسبوك</a><a href="https://youtube.com/@mahmoudwurthgerman" target="_blank" rel="noopener">يوتيوب</a></nav>
+ <div class="footBtns"><a class="btn green" target="_blank" rel="noopener" href="${waLink('أهلاً الدولي، عاوز أستفسر عن منتج')}">واتساب للطلب والاستفسار <span class="numInline">01024787222</span></a>
+ <a class="btn call" href="tel:+201002878301">اتصال <span class="numInline">01002878301</span></a></div></footer>`}
 function syncProductsHash(){const pr=new URLSearchParams();if(curCat)pr.set('cat',curCat);if(curBrand)pr.set('brand',curBrand);if(query)pr.set('q',query);if(sortBy&&sortBy!=='featured')pr.set('sort',sortBy);
  const h='#/products'+(pr.toString()?'?'+pr.toString():'');history.replaceState(null,'',h);lastHash=h}
 window.heroSearch=e=>{e.preventDefault();query=$('#heroQ').value.trim();curCat='';curBrand='';showN=24;syncProductsHash();products();window.scrollTo({top:0})};
