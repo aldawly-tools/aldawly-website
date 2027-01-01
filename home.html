@@ -578,7 +578,8 @@ window.addCart=(e,id,q)=>{if(e){e.preventDefault();e.stopPropagation()}cartChang
  const b=e&&e.currentTarget;if(b&&b.classList.contains('add')){const old=b.textContent;b.textContent='اتضافت ✓';b.classList.add('done');setTimeout(()=>{b.textContent=old;b.classList.remove('done')},1300)}};
 window.setQty=(id,q)=>{cartChanged();if(q<1)delete cart[id];else cart[id]=Math.min(99,q);save();render(false)};
 window.qtyBtn=(id,q)=>{setQty(id,q);if(q<1)toast('اتشال المنتج من السلة')};
-function waLink(text){return 'https://wa.me/'+WA+'?text='+encodeURIComponent(text)}
+function plainWaText(text){return String(text||'').replace(/[\uFFFD\p{Extended_Pictographic}\uFE0F\u200D]/gu,'').replace(/[ \t]{2,}/g,' ').replace(/ +\n/g,'\n').replace(/\n +/g,'\n').trim()}
+function waLink(text){return 'https://wa.me/'+WA+'?text='+encodeURIComponent(plainWaText(text))}
 const PENDING_ORDER_KEY='dawly-pending-order';
 function savePendingOrder(data){try{localStorage.setItem(PENDING_ORDER_KEY,JSON.stringify(data))}catch(e){}}
 function clearPendingOrder(){try{localStorage.removeItem(PENDING_ORDER_KEY)}catch(e){}}
@@ -1152,8 +1153,8 @@ window.proofChosen=input=>{const f=input.files&&input.files[0];if(!f)return;
 function orderText(items,number){const priced=items.map(x=>({q:x.q,c:priceInfo(x.p)})).filter(x=>x.c.now!==null);
  const known=priced.reduce((a,x)=>a+x.c.now*x.q,0);const allPriced=priced.length===items.length;
  const totalLine=allPriced?'الإجمالي: '+fmtEGP(known):(priced.length?'الإجمالي (المسعّرة): '+fmtEGP(known):'الإجمالي: عند الاستفسار');
- return (proofFile?'🧾 صورة تحويل المقدم':(payMethod==='instapay'?'🧾 حوّلت مقدم التأكيد إنستا باي، وإيصال التحويل بالمشاركة على واتساب':'🧾 حوّلت مقدم التأكيد'))+'\n🛒 طلب '+number+'\n'+items.map((x,i)=>(i+1)+') '+cleanText(x.p.name)+(x.p.barcode?' ('+x.p.barcode+')':'')+' ×'+x.q).join('\n')+'\nالدفع: '+PAY[payMethod].name+
- '\n'+totalLine+'\nالمقدم: '+(allPriced?Math.min(300,known):300)+' جنيه\nالاسم: '+customer.name+'\nالهاتف: '+cleanPhone(customer.phone)+'\nالعنوان: '+customer.address}
+ return plainWaText((proofFile?'صورة تحويل المقدم مرفقة':(payMethod==='instapay'?'حوّلت مقدم التأكيد إنستا باي، وإيصال التحويل بالمشاركة على واتساب':'حوّلت مقدم التأكيد'))+'\nطلب '+number+'\n'+items.map((x,i)=>(i+1)+') '+cleanText(x.p.name)+(x.p.barcode?' ('+x.p.barcode+')':'')+' ×'+x.q).join('\n')+'\nالدفع: '+PAY[payMethod].name+
+ '\n'+totalLine+'\nالمقدم: '+(allPriced?Math.min(300,known):300)+' جنيه\nالاسم: '+customer.name+'\nالهاتف: '+cleanPhone(customer.phone)+'\nالعنوان: '+customer.address)}
 function recordOrder(items,number){const priced=items.map(x=>({q:x.q,c:priceInfo(x.p)})).filter(x=>x.c.now!==null);
  const known=priced.reduce((a,x)=>a+x.c.now*x.q,0);const allPriced=priced.length===items.length;
  const body={orderNumber:number,customerName:customer.name,customerPhone:cleanPhone(customer.phone),customerAddress:customer.address,customerGovernorate:'',
