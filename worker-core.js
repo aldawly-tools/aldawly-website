@@ -5869,14 +5869,14 @@ async function handleAdminInsights(request, env) {
       one("SELECT COUNT(*) AS c, COUNT(DISTINCT visitor_id) AS v FROM store_events WHERE event_type='add_to_cart' AND visit_day>=?", from),
       one("SELECT COUNT(*) AS c, COUNT(DISTINCT visitor_id) AS v FROM store_events WHERE event_type IN ('whatsapp_ask','whatsapp_order') AND visit_day>=?", from),
       one("SELECT COUNT(*) AS c FROM web_orders WHERE visit_day>=?", from),
-      all("SELECT event_type AS t, COUNT(*) AS c, COUNT(DISTINCT visitor_id) AS v FROM insight_events WHERE visit_day>=? GROUP BY event_type", from),
-      all("SELECT term, COUNT(*) AS c FROM search_misses WHERE visit_day>=? GROUP BY term ORDER BY c DESC LIMIT 20", from).catch(() => []),
-      all("SELECT event_type AS t, product_name AS p, detail AS d, customer_name AS n, created_at AS at FROM insight_events WHERE visit_day>=? ORDER BY created_at DESC LIMIT 50", from),
-      all("SELECT product_id AS id, COUNT(*) AS views FROM product_views WHERE visit_day>=? GROUP BY product_id ORDER BY views DESC LIMIT 60", from),
-      all("SELECT product_id AS id, product_name AS name, event_type AS t, COUNT(*) AS c FROM store_events WHERE visit_day>=? AND product_id<>'' GROUP BY product_id,event_type", from),
+      all("SELECT event_type AS t, COUNT(*) AS c, COUNT(DISTINCT visitor_id) AS v FROM insight_events WHERE visit_day>=? AND lower(product_name) NOT LIKE '%zzz%' AND lower(product_name) NOT LIKE '%test%' AND lower(detail) NOT LIKE '%zzz%' AND lower(detail) NOT LIKE '%test%' AND lower(customer_name) NOT LIKE '%test%' GROUP BY event_type", from),
+      all("SELECT term, COUNT(*) AS c FROM search_misses WHERE visit_day>=? AND lower(term) NOT LIKE '%zzz%' AND lower(term) NOT LIKE '%test%' AND term NOT LIKE '%تجرب%' GROUP BY term ORDER BY c DESC LIMIT 20", from).catch(() => []),
+      all("SELECT event_type AS t, product_name AS p, detail AS d, customer_name AS n, created_at AS at FROM insight_events WHERE visit_day>=? AND lower(product_name) NOT LIKE '%zzz%' AND lower(product_name) NOT LIKE '%test%' AND lower(detail) NOT LIKE '%zzz%' AND lower(detail) NOT LIKE '%test%' AND lower(customer_name) NOT LIKE '%test%' ORDER BY created_at DESC LIMIT 50", from),
+      all("SELECT product_id AS id, COUNT(*) AS views FROM product_views WHERE visit_day>=? AND lower(product_id) NOT LIKE '%zzz%' AND lower(product_id) NOT LIKE '%test%' GROUP BY product_id ORDER BY views DESC LIMIT 60", from),
+      all("SELECT product_id AS id, product_name AS name, event_type AS t, COUNT(*) AS c FROM store_events WHERE visit_day>=? AND product_id<>'' AND lower(product_id) NOT LIKE '%zzz%' AND lower(product_id) NOT LIKE '%test%' AND lower(product_name) NOT LIKE '%zzz%' AND lower(product_name) NOT LIKE '%test%' GROUP BY product_id,event_type", from),
       all("SELECT visitor_id AS vid, MAX(customer_name) AS name, MAX(customer_phone) AS phone, MAX(created_at) AS lastAt, " +
         "(CASE WHEN SUM(event_type='checkout_step')>0 THEN 4 ELSE 0 END + CASE WHEN SUM(event_type='cart_add')>0 THEN 3 ELSE 0 END + CASE WHEN SUM(event_type='whatsapp_click')>0 THEN 3 ELSE 0 END + MIN(SUM(event_type='product_view'),3)) AS score, " +
-        "GROUP_CONCAT(DISTINCT event_type) AS types, MAX(product_name) AS product FROM insight_events WHERE visit_day>=? GROUP BY visitor_id HAVING SUM(event_type='order_done')=0 ORDER BY score DESC, lastAt DESC LIMIT 60", from)
+        "GROUP_CONCAT(DISTINCT event_type) AS types, MAX(product_name) AS product FROM insight_events WHERE visit_day>=? AND lower(product_name) NOT LIKE '%zzz%' AND lower(product_name) NOT LIKE '%test%' AND lower(customer_name) NOT LIKE '%test%' GROUP BY visitor_id HAVING SUM(event_type='order_done')=0 ORDER BY score DESC, lastAt DESC LIMIT 60", from)
     ]);
     const ev = {}; funnelEv.forEach(r => ev[r.t] = { count: Number(r.c) || 0, visitors: Number(r.v) || 0 });
     const funnel = [
