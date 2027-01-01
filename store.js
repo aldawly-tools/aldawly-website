@@ -1575,10 +1575,10 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     }
     if (count) {
       var depositText = pricing.pricedCount === pricing.itemCount
-        ? money(300)
+        ? money(200)
         : pricing.pricedCount
-          ? money(300)
-          : money(300);
+          ? money(200)
+          : money(200);
       totalBox.innerHTML += '<div class="cart-total-row cart-deposit" style="display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important;gap:12px!important;width:100%!important;direction:rtl!important;padding:7px 0!important"><span>مقدم تأكيد الطلب</span><strong style="white-space:nowrap!important;text-align:left!important;color:#3ddc84!important">' + escapeHtml(depositText) + '</strong></div>' +
         (pricing.pricedCount === pricing.itemCount ? '<div class="cart-total-row cart-remaining" style="display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important;gap:12px!important;width:100%!important;direction:rtl!important;padding:7px 0!important"><span>المتبقي عند الاستلام</span><strong style="white-space:nowrap!important;text-align:left!important">' + escapeHtml(money(Math.max(0, pricing.total - 300))) + '</strong></div>' : '') +
         '<div class="cart-pay-box" style="margin-top:8px;padding:10px 12px;border:1px solid #2a333d;border-radius:10px;line-height:1.8">لتأكيد الطلب حوّل المقدم على:' +
@@ -2644,8 +2644,8 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       : pricing.pricedCount ? "الإجمالي (المسعّرة): " + money(pricing.total)
       : "الإجمالي: عند الاستفسار";
     const depositLine = pricing.pricedCount
-      ? "المقدم: " + money(300)
-      : "المقدم: " + money(300);
+      ? "المقدم: " + money(200)
+      : "المقدم: " + money(200);
     const proofMessage = "🧾 صورة تحويل المقدم";
     const customerMessage = ["الاسم: " + customerName, "الهاتف: " + customerPhone,
       "العنوان: " + customerAddress].join("\n");
@@ -2768,7 +2768,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
   let paymentProofFile = null;
   function showPaymentProofStep() {
     const pricing = cartPricing();
-    const deposit = money(300);
+    const deposit = money(200);
     let box = document.getElementById("paymentProofStep");
     if (!box) {
       box = document.createElement("div");

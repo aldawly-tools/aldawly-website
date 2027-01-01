@@ -81,7 +81,7 @@
   /* ---------- 6) شريط الثقة المتحرك ---------- */
   function trustBar() {
     if ($('.trustBar')) return;
-    var items = ['عدد أصلية ومستوردة', 'شحن لكل محافظات مصر', 'مقدم تأكيد الطلب 300 جنيه والباقي عند الاستلام', 'الدفع إنستاباي وفودافون كاش'];
+    var items = ['عدد أصلية ومستوردة', 'شحن لكل محافظات مصر', 'مقدم تأكيد الطلب 200 جنيه والباقي عند الاستلام', 'الدفع إنستاباي وفودافون كاش'];
     var half = items.map(function (t) { return '<span><i>✦</i> ' + esc(t) + '</span>'; }).join('');
     var bar = document.createElement('div');
     bar.className = 'trustBar';
