@@ -494,7 +494,17 @@ body{background:linear-gradient(180deg,#fbf7ef,#f4f1ea 46%,#eef4f4)}
 @media(max-width:1060px){.dealsGrid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:680px){.dealsGrid{grid-template-columns:1fr}.dealImg{aspect-ratio:1/.9}.dealsHead h2{font-size:36px}.dealCd{width:100%;box-sizing:border-box}.dealCd b{flex:1}.dealName{font-size:21px}}
 </style>
-<link rel="stylesheet" href="/assets/ui-motion.css?v=smooth1"><link rel="stylesheet" href="/assets/polish.css?v=navlight3"></head>
+<link rel="stylesheet" href="/assets/ui-motion.css?v=smooth1"><link rel="stylesheet" href="/assets/polish.css?v=navlight3"><style>
+.payChoices{display:flex;gap:8px;margin:10px 0 0;flex-wrap:wrap}
+.payChoices .pc{flex:1 1 150px;padding:12px 14px;border-radius:16px;border:1.5px solid #ffffff55;background:#ffffff1f;color:#fff;font-family:inherit;font-weight:950;font-size:14px;line-height:1.5}
+.payChoices .pc.on{background:#fff;color:#0d5c40;border-color:#fff;box-shadow:0 8px 20px #00000026}
+.deposit .pcNote{margin:10px 0 0;color:#c9f2dd;font-size:13px;font-weight:750;line-height:1.85}
+.deposit .pcNum{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding:12px 14px;border-radius:16px;background:#ffffff1f;border:1px solid #ffffff3d}
+.deposit .pcNum span{font-size:12.5px;font-weight:850;color:#9fe8c3}
+.deposit .pcNum b{font-size:17px;letter-spacing:.04em}
+.deposit .pcNum .mini{background:#fff;color:#0d5c40;border:0;padding:8px 13px;border-radius:999px;font-weight:950;font-family:inherit;font-size:13px}
+</style>
+</head>
 <body oncopy="return false" oncut="return false" oncontextmenu="return false" onselectstart="return false" ondragstart="return false">
 <header class="top"><div class="topin">
 <a class="logo" href="#/">الدولي<i>.</i><small>ORIGINAL TOOLS</small></a>
@@ -513,7 +523,7 @@ body{background:linear-gradient(180deg,#fbf7ef,#f4f1ea 46%,#eef4f4)}
 <script>
 const WA='201024787222';
 let P=[],curCat='',curBrand='',query='',sortBy='featured',showN=24,heroIdx=0,heroTimer=null,lastHash=null,searchT=null,heroListG=[],heroPaused=false;
-let checkoutStep=1,payMethod='instapay',proofFile=null,proofUrl='',pendingOrder=null;
+let checkoutStep=1,payMethod='instapay',proofFile=null,proofUrl='',pendingOrder=null,payChoice='full';
 let customer=(()=>{try{return JSON.parse(localStorage.getItem('dawly-modern-customer')||'{}')}catch(e){return{}}})();
 if(!customer||typeof customer!=='object'||Array.isArray(customer))customer={};
 let profile=(()=>{try{return JSON.parse(localStorage.getItem('dawly-customer-profile')||'null')}catch(e){return null}})();
@@ -1154,7 +1164,7 @@ window.proofChosen=input=>{const f=input.files&&input.files[0];if(!f)return;
 function orderText(items,number){const priced=items.map(x=>({q:x.q,c:priceInfo(x.p)})).filter(x=>x.c.now!==null);
  const known=priced.reduce((a,x)=>a+x.c.now*x.q,0);const allPriced=priced.length===items.length;
  const totalLine=allPriced?'الإجمالي: '+fmtEGP(known):(priced.length?'الإجمالي (المسعّرة): '+fmtEGP(known):'الإجمالي: عند الاستفسار');
- return plainWaText((proofFile?'صورة التحويل مرفقة':(payMethod==='cod'?'طلب جديد، الدفع عند الاستلام':(payMethod==='instapay'?'حوّلت المبلغ كامل إنستا باي، وإيصال التحويل بالمشاركة على واتساب':'حوّلت المبلغ كامل')))+'\nطلب '+number+'\n'+items.map((x,i)=>(i+1)+') '+cleanText(x.p.name)+(x.p.barcode?' ('+x.p.barcode+')':'')+' ×'+x.q).join('\n')+'\nالدفع: '+PAY[payMethod].name+
+ return plainWaText((proofFile?'صورة التحويل مرفقة':(payMethod==='cod'?'طلب جديد، الدفع عند الاستلام':(payMethod==='instapay'?'حوّلت المبلغ كامل إنستا باي، وإيصال التحويل بالمشاركة على واتساب':'حوّلت المبلغ كامل')))+'\nطلب '+number+'\n'+items.map((x,i)=>(i+1)+') '+cleanText(x.p.name)+(x.p.barcode?' ('+x.p.barcode+')':'')+' ×'+x.q).join('\n')+'\nالدفع: '+(payChoice==='deposit'?'عربون 200 ج على فودافون كاش، والباقي عند الاستلام':PAY[payMethod].name)+
  '\n'+totalLine+'\nالاسم: '+customer.name+'\nالهاتف: '+cleanPhone(customer.phone)+'\nالعنوان: '+customer.address)}
 function recordOrder(items,number){const priced=items.map(x=>({q:x.q,c:priceInfo(x.p)})).filter(x=>x.c.now!==null);
  const known=priced.reduce((a,x)=>a+x.c.now*x.q,0);const allPriced=priced.length===items.length;
@@ -1163,7 +1173,7 @@ function recordOrder(items,number){const priced=items.map(x=>({q:x.q,c:priceInfo
   items:items.map(x=>{const c=priceInfo(x.p);return{name:cleanText(x.p.name),qty:x.q,unitPrice:c.now===null?'عند الاستفسار':fmtEGP(c.now),unitPriceAmount:c.now,
    unitBasePrice:c.base,discountPercent:c.pct,image:imgId(x.p)?location.origin+full(x.p):'',imageId:String(imgId(x.p)||''),code:x.p.barcode||'',brand:x.p.brand||''}}),
   totalText:allPriced?'الإجمالي: '+fmtEGP(known):(priced.length?'الإجمالي (المسعّرة): '+fmtEGP(known):'الإجمالي: عند الاستفسار'),
-  productSubtotal:known,depositAmount:0,paymentMethod:payMethod,totalIsComplete:allPriced,discountAmount:Math.round(items.reduce((a,x)=>{const c=priceInfo(x.p);return a+(c.base&&c.now?Math.max(0,c.base-c.now)*x.q:0)},0)),discountSource:'',autoDiscount:0};
+  productSubtotal:known,depositAmount:payChoice==='deposit'?200:0,paymentMethod:payChoice==='deposit'?'vodafone':payMethod,totalIsComplete:allPriced,discountAmount:Math.round(items.reduce((a,x)=>{const c=priceInfo(x.p);return a+(c.base&&c.now?Math.max(0,c.base-c.now)*x.q:0)},0)),discountSource:'',autoDiscount:0};
  return fetch('/api/order',{method:'POST',keepalive:true,headers:{'content-type':'application/json','accept':'application/json'},body:JSON.stringify(body)})
   .then(r=>r.ok?r.json():null).then(res=>!!(res&&res.ok)).catch(()=>false)}
 function loadImg(src){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=src})}
@@ -1204,6 +1214,15 @@ async function confirmOrderInner(items){
  location.assign(waLink(text))}
 window.clearCartAfterOrder=()=>{cart={};pendingOrder=null;clearPendingOrder();checkoutStep=1;proofFile=null;if(proofUrl)URL.revokeObjectURL(proofUrl);proofUrl='';save();cartPage();reveal();toast('اتمسحت السلة')};
 window.directWaOrder=()=>{const items=cartItems();if(!items.length)return;const text='أهلاً الدولي، عاوز أطلب:\n'+items.map((x,i)=>(i+1)+') '+cleanText(x.p.name)+(x.p.barcode?' ('+x.p.barcode+')':'')+' ×'+x.q).join('\n')+'\nالدفع كامل أو عند الاستلام.';location.assign(waLink(text))};
+function payBlockHtml(){return `<div class="deposit" style="margin:0 0 18px"><small>الدفع</small>
+   <div class="payChoices">
+    <button type="button" class="pc${payChoice==='deposit'?' on':''}" onclick="selectPayChoice('deposit')">عربون 200 ج يثبّت الطلب</button>
+    <button type="button" class="pc${payChoice==='full'?' on':''}" onclick="selectPayChoice('full')">الدفع كامل</button>
+   </div>
+   <p class="pcNote">العربون 200 ج على فودافون كاش، والباقي عند الاستلام. بنأكد معاك السعر النهائي على واتساب قبل تجهيز الطلب.</p>
+   ${payChoice==='deposit'?`<div class="pcNum"><span>فودافون كاش</span><b dir="ltr">${PAY.vodafone.num}</b><button type="button" class="mini" onclick="copyNum('${PAY.vodafone.num}')">انسخ الرقم</button></div>`:''}
+  </div>`}
+window.selectPayChoice=c=>{payChoice=c;if(c==='deposit')payMethod='vodafone';cartPage();reveal()};
 function cartPage(){const items=cartItems();
  if(!items.length)checkoutStep=1;
  if(!customer.name&&profile&&profile.name)customer.name=profile.name;
@@ -1217,7 +1236,7 @@ function cartPage(){const items=cartItems();
    <span class="qty" style="margin-top:10px"><button type="button" onclick="qtyBtn(${p.id},${q-1})" aria-label="قلل">−</button><b>${q}</b><button type="button" onclick="setQty(${p.id},${q+1})" aria-label="زوّد">+</button></span></div>
    <button type="button" class="del" onclick="qtyBtn(${p.id},0)" aria-label="شيل">✕</button></div>`).join('')}</div>
   <div class="sum">${stepsHtml()}<h3>سلة المشتريات</h3><p style="margin:0 0 16px;color:#43535f;font-weight:800;line-height:1.9">${piecesAr(count)} في السلة. الأسعار بتتأكد على واتساب قبل تأكيد الطلب.</p>
-   <div class="deposit" style="margin:0 0 18px"><small>الدفع</small><b>كامل أو عند الاستلام</b><span>اختار اللي يناسبك، والسعر النهائي بيتأكد على واتساب.</span></div>
+   ${payBlockHtml()}
    <button type="button" class="btn red" style="width:100%" onclick="checkoutGo(2)">إتمام الطلب</button>
    <button type="button" class="btn green" style="width:100%;margin-top:11px" onclick="directWaOrder()">اطلب على واتساب على طول</button>
    <a class="btn" style="width:100%;margin-top:11px" href="#/products">كمّل تسوق</a></div></div>`}
@@ -1226,7 +1245,7 @@ function cartPage(){const items=cartItems();
    <div class="field"><label for="custName">الاسم</label><input id="custName" autocomplete="name" aria-describedby="errName" value="${esc(customer.name||'')}" placeholder="اسمك"><span class="fieldError" id="errName">اكتب الاسم</span></div>
    <div class="field"><label for="custPhone">رقم الموبايل</label><input id="custPhone" type="tel" inputmode="tel" autocomplete="tel" aria-describedby="phoneHint errPhone" value="${esc(customer.phone||'')}" placeholder="01xxxxxxxxx"><span class="fieldHint" id="phoneHint">رقم موبايل مصري من 11 رقم يبدأ بـ 01</span><span class="fieldError" id="errPhone">اكتب رقم موبايل صحيح من 11 رقم</span></div>
    <div class="field"><label for="custAddress">العنوان</label><textarea id="custAddress" rows="2" autocomplete="street-address" aria-describedby="errAddress" placeholder="المحافظة - المدينة - الشارع - أقرب علامة">${esc(customer.address||'')}</textarea><span class="fieldError" id="errAddress">اكتب العنوان بالتفصيل</span></div>
-   <div class="deposit" style="margin:0 0 18px"><small>الدفع</small><b>كامل أو عند الاستلام</b><span>اختار اللي يناسبك، والسعر النهائي بيتأكد على واتساب.</span></div>
+   ${payBlockHtml()}
    ${Object.entries(PAY).map(([k,v])=>`<div class="payCard ${payMethod===k?'on':''}">
      <button type="button" style="flex:1;min-width:190px;text-align:start" onclick="selectPay('${k}')"><b>${v.name}</b><br><span class="num">${v.num}</span><br><small style="color:#5c6d7a;font-weight:750">${esc(v.note)}</small></button>
      ${v.num?`<button type="button" class="mini" onclick="copyNum('${v.num}')">انسخ الرقم</button>
