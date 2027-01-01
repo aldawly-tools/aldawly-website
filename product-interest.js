@@ -8,6 +8,7 @@
   var data = null;
 
   function ownerDevice() {
+    if (window.__aldawlyAnalyticsExcluded) return true;
     try {
       if (localStorage.getItem("dawly_hide_my_visits_v1") === "1") return true;
       if (/(?:^|;\s*)dawly_(no_count|owner)=/.test(document.cookie || "")) return true;

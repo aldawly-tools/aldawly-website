@@ -2,6 +2,7 @@
    Sends event type + visitor id + product + signed-in customer name/phone only. No passwords. */
 (function(){
   try{
+    if(window.__aldawlyAnalyticsExcluded)return;
     var vid='';try{vid=localStorage.getItem('aldawly_visitor_id')||'';if(!vid){vid=(crypto.randomUUID?crypto.randomUUID():'v'+Date.now()+Math.random().toString(36).slice(2));localStorage.setItem('aldawly_visitor_id',vid);}}catch(e){}
     if(!vid)return;
     var day=new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Cairo'});

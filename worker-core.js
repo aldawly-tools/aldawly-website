@@ -1578,7 +1578,7 @@ function visitJson(data, status, request) {
 // Counted in the worker, not with a browser script and not with cookies. No IP
 // address is stored: a visitor is a salted SHA-256 of IP + user agent that is
 // re-keyed every Cairo day, so it cannot be traced back or followed across days.
-const PAGEVIEW_BOT_RE = /(bot|crawl|spider|slurp|facebookexternalhit|meta-externalagent|whatsapp|telegram|googlebot|adsbot|yandex|baidu|semrush|ahrefs|mj12|dotbot|petalbot|bytespider|gptbot|chatgpt|claude|perplexity|ccbot|applebot|headless|lighthouse|pingdom|uptime|monitor|preview|curl|wget|python|go-http|java\/|libwww|httpclient|scrapy|node-fetch|axios|postman|insomnia|zgrab|masscan|nmap|bingbot|duckduckbot|amazonbot|storebot|mediapartners|feedfetcher|embedly|pinterest|archive\.org|ia_archiver|w3c_validator|gtmetrix|pagespeed|dataforseo|serpstat|blexbot|diffbot|turnitin|seekport|mojeek|proximic|trendiction)/i;
+const PAGEVIEW_BOT_RE = /(muse|hatch|instinct|playwright|puppeteer|selenium|webdriver|chromedriver|headlesschrome|phantom|electron|prerender|webpagetest|sitespeed|checkly|statuscake|uptimerobot|betteruptime|freshping|bot|crawl|spider|slurp|facebookexternalhit|meta-externalagent|whatsapp|telegram|googlebot|adsbot|yandex|baidu|semrush|ahrefs|mj12|dotbot|petalbot|bytespider|gptbot|chatgpt|claude|perplexity|ccbot|applebot|headless|lighthouse|pingdom|uptime|monitor|preview|curl|wget|python|go-http|java\/|libwww|httpclient|scrapy|node-fetch|axios|postman|insomnia|zgrab|masscan|nmap|bingbot|duckduckbot|amazonbot|storebot|mediapartners|feedfetcher|embedly|pinterest|archive\.org|ia_archiver|w3c_validator|gtmetrix|pagespeed|dataforseo|serpstat|blexbot|diffbot|turnitin|seekport|mojeek|proximic|trendiction)/i;
 const PAGEVIEW_SKIP_RE = /\.(css|js|mjs|json|xml|txt|png|jpe?g|webp|avif|gif|svg|ico|woff2?|ttf|otf|mp4|webm|pdf|zip|map)$/i;
 
 function cairoDayKey(date) {
@@ -1847,6 +1847,102 @@ async function ownerDeviceRequest(request, env) {
   return sig === expected;
 }
 
+
+/* ---- Analytics exclusion: Muse/review + owner/admin are not customers ----
+   One gate for every analytics write. A real Chrome review browser has a normal
+   user-agent, so this also uses the owner/no-count cookies, a valid admin
+   Authorization header, preview/admin/test URL markers (request URL, Referer
+   or the page URL a tracker sends), automation/prefetch headers, Cloudflare
+   verified-bot data, and explicit tracker flags. */
+function analyticsUrlExcluded(raw) {
+  if (!raw) return false;
+  try {
+    const u = new URL(String(raw), "https://aldawly.dpdns.org");
+    const path = String(u.pathname || "").toLowerCase();
+    const q = u.searchParams;
+    if (/(^|\/)(admin|panel)(\/|$|\.html$)/.test(path) || path.indexOf("preview") > -1) return true;
+    if (q.get("admin") === "1" || q.get("preview") === "1" || q.get("test") === "1" ||
+        q.get("muse") === "1" || q.get("monitor") === "1" || q.get("debug") === "1" ||
+        q.get("no_count") === "1" || q.get("analytics") === "off") return true;
+    if (/^(muse|test|monitor|preview|admin|internal)$/i.test(String(q.get("utm_source") || ""))) return true;
+  } catch (_) {}
+  return false;
+}
+function analyticsBodyExcluded(body) {
+  if (!body || typeof body !== "object") return false;
+  if (body.automation === true || body.excludeAnalytics === true || body.analyticsExcluded === true) return true;
+  if (/^(muse|test|monitor|preview|admin|internal)$/i.test(String(body.source || ""))) return true;
+  const text = [body.productName, body.customerName, body.detail, body.term].map(v => String(v || "")).join(" ").toLowerCase();
+  if (text.indexOf("zzz") > -1 || /(^|\s)(test|تجرب)/.test(text)) return true;
+  return analyticsUrlExcluded(body.pageUrl || body.url || body.referrer || body.referer || "");
+}
+async function analyticsExcludedRequest(request, env, body) {
+  try {
+    const ua = String(request.headers.get("user-agent") || "");
+    if (!ua.trim() || PAGEVIEW_BOT_RE.test(ua)) return true;
+    const purpose = String(request.headers.get("sec-purpose") || request.headers.get("purpose") || request.headers.get("x-purpose") || "").toLowerCase();
+    if (purpose.indexOf("prefetch") > -1 || purpose.indexOf("prerender") > -1) return true;
+    if (request.headers.get("x-muse") || request.headers.get("x-analytics-exclude")) return true;
+    const cf = request.cf || {};
+    if (cf.verifiedBotCategory || (cf.botManagement && cf.botManagement.verifiedBot)) return true;
+    if (deviceAsksNotToCount(request)) return true;
+    if (analyticsUrlExcluded(request.url)) return true;
+    if (analyticsUrlExcluded(request.headers.get("referer") || request.headers.get("referrer") || "")) return true;
+    if (analyticsBodyExcluded(body)) return true;
+    if (await ownerDeviceRequest(request, env)) return true;
+    if (String(request.headers.get("Authorization") || "")) {
+      const who = await adminEmailFromRequest(request);
+      if (!who.error) return true;
+    }
+  } catch (_) {}
+  return false;
+}
+/* One-time clean of the rows that are identifiable as test/preview traffic.
+   Visitor ids that only ever produced a zzz/test event are removed from every
+   analytics table; preview/admin pageview paths are removed and the daily
+   rollups rebuilt. Unidentifiable past review visits cannot be separated from
+   customers (no UA/IP is stored), so nothing else is guessed or deleted. */
+let analyticsCleanupDone = false;
+async function cleanupIdentifiableAnalytics(env) {
+  if (analyticsCleanupDone || !env || !env.VISITS_DB) return;
+  analyticsCleanupDone = true;
+  const db = env.VISITS_DB;
+  try {
+    await ensureNumberTables(db);
+    if (await panelMetaGet(db, "analytics_exclude_v1") === "done") return;
+    const run = async sql => { try { await db.prepare(sql).run(); } catch (_) {} };
+    await run("CREATE TABLE IF NOT EXISTS excluded_analytics_visitors (visitor_id TEXT PRIMARY KEY, reason TEXT NOT NULL, created_at TEXT NOT NULL)");
+    const now = new Date().toISOString();
+    const collect = [
+      "SELECT visitor_id FROM insight_events WHERE lower(product_name) LIKE '%zzz%' OR lower(product_name) LIKE '%test%' OR lower(detail) LIKE '%zzz%' OR lower(detail) LIKE '%test%' OR lower(customer_name) LIKE '%test%' OR lower(customer_name) LIKE '%zzz%'",
+      "SELECT visitor_id FROM search_misses WHERE lower(term) LIKE '%zzz%' OR lower(term) LIKE '%test%' OR term LIKE '%تجرب%'",
+      "SELECT visitor_id FROM store_events WHERE lower(product_name) LIKE '%zzz%' OR lower(product_name) LIKE '%test%' OR lower(product_id) LIKE '%zzz%' OR lower(product_id) LIKE '%test%'"
+    ];
+    for (const q of collect) {
+      try {
+        await db.prepare("INSERT OR IGNORE INTO excluded_analytics_visitors (visitor_id, reason, created_at) SELECT DISTINCT visitor_id, 'known-test', ? FROM (" + q + ") WHERE visitor_id <> ''").bind(now).run();
+      } catch (_) {}
+    }
+    for (const table of ["insight_events","search_misses","store_events","product_views","site_visits","traffic_sources","visitor_sessions"]) {
+      await run("DELETE FROM " + table + " WHERE visitor_id IN (SELECT visitor_id FROM excluded_analytics_visitors)");
+    }
+    await run("DELETE FROM insight_events WHERE lower(product_name) LIKE '%zzz%' OR lower(product_name) LIKE '%test%' OR lower(detail) LIKE '%zzz%' OR lower(detail) LIKE '%test%' OR lower(customer_name) LIKE '%test%'");
+    await run("DELETE FROM search_misses WHERE lower(term) LIKE '%zzz%' OR lower(term) LIKE '%test%' OR term LIKE '%تجرب%'");
+    await run("DELETE FROM store_events WHERE lower(product_name) LIKE '%zzz%' OR lower(product_name) LIKE '%test%' OR lower(product_id) LIKE '%zzz%' OR lower(product_id) LIKE '%test%'");
+    await run("DELETE FROM traffic_sources WHERE lower(source) IN ('muse','test','monitor','preview','admin','internal')");
+    await run("DELETE FROM site_pageviews WHERE lower(path) LIKE '%preview%' OR lower(path) LIKE '/admin%' OR lower(path) LIKE '/panel%'");
+    await run("DELETE FROM site_daily");
+    await run("DELETE FROM site_daily_path");
+    await run("DELETE FROM site_daily_geo");
+    await panelMetaSet(db, "site_daily_through", "");
+    await panelCacheClear(db, "numbers:");
+    await panelMetaSet(db, "analytics_exclude_v1", "done");
+  } catch (error) {
+    analyticsCleanupDone = false;
+    console.error("Analytics cleanup failed:", safeErrorMessage(error));
+  }
+}
+
 /* POST /api/admin/owner-device — owner only. Marks this browser as the owner's so none of
    its page views are counted; DELETE removes the mark. */
 async function handleAdminOwnerDevice(request, env) {
@@ -1898,8 +1994,8 @@ function recordPageview(request, env, ctx, url, response) {
     if (cf.verifiedBotCategory) return;
     if (cf.botManagement && cf.botManagement.verifiedBot) return;
     const task = (async () => {
-      /* His own device never lands in the count, signed in from the panel or the store. */
-      if (await ownerDeviceRequest(request, env)) return;
+      /* Muse/review, preview/test and his own/admin device never land in the count. */
+      if (await analyticsExcludedRequest(request, env)) return;
       const day = cairoDayKey(new Date());
       const visitor = await pageviewVisitorKey(day, request, env);
       const db = await ensurePageviewTable(env);
@@ -1934,6 +2030,7 @@ async function handleAdminVisits(request, env) {
   try {
     await ensurePageviewTable(env);
     await ensureNumberTables(db);
+    await cleanupIdentifiableAnalytics(env);
     const today = cairoDayKey(new Date());
     const cacheKey = "numbers:visits:" + today;
     const cached = await panelCacheRead(db, cacheKey);
@@ -5264,14 +5361,7 @@ async function handleVisitCounts(request, env, ctx) {
     let body;
     try { body = await request.json(); }
     catch { return visitJson({ error: "Invalid JSON." }, 400, request); }
-    if (deviceAsksNotToCount(request)) return visitJson({ ok: true, skipped: true }, 200, request);
-    /* A request that carries the owner's own session is never written to the counter,
-       whichever page it came from. */
-    if (await ownerDeviceRequest(request, env)) return visitJson({ ok: true, skipped: true }, 200, request);
-    if (String(request.headers.get("Authorization") || "")) {
-      const who = await adminEmailFromRequest(request);
-      if (!who.error) return visitJson({ ok: true, skipped: true }, 200, request);
-    }
+    if (await analyticsExcludedRequest(request, env, body)) return visitJson({ ok: true, skipped: true }, 200, request);
     const visitorId = String(body.visitorId || "");
     const day = String(body.day || "");
     if (!/^[A-Za-z0-9-]{16,80}$/.test(visitorId) || !validVisitDay(day)) {
@@ -5439,6 +5529,7 @@ async function handleTrafficSource(request, env) {
       let body;
       try { body = await request.json(); }
       catch { return visitJson({ error: "Invalid JSON." }, 400, request); }
+      if (await analyticsExcludedRequest(request, env, body)) return visitJson({ ok: true, skipped: true }, 200, request);
       const visitorId = String(body.visitorId || "");
       const day = String(body.day || "");
       if (!/^[A-Za-z0-9-]{16,80}$/.test(visitorId) || !validVisitDay(day)) {
@@ -5580,6 +5671,7 @@ async function handleStoreEvents(request, env) {
       let body;
       try { body = await request.json(); }
       catch { return visitJson({ error: "Invalid JSON." }, 400, request); }
+      if (await analyticsExcludedRequest(request, env, body)) return visitJson({ ok: true, skipped: true }, 200, request);
       const eventType = String(body.eventType || "");
       /* While the shop is closed nobody can order, so a cart add from a tab that was already
          open is not a real one and is not recorded. Answered 200 so the page never retries. */
@@ -5757,7 +5849,7 @@ async function handleSessionPing(request, env) {
   if (!/^[A-Za-z0-9-]{16,80}$/.test(sessionId) || !/^[A-Za-z0-9-]{16,80}$/.test(visitorId) || !validVisitDay(day)) {
     return visitJson({ error: "Invalid session data." }, 400, request);
   }
-  if (await ownerDeviceRequest(request, env)) return visitJson({ ok: true, skipped: true }, 200, request);
+  if (await analyticsExcludedRequest(request, env, body)) return visitJson({ ok: true, skipped: true }, 200, request);
   const elapsed = Math.max(0, Math.min(14400, Math.round(Number(body.elapsedSec) || 0)));
   const productSec = Math.max(0, Math.min(elapsed + 60, Math.round(Number(body.productSec) || 0)));
   const pages = Math.max(1, Math.min(500, Math.round(Number(body.pages) || 1)));
@@ -5802,7 +5894,7 @@ async function handleSearchMiss(request, env) {
   if (!/^[A-Za-z0-9-]{16,80}$/.test(visitorId) || !validVisitDay(day) || term.length < 2) {
     return visitJson({ error: "Invalid search data." }, 400, request);
   }
-  if (await ownerDeviceRequest(request, env)) return visitJson({ ok: true, skipped: true }, 200, request);
+  if (await analyticsExcludedRequest(request, env, body)) return visitJson({ ok: true, skipped: true }, 200, request);
   try {
     const db = await ensureSmartTables(env);
     const norm = term.toLowerCase().replace(/[إأآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي");
@@ -5838,7 +5930,7 @@ async function handleInsightEvent(request, env) {
   let body; try { body = await request.json(); } catch { return visitJson({ error: "Invalid JSON." }, 400, request); }
   const type = String(body.eventType || ""), visitorId = String(body.visitorId || ""), day = String(body.day || "");
   if (!INSIGHT_TYPES.has(type) || !/^[A-Za-z0-9-]{16,80}$/.test(visitorId) || !validVisitDay(day)) return visitJson({ error: "Invalid event." }, 400, request);
-  if (await ownerDeviceRequest(request, env)) return visitJson({ ok: true, skipped: true }, 200, request);
+  if (await analyticsExcludedRequest(request, env, body)) return visitJson({ ok: true, skipped: true }, 200, request);
   try {
     await ensureInsightTable(env);
     const rows = await env.VISITS_DB.prepare("SELECT COUNT(*) AS c FROM insight_events WHERE visitor_id=? AND visit_day=?").bind(visitorId, day).first();
@@ -5861,6 +5953,7 @@ async function handleAdminInsights(request, env) {
   const db = env.VISITS_DB;
   try {
     await ensureInsightTable(env); await ensureAnalyticsTables(env); await ensureSmartTables(env);
+    await cleanupIdentifiableAnalytics(env);
     const today = new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Cairo" });
     const from = new Date(Date.now() - 29 * 86400000).toLocaleDateString("en-CA", { timeZone: "Africa/Cairo" });
     const all = async (sql, ...b) => (await db.prepare(sql).bind(...b).all()).results || [];
@@ -5946,6 +6039,7 @@ async function handleAdminSmartNumbers(request, env) {
     await ensureNumberTables(db);
     await ensureAnalyticsTables(env);
     await ensureSmartTables(env);
+    await cleanupIdentifiableAnalytics(env);
     const today = cairoDayKey(new Date());
     const cacheKey = "numbers:smart3:" + today;
     const cached = await panelCacheRead(db, cacheKey);
@@ -6286,11 +6380,10 @@ async function handleProductViewCount(request, env) {
       const origin = request.headers.get("Origin") || "";
       const self = new URL(request.url).origin;
       if (origin && origin !== self) return visitJson({ error: "Forbidden" }, 403, request);
-      /* His own device does not add to a product's view count either. */
-      if (await ownerDeviceRequest(request, env)) return visitJson({ ok: true, skipped: true }, 200, request);
       let body;
       try { body = await request.json(); }
       catch { return visitJson({ error: "Invalid JSON." }, 400, request); }
+      if (await analyticsExcludedRequest(request, env, body)) return visitJson({ ok: true, skipped: true }, 200, request);
       const visitorId = String(body.visitorId || "");
       const productId = String(body.productId || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 80);
       if (!/^[A-Za-z0-9-]{16,80}$/.test(visitorId) || !/^[A-Za-z0-9_-]{1,80}$/.test(productId)) {

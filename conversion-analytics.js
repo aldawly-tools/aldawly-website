@@ -4,6 +4,7 @@ import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/
 
 (async function initConversionTracking(){
   try{
+    if(window.__aldawlyAnalyticsExcluded)return;
     if(!window.DAWLY_FIREBASE_CONFIG)return;
     const app=getApps().length?getApps()[0]:initializeApp(window.DAWLY_FIREBASE_CONFIG);
     const auth=getAuth(app);

@@ -15,7 +15,7 @@
   /* «متحسبش زياراتى»: علامة على الجهاز نفسه بيكتبها المفتاح اللي في لوحة الأرقام. الجهاز اللي
      عليها ما بيسجلش زيارة، حتى لو مش مسجل دخول بلوحة الإدارة. */
   let selfHidden = false;
-  try { selfHidden = localStorage.getItem("dawly_hide_my_visits_v1") === "1"; } catch (error) {}
+  try { selfHidden = window.__aldawlyAnalyticsExcluded === true || localStorage.getItem("dawly_hide_my_visits_v1") === "1"; } catch (error) {}
 
   // Check the persisted Firebase login before recording the page view.
   let isAdmin = false;

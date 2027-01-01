@@ -4,6 +4,7 @@ import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/
 
 (async function trackStoreTraffic(){
  try {
+  if(window.__aldawlyAnalyticsExcluded)return;
   /* The device mark from الأرقام: this phone or laptop is his, so nothing it opens is counted. */
   try { if(localStorage.getItem("dawly_hide_my_visits_v1")==="1")return; } catch(error) {}
   if(!window.DAWLY_FIREBASE_CONFIG)return;

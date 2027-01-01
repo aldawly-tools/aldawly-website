@@ -3,6 +3,7 @@
    جهاز صاحب المحل (علامة «متحسبش زياراتى» أو كوكي المالك) ما بيتبعتلوش حاجة. */
 (function () {
   try {
+    if (window.__aldawlyAnalyticsExcluded) return;
     if (localStorage.getItem("dawly_hide_my_visits_v1") === "1") return;
     if (/(?:^|;\s*)dawly_(no_count|owner)=/.test(document.cookie || "")) return;
   } catch (e) { return; }

@@ -1627,7 +1627,7 @@ html,body{overflow-x:hidden!important;max-width:100%}
  },450);
 })();
 </script>
-<script src="/session-analytics.js?v=smart2" defer></script><script src="/customer-assistant.js?v=floatfix1" defer></script><script src="/scroll-bars.js?v=navlight3" defer></script><script src="/site-extras.js?v=review1" defer></script><script src="/product-interest.js?v=interest1" defer></script><script>(function(){try{if(!("serviceWorker" in navigator))return;var hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.register("/service-worker.js",{updateViaCache:"none"}).then(function(reg){return reg.update();}).catch(function(){});if(hadController){navigator.serviceWorker.addEventListener("controllerchange",function(){try{if(sessionStorage.getItem("aldawly-sw-reloaded")==="1")return;sessionStorage.setItem("aldawly-sw-reloaded","1");}catch(_){}location.reload();});}}catch(_){}})();</script><style id="aldawly-clean-shape">
+<script src="/analytics-guard.js?v=exclude1"></script><script src="/session-analytics.js?v=exclude1" defer></script><script src="/customer-assistant.js?v=floatfix1" defer></script><script src="/scroll-bars.js?v=navlight3" defer></script><script src="/site-extras.js?v=review1" defer></script><script src="/product-interest.js?v=exclude1" defer></script><script>(function(){try{if(!("serviceWorker" in navigator))return;var hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.register("/service-worker.js",{updateViaCache:"none"}).then(function(reg){return reg.update();}).catch(function(){});if(hadController){navigator.serviceWorker.addEventListener("controllerchange",function(){try{if(sessionStorage.getItem("aldawly-sw-reloaded")==="1")return;sessionStorage.setItem("aldawly-sw-reloaded","1");}catch(_){}location.reload();});}}catch(_){}})();</script><style id="aldawly-clean-shape">
 /* Clean shape only: bigger product images, lighter colours, wider spacing,
    clearer section titles, uniform cart/WhatsApp buttons. No new elements. */
 body{background:linear-gradient(180deg,#fdfcfa,#f7f5f1 46%,#f2f6f6)}
@@ -2282,7 +2282,7 @@ stats.setup=Math.round(((w.performance&&w.performance.now?w.performance.now():Da
 }catch(err){try{var all=document.querySelectorAll('[style*="opacity"]');for(var i=0;i<all.length;i++){if(all[i].style.opacity==='0')all[i].style.opacity=''}}catch(e2){}
  try{window.__MT_ERR=String(err&&err.message||err)}catch(e3){}}
 })();
-</script><script src="/assets/insights-track.js?v=insights2" defer></script><script src="/motion.js?v=motion1" defer></script><script src="/assets/ui-motion.js?v=uim2" defer></script><script id="smooth-scroll">/* smooth1 */
+</script><script src="/assets/insights-track.js?v=exclude1" defer></script><script src="/motion.js?v=motion1" defer></script><script src="/assets/ui-motion.js?v=uim2" defer></script><script id="smooth-scroll">/* smooth1 */
 (function(){var t;addEventListener('scroll',function(){document.body.classList.add('is-scrolling');clearTimeout(t);t=setTimeout(function(){document.body.classList.remove('is-scrolling')},160)},{passive:true});
 if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){e.target.classList.toggle('offscreen',!e.isIntersecting)})},{rootMargin:'80px'});var scan=function(){document.querySelectorAll('.autoMove,.marquee').forEach(function(el){if(!el.dataset.smooth){el.dataset.smooth=1;io.observe(el)}})};scan();var mt;new MutationObserver(function(){clearTimeout(mt);mt=setTimeout(scan,300)}).observe(document.body,{childList:true});}})();
 </script>
