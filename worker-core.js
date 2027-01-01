@@ -2364,6 +2364,7 @@ async function adminEmailFromRequest(request) {
   const match = String(request.headers.get("Authorization") || "").match(/^Bearer (.+)$/);
   if (!match) return { error: "Sign in first.", status: 401 };
   let email = "";
+  let user = null;
   try {
     // Firebase verifies its own ID tokens through the Identity Toolkit lookup.
     // The public web API key is the one the page itself signs in with, so it always matches.
@@ -2379,7 +2380,7 @@ async function adminEmailFromRequest(request) {
       return { error: "Invalid session.", status: 401 };
     }
     const data = await info.json();
-    const user = data && data.users && data.users[0];
+    user = data && data.users && data.users[0];
     email = String(user && user.email || "").toLowerCase();
   } catch (_) {
     return { error: "Could not verify the session.", status: 503 };
