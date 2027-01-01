@@ -1030,9 +1030,20 @@ async function initAdminPrice(p){
    import('https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js'),
    import('https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js')]);
   const app=getApps().length?getApps()[0]:initializeApp(window.DAWLY_FIREBASE_CONFIG);
-  const user=await new Promise(res=>{let stop=()=>{};stop=onAuthStateChanged(getAuth(app),u=>{stop();res(u)},()=>res(null))});
+  const auth=getAuth(app);
+  /* أول حدث ممكن ييجي فاضي قبل ما Firebase يرجّع جلسة الإدارة المحفوظة،
+     فبنستنى authStateReady وبنفضل سامعين لو الدخول حصل في تبويب تاني. */
+  try{await auth.authStateReady()}catch(_){}
+  const user=await new Promise(res=>{let done=false;const finish=u=>{if(done)return;done=true;res(u)};
+   onAuthStateChanged(auth,u=>{if(u)finish(u)},()=>finish(null));
+   setTimeout(()=>finish(auth.currentUser),6000)});
   const admins=['elgoharemahmoud@gmail.com','ahmedelgohare90@gmail.com'];
-  if(!user||!admins.includes(String(user.email||'').toLowerCase()))return;
+  if(!user||!admins.includes(String(user.email||'').toLowerCase())){
+   if(new URLSearchParams(location.search).get('admin')==='1'){
+    box.className='adminPrice';box.innerHTML='<span>خانة السعر للمدير بس</span><a href="/admin.html" style="font-weight:900;color:#c8102e">سجل دخول الإدارة الأول</a><span class="apMsg">وبعد الدخول ارجع للينك ده وهتلاقي خانة السعر هنا</span>';
+   }
+   return;
+  }
   adminPriceToken=await user.getIdToken();
   const chk=await fetch('/api/admin/product-price',{headers:{authorization:'Bearer '+adminPriceToken},cache:'no-store'});
   if(!chk.ok)return;
