@@ -2,8 +2,8 @@
 (function(){
 "use strict";
 var PAY={
- instapay:{label:"InstaPay",ar:"إنستا باي",num:"01024787222",link:"https://ipn.eg/S/ycnae3087/instapay/3ZGhaU",acct:"ycnae3087@instapay"},
- vodafone:{label:"Vodafone Cash",ar:"فودافون كاش",num:"01024097414",link:"https://vf.eg/vfcash?id=mt&qrId=Jv7yf5",acct:"01024097414"}
+ instapay:{label:"InstaPay",ar:"إنستا باي",num:"01024097414",link:"https://ipn.eg/S/ycnae3087/instapay/3ZGhaU",acct:"ycnae3087@instapay"},
+ vodafone:{label:"Vodafone Cash",ar:"فودافون كاش",num:"01024787222",link:"https://vf.eg/vfcash?id=mt&qrId=Jv7yf5",acct:"01024787222"}
 };
 var lang="ar";try{lang=(localStorage.getItem("dawly_site_lang")||localStorage.getItem("dawly_cart_lang"))==="en"?"en":"ar"}catch(e){}
 var T={

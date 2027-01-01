@@ -1009,8 +1009,8 @@ function favorites(){const list=P.filter(p=>favs.has(p.id));
  <section class="pgrid">${list.length?list.map(pcard).join(''):'<div class="empty"><b>المفضلة فاضية</b><a href="#/products">شوف المنتجات واحفظ اللي يعجبك</a></div>'}</section>${footer()}`}
 
 const PAY={
- instapay:{name:'إنستا باي',num:'01024787222',link:'https://ipn.eg/S/ycnae3087/instapay/3ZGhaU',note:'ycnae3087@instapay'},
- vodafone:{name:'فودافون كاش',num:'01024097414',link:'https://vf.eg/vfcash?id=mt&qrId=Jv7yf5',note:'حوّل على الرقم ده'}
+ instapay:{name:'إنستا باي',num:'01024097414',link:'https://ipn.eg/S/ycnae3087/instapay/3ZGhaU',note:'ycnae3087@instapay'},
+ vodafone:{name:'فودافون كاش',num:'01024787222',link:'https://vf.eg/vfcash?id=mt&qrId=Jv7yf5',note:'حوّل على الرقم ده'}
 };
 const cartItems=()=>Object.entries(cart).map(([id,q])=>({p:byId(id),q})).filter(x=>x.p);
 function stepsHtml(){return `<div class="steps"><span class="${checkoutStep===1?'on':''}">1 · المنتجات</span><span class="${checkoutStep===2?'on':''}">2 · بياناتك</span><span class="${checkoutStep===3?'on':''}">3 · الدفع</span></div>`}
