@@ -1878,6 +1878,7 @@ function analyticsBodyExcluded(body) {
 }
 async function analyticsExcludedRequest(request, env, body) {
   try {
+    if (!analyticsCleanupDone) await cleanupIdentifiableAnalytics(env);
     const ua = String(request.headers.get("user-agent") || "");
     if (!ua.trim() || PAGEVIEW_BOT_RE.test(ua)) return true;
     const purpose = String(request.headers.get("sec-purpose") || request.headers.get("purpose") || request.headers.get("x-purpose") || "").toLowerCase();
