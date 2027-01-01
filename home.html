@@ -494,44 +494,7 @@ body{background:linear-gradient(180deg,#fbf7ef,#f4f1ea 46%,#eef4f4)}
 @media(max-width:1060px){.dealsGrid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:680px){.dealsGrid{grid-template-columns:1fr}.dealImg{aspect-ratio:1/.9}.dealsHead h2{font-size:36px}.dealCd{width:100%;box-sizing:border-box}.dealCd b{flex:1}.dealName{font-size:21px}}
 </style>
-<link rel="stylesheet" href="/assets/ui-motion.css?v=smooth1"><link rel="stylesheet" href="/assets/polish.css?v=navlight3"><style>
-/* cart: dark like the rest of the store, and no prices */
-body.cartDark{background:linear-gradient(180deg,#0b0d10,#0e1218 55%,#0b0d10)!important;color:#eef1f4}
-body.cartDark #app,body.cartDark h1,body.cartDark h1 em{color:#fff!important}
-body.cartDark .kicker{background:#171c24!important;border-color:#ffffff1f!important;color:#eef1f4!important}
-body.cartDark .sub{color:#9aa7ba!important}
-body.cartDark .cartItem,body.cartDark .sum{background:#12161d!important;border-color:#ffffff1a!important;box-shadow:0 18px 40px #00000066!important;color:#eef1f4!important}
-body.cartDark .cartItem h3,body.cartDark .sum h3{color:#fff!important}
-body.cartDark .cartItem p,body.cartDark .sum p{color:#9aa7ba!important}
-body.cartDark .cartItem .thumb{background:#171c24!important}
-body.cartDark .qty{background:#171c24!important;border-color:#ffffff1f!important}
-body.cartDark .qty button{background:#222933!important;color:#fff!important}
-body.cartDark .qty b{color:#fff!important}
-body.cartDark .del{background:#2a1216!important;border-color:#ff2a3255!important;color:#ff5a61!important}
-body.cartDark .steps span{background:#171c24!important;color:#9aa7ba!important;border:1px solid #ffffff14!important}
-body.cartDark .steps span.on{background:linear-gradient(90deg,#e30613,#b00510)!important;color:#fff!important;border-color:transparent!important}
-body.cartDark .field label{color:#9aa7ba!important}
-body.cartDark .field input,body.cartDark .field textarea{background:#0f1319!important;border-color:#ffffff24!important;color:#fff!important}
-body.cartDark .field input::placeholder,body.cartDark .field textarea::placeholder{color:#6b7787!important}
-body.cartDark .btn{background:#171c24!important;color:#eef1f4!important;border-color:#ffffff1f!important}
-body.cartDark .btn.red{background:linear-gradient(135deg,#e30613,#b00510)!important;color:#fff!important;border-color:transparent!important}
-body.cartDark .btn.green{background:linear-gradient(135deg,#128a5a,#0b6b45)!important;color:#fff!important;border-color:transparent!important}
-body.cartDark .payCard{background:#12161d!important;border-color:#ffffff1a!important;color:#eef1f4!important}
-body.cartDark .payCard b{color:#fff!important}
-body.cartDark .payCard small,body.cartDark .payCard .num{color:#9aa7ba!important}
-body.cartDark .payCard .mini{background:#222933!important;color:#eef1f4!important}
-body.cartDark .payCard.on{border-color:#e30613!important;box-shadow:0 0 0 3px #e3061322!important}
-body.cartDark .proofBox{background:#0f1319!important;border-color:#ffffff2b!important;color:#9aa7ba!important}
-body.cartDark .shareStep{background:#12161d!important;border-color:#ffffff1a!important;color:#eef1f4!important}
-body.cartDark .shareStep b{color:#fff!important}
-body.cartDark .shareStep small{color:#9aa7ba!important}
-body.cartDark .shareTitle,body.cartDark .shareSub{color:#eef1f4!important}
-body.cartDark .orderNote{color:#9aa7ba!important}
-body.cartDark .empty{background:#12161d!important;border-color:#ffffff1a!important;color:#eef1f4!important}
-body.cartDark .empty b{color:#fff!important}
-body.cartDark .toast{background:#171c24!important;color:#fff!important}
-</style>
-</head>
+<link rel="stylesheet" href="/assets/ui-motion.css?v=smooth1"><link rel="stylesheet" href="/assets/polish.css?v=navlight3"></head>
 <body oncopy="return false" oncut="return false" oncontextmenu="return false" onselectstart="return false" ondragstart="return false">
 <header class="top"><div class="topin">
 <a class="logo" href="#/">الدولي<i>.</i><small>ORIGINAL TOOLS</small></a>
@@ -1354,7 +1317,6 @@ function render(scroll=true){closeQuick();const rawHash=location.hash||'#/';
  const[page,argRaw]=pathPart.split('/');let arg=argRaw||'';
  try{arg=decodeURIComponent(arg)}catch(e){}
  const params=new URLSearchParams(queryPart||'');
- document.body.classList.toggle('cartDark', page==='cart');
  if(page==='products'){if(rawHash!==lastHash){curCat=resolveCat(params.get('cat')||'');curBrand=resolveBrand(params.get('brand')||'');query=params.get('q')||'';sortBy=['name','new'].includes(params.get('sort'))?params.get('sort'):'featured';showN=24}products()}
  else if(page==='product')product(arg);
  else if(page==='offers')offersPage();
