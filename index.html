@@ -359,6 +359,19 @@ body{color:#fff;background:radial-gradient(900px 500px at 85% -10%,#d7192055,tra
  .sheetWrap .panel .social a{height:40px}
  .guestBig{height:40px}
 }
+
+/* ===== إصلاح الفون: الهيدر والشريط السفلي داكنين زي الصفحة، والكارت مش بيتغطى ===== */
+@media(max-width:820px){
+ body .top{background:#0b0d12f2!important;border-bottom:1px solid #ffffff1f!important;box-shadow:0 10px 30px #00000059!important}
+ body .top .logo{color:#fff!important}
+ body .top .logo small{color:#c9d1de!important}
+ body .top .nav a{color:#dbe3ef!important}
+ body .top .act{background:#ffffff12!important;border-color:#ffffff2b!important}
+ body .top .act svg{stroke:#fff!important}
+}
+@media(max-width:560px){
+ .sheetWrap{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+}
 </style>
 <script>(function(){var block=function(e){e.preventDefault();e.stopPropagation();return false};["copy","cut","contextmenu","selectstart","dragstart"].forEach(function(ev){document.addEventListener(ev,block,true);window.addEventListener(ev,block,true)});document.addEventListener("keydown",function(e){var k=(e.key||"").toLowerCase();if((e.ctrlKey||e.metaKey)&&["c","x","a"].indexOf(k)>-1){e.preventDefault();e.stopPropagation()}},true);document.addEventListener("selectionchange",function(){var sel=window.getSelection&&window.getSelection();if(sel&&sel.rangeCount&&!sel.isCollapsed){try{sel.removeAllRanges()}catch(_){}}})})();</script>
 <link rel="stylesheet" href="/assets/ui-motion.css?v=smooth1"><link rel="stylesheet" href="/assets/polish.css?v=navlight3"></head>
