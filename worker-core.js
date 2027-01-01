@@ -6835,7 +6835,10 @@ async function handleAdminProductPrice(request, env, url) {
   const json = (data, status=200) => new Response(JSON.stringify(data), {status, headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});
   const auth = await adminEmailFromRequest(request);
   if (auth.error) return json({error: auth.error}, auth.status || 401);
-  if (!auth.trusted) return json({error:"غير مصرح بهذا الحساب."}, 403);
+  /* A valid Firebase token for one of the two allow-listed admin emails is the
+     same authorization the panel itself uses. Requiring emailVerified here made
+     a signed-in owner look signed out on the product page when his password
+     account had not been marked verified. */
   if (request.method === "GET") return json({ok:true, admin:true});
   if (request.method !== "POST") return json({error:"Method not allowed"}, 405);
   let body;

@@ -1021,46 +1021,74 @@ function product(id){const p=byId(id);if(!p){app.innerHTML='<div class="empty"><
 /* خانة إضافة السعر للمدير بس: بتظهر مكان «السعر عند الاستفسار» على صفحة المنتج
    بعد ما السيرفر يتحقق من جلسة إدارة Firebase، والحفظ بيتحقق تاني على السيرفر.
    العميل العادي ما بيشوفش الخانة أصلًا، وبعد الحفظ بيشوف السعر الحقيقي. */
-let adminPriceToken='';
+let adminPriceUser=null,adminPriceUnsubscribe=null,adminPriceGeneration=0;
+async function adminPriceFetch(path,options={}){
+ if(!adminPriceUser)throw new Error('سجل دخول الإدارة الأول');
+ const send=async force=>{
+  const token=await adminPriceUser.getIdToken(!!force);
+  return fetch(path,{...options,headers:{...(options.headers||{}),authorization:'Bearer '+token},cache:'no-store'});
+ };
+ let response=await send(false);
+ if(response.status===401)response=await send(true);
+ return response;
+}
 async function initAdminPrice(p){
+ const generation=++adminPriceGeneration;
+ if(adminPriceUnsubscribe){try{adminPriceUnsubscribe()}catch(_){}adminPriceUnsubscribe=null}
  const box=document.getElementById('dpriceBox');if(!box||!p)return;
+ const showLogin=()=>{
+  if(generation!==adminPriceGeneration||!document.body.contains(box))return;
+  if(new URLSearchParams(location.search).get('admin')==='1'){
+   box.className='adminPrice';box.innerHTML='<span>خانة السعر للمدير بس</span><a href="/admin.html" style="font-weight:900;color:#c8102e">سجل دخول الإدارة الأول</a><span class="apMsg">وبعد الدخول ارجع للينك ده وهتلاقي خانة السعر هنا</span>';
+  }
+ };
+ const showError=message=>{
+  if(generation!==adminPriceGeneration||!document.body.contains(box))return;
+  box.className='adminPrice';box.innerHTML='<span>خانة السعر للمدير بس</span><span class="apMsg">'+esc(message)+'</span><button type="button" onclick="location.reload()">حاول تاني</button>';
+ };
  try{
   if(!window.DAWLY_FIREBASE_CONFIG)await new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='/firebase-config.js';sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)});
-  const [{initializeApp,getApps},{getAuth,onAuthStateChanged}]=await Promise.all([
+  const [{initializeApp,getApps},{getAuth,onAuthStateChanged,setPersistence,browserLocalPersistence}]=await Promise.all([
    import('https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js'),
    import('https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js')]);
-  const app=getApps().length?getApps()[0]:initializeApp(window.DAWLY_FIREBASE_CONFIG);
+  /* لوحة الإدارة بتحفظ جلستها في تطبيق Firebase اسمه aldawly-panel.
+     لازم صفحة المنتج تقرأ نفس التطبيق، مش التطبيق الافتراضي، وإلا المدير
+     يبان مسجل في اللوحة ومش مسجل هنا. */
+  const app=getApps().find(entry=>entry.name==='aldawly-panel')||initializeApp(window.DAWLY_FIREBASE_CONFIG,'aldawly-panel');
   const auth=getAuth(app);
-  /* أول حدث ممكن ييجي فاضي قبل ما Firebase يرجّع جلسة الإدارة المحفوظة،
-     فبنستنى authStateReady وبنفضل سامعين لو الدخول حصل في تبويب تاني. */
+  try{await setPersistence(auth,browserLocalPersistence)}catch(_){}
   try{await auth.authStateReady()}catch(_){}
-  const user=await new Promise(res=>{let done=false;const finish=u=>{if(done)return;done=true;res(u)};
-   onAuthStateChanged(auth,u=>{if(u)finish(u)},()=>finish(null));
-   setTimeout(()=>finish(auth.currentUser),6000)});
   const admins=['elgoharemahmoud@gmail.com','ahmedelgohare90@gmail.com'];
-  if(!user||!admins.includes(String(user.email||'').toLowerCase())){
-   if(new URLSearchParams(location.search).get('admin')==='1'){
-    box.className='adminPrice';box.innerHTML='<span>خانة السعر للمدير بس</span><a href="/admin.html" style="font-weight:900;color:#c8102e">سجل دخول الإدارة الأول</a><span class="apMsg">وبعد الدخول ارجع للينك ده وهتلاقي خانة السعر هنا</span>';
-   }
-   return;
-  }
-  adminPriceToken=await user.getIdToken();
-  const chk=await fetch('/api/admin/product-price',{headers:{authorization:'Bearer '+adminPriceToken},cache:'no-store'});
-  if(!chk.ok)return;
-  const cur=priceInfo(p).base;
-  box.className='adminPrice';box.id='dpriceBox';
-  box.innerHTML='<span>سعر البيع (للمدير بس)</span><input id="adminPriceInput" inputmode="numeric" dir="ltr" placeholder="اكتب السعر" value="'+(cur===null?'':cur)+'"><span>جنيه</span><button type="button" id="adminPriceSave" onclick="saveAdminPrice('+p.id+')">احفظ السعر</button><span class="apMsg" id="adminPriceMsg">'+(cur===null?'العميل شايف: السعر عند الاستفسار':'العميل شايف: '+fmtEGP(cur))+'</span>';
- }catch(_){/* مش مدير أو مفيش جلسة: الخانة ما تظهرش */}
+  const renderForUser=async user=>{
+   if(generation!==adminPriceGeneration||!document.body.contains(box))return;
+   if(!user||!admins.includes(String(user.email||'').toLowerCase())){adminPriceUser=null;showLogin();return}
+   adminPriceUser=user;
+   try{
+    const chk=await adminPriceFetch('/api/admin/product-price');
+    const data=await chk.json().catch(()=>({}));
+    if(generation!==adminPriceGeneration||!document.body.contains(box))return;
+    if(!chk.ok||!data.ok){showError('جلسة الإدارة موجودة، بس السيرفر رفض خانة السعر: '+(data.error||('HTTP '+chk.status)));return}
+    const cur=priceInfo(p).base;
+    box.className='adminPrice';box.id='dpriceBox';
+    box.innerHTML='<span>سعر البيع (للمدير بس)</span><input id="adminPriceInput" inputmode="numeric" dir="ltr" placeholder="اكتب السعر" value="'+(cur===null?'':cur)+'"><span>جنيه</span><button type="button" id="adminPriceSave" onclick="saveAdminPrice('+p.id+')">احفظ السعر</button><span class="apMsg" id="adminPriceMsg">'+(cur===null?'العميل شايف: السعر عند الاستفسار':'العميل شايف: '+fmtEGP(cur))+'</span>';
+   }catch(error){showError('تعذر التأكد من جلسة الإدارة: '+(error&&error.message||error))}
+  };
+  adminPriceUnsubscribe=onAuthStateChanged(auth,user=>{renderForUser(user)},error=>showError('تعذر قراءة جلسة الإدارة: '+(error&&error.message||error)));
+  if(auth.currentUser)renderForUser(auth.currentUser);else showLogin();
+ }catch(error){
+  if(new URLSearchParams(location.search).get('admin')==='1')showError('تعذر تحميل جلسة الإدارة: '+(error&&error.message||error));
+ }
 }
 window.saveAdminPrice=async id=>{
  const input=document.getElementById('adminPriceInput'),btn=document.getElementById('adminPriceSave'),msg=document.getElementById('adminPriceMsg');
- if(!input||!adminPriceToken)return;
+ if(!input||!btn||!msg)return;
+ if(!adminPriceUser){msg.textContent='سجل دخول الإدارة الأول';return}
  const raw=input.value.trim().replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/,/g,'');
  const price=raw===''?null:Number(raw);
  if(price!==null&&(!isFinite(price)||price<=0)){msg.textContent='اكتب سعر صحيح أكبر من صفر';return}
  btn.disabled=true;msg.textContent='بيحفظ…';
  try{
-  const r=await fetch('/api/admin/product-price',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+adminPriceToken},body:JSON.stringify({id:String(id),price})});
+  const r=await adminPriceFetch('/api/admin/product-price',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:String(id),price})});
   const d=await r.json().catch(()=>({}));
   if(!r.ok||!d.ok)throw new Error(d.error||('HTTP '+r.status));
   const p=byId(id);if(p)p.price=d.price===null?'السعر عند الاستفسار':String(d.price);
