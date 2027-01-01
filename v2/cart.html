@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="v2.css?v=p1c">
+<link rel="stylesheet" href="v2.css?v=p2a">
 </head>
 <body data-page="cart">
 <div class="bgfx"><i class="a"></i><i class="b"></i></div>
@@ -18,7 +18,7 @@
 
 <main class="wrap">
   <div class="pageTop">
-    <h1>السلة</h1>
+    <h1 id="pageTitle">السلة</h1>
     <p id="cartNote">الأصناف اللي اخترتها.</p>
   </div>
   <div id="cartBody"></div>
@@ -41,10 +41,28 @@
 <nav class="dock" id="dock" aria-label="تنقل سريع"></nav>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="core.js?v=p1c"></script>
+<script src="/auth-gate.js"></script>
+<script src="core.js?v=p2a"></script>
 <script>
 (function () {
-  function cartLines() {
+  /* نفس خطوات الموقع الحي بالحرف: سلة → بياناتك → الدفع وصورة التحويل،
+     ومقدم تأكيد ٣٠٠ جنيه (أو قيمة الطلب لو أقل)، والطلب بيتبعت على /api/order نفسه. */
+  var PAY = {
+    instapay: { name: "إنستا باي", num: "01024787222", link: "https://ipn.eg/S/ycnae3087/instapay/3ZGhaU", note: "ycnae3087@instapay" },
+    vodafone: { name: "فودافون كاش", num: "01024097414", link: "https://vf.eg/vfcash?id=mt&qrId=Jv7yf5", note: "حوّل على الرقم ده" }
+  };
+  var DEPOSIT = 300;
+
+  var state = { step: 1, pay: "instapay", proof: null, proofUrl: "", number: "", recorded: null, sending: false };
+  var customer = (function () {
+    try { return JSON.parse(localStorage.getItem("dawly-modern-customer") || "{}") || {}; } catch (e) { return {}; }
+  })();
+
+  function saveCustomer() {
+    try { localStorage.setItem("dawly-modern-customer", JSON.stringify(customer)); } catch (e) {}
+  }
+
+  function lines() {
     var S = V2.S;
     return Object.keys(S.cart).map(function (id) {
       var product = S.byId[id];
@@ -52,64 +70,321 @@
     }).filter(Boolean);
   }
 
-  function waText(lines) {
-    var text = "عايز أعرف سعر الأصناف دي:";
-    lines.forEach(function (line, index) {
-      text += "\n" + (index + 1) + ") " + line.product.name + " ×" + line.qty +
-        "\n" + location.origin + V2.productUrl(line.product);
+  function cleanPhone(value) {
+    var digits = String(value || "").replace(/[٠-٩]/g, function (c) { return String("٠١٢٣٤٥٦٧٨٩".indexOf(c)); }).replace(/\D/g, "");
+    if (digits.indexOf("0020") === 0) digits = digits.slice(2);
+    if (digits.indexOf("20") === 0 && digits.length === 12) digits = "0" + digits.slice(2);
+    if (digits.length === 10 && digits.charAt(0) === "1") digits = "0" + digits;
+    return digits;
+  }
+  function validPhone(value) { return /^01[0125][0-9]{8}$/.test(cleanPhone(value)); }
+
+  function depositAmount(items) {
+    var priced = items.filter(function (line) { return Number(line.product.priceAmount) > 0; });
+    if (priced.length === items.length && priced.length) {
+      var total = priced.reduce(function (sum, line) { return sum + Number(line.product.priceAmount) * line.qty; }, 0);
+      return Math.min(DEPOSIT, total);
+    }
+    return DEPOSIT;
+  }
+
+  function orderText(items, number) {
+    var text = "🧾 صورة تحويل المقدم\n🛒 طلب " + number + "\n";
+    items.forEach(function (line, index) {
+      text += (index + 1) + ") " + line.product.name +
+        (line.product.barcode ? " (" + line.product.barcode + ")" : "") + " ×" + line.qty + "\n";
     });
+    text += "الدفع: " + PAY[state.pay].name +
+      "\nالإجمالي: عند الاستفسار" +
+      "\nالمقدم: " + depositAmount(items) + " جنيه" +
+      "\nالاسم: " + customer.name +
+      "\nالهاتف: " + cleanPhone(customer.phone) +
+      "\nالعنوان: " + customer.address;
     return text;
   }
 
-  function render() {
-    var lines = cartLines();
-    var body = document.getElementById("cartBody");
+  function recordOrder(items, number) {
+    var body = {
+      orderNumber: number,
+      customerName: customer.name,
+      customerPhone: cleanPhone(customer.phone),
+      customerAddress: customer.address,
+      customerGovernorate: "",
+      visitorId: (function () { try { return String(localStorage.getItem("aldawly_visitor_id") || ""); } catch (e) { return ""; } })(),
+      items: items.map(function (line) {
+        return {
+          name: line.product.name,
+          qty: line.qty,
+          unitPrice: "عند الاستفسار",
+          unitPriceAmount: null,
+          unitBasePrice: null,
+          discountPercent: 0,
+          image: location.origin + V2.imageUrl(line.product),
+          imageId: String((line.product.imageIds && line.product.imageIds[0]) || ""),
+          code: line.product.barcode || "",
+          brand: line.product.brand || ""
+        };
+      }),
+      totalText: "الإجمالي: عند الاستفسار",
+      productSubtotal: 0,
+      depositAmount: depositAmount(items),
+      paymentMethod: state.pay,
+      totalIsComplete: false,
+      discountAmount: 0,
+      discountSource: "",
+      autoDiscount: 0
+    };
+    return fetch("/api/order", {
+      method: "POST",
+      keepalive: true,
+      headers: { "content-type": "application/json", accept: "application/json" },
+      body: JSON.stringify(body)
+    }).then(function (response) {
+      return response.ok ? response.json() : null;
+    }).then(function (data) { return !!(data && data.ok); }).catch(function () { return false; });
+  }
 
-    if (!lines.length) {
-      document.getElementById("cartNote").textContent = "السلة فاضية.";
+  function stepsHtml() {
+    return '<div class="steps">' +
+      '<span class="' + (state.step === 1 ? "on" : "") + '">1 · المنتجات</span>' +
+      '<span class="' + (state.step === 2 ? "on" : "") + '">2 · بياناتك</span>' +
+      '<span class="' + (state.step === 3 ? "on" : "") + '">3 · الدفع</span>' +
+      "</div>";
+  }
+
+  function itemsHtml(items, withQty) {
+    return '<div class="cartList">' + items.map(function (line) {
+      var product = line.product;
+      return '<div class="cItem">' +
+        '<a href="' + V2.productUrl(product) + '"><img src="' + V2.imageUrl(product) + '" alt="' + V2.esc(product.name) + '" loading="lazy" data-fallback></a>' +
+        '<div class="t">' +
+          (product.brand ? '<div class="b">' + V2.esc(product.brand) + "</div>" : "") +
+          "<h3>" + V2.esc(product.name) + "</h3>" +
+          '<div class="p">السعر عند الاستفسار' + (withQty ? " · الكمية " + line.qty : "") + "</div>" +
+        "</div>" +
+        (withQty ? '<div class="ctrl">' +
+          '<div class="qty">' +
+            '<button type="button" data-qty="' + product.id + '" data-step="1" aria-label="زوّد">+</button>' +
+            "<span>" + line.qty + "</span>" +
+            '<button type="button" data-qty="' + product.id + '" data-step="-1" aria-label="قلّل">−</button>' +
+          "</div>" +
+          '<button class="del" type="button" data-del="' + product.id + '" aria-label="اشيل من السلة">' +
+            '<svg viewBox="0 0 24 24"><path d="M5 7h14M9 7V5h6v2M7 7l1 12h8l1-12"/></svg></button>' +
+        "</div>" : "") +
+      "</div>";
+    }).join("") + "</div>";
+  }
+
+  function depositHtml(amount) {
+    return '<div class="deposit"><small>مقدم تأكيد الطلب</small><b>' + amount + ' جنيه</b>' +
+      "<span>مقدم ثابت مهما كان عدد المنتجات، والباقي عند الاستلام بعد تأكيد السعر النهائي على واتساب.</span></div>";
+  }
+
+  function render() {
+    var items = lines();
+    var body = document.getElementById("cartBody");
+    var note = document.getElementById("cartNote");
+    var title = document.getElementById("pageTitle");
+
+    if (!items.length) {
+      state.step = 1;
+      note.textContent = "السلة فاضية.";
       body.innerHTML = '<div class="empty"><b>السلة فاضية</b><a href="products.html">شوف المنتجات</a></div>';
       return;
     }
 
-    var pieces = lines.reduce(function (sum, line) { return sum + line.qty; }, 0);
-    document.getElementById("cartNote").textContent = lines.length + " صنف · " + pieces + " قطعة";
+    var pieces = items.reduce(function (sum, line) { return sum + line.qty; }, 0);
+    var deposit = depositAmount(items);
 
-    body.innerHTML =
-      '<div class="cartList">' + lines.map(function (line) {
-        var product = line.product;
-        return '<div class="cItem">' +
-          '<a href="' + V2.productUrl(product) + '"><img src="' + V2.imageUrl(product) + '" alt="' + V2.esc(product.name) + '" loading="lazy" data-fallback></a>' +
-          '<div class="t">' +
-            (product.brand ? '<div class="b">' + V2.esc(product.brand) + "</div>" : "") +
-            "<h3>" + V2.esc(product.name) + "</h3>" +
-            '<div class="p">السعر عند الاستفسار</div>' +
-          "</div>" +
-          '<div class="ctrl">' +
-            '<div class="qty">' +
-              '<button type="button" data-qty="' + product.id + '" data-step="1" aria-label="زوّد">+</button>' +
-              "<span>" + line.qty + "</span>" +
-              '<button type="button" data-qty="' + product.id + '" data-step="-1" aria-label="قلّل">−</button>' +
-            "</div>" +
-            '<button class="del" type="button" data-del="' + product.id + '" aria-label="اشيل من السلة">' +
-              '<svg viewBox="0 0 24 24"><path d="M5 7h14M9 7V5h6v2M7 7l1 12h8l1-12"/></svg></button>' +
-          "</div>" +
+    if (state.step === 1) {
+      title.textContent = "السلة";
+      note.textContent = items.length + " صنف · " + pieces + " قطعة";
+      body.innerHTML = itemsHtml(items, true) +
+        '<div class="summary">' +
+          stepsHtml() +
+          '<div class="sumRow"><span>عدد الأصناف</span><b>' + items.length + "</b></div>" +
+          '<div class="sumRow"><span>عدد القطع</span><b>' + pieces + "</b></div>" +
+          '<div class="sumRow"><span>الإجمالي</span><b>عند الاستفسار</b></div>' +
+          '<div class="sumRow note">الأسعار بتتأكد على واتساب قبل تأكيد الطلب.</div>' +
+          depositHtml(deposit) +
+          '<button class="btn primary wide" type="button" data-go="2">إتمام الطلب — مقدم ' + deposit + ' جنيه</button>' +
+          '<a class="btn ghost wide" style="margin-top:.5rem" href="products.html">كمّل تسوق</a>' +
         "</div>";
-      }).join("") + "</div>" +
-      '<div class="summary">' +
-        '<div class="sumRow"><span>عدد الأصناف</span><b>' + lines.length + "</b></div>" +
-        '<div class="sumRow"><span>عدد القطع</span><b>' + pieces + "</b></div>" +
-        '<div class="sumRow"><span>الإجمالي</span><b>عند الاستفسار</b></div>' +
-        '<div class="sumRow note">الأسعار بتوصلك على واتساب بعد ما تبعتلنا الأصناف.</div>' +
-        '<a class="btn wa wide" style="margin-top:.6rem" target="_blank" rel="noopener" href="' + V2.waLink(waText(lines)) + '">' +
-          "اسأل عن سعر السلة على واتساب</a>" +
-      "</div>" +
-      '<p class="cartNote">تحب تكمل تتفرج؟ <a href="products.html" style="color:#ff9098;font-weight:800">رجوع للمنتجات</a></p>';
+      V2.fixBrokenImages(body);
+      return;
+    }
 
+    if (state.step === 2) {
+      title.textContent = "بياناتك";
+      note.textContent = "الاسم ورقم الموبايل والعنوان.";
+      body.innerHTML =
+        '<div class="summary">' + stepsHtml() +
+          '<label class="field"><span>الاسم</span>' +
+            '<input id="custName" autocomplete="name" value="' + V2.esc(customer.name || "") + '" placeholder="اسمك"></label>' +
+          '<label class="field"><span>رقم الموبايل</span>' +
+            '<input id="custPhone" type="tel" inputmode="tel" autocomplete="tel" value="' + V2.esc(customer.phone || "") + '" placeholder="01xxxxxxxxx">' +
+            '<i>رقم موبايل مصري من 11 رقم يبدأ بـ 01</i></label>' +
+          '<label class="field"><span>العنوان</span>' +
+            '<textarea id="custAddress" rows="3" autocomplete="street-address" placeholder="المحافظة - المدينة - الشارع - أقرب علامة">' + V2.esc(customer.address || "") + "</textarea></label>" +
+          '<button class="btn primary wide" type="button" data-go="3">كمّل للدفع</button>' +
+          '<button class="btn ghost wide" style="margin-top:.5rem" type="button" data-go="1">رجوع للسلة</button>' +
+        "</div>" +
+        itemsHtml(items, false);
+      return;
+    }
+
+    title.textContent = "الدفع";
+    note.textContent = "حوّل المقدم وارفع صورة التحويل.";
+    body.innerHTML =
+      '<div class="summary">' + stepsHtml() + depositHtml(deposit) +
+        Object.keys(PAY).map(function (key) {
+          var method = PAY[key];
+          return '<div class="payCard' + (state.pay === key ? " on" : "") + '">' +
+            '<button type="button" class="pick" data-pay="' + key + '">' +
+              "<b>" + method.name + "</b><span class=\"num\">" + method.num + "</span><small>" + V2.esc(method.note) + "</small>" +
+            "</button>" +
+            '<button type="button" class="mini" data-copy="' + method.num + '">انسخ الرقم</button>' +
+            '<a class="mini" target="_blank" rel="noopener" href="' + method.link + '">رابط الدفع</a>' +
+          "</div>";
+        }).join("") +
+        '<label class="proofBox' + (state.proofUrl ? " has" : "") + '">' +
+          (state.proofUrl
+            ? '<img src="' + state.proofUrl + '" alt="صورة تحويل المقدم"><span>صورة التحويل جاهزة ✓</span><small>اضغط لو عاوز تغيّرها</small>'
+            : "<span>اضغط وضيف صورة تحويل المقدم</span><small>لازم تضيف الصورة قبل تأكيد الطلب</small>") +
+          '<input type="file" accept="image/*" id="proofInput" aria-label="صورة تحويل المقدم">' +
+        "</label>" +
+        '<button class="btn wa wide" type="button" id="confirmBtn"' + (state.proof ? "" : " disabled") + ">" +
+          (state.sending ? "بيتبعت…" : "تأكيد الطلب وإرساله واتساب") + "</button>" +
+        '<button class="btn ghost wide" style="margin-top:.5rem" type="button" data-go="2">رجوع لبياناتك</button>' +
+        '<button class="btn ghost wide" style="margin-top:.5rem" type="button" id="clearBtn">مسح السلة</button>' +
+      "</div>" +
+      itemsHtml(items, false) +
+      '<div class="summary" style="margin-top:.8rem"><h2 style="font-size:.85rem;margin:0 0 .5rem">بيانات الطلب</h2>' +
+        '<div class="sumRow note" style="display:block;line-height:2">' +
+          V2.esc(customer.name || "") + "<br>" + V2.esc(cleanPhone(customer.phone || "")) + "<br>" +
+          V2.esc(customer.address || "") + "<br>الدفع: " + PAY[state.pay].name +
+        "</div></div>";
     V2.fixBrokenImages(body);
+    var input = document.getElementById("proofInput");
+    if (input) input.addEventListener("change", onProof);
+    var confirm = document.getElementById("confirmBtn");
+    if (confirm) confirm.addEventListener("click", confirmOrder);
+    var clear = document.getElementById("clearBtn");
+    if (clear) clear.addEventListener("click", clearCart);
   }
 
+  function readForm() {
+    var name = document.getElementById("custName");
+    var phone = document.getElementById("custPhone");
+    var address = document.getElementById("custAddress");
+    if (name) customer.name = name.value.trim();
+    if (phone) customer.phone = phone.value.trim();
+    if (address) customer.address = address.value.trim();
+    saveCustomer();
+    return customer;
+  }
+
+  function onProof(event) {
+    var file = event.target.files && event.target.files[0];
+    if (!file) return;
+    if (file.type.indexOf("image/") !== 0) { V2.toast("اختار صورة التحويل"); return; }
+    if (file.size > 12 * 1024 * 1024) { V2.toast("الصورة كبيرة، اختار صورة أصغر"); return; }
+    if (state.proofUrl) URL.revokeObjectURL(state.proofUrl);
+    state.proof = file;
+    state.proofUrl = URL.createObjectURL(file);
+    render();
+    V2.toast("اتضافت صورة التحويل ✓");
+  }
+
+  function genNumber() {
+    return "DW-" + String(Date.now()).slice(-6) + String(Math.floor(Math.random() * 100)).padStart(2, "0");
+  }
+
+  function confirmOrder() {
+    if (state.sending) return;
+    var items = lines();
+    if (!items.length) return;
+    if (!state.proof) { V2.toast("ضيف صورة تحويل المقدم الأول"); return; }
+    if (!customer.name || !validPhone(customer.phone) || !customer.address) {
+      state.step = 2; render(); V2.toast("كمّل بياناتك الأول"); return;
+    }
+    state.sending = true;
+    render();
+    if (!state.number) state.number = genNumber();
+    var number = state.number;
+    if (!state.recorded) state.recorded = recordOrder(items, number);
+    var text = orderText(items, number);
+    window.open(V2.waLink(text), "_blank", "noopener");
+    state.recorded.then(function (saved) {
+      state.sending = false;
+      if (saved) {
+        V2.S.cart = {};
+        try {
+          var dev = localStorage.getItem("dawly_cart_device_v1");
+          localStorage.setItem("dawly-modern-cart", "{}");
+          if (dev) localStorage.setItem("dawly_cart_v3_" + dev, "[]");
+        } catch (e) {}
+        state.step = 1; state.proof = null; state.proofUrl = ""; state.number = "";
+        V2.refreshBadges();
+        V2.toast("اتسجل الطلب " + number + " — ابعت الرسالة في واتساب وارفق صورة التحويل");
+        render();
+      } else {
+        V2.toast("الطلب متسجلش على السيرفر — ابعت الرسالة في واتساب برضه");
+        render();
+      }
+    });
+  }
+
+  function clearCart() {
+    V2.S.cart = {};
+    try {
+      var dev = localStorage.getItem("dawly_cart_device_v1");
+      localStorage.setItem("dawly-modern-cart", "{}");
+      if (dev) localStorage.setItem("dawly_cart_v3_" + dev, "[]");
+    } catch (e) {}
+    state.step = 1; state.proof = null; state.proofUrl = ""; state.number = "";
+    V2.refreshBadges();
+    V2.toast("اتمسحت السلة");
+    render();
+  }
+
+  document.addEventListener("click", function (event) {
+    var go = event.target.closest("[data-go]");
+    if (go) {
+      var step = Number(go.getAttribute("data-go"));
+      if (step >= 2) {
+        readForm();
+        if (step === 2 && window.AldawlyGate && !window.AldawlyGate.signedIn()) {
+          window.AldawlyGate.ensureSignedIn("/v2/cart.html", "cart").then(function (ok) {
+            if (!ok) { V2.toast("سجّل دخولك الأول عشان تكمّل الطلب"); return; }
+            state.step = step; render(); window.scrollTo({ top: 0 });
+          });
+          return;
+        }
+        if (step === 3) {
+          if (!customer.name) { V2.toast("اكتب الاسم"); return; }
+          if (!validPhone(customer.phone)) { V2.toast("رقم الموبايل لازم 11 رقم يبدأ بـ 01"); return; }
+          if (!customer.address) { V2.toast("اكتب العنوان"); return; }
+        }
+      }
+      state.step = step;
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    var pay = event.target.closest("[data-pay]");
+    if (pay) { state.pay = pay.getAttribute("data-pay"); render(); return; }
+    var copy = event.target.closest("[data-copy]");
+    if (copy) {
+      var value = copy.getAttribute("data-copy");
+      if (navigator.clipboard) navigator.clipboard.writeText(value).then(function () { V2.toast("اتنسخ الرقم " + value + " ✓"); });
+      else V2.toast("الرقم: " + value);
+      return;
+    }
+  });
+
+  document.addEventListener("v2:cart", function () { if (state.step === 1) render(); });
   V2.ready(render);
-  document.addEventListener("v2:cart", render);
 })();
 </script>
 </body>

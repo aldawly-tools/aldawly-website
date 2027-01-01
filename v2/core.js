@@ -512,6 +512,7 @@
     toast: toast,
     countUp: countUp,
     addToCart: addToCart,
+    refreshBadges: paintBadges,
     toggleFav: toggleFav,
     setQty: setQty,
     removeFromCart: removeFromCart,
