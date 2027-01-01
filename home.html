@@ -573,12 +573,15 @@ window.toggleFav=(e,id)=>{if(e){e.preventDefault();e.stopPropagation()}favs.has(
  document.querySelectorAll('[data-fav-label="'+id+'"]').forEach(b=>{b.textContent=favs.has(id)?'♥ في المفضلة':'♡ المفضلة'});
  if(route()==='favorites')render(false);
  toast(favs.has(id)?'اتضافت للمفضلة ❤️':'اتشالت من المفضلة')};
-const cartChanged=()=>{if(checkoutStep>1)checkoutStep=1;pendingOrder=null;proofFile=null;if(proofUrl)URL.revokeObjectURL(proofUrl);proofUrl=''};
+const cartChanged=()=>{if(checkoutStep>1)checkoutStep=1;pendingOrder=null;clearPendingOrder();proofFile=null;if(proofUrl)URL.revokeObjectURL(proofUrl);proofUrl=''};
 window.addCart=(e,id,q)=>{if(e){e.preventDefault();e.stopPropagation()}cartChanged();cart[id]=Math.min(99,(cart[id]||0)+Math.max(1,Math.min(99,q||1)));save();toast('اتضافت للسلة 🛒');
  const b=e&&e.currentTarget;if(b&&b.classList.contains('add')){const old=b.textContent;b.textContent='اتضافت ✓';b.classList.add('done');setTimeout(()=>{b.textContent=old;b.classList.remove('done')},1300)}};
 window.setQty=(id,q)=>{cartChanged();if(q<1)delete cart[id];else cart[id]=Math.min(99,q);save();render(false)};
 window.qtyBtn=(id,q)=>{setQty(id,q);if(q<1)toast('اتشال المنتج من السلة')};
 function waLink(text){return 'https://wa.me/'+WA+'?text='+encodeURIComponent(text)}
+const PENDING_ORDER_KEY='dawly-pending-order';
+function savePendingOrder(data){try{localStorage.setItem(PENDING_ORDER_KEY,JSON.stringify(data))}catch(e){}}
+function clearPendingOrder(){try{localStorage.removeItem(PENDING_ORDER_KEY)}catch(e){}}
 const countAr=(n,one,two,few,many)=>n===1?one:n===2?two:(n>=3&&n<=10?few:many);
 const toolsAr=n=>n===1?'أداة واحدة':n===2?'أداتين':n+' '+countAr(n,'أداة','أداتين','أدوات','أداة');
 const prodsAr=n=>n===1?'منتج واحد':n===2?'منتجان':n+' '+countAr(n,'منتج','منتجان','منتجات','منتجًا');
@@ -1139,7 +1142,7 @@ function customerValid(mark){readCustomer();let ok=true;
 window.checkoutGo=async step=>{if(step>=2&&window.AldawlyGate&&!window.AldawlyGate.signedIn()){const ok=await window.AldawlyGate.ensureSignedIn('home.html#/cart','cart');if(!ok){toast('سجّل دخولك الأول عشان تكمّل الطلب');return}}
  if(step===3&&!customerValid(true)){toast('كمّل الاسم ورقم موبايل صحيح والعنوان');return}
  readCustomer();checkoutStep=step;cartPage();reveal();window.scrollTo({top:0})};
-window.selectPay=m=>{readCustomer();if(m!==payMethod){proofFile=null;if(proofUrl)URL.revokeObjectURL(proofUrl);proofUrl='';pendingOrder=null}payMethod=m;cartPage();reveal()};
+window.selectPay=m=>{readCustomer();if(m!==payMethod){proofFile=null;if(proofUrl)URL.revokeObjectURL(proofUrl);proofUrl='';pendingOrder=null;clearPendingOrder()}payMethod=m;cartPage();reveal()};
 window.copyNum=async num=>{try{await navigator.clipboard.writeText(num);toast('اتنسخ الرقم '+num+' ✓')}catch(e){toast('الرقم: '+num)}};
 window.proofChosen=input=>{const f=input.files&&input.files[0];if(!f)return;
  if(!f.type.startsWith('image/')){toast('اختار صورة التحويل');return}
@@ -1190,14 +1193,14 @@ async function confirmOrderInner(items){
  try{if(proofFile){const blob=await combinedOrderImage(items);
   if(blob&&navigator.share&&navigator.canShare){const file=new File([blob],'aldawly-order.jpg',{type:'image/jpeg'});
    if(navigator.canShare({files:[file]})){await navigator.share({title:'طلب الدولي رقم '+number,text,files:[file]});
-    await recorded;cart={};pendingOrder=null;checkoutStep=1;proofFile=null;if(proofUrl)URL.revokeObjectURL(proofUrl);proofUrl='';save();cartPage();reveal();
+    await recorded;cart={};pendingOrder=null;clearPendingOrder();checkoutStep=1;proofFile=null;if(proofUrl)URL.revokeObjectURL(proofUrl);proofUrl='';save();cartPage();reveal();
     toast('اتبعت الطلب '+number+' بصورة التحويل والمنتج ✓');return}}}
  }catch(e){if(e&&e.name==='AbortError'){toast('لسه ما بعتّش، دوس تأكيد الطلب واختار واتساب');return}}
- const win=window.open(waLink(text),'_blank','noopener');
- if(!win){toast('المتصفح منع فتح واتساب، اسمح بالنوافذ المنبثقة ودوس تأكيد تاني');return}
- if(await recorded){cart={};pendingOrder=null;checkoutStep=1;proofFile=null;if(proofUrl)URL.revokeObjectURL(proofUrl);proofUrl='';save();cartPage();reveal()}
- toast(proofFile?'افتح واتساب وابعت الطلب '+number+'، وارفق صورة التحويل اللي اخترتها':'افتح واتساب وابعت الطلب '+number+'، وطلبك بيكمل حتى لو إحنا مش موجودين دلوقتي')}
-window.clearCartAfterOrder=()=>{cart={};pendingOrder=null;checkoutStep=1;proofFile=null;if(proofUrl)URL.revokeObjectURL(proofUrl);proofUrl='';save();cartPage();reveal();toast('اتمسحت السلة')};
+ savePendingOrder({number,text,payMethod,cart,customer,createdAt:Date.now()});
+ save();
+ toast(proofFile?'بنفتح واتساب، ابعت الطلب '+number+' وارفق صورة التحويل اللي اخترتها':'بنفتح واتساب، ابعت الطلب '+number+' وطلبك بيكمل حتى لو إحنا مش موجودين دلوقتي');
+ location.assign(waLink(text))}
+window.clearCartAfterOrder=()=>{cart={};pendingOrder=null;clearPendingOrder();checkoutStep=1;proofFile=null;if(proofUrl)URL.revokeObjectURL(proofUrl);proofUrl='';save();cartPage();reveal();toast('اتمسحت السلة')};
 function cartPage(){const items=cartItems();
  if(!items.length)checkoutStep=1;
  if(!customer.name&&profile&&profile.name)customer.name=profile.name;
