@@ -330,6 +330,11 @@ select.sel{padding:0 18px;min-height:52px;border-radius:999px;background:#fff;bo
 .proofBox img{max-width:100%;max-height:300px;width:auto;height:auto;object-fit:contain;margin:0 auto 10px;border-radius:16px}
 .btn[disabled]{opacity:.45;pointer-events:none}
 .proofBox input{position:absolute;opacity:0;width:1px;height:1px;overflow:hidden}.proofBox:focus-within{outline:3px solid #0a9aa888;outline-offset:2px}
+.shareSteps{margin:4px 0 14px}.shareTitle{margin:0;font-size:21px;font-weight:950;line-height:1.55;color:#101820}.shareSub{margin:2px 0 13px;color:#5c6d7a;font-weight:750;line-height:1.8}
+.shareStep{display:flex;align-items:center;gap:13px;padding:14px 16px;border:1px solid #ead9c8;border-radius:20px;background:#fdf8f1;margin-bottom:10px;text-align:start}
+.shareStep>span{flex:0 0 auto;width:42px;height:42px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-size:19px;font-weight:950}
+.shareStep b{display:block;font-size:16.5px;font-weight:950;line-height:1.6;color:#101820}.shareStep small{display:block;color:#5c6d7a;font-weight:750;line-height:1.75}
+.orderNote{margin:12px 0 0;text-align:center;color:#5c6d7a;font-weight:800;line-height:1.9}
 .cartItem>div{min-width:0;flex:1}
 :focus-visible{outline:3px solid #0a9aa888;outline-offset:2px}
 .bottomNav{display:none}.accountGrid{grid-template-columns:repeat(2,1fr)}.offerNote{display:block;margin-top:2px;color:#c40510;font-size:11.5px;font-weight:900}.foot .btn{max-width:100%;white-space:normal;text-align:center;line-height:1.5}
@@ -1144,7 +1149,7 @@ window.proofChosen=input=>{const f=input.files&&input.files[0];if(!f)return;
 function orderText(items,number){const priced=items.map(x=>({q:x.q,c:priceInfo(x.p)})).filter(x=>x.c.now!==null);
  const known=priced.reduce((a,x)=>a+x.c.now*x.q,0);const allPriced=priced.length===items.length;
  const totalLine=allPriced?'الإجمالي: '+fmtEGP(known):(priced.length?'الإجمالي (المسعّرة): '+fmtEGP(known):'الإجمالي: عند الاستفسار');
- return '🧾 صورة تحويل المقدم\n🛒 طلب '+number+'\n'+items.map((x,i)=>(i+1)+') '+cleanText(x.p.name)+(x.p.barcode?' ('+x.p.barcode+')':'')+' ×'+x.q).join('\n')+'\nالدفع: '+PAY[payMethod].name+
+ return (proofFile?'🧾 صورة تحويل المقدم':(payMethod==='instapay'?'🧾 حوّلت مقدم التأكيد إنستا باي، وإيصال التحويل بالمشاركة على واتساب':'🧾 حوّلت مقدم التأكيد'))+'\n🛒 طلب '+number+'\n'+items.map((x,i)=>(i+1)+') '+cleanText(x.p.name)+(x.p.barcode?' ('+x.p.barcode+')':'')+' ×'+x.q).join('\n')+'\nالدفع: '+PAY[payMethod].name+
  '\n'+totalLine+'\nالمقدم: '+(allPriced?Math.min(300,known):300)+' جنيه\nالاسم: '+customer.name+'\nالهاتف: '+cleanPhone(customer.phone)+'\nالعنوان: '+customer.address}
 function recordOrder(items,number){const priced=items.map(x=>({q:x.q,c:priceInfo(x.p)})).filter(x=>x.c.now!==null);
  const known=priced.reduce((a,x)=>a+x.c.now*x.q,0);const allPriced=priced.length===items.length;
@@ -1173,26 +1178,25 @@ async function combinedOrderImage(items){const proof=await loadImg(proofUrl);
   const label=cleanText(pr.x.p.name)+' ×'+pr.x.q;
   x.fillText(label.length>34?label.slice(0,34)+'…':label,cx,top+cellH-28)});
  return new Promise(res=>c.toBlob(res,'image/jpeg',.92))}
-let sending=false;window.confirmOrder=async()=>{if(sending)return;const items=cartItems();if(!items.length)return;sending=true;const cbtn=document.querySelector('[data-confirm-order]');if(cbtn){cbtn.disabled=true;cbtn.textContent='بيتبعت…'}try{await confirmOrderInner(items)}finally{sending=false;const b=document.querySelector('[data-confirm-order]');if(b){b.disabled=!proofFile;b.textContent='تأكيد الطلب وإرساله واتساب'}}};
+let sending=false;window.confirmOrder=async()=>{if(sending)return;const items=cartItems();if(!items.length)return;sending=true;const cbtn=document.querySelector('[data-confirm-order]');if(cbtn){cbtn.disabled=true;cbtn.textContent='بيتبعت…'}try{await confirmOrderInner(items)}finally{sending=false;const b=document.querySelector('[data-confirm-order]');if(b){b.disabled=false;b.textContent=payMethod==='instapay'?'حوّلت، أكمل الطلب':'تأكيد الطلب وإرساله واتساب'}}};
 async function confirmOrderInner(items){
  if(window.AldawlyGate&&!window.AldawlyGate.signedIn()){const ok=await window.AldawlyGate.ensureSignedIn('home.html#/cart','cart');if(!ok)return}
  if(!customerValid(true)){checkoutStep=2;cartPage();reveal();toast('كمّل بياناتك الأول');return}
- if(!proofFile){toast('ضيف صورة تحويل المقدم الأول');return}
  if(!pendingOrder)pendingOrder={number:'DW-'+String(Date.now()).slice(-6)+String(Math.floor(Math.random()*100)).padStart(2,'0'),recorded:null};
  const number=pendingOrder.number;
  const text=orderText(items,number);
  if(!pendingOrder.recorded)pendingOrder.recorded=recordOrder(items,number);
  const recorded=pendingOrder.recorded;
- try{const blob=await combinedOrderImage(items);
+ try{if(proofFile){const blob=await combinedOrderImage(items);
   if(blob&&navigator.share&&navigator.canShare){const file=new File([blob],'aldawly-order.jpg',{type:'image/jpeg'});
    if(navigator.canShare({files:[file]})){await navigator.share({title:'طلب الدولي رقم '+number,text,files:[file]});
     await recorded;cart={};pendingOrder=null;checkoutStep=1;proofFile=null;if(proofUrl)URL.revokeObjectURL(proofUrl);proofUrl='';save();cartPage();reveal();
-    toast('اتبعت الطلب '+number+' بصورة التحويل والمنتج ✓');return}}
+    toast('اتبعت الطلب '+number+' بصورة التحويل والمنتج ✓');return}}}
  }catch(e){if(e&&e.name==='AbortError'){toast('لسه ما بعتّش، دوس تأكيد الطلب واختار واتساب');return}}
  const win=window.open(waLink(text),'_blank','noopener');
  if(!win){toast('المتصفح منع فتح واتساب، اسمح بالنوافذ المنبثقة ودوس تأكيد تاني');return}
  if(await recorded){cart={};pendingOrder=null;checkoutStep=1;proofFile=null;if(proofUrl)URL.revokeObjectURL(proofUrl);proofUrl='';save();cartPage();reveal()}
- toast('افتح واتساب وابعت الطلب '+number+'، وارفق صورة التحويل اللي اخترتها')}
+ toast(proofFile?'افتح واتساب وابعت الطلب '+number+'، وارفق صورة التحويل اللي اخترتها':'افتح واتساب وابعت الطلب '+number+'، وطلبك بيكمل حتى لو إحنا مش موجودين دلوقتي')}
 window.clearCartAfterOrder=()=>{cart={};pendingOrder=null;checkoutStep=1;proofFile=null;if(proofUrl)URL.revokeObjectURL(proofUrl);proofUrl='';save();cartPage();reveal();toast('اتمسحت السلة')};
 function cartPage(){const items=cartItems();
  if(!items.length)checkoutStep=1;
@@ -1219,15 +1223,20 @@ function cartPage(){const items=cartItems();
    <button type="button" class="btn" style="width:100%;margin-top:11px" onclick="checkoutGo(1)">رجوع للسلة</button></div>
   <div>${items.map(({p,q})=>`<div class="cartItem"><a class="thumb" href="#/product/${p.id}">${imgTag(p)}</a><div><h3>${esc(cleanText(p.name))}</h3><p>الكمية: ${q}</p></div></div>`).join('')}</div></div>`}
  else{const pay=PAY[payMethod];body=`<div class="cartWrap">
-  <div class="sum" style="position:static">${stepsHtml()}<h3>الدفع وصورة التحويل</h3>
+  <div class="sum" style="position:static">${stepsHtml()}<h3>الدفع وتأكيد الطلب</h3>
    <div class="deposit" style="margin:0 0 18px"><small>مقدم تأكيد الطلب</small><b>${deposit} جنيه</b><span>مقدم ثابت مهما كان عدد المنتجات، والباقي عند الاستلام بعد تأكيد السعر النهائي على واتساب.</span></div>
    ${Object.entries(PAY).map(([k,v])=>`<div class="payCard ${payMethod===k?'on':''}">
      <button type="button" style="flex:1;min-width:190px;text-align:start" onclick="selectPay('${k}')"><b>${v.name}</b><br><span class="num">${v.num}</span><br><small style="color:#5c6d7a;font-weight:750">${esc(v.note)}</small></button>
      <button type="button" class="mini" onclick="copyNum('${v.num}')">انسخ الرقم</button>
      <a class="mini" target="_blank" rel="noopener" href="${v.link}">رابط الدفع</a></div>`).join('')}
-   <label class="proofBox">${proofUrl?`<img src="${proofUrl}" alt="صورة تحويل المقدم">صورة التحويل جاهزة ✓<br><small>اضغط لو عاوز تغيّرها</small>`:'اضغط وضيف صورة تحويل المقدم<br><small>ضيف الصورة قبل تأكيد الطلب</small>'}
+   ${payMethod==='instapay'?`<div class="shareSteps"><p class="shareTitle">دفعت إنستا باي؟ ابعت الإيصال بالمشاركة</p><p class="shareSub">من غير سكرين شوت، ومن غير ما تثبّت الموقع كتطبيق.</p>
+    <div class="shareStep"><span>1</span><div><b>حوّل مقدم تأكيد الطلب ${deposit} جنيه</b><small>من تطبيق إنستا باي على رقم الدولي.</small></div></div>
+    <div class="shareStep"><span>2</span><div><b>افتح العملية وانزل لآخرها</b><small>هتلاقي مشاركة إيصال، دوس عليها.</small></div></div>
+    <div class="shareStep"><span>3</span><div><b>اختار واتساب وابعت للدولي</b><small><span class="numInline">01024787222</span> وبعدها ارجع كمّل طلبك على طول.</small></div></div></div>`:''}
+   <label class="proofBox">${proofUrl?`<img src="${proofUrl}" alt="صورة تحويل المقدم">صورة التحويل جاهزة ✓<br><small>اضغط لو عاوز تغيّرها</small>`:'صورة تحويل المقدم (اختياري)<br><small>لو ما بعتّش الإيصال بالمشاركة، اضغط وضيف صورته هنا — وطلبك بيكمل من غيرها برضه</small>'}
     <input type="file" accept="image/*" onchange="proofChosen(this)" aria-label="صورة تحويل المقدم"></label>
-   <button type="button" data-confirm-order class="btn green" style="width:100%;margin-top:16px" ${proofFile?'':'disabled'} onclick="confirmOrder()">تأكيد الطلب وإرساله واتساب</button>
+   <button type="button" data-confirm-order class="btn green" style="width:100%;margin-top:16px" onclick="confirmOrder()">${payMethod==='instapay'?'حوّلت، أكمل الطلب':'تأكيد الطلب وإرساله واتساب'}</button>
+   <p class="orderNote">طلبك بيكمل حتى لو إحنا مش موجودين دلوقتي، والباقي عند الاستلام.</p>
    <button type="button" class="btn" style="width:100%;margin-top:11px" onclick="checkoutGo(2)">رجوع لبياناتك</button>
    <button type="button" class="btn" style="width:100%;margin-top:11px" onclick="clearCartAfterOrder()">مسح السلة بعد الإرسال</button></div>
   <div>${items.map(({p,q})=>`<div class="cartItem"><a class="thumb" href="#/product/${p.id}">${imgTag(p)}</a><div><h3>${esc(cleanText(p.name))}</h3><p>الكمية: ${q} · ${priceHTML(p)}</p></div></div>`).join('')}
