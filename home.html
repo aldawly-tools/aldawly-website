@@ -498,14 +498,6 @@ body{background:linear-gradient(180deg,#fbf7ef,#f4f1ea 46%,#eef4f4)}
 .stickyCheckout{position:fixed;z-index:84;bottom:18px;inset-inline:50%;transform:translateX(50%);width:min(560px,calc(100% - 32px));display:flex;gap:10px;padding:10px;border-radius:22px;background:#101820f2;box-shadow:0 24px 48px #00000055;border:1px solid #ffffff2b}
 .stickyCheckout .btn{flex:1;margin:0!important;min-height:52px;font-size:16px}
 .cartSpacer{height:96px}
-.payChoices{display:flex;gap:8px;margin:10px 0 0;flex-wrap:wrap}
-.payChoices .pc{flex:1 1 150px;padding:12px 14px;border-radius:16px;border:1.5px solid #ffffff55;background:#ffffff1f;color:#fff;font-family:inherit;font-weight:950;font-size:14px;line-height:1.5}
-.payChoices .pc.on{background:#fff;color:#0d5c40;border-color:#fff;box-shadow:0 8px 20px #00000026}
-.deposit .pcNote{margin:10px 0 0;color:#c9f2dd;font-size:13px;font-weight:750;line-height:1.85}
-.deposit .pcNum{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding:12px 14px;border-radius:16px;background:#ffffff1f;border:1px solid #ffffff3d}
-.deposit .pcNum span{font-size:12.5px;font-weight:850;color:#9fe8c3}
-.deposit .pcNum b{font-size:17px;letter-spacing:.04em}
-.deposit .pcNum .mini{background:#fff;color:#0d5c40;border:0;padding:8px 13px;border-radius:999px;font-weight:950;font-family:inherit;font-size:13px}
 .signIn{margin:0 0 16px;padding:14px 16px;border-radius:18px;background:#fff7ed;border:1px solid #f3d9b6;display:flex;flex-direction:column;gap:8px}
 .signIn b{font-size:15px;color:#7a4a09}
 .signIn span{font-size:13px;font-weight:750;color:#6b5540;line-height:1.8}
@@ -534,7 +526,7 @@ body{background:linear-gradient(180deg,#fbf7ef,#f4f1ea 46%,#eef4f4)}
 <script>
 const WA='201024787222';
 let P=[],curCat='',curBrand='',query='',sortBy='featured',showN=24,heroIdx=0,heroTimer=null,lastHash=null,searchT=null,heroListG=[],heroPaused=false;
-let checkoutStep=1,payMethod='instapay',proofFile=null,proofUrl='',pendingOrder=null,payChoice='full';
+let checkoutStep=1,payMethod='instapay',proofFile=null,proofUrl='',pendingOrder=null;
 let customer=(()=>{try{return JSON.parse(localStorage.getItem('dawly-modern-customer')||'{}')}catch(e){return{}}})();
 if(!customer||typeof customer!=='object'||Array.isArray(customer))customer={};
 let profile=(()=>{try{return JSON.parse(localStorage.getItem('dawly-customer-profile')||'null')}catch(e){return null}})();
@@ -843,7 +835,7 @@ let dealCdTimer=null;function startDealsCountdown(){clearInterval(dealCdTimer);c
 function offersHero(){const[d,h,m,sec]=cdParts();return `<section class="offersHero rv">
  <span class="kicker"><i></i>لفترة محدودة كل أسبوع</span>
  <h2>عروض الأسبوع</h2>
- <p>أدوات أصلية مختارة للأسبوع ده.<br>سعر العرض على واتساب، والدفع كامل أو عند الاستلام.</p>
+ <p>أدوات أصلية مختارة للأسبوع ده.<br>سعر العرض على واتساب، والدفع والتفاصيل نتفق عليها على واتساب.</p>
  <div class="countdown"><span class="cdLabel">باقي على نهاية العرض:</span>
  <span class="cdBox"><b id="cdD">${d}</b><span>يوم</span></span>
  <span class="cdBox"><b id="cdH">${h}</b><span>ساعة</span></span>
@@ -930,7 +922,7 @@ function home(){const feat=P.filter(p=>p.featured&&imgId(p));const allImg=P.filt
  <div class="secHead rv"><div><span class="kicker"><i></i>ليه الدولي؟</span><h2>خدمة <em>تطمنك</em></h2></div></div>
  <section class="serv">
   <div class="scard rv"><span class="icon"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg></span><h3>أصلي مضمون</h3><p>عدد أصلية ومستوردة من ماركات عالمية.</p></div>
-  <div class="scard rv"><span class="icon"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg></span><h3>دفع سهل</h3><p>الدفع كامل أو عند الاستلام.</p></div>
+  <div class="scard rv"><span class="icon"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg></span><h3>دفع سهل</h3><p>الدفع والتفاصيل نتفق عليها على واتساب.</p></div>
   <div class="scard rv"><span class="icon"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.4A8.5 8.5 0 1 1 21 11.5z"/></svg></span><h3>رد سريع</h3><p>للطلب والاستفسار واتساب <span class="numInline">01024787222</span>.</p></div>
  </section> <div class="secHead compact rv"><div><span class="kicker"><i></i>خدمات الدولي السريعة</span><h2>خدمات <em>الدولي</em></h2><p>خدمات سريعة توصّلك للي محتاجه على طول.</p></div></div>
  <section class="serv servCompact">
@@ -1163,8 +1155,7 @@ function customerValid(mark){readCustomer();let ok=true;
   if(!good)ok=false});
  return ok}
 window.checkoutGo=()=>{readCustomer();const el=document.querySelector('#custName');if(el)el.scrollIntoView({behavior:'smooth',block:'center'})};
-window.selectPay=m=>{readCustomer();if(m!==payMethod){proofFile=null;if(proofUrl)URL.revokeObjectURL(proofUrl);proofUrl='';pendingOrder=null;clearPendingOrder()}payMethod=m;if(payChoice==='deposit'&&m!=='vodafone')payChoice='full';cartPage();reveal()};
-window.selectPayChoice=c=>{payChoice=c;if(c==='deposit')payMethod='vodafone';cartPage();reveal()};
+window.selectPay=m=>{readCustomer();if(m!==payMethod){proofFile=null;if(proofUrl)URL.revokeObjectURL(proofUrl);proofUrl='';pendingOrder=null;clearPendingOrder()}payMethod=m;cartPage();reveal()};
 window.cartSignIn=async()=>{if(!window.AldawlyGate){toast('افتح الصفحة من جديد عشان تسجّل دخولك');return}
  const ok=await window.AldawlyGate.ensureSignedIn('home.html#/cart','cart');
  if(ok){cartPage();reveal();toast('تم تسجيل الدخول ✓')}else toast('سجّل دخولك الأول عشان تكمّل الطلب')};
@@ -1177,7 +1168,7 @@ window.proofChosen=input=>{const f=input.files&&input.files[0];if(!f)return;
 function orderText(items,number){const priced=items.map(x=>({q:x.q,c:priceInfo(x.p)})).filter(x=>x.c.now!==null);
  const known=priced.reduce((a,x)=>a+x.c.now*x.q,0);const allPriced=priced.length===items.length;
  const totalLine=allPriced?'الإجمالي: '+fmtEGP(known):(priced.length?'الإجمالي (المسعّرة): '+fmtEGP(known):'الإجمالي: عند الاستفسار');
- return plainWaText((proofFile?'صورة التحويل مرفقة':(payMethod==='cod'?'طلب جديد، الدفع عند الاستلام':(payMethod==='instapay'?'حوّلت المبلغ كامل إنستا باي، وإيصال التحويل بالمشاركة على واتساب':'حوّلت المبلغ كامل')))+'\nطلب '+number+'\n'+items.map((x,i)=>(i+1)+') '+cleanText(x.p.name)+(x.p.barcode?' ('+x.p.barcode+')':'')+' ×'+x.q).join('\n')+'\nالدفع: '+(payChoice==='deposit'?'عربون 200 ج على فودافون كاش، والباقي عند الاستلام':PAY[payMethod].name)+
+ return plainWaText((proofFile?'صورة التحويل مرفقة':(payMethod==='cod'?'طلب جديد، الدفع عند الاستلام':(payMethod==='instapay'?'حوّلت المبلغ كامل إنستا باي، وإيصال التحويل بالمشاركة على واتساب':'حوّلت المبلغ كامل')))+'\nطلب '+number+'\n'+items.map((x,i)=>(i+1)+') '+cleanText(x.p.name)+(x.p.barcode?' ('+x.p.barcode+')':'')+' ×'+x.q).join('\n')+
  '\n'+totalLine+'\nالاسم: '+customer.name+'\nالهاتف: '+cleanPhone(customer.phone)+'\nالعنوان: '+customer.address)}
 function recordOrder(items,number){const priced=items.map(x=>({q:x.q,c:priceInfo(x.p)})).filter(x=>x.c.now!==null);
  const known=priced.reduce((a,x)=>a+x.c.now*x.q,0);const allPriced=priced.length===items.length;
@@ -1186,7 +1177,7 @@ function recordOrder(items,number){const priced=items.map(x=>({q:x.q,c:priceInfo
   items:items.map(x=>{const c=priceInfo(x.p);return{name:cleanText(x.p.name),qty:x.q,unitPrice:c.now===null?'عند الاستفسار':fmtEGP(c.now),unitPriceAmount:c.now,
    unitBasePrice:c.base,discountPercent:c.pct,image:imgId(x.p)?location.origin+full(x.p):'',imageId:String(imgId(x.p)||''),code:x.p.barcode||'',brand:x.p.brand||''}}),
   totalText:allPriced?'الإجمالي: '+fmtEGP(known):(priced.length?'الإجمالي (المسعّرة): '+fmtEGP(known):'الإجمالي: عند الاستفسار'),
-  productSubtotal:known,depositAmount:payChoice==='deposit'?200:0,paymentMethod:payChoice==='deposit'?'vodafone':payMethod,totalIsComplete:allPriced,discountAmount:Math.round(items.reduce((a,x)=>{const c=priceInfo(x.p);return a+(c.base&&c.now?Math.max(0,c.base-c.now)*x.q:0)},0)),discountSource:'',autoDiscount:0};
+  productSubtotal:known,depositAmount:0,paymentMethod:payMethod,totalIsComplete:allPriced,discountAmount:Math.round(items.reduce((a,x)=>{const c=priceInfo(x.p);return a+(c.base&&c.now?Math.max(0,c.base-c.now)*x.q:0)},0)),discountSource:'',autoDiscount:0};
  return fetch('/api/order',{method:'POST',keepalive:true,headers:{'content-type':'application/json','accept':'application/json'},body:JSON.stringify(body)})
   .then(r=>r.ok?r.json():null).then(res=>!!(res&&res.ok)).catch(()=>false)}
 function loadImg(src){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=src})}
@@ -1206,7 +1197,7 @@ async function combinedOrderImage(items){const proof=await loadImg(proofUrl);
   const label=cleanText(pr.x.p.name)+' ×'+pr.x.q;
   x.fillText(label.length>34?label.slice(0,34)+'…':label,cx,top+cellH-28)});
  return new Promise(res=>c.toBlob(res,'image/jpeg',.92))}
-let sending=false;window.confirmOrder=async()=>{if(sending)return;const items=cartItems();if(!items.length)return;sending=true;document.querySelectorAll('[data-confirm-order]').forEach(b=>{b.disabled=true;b.textContent='بيتبعت…'});try{await confirmOrderInner(items)}finally{sending=false;document.querySelectorAll('[data-confirm-order]').forEach(b=>{b.disabled=false;b.textContent=b.dataset.sticky?'إتمام الطلب':(payMethod==='cod'?'تأكيد الطلب':'حوّلت، أكمل الطلب')})}};
+let sending=false;window.confirmOrder=async()=>{if(sending)return;const items=cartItems();if(!items.length)return;sending=true;document.querySelectorAll('[data-confirm-order]').forEach(b=>{b.disabled=true;b.textContent='بيتبعت…'});try{await confirmOrderInner(items)}finally{sending=false;document.querySelectorAll('[data-confirm-order]').forEach(b=>{b.disabled=false;b.textContent=b.dataset.sticky?'إتمام الطلب':'أكمل الطلب على واتساب'})}};
 async function confirmOrderInner(items){
  if(window.AldawlyGate&&!window.AldawlyGate.signedIn()){const ok=await window.AldawlyGate.ensureSignedIn('home.html#/cart','cart');if(!ok){toast('سجّل دخولك الأول عشان تكمّل الطلب');return}}
  if(!customerValid(true)){toast('كمّل الاسم ورقم موبايل صحيح والعنوان');const bad=document.querySelector('.field input.bad,.field textarea.bad');if(bad){bad.scrollIntoView({behavior:'smooth',block:'center'});bad.focus({preventScroll:true})}return}
@@ -1226,15 +1217,7 @@ async function confirmOrderInner(items){
  toast(proofFile?'بنفتح واتساب، ابعت الطلب '+number+' وارفق صورة التحويل اللي اخترتها':'بنفتح واتساب، ابعت الطلب '+number+' وطلبك بيكمل حتى لو إحنا مش موجودين دلوقتي');
  location.assign(waLink(text))}
 window.clearCartAfterOrder=()=>{cart={};pendingOrder=null;clearPendingOrder();checkoutStep=1;proofFile=null;if(proofUrl)URL.revokeObjectURL(proofUrl);proofUrl='';save();cartPage();reveal();toast('اتمسحت السلة')};
-window.directWaOrder=()=>{const items=cartItems();if(!items.length)return;const text='أهلاً الدولي، عاوز أطلب:\n'+items.map((x,i)=>(i+1)+') '+cleanText(x.p.name)+(x.p.barcode?' ('+x.p.barcode+')':'')+' ×'+x.q).join('\n')+'\nالدفع كامل أو عند الاستلام.';location.assign(waLink(text))};
-function payBlockHtml(){return `<div class="deposit" style="margin:0 0 18px"><small>الدفع</small>
-   <div class="payChoices">
-    <button type="button" class="pc${payChoice==='deposit'?' on':''}" onclick="selectPayChoice('deposit')">عربون 200 ج يثبّت الطلب</button>
-    <button type="button" class="pc${payChoice==='full'?' on':''}" onclick="selectPayChoice('full')">الدفع كامل</button>
-   </div>
-   <p class="pcNote">العربون 200 ج على فودافون كاش، والباقي عند الاستلام. بنأكد معاك السعر النهائي على واتساب قبل تجهيز الطلب.</p>
-   ${payChoice==='deposit'?`<div class="pcNum"><span>فودافون كاش</span><b dir="ltr">${PAY.vodafone.num}</b><button type="button" class="mini" onclick="copyNum('${PAY.vodafone.num}')">انسخ الرقم</button></div>`:''}
-  </div>`}
+window.directWaOrder=()=>{const items=cartItems();if(!items.length)return;const text='أهلاً الدولي، عاوز أطلب:\n'+items.map((x,i)=>(i+1)+') '+cleanText(x.p.name)+(x.p.barcode?' ('+x.p.barcode+')':'')+' ×'+x.q).join('\n')+'\nالدفع والتفاصيل نتفق عليها على واتساب.';location.assign(waLink(text))};
 function signInCard(){const signed=!!(window.AldawlyGate&&window.AldawlyGate.signedIn());
  if(signed)return `<div class="signIn ok"><b>مسجّل دخول ✓</b><span>الطلب هيتسجل على حسابك، وتقدر تتابعه من حسابي.</span></div>`;
  return `<div class="signIn"><b>محتاج تسجّل دخول عشان تكمّل الطلب</b><span>الاسم والموبايل والعنوان بيفضلوا زي ما هما، وبعد الدخول ترجع لنفس السلة.</span><button type="button" class="btn red" onclick="cartSignIn()">تسجيل الدخول أو حساب جديد</button></div>`}
@@ -1256,18 +1239,8 @@ function cartPage(){const items=cartItems();
    <div class="field"><label for="custName">الاسم</label><input id="custName" autocomplete="name" aria-describedby="errName" value="${esc(customer.name||'')}" placeholder="اسمك"><span class="fieldError" id="errName">اكتب الاسم</span></div>
    <div class="field"><label for="custPhone">رقم الموبايل</label><input id="custPhone" type="tel" inputmode="tel" autocomplete="tel" aria-describedby="phoneHint errPhone" value="${esc(customer.phone||'')}" placeholder="01xxxxxxxxx"><span class="fieldHint" id="phoneHint">رقم موبايل مصري من 11 رقم يبدأ بـ 01</span><span class="fieldError" id="errPhone">اكتب رقم موبايل صحيح من 11 رقم</span></div>
    <div class="field"><label for="custAddress">العنوان</label><textarea id="custAddress" rows="2" autocomplete="street-address" aria-describedby="errAddress" placeholder="المحافظة - المدينة - الشارع - أقرب علامة">${esc(customer.address||'')}</textarea><span class="fieldError" id="errAddress">اكتب العنوان بالتفصيل</span></div>
-   ${payBlockHtml()}
-   ${Object.entries(PAY).map(([k,v])=>`<div class="payCard ${payMethod===k?'on':''}">
-     <button type="button" style="flex:1;min-width:190px;text-align:start" onclick="selectPay('${k}')"><b>${v.name}</b><br><span class="num">${v.num}</span><br><small style="color:#5c6d7a;font-weight:750">${esc(v.note)}</small></button>
-     ${v.num?`<button type="button" class="mini" onclick="copyNum('${v.num}')">انسخ الرقم</button>
-     <a class="mini" target="_blank" rel="noopener" href="${v.link}">رابط الدفع</a>`:''}</div>`).join('')}
-   ${payMethod==='instapay'?`<div class="shareSteps"><p class="shareTitle">دفعت إنستا باي؟ ابعت الإيصال بالمشاركة</p><p class="shareSub">من غير سكرين شوت، ومن غير ما تثبّت الموقع كتطبيق.</p>
-    <div class="shareStep"><span>1</span><div><b>حوّل المبلغ كامل</b><small>من تطبيق إنستا باي على رقم الدولي.</small></div></div>
-    <div class="shareStep"><span>2</span><div><b>افتح العملية وانزل لآخرها</b><small>هتلاقي مشاركة إيصال، دوس عليها.</small></div></div>
-    <div class="shareStep"><span>3</span><div><b>اختار واتساب وابعت للدولي</b><small><span class="numInline">01024787222</span> وبعدها ارجع كمّل طلبك على طول.</small></div></div></div>`:''}
-   ${payMethod==='cod'?'':`<label class="proofBox">${proofUrl?`<img src="${proofUrl}" alt="صورة التحويل">صورة التحويل جاهزة ✓<br><small>اضغط لو عاوز تغيّرها</small>`:'صورة التحويل (اختياري)<br><small>لو ما بعتّش الإيصال بالمشاركة، اضغط وضيف صورته هنا — وطلبك بيكمل من غيرها برضه</small>'}
-    <input type="file" accept="image/*" onchange="proofChosen(this)" aria-label="صورة التحويل"></label>`}
-   <button type="button" data-confirm-order class="btn green" style="width:100%;margin-top:16px" onclick="confirmOrder()">${payMethod==='cod'?'تأكيد الطلب':'حوّلت، أكمل الطلب'}</button>
+   <p class="orderNote" style="margin:0 0 4px">الدفع والتفاصيل بنتفق عليها على واتساب قبل تجهيز الطلب.</p>
+   <button type="button" data-confirm-order class="btn green" style="width:100%;margin-top:16px" onclick="confirmOrder()">أكمل الطلب على واتساب</button>
    <p class="orderNote">طلبك بيكمل حتى لو إحنا مش موجودين دلوقتي.</p>
    <button type="button" class="btn green" style="width:100%;margin-top:11px" onclick="directWaOrder()">اطلب على واتساب على طول</button>
    <a class="btn" style="width:100%;margin-top:11px" href="#/products">كمّل تسوق</a>
@@ -1340,7 +1313,7 @@ function aboutPage(){app.innerHTML=`<div class="secHead rv"><div><span class="ki
  <section class="serv">
   <div class="scard rv"><span class="icon">🔧</span><h3>${toolsOriginalAr(P.length)}</h3><p>من ماركات عالمية أصلية.</p></div>
   <div class="scard rv"><span class="icon">🚚</span><h3>شحن لكل المحافظات</h3><p>تفاصيل الشحن على واتساب.</p></div>
-  <div class="scard rv"><span class="icon">💳</span><h3>دفع سهل</h3><p>الدفع كامل أو عند الاستلام.</p></div>
+  <div class="scard rv"><span class="icon">💳</span><h3>دفع سهل</h3><p>الدفع والتفاصيل نتفق عليها على واتساب.</p></div>
  </section>${footer()}`}
 function render(scroll=true){closeQuick();const rawHash=location.hash||'#/';
  const h=rawHash.replace(/^#\/?/,'');const[pathPart,queryPart]=h.split('?');
@@ -1668,7 +1641,7 @@ html,body{overflow-x:hidden!important;max-width:100%}
  },450);
 })();
 </script>
-<script src="/analytics-guard.js?v=exclude1"></script><script src="/session-analytics.js?v=exclude1" defer></script><script src="/customer-assistant.js?v=depositback1" defer></script><script src="/scroll-bars.js?v=navlight3" defer></script><script src="/site-extras.js?v=depositback1" defer></script><script src="/product-interest.js?v=exclude1" defer></script><script>(function(){try{if(!("serviceWorker" in navigator))return;var hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.register("/service-worker.js",{updateViaCache:"none"}).then(function(reg){return reg.update();}).catch(function(){});if(hadController){navigator.serviceWorker.addEventListener("controllerchange",function(){try{if(sessionStorage.getItem("aldawly-sw-reloaded")==="1")return;sessionStorage.setItem("aldawly-sw-reloaded","1");}catch(_){}location.reload();});}}catch(_){}})();</script><style id="aldawly-clean-shape">
+<script src="/analytics-guard.js?v=exclude1"></script><script src="/session-analytics.js?v=exclude1" defer></script><script src="/customer-assistant.js?v=nopay1" defer></script><script src="/scroll-bars.js?v=navlight3" defer></script><script src="/site-extras.js?v=nopay1" defer></script><script src="/product-interest.js?v=exclude1" defer></script><script>(function(){try{if(!("serviceWorker" in navigator))return;var hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.register("/service-worker.js",{updateViaCache:"none"}).then(function(reg){return reg.update();}).catch(function(){});if(hadController){navigator.serviceWorker.addEventListener("controllerchange",function(){try{if(sessionStorage.getItem("aldawly-sw-reloaded")==="1")return;sessionStorage.setItem("aldawly-sw-reloaded","1");}catch(_){}location.reload();});}}catch(_){}})();</script><style id="aldawly-clean-shape">
 /* Clean shape only: bigger product images, lighter colours, wider spacing,
    clearer section titles, uniform cart/WhatsApp buttons. No new elements. */
 body{background:linear-gradient(180deg,#fdfcfa,#f7f5f1 46%,#f2f6f6)}

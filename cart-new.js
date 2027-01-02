@@ -10,14 +10,14 @@ var lang="ar";try{lang=(localStorage.getItem("dawly_site_lang")||localStorage.ge
 var T={
  ar:{cart:"سلة المشتريات",items:"منتج",qtyNote:"الكمية = عدد القطع اللي عاوز تشتريها",clear:"مسح الكل",code:"الكود",unit:"سعر الوحدة",onReq:"عند الاستفسار",empty:"السلة فارغة حاليًا",unitNote:"السعر المعروض للقطعة الواحدة",subtotal:"الإجمالي الفرعي",checkout:"إتمام الطلب",depNote:function(){return "الدفع كامل إنستا باي "+PAY.instapay.num+" ("+PAY.instapay.acct+") أو فودافون كاش "+PAY.vodafone.num+"، أو عند الاستلام."},product:"منتج",afterPrices:"بعد تأكيد الأسعار",
  data:"بياناتك",name:"الاسم بالكامل *",namePh:"اكتب اسمك",phone:"رقم الهاتف *",addr:"العنوان *",addrPh:"المحافظة - المدينة - الشارع",nextPay:"التالي: الدفع ←",backCart:"→ الرجوع للسلة",
- confirmVia:"تأكيد عبر",payNote:function(m){return payChoice==="deposit"?"العربون 200 ج على فودافون كاش "+PAY.vodafone.num+"، والباقي عند الاستلام، وصورة التحويل اختيارية.":(method==="cod"?"الدفع عند الاستلام، من غير تحويل.":"الدفع كامل بـ"+m+"، وصورة التحويل اختيارية.")},depReq:"الدفع كامل أو عند الاستلام",depLabel:"الدفع",depAmt:"",depCur:"جنيه",depReqSub:"من غير مقدم",sendTo:function(m){return "أرسل إلى رقم "+m},copy:"نسخ",copied:"تم النسخ ✓",payHere:function(m){return "ادفع "+m+" من هنا ←"},acct:"حساب إنستا باي / اسم المستخدم",orderTotal:"إجمالي الطلب",reqDep:"المبلغ الكامل",remaining:"عند الاستلام",yourOrder:"طلبك",total:"الإجمالي",upload:function(m){return "صورة تحويل الـ"+m+" (اختياري)"},uploadClick:"اضغط لرفع صورة التحويل",proofReady:"✓ صورة التحويل وصورة المنتج جاهزين للإرسال مع بعض",preparing:"⏳ بنجهّز صورة التحويل + صورة المنتج…",confirm:"تأكيد الطلب",backData:"→ الرجوع للبيانات",fillAll:"كمّل الاسم ورقم الهاتف والعنوان",done:function(n){return "تم إرسال طلبك يا "+n+" ✅ هنأكد معاك على واتساب."},toggle:"English"},
+ confirmVia:"تأكيد عبر",payNote:function(m){return method==="cod"?"الدفع عند الاستلام، من غير تحويل.":"الدفع كامل بـ"+m+"، وصورة التحويل اختيارية."},depReq:"الدفع كامل أو عند الاستلام",depLabel:"الدفع",depAmt:"",depCur:"جنيه",depReqSub:"من غير مقدم",sendTo:function(m){return "أرسل إلى رقم "+m},copy:"نسخ",copied:"تم النسخ ✓",payHere:function(m){return "ادفع "+m+" من هنا ←"},acct:"حساب إنستا باي / اسم المستخدم",orderTotal:"إجمالي الطلب",reqDep:"المبلغ الكامل",remaining:"عند الاستلام",yourOrder:"طلبك",total:"الإجمالي",upload:function(m){return "صورة تحويل الـ"+m+" (اختياري)"},uploadClick:"اضغط لرفع صورة التحويل",proofReady:"✓ صورة التحويل وصورة المنتج جاهزين للإرسال مع بعض",preparing:"⏳ بنجهّز صورة التحويل + صورة المنتج…",confirm:"تأكيد الطلب",backData:"→ الرجوع للبيانات",fillAll:"كمّل الاسم ورقم الهاتف والعنوان",done:function(n){return "تم إرسال طلبك يا "+n+" ✅ هنأكد معاك على واتساب."},toggle:"English"},
  en:{cart:"Your Cart",items:"items",qtyNote:"Quantity = how many you want to buy",clear:"Clear all",code:"Code",unit:"Unit",onReq:"Price on request",empty:"Your cart is empty",unitNote:"Unit price shown per item",subtotal:"Subtotal",checkout:"Checkout",depNote:function(){return "Pay in full via InstaPay "+PAY.instapay.num+" ("+PAY.instapay.acct+") or Vodafone Cash "+PAY.vodafone.num+", or cash on delivery."},product:"Product",afterPrices:"After price confirmation",
  data:"Your Details",name:"Full name *",namePh:"Write your name",phone:"Phone number *",addr:"Address *",addrPh:"Governorate - City - Street",nextPay:"Next: Payment →",backCart:"← Back to cart",
- confirmVia:"Confirm via",payNote:function(m){return payChoice==="deposit"?"200 EGP deposit by Vodafone Cash "+PAY.vodafone.num+", the rest on delivery; transfer screenshot is optional.":(method==="cod"?"Cash on delivery, no transfer needed.":"Pay in full via "+m+"; transfer screenshot is optional.")},depReq:"Pay in full or on delivery",depLabel:"PAYMENT",depAmt:"",depCur:"EGP",depReqSub:"No deposit",sendTo:function(m){return "SEND TO "+m.toUpperCase()+" NUMBER"},copy:"Copy",copied:"✓ Copied",payHere:function(m){return "Pay with "+m+" here →"},acct:"INSTAPAY ACCOUNT / USERNAME",orderTotal:"Order Total",reqDep:"Full amount",remaining:"On delivery",yourOrder:"Your Order",total:"Total",upload:function(m){return m+" payment screenshot (optional)"},uploadClick:"Click to upload your transfer screenshot",proofReady:"✓ Transfer + product image ready to send together",preparing:"⏳ Preparing transfer + product image…",confirm:"Confirm Order",backData:"← Back to details",fillAll:"Please complete your name, phone number and address",done:function(n){return "Your order was sent, "+n+" ✅ We will confirm with you on WhatsApp."},toggle:"العربية"}
+ confirmVia:"Confirm via",payNote:function(m){return method==="cod"?"Cash on delivery, no transfer needed.":"Pay in full via "+m+"; transfer screenshot is optional."},depReq:"Pay in full or on delivery",depLabel:"PAYMENT",depAmt:"",depCur:"EGP",depReqSub:"No deposit",sendTo:function(m){return "SEND TO "+m.toUpperCase()+" NUMBER"},copy:"Copy",copied:"✓ Copied",payHere:function(m){return "Pay with "+m+" here →"},acct:"INSTAPAY ACCOUNT / USERNAME",orderTotal:"Order Total",reqDep:"Full amount",remaining:"On delivery",yourOrder:"Your Order",total:"Total",upload:function(m){return m+" payment screenshot (optional)"},uploadClick:"Click to upload your transfer screenshot",proofReady:"✓ Transfer + product image ready to send together",preparing:"⏳ Preparing transfer + product image…",confirm:"Confirm Order",backData:"← Back to details",fillAll:"Please complete your name, phone number and address",done:function(n){return "Your order was sent, "+n+" ✅ We will confirm with you on WhatsApp."},toggle:"العربية"}
 };
 function t(){return T[lang]}
 function mLabel(m){return lang==="ar"?m.ar:m.label}
-var method="instapay", proofFile=null, combinedFile=null, step=1, cust={}, payChoice="full";
+var method="instapay", proofFile=null, combinedFile=null, step=1, cust={};
 function key(){var d=localStorage.getItem("dawly_cart_device_v1");return d?"dawly_cart_v3_"+d:"dawly_cart_v3_default";}
 function cart(){try{return JSON.parse(localStorage.getItem(key())||"[]")}catch(e){return[]}}
 /* العداد اللي بره السلة (الشريط العائم والهيدر والدوك) لازم يطابق اللي في السلة فعلًا:
@@ -116,7 +116,7 @@ function render(){
     :'<p class="dwc-small">'+L.empty+'</p>')
   +'<div class="dwc-note">'+L.unitNote+'</div><div class="dwc-row"><span>'+L.subtotal+'</span><b>'+(tt.priced?egp(tt.total):L.afterPrices)+'</b></div>'
   +'<button class="dwc-cta" data-dwc-next '+(c.length?"":"disabled")+'>▣ '+L.checkout+'</button>'
-  +'<p class="dwc-small">'+L.depNote()+'</p></div>';
+  +'<p class="dwc-small">الدفع والتفاصيل بنتفق عليها على واتساب قبل تجهيز الطلب.</p></div>';
  }else if(step===2){
   root.innerHTML='<div class="dwc-wrap">'+head(L.data)
   +'<div class="dwc-field"><label>'+L.name+'</label><input id="dwcName" autocomplete="name" placeholder="'+L.namePh+'" value="'+esc(cust.name||"")+'"></div>'
@@ -124,25 +124,11 @@ function render(){
   +'<div class="dwc-field"><label>'+L.addr+'</label><textarea id="dwcAddr" rows="3" placeholder="'+L.addrPh+'">'+esc(cust.addr||"")+'</textarea></div>'
   +'<button class="dwc-cta" data-dwc-pay>'+L.nextPay+'</button><button class="dwc-back" data-dwc-back="1">'+L.backCart+'</button></div>';
  }else{
-  var m=PAY[method],ml=mLabel(m);
-  root.innerHTML='<div class="dwc-wrap">'+head('<span style="color:#f5c542">'+L.confirmVia+'</span> '+ml)
-  +'<p class="dwc-small" style="text-align:start">'+L.payNote(ml)+'</p>'
-  +'<div class="dwc-methods"><button data-dwc-method="instapay" class="'+(method==="instapay"?"on":"")+'">'+mLabel(PAY.instapay)+'</button><button data-dwc-method="vodafone" class="'+(method==="vodafone"?"on":"")+'">'+mLabel(PAY.vodafone)+'</button><button data-dwc-method="cod" class="'+(method==="cod"?"on":"")+'">'+mLabel(PAY.cod)+'</button></div>'
-  +'<div class="dwc-methods" style="margin-top:8px"><button data-dwc-paychoice="deposit" class="'+(payChoice==="deposit"?"on":"")+'">عربون 200 ج يثبّت الطلب</button><button data-dwc-paychoice="full" class="'+(payChoice==="full"?"on":"")+'">الدفع كامل</button></div>'
-  +'<p class="dwc-small" style="text-align:start">'+(payChoice==="deposit"?"العربون 200 ج على فودافون كاش "+PAY.vodafone.num+"، والباقي عند الاستلام. بنأكد معاك السعر النهائي على واتساب قبل تجهيز الطلب.":"الدفع كامل أو عند الاستلام.")+'</p>'
-  +'<div class="dwc-gold"><span class="dwc-chip">'+ml+'</span><div class="dwc-dep-label">'+L.depLabel+'</div><div class="dwc-dep-amt">'+(payChoice==="deposit"?"200":(method==="cod"?ml:(tt.priced?dep:L.afterPrices)))+' <small>'+(payChoice==="deposit"?L.depCur:(method==="cod"||!tt.priced?"":L.depCur))+'</small></div><p>'+(payChoice==="deposit"?"العربون، والباقي عند الاستلام":L.depReqSub)+'</p>'
-  +(m.num?'<div class="dwc-paybox"><button class="dwc-copy" data-dwc-copy="'+m.num+'">⧉ '+L.copy+'</button><div class="dwc-meta">'+L.sendTo(ml)+'</div><div class="num">'+m.num+'</div>':"")
-  +(m.link?'<a href="'+m.link+'" target="_blank" rel="noopener" style="color:#14b8a6;font-weight:900">'+L.payHere(ml)+'</a></div>':"")
-  +(method==="instapay"?'<div class="dwc-paybox"><button class="dwc-copy" data-dwc-copy="'+m.acct+'">⧉ '+L.copy+'</button><div class="dwc-meta">'+L.acct+'</div><div class="num" style="font-size:22px">'+m.acct+'</div></div>':"")
-  +'<div class="dwc-row"><span>'+L.orderTotal+'</span><span>'+(tt.priced?egp(tt.total):L.afterPrices)+'</span></div>'
-  +'<div class="dwc-row"><span style="color:#f5c542;font-weight:900">'+(payChoice==="deposit"?"العربون دلوقتي":L.reqDep)+'</span><b style="font-size:24px">'+(payChoice==="deposit"?"200 ج":(tt.priced?egp(tt.total):L.afterPrices))+'</b></div>'
-  +'<div class="dwc-row"><span>'+L.remaining+'</span><span>'+(payChoice==="deposit"?(tt.priced?egp(Math.max(0,tt.total-200)):L.afterPrices):(method==="cod"?(tt.priced?egp(tt.total):L.afterPrices):egp(0)))+'</span></div></div>'
+  root.innerHTML='<div class="dwc-wrap">'+head('تأكيد الطلب')
+  +'<p class="dwc-small" style="text-align:start;font-weight:900">الدفع والتفاصيل بنتفق عليها على واتساب قبل تجهيز الطلب.</p>'
   +'<div class="dwc-paybox"><h3 style="margin:0 0 10px">'+L.yourOrder+' ('+tt.count+' '+L.items+')</h3>'
   +c.map(function(l){var p=prod(l.id)||{},pr=price(l);return '<div class="dwc-row" style="font-size:15px"><span>'+esc(p.name||L.product)+' × '+l.qty+'</span><span>'+(pr===null?"":egp(pr*l.qty))+'</span></div>'}).join("")
   +'<div class="dwc-row"><span>'+L.total+'</span><b style="font-size:20px;color:#fff">'+(tt.priced?egp(tt.total):L.afterPrices)+'</b></div></div>'
-  +(method==="cod"?"":'<p style="font-weight:800">'+L.upload(ml)+'</p>'
-  +'<label class="dwc-upload"><input type="file" id="dwcProof" accept="image/*" hidden><span id="dwcProofTxt">☁<br>'+L.uploadClick+'<br><small>JPG, JPEG, PNG or WEBP - max 10MB</small></span></label>'
-  +'')
   +'<button class="dwc-cta" id="dwcConfirm">🛡 '+L.confirm+'</button>'
   +'<button class="dwc-back" data-dwc-back="2">'+L.backData+'</button></div>';
   var inp=document.getElementById("dwcProof"); if(inp){
@@ -226,8 +212,6 @@ function recordOrder(number,c,tt){
     image:p.image?new URL(p.image,location.href).href:"",imageId:"",code:p.barcode||"",brand:p.brand||""}}),
    totalText:tt.priced?"الإجمالي: "+egp(tt.total):"الإجمالي: عند الاستفسار",
    productSubtotal:tt.priced?tt.total:0,
-   depositAmount:payChoice==="deposit"?200:0,
-   paymentMethod:payChoice==="deposit"?"vodafone":method,
    totalIsComplete:!!tt.priced,discountAmount:0,discountSource:"",autoDiscount:0};
   fetch("/api/order",{method:"POST",keepalive:true,headers:{"content-type":"application/json","accept":"application/json"},body:JSON.stringify(body)}).catch(function(){});
  }catch(e){}
@@ -237,7 +221,7 @@ function confirmOrderInner(){
  var number=orderNumber();
  var lines=c.map(function(l,i){var p=prod(l.id)||{};return (i+1)+") "+(p.name||"منتج")+" ×"+l.qty});
  var msg=(sendFile?"🧾 صورة التحويل + صورة المنتج\n":"")+"🛒 طلب جديد من الدولي\nطلب "+number+"\n"+lines.join("\n")
-  +"\nالإجمالي: "+(tt.priced?egp(tt.total):"عند الاستفسار")+"\nالدفع: "+(payChoice==="deposit"?"عربون 200 ج على فودافون كاش، والباقي عند الاستلام":PAY[method].ar+(method==="cod"?"":" كامل"))
+  +"\nالإجمالي: "+(tt.priced?egp(tt.total):"عند الاستفسار")
   +"\nالاسم: "+cust.name+"\nالهاتف: "+cust.phone+"\nالعنوان: "+cust.addr;
  recordOrder(number,c,tt);
  lang=saveLang;
@@ -258,7 +242,6 @@ root.addEventListener("click",function(e){
  if(e.target.closest("[data-dwc-clear]")){save([]);return render()}
  if(b=e.target.closest("[data-dwc-del]")){save(cart().filter(function(l){return String(l.id)!==b.dataset.dwcDel}));return render()}
  if(b=e.target.closest("[data-dwc-qty]")){var c=cart();c.forEach(function(l){if(String(l.id)===b.dataset.dwcQty)l.qty=Math.max(1,l.qty+Number(b.dataset.d))});save(c);return render()}
- if(b=e.target.closest("[data-dwc-paychoice]")){payChoice=b.dataset.dwcPaychoice;if(payChoice==="deposit")method="vodafone";render();return}
  if(e.target.closest("[data-dwc-next]")){gateOrder().then(function(ok){if(ok){step=2;render()}});return}
  if(b=e.target.closest("[data-dwc-back]")){captureData();step=Number(b.dataset.dwcBack);return render()}
  if(e.target.closest("[data-dwc-pay]")){

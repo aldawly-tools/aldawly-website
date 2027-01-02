@@ -4109,18 +4109,6 @@ function orderStatusOf(order) {
   return String(order.status || "new");
 }
 
-/* طلب بعربون: القيمة اللي دفعها دلوقتي والباقي عند الاستلام، جنب الإجمالي. */
-function depositRow(order) {
-  const now = Math.round(Number(order && order.depositAmount) || 0);
-  if (!(now > 0)) return "";
-  const grand = digits(String((order && order.totalText) || ""));
-  const rest = grand != null && grand > now ? Math.round(grand - now) : null;
-  const method = String((order && order.paymentMethod) || "") === "vodafone" ? "فودافون كاش" : "";
-  return '<div class="ototal odeposit" style="margin-top:6px;border-top:1px dashed #ffffff26;padding-top:6px">' +
-    "<span>عربون " + money(now) + " ج.م" + (method ? " — " + method : "") + "</span>" +
-    "<b>" + (rest != null ? "الباقي " + money(rest) + " ج.م عند الاستلام" : "والباقي عند الاستلام") + "</b></div>";
-}
-
 /* A total that is lower than the lines has to say why. The site sends the code on each
    line it discounted and the final total as a sentence, so the difference is the discount:
    shown as its own row, the card adds up instead of looking wrong. */
@@ -4181,7 +4169,6 @@ function orderCard(order) {
     (rows ? '<ul class="oitems">' + rows + "</ul>" : "") +
     discountRow(order, items) +
     '<div class="ototal"><span>الإجمالي</span><b>' + esc(order.totalText || "يحدد عند التأكيد") + "</b></div>" +
-    depositRow(order) +
     (order.notes ? '<p class="onote">' + esc(order.notes) + "</p>" : "") +
     '<div class="oactions">' +
       (order.d1Only || order.hasLog

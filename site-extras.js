@@ -81,7 +81,7 @@
   /* ---------- 6) شريط الثقة المتحرك ---------- */
   function trustBar() {
     if ($('.trustBar')) return;
-    var items = ['عدد أصلية ومستوردة', 'شحن لكل محافظات مصر', 'مقدم تأكيد الطلب 200 جنيه والباقي عند الاستلام', 'الدفع إنستاباي وفودافون كاش'];
+    var items = ['عدد أصلية ومستوردة', 'شحن لكل محافظات مصر', 'الدفع كامل أو عند الاستلام', 'الدفع إنستاباي وفودافون كاش'];
     var half = items.map(function (t) { return '<span><i>✦</i> ' + esc(t) + '</span>'; }).join('');
     var bar = document.createElement('div');
     bar.className = 'trustBar';
@@ -468,7 +468,7 @@
       box.setAttribute('role', 'status');
       box.innerHTML = '<div style="flex:1;min-width:0"><b>🛒 سلتك مستنياك</b><span>في ' +
         (n === 1 ? 'منتج واحد' : n === 2 ? 'منتجان' : n + ' منتجات') +
-        ' في السلة، كمّل طلبك بمقدم تأكيد الطلب والباقي عند الاستلام.</span></div>' +
+        ' في السلة، كمّل طلبك من السلة على طول.</span></div>' +
         '<a class="go" href="#/cart">أكمل الطلب</a>' +
         '<button type="button" class="x" aria-label="اقفل التنبيه">✕</button>';
       box.querySelector('.x').onclick = function () {

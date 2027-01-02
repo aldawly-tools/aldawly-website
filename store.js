@@ -797,7 +797,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
     }
     Object.keys(steps).forEach(function(key) { if (steps[key]) steps[key].hidden = key !== step; });
     const prog0 = cartDrawer && cartDrawer.querySelector(".order-progress");
-    if (prog0 && !prog0.dataset.dw4) { prog0.dataset.dw4="1"; prog0.innerHTML='<span data-checkout-step="review"><b>1</b> المنتجات</span><i></i><span data-checkout-step="details"><b>2</b> البيانات</span><i></i><span data-checkout-step="payment"><b>3</b> الدفع والصورة</span><i></i><span data-checkout-step="whatsapp"><b>4</b> الإرسال</span>'; }
+    if (prog0 && !prog0.dataset.dw4) { prog0.dataset.dw4="1"; prog0.innerHTML='<span data-checkout-step="review"><b>1</b> المنتجات</span><i></i><span data-checkout-step="details"><b>2</b> البيانات</span><i></i><span data-checkout-step="payment"><b>3</b> التأكيد</span><i></i><span data-checkout-step="whatsapp"><b>4</b> الإرسال</span>'; }
     const progress = cartDrawer && cartDrawer.querySelector(".order-progress");
     const activeIndex = ({review:0,details:1,payment:2,whatsapp:3}[step]);
     if (progress) progress.querySelectorAll("[data-checkout-step]").forEach(function(node, index) {
@@ -1574,10 +1574,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       totalBox.innerHTML = codeBlock + summary + '<div class="cart-total-row"><span>الإجمالي</span><strong>بعد تأكيد الأسعار</strong></div>';
     }
     if (count) {
-      totalBox.innerHTML += '<div class="cart-pay-box" style="margin-top:8px;padding:10px 12px;border:1px solid #2a333d;border-radius:10px;line-height:1.8">الدفع كامل أو عند الاستلام — من غير مقدم:' +
-        '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px"><span>إنستا باي: <b dir="ltr">01024097414</b> (ycnae3087@instapay)</span><button type="button" class="cart-copy-pay" onclick="navigator.clipboard&&navigator.clipboard.writeText(\'01024787222\');this.textContent=\'اتنسخ ✓\'" style="margin-inline-start:6px;padding:4px 12px;border:0;border-radius:8px;background:#16834a;color:#fff;font-family:inherit;font-weight:900;cursor:pointer">نسخ الرقم</button><a href="https://ipn.eg/S/ycnae3087/instapay/3ZGhaU" target="_blank" rel="noopener" style="margin-inline-start:6px;padding:4px 12px;border-radius:8px;background:#5b2d8e;color:#fff;font-family:inherit;font-weight:900;text-decoration:none">ادفع إنستا باي</a></div>' +
-        '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px"><span>فودافون كاش: <b dir="ltr">01024787222</b></span><button type="button" class="cart-copy-pay" onclick="navigator.clipboard&&navigator.clipboard.writeText(\'01024097414\');this.textContent=\'اتنسخ ✓\'" style="margin-inline-start:6px;padding:4px 12px;border:0;border-radius:8px;background:#16834a;color:#fff;font-family:inherit;font-weight:900;cursor:pointer">نسخ الرقم</button><a href="https://vf.eg/vfcash?id=mt&qrId=Jv7yf5" target="_blank" rel="noopener" style="margin-inline-start:6px;padding:4px 12px;border-radius:8px;background:#e60000;color:#fff;font-family:inherit;font-weight:900;text-decoration:none">ادفع فودافون كاش</a></div>' +
-        '<small style="display:block;margin-top:4px">صورة التحويل اختيارية، وتقدر تدفع عند الاستلام.</small></div>';
+      totalBox.innerHTML += '<div class="cart-pay-box" style="margin-top:8px;padding:10px 12px;border:1px solid #2a333d;border-radius:10px;line-height:1.8">الدفع والتفاصيل بنتفق عليها على واتساب قبل تجهيز الطلب.</div>';
     }
   }
 
@@ -2636,13 +2633,10 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       ? "الإجمالي: " + money(pricing.total)
       : pricing.pricedCount ? "الإجمالي (المسعّرة): " + money(pricing.total)
       : "الإجمالي: عند الاستفسار";
-    const depositLine = payChoice === "deposit"
-      ? "الدفع: عربون 200 ج على فودافون كاش، والباقي عند الاستلام"
-      : "الدفع: كامل أو عند الاستلام";
     const proofMessage = "🧾 صورة التحويل";
     const customerMessage = ["الاسم: " + customerName, "الهاتف: " + customerPhone,
       "العنوان: " + customerAddress].join("\n");
-    const messages = [["🛒 طلب " + orderNumber].concat(productLines, [totalLine, depositLine]).join("\n")];
+    const messages = [["🛒 طلب " + orderNumber].concat(productLines, [totalLine]).join("\n")];
 
     const orderItems = cart.map(function(line) {
       const item = products.find(function(entry) {
@@ -2695,7 +2689,7 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       pendingOrder = null;
       const staleLink = document.getElementById("orderWhatsappLink");
       if (staleLink) staleLink.dataset.orderReady = "0";
-      checkout.textContent = "التالي: الدفع وصورة التحويلة ←";
+      checkout.textContent = "التالي: تأكيد الطلب ←";
       checkout.dataset.orderPrepared = "false";
       const followup = document.getElementById("paymentFollowup");
       if (followup) followup.hidden = true;
@@ -2759,8 +2753,6 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
   /* الدفع كامل أو عند الاستلام، وصورة التحويل اختيارية. */
   let paymentProofReady = false;
   let paymentProofFile = null;
-  /* عربون 200 ج أو دفع كامل: نفس اختيار السلة في home.html. */
-  let payChoice = "full";
   function showPaymentProofStep() {
     const pricing = cartPricing();
     const deposit = pricing.pricedCount === pricing.itemCount ? money(pricing.total) : "بعد تأكيد الأسعار";
@@ -2771,60 +2763,23 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       box.style.cssText = "margin-top:12px;padding:14px;border:2px solid #16834a;border-radius:14px;line-height:1.9";
       let host = document.getElementById("checkoutPaymentStep");
       if (!host) { host = document.createElement("section"); host.id="checkoutPaymentStep"; host.hidden=true;
-        host.innerHTML='<div class="dw-step-title">الدفع وصورة التحويلة</div>';
+        host.innerHTML='<div class="dw-step-title">تأكيد الطلب</div>';
         const wa=document.getElementById("checkoutWhatsappStep");
         if (wa && wa.parentNode) wa.parentNode.insertBefore(host, wa); else checkout.parentNode.appendChild(host); }
       host.appendChild(box);
       if (!document.getElementById("backToDetailsFromPayment")) { const bb=document.createElement("button"); bb.type="button"; bb.id="backToDetailsFromPayment"; bb.className="dw-back checkout-back-button"; bb.textContent="→ الرجوع للبيانات"; bb.onclick=function(){ setCheckoutStep("details"); }; host.appendChild(bb); }
     }
     { const host2=document.getElementById("checkoutPaymentStep"); if(host2 && box.parentNode!==host2) host2.insertBefore(box, host2.children[1]||null); }
-    const pcBase = 'flex:1 1 150px;padding:12px;border-radius:12px;border:2px solid #16834a;font-family:inherit;font-weight:900;font-size:15px;cursor:pointer;';
-    const pcOn = 'background:#16834a;color:#fff;';
-    const pcOff = 'background:#fff;color:#16834a;';
     box.innerHTML =
-      '<strong style="font-size:17px">الدفع</strong>' +
-      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0">' +
-      '<button type="button" id="payChoiceDeposit" style="' + pcBase + (payChoice === "deposit" ? pcOn : pcOff) + '">عربون 200 ج يثبّت الطلب</button>' +
-      '<button type="button" id="payChoiceFull" style="' + pcBase + (payChoice === "full" ? pcOn : pcOff) + '">الدفع كامل</button></div>' +
-      '<p style="margin:6px 0;font-weight:800">' + (payChoice === "deposit"
-        ? 'العربون 200 ج على فودافون كاش <span dir="ltr">01024787222</span>، والباقي عند الاستلام. بنأكد معاك السعر النهائي على واتساب قبل تجهيز الطلب.'
-        : 'الدفع كامل أو عند الاستلام.') + '</p>' +
-      '<strong style="font-size:17px">١) ' + (payChoice === "deposit" ? 'ادفع العربون 200 ج على فودافون كاش' : 'ادفع المبلغ كامل: ' + escapeHtml(deposit)) + ' — أو ادفع عند الاستلام</strong>' +
-      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0">' +
-      '<a href="https://ipn.eg/S/ycnae3087/instapay/3ZGhaU" target="_blank" rel="noopener" style="padding:10px 16px;border-radius:10px;background:#5b2d8e;color:#fff;font-weight:900;text-decoration:none">ادفع إنستا باي 01024097414</a>' +
-      '<a href="https://vf.eg/vfcash?id=mt&qrId=Jv7yf5" target="_blank" rel="noopener" style="padding:10px 16px;border-radius:10px;background:#e60000;color:#fff;font-weight:900;text-decoration:none">ادفع فودافون كاش 01024787222</a></div>' +
-      '<strong style="font-size:17px">٢) صورة التحويل (اختياري)</strong>' +
-      '<label style="display:block;margin:8px 0;padding:18px;border:2px dashed #16834a;border-radius:12px;text-align:center;cursor:pointer;font-weight:900">📷 دوس هنا واختار صورة التحويل لو دفعت تحويل' +
-      '<input id="paymentProofFile" type="file" accept="image/*" style="display:block;margin:10px auto 0;max-width:100%"></label>' +
-      '<img id="paymentProofPreview" alt="صورة التحويل" style="display:none;max-width:100%;border-radius:12px;margin:8px 0">' +
-      '<p id="paymentProofMsg" style="margin:6px 0;font-weight:800">صورة التحويل اختيارية — تقدر تكمل من غيرها أو تدفع عند الاستلام.</p>' +
-      '<strong style="font-size:17px">٣) أكّد الطلب على واتساب</strong>' +
-      '<button type="button" id="confirmAfterProof" style="display:block;width:100%;margin-top:8px;padding:14px;border:0;border-radius:12px;background:#16834a;color:#fff;font-family:inherit;font-size:16px;font-weight:900;cursor:pointer">التالي: الإرسال على واتساب ←</button>' +
-      '<small style="display:block;margin-top:6px">هتبعت كله مع بعض في إرسال واحد على واتساب: صورة التحويلة والأوردر وبياناتك.</small>';
+      '<p style="margin:0 0 10px;font-size:16px;font-weight:900">الدفع والتفاصيل بنتفق عليها على واتساب قبل تجهيز الطلب.</p>' +
+      '<button type="button" id="confirmAfterProof" style="display:block;width:100%;margin-top:8px;padding:14px;border:0;border-radius:12px;background:#16834a;color:#fff;font-family:inherit;font-size:16px;font-weight:900;cursor:pointer">أكمل الطلب على واتساب ←</button>';
     setCheckoutStep("payment");
     paymentProofReady = true;
-    const depositBtn = document.getElementById("payChoiceDeposit");
-    const fullBtn = document.getElementById("payChoiceFull");
-    if (depositBtn) depositBtn.onclick = function () { if (payChoice !== "deposit") { payChoice = "deposit"; showPaymentProofStep(); } };
-    if (fullBtn) fullBtn.onclick = function () { if (payChoice !== "full") { payChoice = "full"; showPaymentProofStep(); } };
-    const fileInput = document.getElementById("paymentProofFile");
     const confirmBtn = document.getElementById("confirmAfterProof");
-    fileInput.addEventListener("change", function () {
-      const file = fileInput.files && fileInput.files[0];
-      const msg = document.getElementById("paymentProofMsg");
-      const img = document.getElementById("paymentProofPreview");
-      if (!file) { paymentProofReady = false; paymentProofFile = null; confirmBtn.disabled = false; confirmBtn.style.opacity = "1"; return; }
-      paymentProofReady = true; paymentProofFile = file;
-      confirmBtn.disabled = false; confirmBtn.style.opacity = "1";
-      msg.textContent = "✓ صورة التحويلة جاهزة: " + file.name + " — دلوقتي كمّل، وكله هيتبعت مع بعض في إرسال واحد.";
-      try { img.src = URL.createObjectURL(file); img.style.display = "block"; } catch (_) {}
-    });
-    confirmBtn.addEventListener("click", function () {
-      checkout.click();
-    });
+    if (confirmBtn) confirmBtn.addEventListener("click", function () { checkout.click(); });
   }
 
-  if (checkout) checkout.textContent = "التالي: الدفع وصورة التحويلة ←";
+  if (checkout) checkout.textContent = "التالي: تأكيد الطلب ←";
   checkout.addEventListener("click", function() {
     if (checkout.disabled || !cart.length) return;
     if (window.AldawlyGate && !window.AldawlyGate.signedIn()) {
