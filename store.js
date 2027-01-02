@@ -2636,7 +2636,9 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       ? "الإجمالي: " + money(pricing.total)
       : pricing.pricedCount ? "الإجمالي (المسعّرة): " + money(pricing.total)
       : "الإجمالي: عند الاستفسار";
-    const depositLine = "الدفع: كامل أو عند الاستلام";
+    const depositLine = payChoice === "deposit"
+      ? "الدفع: عربون 200 ج على فودافون كاش، والباقي عند الاستلام"
+      : "الدفع: كامل أو عند الاستلام";
     const proofMessage = "🧾 صورة التحويل";
     const customerMessage = ["الاسم: " + customerName, "الهاتف: " + customerPhone,
       "العنوان: " + customerAddress].join("\n");
@@ -2757,6 +2759,8 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
   /* الدفع كامل أو عند الاستلام، وصورة التحويل اختيارية. */
   let paymentProofReady = false;
   let paymentProofFile = null;
+  /* عربون 200 ج أو دفع كامل: نفس اختيار السلة في home.html. */
+  let payChoice = "full";
   function showPaymentProofStep() {
     const pricing = cartPricing();
     const deposit = pricing.pricedCount === pricing.itemCount ? money(pricing.total) : "بعد تأكيد الأسعار";
@@ -2774,8 +2778,18 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       if (!document.getElementById("backToDetailsFromPayment")) { const bb=document.createElement("button"); bb.type="button"; bb.id="backToDetailsFromPayment"; bb.className="dw-back checkout-back-button"; bb.textContent="→ الرجوع للبيانات"; bb.onclick=function(){ setCheckoutStep("details"); }; host.appendChild(bb); }
     }
     { const host2=document.getElementById("checkoutPaymentStep"); if(host2 && box.parentNode!==host2) host2.insertBefore(box, host2.children[1]||null); }
+    const pcBase = 'flex:1 1 150px;padding:12px;border-radius:12px;border:2px solid #16834a;font-family:inherit;font-weight:900;font-size:15px;cursor:pointer;';
+    const pcOn = 'background:#16834a;color:#fff;';
+    const pcOff = 'background:#fff;color:#16834a;';
     box.innerHTML =
-      '<strong style="font-size:17px">١) ادفع المبلغ كامل: ' + escapeHtml(deposit) + ' — أو ادفع عند الاستلام</strong>' +
+      '<strong style="font-size:17px">الدفع</strong>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0">' +
+      '<button type="button" id="payChoiceDeposit" style="' + pcBase + (payChoice === "deposit" ? pcOn : pcOff) + '">عربون 200 ج يثبّت الطلب</button>' +
+      '<button type="button" id="payChoiceFull" style="' + pcBase + (payChoice === "full" ? pcOn : pcOff) + '">الدفع كامل</button></div>' +
+      '<p style="margin:6px 0;font-weight:800">' + (payChoice === "deposit"
+        ? 'العربون 200 ج على فودافون كاش <span dir="ltr">01024787222</span>، والباقي عند الاستلام. بنأكد معاك السعر النهائي على واتساب قبل تجهيز الطلب.'
+        : 'الدفع كامل أو عند الاستلام.') + '</p>' +
+      '<strong style="font-size:17px">١) ' + (payChoice === "deposit" ? 'ادفع العربون 200 ج على فودافون كاش' : 'ادفع المبلغ كامل: ' + escapeHtml(deposit)) + ' — أو ادفع عند الاستلام</strong>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0">' +
       '<a href="https://ipn.eg/S/ycnae3087/instapay/3ZGhaU" target="_blank" rel="noopener" style="padding:10px 16px;border-radius:10px;background:#5b2d8e;color:#fff;font-weight:900;text-decoration:none">ادفع إنستا باي 01024097414</a>' +
       '<a href="https://vf.eg/vfcash?id=mt&qrId=Jv7yf5" target="_blank" rel="noopener" style="padding:10px 16px;border-radius:10px;background:#e60000;color:#fff;font-weight:900;text-decoration:none">ادفع فودافون كاش 01024787222</a></div>' +
@@ -2789,6 +2803,10 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
       '<small style="display:block;margin-top:6px">هتبعت كله مع بعض في إرسال واحد على واتساب: صورة التحويلة والأوردر وبياناتك.</small>';
     setCheckoutStep("payment");
     paymentProofReady = true;
+    const depositBtn = document.getElementById("payChoiceDeposit");
+    const fullBtn = document.getElementById("payChoiceFull");
+    if (depositBtn) depositBtn.onclick = function () { if (payChoice !== "deposit") { payChoice = "deposit"; showPaymentProofStep(); } };
+    if (fullBtn) fullBtn.onclick = function () { if (payChoice !== "full") { payChoice = "full"; showPaymentProofStep(); } };
     const fileInput = document.getElementById("paymentProofFile");
     const confirmBtn = document.getElementById("confirmAfterProof");
     fileInput.addEventListener("change", function () {
@@ -2809,6 +2827,13 @@ var DP = window.DawlyPrice || { money: function (n, l) { return new Intl.NumberF
   if (checkout) checkout.textContent = "التالي: الدفع وصورة التحويلة ←";
   checkout.addEventListener("click", function() {
     if (checkout.disabled || !cart.length) return;
+    if (window.AldawlyGate && !window.AldawlyGate.signedIn()) {
+      window.AldawlyGate.ensureSignedIn("products.html", "cart").then(function (ok) {
+        if (ok) checkout.click();
+        else alert("سجّل دخولك الأول عشان تكمّل الطلب.");
+      });
+      return;
+    }
     if (!paymentProofReady) { const draftCheck = buildOrderDraft(); if (!draftCheck) return; showPaymentProofStep(); return; }
     pendingOrder = buildOrderDraft();
     if (!pendingOrder) return;

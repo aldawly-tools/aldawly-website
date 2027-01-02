@@ -17,7 +17,7 @@ var T={
 };
 function t(){return T[lang]}
 function mLabel(m){return lang==="ar"?m.ar:m.label}
-var method="instapay", proofFile=null, combinedFile=null, step=1, cust={};
+var method="instapay", proofFile=null, combinedFile=null, step=1, cust={}, payChoice="full";
 function key(){var d=localStorage.getItem("dawly_cart_device_v1");return d?"dawly_cart_v3_"+d:"dawly_cart_v3_default";}
 function cart(){try{return JSON.parse(localStorage.getItem(key())||"[]")}catch(e){return[]}}
 /* العداد اللي بره السلة (الشريط العائم والهيدر والدوك) لازم يطابق اللي في السلة فعلًا:
@@ -128,13 +128,15 @@ function render(){
   root.innerHTML='<div class="dwc-wrap">'+head('<span style="color:#f5c542">'+L.confirmVia+'</span> '+ml)
   +'<p class="dwc-small" style="text-align:start">'+L.payNote(ml)+'</p>'
   +'<div class="dwc-methods"><button data-dwc-method="instapay" class="'+(method==="instapay"?"on":"")+'">'+mLabel(PAY.instapay)+'</button><button data-dwc-method="vodafone" class="'+(method==="vodafone"?"on":"")+'">'+mLabel(PAY.vodafone)+'</button><button data-dwc-method="cod" class="'+(method==="cod"?"on":"")+'">'+mLabel(PAY.cod)+'</button></div>'
+  +'<div class="dwc-methods" style="margin-top:8px"><button data-dwc-paychoice="deposit" class="'+(payChoice==="deposit"?"on":"")+'">عربون 200 ج يثبّت الطلب</button><button data-dwc-paychoice="full" class="'+(payChoice==="full"?"on":"")+'">الدفع كامل</button></div>'
+  +'<p class="dwc-small" style="text-align:start">'+(payChoice==="deposit"?"العربون 200 ج على فودافون كاش "+PAY.vodafone.num+"، والباقي عند الاستلام. بنأكد معاك السعر النهائي على واتساب قبل تجهيز الطلب.":"الدفع كامل أو عند الاستلام.")+'</p>'
   +'<div class="dwc-gold"><span class="dwc-chip">'+ml+'</span><div class="dwc-dep-label">'+L.depLabel+'</div><div class="dwc-dep-amt">'+(method==="cod"?ml:(tt.priced?dep:L.afterPrices))+' <small>'+(method==="cod"||!tt.priced?"":L.depCur)+'</small></div><p>'+L.depReqSub+'</p>'
   +(m.num?'<div class="dwc-paybox"><button class="dwc-copy" data-dwc-copy="'+m.num+'">⧉ '+L.copy+'</button><div class="dwc-meta">'+L.sendTo(ml)+'</div><div class="num">'+m.num+'</div>':"")
   +(m.link?'<a href="'+m.link+'" target="_blank" rel="noopener" style="color:#14b8a6;font-weight:900">'+L.payHere(ml)+'</a></div>':"")
   +(method==="instapay"?'<div class="dwc-paybox"><button class="dwc-copy" data-dwc-copy="'+m.acct+'">⧉ '+L.copy+'</button><div class="dwc-meta">'+L.acct+'</div><div class="num" style="font-size:22px">'+m.acct+'</div></div>':"")
   +'<div class="dwc-row"><span>'+L.orderTotal+'</span><span>'+(tt.priced?egp(tt.total):L.afterPrices)+'</span></div>'
-  +'<div class="dwc-row"><span style="color:#f5c542;font-weight:900">'+L.reqDep+'</span><b style="font-size:24px">'+(tt.priced?egp(tt.total):L.afterPrices)+'</b></div>'
-  +'<div class="dwc-row"><span>'+L.remaining+'</span><span>'+(method==="cod"?(tt.priced?egp(tt.total):L.afterPrices):egp(0))+'</span></div></div>'
+  +'<div class="dwc-row"><span style="color:#f5c542;font-weight:900">'+(payChoice==="deposit"?"العربون دلوقتي":L.reqDep)+'</span><b style="font-size:24px">'+(payChoice==="deposit"?"200 ج":(tt.priced?egp(tt.total):L.afterPrices))+'</b></div>'
+  +'<div class="dwc-row"><span>'+L.remaining+'</span><span>'+(payChoice==="deposit"?(tt.priced?egp(Math.max(0,tt.total-200)):L.afterPrices):(method==="cod"?(tt.priced?egp(tt.total):L.afterPrices):egp(0)))+'</span></div></div>'
   +'<div class="dwc-paybox"><h3 style="margin:0 0 10px">'+L.yourOrder+' ('+tt.count+' '+L.items+')</h3>'
   +c.map(function(l){var p=prod(l.id)||{},pr=price(l);return '<div class="dwc-row" style="font-size:15px"><span>'+esc(p.name||L.product)+' × '+l.qty+'</span><span>'+(pr===null?"":egp(pr*l.qty))+'</span></div>'}).join("")
   +'<div class="dwc-row"><span>'+L.total+'</span><b style="font-size:20px;color:#fff">'+(tt.priced?egp(tt.total):L.afterPrices)+'</b></div></div>'
@@ -217,7 +219,7 @@ function confirmOrderInner(){
  var c=cart(),tt=totals(),saveLang=lang;lang="ar";
  var lines=c.map(function(l,i){var p=prod(l.id)||{};return (i+1)+") "+(p.name||"منتج")+" ×"+l.qty});
  var msg=(sendFile?"🧾 صورة التحويل + صورة المنتج\n":"")+"🛒 طلب جديد من الدولي\n"+lines.join("\n")
-  +"\nالإجمالي: "+(tt.priced?egp(tt.total):"عند الاستفسار")+"\nالدفع: "+PAY[method].ar+(method==="cod"?"":" كامل")
+  +"\nالإجمالي: "+(tt.priced?egp(tt.total):"عند الاستفسار")+"\nالدفع: "+(payChoice==="deposit"?"عربون 200 ج على فودافون كاش، والباقي عند الاستلام":PAY[method].ar+(method==="cod"?"":" كامل"))
   +"\nالاسم: "+cust.name+"\nالهاتف: "+cust.phone+"\nالعنوان: "+cust.addr;
  lang=saveLang;
  var sendFile=combinedFile||proofFile;
@@ -237,6 +239,7 @@ root.addEventListener("click",function(e){
  if(e.target.closest("[data-dwc-clear]")){save([]);return render()}
  if(b=e.target.closest("[data-dwc-del]")){save(cart().filter(function(l){return String(l.id)!==b.dataset.dwcDel}));return render()}
  if(b=e.target.closest("[data-dwc-qty]")){var c=cart();c.forEach(function(l){if(String(l.id)===b.dataset.dwcQty)l.qty=Math.max(1,l.qty+Number(b.dataset.d))});save(c);return render()}
+ if(b=e.target.closest("[data-dwc-paychoice]")){payChoice=b.dataset.dwcPaychoice;if(payChoice==="deposit")method="vodafone";render();return}
  if(e.target.closest("[data-dwc-next]")){gateOrder().then(function(ok){if(ok){step=2;render()}});return}
  if(b=e.target.closest("[data-dwc-back]")){captureData();step=Number(b.dataset.dwcBack);return render()}
  if(e.target.closest("[data-dwc-pay]")){
