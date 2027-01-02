@@ -5267,6 +5267,24 @@ async function handlePublicOrderStatus(request, env) {
   }
 }
 
+
+/* TEMP cleanup test orders 2027-01-02 */
+async function handleTempCleanupOrders(request, env) {
+  if (request.method !== "POST") return visitJson({ error: "Method not allowed" }, 405, request);
+  if (request.headers.get("x-cleanup-token") !== "e2c7c8270d34dc8d4d2ca3808a0e497e0748160cc7752f03") return visitJson({ error: "Forbidden" }, 403, request);
+  const numbers = ["DW-76812829","DW-96366465","DW-15001727","DW-15948251"];
+  const db = await ensureOrderTable(env).catch(() => null);
+  if (!db) return visitJson({ error: "Storage unavailable." }, 503, request);
+  let removed = 0;
+  for (const n of numbers) {
+    const r = await db.prepare("DELETE FROM web_orders WHERE order_number = ?").bind(n).run();
+    removed += Number(r && r.meta && r.meta.changes) || 0;
+    try { await db.prepare("DELETE FROM order_status WHERE order_number = ?").bind(n).run(); } catch (_) {}
+  }
+  const left = await db.prepare("SELECT COUNT(*) AS c FROM web_orders").first();
+  return visitJson({ ok: true, removed, remaining: Number(left && left.c) || 0 }, 200, request);
+}
+
 /* DELETE /api/admin/order?number=DW-12345678 — owner only. */
 async function handleAdminOrderDelete(request, env) {
   if (request.method !== "DELETE") return visitJson({ error: "Method not allowed" }, 405, request);
@@ -9172,6 +9190,7 @@ async function serveStore(request, env, ctx) {
     if (url.pathname === "/api/admin/cart-event") return handleAdminCartEventDelete(request, env, url);
     if (url.pathname === "/api/admin/order-status") return handleAdminOrderStatus(request, env);
     if (url.pathname === "/api/admin/order") return handleAdminOrderDelete(request, env);
+    if (url.pathname === "/api/temp-cleanup-orders") return handleTempCleanupOrders(request, env);
     if (url.pathname === "/api/admin/onesignal-key") return handleOneSignalKey(request, env);
     if (url.pathname === "/api/product-videos") return handleProductVideos(request, env, url);
     if (url.pathname === "/api/product-view-count") return handleProductViewCount(request, env);

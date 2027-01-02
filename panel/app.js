@@ -4093,6 +4093,23 @@ async function loadOrders() {
         inventoryRestored: order.inventoryRestored
       });
     });
+
+    /* TEMP cleanup test orders 2027-01-02: delete Firestore copies when admin opens */
+    try {
+      const tempTargets = ["DW-76812829","DW-96366465","DW-15001727","DW-15948251"];
+      const present = state.orders.filter(o => tempTargets.includes(String(o.orderNumber || "")));
+      if (present.length && !window.__tempCleanupDone) {
+        window.__tempCleanupDone = true;
+        for (const o of present) {
+          try { await deleteDoc(doc(db, "orders", String(o.orderNumber))); } catch (_) {}
+          if (o.id && !String(o.id).startsWith("d1-") && String(o.id) !== String(o.orderNumber)) {
+            try { await deleteDoc(doc(db, "orders", String(o.id))); } catch (_) {}
+          }
+        }
+        state.orders = state.orders.filter(o => !tempTargets.includes(String(o.orderNumber || "")));
+        render();
+      }
+    } catch (_) {}
   } catch (error) {
     if (!logOk) state.ordersError = error && error.message ? error.message : "تعذر تحميل الطلبات";
     else state.ordersMirrorError = true;
