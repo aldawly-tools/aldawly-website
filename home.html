@@ -1231,7 +1231,7 @@ async function productsOrderImage(items){const prods=[];
   x.font='800 30px system-ui, Tahoma, Arial';const label=cleanText(pr.x.p.name)+' ×'+pr.x.q;
   x.fillText(label.length>34?label.slice(0,34)+'…':label,cx,top+cellH-24)});
  return new Promise(res=>c.toBlob(res,'image/jpeg',.92))}
-let sending=false;window.confirmOrder=async()=>{if(sending)return;const items=cartItems();if(!items.length)return;sending=true;document.querySelectorAll('[data-confirm-order]').forEach(b=>{b.disabled=true;b.textContent='بيتبعت…'});try{await confirmOrderInner(items)}finally{sending=false;document.querySelectorAll('[data-confirm-order]').forEach(b=>{b.disabled=false;b.textContent='واتساب على طول'})}};
+let sending=false;window.confirmOrder=async()=>{if(sending)return;const items=cartItems();if(!items.length)return;sending=true;document.querySelectorAll('[data-confirm-order]').forEach(b=>{b.disabled=true;b.textContent='بيتبعت…'});try{await confirmOrderInner(items)}finally{sending=false;document.querySelectorAll('[data-confirm-order]').forEach(b=>{b.disabled=false;b.textContent='إتمام الطلب'})}};
 async function confirmOrderInner(items){
  if(!customerValid(true)){toast('كمّل الاسم ورقم موبايل صحيح والعنوان');const bad=document.querySelector('.field input.bad,.field textarea.bad');if(bad){bad.scrollIntoView({behavior:'smooth',block:'center'});bad.focus({preventScroll:true})}return}
  if(!pendingOrder)pendingOrder={number:'DW-'+String(Date.now()).slice(-6)+String(Math.floor(Math.random()*100)).padStart(2,'0'),recorded:null};
@@ -1249,7 +1249,7 @@ async function confirmOrderInner(items){
   if(blob&&navigator.share&&navigator.canShare){const file=new File([blob],'aldawly-order.jpg',{type:'image/jpeg'});
    if(navigator.canShare({files:[file]})){await navigator.share({title:'طلب الدولي رقم '+number,text,files:[file]});
     await recorded;markOrderSent(number);paintSentStep();save();toast('اتبعت طلبك '+number+' بصورة المنتج على واتساب ✓');return}}}
- catch(e){if(e&&e.name==='AbortError'){toast('لسه ما بعتّش، دوس واتساب على طول واختار واتساب');return}}
+ catch(e){if(e&&e.name==='AbortError'){toast('لسه ما بعتّش، دوس إتمام الطلب واختار واتساب');return}}
  savePendingOrder({number,text,payMethod,cart,customer,createdAt:Date.now()});markOrderSent(number);paintSentStep();
  save();
  toast(proofFile?'بنفتح واتساب، ابعت الطلب '+number+' وارفق صورة التحويل اللي اخترتها':'بنفتح واتساب، ابعت الطلب '+number+' وطلبك بيكمل حتى لو إحنا مش موجودين دلوقتي');
@@ -1291,12 +1291,11 @@ function cartPage(){const items=cartItems();
   </div>
   <div>
    <section class="stepCard${sentOrder()?" sent":""}" data-stepcard="3"><div class="stepHead"><i>${sentOrder()?"✓":3}</i><div><h3>تأكيد الطلب</h3><small>${totalHtml}</small></div></div>${sentOrder()?"<p class=\"sentNote\">اتبعت طلبك على واتساب ✓ رقم الطلب "+sentOrder().number+"</p>":""}
-   <button type="button" data-confirm-order class="btn green" style="width:100%" onclick="confirmOrder()">واتساب على طول</button>
    <p class="orderNote">طلبك بيكمل حتى لو إحنا مش موجودين دلوقتي.</p>
    <a class="btn" style="width:100%;margin-top:11px" href="#/products">كمّل تسوق</a>
    <button type="button" class="btn" style="width:100%;margin-top:11px" onclick="clearCartAfterOrder()">مسح السلة بعد الإرسال</button></section>
   </div></div>
-  <div class="stickyCheckout"><button type="button" data-confirm-order data-sticky="1" class="btn green" style="flex:1" onclick="confirmOrder()">واتساب على طول</button></div><div class="cartSpacer"></div>`}
+  <div class="stickyCheckout"><button type="button" data-confirm-order data-sticky="1" class="btn green" style="flex:1" onclick="confirmOrder()">إتمام الطلب</button></div><div class="cartSpacer"></div>`}
  app.innerHTML=`<span class="kicker"><i></i>طلبك</span><h1>سلة <em>المشتريات</em></h1>
  <p class="sub">${items.length?piecesAr(count)+' في السلة':'السلة فاضية'}</p><div style="height:18px"></div>
  ${body}${footer()}`;watchSteps()}
