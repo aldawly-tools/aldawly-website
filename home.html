@@ -522,7 +522,7 @@ body{background:linear-gradient(180deg,#fbf7ef,#f4f1ea 46%,#eef4f4)}
 .stepCard.active .stepHead i{background:#e30613}
 .cartSteps button.sent{color:#0d7a3e}.cartSteps button.sent i{background:#16a34a;border-color:#16a34a;color:#fff;box-shadow:0 8px 18px #16a34a40;transform:scale(1.12)}
 .stepCard.sent{border-color:#16a34a88;background:#f2fbf5;box-shadow:0 16px 40px #16a34a22}.stepCard.sent .stepHead i{background:#16a34a}.stepCard.sent .stepHead h3{color:#0d7a3e}
-.sentNote{background:#dcf5e6;color:#0d5c40;border:1px solid #16a34a55;border-radius:14px;padding:11px 13px;font-weight:950;text-align:center;margin:0 0 12px}
+.sentNote .orderNo{display:block;white-space:nowrap;direction:ltr;unicode-bidi:embed;font-size:1.05em;margin-top:4px}.sentNote{background:#dcf5e6;color:#0d5c40;border:1px solid #16a34a55;border-radius:14px;padding:11px 13px;font-weight:950;text-align:center;margin:0 0 12px}
 body.onCart #dawlyAsstBtn{bottom:calc(178px + env(safe-area-inset-bottom))!important}
 @media(max-width:900px){.cartSteps{top:66px}.stepCard{padding:16px;border-radius:22px;scroll-margin-top:160px}}
 
@@ -618,11 +618,12 @@ function savePendingOrder(data){try{localStorage.setItem(PENDING_ORDER_KEY,JSON.
 function clearPendingOrder(){try{localStorage.removeItem(PENDING_ORDER_KEY)}catch(e){}}
 const SENT_ORDER_KEY='dawly-order-sent';
 function markOrderSent(number){try{localStorage.setItem(SENT_ORDER_KEY,JSON.stringify({number,at:Date.now(),cart}))}catch(e){}}
-function sentOrder(){try{const d=JSON.parse(localStorage.getItem(SENT_ORDER_KEY)||'null');if(!d||!d.number)return null;if(Object.keys(cart).length&&JSON.stringify(d.cart||{})!==JSON.stringify(cart))return null;return d}catch(e){return null}}
-function clearCartAfterConfirmation(number){markOrderSent(number);cart={};pendingOrder=null;clearPendingOrder();checkoutStep=1;proofFile=null;if(proofUrl)URL.revokeObjectURL(proofUrl);proofUrl='';save()}
+function sentOrder(){try{const d=JSON.parse(localStorage.getItem(SENT_ORDER_KEY)||'null');if(!d||!d.number)return null;if(d.at&&Date.now()-d.at>15*60*1000){localStorage.removeItem(SENT_ORDER_KEY);return null}if(Object.keys(cart).length&&JSON.stringify(d.cart||{})!==JSON.stringify(cart))return null;return d}catch(e){return null}}
+function clearCartAfterConfirmation(number){clearOrderSent();cart={};pendingOrder=null;clearPendingOrder();checkoutStep=1;proofFile=null;if(proofUrl)URL.revokeObjectURL(proofUrl);proofUrl='';save()}
 /* طلب اتأكد قبل التعديل ده وسلته لسه موجودة: تتمسح دلوقتي، والتأكيد يفضل محفوظ. */
-if(sentOrder()&&Object.keys(cart).length){cart={};save()}
+try{const _sent=JSON.parse(localStorage.getItem(SENT_ORDER_KEY)||'null');if(_sent){if(!Object.keys(cart).length||JSON.stringify(_sent.cart||{})===JSON.stringify(cart)){cart={};save()}localStorage.removeItem(SENT_ORDER_KEY)}}catch(e){}
 function clearOrderSent(){try{localStorage.removeItem(SENT_ORDER_KEY)}catch(e){}}
+window.addEventListener('hashchange',()=>{if(!location.hash.startsWith('#/cart'))clearOrderSent()});
 const countAr=(n,one,two,few,many)=>n===1?one:n===2?two:(n>=3&&n<=10?few:many);
 const toolsAr=n=>n===1?'أداة واحدة':n===2?'أداتين':n+' '+countAr(n,'أداة','أداتين','أدوات','أداة');
 const prodsAr=n=>n===1?'منتج واحد':n===2?'منتجان':n+' '+countAr(n,'منتج','منتجان','منتجات','منتجًا');
@@ -1277,7 +1278,7 @@ function cartPage(){const items=cartItems();
  const known=pr.reduce((a,x)=>a+x.c.now*x.q,0),allPriced=items.length&&pr.length===items.length;
  const totalHtml=allPriced?'الإجمالي: <b dir="ltr">'+fmtEGP(known)+'</b>':(pr.length?'إجمالي المسعّرة: <b dir="ltr">'+fmtEGP(known)+'</b>، والباقي عند الاستفسار':'الإجمالي عند الاستفسار على واتساب');
  let body='';
- if(!items.length){const sent=sentOrder();body=sent?`${cartStepsHtml(3)}<div class="cartWrap"><div><section class="stepCard sent" data-stepcard="3"><div class="stepHead"><i>✓</i><div><h3>تأكيد الطلب</h3><small>السلة اتمسحت بعد التأكيد</small></div></div><p class="sentNote">اتبعت طلبك على واتساب ✓ رقم الطلب ${sent.number}</p><a class="btn" style="width:100%" href="#/products">كمّل تسوق</a></section></div></div>`:`<section class="pgrid"><div class="empty"><b>السلة فاضية</b><a href="#/products">شوف المنتجات وضيف اللي يعجبك</a></div></section>`}
+ if(!items.length){body=`<section class="pgrid"><div class="empty"><b>السلة فاضية</b><a href="#/products">شوف المنتجات وضيف اللي يعجبك</a></div></section>`}
  else{body=`${cartStepsHtml(1)}<div class="cartWrap">
   <div>
    <section class="stepCard active" data-stepcard="1"><div class="stepHead"><i>1</i><div><h3>السلة</h3><small>${piecesAr(count)} — راجع المنتجات والكمية</small></div></div>
@@ -1292,9 +1293,9 @@ function cartPage(){const items=cartItems();
    <div class="field"><label for="custAddress">العنوان</label><textarea id="custAddress" rows="2" autocomplete="street-address" aria-describedby="errAddress" placeholder="المحافظة - المدينة - الشارع - أقرب علامة">${esc(customer.address||'')}</textarea><span class="fieldError" id="errAddress">اكتب العنوان بالتفصيل</span></div></section>
   </div>
   <div>
-   <section class="stepCard${sentOrder()?" sent":""}" data-stepcard="3"><div class="stepHead"><i>${sentOrder()?"✓":3}</i><div><h3>تأكيد الطلب</h3><small>${totalHtml}</small></div></div>${sentOrder()?"<p class=\"sentNote\">اتبعت طلبك على واتساب ✓ رقم الطلب "+sentOrder().number+"</p>":""}
+   <section class="stepCard${sentOrder()?" sent":""}" data-stepcard="3"><div class="stepHead"><i>${sentOrder()?"✓":3}</i><div><h3>تأكيد الطلب</h3><small>${totalHtml}</small></div></div>${sentOrder()?"<p class=\"sentNote\">اتبعت طلبك على واتساب ✓<span class=\"orderNo\">رقم الطلب "+sentOrder().number+"</span></p>":""}
    <p class="orderNote">طلبك بيكمل حتى لو إحنا مش موجودين دلوقتي.</p>
-   <a class="btn" style="width:100%;margin-top:11px" href="#/products">كمّل تسوق</a></section>
+   <a class="btn" style="width:100%;margin-top:11px" href="#/products" onclick="clearOrderSent()">كمّل تسوق</a></section>
   </div></div>
   <div class="stickyCheckout"><button type="button" data-confirm-order data-sticky="1" class="btn green" style="flex:1" onclick="confirmOrder()">إتمام الطلب</button></div><div class="cartSpacer"></div>`}
  app.innerHTML=`<span class="kicker"><i></i>طلبك</span><h1>سلة <em>المشتريات</em></h1>
