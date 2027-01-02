@@ -1128,8 +1128,8 @@ function favorites(){const list=P.filter(p=>favs.has(p.id));
  <section class="pgrid">${list.length?list.map(pcard).join(''):'<div class="empty"><b>المفضلة فاضية</b><a href="#/products">شوف المنتجات واحفظ اللي يعجبك</a></div>'}</section>${footer()}`}
 
 const PAY={
- instapay:{name:'إنستا باي',num:'01024787222',link:'https://ipn.eg/S/ycnae3087/instapay/3ZGhaU',note:'ycnae3087@instapay'},
- vodafone:{name:'فودافون كاش',num:'01024097414',link:'https://vf.eg/vfcash?id=mt&qrId=Jv7yf5',note:'حوّل المبلغ كامل على الرقم ده'},
+ instapay:{name:'إنستا باي',num:'01024097414',link:'https://ipn.eg/S/ycnae3087/instapay/3ZGhaU',note:'ycnae3087@instapay'},
+ vodafone:{name:'فودافون كاش',num:'01024787222',link:'https://vf.eg/vfcash?id=mt&qrId=Jv7yf5',note:'حوّل المبلغ كامل على الرقم ده'},
  cod:{name:'الدفع عند الاستلام',num:'',link:'',note:'ادفع لما الطلب يوصلك'}
 };
 const cartItems=()=>Object.entries(cart).map(([id,q])=>({p:byId(id),q})).filter(x=>x.p);
