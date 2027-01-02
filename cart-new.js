@@ -215,12 +215,31 @@ function gateOrder(){
  var next=(location.pathname||"/").replace(/^\//,"")+(location.search||"")+(location.hash||"");
  return window.AldawlyGate.ensureSignedIn(next||"home.html#/cart","cart");
 }
+/* نفس رقم الطلب اللي بيتبعت من السلة الكبيرة، عشان الطلب يظهر في لوحة الإدارة
+   زي أي طلب تاني، مش يوصل واتساب وبس. */
+function orderNumber(){return "DW-"+String(Date.now()).slice(-6)+String(Math.floor(Math.random()*100)).padStart(2,"0")}
+function recordOrder(number,c,tt){
+ try{
+  var body={orderNumber:number,customerName:cust.name,customerPhone:cust.phone,customerAddress:cust.addr,customerGovernorate:"",
+   visitorId:(function(){try{return String(localStorage.getItem("aldawly_visitor_id")||"")}catch(e){return ""}})(),
+   items:c.map(function(l){var p=prod(l.id)||{},pr=price(l);return{name:String(p.name||"منتج"),qty:l.qty,unitPrice:pr===null?"عند الاستفسار":egp(pr),unitPriceAmount:pr===null?null:pr,
+    image:p.image?new URL(p.image,location.href).href:"",imageId:"",code:p.barcode||"",brand:p.brand||""}}),
+   totalText:tt.priced?"الإجمالي: "+egp(tt.total):"الإجمالي: عند الاستفسار",
+   productSubtotal:tt.priced?tt.total:0,
+   depositAmount:payChoice==="deposit"?200:0,
+   paymentMethod:payChoice==="deposit"?"vodafone":method,
+   totalIsComplete:!!tt.priced,discountAmount:0,discountSource:"",autoDiscount:0};
+  fetch("/api/order",{method:"POST",keepalive:true,headers:{"content-type":"application/json","accept":"application/json"},body:JSON.stringify(body)}).catch(function(){});
+ }catch(e){}
+}
 function confirmOrderInner(){
  var c=cart(),tt=totals(),saveLang=lang;lang="ar";
+ var number=orderNumber();
  var lines=c.map(function(l,i){var p=prod(l.id)||{};return (i+1)+") "+(p.name||"منتج")+" ×"+l.qty});
- var msg=(sendFile?"🧾 صورة التحويل + صورة المنتج\n":"")+"🛒 طلب جديد من الدولي\n"+lines.join("\n")
+ var msg=(sendFile?"🧾 صورة التحويل + صورة المنتج\n":"")+"🛒 طلب جديد من الدولي\nطلب "+number+"\n"+lines.join("\n")
   +"\nالإجمالي: "+(tt.priced?egp(tt.total):"عند الاستفسار")+"\nالدفع: "+(payChoice==="deposit"?"عربون 200 ج على فودافون كاش، والباقي عند الاستلام":PAY[method].ar+(method==="cod"?"":" كامل"))
   +"\nالاسم: "+cust.name+"\nالهاتف: "+cust.phone+"\nالعنوان: "+cust.addr;
+ recordOrder(number,c,tt);
  lang=saveLang;
  var sendFile=combinedFile||proofFile;
  function done(){save([]);close();alert(t().done(cust.name))}
