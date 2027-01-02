@@ -476,6 +476,14 @@ async function token() {
   return auth.currentUser.getIdToken();
 }
 
+/* A forced refresh, for the second try after a 401 or a timeout. */
+async function freshToken() {
+  if (!auth) throw new Error("انتهت الجلسة. سجّل الدخول من جديد.");
+  if (!auth.currentUser && auth.authStateReady) { try { await auth.authStateReady(); } catch (_) {} }
+  if (!auth.currentUser) throw new Error("انتهت الجلسة. سجّل الدخول من جديد.");
+  return auth.currentUser.getIdToken(true);
+}
+
 /* A dead or slow endpoint should not leave a screen stuck on skeleton cards. */
 function fetchWithTimeout(url, options, ms) {
   const controller = new AbortController();
@@ -4037,18 +4045,27 @@ async function loadOrders() {
      Firebase problem must never leave this screen empty. */
   let logRows = [];
   let logOk = false;
-  try {
-    const response = await fetchWithTimeout("/api/admin/orders", {
-      cache: "no-store",
-      headers: { accept: "application/json", authorization: "Bearer " + await token() }
-    }, 7000);
-    const isJson = String(response.headers.get("content-type") || "").includes("json");
-    if (response.ok && isJson) {
-      const payload = await response.json();
-      logRows = Array.isArray(payload.items) ? payload.items : [];
-      logOk = true;
+  /* One retry: a cold worker, a slow D1 table create or a token that is just past its hour
+     must not turn into "the log is missing". Only a second real failure shows the notice. */
+  for (let attempt = 0; attempt < 2 && !logOk; attempt++) {
+    try {
+      const bearer = attempt === 0 ? await token() : await freshToken();
+      const response = await fetchWithTimeout("/api/admin/orders", {
+        cache: "no-store",
+        headers: { accept: "application/json", authorization: "Bearer " + bearer }
+      }, attempt === 0 ? 7000 : 10000);
+      const isJson = String(response.headers.get("content-type") || "").includes("json");
+      if (response.ok && isJson) {
+        const payload = await response.json();
+        logRows = Array.isArray(payload.items) ? payload.items : [];
+        logOk = true;
+      } else {
+        await new Promise(resolve => setTimeout(resolve, 800));
+      }
+    } catch (_) {
+      await new Promise(resolve => setTimeout(resolve, 800));
     }
-  } catch (_) { logOk = false; }
+  }
   state.ordersLogMissing = !logOk;
   const fromLog = logRows.map(order => Object.assign({}, order, { id: "d1-" + order.orderNumber, d1Only: true }));
   state.orders = sortOrdersDesc(fromLog.slice());
