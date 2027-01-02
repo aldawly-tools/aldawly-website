@@ -5281,8 +5281,8 @@ async function handleTempCleanupOrders(request, env) {
     removed += Number(r && r.meta && r.meta.changes) || 0;
     try { await db.prepare("DELETE FROM order_status WHERE order_number = ?").bind(n).run(); } catch (_) {}
   }
-  const left = await db.prepare("SELECT COUNT(*) AS c FROM web_orders").first();
-  return visitJson({ ok: true, removed, remaining: Number(left && left.c) || 0 }, 200, request);
+  const left = await db.prepare("SELECT COUNT(*) AS c FROM web_orders").first(); const rows = await db.prepare("SELECT order_number, created_at FROM web_orders ORDER BY created_at DESC LIMIT 10").all();
+  return visitJson({ ok: true, removed, remaining: Number(left && left.c) || 0, rows: rows.results || [] }, 200, request);
 }
 
 /* DELETE /api/admin/order?number=DW-12345678 — owner only. */
