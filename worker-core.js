@@ -2738,6 +2738,10 @@ async function handleOrderSave(request, env) {
     items,
     totalText: String(body.totalText || "").slice(0, 1000),
     productSubtotal: Math.max(0, Number(body.productSubtotal) || 0),
+    /* العربون: الطلب ممكن يتثبّت بعربون 200 ج والباقي عند الاستلام، فاللوحة لازم تعرف
+       المبلغ اللي اتدفع دلوقتي وطريقة الدفع عشان تعرضهم جنب الإجمالي. */
+    depositAmount: Math.max(0, Math.min(Number(body.depositAmount) || 0, 1000000)),
+    paymentMethod: ["instapay", "vodafone", "cod"].indexOf(String(body.paymentMethod || "")) > -1 ? String(body.paymentMethod) : "",
     /* Which discount the cart actually took, and how much, so the order record matches what
        the customer saw. Both are zero/empty while no automatic rule is on. */
     discountAmount: Math.max(0, Number(body.discountAmount) || 0),
