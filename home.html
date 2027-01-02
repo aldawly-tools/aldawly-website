@@ -506,6 +506,23 @@ body{background:linear-gradient(180deg,#fbf7ef,#f4f1ea 46%,#eef4f4)}
 .signIn.ok span{color:#3d5c4c}
 .signIn .btn{width:100%;margin:0}
 @media(max-width:900px){.stickyCheckout{bottom:calc(92px + env(safe-area-inset-bottom));width:calc(100% - 24px)}.cartSpacer{height:190px}}
+.cartSteps{position:sticky;top:74px;z-index:60;display:flex;align-items:flex-start;gap:0;background:#fffffff2;backdrop-filter:blur(14px);border:1px solid #e6ebef;border-radius:20px;padding:12px 10px 9px;margin:0 0 18px;box-shadow:0 12px 30px #10182014}
+.cartSteps button{flex:1;background:none;border:0;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;color:#7b8b97;font-weight:900;font-size:12.5px;position:relative;padding:0}
+.cartSteps button i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#eef2f5;color:#7b8b97;font-style:normal;font-size:15px;border:2px solid #e0e7ec;z-index:1}
+.cartSteps button:not(:last-child)::after{content:"";position:absolute;top:17px;inset-inline-start:calc(50% + 20px);width:calc(100% - 40px);height:3px;border-radius:3px;background:#e0e7ec}
+.cartSteps button.done{color:#0d5c40}.cartSteps button.done i{background:#0d5c40;border-color:#0d5c40;color:#fff}
+.cartSteps button.done:not(:last-child)::after{background:#0d5c40}
+.cartSteps button.on{color:#c40010}.cartSteps button.on i{background:#e30613;border-color:#e30613;color:#fff;box-shadow:0 8px 18px #e3061340;transform:scale(1.12)}
+.stepCard{background:#fff;border:1px solid #e6ebef;border-radius:26px;padding:20px;margin-bottom:16px;box-shadow:0 14px 36px #1018200d;scroll-margin-top:170px}
+.stepHead{display:flex;align-items:center;gap:11px;margin:0 0 14px}
+.stepHead i{width:36px;height:36px;flex:none;border-radius:50%;display:grid;place-items:center;background:#101820;color:#fff;font-style:normal;font-weight:950}
+.stepHead h3{margin:0;font-size:20px}
+.stepHead small{display:block;color:#7b8b97;font-weight:800;margin-top:2px}
+.stepCard.active{border-color:#e3061355;box-shadow:0 16px 40px #e3061318}
+.stepCard.active .stepHead i{background:#e30613}
+body.onCart #dawlyAsstBtn{bottom:calc(178px + env(safe-area-inset-bottom))!important}
+@media(max-width:900px){.cartSteps{top:66px}.stepCard{padding:16px;border-radius:22px;scroll-margin-top:160px}}
+
 </style>
 <link rel="stylesheet" href="/footer-red.css?v=footer5"></head>
 <body oncopy="return false" oncut="return false" oncontextmenu="return false" onselectstart="return false" ondragstart="return false">
@@ -589,7 +606,7 @@ window.toggleFav=(e,id)=>{if(e){e.preventDefault();e.stopPropagation()}favs.has(
 const cartChanged=()=>{if(checkoutStep>1)checkoutStep=1;pendingOrder=null;clearPendingOrder();proofFile=null;if(proofUrl)URL.revokeObjectURL(proofUrl);proofUrl=''};
 window.addCart=(e,id,q)=>{if(e){e.preventDefault();e.stopPropagation()}cartChanged();cart[id]=Math.min(99,(cart[id]||0)+Math.max(1,Math.min(99,q||1)));save();toast('اتضافت للسلة 🛒');
  const b=e&&e.currentTarget;if(b&&b.classList.contains('add')){const old=b.textContent;b.textContent='اتضافت ✓';b.classList.add('done');setTimeout(()=>{b.textContent=old;b.classList.remove('done')},1300)}};
-window.setQty=(id,q)=>{cartChanged();if(q<1)delete cart[id];else cart[id]=Math.min(99,q);save();render(false)};
+window.setQty=(id,q)=>{cartChanged();if(q<1)delete cart[id];else cart[id]=Math.min(99,q);save();const y=scrollY;render(false);scrollTo(0,y)};
 window.qtyBtn=(id,q)=>{setQty(id,q);if(q<1)toast('اتشال المنتج من السلة')};
 function plainWaText(text){return String(text||'').replace(/[\uFFFD\p{Extended_Pictographic}\uFE0F\u200D]/gu,'').replace(/[ \t]{2,}/g,' ').replace(/ +\n/g,'\n').replace(/\n +/g,'\n').trim()}
 function waLink(text){return 'https://wa.me/'+WA+'?text='+encodeURIComponent(plainWaText(text))}
@@ -1135,8 +1152,8 @@ function favorites(){const list=P.filter(p=>favs.has(p.id));
  <section class="pgrid">${list.length?list.map(pcard).join(''):'<div class="empty"><b>المفضلة فاضية</b><a href="#/products">شوف المنتجات واحفظ اللي يعجبك</a></div>'}</section>${footer()}`}
 
 const PAY={
- instapay:{name:'إنستا باي',num:'01024097414',link:'https://ipn.eg/S/ycnae3087/instapay/3ZGhaU',note:'ycnae3087@instapay'},
- vodafone:{name:'فودافون كاش',num:'01024787222',link:'https://vf.eg/vfcash?id=mt&qrId=Jv7yf5',note:'حوّل المبلغ كامل على الرقم ده'},
+ instapay:{name:'إنستا باي',num:'01024787222',link:'https://ipn.eg/S/ycnae3087/instapay/3ZGhaU',note:'ycnae3087@instapay'},
+ vodafone:{name:'فودافون كاش',num:'01024097414',link:'https://vf.eg/vfcash?id=mt&qrId=Jv7yf5',note:'حوّل المبلغ كامل على الرقم ده'},
  cod:{name:'الدفع عند الاستلام',num:'',link:'',note:'ادفع لما الطلب يوصلك'}
 };
 const cartItems=()=>Object.entries(cart).map(([id,q])=>({p:byId(id),q})).filter(x=>x.p);
@@ -1155,10 +1172,7 @@ function customerValid(mark){readCustomer();let ok=true;
   if(!good)ok=false});
  return ok}
 window.checkoutGo=()=>{readCustomer();const el=document.querySelector('#custName');if(el)el.scrollIntoView({behavior:'smooth',block:'center'})};
-window.selectPay=m=>{readCustomer();if(m!==payMethod){proofFile=null;if(proofUrl)URL.revokeObjectURL(proofUrl);proofUrl='';pendingOrder=null;clearPendingOrder()}payMethod=m;cartPage();reveal()};
-window.cartSignIn=async()=>{if(!window.AldawlyGate){toast('افتح الصفحة من جديد عشان تسجّل دخولك');return}
- const ok=await window.AldawlyGate.ensureSignedIn('home.html#/cart','cart');
- if(ok){cartPage();reveal();toast('تم تسجيل الدخول ✓')}else toast('سجّل دخولك الأول عشان تكمّل الطلب')};
+window.selectPay=m=>{readCustomer();if(m!==payMethod){proofFile=null;if(proofUrl)URL.revokeObjectURL(proofUrl);proofUrl='';pendingOrder=null;clearPendingOrder()}payMethod=m;const y=scrollY;cartPage();scrollTo(0,y)};
 window.copyNum=async num=>{try{await navigator.clipboard.writeText(num);toast('اتنسخ الرقم '+num+' ✓')}catch(e){toast('الرقم: '+num)}};
 window.proofChosen=input=>{const f=input.files&&input.files[0];if(!f)return;
  if(!f.type.startsWith('image/')){toast('اختار صورة التحويل');return}
@@ -1169,7 +1183,7 @@ function orderText(items,number){const priced=items.map(x=>({q:x.q,c:priceInfo(x
  const known=priced.reduce((a,x)=>a+x.c.now*x.q,0);const allPriced=priced.length===items.length;
  const totalLine=allPriced?'الإجمالي: '+fmtEGP(known):(priced.length?'الإجمالي (المسعّرة): '+fmtEGP(known):'الإجمالي: عند الاستفسار');
  return plainWaText('طلب جديد من الدولي\nطلب '+number+'\n'+items.map((x,i)=>(i+1)+') '+cleanText(x.p.name)+(x.p.barcode?' ('+x.p.barcode+')':'')+' ×'+x.q).join('\n')+
- '\n'+totalLine+'\nالاسم: '+customer.name+'\nالهاتف: '+cleanPhone(customer.phone)+'\nالعنوان: '+customer.address)}
+ '\nالدفع: '+PAY[payMethod].name+'\n'+totalLine+'\nالاسم: '+customer.name+'\nالهاتف: '+cleanPhone(customer.phone)+'\nالعنوان: '+customer.address)}
 function recordOrder(items,number){const priced=items.map(x=>({q:x.q,c:priceInfo(x.p)})).filter(x=>x.c.now!==null);
  const known=priced.reduce((a,x)=>a+x.c.now*x.q,0);const allPriced=priced.length===items.length;
  const body={orderNumber:number,customerName:customer.name,customerPhone:cleanPhone(customer.phone),customerAddress:customer.address,customerGovernorate:'',
@@ -1199,7 +1213,6 @@ async function combinedOrderImage(items){const proof=await loadImg(proofUrl);
  return new Promise(res=>c.toBlob(res,'image/jpeg',.92))}
 let sending=false;window.confirmOrder=async()=>{if(sending)return;const items=cartItems();if(!items.length)return;sending=true;document.querySelectorAll('[data-confirm-order]').forEach(b=>{b.disabled=true;b.textContent='بيتبعت…'});try{await confirmOrderInner(items)}finally{sending=false;document.querySelectorAll('[data-confirm-order]').forEach(b=>{b.disabled=false;b.textContent=b.dataset.sticky?'إتمام الطلب':'أكمل الطلب على واتساب'})}};
 async function confirmOrderInner(items){
- if(window.AldawlyGate&&!window.AldawlyGate.signedIn()){const ok=await window.AldawlyGate.ensureSignedIn('home.html#/cart','cart');if(!ok){toast('سجّل دخولك الأول عشان تكمّل الطلب');return}}
  if(!customerValid(true)){toast('كمّل الاسم ورقم موبايل صحيح والعنوان');const bad=document.querySelector('.field input.bad,.field textarea.bad');if(bad){bad.scrollIntoView({behavior:'smooth',block:'center'});bad.focus({preventScroll:true})}return}
  if(!pendingOrder)pendingOrder={number:'DW-'+String(Date.now()).slice(-6)+String(Math.floor(Math.random()*100)).padStart(2,'0'),recorded:null};
  const number=pendingOrder.number;
@@ -1217,38 +1230,62 @@ async function confirmOrderInner(items){
  toast(proofFile?'بنفتح واتساب، ابعت الطلب '+number+' وارفق صورة التحويل اللي اخترتها':'بنفتح واتساب، ابعت الطلب '+number+' وطلبك بيكمل حتى لو إحنا مش موجودين دلوقتي');
  location.assign(waLink(text))}
 window.clearCartAfterOrder=()=>{cart={};pendingOrder=null;clearPendingOrder();checkoutStep=1;proofFile=null;if(proofUrl)URL.revokeObjectURL(proofUrl);proofUrl='';save();cartPage();reveal();toast('اتمسحت السلة')};
-window.directWaOrder=()=>{const items=cartItems();if(!items.length)return;const text='أهلاً الدولي، عاوز أطلب:\n'+items.map((x,i)=>(i+1)+') '+cleanText(x.p.name)+(x.p.barcode?' ('+x.p.barcode+')':'')+' ×'+x.q).join('\n')+'\nالدفع والتفاصيل نتفق عليها على واتساب.';location.assign(waLink(text))};
-function signInCard(){const signed=!!(window.AldawlyGate&&window.AldawlyGate.signedIn());
- if(signed)return `<div class="signIn ok"><b>مسجّل دخول ✓</b><span>الطلب هيتسجل على حسابك، وتقدر تتابعه من حسابي.</span></div>`;
- return `<div class="signIn"><b>محتاج تسجّل دخول عشان تكمّل الطلب</b><span>الاسم والموبايل والعنوان بيفضلوا زي ما هما، وبعد الدخول ترجع لنفس السلة.</span><button type="button" class="btn red" onclick="cartSignIn()">تسجيل الدخول أو حساب جديد</button></div>`}
+window.directWaOrder=()=>{const items=cartItems();if(!items.length)return;const pr=items.map(x=>({q:x.q,c:priceInfo(x.p)})).filter(x=>x.c.now!==null);const known=pr.reduce((a,x)=>a+x.c.now*x.q,0);const text='أهلاً الدولي، عاوز أطلب:\n'+items.map((x,i)=>{const c=priceInfo(x.p);return (i+1)+') '+cleanText(x.p.name)+(x.p.barcode?' ('+x.p.barcode+')':'')+' ×'+x.q+(c.now!==null?' — '+fmtEGP(c.now*x.q):'')}).join('\n')+(pr.length===items.length?'\nالإجمالي: '+fmtEGP(known):'')+'\nالدفع والتفاصيل نتفق عليها على واتساب.';location.assign(waLink(text))};
+function cartStepsHtml(active){const labels=['السلة','بياناتك','الدفع','تأكيد'];
+ return `<nav class="cartSteps" aria-label="خطوات الطلب">${labels.map((l,i)=>`<button type="button" data-stepbtn="${i+1}" class="${i+1<active?'done':i+1===active?'on':''}" onclick="goStep(${i+1})"><i>${i+1<active?'✓':i+1}</i>${l}</button>`).join('')}</nav>`}
+window.goStep=n=>{const el=document.querySelector('[data-stepcard="'+n+'"]');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})};
+let stepObserver=null;
+function watchSteps(){if(stepObserver)stepObserver.disconnect();
+ stepObserver=new IntersectionObserver(es=>{es.forEach(e=>{if(!e.isIntersecting)return;const n=+e.target.dataset.stepcard;
+  document.querySelectorAll('[data-stepbtn]').forEach(b=>{const k=+b.dataset.stepbtn;b.classList.toggle('on',k===n);b.classList.toggle('done',k<n);b.querySelector('i').textContent=k<n?'✓':k});
+  document.querySelectorAll('[data-stepcard]').forEach(c=>c.classList.toggle('active',+c.dataset.stepcard===n))})},
+  {rootMargin:'-30% 0px -55% 0px'});
+ document.querySelectorAll('[data-stepcard]').forEach(c=>stepObserver.observe(c))}
 function cartPage(){const items=cartItems();
  if(!customer.name&&profile&&profile.name)customer.name=profile.name;
  if(!customer.phone&&profile&&profile.phone)customer.phone=profile.phone;
  const count=items.reduce((a,x)=>a+x.q,0);
+ const pr=items.map(x=>({q:x.q,c:priceInfo(x.p)})).filter(x=>x.c.now!==null);
+ const known=pr.reduce((a,x)=>a+x.c.now*x.q,0),allPriced=items.length&&pr.length===items.length;
+ const totalHtml=allPriced?'الإجمالي: <b dir="ltr">'+fmtEGP(known)+'</b>':(pr.length?'إجمالي المسعّرة: <b dir="ltr">'+fmtEGP(known)+'</b>، والباقي عند الاستفسار':'الإجمالي عند الاستفسار على واتساب');
  let body='';
  if(!items.length){body=`<section class="pgrid"><div class="empty"><b>السلة فاضية</b><a href="#/products">شوف المنتجات وضيف اللي يعجبك</a></div></section>`}
- else{body=`<div class="cartWrap">
-  <div>${items.map(({p,q})=>`<div class="cartItem"><a class="thumb" href="#/product/${p.id}">${imgTag(p)}</a>
-   <div><a href="#/product/${p.id}"><h3>${esc(cleanText(p.name))}</h3></a><p>السعر عند الاستفسار</p>
-   <span class="qty" style="margin-top:10px"><button type="button" onclick="qtyBtn(${p.id},${q-1})" aria-label="قلل">−</button><b>${q}</b><button type="button" onclick="setQty(${p.id},${q+1})" aria-label="زوّد">+</button></span></div>
-   <button type="button" class="del" onclick="qtyBtn(${p.id},0)" aria-label="شيل">✕</button></div>`).join('')}
-   <p style="margin:4px 2px 0;color:#43535f;font-weight:800;line-height:1.9">${piecesAr(count)} في السلة. الأسعار بتتأكد على واتساب قبل تأكيد الطلب.</p></div>
-  <div class="sum" style="position:static"><h3>بياناتك والدفع</h3>
-   <p style="margin:0 0 14px;color:#43535f;font-weight:800;line-height:1.9">الاسم والموبايل والعنوان، وبعدين تسجّل دخولك لو لسه ما سجلتش.</p>
-   ${signInCard()}
+ else{body=`${cartStepsHtml(1)}<div class="cartWrap">
+  <div>
+   <section class="stepCard active" data-stepcard="1"><div class="stepHead"><i>1</i><div><h3>السلة</h3><small>${piecesAr(count)} — راجع المنتجات والكمية</small></div></div>
+   ${items.map(({p,q})=>`<div class="cartItem"><a class="thumb" href="#/product/${p.id}">${imgTag(p)}</a>
+    <div><a href="#/product/${p.id}"><h3>${esc(cleanText(p.name))}</h3></a><p>${priceHTML(p)}${q>1&&priceInfo(p).now!==null?' × '+q+' = <b dir="ltr">'+fmtEGP(priceInfo(p).now*q)+'</b>':''}</p>
+    <span class="qty" style="margin-top:10px"><button type="button" onclick="qtyBtn(${p.id},${q-1})" aria-label="قلل">−</button><b>${q}</b><button type="button" onclick="setQty(${p.id},${q+1})" aria-label="زوّد">+</button></span></div>
+    <button type="button" class="del" onclick="qtyBtn(${p.id},0)" aria-label="شيل">✕</button></div>`).join('')}
+   <p style="margin:4px 2px 0;color:#43535f;font-weight:900;line-height:1.9">${totalHtml}</p></section>
+   <section class="stepCard" data-stepcard="2"><div class="stepHead"><i>2</i><div><h3>بياناتك</h3><small>الاسم والموبايل والعنوان بس، من غير تسجيل دخول</small></div></div>
    <div class="field"><label for="custName">الاسم</label><input id="custName" autocomplete="name" aria-describedby="errName" value="${esc(customer.name||'')}" placeholder="اسمك"><span class="fieldError" id="errName">اكتب الاسم</span></div>
    <div class="field"><label for="custPhone">رقم الموبايل</label><input id="custPhone" type="tel" inputmode="tel" autocomplete="tel" aria-describedby="phoneHint errPhone" value="${esc(customer.phone||'')}" placeholder="01xxxxxxxxx"><span class="fieldHint" id="phoneHint">رقم موبايل مصري من 11 رقم يبدأ بـ 01</span><span class="fieldError" id="errPhone">اكتب رقم موبايل صحيح من 11 رقم</span></div>
-   <div class="field"><label for="custAddress">العنوان</label><textarea id="custAddress" rows="2" autocomplete="street-address" aria-describedby="errAddress" placeholder="المحافظة - المدينة - الشارع - أقرب علامة">${esc(customer.address||'')}</textarea><span class="fieldError" id="errAddress">اكتب العنوان بالتفصيل</span></div>
-   <p class="orderNote" style="margin:0 0 4px">الدفع والتفاصيل بنتفق عليها على واتساب قبل تجهيز الطلب.</p>
-   <button type="button" data-confirm-order class="btn green" style="width:100%;margin-top:16px" onclick="confirmOrder()">أكمل الطلب على واتساب</button>
+   <div class="field"><label for="custAddress">العنوان</label><textarea id="custAddress" rows="2" autocomplete="street-address" aria-describedby="errAddress" placeholder="المحافظة - المدينة - الشارع - أقرب علامة">${esc(customer.address||'')}</textarea><span class="fieldError" id="errAddress">اكتب العنوان بالتفصيل</span></div></section>
+  </div>
+  <div>
+   <section class="stepCard" data-stepcard="3"><div class="stepHead"><i>3</i><div><h3>الدفع</h3><small>اختار طريقة الدفع اللي تناسبك</small></div></div>
+   ${Object.entries(PAY).map(([k,v])=>`<div class="payCard ${payMethod===k?'on':''}">
+     <button type="button" style="flex:1;min-width:190px;text-align:start" onclick="selectPay('${k}')"><b>${payMethod===k?'● ':'○ '}${v.name}</b>${v.num?'<br><span class="num">'+v.num+'</span>':''}<br><small style="color:#5c6d7a;font-weight:750">${esc(v.note)}</small></button>
+     ${v.num?`<button type="button" class="mini" onclick="copyNum('${v.num}')">انسخ الرقم</button>
+     <a class="mini" target="_blank" rel="noopener" href="${v.link}">رابط الدفع</a>`:''}</div>`).join('')}
+   ${payMethod==='instapay'?`<div class="shareSteps"><p class="shareTitle">دفعت إنستا باي؟ ابعت الإيصال بالمشاركة</p><p class="shareSub">من غير سكرين شوت، ومن غير ما تثبّت الموقع كتطبيق.</p>
+    <div class="shareStep"><span>1</span><div><b>حوّل المبلغ كامل</b><small>من تطبيق إنستا باي على رقم الدولي.</small></div></div>
+    <div class="shareStep"><span>2</span><div><b>افتح العملية وانزل لآخرها</b><small>هتلاقي مشاركة إيصال، دوس عليها.</small></div></div>
+    <div class="shareStep"><span>3</span><div><b>اختار واتساب وابعت للدولي</b><small><span class="numInline">01024787222</span> وبعدها ارجع كمّل طلبك على طول.</small></div></div></div>`:''}
+   ${payMethod==='cod'?'':`<label class="proofBox">${proofUrl?`<img src="${proofUrl}" alt="صورة التحويل">صورة التحويل جاهزة ✓<br><small>اضغط لو عاوز تغيّرها</small>`:'صورة التحويل (اختياري)<br><small>طلبك بيكمل من غيرها برضه</small>'}
+    <input type="file" accept="image/*" onchange="proofChosen(this)" aria-label="صورة التحويل"></label>`}</section>
+   <section class="stepCard" data-stepcard="4"><div class="stepHead"><i>4</i><div><h3>تأكيد الطلب</h3><small>${totalHtml} — الدفع: ${PAY[payMethod].name}</small></div></div>
+   <button type="button" data-confirm-order class="btn red" style="width:100%" onclick="confirmOrder()">إتمام الطلب على واتساب</button>
    <p class="orderNote">طلبك بيكمل حتى لو إحنا مش موجودين دلوقتي.</p>
    <button type="button" class="btn green" style="width:100%;margin-top:11px" onclick="directWaOrder()">اطلب على واتساب على طول</button>
    <a class="btn" style="width:100%;margin-top:11px" href="#/products">كمّل تسوق</a>
-   <button type="button" class="btn" style="width:100%;margin-top:11px" onclick="clearCartAfterOrder()">مسح السلة بعد الإرسال</button></div></div>
+   <button type="button" class="btn" style="width:100%;margin-top:11px" onclick="clearCartAfterOrder()">مسح السلة بعد الإرسال</button></section>
+  </div></div>
   <div class="stickyCheckout"><button type="button" data-confirm-order data-sticky="1" class="btn red" onclick="confirmOrder()">إتمام الطلب</button><button type="button" class="btn green" onclick="directWaOrder()">واتساب على طول</button></div><div class="cartSpacer"></div>`}
  app.innerHTML=`<span class="kicker"><i></i>طلبك</span><h1>سلة <em>المشتريات</em></h1>
- <p class="sub">${items.length?piecesAr(count)+' في السلة':'السلة فاضية'}</p><div style="height:26px"></div>
- ${body}${footer()}`}
+ <p class="sub">${items.length?piecesAr(count)+' في السلة':'السلة فاضية'}</p><div style="height:18px"></div>
+ ${body}${footer()}`;watchSteps()}
 function account(){const name=profile&&profile.name?String(profile.name).trim():'';
  app.innerHTML=`<span class="kicker"><i></i>حسابك عند الدولي</span>
  <h1>${name?'أهلاً، <em>'+esc(name)+'</em>':'أهلاً بيك في <em>الدولي</em>'}</h1>
@@ -1315,7 +1352,7 @@ function aboutPage(){app.innerHTML=`<div class="secHead rv"><div><span class="ki
   <div class="scard rv"><span class="icon">🚚</span><h3>شحن لكل المحافظات</h3><p>تفاصيل الشحن على واتساب.</p></div>
   <div class="scard rv"><span class="icon">💳</span><h3>دفع سهل</h3><p>الدفع والتفاصيل نتفق عليها على واتساب.</p></div>
  </section>${footer()}`}
-function render(scroll=true){closeQuick();const rawHash=location.hash||'#/';
+function render(scroll=true){closeQuick();document.body.classList.toggle('onCart',(location.hash||'').includes('/cart'));const rawHash=location.hash||'#/';
  const h=rawHash.replace(/^#\/?/,'');const[pathPart,queryPart]=h.split('?');
  const[page,argRaw]=pathPart.split('/');let arg=argRaw||'';
  try{arg=decodeURIComponent(arg)}catch(e){}
