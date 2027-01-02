@@ -618,7 +618,10 @@ function savePendingOrder(data){try{localStorage.setItem(PENDING_ORDER_KEY,JSON.
 function clearPendingOrder(){try{localStorage.removeItem(PENDING_ORDER_KEY)}catch(e){}}
 const SENT_ORDER_KEY='dawly-order-sent';
 function markOrderSent(number){try{localStorage.setItem(SENT_ORDER_KEY,JSON.stringify({number,at:Date.now(),cart}))}catch(e){}}
-function sentOrder(){try{const d=JSON.parse(localStorage.getItem(SENT_ORDER_KEY)||'null');if(!d||!d.number)return null;if(JSON.stringify(d.cart||{})!==JSON.stringify(cart))return null;return d}catch(e){return null}}
+function sentOrder(){try{const d=JSON.parse(localStorage.getItem(SENT_ORDER_KEY)||'null');if(!d||!d.number)return null;if(Object.keys(cart).length&&JSON.stringify(d.cart||{})!==JSON.stringify(cart))return null;return d}catch(e){return null}}
+function clearCartAfterConfirmation(number){markOrderSent(number);cart={};pendingOrder=null;clearPendingOrder();checkoutStep=1;proofFile=null;if(proofUrl)URL.revokeObjectURL(proofUrl);proofUrl='';save()}
+/* طلب اتأكد قبل التعديل ده وسلته لسه موجودة: تتمسح دلوقتي، والتأكيد يفضل محفوظ. */
+if(sentOrder()&&Object.keys(cart).length){cart={};save()}
 function clearOrderSent(){try{localStorage.removeItem(SENT_ORDER_KEY)}catch(e){}}
 const countAr=(n,one,two,few,many)=>n===1?one:n===2?two:(n>=3&&n<=10?few:many);
 const toolsAr=n=>n===1?'أداة واحدة':n===2?'أداتين':n+' '+countAr(n,'أداة','أداتين','أدوات','أداة');
@@ -1242,19 +1245,18 @@ async function confirmOrderInner(items){
  try{if(proofFile){const blob=await combinedOrderImage(items);
   if(blob&&navigator.share&&navigator.canShare){const file=new File([blob],'aldawly-order.jpg',{type:'image/jpeg'});
    if(navigator.canShare({files:[file]})){await navigator.share({title:'طلب الدولي رقم '+number,text,files:[file]});
-    await recorded;cart={};pendingOrder=null;clearPendingOrder();checkoutStep=1;proofFile=null;if(proofUrl)URL.revokeObjectURL(proofUrl);proofUrl='';save();cartPage();reveal();
+    await recorded;clearCartAfterConfirmation(number);cartPage();reveal();
     toast('اتبعت الطلب '+number+' بصورة التحويل والمنتج ✓');return}}}
  }catch(e){if(e&&e.name==='AbortError'){toast('لسه ما بعتّش، دوس تأكيد الطلب واختار واتساب');return}}
  try{const blob=await productsOrderImage(items);
   if(blob&&navigator.share&&navigator.canShare){const file=new File([blob],'aldawly-order.jpg',{type:'image/jpeg'});
    if(navigator.canShare({files:[file]})){await navigator.share({title:'طلب الدولي رقم '+number,text,files:[file]});
-    await recorded;markOrderSent(number);paintSentStep();save();toast('اتبعت طلبك '+number+' بصورة المنتج على واتساب ✓');return}}}
+    await recorded;clearCartAfterConfirmation(number);cartPage();reveal();toast('اتبعت طلبك '+number+' بصورة المنتج على واتساب ✓ واتمسحت السلة');return}}}
  catch(e){if(e&&e.name==='AbortError'){toast('لسه ما بعتّش، دوس إتمام الطلب واختار واتساب');return}}
- savePendingOrder({number,text,payMethod,cart,customer,createdAt:Date.now()});markOrderSent(number);paintSentStep();
- save();
+ savePendingOrder({number,text,payMethod,cart,customer,createdAt:Date.now()});clearCartAfterConfirmation(number);
  toast(proofFile?'بنفتح واتساب، ابعت الطلب '+number+' وارفق صورة التحويل اللي اخترتها':'بنفتح واتساب، ابعت الطلب '+number+' وطلبك بيكمل حتى لو إحنا مش موجودين دلوقتي');
  location.assign(waLink(text))}
-window.clearCartAfterOrder=()=>{cart={};pendingOrder=null;clearPendingOrder();clearOrderSent();checkoutStep=1;proofFile=null;if(proofUrl)URL.revokeObjectURL(proofUrl);proofUrl='';save();cartPage();reveal();toast('اتمسحت السلة')};
+window.clearCartAfterOrder=()=>{cart={};pendingOrder=null;clearPendingOrder();checkoutStep=1;proofFile=null;if(proofUrl)URL.revokeObjectURL(proofUrl);proofUrl='';save();cartPage();reveal();toast('اتمسحت السلة')};
 window.directWaOrder=()=>{const items=cartItems();if(!items.length)return;const pr=items.map(x=>({q:x.q,c:priceInfo(x.p)})).filter(x=>x.c.now!==null);const known=pr.reduce((a,x)=>a+x.c.now*x.q,0);const text='أهلاً الدولي، عاوز أطلب:\n'+items.map((x,i)=>{const c=priceInfo(x.p);return (i+1)+') '+cleanText(x.p.name)+(x.p.barcode?' ('+x.p.barcode+')':'')+' ×'+x.q+(c.now!==null?' — '+fmtEGP(c.now*x.q):'')}).join('\n')+(pr.length===items.length?'\nالإجمالي: '+fmtEGP(known):'')+'\nالدفع والتفاصيل نتفق عليها على واتساب.';location.assign(waLink(text))};
 function cartStepsHtml(active){const labels=['السلة','بياناتك','تأكيد'];const sent=!!sentOrder();
  return `<nav class="cartSteps" aria-label="خطوات الطلب">${labels.map((l,i)=>{const n=i+1;const cls=sent?(n===3?'sent':'done'):(n<active?'done':n===active?'on':'');return `<button type="button" data-stepbtn="${n}" class="${cls}" onclick="goStep(${n})"><i>${sent||n<active?'✓':n}</i>${l}</button>`}).join('')}</nav>`}
@@ -1275,7 +1277,7 @@ function cartPage(){const items=cartItems();
  const known=pr.reduce((a,x)=>a+x.c.now*x.q,0),allPriced=items.length&&pr.length===items.length;
  const totalHtml=allPriced?'الإجمالي: <b dir="ltr">'+fmtEGP(known)+'</b>':(pr.length?'إجمالي المسعّرة: <b dir="ltr">'+fmtEGP(known)+'</b>، والباقي عند الاستفسار':'الإجمالي عند الاستفسار على واتساب');
  let body='';
- if(!items.length){body=`<section class="pgrid"><div class="empty"><b>السلة فاضية</b><a href="#/products">شوف المنتجات وضيف اللي يعجبك</a></div></section>`}
+ if(!items.length){const sent=sentOrder();body=sent?`${cartStepsHtml(3)}<div class="cartWrap"><div><section class="stepCard sent" data-stepcard="3"><div class="stepHead"><i>✓</i><div><h3>تأكيد الطلب</h3><small>السلة اتمسحت بعد التأكيد</small></div></div><p class="sentNote">اتبعت طلبك على واتساب ✓ رقم الطلب ${sent.number}</p><a class="btn" style="width:100%" href="#/products">كمّل تسوق</a></section></div></div>`:`<section class="pgrid"><div class="empty"><b>السلة فاضية</b><a href="#/products">شوف المنتجات وضيف اللي يعجبك</a></div></section>`}
  else{body=`${cartStepsHtml(1)}<div class="cartWrap">
   <div>
    <section class="stepCard active" data-stepcard="1"><div class="stepHead"><i>1</i><div><h3>السلة</h3><small>${piecesAr(count)} — راجع المنتجات والكمية</small></div></div>
@@ -1292,8 +1294,7 @@ function cartPage(){const items=cartItems();
   <div>
    <section class="stepCard${sentOrder()?" sent":""}" data-stepcard="3"><div class="stepHead"><i>${sentOrder()?"✓":3}</i><div><h3>تأكيد الطلب</h3><small>${totalHtml}</small></div></div>${sentOrder()?"<p class=\"sentNote\">اتبعت طلبك على واتساب ✓ رقم الطلب "+sentOrder().number+"</p>":""}
    <p class="orderNote">طلبك بيكمل حتى لو إحنا مش موجودين دلوقتي.</p>
-   <a class="btn" style="width:100%;margin-top:11px" href="#/products">كمّل تسوق</a>
-   <button type="button" class="btn" style="width:100%;margin-top:11px" onclick="clearCartAfterOrder()">مسح السلة بعد الإرسال</button></section>
+   <a class="btn" style="width:100%;margin-top:11px" href="#/products">كمّل تسوق</a></section>
   </div></div>
   <div class="stickyCheckout"><button type="button" data-confirm-order data-sticky="1" class="btn green" style="flex:1" onclick="confirmOrder()">إتمام الطلب</button></div><div class="cartSpacer"></div>`}
  app.innerHTML=`<span class="kicker"><i></i>طلبك</span><h1>سلة <em>المشتريات</em></h1>
